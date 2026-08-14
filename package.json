@@ -1,0 +1,33 @@
+{
+  "name": "jdlens-v2",
+  "version": "2.0.0-alpha.0",
+  "private": true,
+  "description": "JDLens V2.0 — local-first AI job-hunting workbench (monorepo)",
+  "license": "MIT",
+  "packageManager": "pnpm@10.5.2",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:contract": "turbo run test:contract",
+    "contracts:check": "pnpm --filter @jdlens/contracts run check",
+    "check": "pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run test:contract && pnpm run build",
+    "mock": "pnpm --filter @jdlens/mock-server run start",
+    "dev": "turbo run dev"
+  },
+  "devDependencies": {
+    "eslint": "^9.30.0",
+    "turbo": "^2.5.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.35.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

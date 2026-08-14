@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Framework and build output
+.next/
+**/.next/
+.turbo/
+**/.turbo/
+dist/
+**/dist/
+out/
+build/
+coverage/
+**/coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local environment and logs
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Temporary review and generated local assets
+.m0-review/
+public/generated/
+.playwright-cli/
+.playwright-mcp/
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local archives
+*.zip
+temp/
