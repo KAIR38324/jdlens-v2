@@ -1,0 +1,20 @@
+{
+  "id": "template-international-bilingual",
+  "version": "2.0.0",
+  "name": "Synthetic international-bilingual template",
+  "supportedLanguages": [
+    "zh-CN",
+    "en-US"
+  ],
+  "scenarios": [
+    "international-bilingual"
+  ],
+  "supportedPaper": [
+    "Letter"
+  ],
+  "rendererVersion": "2.0.0",
+  "designRationale": "Bilingual content keeps international conventions.",
+  "columns": 2,
+  "density": "medium",
+  "atsRisk": "low"
+}

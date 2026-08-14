@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.jdlens.local/v2/ViewConfig.schema.json",
+  "title": "ViewConfig",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "$ref": "https://schemas.jdlens.local/v2/EntityMeta.schema.json"
+    },
+    "scope": {
+      "enum": [
+        "applications",
+        "resumes",
+        "jds",
+        "questions",
+        "interview",
+        "unknown"
+      ]
+    },
+    "viewType": {
+      "enum": [
+        "table",
+        "board",
+        "calendar",
+        "statistics",
+        "unknown"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "filters": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 2000
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "maxProperties": 64,
+      "x-jdlens-map": true
+    },
+    "grouping": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "frozen": {
+            "enum": [
+              "none",
+              "left",
+              "right"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "visible",
+          "width",
+          "frozen"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 100
+    },
+    "density": {
+      "enum": [
+        "compact",
+        "comfortable",
+        "spacious"
+      ]
+    },
+    "boardCardFields": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "minItems": 0,
+      "maxItems": 100
+    },
+    "calendarRange": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "startDate": {
+              "type": "string",
+              "format": "date"
+            },
+            "endDate": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "startDate",
+            "endDate"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sort": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "direction": {
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          }
+        },
+        "required": [
+          "field",
+          "direction"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 20
+    }
+  },
+  "required": [
+    "meta",
+    "scope",
+    "viewType",
+    "name",
+    "filters",
+    "grouping",
+    "columns",
+    "density",
+    "boardCardFields",
+    "calendarRange",
+    "sort"
+  ],
+  "x-jdlens-contract-version": "2.0.0",
+  "x-jdlens-source-hashes": {
+    "PRD-V2.0-P00.md": "63c3427facf171566e2d25106fff872b3dbbacf61c7a921d7185b961438b89e7",
+    "TRD-Backend-V2.0.md": "1e61f79e087a749b151984e58fd3b8d52bb31dc17923c7ecbd44f15e1f76dc7e",
+    "TRD-Frontend-V2.0.md": "f5de378814cb4095a5a52af416ba7b93cd33ee66eab6c818d7f5bd1de9041cbc",
+    "M0-Frontend-Contract-Review.md": "3dc110801a9c26af036d5a839d60c39be7bfd0a8a7d6a120f910038e622f6684",
+    "M0-Frontend-Contract-Candidate-Review.md": "8bc89218a3a83d258b9db8d507c7a9cac82ba9bcce9490723b6fb96ee5668846",
+    "M0-Frontend-Contract-Delta-Review.md": "539c800a7ef870537797ec9e9e4718fbbb77010779e32e3d4c482990a8ad2375"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "fileName": "synthetic.pdf",
+  "mediaType": "application/pdf",
+  "sizeBytes": 596,
+  "options": {
+    "preserveCoordinates": true,
+    "includeStyleHints": true,
+    "languageHint": "zh-CN"
+  },
+  "syntheticContent": {
+    "kind": "mime-spoof",
+    "sha256": "63154c9ab13ab56afaf783e4cc2fe79656d022e1b42476f4a9c5c73936e33618"
+  }
+}

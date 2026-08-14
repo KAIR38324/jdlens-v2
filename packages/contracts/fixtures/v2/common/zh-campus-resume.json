@@ -1,0 +1,111 @@
+{
+  "meta": {
+    "id": "22222222-2222-4222-8222-222222222222",
+    "schemaVersion": "2.0.0",
+    "revision": 1,
+    "createdAt": "2026-08-14T08:00:00Z",
+    "updatedAt": "2026-08-14T08:00:00Z",
+    "archivedAt": null
+  },
+  "name": "合成校招简历",
+  "language": "zh-CN",
+  "targetRoles": [
+    "软件工程师"
+  ],
+  "content": {
+    "basics": {
+      "fullName": "林示例",
+      "headline": "后端工程师",
+      "email": "synthetic@example.invalid",
+      "phone": null,
+      "location": "上海",
+      "summary": "专注于可靠的服务端工程。",
+      "links": []
+    },
+    "targetRoles": [
+      "后端工程师"
+    ],
+    "work": [
+      {
+        "itemId": "33333333-3333-4333-8333-333333333333",
+        "title": "示例科技有限公司",
+        "subtitle": "后端工程师",
+        "startDate": {
+          "year": 2023,
+          "month": 1
+        },
+        "endDate": null,
+        "current": true,
+        "bullets": [
+          "将批处理耗时从 30 分钟降至 12 分钟"
+        ],
+        "keywords": [
+          "TypeScript",
+          "Node.js"
+        ],
+        "details": {}
+      }
+    ],
+    "projects": [],
+    "education": [
+      {
+        "itemId": "33333333-3333-4333-8333-333333333333",
+        "title": "示例科技有限公司",
+        "subtitle": "后端工程师",
+        "startDate": {
+          "year": 2023,
+          "month": 1
+        },
+        "endDate": null,
+        "current": true,
+        "bullets": [
+          "将批处理耗时从 30 分钟降至 12 分钟"
+        ],
+        "keywords": [
+          "TypeScript",
+          "Node.js"
+        ],
+        "details": {}
+      }
+    ],
+    "skills": [
+      {
+        "itemId": "33333333-3333-4333-8333-333333333333",
+        "title": "工程技能",
+        "subtitle": "",
+        "startDate": null,
+        "endDate": null,
+        "current": false,
+        "bullets": [
+          "TypeScript",
+          "Node.js"
+        ],
+        "keywords": [
+          "TypeScript",
+          "Node.js"
+        ],
+        "details": {}
+      }
+    ],
+    "certifications": [],
+    "awards": [],
+    "languages": [],
+    "customSections": []
+  },
+  "presentation": {
+    "templateId": "ats-minimal",
+    "paper": "A4",
+    "appearance": {},
+    "sectionOrder": [
+      "basics",
+      "work",
+      "education",
+      "skills"
+    ],
+    "hiddenSections": []
+  },
+  "completeness": 0.8,
+  "warnings": [],
+  "lastCheckedAt": null,
+  "status": "active"
+}

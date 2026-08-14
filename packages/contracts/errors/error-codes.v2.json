@@ -1,0 +1,230 @@
+{
+  "contractVersion": "2.0.0",
+  "sourceHashes": {
+    "PRD-V2.0-P00.md": "63c3427facf171566e2d25106fff872b3dbbacf61c7a921d7185b961438b89e7",
+    "TRD-Backend-V2.0.md": "1e61f79e087a749b151984e58fd3b8d52bb31dc17923c7ecbd44f15e1f76dc7e",
+    "TRD-Frontend-V2.0.md": "f5de378814cb4095a5a52af416ba7b93cd33ee66eab6c818d7f5bd1de9041cbc",
+    "M0-Frontend-Contract-Review.md": "3dc110801a9c26af036d5a839d60c39be7bfd0a8a7d6a120f910038e622f6684",
+    "M0-Frontend-Contract-Candidate-Review.md": "8bc89218a3a83d258b9db8d507c7a9cac82ba9bcce9490723b6fb96ee5668846",
+    "M0-Frontend-Contract-Delta-Review.md": "539c800a7ef870537797ec9e9e4718fbbb77010779e32e3d4c482990a8ad2375"
+  },
+  "errors": [
+    {
+      "code": "VALIDATION_REQUIRED",
+      "httpStatus": 400,
+      "retryable": false,
+      "defaultMessage": "必填字段缺失",
+      "warningOnly": false
+    },
+    {
+      "code": "VALIDATION_SCHEMA",
+      "httpStatus": 400,
+      "retryable": false,
+      "defaultMessage": "请求字段未通过校验",
+      "warningOnly": false
+    },
+    {
+      "code": "VALIDATION_UNSUPPORTED_MEDIA_TYPE",
+      "httpStatus": 415,
+      "retryable": false,
+      "defaultMessage": "不支持的媒体类型",
+      "warningOnly": false
+    },
+    {
+      "code": "VALIDATION_PAYLOAD_TOO_LARGE",
+      "httpStatus": 413,
+      "retryable": false,
+      "defaultMessage": "请求超过允许上限",
+      "warningOnly": false
+    },
+    {
+      "code": "AI_KEY_MISSING",
+      "httpStatus": 401,
+      "retryable": false,
+      "defaultMessage": "未提供 AI Key",
+      "warningOnly": false
+    },
+    {
+      "code": "AI_KEY_INVALID",
+      "httpStatus": 401,
+      "retryable": false,
+      "defaultMessage": "AI Key 无效",
+      "warningOnly": false
+    },
+    {
+      "code": "AI_KEY_PERMISSION_DENIED",
+      "httpStatus": 403,
+      "retryable": false,
+      "defaultMessage": "AI Key 权限不足",
+      "warningOnly": false
+    },
+    {
+      "code": "PROVIDER_MODEL_NOT_FOUND",
+      "httpStatus": 422,
+      "retryable": false,
+      "defaultMessage": "模型不存在",
+      "warningOnly": false
+    },
+    {
+      "code": "PROVIDER_BALANCE_INSUFFICIENT",
+      "httpStatus": 402,
+      "retryable": false,
+      "defaultMessage": "供应商余额不足",
+      "warningOnly": false
+    },
+    {
+      "code": "PROVIDER_CONTENT_POLICY",
+      "httpStatus": 422,
+      "retryable": false,
+      "defaultMessage": "内容被供应商安全策略拒绝",
+      "warningOnly": false
+    },
+    {
+      "code": "PROVIDER_RESPONSE_INVALID",
+      "httpStatus": 502,
+      "retryable": true,
+      "defaultMessage": "供应商结构化响应无效",
+      "warningOnly": false
+    },
+    {
+      "code": "PROVIDER_UNAVAILABLE",
+      "httpStatus": 503,
+      "retryable": true,
+      "defaultMessage": "供应商暂时不可用",
+      "warningOnly": false
+    },
+    {
+      "code": "RATE_LIMITED",
+      "httpStatus": 429,
+      "retryable": true,
+      "defaultMessage": "请求受到限流",
+      "warningOnly": false
+    },
+    {
+      "code": "NETWORK_DNS_FAILED",
+      "httpStatus": 502,
+      "retryable": true,
+      "defaultMessage": "DNS 解析失败",
+      "warningOnly": false
+    },
+    {
+      "code": "NETWORK_CONNECTION_FAILED",
+      "httpStatus": 502,
+      "retryable": true,
+      "defaultMessage": "连接上游失败",
+      "warningOnly": false
+    },
+    {
+      "code": "NETWORK_UPSTREAM_RESET",
+      "httpStatus": 502,
+      "retryable": true,
+      "defaultMessage": "上游连接中断",
+      "warningOnly": false
+    },
+    {
+      "code": "PARSE_FILE_UNSUPPORTED",
+      "httpStatus": 422,
+      "retryable": false,
+      "defaultMessage": "文件结构不受支持",
+      "warningOnly": false
+    },
+    {
+      "code": "PARSE_FILE_ENCRYPTED",
+      "httpStatus": 422,
+      "retryable": false,
+      "defaultMessage": "文件已加密",
+      "warningOnly": false
+    },
+    {
+      "code": "PARSE_FILE_CORRUPT",
+      "httpStatus": 422,
+      "retryable": false,
+      "defaultMessage": "文件已损坏",
+      "warningOnly": false
+    },
+    {
+      "code": "PARSE_FILE_NO_TEXT",
+      "httpStatus": 422,
+      "retryable": false,
+      "defaultMessage": "文件没有可提取文本",
+      "warningOnly": false
+    },
+    {
+      "code": "PARSE_FILE_ORDER_UNCERTAIN",
+      "httpStatus": 200,
+      "retryable": false,
+      "defaultMessage": "文本顺序需要重点校对",
+      "warningOnly": true
+    },
+    {
+      "code": "PARSE_URL_FETCH_FAILED",
+      "httpStatus": 422,
+      "retryable": true,
+      "defaultMessage": "网页抓取失败",
+      "warningOnly": false
+    },
+    {
+      "code": "PARSE_AI_OUTPUT_INVALID",
+      "httpStatus": 502,
+      "retryable": true,
+      "defaultMessage": "AI 解析结果结构无效",
+      "warningOnly": false
+    },
+    {
+      "code": "SECURITY_URL_SCHEME_BLOCKED",
+      "httpStatus": 400,
+      "retryable": false,
+      "defaultMessage": "URL 协议被阻断",
+      "warningOnly": false
+    },
+    {
+      "code": "SECURITY_PRIVATE_ADDRESS_BLOCKED",
+      "httpStatus": 403,
+      "retryable": false,
+      "defaultMessage": "私有或受限地址被阻断",
+      "warningOnly": false
+    },
+    {
+      "code": "SECURITY_REDIRECT_BLOCKED",
+      "httpStatus": 403,
+      "retryable": false,
+      "defaultMessage": "重定向目标被阻断",
+      "warningOnly": false
+    },
+    {
+      "code": "SECURITY_FILE_SIGNATURE_MISMATCH",
+      "httpStatus": 422,
+      "retryable": false,
+      "defaultMessage": "文件类型与签名不一致",
+      "warningOnly": false
+    },
+    {
+      "code": "SECURITY_MALICIOUS_DOCUMENT",
+      "httpStatus": 422,
+      "retryable": false,
+      "defaultMessage": "文档被判定为恶意输入",
+      "warningOnly": false
+    },
+    {
+      "code": "SECURITY_ENDPOINT_BLOCKED",
+      "httpStatus": 403,
+      "retryable": false,
+      "defaultMessage": "Provider 端点被安全策略阻断",
+      "warningOnly": false
+    },
+    {
+      "code": "TIMEOUT",
+      "httpStatus": 504,
+      "retryable": true,
+      "defaultMessage": "请求超时",
+      "warningOnly": false
+    },
+    {
+      "code": "INTERNAL_ERROR",
+      "httpStatus": 500,
+      "retryable": true,
+      "defaultMessage": "服务内部错误",
+      "warningOnly": false
+    }
+  ]
+}

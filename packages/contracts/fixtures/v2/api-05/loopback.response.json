@@ -1,0 +1,19 @@
+{
+  "requestId": "11111111-1111-4111-8111-111111111111",
+  "error": {
+    "code": "SECURITY_PRIVATE_ADDRESS_BLOCKED",
+    "message": "私有或受限地址被阻断",
+    "retryable": false,
+    "details": [
+      {
+        "path": null,
+        "reason": "synthetic",
+        "limit": null,
+        "stage": "policy",
+        "upstreamCategory": null,
+        "upstreamStatusClass": null,
+        "retryAfterSeconds": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "nonce": "0123456789abcdef0123456789abcdef",
+  "targetOrigin": "https://app.example.invalid/handoff?from=extension#capture",
+  "handoffId": "55555555-5555-4555-8555-555555555555",
+  "createdAt": "2026-08-14T08:00:00Z",
+  "expiresAt": "2026-08-14T08:05:00Z",
+  "payload": {
+    "captureId": "66666666-6666-4666-8666-666666666666",
+    "capturedAt": "2026-08-14T08:00:00Z",
+    "sourceUrl": "https://jobs.example.invalid/position/1",
+    "sourceType": "site-adapter",
+    "adapterId": "synthetic-v1",
+    "title": "合成岗位",
+    "company": "合成公司",
+    "location": null,
+    "rawText": "这是匿名合成的岗位正文，不来自真实招聘页面。",
+    "userConfirmed": true
+  },
+  "consumedAt": null
+}

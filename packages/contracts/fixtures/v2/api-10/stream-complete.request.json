@@ -1,0 +1,133 @@
+{
+  "provider": {
+    "providerId": "kimi",
+    "model": "synthetic-model",
+    "parameters": {}
+  },
+  "outputLanguage": "zh-CN",
+  "input": {
+    "resume": {
+      "id": "22222222-2222-4222-8222-222222222222",
+      "content": {
+        "basics": {
+          "fullName": "林示例",
+          "headline": "后端工程师",
+          "email": "synthetic@example.invalid",
+          "phone": null,
+          "location": "上海",
+          "summary": "专注于可靠的服务端工程。",
+          "links": []
+        },
+        "targetRoles": [
+          "后端工程师"
+        ],
+        "work": [
+          {
+            "itemId": "33333333-3333-4333-8333-333333333333",
+            "title": "示例科技有限公司",
+            "subtitle": "后端工程师",
+            "startDate": {
+              "year": 2023,
+              "month": 1
+            },
+            "endDate": null,
+            "current": true,
+            "bullets": [
+              "将批处理耗时从 30 分钟降至 12 分钟"
+            ],
+            "keywords": [
+              "TypeScript",
+              "Node.js"
+            ],
+            "details": {}
+          }
+        ],
+        "projects": [],
+        "education": [
+          {
+            "itemId": "33333333-3333-4333-8333-333333333333",
+            "title": "示例科技有限公司",
+            "subtitle": "后端工程师",
+            "startDate": {
+              "year": 2023,
+              "month": 1
+            },
+            "endDate": null,
+            "current": true,
+            "bullets": [
+              "将批处理耗时从 30 分钟降至 12 分钟"
+            ],
+            "keywords": [
+              "TypeScript",
+              "Node.js"
+            ],
+            "details": {}
+          }
+        ],
+        "skills": [
+          {
+            "itemId": "33333333-3333-4333-8333-333333333333",
+            "title": "工程技能",
+            "subtitle": "",
+            "startDate": null,
+            "endDate": null,
+            "current": false,
+            "bullets": [
+              "TypeScript",
+              "Node.js"
+            ],
+            "keywords": [
+              "TypeScript",
+              "Node.js"
+            ],
+            "details": {}
+          }
+        ],
+        "certifications": [],
+        "awards": [],
+        "languages": [],
+        "customSections": []
+      }
+    },
+    "jd": {
+      "id": "22222222-2222-4222-8222-222222222222",
+      "title": "后端工程师",
+      "company": "合成招聘公司",
+      "rawText": "负责 Node.js 服务开发，要求 TypeScript 与 API 设计经验。",
+      "responsibilities": [
+        "开发可靠服务"
+      ],
+      "requirements": [
+        "熟悉 TypeScript"
+      ],
+      "preferredQualifications": [],
+      "hardSkills": [
+        "TypeScript",
+        "Node.js"
+      ],
+      "softSkills": [
+        "沟通协作"
+      ],
+      "education": [
+        "本科及以上学历"
+      ],
+      "experienceYears": {
+        "minimumYears": 3,
+        "maximumYears": null,
+        "rawText": "3 年以上"
+      },
+      "languageRequirements": [
+        "英语可读写"
+      ],
+      "keywords": [
+        "TypeScript",
+        "Node.js"
+      ]
+    },
+    "targetDurationSec": 60,
+    "tone": "专业",
+    "focus": [
+      "性能优化"
+    ]
+  }
+}

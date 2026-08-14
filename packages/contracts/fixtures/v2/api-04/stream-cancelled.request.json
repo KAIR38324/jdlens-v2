@@ -1,0 +1,23 @@
+{
+  "provider": {
+    "providerId": "kimi",
+    "model": "synthetic-model",
+    "parameters": {}
+  },
+  "outputLanguage": "zh-CN",
+  "input": {
+    "blocks": [
+      {
+        "blockId": "33333333-3333-4333-8333-333333333333",
+        "blockIndex": 0,
+        "pageNumber": 1,
+        "text": "林示例 后端工程师 TypeScript",
+        "bbox": null,
+        "styleHints": [],
+        "confidence": 0.98,
+        "warnings": []
+      }
+    ],
+    "userHints": ""
+  }
+}

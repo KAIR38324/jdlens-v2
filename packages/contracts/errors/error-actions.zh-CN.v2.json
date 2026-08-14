@@ -1,0 +1,192 @@
+{
+  "contractVersion": "2.0.0",
+  "locale": "zh-CN",
+  "actions": {
+    "VALIDATION_REQUIRED": {
+      "title": "必填字段缺失",
+      "preserveInput": true,
+      "primaryAction": "检查输入",
+      "fallbackAction": "查看字段提示"
+    },
+    "VALIDATION_SCHEMA": {
+      "title": "请求字段未通过校验",
+      "preserveInput": true,
+      "primaryAction": "检查输入",
+      "fallbackAction": "查看字段提示"
+    },
+    "VALIDATION_UNSUPPORTED_MEDIA_TYPE": {
+      "title": "不支持的媒体类型",
+      "preserveInput": true,
+      "primaryAction": "检查输入",
+      "fallbackAction": "查看字段提示"
+    },
+    "VALIDATION_PAYLOAD_TOO_LARGE": {
+      "title": "请求超过允许上限",
+      "preserveInput": true,
+      "primaryAction": "检查输入",
+      "fallbackAction": "查看字段提示"
+    },
+    "AI_KEY_MISSING": {
+      "title": "未提供 AI Key",
+      "preserveInput": true,
+      "primaryAction": "打开 AI 设置",
+      "fallbackAction": "查看字段提示"
+    },
+    "AI_KEY_INVALID": {
+      "title": "AI Key 无效",
+      "preserveInput": true,
+      "primaryAction": "打开 AI 设置",
+      "fallbackAction": "查看字段提示"
+    },
+    "AI_KEY_PERMISSION_DENIED": {
+      "title": "AI Key 权限不足",
+      "preserveInput": true,
+      "primaryAction": "打开 AI 设置",
+      "fallbackAction": "查看字段提示"
+    },
+    "PROVIDER_MODEL_NOT_FOUND": {
+      "title": "模型不存在",
+      "preserveInput": true,
+      "primaryAction": "检查输入",
+      "fallbackAction": "查看字段提示"
+    },
+    "PROVIDER_BALANCE_INSUFFICIENT": {
+      "title": "供应商余额不足",
+      "preserveInput": true,
+      "primaryAction": "检查输入",
+      "fallbackAction": "查看字段提示"
+    },
+    "PROVIDER_CONTENT_POLICY": {
+      "title": "内容被供应商安全策略拒绝",
+      "preserveInput": true,
+      "primaryAction": "检查输入",
+      "fallbackAction": "查看字段提示"
+    },
+    "PROVIDER_RESPONSE_INVALID": {
+      "title": "供应商结构化响应无效",
+      "preserveInput": true,
+      "primaryAction": "重试",
+      "fallbackAction": "查看字段提示"
+    },
+    "PROVIDER_UNAVAILABLE": {
+      "title": "供应商暂时不可用",
+      "preserveInput": true,
+      "primaryAction": "重试",
+      "fallbackAction": "查看字段提示"
+    },
+    "RATE_LIMITED": {
+      "title": "请求受到限流",
+      "preserveInput": true,
+      "primaryAction": "重试",
+      "fallbackAction": "查看字段提示"
+    },
+    "NETWORK_DNS_FAILED": {
+      "title": "DNS 解析失败",
+      "preserveInput": true,
+      "primaryAction": "重试",
+      "fallbackAction": "查看字段提示"
+    },
+    "NETWORK_CONNECTION_FAILED": {
+      "title": "连接上游失败",
+      "preserveInput": true,
+      "primaryAction": "重试",
+      "fallbackAction": "查看字段提示"
+    },
+    "NETWORK_UPSTREAM_RESET": {
+      "title": "上游连接中断",
+      "preserveInput": true,
+      "primaryAction": "重试",
+      "fallbackAction": "查看字段提示"
+    },
+    "PARSE_FILE_UNSUPPORTED": {
+      "title": "文件结构不受支持",
+      "preserveInput": true,
+      "primaryAction": "检查输入",
+      "fallbackAction": "改用向导"
+    },
+    "PARSE_FILE_ENCRYPTED": {
+      "title": "文件已加密",
+      "preserveInput": true,
+      "primaryAction": "检查输入",
+      "fallbackAction": "改用向导"
+    },
+    "PARSE_FILE_CORRUPT": {
+      "title": "文件已损坏",
+      "preserveInput": true,
+      "primaryAction": "检查输入",
+      "fallbackAction": "改用向导"
+    },
+    "PARSE_FILE_NO_TEXT": {
+      "title": "文件没有可提取文本",
+      "preserveInput": true,
+      "primaryAction": "检查输入",
+      "fallbackAction": "改用向导"
+    },
+    "PARSE_FILE_ORDER_UNCERTAIN": {
+      "title": "文本顺序需要重点校对",
+      "preserveInput": true,
+      "primaryAction": "检查输入",
+      "fallbackAction": "改用向导"
+    },
+    "PARSE_URL_FETCH_FAILED": {
+      "title": "网页抓取失败",
+      "preserveInput": true,
+      "primaryAction": "重试",
+      "fallbackAction": "粘贴正文"
+    },
+    "PARSE_AI_OUTPUT_INVALID": {
+      "title": "AI 解析结果结构无效",
+      "preserveInput": true,
+      "primaryAction": "重试",
+      "fallbackAction": "查看字段提示"
+    },
+    "SECURITY_URL_SCHEME_BLOCKED": {
+      "title": "URL 协议被阻断",
+      "preserveInput": true,
+      "primaryAction": "检查输入",
+      "fallbackAction": "查看字段提示"
+    },
+    "SECURITY_PRIVATE_ADDRESS_BLOCKED": {
+      "title": "私有或受限地址被阻断",
+      "preserveInput": true,
+      "primaryAction": "检查输入",
+      "fallbackAction": "查看字段提示"
+    },
+    "SECURITY_REDIRECT_BLOCKED": {
+      "title": "重定向目标被阻断",
+      "preserveInput": true,
+      "primaryAction": "检查输入",
+      "fallbackAction": "查看字段提示"
+    },
+    "SECURITY_FILE_SIGNATURE_MISMATCH": {
+      "title": "文件类型与签名不一致",
+      "preserveInput": true,
+      "primaryAction": "检查输入",
+      "fallbackAction": "查看字段提示"
+    },
+    "SECURITY_MALICIOUS_DOCUMENT": {
+      "title": "文档被判定为恶意输入",
+      "preserveInput": true,
+      "primaryAction": "检查输入",
+      "fallbackAction": "查看字段提示"
+    },
+    "SECURITY_ENDPOINT_BLOCKED": {
+      "title": "Provider 端点被安全策略阻断",
+      "preserveInput": true,
+      "primaryAction": "检查输入",
+      "fallbackAction": "查看字段提示"
+    },
+    "TIMEOUT": {
+      "title": "请求超时",
+      "preserveInput": true,
+      "primaryAction": "重试",
+      "fallbackAction": "查看字段提示"
+    },
+    "INTERNAL_ERROR": {
+      "title": "服务内部错误",
+      "preserveInput": true,
+      "primaryAction": "重试",
+      "fallbackAction": "查看字段提示"
+    }
+  }
+}

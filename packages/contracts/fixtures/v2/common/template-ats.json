@@ -1,0 +1,21 @@
+{
+  "id": "template-ats",
+  "version": "2.0.0",
+  "name": "Synthetic ats template",
+  "supportedLanguages": [
+    "zh-CN",
+    "en-US"
+  ],
+  "scenarios": [
+    "ats"
+  ],
+  "supportedPaper": [
+    "A4",
+    "Letter"
+  ],
+  "rendererVersion": "2.0.0",
+  "designRationale": "ATS-friendly single-column hierarchy.",
+  "columns": 1,
+  "density": "medium",
+  "atsRisk": "low"
+}

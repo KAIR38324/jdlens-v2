@@ -1,0 +1,21 @@
+{
+  "id": "template-creative-product",
+  "version": "2.0.0",
+  "name": "Synthetic creative-product template",
+  "supportedLanguages": [
+    "zh-CN",
+    "en-US"
+  ],
+  "scenarios": [
+    "creative-product"
+  ],
+  "supportedPaper": [
+    "A4",
+    "Letter"
+  ],
+  "rendererVersion": "2.0.0",
+  "designRationale": "Portfolio narrative balances readability and expression.",
+  "columns": 2,
+  "density": "medium",
+  "atsRisk": "medium"
+}

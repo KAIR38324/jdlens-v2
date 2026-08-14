@@ -1,0 +1,55 @@
+{
+  "contractVersion": "2.0.0",
+  "warnings": [
+    {
+      "code": "PARSE_FILE_ORDER_UNCERTAIN",
+      "severity": "review_required",
+      "message": "文本块阅读顺序可信度较低，需要重点校对"
+    },
+    {
+      "code": "CONTEXT_TRUNCATED",
+      "severity": "warning",
+      "message": "上下文已按契约优先级截断"
+    },
+    {
+      "code": "CAPABILITY_DEGRADED",
+      "severity": "warning",
+      "message": "当前模型能力受限，结果采用兼容路径生成"
+    },
+    {
+      "code": "FETCH_CONTENT_LOW_CONFIDENCE",
+      "severity": "review_required",
+      "message": "网页正文提取可信度较低，请与原页面核对"
+    },
+    {
+      "code": "STRUCTURE_PARTIAL",
+      "severity": "review_required",
+      "message": "仅完成部分结构化，未归类内容已保留"
+    },
+    {
+      "code": "FACT_ITEM_DROPPED",
+      "severity": "warning",
+      "message": "事实校验未通过的单项已从候选结果移除"
+    },
+    {
+      "code": "PROVIDER_CAPABILITY_LIMITED",
+      "severity": "info",
+      "message": "供应商未提供部分可选能力"
+    },
+    {
+      "code": "USAGE_UNAVAILABLE",
+      "severity": "info",
+      "message": "供应商未返回用量统计"
+    },
+    {
+      "code": "PARTIAL_RESULT",
+      "severity": "review_required",
+      "message": "请求仅产生部分可用结果"
+    },
+    {
+      "code": "NORMALIZATION_APPLIED",
+      "severity": "info",
+      "message": "仅进行了不改变事实的格式规范化"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "provider": {
+    "providerId": "kimi",
+    "model": "synthetic-model",
+    "parameters": {}
+  },
+  "outputLanguage": "zh-CN",
+  "input": {
+    "jd": {
+      "id": "22222222-2222-4222-8222-222222222222",
+      "title": "后端工程师",
+      "company": "合成招聘公司",
+      "rawText": "负责 Node.js 服务开发，要求 TypeScript 与 API 设计经验。",
+      "responsibilities": [
+        "开发可靠服务"
+      ],
+      "requirements": [
+        "熟悉 TypeScript"
+      ],
+      "preferredQualifications": [],
+      "hardSkills": [
+        "TypeScript",
+        "Node.js"
+      ],
+      "softSkills": [
+        "沟通协作"
+      ],
+      "education": [
+        "本科及以上学历"
+      ],
+      "experienceYears": {
+        "minimumYears": 3,
+        "maximumYears": null,
+        "rawText": "3 年以上"
+      },
+      "languageRequirements": [
+        "英语可读写"
+      ],
+      "keywords": [
+        "TypeScript",
+        "Node.js"
+      ]
+    },
+    "confirmedFields": {}
+  }
+}

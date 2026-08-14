@@ -1,0 +1,13 @@
+{
+  "provider": {
+    "providerId": "kimi",
+    "model": "synthetic-model",
+    "parameters": {}
+  },
+  "outputLanguage": "zh-CN",
+  "promptVersion": "2.0.0-prompt.1",
+  "probe": {
+    "requireJson": true,
+    "requireStreaming": true
+  }
+}

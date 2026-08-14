@@ -1,0 +1,20 @@
+{
+  "name": "@jdlens/contracts",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "JDLens V2.0 frozen shared contract",
+  "license": "MIT",
+  "scripts": {
+    "generate": "node scripts/generate-contracts.mjs",
+    "lint": "node scripts/lint-contracts.mjs",
+    "validate": "node scripts/validate-contracts.mjs",
+    "check:breaking": "node scripts/check-breaking.mjs",
+    "freeze:baseline": "node scripts/freeze-baseline.mjs",
+    "check": "npm run generate && npm run lint && npm run validate && npm run check:breaking"
+  },
+  "devDependencies": {
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1"
+  }
+}

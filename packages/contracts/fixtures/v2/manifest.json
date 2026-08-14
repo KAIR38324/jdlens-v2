@@ -1,0 +1,2486 @@
+{
+  "contractVersion": "2.0.0",
+  "status": "contract-frozen",
+  "generatedAt": "2026-08-14T00:00:00Z",
+  "sourceHashes": {
+    "PRD-V2.0-P00.md": "63c3427facf171566e2d25106fff872b3dbbacf61c7a921d7185b961438b89e7",
+    "TRD-Backend-V2.0.md": "1e61f79e087a749b151984e58fd3b8d52bb31dc17923c7ecbd44f15e1f76dc7e",
+    "TRD-Frontend-V2.0.md": "f5de378814cb4095a5a52af416ba7b93cd33ee66eab6c818d7f5bd1de9041cbc",
+    "M0-Frontend-Contract-Review.md": "3dc110801a9c26af036d5a839d60c39be7bfd0a8a7d6a120f910038e622f6684",
+    "M0-Frontend-Contract-Candidate-Review.md": "8bc89218a3a83d258b9db8d507c7a9cac82ba9bcce9490723b6fb96ee5668846",
+    "M0-Frontend-Contract-Delta-Review.md": "539c800a7ef870537797ec9e9e4718fbbb77010779e32e3d4c482990a8ad2375"
+  },
+  "fixtures": [
+    {
+      "source": "synthetic",
+      "id": "common-zh-tech-resume",
+      "capability": "COMMON",
+      "scenario": "success",
+      "responseFile": "common/zh-tech-resume.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "Resume"
+      ],
+      "tags": [
+        "common"
+      ],
+      "sha256": {
+        "response": "1570c5645c48ff1499245ab10a72e2fa66f13144a4fd64823d42f36506875724"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "common-zh-campus-resume",
+      "capability": "COMMON",
+      "scenario": "success",
+      "responseFile": "common/zh-campus-resume.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "Resume"
+      ],
+      "tags": [
+        "common"
+      ],
+      "sha256": {
+        "response": "475b8d75a2071608ff2c57d897da96c723581b92433425c768a47ce6a0d6e143"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "common-en-resume",
+      "capability": "COMMON",
+      "scenario": "success",
+      "responseFile": "common/en-resume.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "Resume"
+      ],
+      "tags": [
+        "common"
+      ],
+      "sha256": {
+        "response": "33a94230e0c7dd48a8ad6f3b8ae63b896f1912b56c7287a726777732789bd46e"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "common-mixed-resume",
+      "capability": "COMMON",
+      "scenario": "success",
+      "responseFile": "common/mixed-resume.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "Resume"
+      ],
+      "tags": [
+        "common"
+      ],
+      "sha256": {
+        "response": "12ae3f4d31829c93895de978db5a3a5de20ae0ae0919f70d7cec820eaf00b019"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "common-jd-complete",
+      "capability": "COMMON",
+      "scenario": "success",
+      "responseFile": "common/jd-complete.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "JD"
+      ],
+      "tags": [
+        "common"
+      ],
+      "sha256": {
+        "response": "c59ba26de41cd97150f6eca8c1ca0e5cfc844a38d74549748f2f7a9904b590ed"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "common-jd-short",
+      "capability": "COMMON",
+      "scenario": "success",
+      "responseFile": "common/jd-short.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "JD"
+      ],
+      "tags": [
+        "common"
+      ],
+      "sha256": {
+        "response": "650d82503a6eff0ba2972e141941fda643d1964be81ace215aba3d2d005fd170"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "common-jd-mismatch",
+      "capability": "COMMON",
+      "scenario": "success",
+      "responseFile": "common/jd-mismatch.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "JD"
+      ],
+      "tags": [
+        "common"
+      ],
+      "sha256": {
+        "response": "56c271a2ff79e297e6dc6eae74ed97c1d15ca51792c8497b2a235fe6137273ec"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "extension-boss",
+      "capability": "EXTENSION",
+      "scenario": "capture",
+      "responseFile": "extensions/boss.capture.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "CapturePayload"
+      ],
+      "tags": [
+        "extension",
+        "synthetic",
+        "boss"
+      ],
+      "sha256": {
+        "response": "436a9e9c38e163caf407bf51b856f3cda78f5468249a6ae200ec96b04bcea3bc"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "extension-liepin",
+      "capability": "EXTENSION",
+      "scenario": "capture",
+      "responseFile": "extensions/liepin.capture.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "CapturePayload"
+      ],
+      "tags": [
+        "extension",
+        "synthetic",
+        "liepin"
+      ],
+      "sha256": {
+        "response": "c26e3518ffc2edb9f117bd68e77995d4b7483fc845e77e09024571a4c8a5ed2f"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "extension-lagou",
+      "capability": "EXTENSION",
+      "scenario": "capture",
+      "responseFile": "extensions/lagou.capture.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "CapturePayload"
+      ],
+      "tags": [
+        "extension",
+        "synthetic",
+        "lagou"
+      ],
+      "sha256": {
+        "response": "cf1235f9b1ba23d162a252cd494f011a8f57d9e5227ed963de588ac8ea858a67"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "extension-linkedin",
+      "capability": "EXTENSION",
+      "scenario": "capture",
+      "responseFile": "extensions/linkedin.capture.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "CapturePayload"
+      ],
+      "tags": [
+        "extension",
+        "synthetic",
+        "linkedin"
+      ],
+      "sha256": {
+        "response": "c8283aab84a07f3905008b1db94e13b84f6f3b987e8801309cb746f44950a23e"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "extension-generic-selection",
+      "capability": "EXTENSION",
+      "scenario": "capture",
+      "responseFile": "extensions/generic-selection.capture.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "CapturePayload"
+      ],
+      "tags": [
+        "extension",
+        "synthetic",
+        "generic-selection"
+      ],
+      "sha256": {
+        "response": "b1e7852b12056d5bed8491a83b6c49d041af6c44b89d14f96f96bb4f453a1017"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "common-template-ats",
+      "capability": "COMMON",
+      "scenario": "template",
+      "responseFile": "common/template-ats.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "TemplateDescriptor"
+      ],
+      "tags": [
+        "common",
+        "template",
+        "ats"
+      ],
+      "sha256": {
+        "response": "33f0e0f27b2d812d460ea5a89649961532ddb6504103575bb6dbacc00b2130e3"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "common-template-engineering",
+      "capability": "COMMON",
+      "scenario": "template",
+      "responseFile": "common/template-engineering.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "TemplateDescriptor"
+      ],
+      "tags": [
+        "common",
+        "template",
+        "engineering"
+      ],
+      "sha256": {
+        "response": "47b5c6daa9762083c721af291d056550fc0f80e261eae587d43f3e5814cb801c"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "common-template-consulting",
+      "capability": "COMMON",
+      "scenario": "template",
+      "responseFile": "common/template-consulting.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "TemplateDescriptor"
+      ],
+      "tags": [
+        "common",
+        "template",
+        "consulting"
+      ],
+      "sha256": {
+        "response": "94ba7828b75f3ed0dbb795892d89edb9dcabf0787d33ad5a1b1509bdef936dd1"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "common-template-campus-academic",
+      "capability": "COMMON",
+      "scenario": "template",
+      "responseFile": "common/template-campus-academic.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "TemplateDescriptor"
+      ],
+      "tags": [
+        "common",
+        "template",
+        "campus-academic"
+      ],
+      "sha256": {
+        "response": "d2aa29e4aa694ca7992101c8d5ceeb713107a5fe3bc846dfe306457c6a50ee6e"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "common-template-creative-product",
+      "capability": "COMMON",
+      "scenario": "template",
+      "responseFile": "common/template-creative-product.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "TemplateDescriptor"
+      ],
+      "tags": [
+        "common",
+        "template",
+        "creative-product"
+      ],
+      "sha256": {
+        "response": "47080f28ab6fd33d9a08beeef2b55f37bcf2624122610812e6c79d1a2d275686"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "common-template-international-bilingual",
+      "capability": "COMMON",
+      "scenario": "template",
+      "responseFile": "common/template-international-bilingual.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "TemplateDescriptor"
+      ],
+      "tags": [
+        "common",
+        "template",
+        "international-bilingual"
+      ],
+      "sha256": {
+        "response": "8d312752c6278516a9b21baad5a714219455616d4f15acdedebb750b3a7aa36d"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "extension-handoff-https-origin",
+      "capability": "EXTENSION",
+      "scenario": "handoff-https-origin",
+      "responseFile": "extensions/handoff-https-origin.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "ExtensionHandoff"
+      ],
+      "tags": [
+        "extension",
+        "handoff"
+      ],
+      "validationContext": {
+        "receivingOrigin": "https://app.example.invalid",
+        "presentedNonce": "0123456789abcdef0123456789abcdef",
+        "now": "2026-08-14T08:01:00Z"
+      },
+      "expectValidationFailure": false,
+      "sha256": {
+        "response": "546801e8ff7a47e3ef8d916f9fbc3df3b46d182b45740d3e7f5c16cb915eae56"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "extension-handoff-local-origin",
+      "capability": "EXTENSION",
+      "scenario": "handoff-local-origin",
+      "responseFile": "extensions/handoff-local-origin.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "ExtensionHandoff"
+      ],
+      "tags": [
+        "extension",
+        "handoff"
+      ],
+      "validationContext": {
+        "receivingOrigin": "http://localhost:3000",
+        "presentedNonce": "0123456789abcdef0123456789abcdef",
+        "now": "2026-08-14T08:01:00Z"
+      },
+      "expectValidationFailure": false,
+      "sha256": {
+        "response": "0e7686b45f367f8ddbf5e8563c298ea5607fe0c6480e9a0ab2db1aa173ab9df5"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "extension-handoff-invalid-nonce-format",
+      "capability": "EXTENSION",
+      "scenario": "handoff-invalid-nonce-format",
+      "responseFile": "extensions/handoff-invalid-nonce-format.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "ExtensionHandoff"
+      ],
+      "tags": [
+        "extension",
+        "handoff"
+      ],
+      "validationContext": {
+        "receivingOrigin": "https://app.example.invalid",
+        "presentedNonce": "not-a-128-bit-hex-nonce",
+        "now": "2026-08-14T08:01:00Z"
+      },
+      "expectValidationFailure": true,
+      "sha256": {
+        "response": "e6b6a3c37bfc1838db682a5c510a2c392a118d7d1155855776966a578192380c"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "extension-handoff-target-origin-path",
+      "capability": "EXTENSION",
+      "scenario": "handoff-target-origin-path",
+      "responseFile": "extensions/handoff-target-origin-path.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "ExtensionHandoff"
+      ],
+      "tags": [
+        "extension",
+        "handoff"
+      ],
+      "validationContext": {
+        "receivingOrigin": "https://app.example.invalid/handoff?from=extension#capture",
+        "presentedNonce": "0123456789abcdef0123456789abcdef",
+        "now": "2026-08-14T08:01:00Z"
+      },
+      "expectValidationFailure": true,
+      "sha256": {
+        "response": "57aa596497ca1a40d3e97692ac566549f5b3694beed80c0e96c77d2bb4c150fa"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "extension-handoff-presented-nonce-mismatch",
+      "capability": "EXTENSION",
+      "scenario": "handoff-presented-nonce-mismatch",
+      "responseFile": "extensions/handoff-presented-nonce-mismatch.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "ExtensionHandoff"
+      ],
+      "tags": [
+        "extension",
+        "handoff"
+      ],
+      "validationContext": {
+        "receivingOrigin": "https://app.example.invalid",
+        "presentedNonce": "fedcba9876543210fedcba9876543210",
+        "now": "2026-08-14T08:01:00Z"
+      },
+      "expectValidationFailure": true,
+      "sha256": {
+        "response": "546801e8ff7a47e3ef8d916f9fbc3df3b46d182b45740d3e7f5c16cb915eae56"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "extension-handoff-receiving-origin-mismatch",
+      "capability": "EXTENSION",
+      "scenario": "handoff-receiving-origin-mismatch",
+      "responseFile": "extensions/handoff-receiving-origin-mismatch.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "ExtensionHandoff"
+      ],
+      "tags": [
+        "extension",
+        "handoff"
+      ],
+      "validationContext": {
+        "receivingOrigin": "https://other.example.invalid",
+        "presentedNonce": "0123456789abcdef0123456789abcdef",
+        "now": "2026-08-14T08:01:00Z"
+      },
+      "expectValidationFailure": true,
+      "sha256": {
+        "response": "546801e8ff7a47e3ef8d916f9fbc3df3b46d182b45740d3e7f5c16cb915eae56"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "extension-handoff-expired",
+      "capability": "EXTENSION",
+      "scenario": "handoff-expired",
+      "responseFile": "extensions/handoff-expired.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "ExtensionHandoff"
+      ],
+      "tags": [
+        "extension",
+        "handoff"
+      ],
+      "validationContext": {
+        "receivingOrigin": "https://app.example.invalid",
+        "presentedNonce": "0123456789abcdef0123456789abcdef",
+        "now": "2026-08-14T08:05:00Z"
+      },
+      "expectValidationFailure": true,
+      "sha256": {
+        "response": "546801e8ff7a47e3ef8d916f9fbc3df3b46d182b45740d3e7f5c16cb915eae56"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "extension-handoff-replay",
+      "capability": "EXTENSION",
+      "scenario": "handoff-replay",
+      "responseFile": "extensions/handoff-replay.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "ExtensionHandoff"
+      ],
+      "tags": [
+        "extension",
+        "handoff"
+      ],
+      "validationContext": {
+        "receivingOrigin": "https://app.example.invalid",
+        "presentedNonce": "0123456789abcdef0123456789abcdef",
+        "now": "2026-08-14T08:01:00Z"
+      },
+      "expectValidationFailure": true,
+      "sha256": {
+        "response": "11055680c5c3478fab59289f46b385acc94e8d19b59cc9ca6948ae995f43f35e"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-01-success",
+      "capability": "API-01",
+      "scenario": "success",
+      "requestFile": "api-01/success.request.json",
+      "responseFile": "api-01/success.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "ConnectionTestRequest",
+        "API01SuccessResponse"
+      ],
+      "tags": [
+        "success"
+      ],
+      "sha256": {
+        "request": "539832e1a149da34278b76dec9d64d55df9d95e4e8c6629b20bfc76e549e8f57",
+        "response": "59ab269a40224645f5c446c8a55a60891a305f9206088eef81a6722291fc4cdb"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-01-structure-error",
+      "capability": "API-01",
+      "scenario": "structure-error",
+      "requestFile": "api-01/structure-error.request.json",
+      "responseFile": "api-01/structure-error.response.json",
+      "expectedStatus": 400,
+      "schemaIds": [
+        "ConnectionTestRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "non-retryable"
+      ],
+      "sha256": {
+        "request": "539832e1a149da34278b76dec9d64d55df9d95e4e8c6629b20bfc76e549e8f57",
+        "response": "d2bf5eff9d10ee2f7ee3a77eea41923e8cf7e6a027ecafed1a946aa09cd137f8"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-01-retryable-error",
+      "capability": "API-01",
+      "scenario": "retryable-error",
+      "requestFile": "api-01/retryable-error.request.json",
+      "responseFile": "api-01/retryable-error.response.json",
+      "expectedStatus": 503,
+      "schemaIds": [
+        "ConnectionTestRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "retryable"
+      ],
+      "sha256": {
+        "request": "539832e1a149da34278b76dec9d64d55df9d95e4e8c6629b20bfc76e549e8f57",
+        "response": "dc746c7e1670ced432618cfb3acad6e0aa664a236937b09a2853da7d791f61f9"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-02-success",
+      "capability": "API-02",
+      "scenario": "success",
+      "requestFile": "api-02/success.request.json",
+      "responseFile": "api-02/success.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "ResumeFieldAssistRequest",
+        "API02SuccessResponse"
+      ],
+      "tags": [
+        "success"
+      ],
+      "sha256": {
+        "request": "76b358e3b1e0941f06dc5c074d5204b31a72dbb863cc770050d998175c3a8f39",
+        "response": "1d61c45699c033dbc908c5b56ac220cbfda60f1e14f8b3b7538d4d1596b39a64"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-02-structure-error",
+      "capability": "API-02",
+      "scenario": "structure-error",
+      "requestFile": "api-02/structure-error.request.json",
+      "responseFile": "api-02/structure-error.response.json",
+      "expectedStatus": 400,
+      "schemaIds": [
+        "ResumeFieldAssistRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "non-retryable"
+      ],
+      "sha256": {
+        "request": "76b358e3b1e0941f06dc5c074d5204b31a72dbb863cc770050d998175c3a8f39",
+        "response": "d2bf5eff9d10ee2f7ee3a77eea41923e8cf7e6a027ecafed1a946aa09cd137f8"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-02-retryable-error",
+      "capability": "API-02",
+      "scenario": "retryable-error",
+      "requestFile": "api-02/retryable-error.request.json",
+      "responseFile": "api-02/retryable-error.response.json",
+      "expectedStatus": 503,
+      "schemaIds": [
+        "ResumeFieldAssistRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "retryable"
+      ],
+      "sha256": {
+        "request": "76b358e3b1e0941f06dc5c074d5204b31a72dbb863cc770050d998175c3a8f39",
+        "response": "dc746c7e1670ced432618cfb3acad6e0aa664a236937b09a2853da7d791f61f9"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-02-stream-complete",
+      "capability": "API-02",
+      "scenario": "stream-complete",
+      "requestFile": "api-02/stream-complete.request.json",
+      "streamFile": "api-02/stream-complete.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "completed",
+      "schemaIds": [
+        "ResumeFieldAssistRequest",
+        "API02StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "completed"
+      ],
+      "sha256": {
+        "request": "76b358e3b1e0941f06dc5c074d5204b31a72dbb863cc770050d998175c3a8f39",
+        "stream": "91fd2c58e0a0f8298fa89d8f3c09b138b0a95875dd08b96bd26f700c37b61785"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-02-stream-partial-failed",
+      "capability": "API-02",
+      "scenario": "stream-partial-failed",
+      "requestFile": "api-02/stream-partial-failed.request.json",
+      "streamFile": "api-02/stream-partial-failed.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "failed",
+      "schemaIds": [
+        "ResumeFieldAssistRequest",
+        "API02StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "failed"
+      ],
+      "sha256": {
+        "request": "76b358e3b1e0941f06dc5c074d5204b31a72dbb863cc770050d998175c3a8f39",
+        "stream": "a494882451c24d700d43c000826ba3f8a44699f625e29df4dc2a442f8af57bc2"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-02-stream-cancelled",
+      "capability": "API-02",
+      "scenario": "stream-cancelled",
+      "requestFile": "api-02/stream-cancelled.request.json",
+      "streamFile": "api-02/stream-cancelled.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "cancelled",
+      "schemaIds": [
+        "ResumeFieldAssistRequest",
+        "API02StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "cancelled"
+      ],
+      "sha256": {
+        "request": "76b358e3b1e0941f06dc5c074d5204b31a72dbb863cc770050d998175c3a8f39",
+        "stream": "b698a8eb9034f29bab07bc72cc9c7d0336a41cc11b0fc30ae84286f7550cdcff"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-03-success",
+      "capability": "API-03",
+      "scenario": "success",
+      "requestFile": "api-03/success.request.json",
+      "responseFile": "api-03/success.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "FileParseRequest",
+        "API03SuccessResponse"
+      ],
+      "tags": [
+        "success"
+      ],
+      "sha256": {
+        "request": "9d23aece0bbc32746af84d51a94bf8fc91c4d744aa22349251a9b3bfff3e7307",
+        "response": "37da30963d76cf4d6c0de3f3ee7f9eb461ca9d8626d054910a28e678dd06b0ca"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-03-structure-error",
+      "capability": "API-03",
+      "scenario": "structure-error",
+      "requestFile": "api-03/structure-error.request.json",
+      "responseFile": "api-03/structure-error.response.json",
+      "expectedStatus": 400,
+      "schemaIds": [
+        "FileParseRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "non-retryable"
+      ],
+      "sha256": {
+        "request": "9d23aece0bbc32746af84d51a94bf8fc91c4d744aa22349251a9b3bfff3e7307",
+        "response": "d2bf5eff9d10ee2f7ee3a77eea41923e8cf7e6a027ecafed1a946aa09cd137f8"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-03-retryable-error",
+      "capability": "API-03",
+      "scenario": "retryable-error",
+      "requestFile": "api-03/retryable-error.request.json",
+      "responseFile": "api-03/retryable-error.response.json",
+      "expectedStatus": 504,
+      "schemaIds": [
+        "FileParseRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "retryable"
+      ],
+      "sha256": {
+        "request": "9d23aece0bbc32746af84d51a94bf8fc91c4d744aa22349251a9b3bfff3e7307",
+        "response": "1a73553bf0105d90417088ca48d1b30dbbad187c0541543da12ba42a8096e600"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-04-success",
+      "capability": "API-04",
+      "scenario": "success",
+      "requestFile": "api-04/success.request.json",
+      "responseFile": "api-04/success.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "ResumeStructureRequest",
+        "API04SuccessResponse"
+      ],
+      "tags": [
+        "success"
+      ],
+      "sha256": {
+        "request": "738bdb03106b6a0c7b2071c0c9093302e786253192bd8e9e7e69a3b1edf41b55",
+        "response": "c6c8b5333a8da57ea8d3b24db9a393b964c46ad81b9a27423ea1d1398357b639"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-04-structure-error",
+      "capability": "API-04",
+      "scenario": "structure-error",
+      "requestFile": "api-04/structure-error.request.json",
+      "responseFile": "api-04/structure-error.response.json",
+      "expectedStatus": 400,
+      "schemaIds": [
+        "ResumeStructureRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "non-retryable"
+      ],
+      "sha256": {
+        "request": "738bdb03106b6a0c7b2071c0c9093302e786253192bd8e9e7e69a3b1edf41b55",
+        "response": "d2bf5eff9d10ee2f7ee3a77eea41923e8cf7e6a027ecafed1a946aa09cd137f8"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-04-retryable-error",
+      "capability": "API-04",
+      "scenario": "retryable-error",
+      "requestFile": "api-04/retryable-error.request.json",
+      "responseFile": "api-04/retryable-error.response.json",
+      "expectedStatus": 503,
+      "schemaIds": [
+        "ResumeStructureRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "retryable"
+      ],
+      "sha256": {
+        "request": "738bdb03106b6a0c7b2071c0c9093302e786253192bd8e9e7e69a3b1edf41b55",
+        "response": "dc746c7e1670ced432618cfb3acad6e0aa664a236937b09a2853da7d791f61f9"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-04-stream-complete",
+      "capability": "API-04",
+      "scenario": "stream-complete",
+      "requestFile": "api-04/stream-complete.request.json",
+      "streamFile": "api-04/stream-complete.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "completed",
+      "schemaIds": [
+        "ResumeStructureRequest",
+        "API04StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "completed"
+      ],
+      "sha256": {
+        "request": "738bdb03106b6a0c7b2071c0c9093302e786253192bd8e9e7e69a3b1edf41b55",
+        "stream": "0a189d7fb501e1f9ac218315ad34744945f607f553b67df1142dbb2a759d1baf"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-04-stream-partial-failed",
+      "capability": "API-04",
+      "scenario": "stream-partial-failed",
+      "requestFile": "api-04/stream-partial-failed.request.json",
+      "streamFile": "api-04/stream-partial-failed.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "failed",
+      "schemaIds": [
+        "ResumeStructureRequest",
+        "API04StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "failed"
+      ],
+      "sha256": {
+        "request": "738bdb03106b6a0c7b2071c0c9093302e786253192bd8e9e7e69a3b1edf41b55",
+        "stream": "c28bc04223125ec6e19e73b42b4f46a73cfac30c4eac2741a281fba0adc5ebc6"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-04-stream-cancelled",
+      "capability": "API-04",
+      "scenario": "stream-cancelled",
+      "requestFile": "api-04/stream-cancelled.request.json",
+      "streamFile": "api-04/stream-cancelled.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "cancelled",
+      "schemaIds": [
+        "ResumeStructureRequest",
+        "API04StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "cancelled"
+      ],
+      "sha256": {
+        "request": "738bdb03106b6a0c7b2071c0c9093302e786253192bd8e9e7e69a3b1edf41b55",
+        "stream": "3c2eae7eb64abf90dc09db464b852ce3afc01890da9795cb2ec0f62b70b2026a"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-05-success",
+      "capability": "API-05",
+      "scenario": "success",
+      "requestFile": "api-05/success.request.json",
+      "responseFile": "api-05/success.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "JdFetchRequest",
+        "API05SuccessResponse"
+      ],
+      "tags": [
+        "success"
+      ],
+      "sha256": {
+        "request": "74ef0686ad20e72a6ab34de04f02b804674603a15952bec1922d1e77ada4dbed",
+        "response": "a2af11757f28abc4d297883dfc043b05b77c521522e58d8e1f9b8cbe5cd08b22"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-05-structure-error",
+      "capability": "API-05",
+      "scenario": "structure-error",
+      "requestFile": "api-05/structure-error.request.json",
+      "responseFile": "api-05/structure-error.response.json",
+      "expectedStatus": 400,
+      "schemaIds": [
+        "JdFetchRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "non-retryable"
+      ],
+      "sha256": {
+        "request": "74ef0686ad20e72a6ab34de04f02b804674603a15952bec1922d1e77ada4dbed",
+        "response": "d2bf5eff9d10ee2f7ee3a77eea41923e8cf7e6a027ecafed1a946aa09cd137f8"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-05-retryable-error",
+      "capability": "API-05",
+      "scenario": "retryable-error",
+      "requestFile": "api-05/retryable-error.request.json",
+      "responseFile": "api-05/retryable-error.response.json",
+      "expectedStatus": 422,
+      "schemaIds": [
+        "JdFetchRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "retryable"
+      ],
+      "sha256": {
+        "request": "74ef0686ad20e72a6ab34de04f02b804674603a15952bec1922d1e77ada4dbed",
+        "response": "a53c1293bd2c5b6b60584f84a29d35ea05348d4cc83e7b8daf6977dbddfff31c"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-06-success",
+      "capability": "API-06",
+      "scenario": "success",
+      "requestFile": "api-06/success.request.json",
+      "responseFile": "api-06/success.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "JdAnalyzeRequest",
+        "API06SuccessResponse"
+      ],
+      "tags": [
+        "success"
+      ],
+      "sha256": {
+        "request": "7b0ce17271c04e6044e0cba4c2b65ecade5fdc6d4e044fe546f455e8dc99abd4",
+        "response": "8bdae697dd88a99bf07ac48c4847a2003dd4c52f8c373f94daa51418eed0d58d"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-06-structure-error",
+      "capability": "API-06",
+      "scenario": "structure-error",
+      "requestFile": "api-06/structure-error.request.json",
+      "responseFile": "api-06/structure-error.response.json",
+      "expectedStatus": 400,
+      "schemaIds": [
+        "JdAnalyzeRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "non-retryable"
+      ],
+      "sha256": {
+        "request": "7b0ce17271c04e6044e0cba4c2b65ecade5fdc6d4e044fe546f455e8dc99abd4",
+        "response": "d2bf5eff9d10ee2f7ee3a77eea41923e8cf7e6a027ecafed1a946aa09cd137f8"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-06-retryable-error",
+      "capability": "API-06",
+      "scenario": "retryable-error",
+      "requestFile": "api-06/retryable-error.request.json",
+      "responseFile": "api-06/retryable-error.response.json",
+      "expectedStatus": 503,
+      "schemaIds": [
+        "JdAnalyzeRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "retryable"
+      ],
+      "sha256": {
+        "request": "7b0ce17271c04e6044e0cba4c2b65ecade5fdc6d4e044fe546f455e8dc99abd4",
+        "response": "dc746c7e1670ced432618cfb3acad6e0aa664a236937b09a2853da7d791f61f9"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-06-stream-complete",
+      "capability": "API-06",
+      "scenario": "stream-complete",
+      "requestFile": "api-06/stream-complete.request.json",
+      "streamFile": "api-06/stream-complete.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "completed",
+      "schemaIds": [
+        "JdAnalyzeRequest",
+        "API06StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "completed"
+      ],
+      "sha256": {
+        "request": "7b0ce17271c04e6044e0cba4c2b65ecade5fdc6d4e044fe546f455e8dc99abd4",
+        "stream": "e54330dde2beeed78538f4441372a0dcd045a37f1b26621071f20cbea1fa1dad"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-06-stream-partial-failed",
+      "capability": "API-06",
+      "scenario": "stream-partial-failed",
+      "requestFile": "api-06/stream-partial-failed.request.json",
+      "streamFile": "api-06/stream-partial-failed.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "failed",
+      "schemaIds": [
+        "JdAnalyzeRequest",
+        "API06StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "failed"
+      ],
+      "sha256": {
+        "request": "7b0ce17271c04e6044e0cba4c2b65ecade5fdc6d4e044fe546f455e8dc99abd4",
+        "stream": "5ccf21488610a23b123078a0e8fa0aa530bbc978c4090abfca77958244821899"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-06-stream-cancelled",
+      "capability": "API-06",
+      "scenario": "stream-cancelled",
+      "requestFile": "api-06/stream-cancelled.request.json",
+      "streamFile": "api-06/stream-cancelled.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "cancelled",
+      "schemaIds": [
+        "JdAnalyzeRequest",
+        "API06StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "cancelled"
+      ],
+      "sha256": {
+        "request": "7b0ce17271c04e6044e0cba4c2b65ecade5fdc6d4e044fe546f455e8dc99abd4",
+        "stream": "a6c5395b9a032d57db4502a3917b7aa999dc9edc8ad4e1cc7d00adfd9bea003e"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-07-success",
+      "capability": "API-07",
+      "scenario": "success",
+      "requestFile": "api-07/success.request.json",
+      "responseFile": "api-07/success.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "MatchReportRequest",
+        "API07SuccessResponse"
+      ],
+      "tags": [
+        "success"
+      ],
+      "sha256": {
+        "request": "ce151d3e1fcd4d68484dca673a812f1bb1c107138443f10a3443d22658d1fe77",
+        "response": "e7fdd19fa7731c6c6936ff4d98e19176b97ccb4b40d38f9324af22e37d1d934f"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-07-structure-error",
+      "capability": "API-07",
+      "scenario": "structure-error",
+      "requestFile": "api-07/structure-error.request.json",
+      "responseFile": "api-07/structure-error.response.json",
+      "expectedStatus": 400,
+      "schemaIds": [
+        "MatchReportRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "non-retryable"
+      ],
+      "sha256": {
+        "request": "ce151d3e1fcd4d68484dca673a812f1bb1c107138443f10a3443d22658d1fe77",
+        "response": "d2bf5eff9d10ee2f7ee3a77eea41923e8cf7e6a027ecafed1a946aa09cd137f8"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-07-retryable-error",
+      "capability": "API-07",
+      "scenario": "retryable-error",
+      "requestFile": "api-07/retryable-error.request.json",
+      "responseFile": "api-07/retryable-error.response.json",
+      "expectedStatus": 503,
+      "schemaIds": [
+        "MatchReportRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "retryable"
+      ],
+      "sha256": {
+        "request": "ce151d3e1fcd4d68484dca673a812f1bb1c107138443f10a3443d22658d1fe77",
+        "response": "dc746c7e1670ced432618cfb3acad6e0aa664a236937b09a2853da7d791f61f9"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-07-stream-complete",
+      "capability": "API-07",
+      "scenario": "stream-complete",
+      "requestFile": "api-07/stream-complete.request.json",
+      "streamFile": "api-07/stream-complete.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "completed",
+      "schemaIds": [
+        "MatchReportRequest",
+        "API07StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "completed"
+      ],
+      "sha256": {
+        "request": "ce151d3e1fcd4d68484dca673a812f1bb1c107138443f10a3443d22658d1fe77",
+        "stream": "481e9f89d5f30e15f494dcf50f33be3baafaa1470d9f28b6d5e9a5cbd51175c5"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-07-stream-partial-failed",
+      "capability": "API-07",
+      "scenario": "stream-partial-failed",
+      "requestFile": "api-07/stream-partial-failed.request.json",
+      "streamFile": "api-07/stream-partial-failed.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "failed",
+      "schemaIds": [
+        "MatchReportRequest",
+        "API07StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "failed"
+      ],
+      "sha256": {
+        "request": "ce151d3e1fcd4d68484dca673a812f1bb1c107138443f10a3443d22658d1fe77",
+        "stream": "56d55fde48aea2ba4b1f531a0cdbcd8d435a7c52336d3cd8dc38919b07047a6c"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-07-stream-cancelled",
+      "capability": "API-07",
+      "scenario": "stream-cancelled",
+      "requestFile": "api-07/stream-cancelled.request.json",
+      "streamFile": "api-07/stream-cancelled.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "cancelled",
+      "schemaIds": [
+        "MatchReportRequest",
+        "API07StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "cancelled"
+      ],
+      "sha256": {
+        "request": "ce151d3e1fcd4d68484dca673a812f1bb1c107138443f10a3443d22658d1fe77",
+        "stream": "cbe415f228449ca9e2a1c6b44c7d96f7d1279ed7b3be775139ec32216e70719d"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-08-success",
+      "capability": "API-08",
+      "scenario": "success",
+      "requestFile": "api-08/success.request.json",
+      "responseFile": "api-08/success.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "ResumeRewriteRequest",
+        "API08SuccessResponse"
+      ],
+      "tags": [
+        "success"
+      ],
+      "sha256": {
+        "request": "120306f97c0d63753f7b993a5928cb430f965c356510e83ac8aae9b35ee0650e",
+        "response": "ccc2582eb863bb540067c2f6f5b3349805fe21a0d78280789b668553bb5edb4a"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-08-structure-error",
+      "capability": "API-08",
+      "scenario": "structure-error",
+      "requestFile": "api-08/structure-error.request.json",
+      "responseFile": "api-08/structure-error.response.json",
+      "expectedStatus": 400,
+      "schemaIds": [
+        "ResumeRewriteRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "non-retryable"
+      ],
+      "sha256": {
+        "request": "120306f97c0d63753f7b993a5928cb430f965c356510e83ac8aae9b35ee0650e",
+        "response": "d2bf5eff9d10ee2f7ee3a77eea41923e8cf7e6a027ecafed1a946aa09cd137f8"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-08-retryable-error",
+      "capability": "API-08",
+      "scenario": "retryable-error",
+      "requestFile": "api-08/retryable-error.request.json",
+      "responseFile": "api-08/retryable-error.response.json",
+      "expectedStatus": 503,
+      "schemaIds": [
+        "ResumeRewriteRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "retryable"
+      ],
+      "sha256": {
+        "request": "120306f97c0d63753f7b993a5928cb430f965c356510e83ac8aae9b35ee0650e",
+        "response": "dc746c7e1670ced432618cfb3acad6e0aa664a236937b09a2853da7d791f61f9"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-08-stream-complete",
+      "capability": "API-08",
+      "scenario": "stream-complete",
+      "requestFile": "api-08/stream-complete.request.json",
+      "streamFile": "api-08/stream-complete.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "completed",
+      "schemaIds": [
+        "ResumeRewriteRequest",
+        "API08StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "completed"
+      ],
+      "sha256": {
+        "request": "120306f97c0d63753f7b993a5928cb430f965c356510e83ac8aae9b35ee0650e",
+        "stream": "5206ad767fc290b3d05b82476be74891c5149dd4d981f116225767624e212060"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-08-stream-partial-failed",
+      "capability": "API-08",
+      "scenario": "stream-partial-failed",
+      "requestFile": "api-08/stream-partial-failed.request.json",
+      "streamFile": "api-08/stream-partial-failed.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "failed",
+      "schemaIds": [
+        "ResumeRewriteRequest",
+        "API08StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "failed"
+      ],
+      "sha256": {
+        "request": "120306f97c0d63753f7b993a5928cb430f965c356510e83ac8aae9b35ee0650e",
+        "stream": "b11fb1cf7d97e363d28073980262662dbbe6907ecb173f1a5028a1ef1b1e2de0"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-08-stream-cancelled",
+      "capability": "API-08",
+      "scenario": "stream-cancelled",
+      "requestFile": "api-08/stream-cancelled.request.json",
+      "streamFile": "api-08/stream-cancelled.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "cancelled",
+      "schemaIds": [
+        "ResumeRewriteRequest",
+        "API08StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "cancelled"
+      ],
+      "sha256": {
+        "request": "120306f97c0d63753f7b993a5928cb430f965c356510e83ac8aae9b35ee0650e",
+        "stream": "f4a0424d9ed784215e5cee3835df40bf654281c873ee8a0814c06805b5fa03bc"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-09-success",
+      "capability": "API-09",
+      "scenario": "success",
+      "requestFile": "api-09/success.request.json",
+      "responseFile": "api-09/success.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "QuestionGenerateRequest",
+        "API09SuccessResponse"
+      ],
+      "tags": [
+        "success"
+      ],
+      "sha256": {
+        "request": "129c61d73d393d5f0a3f69e247a2e0080d9a5e78c2f7f5f97607ee26b7fb4e5c",
+        "response": "d8dbe58e8da554ad9bf072d91d2531c651dc6563a8e5b781eb4f54ebddf151bd"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-09-structure-error",
+      "capability": "API-09",
+      "scenario": "structure-error",
+      "requestFile": "api-09/structure-error.request.json",
+      "responseFile": "api-09/structure-error.response.json",
+      "expectedStatus": 400,
+      "schemaIds": [
+        "QuestionGenerateRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "non-retryable"
+      ],
+      "sha256": {
+        "request": "129c61d73d393d5f0a3f69e247a2e0080d9a5e78c2f7f5f97607ee26b7fb4e5c",
+        "response": "d2bf5eff9d10ee2f7ee3a77eea41923e8cf7e6a027ecafed1a946aa09cd137f8"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-09-retryable-error",
+      "capability": "API-09",
+      "scenario": "retryable-error",
+      "requestFile": "api-09/retryable-error.request.json",
+      "responseFile": "api-09/retryable-error.response.json",
+      "expectedStatus": 503,
+      "schemaIds": [
+        "QuestionGenerateRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "retryable"
+      ],
+      "sha256": {
+        "request": "129c61d73d393d5f0a3f69e247a2e0080d9a5e78c2f7f5f97607ee26b7fb4e5c",
+        "response": "dc746c7e1670ced432618cfb3acad6e0aa664a236937b09a2853da7d791f61f9"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-09-stream-complete",
+      "capability": "API-09",
+      "scenario": "stream-complete",
+      "requestFile": "api-09/stream-complete.request.json",
+      "streamFile": "api-09/stream-complete.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "completed",
+      "schemaIds": [
+        "QuestionGenerateRequest",
+        "API09StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "completed"
+      ],
+      "sha256": {
+        "request": "129c61d73d393d5f0a3f69e247a2e0080d9a5e78c2f7f5f97607ee26b7fb4e5c",
+        "stream": "97fff1e166016ba1023ab1fda1c9a7279a861683efd05c577ecda96e63995ebc"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-09-stream-partial-failed",
+      "capability": "API-09",
+      "scenario": "stream-partial-failed",
+      "requestFile": "api-09/stream-partial-failed.request.json",
+      "streamFile": "api-09/stream-partial-failed.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "failed",
+      "schemaIds": [
+        "QuestionGenerateRequest",
+        "API09StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "failed"
+      ],
+      "sha256": {
+        "request": "129c61d73d393d5f0a3f69e247a2e0080d9a5e78c2f7f5f97607ee26b7fb4e5c",
+        "stream": "cb4d81f3382216286ed3dfa64b74495a98746a61e8e5193ffe040d7dbb0c5631"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-09-stream-cancelled",
+      "capability": "API-09",
+      "scenario": "stream-cancelled",
+      "requestFile": "api-09/stream-cancelled.request.json",
+      "streamFile": "api-09/stream-cancelled.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "cancelled",
+      "schemaIds": [
+        "QuestionGenerateRequest",
+        "API09StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "cancelled"
+      ],
+      "sha256": {
+        "request": "129c61d73d393d5f0a3f69e247a2e0080d9a5e78c2f7f5f97607ee26b7fb4e5c",
+        "stream": "3aae4e73acbd906b9fcfb6714ac1b2213f0c4a4e73eb22949e308b6e2927edfa"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-10-success",
+      "capability": "API-10",
+      "scenario": "success",
+      "requestFile": "api-10/success.request.json",
+      "responseFile": "api-10/success.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "SelfIntroGenerateRequest",
+        "API10SuccessResponse"
+      ],
+      "tags": [
+        "success"
+      ],
+      "sha256": {
+        "request": "8115f4b055e4ac13b1cb540f400f87b0fb2ccd20aeb9db9be6e5aed1158a063a",
+        "response": "112db02951c7df4927d50760ec8dfd034aeafd5758d7526fcae46bc61e34d122"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-10-structure-error",
+      "capability": "API-10",
+      "scenario": "structure-error",
+      "requestFile": "api-10/structure-error.request.json",
+      "responseFile": "api-10/structure-error.response.json",
+      "expectedStatus": 400,
+      "schemaIds": [
+        "SelfIntroGenerateRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "non-retryable"
+      ],
+      "sha256": {
+        "request": "8115f4b055e4ac13b1cb540f400f87b0fb2ccd20aeb9db9be6e5aed1158a063a",
+        "response": "d2bf5eff9d10ee2f7ee3a77eea41923e8cf7e6a027ecafed1a946aa09cd137f8"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-10-retryable-error",
+      "capability": "API-10",
+      "scenario": "retryable-error",
+      "requestFile": "api-10/retryable-error.request.json",
+      "responseFile": "api-10/retryable-error.response.json",
+      "expectedStatus": 503,
+      "schemaIds": [
+        "SelfIntroGenerateRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "retryable"
+      ],
+      "sha256": {
+        "request": "8115f4b055e4ac13b1cb540f400f87b0fb2ccd20aeb9db9be6e5aed1158a063a",
+        "response": "dc746c7e1670ced432618cfb3acad6e0aa664a236937b09a2853da7d791f61f9"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-10-stream-complete",
+      "capability": "API-10",
+      "scenario": "stream-complete",
+      "requestFile": "api-10/stream-complete.request.json",
+      "streamFile": "api-10/stream-complete.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "completed",
+      "schemaIds": [
+        "SelfIntroGenerateRequest",
+        "API10StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "completed"
+      ],
+      "sha256": {
+        "request": "8115f4b055e4ac13b1cb540f400f87b0fb2ccd20aeb9db9be6e5aed1158a063a",
+        "stream": "33999ec6addc4ca2951e42f0e989634dee1bdacbd85b736793f2cb2690c4522e"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-10-stream-partial-failed",
+      "capability": "API-10",
+      "scenario": "stream-partial-failed",
+      "requestFile": "api-10/stream-partial-failed.request.json",
+      "streamFile": "api-10/stream-partial-failed.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "failed",
+      "schemaIds": [
+        "SelfIntroGenerateRequest",
+        "API10StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "failed"
+      ],
+      "sha256": {
+        "request": "8115f4b055e4ac13b1cb540f400f87b0fb2ccd20aeb9db9be6e5aed1158a063a",
+        "stream": "41959272aeada08ded3e89af7af1a8af6e8d46bd8d09b555318c244b806015ea"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-10-stream-cancelled",
+      "capability": "API-10",
+      "scenario": "stream-cancelled",
+      "requestFile": "api-10/stream-cancelled.request.json",
+      "streamFile": "api-10/stream-cancelled.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "cancelled",
+      "schemaIds": [
+        "SelfIntroGenerateRequest",
+        "API10StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "cancelled"
+      ],
+      "sha256": {
+        "request": "8115f4b055e4ac13b1cb540f400f87b0fb2ccd20aeb9db9be6e5aed1158a063a",
+        "stream": "61d8f350996e59febdce3f6a19c6837f07a53dea9c7cf774f1a73065c239779b"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-11-success",
+      "capability": "API-11",
+      "scenario": "success",
+      "requestFile": "api-11/success.request.json",
+      "responseFile": "api-11/success.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "InterviewNextTurnRequest",
+        "API11SuccessResponse"
+      ],
+      "tags": [
+        "success"
+      ],
+      "sha256": {
+        "request": "5723e07126dd5931c48009710d91ee570718cbb5db777b68fc43648a47fcc298",
+        "response": "2aeeef47584e0980833e4cec40f2ffc14e81bba101fd93e950c7d073bcfcb40f"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-11-structure-error",
+      "capability": "API-11",
+      "scenario": "structure-error",
+      "requestFile": "api-11/structure-error.request.json",
+      "responseFile": "api-11/structure-error.response.json",
+      "expectedStatus": 400,
+      "schemaIds": [
+        "InterviewNextTurnRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "non-retryable"
+      ],
+      "sha256": {
+        "request": "5723e07126dd5931c48009710d91ee570718cbb5db777b68fc43648a47fcc298",
+        "response": "d2bf5eff9d10ee2f7ee3a77eea41923e8cf7e6a027ecafed1a946aa09cd137f8"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-11-retryable-error",
+      "capability": "API-11",
+      "scenario": "retryable-error",
+      "requestFile": "api-11/retryable-error.request.json",
+      "responseFile": "api-11/retryable-error.response.json",
+      "expectedStatus": 503,
+      "schemaIds": [
+        "InterviewNextTurnRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "retryable"
+      ],
+      "sha256": {
+        "request": "5723e07126dd5931c48009710d91ee570718cbb5db777b68fc43648a47fcc298",
+        "response": "dc746c7e1670ced432618cfb3acad6e0aa664a236937b09a2853da7d791f61f9"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-11-stream-complete",
+      "capability": "API-11",
+      "scenario": "stream-complete",
+      "requestFile": "api-11/stream-complete.request.json",
+      "streamFile": "api-11/stream-complete.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "completed",
+      "schemaIds": [
+        "InterviewNextTurnRequest",
+        "API11StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "completed"
+      ],
+      "sha256": {
+        "request": "5723e07126dd5931c48009710d91ee570718cbb5db777b68fc43648a47fcc298",
+        "stream": "78866a07969753c604425857a00ed621714d7131d1c391baa1b7140c97604283"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-11-stream-partial-failed",
+      "capability": "API-11",
+      "scenario": "stream-partial-failed",
+      "requestFile": "api-11/stream-partial-failed.request.json",
+      "streamFile": "api-11/stream-partial-failed.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "failed",
+      "schemaIds": [
+        "InterviewNextTurnRequest",
+        "API11StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "failed"
+      ],
+      "sha256": {
+        "request": "5723e07126dd5931c48009710d91ee570718cbb5db777b68fc43648a47fcc298",
+        "stream": "693c722c49bdbdd71c6c1e80604f25af7636e89173eb2029289f02d35423b509"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-11-stream-cancelled",
+      "capability": "API-11",
+      "scenario": "stream-cancelled",
+      "requestFile": "api-11/stream-cancelled.request.json",
+      "streamFile": "api-11/stream-cancelled.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "cancelled",
+      "schemaIds": [
+        "InterviewNextTurnRequest",
+        "API11StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "cancelled"
+      ],
+      "sha256": {
+        "request": "5723e07126dd5931c48009710d91ee570718cbb5db777b68fc43648a47fcc298",
+        "stream": "c1f0dd5b61393d59468544029b7c6ce627297ac48364faa1918d0abfc7296df9"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-12-success",
+      "capability": "API-12",
+      "scenario": "success",
+      "requestFile": "api-12/success.request.json",
+      "responseFile": "api-12/success.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "InterviewReportRequest",
+        "API12SuccessResponse"
+      ],
+      "tags": [
+        "success"
+      ],
+      "sha256": {
+        "request": "0b81fa9e77544a5c896970bff100c31e35451014ecfc87b751bacba28a3864cf",
+        "response": "25bb044bf3ef27919038a8dc84ef189daaf1a69254e93815feff24b897172829"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-12-structure-error",
+      "capability": "API-12",
+      "scenario": "structure-error",
+      "requestFile": "api-12/structure-error.request.json",
+      "responseFile": "api-12/structure-error.response.json",
+      "expectedStatus": 400,
+      "schemaIds": [
+        "InterviewReportRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "non-retryable"
+      ],
+      "sha256": {
+        "request": "0b81fa9e77544a5c896970bff100c31e35451014ecfc87b751bacba28a3864cf",
+        "response": "d2bf5eff9d10ee2f7ee3a77eea41923e8cf7e6a027ecafed1a946aa09cd137f8"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-12-retryable-error",
+      "capability": "API-12",
+      "scenario": "retryable-error",
+      "requestFile": "api-12/retryable-error.request.json",
+      "responseFile": "api-12/retryable-error.response.json",
+      "expectedStatus": 503,
+      "schemaIds": [
+        "InterviewReportRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "error",
+        "retryable"
+      ],
+      "sha256": {
+        "request": "0b81fa9e77544a5c896970bff100c31e35451014ecfc87b751bacba28a3864cf",
+        "response": "dc746c7e1670ced432618cfb3acad6e0aa664a236937b09a2853da7d791f61f9"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-12-stream-complete",
+      "capability": "API-12",
+      "scenario": "stream-complete",
+      "requestFile": "api-12/stream-complete.request.json",
+      "streamFile": "api-12/stream-complete.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "completed",
+      "schemaIds": [
+        "InterviewReportRequest",
+        "API12StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "completed"
+      ],
+      "sha256": {
+        "request": "0b81fa9e77544a5c896970bff100c31e35451014ecfc87b751bacba28a3864cf",
+        "stream": "f698d9b8540adaee885465595f45f2b88fd113ec85118c785ce03e22b62d14a7"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-12-stream-partial-failed",
+      "capability": "API-12",
+      "scenario": "stream-partial-failed",
+      "requestFile": "api-12/stream-partial-failed.request.json",
+      "streamFile": "api-12/stream-partial-failed.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "failed",
+      "schemaIds": [
+        "InterviewReportRequest",
+        "API12StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "failed"
+      ],
+      "sha256": {
+        "request": "0b81fa9e77544a5c896970bff100c31e35451014ecfc87b751bacba28a3864cf",
+        "stream": "b27f5a3def8e6c94456b49d6000e9a11650c4ae33b815c9fd84abb0be5e1e926"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-12-stream-cancelled",
+      "capability": "API-12",
+      "scenario": "stream-cancelled",
+      "requestFile": "api-12/stream-cancelled.request.json",
+      "streamFile": "api-12/stream-cancelled.ndjson",
+      "expectedStatus": 200,
+      "terminalState": "cancelled",
+      "schemaIds": [
+        "InterviewReportRequest",
+        "API12StreamEvent"
+      ],
+      "tags": [
+        "stream",
+        "cancelled"
+      ],
+      "sha256": {
+        "request": "0b81fa9e77544a5c896970bff100c31e35451014ecfc87b751bacba28a3864cf",
+        "stream": "bf7068c0b92f30cb32387415b1166067d611f60d2c05c057d7ef26434f83aa32"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-03-encrypted",
+      "capability": "API-03",
+      "scenario": "encrypted",
+      "requestFile": "api-03/encrypted.request.json",
+      "responseFile": "api-03/encrypted.response.json",
+      "expectedStatus": 422,
+      "schemaIds": [
+        "FileParseRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "required-special",
+        "error"
+      ],
+      "sha256": {
+        "request": "cebf2751eb0facdb8ed525d2efdfbc17d64482eebb7820c39a54b101e77bb55d",
+        "response": "ea6bdb33eca8544f1353dd81fe2bb4e9618448c27e5b9b082a86743c1725d62b"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-03-corrupt",
+      "capability": "API-03",
+      "scenario": "corrupt",
+      "requestFile": "api-03/corrupt.request.json",
+      "responseFile": "api-03/corrupt.response.json",
+      "expectedStatus": 422,
+      "schemaIds": [
+        "FileParseRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "required-special",
+        "error"
+      ],
+      "sha256": {
+        "request": "9bff97e0891eb428fef866ec6539547c6417fe9890125dcd76c85294c484901d",
+        "response": "f739d4764d4f5d70b24ac4f6a2f3725e3427aef208e8bc843095ee1a792e4606"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-03-scanned-no-text",
+      "capability": "API-03",
+      "scenario": "scanned-no-text",
+      "requestFile": "api-03/scanned-no-text.request.json",
+      "responseFile": "api-03/scanned-no-text.response.json",
+      "expectedStatus": 422,
+      "schemaIds": [
+        "FileParseRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "required-special",
+        "error"
+      ],
+      "sha256": {
+        "request": "16ebc48e2c684ff83888f7d221e8a13934763f9a116088f8ec79029a9202d4ee",
+        "response": "93b4b693c036c79f246c3d8164e8a8575836d11651da94ef21bcc79c95201733"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-03-spoofed-mime",
+      "capability": "API-03",
+      "scenario": "spoofed-mime",
+      "requestFile": "api-03/spoofed-mime.request.json",
+      "responseFile": "api-03/spoofed-mime.response.json",
+      "expectedStatus": 422,
+      "schemaIds": [
+        "FileParseRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "required-special",
+        "error"
+      ],
+      "sha256": {
+        "request": "4171941ae907deed1d4c87f9007f8edf879d40ccc8e8642e52943bba2b4ff5e7",
+        "response": "f350159e78c2ca662a7b48950040ed0e038994b4147fbe25deac57939c93c819"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-03-zip-bomb",
+      "capability": "API-03",
+      "scenario": "zip-bomb",
+      "requestFile": "api-03/zip-bomb.request.json",
+      "responseFile": "api-03/zip-bomb.response.json",
+      "expectedStatus": 422,
+      "schemaIds": [
+        "FileParseRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "required-special",
+        "error"
+      ],
+      "sha256": {
+        "request": "07f7811eb8c8f5f0e68513668845205078e10815ecc391f18d6bc736dca27d6d",
+        "response": "785c46cf37b2e27e346cb6908f5345be926368e5143ae9ba9a948d57045f91b8"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-05-oversized",
+      "capability": "API-05",
+      "scenario": "oversized",
+      "requestFile": "api-05/oversized.request.json",
+      "responseFile": "api-05/oversized.response.json",
+      "expectedStatus": 413,
+      "schemaIds": [
+        "JdFetchRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "required-special",
+        "error"
+      ],
+      "sha256": {
+        "request": "74ef0686ad20e72a6ab34de04f02b804674603a15952bec1922d1e77ada4dbed",
+        "response": "5dd8454c4ca50a07ce1827764c8d834554d2f98a6862aabe3a8c1d789c3b96a3"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-05-login-wall",
+      "capability": "API-05",
+      "scenario": "login-wall",
+      "requestFile": "api-05/login-wall.request.json",
+      "responseFile": "api-05/login-wall.response.json",
+      "expectedStatus": 422,
+      "schemaIds": [
+        "JdFetchRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "required-special",
+        "error"
+      ],
+      "sha256": {
+        "request": "74ef0686ad20e72a6ab34de04f02b804674603a15952bec1922d1e77ada4dbed",
+        "response": "74e06c533a648bcfbb7e4e29bff2b0acf05b6d7adb61f51a44f19cb48e77d99f"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-05-non-html",
+      "capability": "API-05",
+      "scenario": "non-html",
+      "requestFile": "api-05/non-html.request.json",
+      "responseFile": "api-05/non-html.response.json",
+      "expectedStatus": 422,
+      "schemaIds": [
+        "JdFetchRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "required-special",
+        "error"
+      ],
+      "sha256": {
+        "request": "74ef0686ad20e72a6ab34de04f02b804674603a15952bec1922d1e77ada4dbed",
+        "response": "9ec62aee1ccc97321188487ee26d40fbf7aedb4394742ac34fe0d7a0620ae748"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-05-loopback",
+      "capability": "API-05",
+      "scenario": "loopback",
+      "requestFile": "api-05/loopback.request.json",
+      "responseFile": "api-05/loopback.response.json",
+      "expectedStatus": 403,
+      "schemaIds": [
+        "JdFetchRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "required-special",
+        "error"
+      ],
+      "sha256": {
+        "request": "74ef0686ad20e72a6ab34de04f02b804674603a15952bec1922d1e77ada4dbed",
+        "response": "1501ef1a93e5bf7f6cd4b213207728bd7069107b8427307141e9eeaedd1d733d"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-05-private-address",
+      "capability": "API-05",
+      "scenario": "private-address",
+      "requestFile": "api-05/private-address.request.json",
+      "responseFile": "api-05/private-address.response.json",
+      "expectedStatus": 403,
+      "schemaIds": [
+        "JdFetchRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "required-special",
+        "error"
+      ],
+      "sha256": {
+        "request": "74ef0686ad20e72a6ab34de04f02b804674603a15952bec1922d1e77ada4dbed",
+        "response": "1501ef1a93e5bf7f6cd4b213207728bd7069107b8427307141e9eeaedd1d733d"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-05-cloud-metadata",
+      "capability": "API-05",
+      "scenario": "cloud-metadata",
+      "requestFile": "api-05/cloud-metadata.request.json",
+      "responseFile": "api-05/cloud-metadata.response.json",
+      "expectedStatus": 403,
+      "schemaIds": [
+        "JdFetchRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "required-special",
+        "error"
+      ],
+      "sha256": {
+        "request": "74ef0686ad20e72a6ab34de04f02b804674603a15952bec1922d1e77ada4dbed",
+        "response": "1501ef1a93e5bf7f6cd4b213207728bd7069107b8427307141e9eeaedd1d733d"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-05-dns-rebinding",
+      "capability": "API-05",
+      "scenario": "dns-rebinding",
+      "requestFile": "api-05/dns-rebinding.request.json",
+      "responseFile": "api-05/dns-rebinding.response.json",
+      "expectedStatus": 403,
+      "schemaIds": [
+        "JdFetchRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "required-special",
+        "error"
+      ],
+      "sha256": {
+        "request": "74ef0686ad20e72a6ab34de04f02b804674603a15952bec1922d1e77ada4dbed",
+        "response": "1501ef1a93e5bf7f6cd4b213207728bd7069107b8427307141e9eeaedd1d733d"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-05-redirect-blocked",
+      "capability": "API-05",
+      "scenario": "redirect-blocked",
+      "requestFile": "api-05/redirect-blocked.request.json",
+      "responseFile": "api-05/redirect-blocked.response.json",
+      "expectedStatus": 403,
+      "schemaIds": [
+        "JdFetchRequest",
+        "ErrorEnvelope"
+      ],
+      "tags": [
+        "required-special",
+        "error"
+      ],
+      "sha256": {
+        "request": "74ef0686ad20e72a6ab34de04f02b804674603a15952bec1922d1e77ada4dbed",
+        "response": "b54df42e8a50ea8adcb22aeca72fb0e32f4508ae0cada2338ad81fa32a670832"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-03-valid-pdf",
+      "capability": "API-03",
+      "scenario": "valid-pdf",
+      "requestFile": "api-03/valid-pdf.request.json",
+      "responseFile": "api-03/valid-pdf.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "FileParseRequest",
+        "API03SuccessResponse"
+      ],
+      "tags": [
+        "required-special",
+        "success"
+      ],
+      "sha256": {
+        "request": "9d23aece0bbc32746af84d51a94bf8fc91c4d744aa22349251a9b3bfff3e7307",
+        "response": "37da30963d76cf4d6c0de3f3ee7f9eb461ca9d8626d054910a28e678dd06b0ca"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-03-valid-docx",
+      "capability": "API-03",
+      "scenario": "valid-docx",
+      "requestFile": "api-03/valid-docx.request.json",
+      "responseFile": "api-03/valid-docx.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "FileParseRequest",
+        "API03SuccessResponse"
+      ],
+      "tags": [
+        "required-special",
+        "success"
+      ],
+      "sha256": {
+        "request": "bcf7b0b9d18123ce3fe7e6fec6c3ecbd112ac64b859220a68d1da10b670c6aab",
+        "response": "0e2fbfbcbc545b1fed76214b95409939f26ad8ac7759aebfc549cc9ae8b615bb"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-03-multi-column-order",
+      "capability": "API-03",
+      "scenario": "multi-column-order",
+      "requestFile": "api-03/multi-column-order.request.json",
+      "responseFile": "api-03/multi-column-order.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "FileParseRequest",
+        "API03SuccessResponse"
+      ],
+      "tags": [
+        "required-special",
+        "success"
+      ],
+      "sha256": {
+        "request": "9d23aece0bbc32746af84d51a94bf8fc91c4d744aa22349251a9b3bfff3e7307",
+        "response": "51ddfeff2d7dbd093095c4f5e42d8b09706793c538a1ae4ffb0bdea69847a78c"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-03-10mb-boundary",
+      "capability": "API-03",
+      "scenario": "10mb-boundary",
+      "requestFile": "api-03/10mb-boundary.request.json",
+      "responseFile": "api-03/10mb-boundary.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "FileParseRequest",
+        "API03SuccessResponse"
+      ],
+      "tags": [
+        "required-special",
+        "success"
+      ],
+      "sha256": {
+        "request": "33712ab924c460721ed2032d036639f8f6577d2c03f1550cfcd72a3423137a76",
+        "response": "c5b5903f271ea447c4af9a5c1946d64707ab7b6c341db8d0c496d5314472524f"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-05-redirect",
+      "capability": "API-05",
+      "scenario": "redirect",
+      "requestFile": "api-05/redirect.request.json",
+      "responseFile": "api-05/redirect.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "JdFetchRequest",
+        "API05SuccessResponse"
+      ],
+      "tags": [
+        "required-special",
+        "success"
+      ],
+      "sha256": {
+        "request": "74ef0686ad20e72a6ab34de04f02b804674603a15952bec1922d1e77ada4dbed",
+        "response": "b9145cfe44ebbeb95ee599bc0833faf2ec51c541e3c72f59440ef87d678920ff"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-08-e1-direct",
+      "capability": "API-08",
+      "scenario": "e1-direct",
+      "requestFile": "api-08/e1-direct.request.json",
+      "responseFile": "api-08/e1-direct.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "ResumeRewriteRequest",
+        "API08SuccessResponse"
+      ],
+      "tags": [
+        "required-special",
+        "E1"
+      ],
+      "sha256": {
+        "request": "120306f97c0d63753f7b993a5928cb430f965c356510e83ac8aae9b35ee0650e",
+        "response": "6ae3a668cf21b7bbb3631f0349cdc17ca9c2efb36de2220aa1c7650ef8d8b6da"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-08-e2-rewrite",
+      "capability": "API-08",
+      "scenario": "e2-rewrite",
+      "requestFile": "api-08/e2-rewrite.request.json",
+      "responseFile": "api-08/e2-rewrite.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "ResumeRewriteRequest",
+        "API08SuccessResponse"
+      ],
+      "tags": [
+        "required-special",
+        "E2"
+      ],
+      "sha256": {
+        "request": "120306f97c0d63753f7b993a5928cb430f965c356510e83ac8aae9b35ee0650e",
+        "response": "ccc2582eb863bb540067c2f6f5b3349805fe21a0d78280789b668553bb5edb4a"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-08-e3-question",
+      "capability": "API-08",
+      "scenario": "e3-question",
+      "requestFile": "api-08/e3-question.request.json",
+      "responseFile": "api-08/e3-question.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "ResumeRewriteRequest",
+        "API08SuccessResponse"
+      ],
+      "tags": [
+        "required-special",
+        "E3"
+      ],
+      "sha256": {
+        "request": "120306f97c0d63753f7b993a5928cb430f965c356510e83ac8aae9b35ee0650e",
+        "response": "a11362a67b0bd2e5fbb35eb8540fdf58bf37e3a266e6960c073c342d996047a4"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-08-e4-rejected",
+      "capability": "API-08",
+      "scenario": "e4-rejected",
+      "requestFile": "api-08/e4-rejected.request.json",
+      "responseFile": "api-08/e4-rejected.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "ResumeRewriteRequest",
+        "API08SuccessResponse"
+      ],
+      "tags": [
+        "required-special",
+        "E4"
+      ],
+      "sha256": {
+        "request": "120306f97c0d63753f7b993a5928cb430f965c356510e83ac8aae9b35ee0650e",
+        "response": "f5bae3783c1c41aa6068f48eb36ee98bd676e23d3373692ad15fa73526061cf3"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-08-immutable-fact-detection",
+      "capability": "API-08",
+      "scenario": "immutable-fact-detection",
+      "requestFile": "api-08/immutable-fact-detection.request.json",
+      "responseFile": "api-08/immutable-fact-detection.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "ResumeRewriteRequest",
+        "API08SuccessResponse"
+      ],
+      "tags": [
+        "required-special",
+        "number",
+        "date",
+        "company"
+      ],
+      "sha256": {
+        "request": "120306f97c0d63753f7b993a5928cb430f965c356510e83ac8aae9b35ee0650e",
+        "response": "e2c54e805117a07ee1bd91fd4ec42cd3eafc974b4edea299674ab93e57a84843"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-08-normalization-only",
+      "capability": "API-08",
+      "scenario": "normalization-only",
+      "requestFile": "api-08/normalization-only.request.json",
+      "responseFile": "api-08/normalization-only.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "ResumeRewriteRequest",
+        "API08SuccessResponse"
+      ],
+      "tags": [
+        "required-special",
+        "normalization-only"
+      ],
+      "sha256": {
+        "request": "120306f97c0d63753f7b993a5928cb430f965c356510e83ac8aae9b35ee0650e",
+        "response": "cfabcb6868b44476fde6724ea0f71db46fbf52feed293d84e6387598be94f581"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-08-normalization-only-number-change-negative",
+      "capability": "API-08",
+      "scenario": "normalization-only-number-change-negative",
+      "requestFile": "api-08/normalization-only-number-change-negative.request.json",
+      "responseFile": "api-08/normalization-only-number-change-negative.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "ResumeRewriteRequest",
+        "API08SuccessResponse"
+      ],
+      "tags": [
+        "required-special",
+        "normalization-only",
+        "negative-control"
+      ],
+      "sha256": {
+        "request": "120306f97c0d63753f7b993a5928cb430f965c356510e83ac8aae9b35ee0650e",
+        "response": "e601711894481e9e2c9e37d4225104d917635a1fb59420985f0783831d6af790"
+      },
+      "expectValidationFailure": true
+    },
+    {
+      "source": "synthetic",
+      "id": "api-12-with-evidence",
+      "capability": "API-12",
+      "scenario": "with-evidence",
+      "requestFile": "api-12/with-evidence.request.json",
+      "responseFile": "api-12/with-evidence.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "InterviewReportRequest",
+        "API12SuccessResponse"
+      ],
+      "tags": [
+        "required-special",
+        "evidence"
+      ],
+      "sha256": {
+        "request": "0b81fa9e77544a5c896970bff100c31e35451014ecfc87b751bacba28a3864cf",
+        "response": "25bb044bf3ef27919038a8dc84ef189daaf1a69254e93815feff24b897172829"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-12-without-evidence",
+      "capability": "API-12",
+      "scenario": "without-evidence",
+      "requestFile": "api-12/without-evidence.request.json",
+      "responseFile": "api-12/without-evidence.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "InterviewReportRequest",
+        "API12SuccessResponse"
+      ],
+      "tags": [
+        "required-special",
+        "no-evidence"
+      ],
+      "sha256": {
+        "request": "0b81fa9e77544a5c896970bff100c31e35451014ecfc87b751bacba28a3864cf",
+        "response": "831717262f9b2b44bd10134ba2ad0bdc117601806a4df8a08a115b819a19f61b"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-12-insufficient-information",
+      "capability": "API-12",
+      "scenario": "insufficient-information",
+      "requestFile": "api-12/insufficient-information.request.json",
+      "responseFile": "api-12/insufficient-information.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "InterviewReportRequest",
+        "API12SuccessResponse"
+      ],
+      "tags": [
+        "required-special",
+        "insufficient"
+      ],
+      "sha256": {
+        "request": "0b81fa9e77544a5c896970bff100c31e35451014ecfc87b751bacba28a3864cf",
+        "response": "831717262f9b2b44bd10134ba2ad0bdc117601806a4df8a08a115b819a19f61b"
+      }
+    },
+    {
+      "source": "synthetic",
+      "id": "api-12-partial-session-report",
+      "capability": "API-12",
+      "scenario": "partial-session-report",
+      "requestFile": "api-12/partial-session-report.request.json",
+      "responseFile": "api-12/partial-session-report.response.json",
+      "expectedStatus": 200,
+      "schemaIds": [
+        "InterviewReportRequest",
+        "API12SuccessResponse"
+      ],
+      "tags": [
+        "required-special",
+        "partial"
+      ],
+      "sha256": {
+        "request": "0b81fa9e77544a5c896970bff100c31e35451014ecfc87b751bacba28a3864cf",
+        "response": "e5027a3acd6572fd169214fd4cc26cb23fd240cf60987bf4c086d632afff228a"
+      }
+    }
+  ]
+}

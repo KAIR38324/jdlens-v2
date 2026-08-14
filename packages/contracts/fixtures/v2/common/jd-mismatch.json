@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "id": "22222222-2222-4222-8222-222222222222",
+    "schemaVersion": "2.0.0",
+    "revision": 1,
+    "createdAt": "2026-08-14T08:00:00Z",
+    "updatedAt": "2026-08-14T08:00:00Z",
+    "archivedAt": null
+  },
+  "title": "视觉设计师",
+  "company": "合成招聘公司",
+  "location": null,
+  "sourceUrl": null,
+  "sourceType": "paste",
+  "employmentType": null,
+  "seniority": null,
+  "department": null,
+  "salaryRange": null,
+  "rawText": "负责品牌视觉设计",
+  "responsibilities": [
+    "开发可靠服务"
+  ],
+  "requirements": [
+    "熟悉 TypeScript"
+  ],
+  "preferredQualifications": [],
+  "hardSkills": [
+    "TypeScript",
+    "Node.js"
+  ],
+  "softSkills": [
+    "沟通协作"
+  ],
+  "education": [
+    "本科及以上学历"
+  ],
+  "experienceYears": {
+    "minimumYears": 3,
+    "maximumYears": null,
+    "rawText": "3 年以上"
+  },
+  "languageRequirements": [
+    "英语可读写"
+  ],
+  "keywords": [
+    "视觉设计"
+  ],
+  "evidence": [],
+  "parseStatus": "analyzed",
+  "confidence": 0.9,
+  "warnings": []
+}

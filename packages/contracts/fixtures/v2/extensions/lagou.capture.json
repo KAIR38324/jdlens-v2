@@ -1,0 +1,12 @@
+{
+  "captureId": "66666666-6666-4666-8666-666666666666",
+  "capturedAt": "2026-08-14T08:00:00Z",
+  "sourceUrl": "https://lagou.example.invalid/jobs/1",
+  "sourceType": "site-adapter",
+  "adapterId": "lagou-v1",
+  "title": "合成岗位",
+  "company": "合成公司",
+  "location": null,
+  "rawText": "这是匿名合成的岗位正文，不来自真实招聘页面。",
+  "userConfirmed": true
+}

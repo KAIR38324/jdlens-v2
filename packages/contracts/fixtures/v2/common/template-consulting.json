@@ -1,0 +1,20 @@
+{
+  "id": "template-consulting",
+  "version": "2.0.0",
+  "name": "Synthetic consulting template",
+  "supportedLanguages": [
+    "zh-CN",
+    "en-US"
+  ],
+  "scenarios": [
+    "consulting"
+  ],
+  "supportedPaper": [
+    "A4"
+  ],
+  "rendererVersion": "2.0.0",
+  "designRationale": "Structured impact statements and concise density.",
+  "columns": 2,
+  "density": "medium",
+  "atsRisk": "low"
+}

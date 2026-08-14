@@ -1,0 +1,58 @@
+{
+  "provider": {
+    "providerId": "kimi",
+    "model": "synthetic-model",
+    "parameters": {}
+  },
+  "outputLanguage": "zh-CN",
+  "input": {
+    "sessionId": "55555555-5555-4555-8555-555555555555",
+    "partial": false,
+    "jd": {
+      "id": "22222222-2222-4222-8222-222222222222",
+      "title": "后端工程师",
+      "company": "合成招聘公司",
+      "rawText": "负责 Node.js 服务开发，要求 TypeScript 与 API 设计经验。",
+      "responsibilities": [
+        "开发可靠服务"
+      ],
+      "requirements": [
+        "熟悉 TypeScript"
+      ],
+      "preferredQualifications": [],
+      "hardSkills": [
+        "TypeScript",
+        "Node.js"
+      ],
+      "softSkills": [
+        "沟通协作"
+      ],
+      "education": [
+        "本科及以上学历"
+      ],
+      "experienceYears": {
+        "minimumYears": 3,
+        "maximumYears": null,
+        "rawText": "3 年以上"
+      },
+      "languageRequirements": [
+        "英语可读写"
+      ],
+      "keywords": [
+        "TypeScript",
+        "Node.js"
+      ]
+    },
+    "resumeFacts": "将批处理耗时从 30 分钟降至 12 分钟",
+    "turns": [
+      {
+        "turnId": "88888888-8888-4888-8888-888888888888",
+        "question": "请介绍一个性能优化案例。",
+        "answer": "我将批处理耗时从 30 分钟降至 12 分钟。",
+        "feedback": null,
+        "askedAt": "2026-08-14T08:00:00Z",
+        "answeredAt": "2026-08-14T08:01:00Z"
+      }
+    ]
+  }
+}

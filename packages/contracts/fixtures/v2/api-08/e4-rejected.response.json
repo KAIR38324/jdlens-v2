@@ -1,0 +1,28 @@
+{
+  "requestId": "11111111-1111-4111-8111-111111111111",
+  "data": {
+    "proposals": [],
+    "missingScopes": [
+      "无证据新事实"
+    ],
+    "rejectedE4Count": 1,
+    "warnings": [
+      {
+        "code": "FACT_ITEM_DROPPED",
+        "message": "事实校验未通过的单项已从候选结果移除",
+        "severity": "warning",
+        "path": null,
+        "action": null
+      }
+    ]
+  },
+  "warnings": [],
+  "provider": "kimi",
+  "model": "synthetic-model",
+  "promptVersion": "2.0.0-prompt.1",
+  "usage": {
+    "inputTokens": 10,
+    "outputTokens": 20,
+    "totalTokens": 30
+  }
+}

@@ -1,0 +1,4845 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "JDLens V2.0 Stateless API",
+    "version": "2.0.0-draft.1",
+    "description": "M0 contract candidate. Not frozen. No business implementation is included.",
+    "x-contract-status": "candidate",
+    "x-source-hashes": {
+      "PRD-V2.0-P00.md": "63c3427facf171566e2d25106fff872b3dbbacf61c7a921d7185b961438b89e7",
+      "TRD-Backend-V2.0.md": "a8fb5ffb575ed0db345740e0d6a7885069ce7fee53584e4249700dc9458f074a",
+      "M0-Frontend-Contract-Review.md": "3dc110801a9c26af036d5a839d60c39be7bfd0a8a7d6a120f910038e622f6684"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:4010",
+      "description": "Fixture-driven local mock"
+    }
+  ],
+  "paths": {
+    "/api/v2/ai/connections:test": {
+      "post": {
+        "operationId": "api01",
+        "summary": "API-01",
+        "tags": [
+          "API-01"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "https://schemas.jdlens.local/v2/ConnectionTestRequest.schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API01SuccessResponse.schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/ai/resume-fields:assist": {
+      "post": {
+        "operationId": "api02",
+        "summary": "API-02",
+        "tags": [
+          "API-02"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/event-stream"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "https://schemas.jdlens.local/v2/ResumeFieldAssistRequest.schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API02SuccessResponse.schema.json"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-sse-event-schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API02StreamEvent.schema.json"
+                },
+                "x-cancellation-semantics": "Client abort closes the connection; the server emits no completed or failed event."
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/files/resumes:parse": {
+      "post": {
+        "operationId": "api03",
+        "summary": "API-03",
+        "tags": [
+          "API-03"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "options": {
+                    "$ref": "https://schemas.jdlens.local/v2/FileParseOptions.schema.json"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API03SuccessResponse.schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/ai/resumes:structure": {
+      "post": {
+        "operationId": "api04",
+        "summary": "API-04",
+        "tags": [
+          "API-04"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/event-stream"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "https://schemas.jdlens.local/v2/ResumeStructureRequest.schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API04SuccessResponse.schema.json"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-sse-event-schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API04StreamEvent.schema.json"
+                },
+                "x-cancellation-semantics": "Client abort closes the connection; the server emits no completed or failed event."
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/web/jds:fetch": {
+      "post": {
+        "operationId": "api05",
+        "summary": "API-05",
+        "tags": [
+          "API-05"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "https://schemas.jdlens.local/v2/JdFetchRequest.schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API05SuccessResponse.schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/ai/jds:analyze": {
+      "post": {
+        "operationId": "api06",
+        "summary": "API-06",
+        "tags": [
+          "API-06"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/event-stream"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "https://schemas.jdlens.local/v2/JdAnalyzeRequest.schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API06SuccessResponse.schema.json"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-sse-event-schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API06StreamEvent.schema.json"
+                },
+                "x-cancellation-semantics": "Client abort closes the connection; the server emits no completed or failed event."
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/ai/matches:report": {
+      "post": {
+        "operationId": "api07",
+        "summary": "API-07",
+        "tags": [
+          "API-07"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/event-stream"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "https://schemas.jdlens.local/v2/MatchReportRequest.schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API07SuccessResponse.schema.json"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-sse-event-schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API07StreamEvent.schema.json"
+                },
+                "x-cancellation-semantics": "Client abort closes the connection; the server emits no completed or failed event."
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/ai/resumes:rewrite": {
+      "post": {
+        "operationId": "api08",
+        "summary": "API-08",
+        "tags": [
+          "API-08"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/event-stream"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "https://schemas.jdlens.local/v2/ResumeRewriteRequest.schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API08SuccessResponse.schema.json"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-sse-event-schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API08StreamEvent.schema.json"
+                },
+                "x-cancellation-semantics": "Client abort closes the connection; the server emits no completed or failed event."
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/ai/interview/questions:generate": {
+      "post": {
+        "operationId": "api09",
+        "summary": "API-09",
+        "tags": [
+          "API-09"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/event-stream"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "https://schemas.jdlens.local/v2/QuestionGenerateRequest.schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API09SuccessResponse.schema.json"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-sse-event-schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API09StreamEvent.schema.json"
+                },
+                "x-cancellation-semantics": "Client abort closes the connection; the server emits no completed or failed event."
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/ai/interview/self-intros:generate": {
+      "post": {
+        "operationId": "api10",
+        "summary": "API-10",
+        "tags": [
+          "API-10"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/event-stream"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "https://schemas.jdlens.local/v2/SelfIntroGenerateRequest.schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API10SuccessResponse.schema.json"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-sse-event-schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API10StreamEvent.schema.json"
+                },
+                "x-cancellation-semantics": "Client abort closes the connection; the server emits no completed or failed event."
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/ai/interview/turns:next": {
+      "post": {
+        "operationId": "api11",
+        "summary": "API-11",
+        "tags": [
+          "API-11"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/event-stream"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "https://schemas.jdlens.local/v2/InterviewNextTurnRequest.schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API11SuccessResponse.schema.json"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-sse-event-schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API11StreamEvent.schema.json"
+                },
+                "x-cancellation-semantics": "Client abort closes the connection; the server emits no completed or failed event."
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/ai/interview/reports:generate": {
+      "post": {
+        "operationId": "api12",
+        "summary": "API-12",
+        "tags": [
+          "API-12"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/event-stream"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "https://schemas.jdlens.local/v2/InterviewReportRequest.schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API12SuccessResponse.schema.json"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-sse-event-schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/API12StreamEvent.schema.json"
+                },
+                "x-cancellation-semantics": "Client abort closes the connection; the server emits no completed or failed event."
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/live": {
+      "get": {
+        "operationId": "healthLive",
+        "summary": "Process liveness",
+        "tags": [
+          "health"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Process liveness",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/HealthStatus.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "healthReady",
+        "summary": "Contract and component readiness",
+        "tags": [
+          "health"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Contract and component readiness",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/HealthStatus.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0-draft.1"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schemas.jdlens.local/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "BYO AI Key",
+        "description": "Request-scoped only; never persisted or logged."
+      }
+    }
+  }
+}

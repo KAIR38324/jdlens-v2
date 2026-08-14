@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.jdlens.local/v2/ResumeRewriteRequest.schema.json",
+  "title": "ResumeRewriteRequest",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "provider": {
+      "$ref": "https://schemas.jdlens.local/v2/ProviderInvocation.schema.json"
+    },
+    "outputLanguage": {
+      "enum": [
+        "zh-CN",
+        "en-US"
+      ]
+    },
+    "promptVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "resume": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+            },
+            "content": {
+              "$ref": "https://schemas.jdlens.local/v2/ResumeContent.schema.json"
+            }
+          },
+          "required": [
+            "id",
+            "content"
+          ]
+        },
+        "jd": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "company": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "rawText": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200000
+            },
+            "responsibilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "minItems": 0,
+              "maxItems": 100
+            },
+            "requirements": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "minItems": 0,
+              "maxItems": 100
+            },
+            "preferredQualifications": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "minItems": 0,
+              "maxItems": 100
+            },
+            "hardSkills": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "minItems": 0,
+              "maxItems": 200
+            },
+            "softSkills": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "minItems": 0,
+              "maxItems": 200
+            },
+            "education": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "minItems": 0,
+              "maxItems": 50
+            },
+            "experienceYears": {
+              "anyOf": [
+                {
+                  "$ref": "https://schemas.jdlens.local/v2/ExperienceYearsRange.schema.json"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "languageRequirements": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "minItems": 0,
+              "maxItems": 50
+            },
+            "keywords": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "minItems": 0,
+              "maxItems": 200
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "company",
+            "rawText"
+          ]
+        },
+        "strategy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "targetLength": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "emphasis": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "minItems": 0,
+              "maxItems": 20
+            },
+            "immutableFieldPaths": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "minItems": 0,
+              "maxItems": 200
+            }
+          },
+          "required": [
+            "immutableFieldPaths"
+          ]
+        }
+      },
+      "required": [
+        "resume",
+        "jd",
+        "strategy"
+      ]
+    }
+  },
+  "required": [
+    "provider",
+    "outputLanguage",
+    "input"
+  ],
+  "x-jdlens-contract-version": "2.0.0",
+  "x-jdlens-source-hashes": {
+    "PRD-V2.0-P00.md": "63c3427facf171566e2d25106fff872b3dbbacf61c7a921d7185b961438b89e7",
+    "TRD-Backend-V2.0.md": "1e61f79e087a749b151984e58fd3b8d52bb31dc17923c7ecbd44f15e1f76dc7e",
+    "TRD-Frontend-V2.0.md": "f5de378814cb4095a5a52af416ba7b93cd33ee66eab6c818d7f5bd1de9041cbc",
+    "M0-Frontend-Contract-Review.md": "3dc110801a9c26af036d5a839d60c39be7bfd0a8a7d6a120f910038e622f6684",
+    "M0-Frontend-Contract-Candidate-Review.md": "8bc89218a3a83d258b9db8d507c7a9cac82ba9bcce9490723b6fb96ee5668846",
+    "M0-Frontend-Contract-Delta-Review.md": "539c800a7ef870537797ec9e9e4718fbbb77010779e32e3d4c482990a8ad2375"
+  }
+}

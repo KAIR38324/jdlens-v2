@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.jdlens.local/v2/API03SuccessResponse.schema.json",
+  "title": "API03SuccessResponse",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "data": {
+      "$ref": "https://schemas.jdlens.local/v2/FileParseResult.schema.json"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.jdlens.local/v2/Warning.schema.json"
+      },
+      "minItems": 0,
+      "maxItems": 50
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "promptVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "usage": {
+      "$ref": "https://schemas.jdlens.local/v2/Usage.schema.json"
+    }
+  },
+  "required": [
+    "requestId",
+    "data",
+    "warnings"
+  ],
+  "x-jdlens-contract-version": "2.0.0",
+  "x-jdlens-source-hashes": {
+    "PRD-V2.0-P00.md": "63c3427facf171566e2d25106fff872b3dbbacf61c7a921d7185b961438b89e7",
+    "TRD-Backend-V2.0.md": "1e61f79e087a749b151984e58fd3b8d52bb31dc17923c7ecbd44f15e1f76dc7e",
+    "TRD-Frontend-V2.0.md": "f5de378814cb4095a5a52af416ba7b93cd33ee66eab6c818d7f5bd1de9041cbc",
+    "M0-Frontend-Contract-Review.md": "3dc110801a9c26af036d5a839d60c39be7bfd0a8a7d6a120f910038e622f6684",
+    "M0-Frontend-Contract-Candidate-Review.md": "8bc89218a3a83d258b9db8d507c7a9cac82ba9bcce9490723b6fb96ee5668846",
+    "M0-Frontend-Contract-Delta-Review.md": "539c800a7ef870537797ec9e9e4718fbbb77010779e32e3d4c482990a8ad2375"
+  }
+}

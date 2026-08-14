@@ -1,0 +1,164 @@
+{
+  "requestId": "11111111-1111-4111-8111-111111111111",
+  "data": {
+    "title": {
+      "fieldPath": "/title",
+      "value": "后端工程师",
+      "confidence": 0.95,
+      "source": "extracted",
+      "evidenceText": "后端工程师",
+      "evidenceRange": {
+        "start": 0,
+        "end": 5,
+        "unit": "unicodeCodePoint"
+      },
+      "unavailable": false
+    },
+    "company": {
+      "fieldPath": "/company",
+      "value": "合成招聘公司",
+      "confidence": 0.95,
+      "source": "extracted",
+      "evidenceText": "合成招聘公司",
+      "evidenceRange": {
+        "start": 0,
+        "end": 6,
+        "unit": "unicodeCodePoint"
+      },
+      "unavailable": false
+    },
+    "responsibilities": [
+      {
+        "fieldPath": "/responsibilities/0",
+        "value": "开发可靠服务",
+        "confidence": 0.95,
+        "source": "extracted",
+        "evidenceText": "开发可靠服务",
+        "evidenceRange": {
+          "start": 0,
+          "end": 6,
+          "unit": "unicodeCodePoint"
+        },
+        "unavailable": false
+      }
+    ],
+    "requirements": [
+      {
+        "fieldPath": "/requirements/0",
+        "value": "熟悉 TypeScript",
+        "confidence": 0.95,
+        "source": "extracted",
+        "evidenceText": "熟悉 TypeScript",
+        "evidenceRange": {
+          "start": 0,
+          "end": 13,
+          "unit": "unicodeCodePoint"
+        },
+        "unavailable": false
+      }
+    ],
+    "preferredQualifications": [],
+    "hardSkills": [
+      {
+        "fieldPath": "/hardSkills/0",
+        "value": "TypeScript",
+        "confidence": 0.95,
+        "source": "extracted",
+        "evidenceText": "TypeScript",
+        "evidenceRange": {
+          "start": 0,
+          "end": 10,
+          "unit": "unicodeCodePoint"
+        },
+        "unavailable": false
+      }
+    ],
+    "softSkills": [
+      {
+        "fieldPath": "/softSkills/0",
+        "value": "沟通协作",
+        "confidence": 0.95,
+        "source": "extracted",
+        "evidenceText": "沟通协作",
+        "evidenceRange": {
+          "start": 0,
+          "end": 4,
+          "unit": "unicodeCodePoint"
+        },
+        "unavailable": false
+      }
+    ],
+    "education": [
+      {
+        "fieldPath": "/education/0",
+        "value": "本科及以上学历",
+        "confidence": 0.95,
+        "source": "extracted",
+        "evidenceText": "本科及以上学历",
+        "evidenceRange": {
+          "start": 0,
+          "end": 7,
+          "unit": "unicodeCodePoint"
+        },
+        "unavailable": false
+      }
+    ],
+    "experienceYears": {
+      "fieldPath": "/experienceYears",
+      "value": {
+        "minimumYears": 3,
+        "maximumYears": null,
+        "rawText": "3 年以上"
+      },
+      "confidence": 0.95,
+      "source": "extracted",
+      "evidenceText": "[object Object]",
+      "evidenceRange": {
+        "start": 0,
+        "end": 15,
+        "unit": "unicodeCodePoint"
+      },
+      "unavailable": false
+    },
+    "languageRequirements": [
+      {
+        "fieldPath": "/languageRequirements/0",
+        "value": "英语可读写",
+        "confidence": 0.95,
+        "source": "extracted",
+        "evidenceText": "英语可读写",
+        "evidenceRange": {
+          "start": 0,
+          "end": 5,
+          "unit": "unicodeCodePoint"
+        },
+        "unavailable": false
+      }
+    ],
+    "keywords": [
+      {
+        "fieldPath": "/keywords/0",
+        "value": "TypeScript",
+        "confidence": 0.95,
+        "source": "extracted",
+        "evidenceText": "TypeScript",
+        "evidenceRange": {
+          "start": 0,
+          "end": 10,
+          "unit": "unicodeCodePoint"
+        },
+        "unavailable": false
+      }
+    ],
+    "warnings": []
+  },
+  "warnings": [],
+  "provider": "kimi",
+  "model": "synthetic-model",
+  "promptVersion": "2.0.0-prompt.1",
+  "usage": {
+    "inputTokens": 10,
+    "outputTokens": 20,
+    "totalTokens": 30
+  }
+}

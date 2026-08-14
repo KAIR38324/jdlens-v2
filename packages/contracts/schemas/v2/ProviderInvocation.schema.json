@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.jdlens.local/v2/ProviderInvocation.schema.json",
+  "title": "ProviderInvocation",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "providerId": {
+      "enum": [
+        "kimi",
+        "deepseek",
+        "qwen",
+        "glm",
+        "custom",
+        "unknown"
+      ]
+    },
+    "baseUrl": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "parameters": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 2000
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "maxProperties": 64,
+      "x-jdlens-map": true
+    }
+  },
+  "required": [
+    "providerId",
+    "model"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "providerId": {
+            "const": "custom"
+          }
+        },
+        "required": [
+          "providerId"
+        ]
+      },
+      "then": {
+        "properties": {
+          "baseUrl": {}
+        },
+        "required": [
+          "baseUrl"
+        ]
+      }
+    }
+  ],
+  "x-jdlens-contract-version": "2.0.0",
+  "x-jdlens-source-hashes": {
+    "PRD-V2.0-P00.md": "63c3427facf171566e2d25106fff872b3dbbacf61c7a921d7185b961438b89e7",
+    "TRD-Backend-V2.0.md": "1e61f79e087a749b151984e58fd3b8d52bb31dc17923c7ecbd44f15e1f76dc7e",
+    "TRD-Frontend-V2.0.md": "f5de378814cb4095a5a52af416ba7b93cd33ee66eab6c818d7f5bd1de9041cbc",
+    "M0-Frontend-Contract-Review.md": "3dc110801a9c26af036d5a839d60c39be7bfd0a8a7d6a120f910038e622f6684",
+    "M0-Frontend-Contract-Candidate-Review.md": "8bc89218a3a83d258b9db8d507c7a9cac82ba9bcce9490723b6fb96ee5668846",
+    "M0-Frontend-Contract-Delta-Review.md": "539c800a7ef870537797ec9e9e4718fbbb77010779e32e3d4c482990a8ad2375"
+  }
+}

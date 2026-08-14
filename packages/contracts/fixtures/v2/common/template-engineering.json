@@ -1,0 +1,20 @@
+{
+  "id": "template-engineering",
+  "version": "2.0.0",
+  "name": "Synthetic engineering template",
+  "supportedLanguages": [
+    "zh-CN",
+    "en-US"
+  ],
+  "scenarios": [
+    "engineering"
+  ],
+  "supportedPaper": [
+    "A4"
+  ],
+  "rendererVersion": "2.0.0",
+  "designRationale": "Technical projects and skills receive priority.",
+  "columns": 2,
+  "density": "medium",
+  "atsRisk": "low"
+}

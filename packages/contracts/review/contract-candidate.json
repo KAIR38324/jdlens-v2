@@ -1,0 +1,251 @@
+{
+  "contractVersion": "2.0.0",
+  "status": "contract-frozen",
+  "frozen": true,
+  "sourceHashes": {
+    "PRD-V2.0-P00.md": "63c3427facf171566e2d25106fff872b3dbbacf61c7a921d7185b961438b89e7",
+    "TRD-Backend-V2.0.md": "1e61f79e087a749b151984e58fd3b8d52bb31dc17923c7ecbd44f15e1f76dc7e",
+    "TRD-Frontend-V2.0.md": "f5de378814cb4095a5a52af416ba7b93cd33ee66eab6c818d7f5bd1de9041cbc",
+    "M0-Frontend-Contract-Review.md": "3dc110801a9c26af036d5a839d60c39be7bfd0a8a7d6a120f910038e622f6684",
+    "M0-Frontend-Contract-Candidate-Review.md": "8bc89218a3a83d258b9db8d507c7a9cac82ba9bcce9490723b6fb96ee5668846",
+    "M0-Frontend-Contract-Delta-Review.md": "539c800a7ef870537797ec9e9e4718fbbb77010779e32e3d4c482990a8ad2375"
+  },
+  "decisions": [
+    {
+      "reviewItem": "G-01",
+      "ccr": "CCR-01",
+      "decision": "accepted",
+      "rationale": "已产出全部注册实体、表达层、本地流程、请求、结果与信封字段级 Schema；Resume 采用 content/presentation 显式组合。"
+    },
+    {
+      "reviewItem": "G-02",
+      "ccr": "CCR-02",
+      "decision": "modified",
+      "rationale": "EvidenceRef 采用 RFC 6901 fieldPath、稳定 entityId/itemId、quote 或 Unicode code point 半开区间 range；保留 entityId 以满足 TRD 的实体定位。"
+    },
+    {
+      "reviewItem": "G-03",
+      "ccr": "CCR-03",
+      "decision": "accepted",
+      "rationale": "九个流式 API 均有专属 PartialData、StreamProgress 与 stage 枚举；partial 是已完成条目的前缀快照，覆盖上一 partial。"
+    },
+    {
+      "reviewItem": "G-04",
+      "ccr": "CCR-04",
+      "decision": "accepted",
+      "rationale": "Warning 增加 code/message/severity/path/action，并新增 warning codes 与中文行为映射。"
+    },
+    {
+      "reviewItem": "G-05",
+      "ccr": "CCR-05",
+      "decision": "accepted",
+      "rationale": "所有 AI 成功信封必填 promptVersion；usage 保持可选；流式 completed 同步回传 provider/model/promptVersion 与可选 usage。"
+    },
+    {
+      "reviewItem": "G-06",
+      "ccr": "CCR-06",
+      "decision": "accepted",
+      "rationale": "TextBlock 含 request-scoped 稳定 blockId；FileParseOptions 已字段化；ErrorDetail 增加 upstreamStatusClass。"
+    },
+    {
+      "reviewItem": "G-07",
+      "ccr": "CCR-10",
+      "decision": "accepted",
+      "rationale": "本地 JdFieldEvidence 允许 user，API-06 使用 JdAnalysisFieldEvidence 子集。"
+    },
+    {
+      "reviewItem": "G-08",
+      "ccr": "CCR-07",
+      "decision": "accepted",
+      "rationale": "CapturePayload 作为本地共享契约加入 Schema；不新增 HTTP handoff API。"
+    },
+    {
+      "reviewItem": "G-09",
+      "ccr": "CCR-08",
+      "decision": "modified",
+      "rationale": "不新增 /api/v2/health；按 TRD 契约化 /health/live 与 /health/ready，且不返回 aiReachable，Provider 可用性只由 API-01 主动检测。"
+    },
+    {
+      "reviewItem": "G-10",
+      "ccr": "CCR-10",
+      "decision": "accepted",
+      "rationale": "新增 PartialDate 与 SalaryRange；经历当前状态由 current 字段表达。"
+    },
+    {
+      "reviewItem": "G-11",
+      "ccr": "CCR-09",
+      "decision": "accepted",
+      "rationale": "Application 增加可选 linkedAssetSnapshots。"
+    },
+    {
+      "reviewItem": "G-12",
+      "ccr": "CCR-10",
+      "decision": "modified",
+      "rationale": "outputLanguage 仅 zh-CN/en-US；API-11 结果为 discriminated union；取消不发终态；ViewConfig.scope 固定；错误 path 为 RFC 6901。"
+    },
+    {
+      "reviewItem": "CCR-11a",
+      "ccr": "CCR-11a",
+      "decision": "accepted",
+      "rationale": "JD 与 API-06 显式对齐：增加 education、ExperienceYearsRange、languageRequirements，并将 skills 拆分为 hardSkills/softSkills；前端不承担私有分类规则。"
+    },
+    {
+      "reviewItem": "CCR-11b",
+      "ccr": "CCR-11b",
+      "decision": "accepted",
+      "rationale": "AiTaskState 对齐前端 TRD §7.2，使用 draft 至 committed 及 cancelled/failed/expired 状态，补齐 request、重试、过期、更新时间和序列字段。"
+    },
+    {
+      "reviewItem": "CCR-11c",
+      "ccr": "CCR-11c",
+      "decision": "accepted",
+      "rationale": "MatchTask、ImportTask、WizardDraft 持久化恢复所需的输入版本、partial、审核决定、解析/结构化结果、向导完成字段及统一 expiresAt。"
+    },
+    {
+      "reviewItem": "CCR-11d",
+      "ccr": "CCR-11d",
+      "decision": "accepted",
+      "rationale": "ExtensionHandoff 增加 128-bit hex nonce 与严格 origin targetOrigin，并补齐 HTTPS、本地开发、错误 nonce/origin、过期和重放 fixtures。"
+    },
+    {
+      "reviewItem": "CCR-11e",
+      "ccr": "CCR-11e",
+      "decision": "accepted",
+      "rationale": "ViewConfig 使用受约束 filters map，并增加对象化列配置、density、boardCardFields、calendarRange 与共享 grouping/sort。"
+    },
+    {
+      "reviewItem": "CCR-11f",
+      "ccr": "CCR-11f",
+      "decision": "accepted",
+      "rationale": "TemplateDescriptor 保留 supportedLanguages/scenarios 作为 TRD languages/scene 的语义等价字段，并新增 supportedPaper、rendererVersion、designRationale 及六场景 fixtures。"
+    },
+    {
+      "reviewItem": "CCR-11g",
+      "ccr": "CCR-11g",
+      "decision": "accepted",
+      "rationale": "保留 immutable-fact-detection，并增加 normalization-only 与数字实际变化却伪标 normalizedOnly 的阴性对照；领域校验拒绝后者。"
+    },
+    {
+      "reviewItem": "CCR-11h",
+      "ccr": "CCR-11h",
+      "decision": "accepted",
+      "rationale": "移除非标准 discriminator；Ajv 2020-12 strict 模式只显式注册 x-jdlens-* 注解；增强 SSE、baseline 和 breaking 检查，并新增审批式 baseline 冻结命令。"
+    }
+  ],
+  "artifacts": {
+    "openapi/jdlens-api.v2.yaml": "8028604147af3b4d5aa8e8f213ec94f72cf552636783e79d636ac3f0aabbe809",
+    "errors/error-codes.v2.json": "2d12f86c9bb07756165301c3435fbdd47ac2ead09f77ea159666214be8b18ac7",
+    "errors/error-actions.zh-CN.v2.json": "c01417171b235c6721ac5b54ae346c1ed3329ea80439d698d633c0a5d202126b",
+    "warnings/warning-codes.v2.json": "ee2a37103be9300c206e779a8a3794850c32a6414caf897fcb832f4d16ad5cd1",
+    "warnings/warning-actions.zh-CN.v2.json": "7a6a568bb352156ab0455c6de0eea8d21ae9a3f329da4ef08661fad65951f1ee",
+    "fixtures/v2/manifest.json": "4c88b6eb130e1ccc32dd1f750b71f20bfc70c3b029c981533cc3a61c49f291fd",
+    "schemas/v2/AIProviderConfigPublic.schema.json": "e8923221b8be4e0bf8c8c599d4846c3db76050a4537edb6f581cd99deca25348",
+    "schemas/v2/API01SuccessResponse.schema.json": "db92157a815ad677b68ca04d3c33e57cb965d1ff65058ceb130c42d99c09258a",
+    "schemas/v2/API02PartialData.schema.json": "b20b650f1e277d9eaa553d60f73f7ad46f50f1553e9814b5f365099d4811ec8b",
+    "schemas/v2/API02StreamEvent.schema.json": "fcf5acb95379ff40f33b591b70067124bf39f62fb7000c350d89a91c481b782d",
+    "schemas/v2/API02StreamProgress.schema.json": "7511216ee12510197454d34d906f319a9c02bdf2857fd7260ec98d75878d27c7",
+    "schemas/v2/API02SuccessResponse.schema.json": "b453c532c70db1f16d0327a6812dec2dc203e78c9f5097996dfce9a9c410d25d",
+    "schemas/v2/API03SuccessResponse.schema.json": "cda278a88ec7dce08da646172f1164823f254c2e74305d705d41e47d095d3e5f",
+    "schemas/v2/API04PartialData.schema.json": "2c68f8402110f4513ae4a4526f788759f28efab62447bbd42ca6d9ca50034aa4",
+    "schemas/v2/API04StreamEvent.schema.json": "6f90ea559612eeb72b7eac0bca16f7768fcbe63cda53c75a91e199e0425a81d2",
+    "schemas/v2/API04StreamProgress.schema.json": "55c9409febf7e03c58dbc43321404912e325d92bf315e897229dc8fb95e5a801",
+    "schemas/v2/API04SuccessResponse.schema.json": "fa38aeb0c7245d4eca011ce2d0c78ada38b4d291a4fd844ebdd529735006a522",
+    "schemas/v2/API05SuccessResponse.schema.json": "f58a1d166d334784d1e62094ef773d382f01cb5a8ba90f6d5787509b13cbd8cf",
+    "schemas/v2/API06PartialData.schema.json": "e67d5c143c633b7a6126d37810154d6f316b4de47bb0d87ac071bd4671bc0517",
+    "schemas/v2/API06StreamEvent.schema.json": "8800b11f9a70369c3d800fab9c0d0af0d658edd700f9bd5fd3e77dba23ae8aac",
+    "schemas/v2/API06StreamProgress.schema.json": "c2890929412789541dac5faf32b916122fffe0dd937b176f0fa0989ee0f04067",
+    "schemas/v2/API06SuccessResponse.schema.json": "df5e09bffd3ea3550a3e192047781968d52f5d5822731907cc586b3489d3b325",
+    "schemas/v2/API07PartialData.schema.json": "eb0aa7a418c1d4a5359ab558f0de6a8ac3c37818339c3d8cfcedf18ae19efede",
+    "schemas/v2/API07StreamEvent.schema.json": "d79c8a7a97661f667b3c45630575a29ae8e7b1d26e56ddf60eea9a7e2a054f68",
+    "schemas/v2/API07StreamProgress.schema.json": "a664bbec24ed77ff77d3684f4ce518d640a913cccca4c6cc8c693f99e561b43e",
+    "schemas/v2/API07SuccessResponse.schema.json": "04763ad38c3f273566b4bfec8faa0998659fd505d294b11c77d51fdaa8da98d9",
+    "schemas/v2/API08PartialData.schema.json": "26945da15cf90fec28648f3aff17d0d6391a6b7c08e559f83daa9663874bc36d",
+    "schemas/v2/API08StreamEvent.schema.json": "f3fed3e045ce3c3fd0f6bd7e61efa604751d39053cc972d2579aa704d59332fb",
+    "schemas/v2/API08StreamProgress.schema.json": "3eab53a9c9a7bea5ddd371e00ffeff7dc7a46eb4f11d4ad3f511af5934fc7c0c",
+    "schemas/v2/API08SuccessResponse.schema.json": "e09343736b27d155eb67554efe349dd1475fdf7f60e3af97d9ee30bdbbcecd30",
+    "schemas/v2/API09PartialData.schema.json": "f12c679e374b614f992ba44724e6ee5c72412d79f7ad43dde4c42bcc72bc501b",
+    "schemas/v2/API09StreamEvent.schema.json": "e7376a484e384a698c2c76a2445953343b25689aa093b07e840e4e8e3b485028",
+    "schemas/v2/API09StreamProgress.schema.json": "ae1ba19f60bd26df23d03c11c2414c00bc75933f6a3affc11e447caf90ab380e",
+    "schemas/v2/API09SuccessResponse.schema.json": "678600fef1e03e8d54e69b97b77b6d044469a69860233f7c39fdb980b6622999",
+    "schemas/v2/API10PartialData.schema.json": "605381bb93418d94bc68630c7cf4d61962fb4aa432b1e2cee441d0178ef9deb0",
+    "schemas/v2/API10StreamEvent.schema.json": "e70f6c13598c81409ace2a0e825d96649e14a0e5ce7105624478cf9667bf4d24",
+    "schemas/v2/API10StreamProgress.schema.json": "08f2e21f2c05e3c632a24578cb79eb0b96438d7c139a0835d1a64d2f417048b0",
+    "schemas/v2/API10SuccessResponse.schema.json": "b2d2d07468bfffa5e50fbda8f9c81a0cfd70d81305f127c44cbc4f65e20597e8",
+    "schemas/v2/API11PartialData.schema.json": "5e8351988239f2afd69a7c817d86bc7d343425354e6149fbad8daa23d88c2b5c",
+    "schemas/v2/API11StreamEvent.schema.json": "139e8db12c9fc3f46279cc33df50c77a3142b6d68dd563bb345a517d89e9c163",
+    "schemas/v2/API11StreamProgress.schema.json": "190c3d1645cd9594b8c3b525405f357cecf3def56fb550a8839f66e5242ba189",
+    "schemas/v2/API11SuccessResponse.schema.json": "db1a80f3e2bf4294a1794a1083c87d4237c160778cecd13a02600f57401c35ec",
+    "schemas/v2/API12PartialData.schema.json": "4f8f30ae598e06dae4a2e7e594665e80cb9eb804fc10bfa205dd7dd252598337",
+    "schemas/v2/API12StreamEvent.schema.json": "9421fa82fdc137526d199c377a3e6ddcdb4ce3fc45fa08d96df3aebf632bfed7",
+    "schemas/v2/API12StreamProgress.schema.json": "804650b9fe9ff2d4f498f61bea3a0dfb8c6c2434ef732308fd526af1eba7d2b1",
+    "schemas/v2/API12SuccessResponse.schema.json": "facc8a2061aa85c54971d73748a61783f2a37898298f374f0d7b613f5ed1f5f5",
+    "schemas/v2/Activity.schema.json": "7103228b80897b8c54a0a1fea7d93186c4366275c5ca6f77bbae9b7b74ef377d",
+    "schemas/v2/AiTaskState.schema.json": "d03f0969370974506fdb3939baab062596c158f81fdb034405ee7cec03424f31",
+    "schemas/v2/Application.schema.json": "2e14d4c6d9edf9e0e54ecb6d06ce7966f64be3ee085201317155ad7a2df54118",
+    "schemas/v2/ApplicationEvent.schema.json": "b1ad1607ab4774e64490ece98f7a44ff3bc532911366dfaacc7cce3b0bc72bd0",
+    "schemas/v2/BackupPackage.schema.json": "9f8c06d81ba0d7f48bcbc9e64799bdcbed27e23ae6cbfc6dcab38e4ce0e7a56c",
+    "schemas/v2/CapturePayload.schema.json": "06464cf86d99f6d3cb35de8ce096a978e9c9642e8642977ac99dd28726acb6f2",
+    "schemas/v2/ChangeProposal.schema.json": "4187a5842056449cccdd173fcaacd6b94e9c2f15c959edf47a34695742705799",
+    "schemas/v2/ConflictRecord.schema.json": "5376a424effb2fcdafba202ac01ef24fcb8618a813f1ecadfb26248d1ce8aa6d",
+    "schemas/v2/ConnectionTestRequest.schema.json": "408d8f1c9f34f81e1bfcb53bbc471094278a8bc31de20e4e28c4b02f861d9fbc",
+    "schemas/v2/ConnectionTestResult.schema.json": "e432521348512542836fa1f5eb3989fe427034821d24b517530d9a5b92e0e676",
+    "schemas/v2/EntityMeta.schema.json": "1ef61bc6c1a656461be9ab718d58a4623385a1abe4d5ab1e08f19c36fc1aa54d",
+    "schemas/v2/ErrorDetail.schema.json": "b6470d496baa603c68f786a885bd9a3b52c44f27b270a7bd31683c1583a3df1a",
+    "schemas/v2/ErrorEnvelope.schema.json": "43563e5415e42cf0027ae5fc406f6cdf52894e9f2271f01b85ebad698bd9573f",
+    "schemas/v2/ErrorObject.schema.json": "a440b0e821f16722e542d2103041d60e9dc129f34766f13325c4ac0a02cc43cc",
+    "schemas/v2/EvidenceRef.schema.json": "9ec9b2ea1a2d0c3a632526a5b7bc19843742489fe229e4a34a04166b1727c862",
+    "schemas/v2/ExperienceYearsRange.schema.json": "5b2bc42500792b67fb89f99ba2453e9dc5f12b7ebeacd36a18d5766137d6cecc",
+    "schemas/v2/ExtensionHandoff.schema.json": "17b723f282cb2ee990e11e00a6c4aa008c1bbaf2ebf9762aae4f84fee490d04c",
+    "schemas/v2/FileParseOptions.schema.json": "cdc942a34835f4dc50f2f9ea8e989dfff8cee21adaaf1777d0d3a4d666668905",
+    "schemas/v2/FileParseRequest.schema.json": "994ae06d99beba7da5ffa35818f3a57ebf2220c7f7f1a3cea476b82d1d0a6875",
+    "schemas/v2/FileParseResult.schema.json": "a72d9d8ab7c1b5255d71725b2d0a00f7e04a5a3d667425a8e12d8dfb80768941",
+    "schemas/v2/HealthStatus.schema.json": "254c922c820eb1f24d3fcb5aa19a49e15d3aefd24db3a9582ebcda1aa5408901",
+    "schemas/v2/ImportTask.schema.json": "cd7412189db38642e723715588b65b00640236abc71e5fa442aff1b74a0cf66a",
+    "schemas/v2/InterviewNextTurnRequest.schema.json": "0742165ab13319421a022f2f034da59ac4387a5d952ba578de0a08c773b1f114",
+    "schemas/v2/InterviewNextTurnResult.schema.json": "494f11dc8698f9e9726f09d2c9aaeb5945926310ef65935b5dd842669aa9254c",
+    "schemas/v2/InterviewReportRequest.schema.json": "794a1eba92bdaab4b42801a7464972583a8d806458275426d9f4e69fb16f0b33",
+    "schemas/v2/InterviewReportResult.schema.json": "5b8ac5479c211b8301e3c5ec5442866cac27bdd3b7c92766a91a03882c0f437c",
+    "schemas/v2/JD.schema.json": "8e6d3f6631941b7cd4b19961a1a86deba4e6df4609bd6ec54a247a697acbd52e",
+    "schemas/v2/JdAnalysisFieldEvidence.schema.json": "9f520038ced48a5c76b58b82801dbfef107b75c962b8dd445292df2ed2292613",
+    "schemas/v2/JdAnalysisResult.schema.json": "b54283d6363fe46f7ad86bbcd59d27d75d3527339ceef249e01205b12467ce11",
+    "schemas/v2/JdAnalyzeRequest.schema.json": "d228877cfbd30b25b7474ad54d26a9267c17391b27159d186357f7b5538196c5",
+    "schemas/v2/JdFetchRequest.schema.json": "21a8ad9e7b235d06ebd9ee4bf78421f40bf8d506d3e91c4c5e41772e5eb43507",
+    "schemas/v2/JdFetchResult.schema.json": "732c75b94d3069c61bcdbee880057261ad2abf532fbac9134980ecca75b536b6",
+    "schemas/v2/JdFieldEvidence.schema.json": "8463fad815a845c67864560bdc78e41d2cd7b00b25b162ef02364779a0db432a",
+    "schemas/v2/LayoutIssue.schema.json": "bf3a7f413da2968e0a2a37c811d4094cbdcdf03f721320acd8762389781e181e",
+    "schemas/v2/MatchReport.schema.json": "ac03d60d1c730ab69be75c157e103a1c929a17a3fa9fe7d2392bb1335bb284f7",
+    "schemas/v2/MatchReportRequest.schema.json": "9704f4965d5db45a2145a0ae79ac8b047570755b1f17f83c866c06e73f238581",
+    "schemas/v2/MatchTask.schema.json": "a788dbe1b3da5058bd6ed59abcd3e893ff734a728df42e387361b6d1c87332fc",
+    "schemas/v2/MockInterviewSession.schema.json": "b36892a1a49efeed9d0e4cd278ef4d5612ae970900701c2d446de9e7018f2205",
+    "schemas/v2/MockInterviewTurn.schema.json": "7bf0e2d652ff570f264f7e62f3d99238cd209818b112195f1b4cd7212aee21b4",
+    "schemas/v2/PartialDate.schema.json": "d6ff9dbce8176e829cc732d153cc7766118134cf6ce2ab170a7b1a6feb3bb192",
+    "schemas/v2/ProviderInvocation.schema.json": "a23377097cb58bf17f1d4e00b4ca78bb571a5c51263997ce616b2fa4e6585f7f",
+    "schemas/v2/Question.schema.json": "8430468f7a6148932937520b1716aa9272c5d1c92f6ec08728bc13251b431210",
+    "schemas/v2/QuestionGenerateRequest.schema.json": "485a8e9abf7694ad0b2e7b06efd485b2f19e3a85e616f15ba9d7fe14854f7eff",
+    "schemas/v2/QuestionGenerateResult.schema.json": "fdf6eccb16637c7ef6c00e8ff63fc07063fc070b4e8283b290281a9c1a43fed9",
+    "schemas/v2/Resume.schema.json": "9be43e7793d4a1838d0006564d4730b11df32904fea06e986bd2751252234632",
+    "schemas/v2/ResumeContent.schema.json": "94de65ec8202f291f74c0435a59be338d1690e2507e963a3efb38569effb174f",
+    "schemas/v2/ResumeFieldAssistRequest.schema.json": "601fc33eec1306af34e4a38a21f8b2a47a9db23faf7fdf015d18eac8561d1415",
+    "schemas/v2/ResumeFieldAssistResult.schema.json": "c3c99d4900013e82228eb4004c98f556123d69fd1e5fdf5cfd0466dee502c96e",
+    "schemas/v2/ResumePresentation.schema.json": "5c348d34071b4132c5fe3369f7cc122255521d561809858f39a8f275eb87b234",
+    "schemas/v2/ResumeRewriteRequest.schema.json": "2a980db274e08743f30529273003792fab3e2405c50e5aad3cc8426430f17467",
+    "schemas/v2/ResumeRewriteResult.schema.json": "35e215c777f411efa8b181fd46ba489df8d84e1d4088a990f0b82cae4823c53d",
+    "schemas/v2/ResumeStructureRequest.schema.json": "ed6c3f4445b90f2665c71d23263fb091f5611f4ced006f03e1919b829da99f74",
+    "schemas/v2/ResumeStructureResult.schema.json": "5bcaa8aae98931ebb2b21995fa9bc8911552b78fe1db92717283d6c6dfb2bd25",
+    "schemas/v2/ResumeVariant.schema.json": "7fc19b97c7838b0126bd619f0104f356a7090a18c58ce9ea6595f1aeed9f9eeb",
+    "schemas/v2/SalaryRange.schema.json": "fa31877c1bfe8b9c1159a57261eb4c12af3a76e4bbb0d7d8ee90b9ada243a7ab",
+    "schemas/v2/SelfIntroDraft.schema.json": "9a5df198cc2ff6802f62ed8925d43f3e912950013ce73edbf1011f862bc8686b",
+    "schemas/v2/SelfIntroGenerateRequest.schema.json": "08abe9295383e5d17d47eced767f605551163a08c0fa153136658d5799c4d849",
+    "schemas/v2/SelfIntroGenerateResult.schema.json": "5941fcdf54fb81204acf46b066ea42d1855bad18a14dffd2bec5f22e82a8c3ed",
+    "schemas/v2/StreamEvent.schema.json": "64a6da9cd418447a0f114b92417d515ea43be0472e4412e00abb990b3f3a494b",
+    "schemas/v2/StreamProgress.schema.json": "1573236a5d5d90468faac3b95e00c8a744159512fe0209066d53723ba71f3842",
+    "schemas/v2/SuccessEnvelope.schema.json": "e8c69f89b3b91c34f98cec6d10fc40e1578da95f20d40c755b5000c89c1b1554",
+    "schemas/v2/TemplateDescriptor.schema.json": "3142dda0c6b75c92605731ba83d71d262c927f3dfce875b5c2b3bf4e138d972a",
+    "schemas/v2/TextBlock.schema.json": "a880289d99eda5f4b0f6378a6afda28d66702cdee681bef8a37583b0f467c855",
+    "schemas/v2/Usage.schema.json": "0a48c99e5faee7d067371ddf1bc3c7dc770327b48868779b49e9092793b7f016",
+    "schemas/v2/ViewConfig.schema.json": "9ad99f9673b525664f3fae80c03535f815e3274728272c1fde9a2b7abf6b8c6b",
+    "schemas/v2/Warning.schema.json": "9ae451f2855411d2b405236bbbc3e4e64dbff6fab7a5baa9214114a005e36479",
+    "schemas/v2/WizardDraft.schema.json": "6abc1df8237aa6a6585938698e41a5d936dd43f0d3138af27a60da2a8a0d2a02"
+  },
+  "nextAction": "Frontend may start M0 B-group work and both work domains may proceed to M1 under the frozen contract."
+}

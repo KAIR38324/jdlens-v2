@@ -1,0 +1,22 @@
+{
+  "provider": {
+    "providerId": "kimi",
+    "model": "synthetic-model",
+    "parameters": {}
+  },
+  "outputLanguage": "zh-CN",
+  "promptVersion": "2.0.0-prompt.1",
+  "input": {
+    "fieldPath": "/work/0/bullets/0",
+    "currentValue": "将批处理耗时从 30 分钟降至 12 分钟",
+    "factualContext": [
+      {
+        "entityId": "22222222-2222-4222-8222-222222222222",
+        "itemId": "33333333-3333-4333-8333-333333333333",
+        "fieldPath": "/work/0/bullets/0",
+        "text": "将批处理耗时从 30 分钟降至 12 分钟"
+      }
+    ],
+    "instruction": "在不改变事实的前提下精炼"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "template-campus-academic",
+  "version": "2.0.0",
+  "name": "Synthetic campus-academic template",
+  "supportedLanguages": [
+    "zh-CN"
+  ],
+  "scenarios": [
+    "campus-academic"
+  ],
+  "supportedPaper": [
+    "A4"
+  ],
+  "rendererVersion": "2.0.0",
+  "designRationale": "Education and campus experience are prominent.",
+  "columns": 2,
+  "density": "medium",
+  "atsRisk": "low"
+}

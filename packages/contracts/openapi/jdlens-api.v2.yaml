@@ -1,0 +1,6327 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "JDLens V2.0 Stateless API",
+    "version": "2.0.0",
+    "description": "Frozen M0 shared contract. No business implementation is included.",
+    "x-contract-status": "frozen",
+    "x-source-hashes": {
+      "PRD-V2.0-P00.md": "63c3427facf171566e2d25106fff872b3dbbacf61c7a921d7185b961438b89e7",
+      "TRD-Backend-V2.0.md": "1e61f79e087a749b151984e58fd3b8d52bb31dc17923c7ecbd44f15e1f76dc7e",
+      "TRD-Frontend-V2.0.md": "f5de378814cb4095a5a52af416ba7b93cd33ee66eab6c818d7f5bd1de9041cbc",
+      "M0-Frontend-Contract-Review.md": "3dc110801a9c26af036d5a839d60c39be7bfd0a8a7d6a120f910038e622f6684",
+      "M0-Frontend-Contract-Candidate-Review.md": "8bc89218a3a83d258b9db8d507c7a9cac82ba9bcce9490723b6fb96ee5668846",
+      "M0-Frontend-Contract-Delta-Review.md": "539c800a7ef870537797ec9e9e4718fbbb77010779e32e3d4c482990a8ad2375"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:4010",
+      "description": "Fixture-driven local mock"
+    }
+  ],
+  "paths": {
+    "/api/v2/ai/connections:test": {
+      "post": {
+        "operationId": "api01",
+        "summary": "API-01",
+        "tags": [
+          "API-01"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/v2/ConnectionTestRequest.schema.json"
+              },
+              "example": {
+                "provider": {
+                  "providerId": "kimi",
+                  "model": "synthetic-model",
+                  "parameters": {}
+                },
+                "outputLanguage": "zh-CN",
+                "promptVersion": "2.0.0-prompt.1",
+                "probe": {
+                  "requireJson": true,
+                  "requireStreaming": true
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/API01SuccessResponse.schema.json"
+                },
+                "example": {
+                  "requestId": "11111111-1111-4111-8111-111111111111",
+                  "data": {
+                    "providerId": "kimi",
+                    "model": "synthetic-model",
+                    "latencyMs": 120,
+                    "capabilities": [
+                      "json",
+                      "streaming"
+                    ],
+                    "diagnosticWarnings": []
+                  },
+                  "warnings": [],
+                  "provider": "kimi",
+                  "model": "synthetic-model",
+                  "promptVersion": "2.0.0-prompt.1",
+                  "usage": {
+                    "inputTokens": 10,
+                    "outputTokens": 20,
+                    "totalTokens": 30
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/ai/resume-fields:assist": {
+      "post": {
+        "operationId": "api02",
+        "summary": "API-02",
+        "tags": [
+          "API-02"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/event-stream"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/v2/ResumeFieldAssistRequest.schema.json"
+              },
+              "example": {
+                "provider": {
+                  "providerId": "kimi",
+                  "model": "synthetic-model",
+                  "parameters": {}
+                },
+                "outputLanguage": "zh-CN",
+                "promptVersion": "2.0.0-prompt.1",
+                "input": {
+                  "fieldPath": "/work/0/bullets/0",
+                  "currentValue": "将批处理耗时从 30 分钟降至 12 分钟",
+                  "factualContext": [
+                    {
+                      "entityId": "22222222-2222-4222-8222-222222222222",
+                      "itemId": "33333333-3333-4333-8333-333333333333",
+                      "fieldPath": "/work/0/bullets/0",
+                      "text": "将批处理耗时从 30 分钟降至 12 分钟"
+                    }
+                  ],
+                  "instruction": "在不改变事实的前提下精炼"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/API02SuccessResponse.schema.json"
+                },
+                "example": {
+                  "requestId": "11111111-1111-4111-8111-111111111111",
+                  "data": {
+                    "candidates": [
+                      {
+                        "candidateId": "66666666-6666-4666-8666-666666666666",
+                        "text": "优化批处理流程，将耗时从 30 分钟降至 12 分钟。",
+                        "evidenceRefs": [
+                          {
+                            "entityType": "resume",
+                            "entityId": "22222222-2222-4222-8222-222222222222",
+                            "itemId": "33333333-3333-4333-8333-333333333333",
+                            "fieldPath": "/work/0/bullets/0",
+                            "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                            "range": null
+                          }
+                        ],
+                        "evidenceLevel": "E2",
+                        "rationale": "保持事实并提升表达",
+                        "warnings": []
+                      }
+                    ],
+                    "missingQuestions": []
+                  },
+                  "warnings": [],
+                  "provider": "kimi",
+                  "model": "synthetic-model",
+                  "promptVersion": "2.0.0-prompt.1",
+                  "usage": {
+                    "inputTokens": 10,
+                    "outputTokens": 20,
+                    "totalTokens": 30
+                  }
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-sse-event-schema": {
+                  "$ref": "../schemas/v2/API02StreamEvent.schema.json"
+                },
+                "x-cancellation-semantics": "Client abort closes the connection; the server emits no completed or failed event."
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/files/resumes:parse": {
+      "post": {
+        "operationId": "api03",
+        "summary": "API-03",
+        "tags": [
+          "API-03"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "options": {
+                    "$ref": "../schemas/v2/FileParseOptions.schema.json"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/API03SuccessResponse.schema.json"
+                },
+                "example": {
+                  "requestId": "11111111-1111-4111-8111-111111111111",
+                  "data": {
+                    "mediaType": "application/pdf",
+                    "sizeBytes": 596,
+                    "pageCount": 1,
+                    "blocks": [
+                      {
+                        "blockId": "33333333-3333-4333-8333-333333333333",
+                        "blockIndex": 0,
+                        "pageNumber": 1,
+                        "text": "林示例 后端工程师 TypeScript",
+                        "bbox": null,
+                        "styleHints": [],
+                        "confidence": 0.98,
+                        "warnings": []
+                      }
+                    ],
+                    "warnings": []
+                  },
+                  "warnings": []
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/ai/resumes:structure": {
+      "post": {
+        "operationId": "api04",
+        "summary": "API-04",
+        "tags": [
+          "API-04"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/event-stream"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/v2/ResumeStructureRequest.schema.json"
+              },
+              "example": {
+                "provider": {
+                  "providerId": "kimi",
+                  "model": "synthetic-model",
+                  "parameters": {}
+                },
+                "outputLanguage": "zh-CN",
+                "input": {
+                  "blocks": [
+                    {
+                      "blockId": "33333333-3333-4333-8333-333333333333",
+                      "blockIndex": 0,
+                      "pageNumber": 1,
+                      "text": "林示例 后端工程师 TypeScript",
+                      "bbox": null,
+                      "styleHints": [],
+                      "confidence": 0.98,
+                      "warnings": []
+                    }
+                  ],
+                  "userHints": ""
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/API04SuccessResponse.schema.json"
+                },
+                "example": {
+                  "requestId": "11111111-1111-4111-8111-111111111111",
+                  "data": {
+                    "draft": {
+                      "basics": {
+                        "fullName": "林示例",
+                        "headline": "后端工程师",
+                        "email": "synthetic@example.invalid",
+                        "phone": null,
+                        "location": "上海",
+                        "summary": "专注于可靠的服务端工程。",
+                        "links": []
+                      },
+                      "targetRoles": [
+                        "后端工程师"
+                      ],
+                      "work": [
+                        {
+                          "itemId": "33333333-3333-4333-8333-333333333333",
+                          "title": "示例科技有限公司",
+                          "subtitle": "后端工程师",
+                          "startDate": {
+                            "year": 2023,
+                            "month": 1
+                          },
+                          "endDate": null,
+                          "current": true,
+                          "bullets": [
+                            "将批处理耗时从 30 分钟降至 12 分钟"
+                          ],
+                          "keywords": [
+                            "TypeScript",
+                            "Node.js"
+                          ],
+                          "details": {}
+                        }
+                      ],
+                      "projects": [],
+                      "education": [
+                        {
+                          "itemId": "33333333-3333-4333-8333-333333333333",
+                          "title": "示例科技有限公司",
+                          "subtitle": "后端工程师",
+                          "startDate": {
+                            "year": 2023,
+                            "month": 1
+                          },
+                          "endDate": null,
+                          "current": true,
+                          "bullets": [
+                            "将批处理耗时从 30 分钟降至 12 分钟"
+                          ],
+                          "keywords": [
+                            "TypeScript",
+                            "Node.js"
+                          ],
+                          "details": {}
+                        }
+                      ],
+                      "skills": [
+                        {
+                          "itemId": "33333333-3333-4333-8333-333333333333",
+                          "title": "工程技能",
+                          "subtitle": "",
+                          "startDate": null,
+                          "endDate": null,
+                          "current": false,
+                          "bullets": [
+                            "TypeScript",
+                            "Node.js"
+                          ],
+                          "keywords": [
+                            "TypeScript",
+                            "Node.js"
+                          ],
+                          "details": {}
+                        }
+                      ],
+                      "certifications": [],
+                      "awards": [],
+                      "languages": [],
+                      "customSections": []
+                    },
+                    "fieldEvidence": [
+                      {
+                        "entityType": "resume",
+                        "entityId": "22222222-2222-4222-8222-222222222222",
+                        "itemId": "33333333-3333-4333-8333-333333333333",
+                        "fieldPath": "/work/0/bullets/0",
+                        "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                        "range": null
+                      }
+                    ],
+                    "confidence": 0.94,
+                    "warnings": [],
+                    "unclassifiedFragments": []
+                  },
+                  "warnings": [],
+                  "provider": "kimi",
+                  "model": "synthetic-model",
+                  "promptVersion": "2.0.0-prompt.1",
+                  "usage": {
+                    "inputTokens": 10,
+                    "outputTokens": 20,
+                    "totalTokens": 30
+                  }
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-sse-event-schema": {
+                  "$ref": "../schemas/v2/API04StreamEvent.schema.json"
+                },
+                "x-cancellation-semantics": "Client abort closes the connection; the server emits no completed or failed event."
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/web/jds:fetch": {
+      "post": {
+        "operationId": "api05",
+        "summary": "API-05",
+        "tags": [
+          "API-05"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/v2/JdFetchRequest.schema.json"
+              },
+              "example": {
+                "url": "https://jobs.example.invalid/position/1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/API05SuccessResponse.schema.json"
+                },
+                "example": {
+                  "requestId": "11111111-1111-4111-8111-111111111111",
+                  "data": {
+                    "requestedUrl": "https://jobs.example.invalid/position/1",
+                    "finalUrl": "https://jobs.example.invalid/position/1",
+                    "canonicalUrl": null,
+                    "titleCandidates": [
+                      "后端工程师"
+                    ],
+                    "text": "负责 Node.js 服务开发，要求 TypeScript 与 API 设计经验。",
+                    "contentType": "text/html",
+                    "fetchedAt": "2026-08-14T08:00:00Z",
+                    "redirectCount": 0,
+                    "warnings": []
+                  },
+                  "warnings": []
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/ai/jds:analyze": {
+      "post": {
+        "operationId": "api06",
+        "summary": "API-06",
+        "tags": [
+          "API-06"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/event-stream"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/v2/JdAnalyzeRequest.schema.json"
+              },
+              "example": {
+                "provider": {
+                  "providerId": "kimi",
+                  "model": "synthetic-model",
+                  "parameters": {}
+                },
+                "outputLanguage": "zh-CN",
+                "input": {
+                  "jd": {
+                    "id": "22222222-2222-4222-8222-222222222222",
+                    "title": "后端工程师",
+                    "company": "合成招聘公司",
+                    "rawText": "负责 Node.js 服务开发，要求 TypeScript 与 API 设计经验。",
+                    "responsibilities": [
+                      "开发可靠服务"
+                    ],
+                    "requirements": [
+                      "熟悉 TypeScript"
+                    ],
+                    "preferredQualifications": [],
+                    "hardSkills": [
+                      "TypeScript",
+                      "Node.js"
+                    ],
+                    "softSkills": [
+                      "沟通协作"
+                    ],
+                    "education": [
+                      "本科及以上学历"
+                    ],
+                    "experienceYears": {
+                      "minimumYears": 3,
+                      "maximumYears": null,
+                      "rawText": "3 年以上"
+                    },
+                    "languageRequirements": [
+                      "英语可读写"
+                    ],
+                    "keywords": [
+                      "TypeScript",
+                      "Node.js"
+                    ]
+                  },
+                  "confirmedFields": {}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/API06SuccessResponse.schema.json"
+                },
+                "example": {
+                  "requestId": "11111111-1111-4111-8111-111111111111",
+                  "data": {
+                    "title": {
+                      "fieldPath": "/title",
+                      "value": "后端工程师",
+                      "confidence": 0.95,
+                      "source": "extracted",
+                      "evidenceText": "后端工程师",
+                      "evidenceRange": {
+                        "start": 0,
+                        "end": 5,
+                        "unit": "unicodeCodePoint"
+                      },
+                      "unavailable": false
+                    },
+                    "company": {
+                      "fieldPath": "/company",
+                      "value": "合成招聘公司",
+                      "confidence": 0.95,
+                      "source": "extracted",
+                      "evidenceText": "合成招聘公司",
+                      "evidenceRange": {
+                        "start": 0,
+                        "end": 6,
+                        "unit": "unicodeCodePoint"
+                      },
+                      "unavailable": false
+                    },
+                    "responsibilities": [
+                      {
+                        "fieldPath": "/responsibilities/0",
+                        "value": "开发可靠服务",
+                        "confidence": 0.95,
+                        "source": "extracted",
+                        "evidenceText": "开发可靠服务",
+                        "evidenceRange": {
+                          "start": 0,
+                          "end": 6,
+                          "unit": "unicodeCodePoint"
+                        },
+                        "unavailable": false
+                      }
+                    ],
+                    "requirements": [
+                      {
+                        "fieldPath": "/requirements/0",
+                        "value": "熟悉 TypeScript",
+                        "confidence": 0.95,
+                        "source": "extracted",
+                        "evidenceText": "熟悉 TypeScript",
+                        "evidenceRange": {
+                          "start": 0,
+                          "end": 13,
+                          "unit": "unicodeCodePoint"
+                        },
+                        "unavailable": false
+                      }
+                    ],
+                    "preferredQualifications": [],
+                    "hardSkills": [
+                      {
+                        "fieldPath": "/hardSkills/0",
+                        "value": "TypeScript",
+                        "confidence": 0.95,
+                        "source": "extracted",
+                        "evidenceText": "TypeScript",
+                        "evidenceRange": {
+                          "start": 0,
+                          "end": 10,
+                          "unit": "unicodeCodePoint"
+                        },
+                        "unavailable": false
+                      }
+                    ],
+                    "softSkills": [
+                      {
+                        "fieldPath": "/softSkills/0",
+                        "value": "沟通协作",
+                        "confidence": 0.95,
+                        "source": "extracted",
+                        "evidenceText": "沟通协作",
+                        "evidenceRange": {
+                          "start": 0,
+                          "end": 4,
+                          "unit": "unicodeCodePoint"
+                        },
+                        "unavailable": false
+                      }
+                    ],
+                    "education": [
+                      {
+                        "fieldPath": "/education/0",
+                        "value": "本科及以上学历",
+                        "confidence": 0.95,
+                        "source": "extracted",
+                        "evidenceText": "本科及以上学历",
+                        "evidenceRange": {
+                          "start": 0,
+                          "end": 7,
+                          "unit": "unicodeCodePoint"
+                        },
+                        "unavailable": false
+                      }
+                    ],
+                    "experienceYears": {
+                      "fieldPath": "/experienceYears",
+                      "value": {
+                        "minimumYears": 3,
+                        "maximumYears": null,
+                        "rawText": "3 年以上"
+                      },
+                      "confidence": 0.95,
+                      "source": "extracted",
+                      "evidenceText": "[object Object]",
+                      "evidenceRange": {
+                        "start": 0,
+                        "end": 15,
+                        "unit": "unicodeCodePoint"
+                      },
+                      "unavailable": false
+                    },
+                    "languageRequirements": [
+                      {
+                        "fieldPath": "/languageRequirements/0",
+                        "value": "英语可读写",
+                        "confidence": 0.95,
+                        "source": "extracted",
+                        "evidenceText": "英语可读写",
+                        "evidenceRange": {
+                          "start": 0,
+                          "end": 5,
+                          "unit": "unicodeCodePoint"
+                        },
+                        "unavailable": false
+                      }
+                    ],
+                    "keywords": [
+                      {
+                        "fieldPath": "/keywords/0",
+                        "value": "TypeScript",
+                        "confidence": 0.95,
+                        "source": "extracted",
+                        "evidenceText": "TypeScript",
+                        "evidenceRange": {
+                          "start": 0,
+                          "end": 10,
+                          "unit": "unicodeCodePoint"
+                        },
+                        "unavailable": false
+                      }
+                    ],
+                    "warnings": []
+                  },
+                  "warnings": [],
+                  "provider": "kimi",
+                  "model": "synthetic-model",
+                  "promptVersion": "2.0.0-prompt.1",
+                  "usage": {
+                    "inputTokens": 10,
+                    "outputTokens": 20,
+                    "totalTokens": 30
+                  }
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-sse-event-schema": {
+                  "$ref": "../schemas/v2/API06StreamEvent.schema.json"
+                },
+                "x-cancellation-semantics": "Client abort closes the connection; the server emits no completed or failed event."
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/ai/matches:report": {
+      "post": {
+        "operationId": "api07",
+        "summary": "API-07",
+        "tags": [
+          "API-07"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/event-stream"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/v2/MatchReportRequest.schema.json"
+              },
+              "example": {
+                "provider": {
+                  "providerId": "kimi",
+                  "model": "synthetic-model",
+                  "parameters": {}
+                },
+                "outputLanguage": "zh-CN",
+                "input": {
+                  "resume": {
+                    "id": "22222222-2222-4222-8222-222222222222",
+                    "content": {
+                      "basics": {
+                        "fullName": "林示例",
+                        "headline": "后端工程师",
+                        "email": "synthetic@example.invalid",
+                        "phone": null,
+                        "location": "上海",
+                        "summary": "专注于可靠的服务端工程。",
+                        "links": []
+                      },
+                      "targetRoles": [
+                        "后端工程师"
+                      ],
+                      "work": [
+                        {
+                          "itemId": "33333333-3333-4333-8333-333333333333",
+                          "title": "示例科技有限公司",
+                          "subtitle": "后端工程师",
+                          "startDate": {
+                            "year": 2023,
+                            "month": 1
+                          },
+                          "endDate": null,
+                          "current": true,
+                          "bullets": [
+                            "将批处理耗时从 30 分钟降至 12 分钟"
+                          ],
+                          "keywords": [
+                            "TypeScript",
+                            "Node.js"
+                          ],
+                          "details": {}
+                        }
+                      ],
+                      "projects": [],
+                      "education": [
+                        {
+                          "itemId": "33333333-3333-4333-8333-333333333333",
+                          "title": "示例科技有限公司",
+                          "subtitle": "后端工程师",
+                          "startDate": {
+                            "year": 2023,
+                            "month": 1
+                          },
+                          "endDate": null,
+                          "current": true,
+                          "bullets": [
+                            "将批处理耗时从 30 分钟降至 12 分钟"
+                          ],
+                          "keywords": [
+                            "TypeScript",
+                            "Node.js"
+                          ],
+                          "details": {}
+                        }
+                      ],
+                      "skills": [
+                        {
+                          "itemId": "33333333-3333-4333-8333-333333333333",
+                          "title": "工程技能",
+                          "subtitle": "",
+                          "startDate": null,
+                          "endDate": null,
+                          "current": false,
+                          "bullets": [
+                            "TypeScript",
+                            "Node.js"
+                          ],
+                          "keywords": [
+                            "TypeScript",
+                            "Node.js"
+                          ],
+                          "details": {}
+                        }
+                      ],
+                      "certifications": [],
+                      "awards": [],
+                      "languages": [],
+                      "customSections": []
+                    }
+                  },
+                  "jd": {
+                    "id": "22222222-2222-4222-8222-222222222222",
+                    "title": "后端工程师",
+                    "company": "合成招聘公司",
+                    "rawText": "负责 Node.js 服务开发，要求 TypeScript 与 API 设计经验。",
+                    "responsibilities": [
+                      "开发可靠服务"
+                    ],
+                    "requirements": [
+                      "熟悉 TypeScript"
+                    ],
+                    "preferredQualifications": [],
+                    "hardSkills": [
+                      "TypeScript",
+                      "Node.js"
+                    ],
+                    "softSkills": [
+                      "沟通协作"
+                    ],
+                    "education": [
+                      "本科及以上学历"
+                    ],
+                    "experienceYears": {
+                      "minimumYears": 3,
+                      "maximumYears": null,
+                      "rawText": "3 年以上"
+                    },
+                    "languageRequirements": [
+                      "英语可读写"
+                    ],
+                    "keywords": [
+                      "TypeScript",
+                      "Node.js"
+                    ]
+                  },
+                  "strategy": {
+                    "targetLength": 2,
+                    "targetLanguage": "zh-CN"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/API07SuccessResponse.schema.json"
+                },
+                "example": {
+                  "requestId": "11111111-1111-4111-8111-111111111111",
+                  "data": {
+                    "reportVersion": "2.0.0",
+                    "score": 82,
+                    "scoring": {
+                      "weights": {
+                        "keyword": 0.4,
+                        "evidence": 0.6
+                      },
+                      "explanation": "分数仅表示输入间覆盖度。",
+                      "noHiringProbability": true
+                    },
+                    "basicFit": [
+                      {
+                        "criterion": "技术栈",
+                        "status": "met",
+                        "evidenceRefs": [
+                          {
+                            "entityType": "resume",
+                            "entityId": "22222222-2222-4222-8222-222222222222",
+                            "itemId": "33333333-3333-4333-8333-333333333333",
+                            "fieldPath": "/work/0/bullets/0",
+                            "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                            "range": null
+                          }
+                        ]
+                      }
+                    ],
+                    "keywordCoverage": {
+                      "covered": [
+                        "TypeScript"
+                      ],
+                      "weak": [
+                        "Node.js"
+                      ],
+                      "missing": []
+                    },
+                    "capabilities": [
+                      {
+                        "capability": "性能优化",
+                        "status": "demonstrated",
+                        "evidenceRefs": [
+                          {
+                            "entityType": "resume",
+                            "entityId": "22222222-2222-4222-8222-222222222222",
+                            "itemId": "33333333-3333-4333-8333-333333333333",
+                            "fieldPath": "/work/0/bullets/0",
+                            "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                            "range": null
+                          }
+                        ]
+                      }
+                    ],
+                    "risks": [],
+                    "strategies": [
+                      "突出性能优化证据"
+                    ],
+                    "questions": []
+                  },
+                  "warnings": [],
+                  "provider": "kimi",
+                  "model": "synthetic-model",
+                  "promptVersion": "2.0.0-prompt.1",
+                  "usage": {
+                    "inputTokens": 10,
+                    "outputTokens": 20,
+                    "totalTokens": 30
+                  }
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-sse-event-schema": {
+                  "$ref": "../schemas/v2/API07StreamEvent.schema.json"
+                },
+                "x-cancellation-semantics": "Client abort closes the connection; the server emits no completed or failed event."
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/ai/resumes:rewrite": {
+      "post": {
+        "operationId": "api08",
+        "summary": "API-08",
+        "tags": [
+          "API-08"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/event-stream"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/v2/ResumeRewriteRequest.schema.json"
+              },
+              "example": {
+                "provider": {
+                  "providerId": "kimi",
+                  "model": "synthetic-model",
+                  "parameters": {}
+                },
+                "outputLanguage": "zh-CN",
+                "input": {
+                  "resume": {
+                    "id": "22222222-2222-4222-8222-222222222222",
+                    "content": {
+                      "basics": {
+                        "fullName": "林示例",
+                        "headline": "后端工程师",
+                        "email": "synthetic@example.invalid",
+                        "phone": null,
+                        "location": "上海",
+                        "summary": "专注于可靠的服务端工程。",
+                        "links": []
+                      },
+                      "targetRoles": [
+                        "后端工程师"
+                      ],
+                      "work": [
+                        {
+                          "itemId": "33333333-3333-4333-8333-333333333333",
+                          "title": "示例科技有限公司",
+                          "subtitle": "后端工程师",
+                          "startDate": {
+                            "year": 2023,
+                            "month": 1
+                          },
+                          "endDate": null,
+                          "current": true,
+                          "bullets": [
+                            "将批处理耗时从 30 分钟降至 12 分钟"
+                          ],
+                          "keywords": [
+                            "TypeScript",
+                            "Node.js"
+                          ],
+                          "details": {}
+                        }
+                      ],
+                      "projects": [],
+                      "education": [
+                        {
+                          "itemId": "33333333-3333-4333-8333-333333333333",
+                          "title": "示例科技有限公司",
+                          "subtitle": "后端工程师",
+                          "startDate": {
+                            "year": 2023,
+                            "month": 1
+                          },
+                          "endDate": null,
+                          "current": true,
+                          "bullets": [
+                            "将批处理耗时从 30 分钟降至 12 分钟"
+                          ],
+                          "keywords": [
+                            "TypeScript",
+                            "Node.js"
+                          ],
+                          "details": {}
+                        }
+                      ],
+                      "skills": [
+                        {
+                          "itemId": "33333333-3333-4333-8333-333333333333",
+                          "title": "工程技能",
+                          "subtitle": "",
+                          "startDate": null,
+                          "endDate": null,
+                          "current": false,
+                          "bullets": [
+                            "TypeScript",
+                            "Node.js"
+                          ],
+                          "keywords": [
+                            "TypeScript",
+                            "Node.js"
+                          ],
+                          "details": {}
+                        }
+                      ],
+                      "certifications": [],
+                      "awards": [],
+                      "languages": [],
+                      "customSections": []
+                    }
+                  },
+                  "jd": {
+                    "id": "22222222-2222-4222-8222-222222222222",
+                    "title": "后端工程师",
+                    "company": "合成招聘公司",
+                    "rawText": "负责 Node.js 服务开发，要求 TypeScript 与 API 设计经验。",
+                    "responsibilities": [
+                      "开发可靠服务"
+                    ],
+                    "requirements": [
+                      "熟悉 TypeScript"
+                    ],
+                    "preferredQualifications": [],
+                    "hardSkills": [
+                      "TypeScript",
+                      "Node.js"
+                    ],
+                    "softSkills": [
+                      "沟通协作"
+                    ],
+                    "education": [
+                      "本科及以上学历"
+                    ],
+                    "experienceYears": {
+                      "minimumYears": 3,
+                      "maximumYears": null,
+                      "rawText": "3 年以上"
+                    },
+                    "languageRequirements": [
+                      "英语可读写"
+                    ],
+                    "keywords": [
+                      "TypeScript",
+                      "Node.js"
+                    ]
+                  },
+                  "strategy": {
+                    "targetLength": 2,
+                    "emphasis": [
+                      "性能"
+                    ],
+                    "immutableFieldPaths": [
+                      "/work/0/title"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/API08SuccessResponse.schema.json"
+                },
+                "example": {
+                  "requestId": "11111111-1111-4111-8111-111111111111",
+                  "data": {
+                    "proposals": [
+                      {
+                        "proposalId": "77777777-7777-4777-8777-777777777777",
+                        "targetField": "/work/0/bullets/0",
+                        "originalText": "将批处理耗时从 30 分钟降至 12 分钟",
+                        "suggestedText": "优化批处理流程，将耗时从 30 分钟降至 12 分钟。",
+                        "question": null,
+                        "reason": "突出可量化结果",
+                        "jdRequirement": "性能优化经验",
+                        "evidenceRefs": [
+                          {
+                            "entityType": "resume",
+                            "entityId": "22222222-2222-4222-8222-222222222222",
+                            "itemId": "33333333-3333-4333-8333-333333333333",
+                            "fieldPath": "/work/0/bullets/0",
+                            "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                            "range": null
+                          }
+                        ],
+                        "evidenceLevel": "E2",
+                        "riskFlags": [],
+                        "normalizedOnly": false
+                      }
+                    ],
+                    "missingScopes": [],
+                    "rejectedE4Count": 0,
+                    "warnings": []
+                  },
+                  "warnings": [],
+                  "provider": "kimi",
+                  "model": "synthetic-model",
+                  "promptVersion": "2.0.0-prompt.1",
+                  "usage": {
+                    "inputTokens": 10,
+                    "outputTokens": 20,
+                    "totalTokens": 30
+                  }
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-sse-event-schema": {
+                  "$ref": "../schemas/v2/API08StreamEvent.schema.json"
+                },
+                "x-cancellation-semantics": "Client abort closes the connection; the server emits no completed or failed event."
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/ai/interview/questions:generate": {
+      "post": {
+        "operationId": "api09",
+        "summary": "API-09",
+        "tags": [
+          "API-09"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/event-stream"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/v2/QuestionGenerateRequest.schema.json"
+              },
+              "example": {
+                "provider": {
+                  "providerId": "kimi",
+                  "model": "synthetic-model",
+                  "parameters": {}
+                },
+                "outputLanguage": "zh-CN",
+                "input": {
+                  "jd": {
+                    "id": "22222222-2222-4222-8222-222222222222",
+                    "title": "后端工程师",
+                    "company": "合成招聘公司",
+                    "rawText": "负责 Node.js 服务开发，要求 TypeScript 与 API 设计经验。",
+                    "responsibilities": [
+                      "开发可靠服务"
+                    ],
+                    "requirements": [
+                      "熟悉 TypeScript"
+                    ],
+                    "preferredQualifications": [],
+                    "hardSkills": [
+                      "TypeScript",
+                      "Node.js"
+                    ],
+                    "softSkills": [
+                      "沟通协作"
+                    ],
+                    "education": [
+                      "本科及以上学历"
+                    ],
+                    "experienceYears": {
+                      "minimumYears": 3,
+                      "maximumYears": null,
+                      "rawText": "3 年以上"
+                    },
+                    "languageRequirements": [
+                      "英语可读写"
+                    ],
+                    "keywords": [
+                      "TypeScript",
+                      "Node.js"
+                    ]
+                  },
+                  "resumeSummary": "后端工程师",
+                  "count": 1,
+                  "categories": [
+                    "technical"
+                  ],
+                  "difficulty": "medium"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/API09SuccessResponse.schema.json"
+                },
+                "example": {
+                  "requestId": "11111111-1111-4111-8111-111111111111",
+                  "data": {
+                    "candidates": [
+                      {
+                        "candidateId": "66666666-6666-4666-8666-666666666666",
+                        "question": "请介绍一个性能优化案例。",
+                        "rationale": "对应岗位技术要求",
+                        "category": "technical",
+                        "difficulty": "medium",
+                        "evidenceRefs": [
+                          {
+                            "entityType": "resume",
+                            "entityId": "22222222-2222-4222-8222-222222222222",
+                            "itemId": "33333333-3333-4333-8333-333333333333",
+                            "fieldPath": "/work/0/bullets/0",
+                            "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                            "range": null
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "warnings": [],
+                  "provider": "kimi",
+                  "model": "synthetic-model",
+                  "promptVersion": "2.0.0-prompt.1",
+                  "usage": {
+                    "inputTokens": 10,
+                    "outputTokens": 20,
+                    "totalTokens": 30
+                  }
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-sse-event-schema": {
+                  "$ref": "../schemas/v2/API09StreamEvent.schema.json"
+                },
+                "x-cancellation-semantics": "Client abort closes the connection; the server emits no completed or failed event."
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/ai/interview/self-intros:generate": {
+      "post": {
+        "operationId": "api10",
+        "summary": "API-10",
+        "tags": [
+          "API-10"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/event-stream"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/v2/SelfIntroGenerateRequest.schema.json"
+              },
+              "example": {
+                "provider": {
+                  "providerId": "kimi",
+                  "model": "synthetic-model",
+                  "parameters": {}
+                },
+                "outputLanguage": "zh-CN",
+                "input": {
+                  "resume": {
+                    "id": "22222222-2222-4222-8222-222222222222",
+                    "content": {
+                      "basics": {
+                        "fullName": "林示例",
+                        "headline": "后端工程师",
+                        "email": "synthetic@example.invalid",
+                        "phone": null,
+                        "location": "上海",
+                        "summary": "专注于可靠的服务端工程。",
+                        "links": []
+                      },
+                      "targetRoles": [
+                        "后端工程师"
+                      ],
+                      "work": [
+                        {
+                          "itemId": "33333333-3333-4333-8333-333333333333",
+                          "title": "示例科技有限公司",
+                          "subtitle": "后端工程师",
+                          "startDate": {
+                            "year": 2023,
+                            "month": 1
+                          },
+                          "endDate": null,
+                          "current": true,
+                          "bullets": [
+                            "将批处理耗时从 30 分钟降至 12 分钟"
+                          ],
+                          "keywords": [
+                            "TypeScript",
+                            "Node.js"
+                          ],
+                          "details": {}
+                        }
+                      ],
+                      "projects": [],
+                      "education": [
+                        {
+                          "itemId": "33333333-3333-4333-8333-333333333333",
+                          "title": "示例科技有限公司",
+                          "subtitle": "后端工程师",
+                          "startDate": {
+                            "year": 2023,
+                            "month": 1
+                          },
+                          "endDate": null,
+                          "current": true,
+                          "bullets": [
+                            "将批处理耗时从 30 分钟降至 12 分钟"
+                          ],
+                          "keywords": [
+                            "TypeScript",
+                            "Node.js"
+                          ],
+                          "details": {}
+                        }
+                      ],
+                      "skills": [
+                        {
+                          "itemId": "33333333-3333-4333-8333-333333333333",
+                          "title": "工程技能",
+                          "subtitle": "",
+                          "startDate": null,
+                          "endDate": null,
+                          "current": false,
+                          "bullets": [
+                            "TypeScript",
+                            "Node.js"
+                          ],
+                          "keywords": [
+                            "TypeScript",
+                            "Node.js"
+                          ],
+                          "details": {}
+                        }
+                      ],
+                      "certifications": [],
+                      "awards": [],
+                      "languages": [],
+                      "customSections": []
+                    }
+                  },
+                  "jd": {
+                    "id": "22222222-2222-4222-8222-222222222222",
+                    "title": "后端工程师",
+                    "company": "合成招聘公司",
+                    "rawText": "负责 Node.js 服务开发，要求 TypeScript 与 API 设计经验。",
+                    "responsibilities": [
+                      "开发可靠服务"
+                    ],
+                    "requirements": [
+                      "熟悉 TypeScript"
+                    ],
+                    "preferredQualifications": [],
+                    "hardSkills": [
+                      "TypeScript",
+                      "Node.js"
+                    ],
+                    "softSkills": [
+                      "沟通协作"
+                    ],
+                    "education": [
+                      "本科及以上学历"
+                    ],
+                    "experienceYears": {
+                      "minimumYears": 3,
+                      "maximumYears": null,
+                      "rawText": "3 年以上"
+                    },
+                    "languageRequirements": [
+                      "英语可读写"
+                    ],
+                    "keywords": [
+                      "TypeScript",
+                      "Node.js"
+                    ]
+                  },
+                  "targetDurationSec": 60,
+                  "tone": "专业",
+                  "focus": [
+                    "性能优化"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/API10SuccessResponse.schema.json"
+                },
+                "example": {
+                  "requestId": "11111111-1111-4111-8111-111111111111",
+                  "data": {
+                    "draft": "您好，我是林示例，专注于后端工程与性能优化。",
+                    "estimatedDurationSec": 55,
+                    "evidenceRefs": [
+                      {
+                        "entityType": "resume",
+                        "entityId": "22222222-2222-4222-8222-222222222222",
+                        "itemId": "33333333-3333-4333-8333-333333333333",
+                        "fieldPath": "/work/0/bullets/0",
+                        "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                        "range": null
+                      }
+                    ],
+                    "pendingConfirmations": []
+                  },
+                  "warnings": [],
+                  "provider": "kimi",
+                  "model": "synthetic-model",
+                  "promptVersion": "2.0.0-prompt.1",
+                  "usage": {
+                    "inputTokens": 10,
+                    "outputTokens": 20,
+                    "totalTokens": 30
+                  }
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-sse-event-schema": {
+                  "$ref": "../schemas/v2/API10StreamEvent.schema.json"
+                },
+                "x-cancellation-semantics": "Client abort closes the connection; the server emits no completed or failed event."
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/ai/interview/turns:next": {
+      "post": {
+        "operationId": "api11",
+        "summary": "API-11",
+        "tags": [
+          "API-11"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/event-stream"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/v2/InterviewNextTurnRequest.schema.json"
+              },
+              "example": {
+                "provider": {
+                  "providerId": "kimi",
+                  "model": "synthetic-model",
+                  "parameters": {}
+                },
+                "outputLanguage": "zh-CN",
+                "input": {
+                  "sessionSummary": "已完成一题",
+                  "interviewPlan": [
+                    "性能优化"
+                  ],
+                  "recentTurns": [
+                    {
+                      "turnId": "88888888-8888-4888-8888-888888888888",
+                      "question": "请介绍一个性能优化案例。",
+                      "answer": "我将批处理耗时从 30 分钟降至 12 分钟。",
+                      "feedback": null,
+                      "askedAt": "2026-08-14T08:00:00Z",
+                      "answeredAt": "2026-08-14T08:01:00Z"
+                    }
+                  ],
+                  "currentQuestion": "请介绍一个性能优化案例。",
+                  "currentAnswer": "我将批处理耗时从 30 分钟降至 12 分钟。",
+                  "jd": {
+                    "id": "22222222-2222-4222-8222-222222222222",
+                    "title": "后端工程师",
+                    "company": "合成招聘公司",
+                    "rawText": "负责 Node.js 服务开发，要求 TypeScript 与 API 设计经验。",
+                    "responsibilities": [
+                      "开发可靠服务"
+                    ],
+                    "requirements": [
+                      "熟悉 TypeScript"
+                    ],
+                    "preferredQualifications": [],
+                    "hardSkills": [
+                      "TypeScript",
+                      "Node.js"
+                    ],
+                    "softSkills": [
+                      "沟通协作"
+                    ],
+                    "education": [
+                      "本科及以上学历"
+                    ],
+                    "experienceYears": {
+                      "minimumYears": 3,
+                      "maximumYears": null,
+                      "rawText": "3 年以上"
+                    },
+                    "languageRequirements": [
+                      "英语可读写"
+                    ],
+                    "keywords": [
+                      "TypeScript",
+                      "Node.js"
+                    ]
+                  },
+                  "resumeFacts": "将批处理耗时从 30 分钟降至 12 分钟"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/API11SuccessResponse.schema.json"
+                },
+                "example": {
+                  "requestId": "11111111-1111-4111-8111-111111111111",
+                  "data": {
+                    "action": "nextQuestion",
+                    "question": "你如何验证优化没有引入回归？",
+                    "feedback": "回答包含量化结果。",
+                    "evidenceRefs": [
+                      {
+                        "entityType": "resume",
+                        "entityId": "22222222-2222-4222-8222-222222222222",
+                        "itemId": "33333333-3333-4333-8333-333333333333",
+                        "fieldPath": "/work/0/bullets/0",
+                        "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                        "range": null
+                      }
+                    ],
+                    "contextTruncated": false,
+                    "warnings": []
+                  },
+                  "warnings": [],
+                  "provider": "kimi",
+                  "model": "synthetic-model",
+                  "promptVersion": "2.0.0-prompt.1",
+                  "usage": {
+                    "inputTokens": 10,
+                    "outputTokens": 20,
+                    "totalTokens": 30
+                  }
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-sse-event-schema": {
+                  "$ref": "../schemas/v2/API11StreamEvent.schema.json"
+                },
+                "x-cancellation-semantics": "Client abort closes the connection; the server emits no completed or failed event."
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/ai/interview/reports:generate": {
+      "post": {
+        "operationId": "api12",
+        "summary": "API-12",
+        "tags": [
+          "API-12"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/event-stream"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/v2/InterviewReportRequest.schema.json"
+              },
+              "example": {
+                "provider": {
+                  "providerId": "kimi",
+                  "model": "synthetic-model",
+                  "parameters": {}
+                },
+                "outputLanguage": "zh-CN",
+                "input": {
+                  "sessionId": "55555555-5555-4555-8555-555555555555",
+                  "partial": false,
+                  "jd": {
+                    "id": "22222222-2222-4222-8222-222222222222",
+                    "title": "后端工程师",
+                    "company": "合成招聘公司",
+                    "rawText": "负责 Node.js 服务开发，要求 TypeScript 与 API 设计经验。",
+                    "responsibilities": [
+                      "开发可靠服务"
+                    ],
+                    "requirements": [
+                      "熟悉 TypeScript"
+                    ],
+                    "preferredQualifications": [],
+                    "hardSkills": [
+                      "TypeScript",
+                      "Node.js"
+                    ],
+                    "softSkills": [
+                      "沟通协作"
+                    ],
+                    "education": [
+                      "本科及以上学历"
+                    ],
+                    "experienceYears": {
+                      "minimumYears": 3,
+                      "maximumYears": null,
+                      "rawText": "3 年以上"
+                    },
+                    "languageRequirements": [
+                      "英语可读写"
+                    ],
+                    "keywords": [
+                      "TypeScript",
+                      "Node.js"
+                    ]
+                  },
+                  "resumeFacts": "将批处理耗时从 30 分钟降至 12 分钟",
+                  "turns": [
+                    {
+                      "turnId": "88888888-8888-4888-8888-888888888888",
+                      "question": "请介绍一个性能优化案例。",
+                      "answer": "我将批处理耗时从 30 分钟降至 12 分钟。",
+                      "feedback": null,
+                      "askedAt": "2026-08-14T08:00:00Z",
+                      "answeredAt": "2026-08-14T08:01:00Z"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/API12SuccessResponse.schema.json"
+                },
+                "example": {
+                  "requestId": "11111111-1111-4111-8111-111111111111",
+                  "data": {
+                    "partial": false,
+                    "insufficientInformation": false,
+                    "overallScores": [
+                      {
+                        "dimension": "relevance",
+                        "score": 80,
+                        "insufficientInformation": false,
+                        "evidenceRefs": [
+                          {
+                            "entityType": "resume",
+                            "entityId": "22222222-2222-4222-8222-222222222222",
+                            "itemId": "33333333-3333-4333-8333-333333333333",
+                            "fieldPath": "/work/0/bullets/0",
+                            "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                            "range": null
+                          }
+                        ],
+                        "action": "补充约束条件与验证方法。"
+                      },
+                      {
+                        "dimension": "structure",
+                        "score": 80,
+                        "insufficientInformation": false,
+                        "evidenceRefs": [
+                          {
+                            "entityType": "resume",
+                            "entityId": "22222222-2222-4222-8222-222222222222",
+                            "itemId": "33333333-3333-4333-8333-333333333333",
+                            "fieldPath": "/work/0/bullets/0",
+                            "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                            "range": null
+                          }
+                        ],
+                        "action": "补充约束条件与验证方法。"
+                      },
+                      {
+                        "dimension": "factualCredibility",
+                        "score": 80,
+                        "insufficientInformation": false,
+                        "evidenceRefs": [
+                          {
+                            "entityType": "resume",
+                            "entityId": "22222222-2222-4222-8222-222222222222",
+                            "itemId": "33333333-3333-4333-8333-333333333333",
+                            "fieldPath": "/work/0/bullets/0",
+                            "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                            "range": null
+                          }
+                        ],
+                        "action": "补充约束条件与验证方法。"
+                      },
+                      {
+                        "dimension": "evidenceSufficiency",
+                        "score": 80,
+                        "insufficientInformation": false,
+                        "evidenceRefs": [
+                          {
+                            "entityType": "resume",
+                            "entityId": "22222222-2222-4222-8222-222222222222",
+                            "itemId": "33333333-3333-4333-8333-333333333333",
+                            "fieldPath": "/work/0/bullets/0",
+                            "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                            "range": null
+                          }
+                        ],
+                        "action": "补充约束条件与验证方法。"
+                      },
+                      {
+                        "dimension": "jobFit",
+                        "score": 80,
+                        "insufficientInformation": false,
+                        "evidenceRefs": [
+                          {
+                            "entityType": "resume",
+                            "entityId": "22222222-2222-4222-8222-222222222222",
+                            "itemId": "33333333-3333-4333-8333-333333333333",
+                            "fieldPath": "/work/0/bullets/0",
+                            "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                            "range": null
+                          }
+                        ],
+                        "action": "补充约束条件与验证方法。"
+                      },
+                      {
+                        "dimension": "clarity",
+                        "score": 80,
+                        "insufficientInformation": false,
+                        "evidenceRefs": [
+                          {
+                            "entityType": "resume",
+                            "entityId": "22222222-2222-4222-8222-222222222222",
+                            "itemId": "33333333-3333-4333-8333-333333333333",
+                            "fieldPath": "/work/0/bullets/0",
+                            "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                            "range": null
+                          }
+                        ],
+                        "action": "补充约束条件与验证方法。"
+                      }
+                    ],
+                    "perTurn": [
+                      {
+                        "turnId": "88888888-8888-4888-8888-888888888888",
+                        "scores": [
+                          {
+                            "dimension": "relevance",
+                            "score": 80,
+                            "insufficientInformation": false,
+                            "evidenceRefs": [
+                              {
+                                "entityType": "resume",
+                                "entityId": "22222222-2222-4222-8222-222222222222",
+                                "itemId": "33333333-3333-4333-8333-333333333333",
+                                "fieldPath": "/work/0/bullets/0",
+                                "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                                "range": null
+                              }
+                            ],
+                            "action": "补充约束条件与验证方法。"
+                          },
+                          {
+                            "dimension": "structure",
+                            "score": 80,
+                            "insufficientInformation": false,
+                            "evidenceRefs": [
+                              {
+                                "entityType": "resume",
+                                "entityId": "22222222-2222-4222-8222-222222222222",
+                                "itemId": "33333333-3333-4333-8333-333333333333",
+                                "fieldPath": "/work/0/bullets/0",
+                                "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                                "range": null
+                              }
+                            ],
+                            "action": "补充约束条件与验证方法。"
+                          },
+                          {
+                            "dimension": "factualCredibility",
+                            "score": 80,
+                            "insufficientInformation": false,
+                            "evidenceRefs": [
+                              {
+                                "entityType": "resume",
+                                "entityId": "22222222-2222-4222-8222-222222222222",
+                                "itemId": "33333333-3333-4333-8333-333333333333",
+                                "fieldPath": "/work/0/bullets/0",
+                                "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                                "range": null
+                              }
+                            ],
+                            "action": "补充约束条件与验证方法。"
+                          },
+                          {
+                            "dimension": "evidenceSufficiency",
+                            "score": 80,
+                            "insufficientInformation": false,
+                            "evidenceRefs": [
+                              {
+                                "entityType": "resume",
+                                "entityId": "22222222-2222-4222-8222-222222222222",
+                                "itemId": "33333333-3333-4333-8333-333333333333",
+                                "fieldPath": "/work/0/bullets/0",
+                                "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                                "range": null
+                              }
+                            ],
+                            "action": "补充约束条件与验证方法。"
+                          },
+                          {
+                            "dimension": "jobFit",
+                            "score": 80,
+                            "insufficientInformation": false,
+                            "evidenceRefs": [
+                              {
+                                "entityType": "resume",
+                                "entityId": "22222222-2222-4222-8222-222222222222",
+                                "itemId": "33333333-3333-4333-8333-333333333333",
+                                "fieldPath": "/work/0/bullets/0",
+                                "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                                "range": null
+                              }
+                            ],
+                            "action": "补充约束条件与验证方法。"
+                          },
+                          {
+                            "dimension": "clarity",
+                            "score": 80,
+                            "insufficientInformation": false,
+                            "evidenceRefs": [
+                              {
+                                "entityType": "resume",
+                                "entityId": "22222222-2222-4222-8222-222222222222",
+                                "itemId": "33333333-3333-4333-8333-333333333333",
+                                "fieldPath": "/work/0/bullets/0",
+                                "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                                "range": null
+                              }
+                            ],
+                            "action": "补充约束条件与验证方法。"
+                          }
+                        ],
+                        "quotedAnswerExcerpt": "我将批处理耗时从 30 分钟降至 12 分钟。",
+                        "actions": [
+                          "补充验证方法"
+                        ]
+                      }
+                    ],
+                    "strengths": [
+                      "结果量化清晰"
+                    ],
+                    "risks": [],
+                    "actions": [
+                      "补充约束与验证"
+                    ],
+                    "recommendedQuestions": [
+                      "如何验证回归？"
+                    ],
+                    "hiringProbabilityIncluded": false
+                  },
+                  "warnings": [],
+                  "provider": "kimi",
+                  "model": "synthetic-model",
+                  "promptVersion": "2.0.0-prompt.1",
+                  "usage": {
+                    "inputTokens": 10,
+                    "outputTokens": 20,
+                    "totalTokens": 30
+                  }
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-sse-event-schema": {
+                  "$ref": "../schemas/v2/API12StreamEvent.schema.json"
+                },
+                "x-cancellation-semantics": "Client abort closes the connection; the server emits no completed or failed event."
+              }
+            }
+          },
+          "400": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/live": {
+      "get": {
+        "operationId": "healthLive",
+        "summary": "Process liveness",
+        "tags": [
+          "health"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Process liveness",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/HealthStatus.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "healthReady",
+        "summary": "Contract and component readiness",
+        "tags": [
+          "health"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Contract and component readiness",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/HealthStatus.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Contract error",
+            "headers": {
+              "X-Contract-Version": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "2.0.0"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/v2/ErrorEnvelope.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "BYO AI Key",
+        "description": "Request-scoped only; never persisted or logged."
+      }
+    }
+  }
+}
