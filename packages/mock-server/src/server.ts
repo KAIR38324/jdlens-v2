@@ -1,0 +1,434 @@
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import Busboy from "busboy";
+import {
+  API_ROUTES,
+  CONTRACT_VERSION,
+  HEALTH_ROUTES,
+  MAX_UPLOAD_BYTES,
+  ajvDetails,
+  loadContracts,
+  makeError,
+  resolveContractsDir,
+  type ApiRoute,
+  type ContractError,
+  type Contracts,
+  type ManifestFixture,
+} from "./contracts.js";
+
+export interface MockServerOptions {
+  /** Defaults to ../../contracts relative to this package, or JDLENS_CONTRACTS_DIR. */
+  contractsDir?: string;
+  /** Defaults to 4010; pass 0 for an ephemeral port. */
+  port?: number;
+  host?: string;
+}
+
+export interface MockServer {
+  server: Server;
+  contracts: Contracts;
+  routes: readonly ApiRoute[];
+  /** Actual bound port (valid after listen()). */
+  port: number;
+  listen(): Promise<number>;
+  close(): Promise<void>;
+}
+
+const UUID_V4 =
+  /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/;
+
+const ALLOWED_UPLOAD_MEDIA_TYPES = new Set([
+  "application/pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+]);
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function streamDelayMs(): number {
+  const raw = process.env.MOCK_STREAM_DELAY_MS;
+  const parsed = raw === undefined ? Number.NaN : Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 10;
+}
+
+export function createMockServer(options: MockServerOptions = {}): MockServer {
+  const contracts = loadContracts(resolveContractsDir(options.contractsDir));
+  const requestedPort = options.port ?? 4010;
+  const host = options.host ?? "127.0.0.1";
+
+  const handle: MockServer = {
+    server: undefined as unknown as Server,
+    contracts,
+    routes: API_ROUTES,
+    port: requestedPort,
+    listen() {
+      return new Promise<number>((resolve, reject) => {
+        handle.server.once("error", reject);
+        handle.server.listen(requestedPort, host, () => {
+          const address = handle.server.address();
+          handle.port = typeof address === "object" && address !== null ? address.port : requestedPort;
+          resolve(handle.port);
+        });
+      });
+    },
+    close() {
+      return new Promise<void>((resolve, reject) => {
+        handle.server.close((err) => (err ? reject(err) : resolve()));
+      });
+    },
+  };
+
+  handle.server = createServer((req, res) => {
+    void handleRequest(contracts, req, res).catch((err: unknown) => {
+      // Last-resort guard: never leak a stack trace; answer with a contract envelope.
+      if (!res.headersSent) {
+        sendError(res, req, makeError(contracts, requestIdFor(req), "INTERNAL_ERROR"));
+      } else if (!res.writableEnded) {
+        res.end();
+      }
+      console.error("[jdlens-mock] unhandled error:", err);
+    });
+  });
+
+  return handle;
+}
+
+function requestIdFor(req: IncomingMessage): string {
+  const incoming = req.headers["x-request-id"];
+  const value = Array.isArray(incoming) ? incoming[0] : incoming;
+  return value && UUID_V4.test(value) ? value : randomUUID();
+}
+
+function baseHeaders(req: IncomingMessage): Record<string, string> {
+  const incoming = req.headers["x-request-id"];
+  const echo = Array.isArray(incoming) ? incoming[0] : incoming;
+  return {
+    "X-Contract-Version": CONTRACT_VERSION,
+    "X-Request-Id": echo && echo.length > 0 ? echo : requestIdFor(req),
+  };
+}
+
+function sendJson(res: ServerResponse, req: IncomingMessage, status: number, body: string): void {
+  res.writeHead(status, {
+    ...baseHeaders(req),
+    "Content-Type": "application/json; charset=utf-8",
+  });
+  res.end(body);
+}
+
+function sendError(res: ServerResponse, req: IncomingMessage, error: ContractError): void {
+  sendJson(res, req, error.httpStatus, JSON.stringify(error.envelope));
+}
+
+async function handleRequest(
+  contracts: Contracts,
+  req: IncomingMessage,
+  res: ServerResponse,
+): Promise<void> {
+  const url = new URL(req.url ?? "/", "http://localhost");
+  const pathname = url.pathname;
+  const method = req.method ?? "GET";
+
+  if (method === "GET" && (HEALTH_ROUTES as readonly string[]).includes(pathname)) {
+    sendJson(
+      res,
+      req,
+      200,
+      JSON.stringify({
+        status: "ok",
+        contractVersion: CONTRACT_VERSION,
+        checkedAt: new Date().toISOString(),
+      }),
+    );
+    return;
+  }
+
+  const route = API_ROUTES.find((r) => r.method === method && r.path === pathname);
+  if (!route) {
+    sendError(
+      res,
+      req,
+      makeError(contracts, requestIdFor(req), "INTERNAL_ERROR", `route not found: ${method} ${pathname}`, [
+        { path: null, reason: "route-not-found", stage: "ingress" },
+      ]),
+    );
+    return;
+  }
+
+  // --- Request validation -------------------------------------------------
+  if (route.multipart) {
+    const parsed = await parseMultipart(contracts, req);
+    if ("error" in parsed) {
+      sendError(res, req, parsed.error);
+      return;
+    }
+  } else {
+    const raw = await readBody(req);
+    let body: unknown;
+    try {
+      body = JSON.parse(raw.length > 0 ? raw : "null");
+    } catch {
+      sendError(
+        res,
+        req,
+        makeError(contracts, requestIdFor(req), "VALIDATION_SCHEMA", "请求体不是合法 JSON", [
+          { path: "", reason: "invalid JSON body", stage: "ingress" },
+        ]),
+      );
+      return;
+    }
+    const validate = contracts.validator(route.requestSchema);
+    if (!validate(body)) {
+      sendError(
+        res,
+        req,
+        makeError(contracts, requestIdFor(req), "VALIDATION_SCHEMA", undefined, ajvDetails(validate.errors)),
+      );
+      return;
+    }
+  }
+
+  // --- Scenario selection ---------------------------------------------------
+  const scenarioHeader = req.headers["x-mock-scenario"];
+  const scenarioId = Array.isArray(scenarioHeader) ? scenarioHeader[0] : scenarioHeader;
+  let fixture: ManifestFixture | undefined;
+  if (scenarioId && scenarioId.length > 0) {
+    const candidate = contracts.fixturesById.get(scenarioId);
+    if (!candidate || candidate.capability !== route.capability) {
+      sendError(
+        res,
+        req,
+        makeError(
+          contracts,
+          requestIdFor(req),
+          "VALIDATION_SCHEMA",
+          `unknown mock scenario "${scenarioId}" for capability ${route.capability}`,
+          [{ path: null, reason: "unknown-scenario", stage: "ingress" }],
+        ),
+      );
+      return;
+    }
+    fixture = candidate;
+  } else {
+    fixture = contracts.defaultFixtureByCapability.get(route.capability);
+  }
+  if (!fixture) {
+    sendError(
+      res,
+      req,
+      makeError(contracts, requestIdFor(req), "INTERNAL_ERROR", `no fixture for ${route.capability}`),
+    );
+    return;
+  }
+
+  // --- Response replay ------------------------------------------------------
+  if (fixture.streamFile) {
+    await replayStream(contracts, req, res, fixture);
+    return;
+  }
+  if (!fixture.responseFile) {
+    sendError(
+      res,
+      req,
+      makeError(contracts, requestIdFor(req), "INTERNAL_ERROR", `fixture ${fixture.id} has no response`),
+    );
+    return;
+  }
+  sendJson(res, req, fixture.expectedStatus, readFileSync(contracts.fixturePath(fixture.responseFile), "utf8"));
+}
+
+function readBody(req: IncomingMessage): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    req.on("data", (chunk: Buffer) => chunks.push(chunk));
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("error", reject);
+  });
+}
+
+/**
+ * Replay an NDJSON stream fixture as SSE `data:` frames. Stops immediately
+ * when the client disconnects (client-Abort cancellation). Fixtures whose
+ * terminalState is "cancelled" hold the connection open after the recorded
+ * frames so the client observes a stream that never terminates.
+ */
+async function replayStream(
+  contracts: Contracts,
+  req: IncomingMessage,
+  res: ServerResponse,
+  fixture: ManifestFixture,
+): Promise<void> {
+  const lines = readFileSync(contracts.fixturePath(fixture.streamFile ?? ""), "utf8")
+    .split(/\r?\n/)
+    .filter((line) => line.trim().length > 0);
+
+  res.writeHead(200, {
+    ...baseHeaders(req),
+    "Content-Type": "text/event-stream; charset=utf-8",
+    "Cache-Control": "no-cache",
+    Connection: "keep-alive",
+  });
+
+  let closed = false;
+  res.on("close", () => {
+    closed = true;
+  });
+
+  const delay = streamDelayMs();
+  for (const line of lines) {
+    if (closed) return;
+    res.write(`data: ${line}\n\n`);
+    if (delay > 0) await sleep(delay);
+  }
+
+  if (closed) return;
+  if (fixture.terminalState === "cancelled") {
+    // Hold the connection until the client aborts (safety cap: 30s).
+    await new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, 30_000);
+      res.on("close", () => {
+        clearTimeout(timer);
+        resolve();
+      });
+    });
+  }
+  if (!res.writableEnded) res.end();
+}
+
+interface MultipartSuccess {
+  fileName: string;
+  mediaType: string;
+  sizeBytes: number;
+  options?: unknown;
+}
+
+/** Parse and validate the API-03 multipart body (file part + options JSON). */
+function parseMultipart(
+  contracts: Contracts,
+  req: IncomingMessage,
+): Promise<MultipartSuccess | { error: ContractError }> {
+  return new Promise((resolve) => {
+    const requestId = requestIdFor(req);
+    const fail = (code: string, message?: string, details?: Parameters<typeof makeError>[4]) =>
+      resolve({ error: makeError(contracts, requestId, code, message, details) });
+
+    const contentType = req.headers["content-type"] ?? "";
+    if (!contentType.toLowerCase().startsWith("multipart/form-data")) {
+      fail("VALIDATION_UNSUPPORTED_MEDIA_TYPE", "API-03 要求 multipart/form-data 请求体", [
+        { path: null, reason: `unexpected content-type: ${contentType || "none"}`, stage: "ingress" },
+      ]);
+      return;
+    }
+
+    let fileName: string | undefined;
+    let mediaType: string | undefined;
+    let sizeBytes = 0;
+    let truncated = false;
+    let sawFile = false;
+    let optionsRaw: string | undefined;
+    let settled = false;
+    const done = (result: MultipartSuccess | { error: ContractError }) => {
+      if (!settled) {
+        settled = true;
+        resolve(result);
+      }
+    };
+
+    const busboy = Busboy({ headers: req.headers, limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 } });
+
+    busboy.on("file", (name, stream, info) => {
+      if (name !== "file" || sawFile) {
+        stream.resume();
+        return;
+      }
+      sawFile = true;
+      fileName = info.filename;
+      mediaType = info.mimeType;
+      stream.on("data", (chunk: Buffer) => {
+        sizeBytes += chunk.length;
+      });
+      stream.on("limit", () => {
+        truncated = true;
+      });
+      stream.on("error", () => {
+        done({ error: makeError(contracts, requestId, "INTERNAL_ERROR", "failed to read upload") });
+      });
+    });
+
+    busboy.on("field", (name, value) => {
+      if (name === "options") optionsRaw = value;
+    });
+
+    busboy.on("error", () => {
+      done({ error: makeError(contracts, requestId, "VALIDATION_SCHEMA", "multipart 请求体解析失败") });
+    });
+
+    busboy.on("finish", () => {
+      if (!sawFile || fileName === undefined || mediaType === undefined) {
+        done({
+          error: makeError(contracts, requestId, "VALIDATION_SCHEMA", "缺少 file 表单字段", [
+            { path: "/file", reason: "required", stage: "ingress" },
+          ]),
+        });
+        return;
+      }
+      if (truncated || sizeBytes > MAX_UPLOAD_BYTES) {
+        done({
+          error: makeError(contracts, requestId, "VALIDATION_PAYLOAD_TOO_LARGE", undefined, [
+            { path: "/file", reason: "file exceeds 10MB limit", limit: MAX_UPLOAD_BYTES, stage: "ingress" },
+          ]),
+        });
+        return;
+      }
+      if (fileName.length < 1 || fileName.length > 255) {
+        done({
+          error: makeError(contracts, requestId, "VALIDATION_SCHEMA", "文件名长度不合法", [
+            { path: "/fileName", reason: "fileName must be 1-255 characters", stage: "ingress" },
+          ]),
+        });
+        return;
+      }
+      if (!ALLOWED_UPLOAD_MEDIA_TYPES.has(mediaType)) {
+        done({
+          error: makeError(contracts, requestId, "VALIDATION_UNSUPPORTED_MEDIA_TYPE", undefined, [
+            { path: "/mediaType", reason: `unsupported media type: ${mediaType}`, stage: "ingress" },
+          ]),
+        });
+        return;
+      }
+      if (sizeBytes < 1) {
+        done({
+          error: makeError(contracts, requestId, "VALIDATION_SCHEMA", "空文件不允许上传", [
+            { path: "/sizeBytes", reason: "file must not be empty", stage: "ingress" },
+          ]),
+        });
+        return;
+      }
+      let options: unknown;
+      if (optionsRaw !== undefined && optionsRaw.length > 0) {
+        try {
+          options = JSON.parse(optionsRaw);
+        } catch {
+          done({
+            error: makeError(contracts, requestId, "VALIDATION_SCHEMA", "options 字段不是合法 JSON", [
+              { path: "/options", reason: "invalid JSON", stage: "ingress" },
+            ]),
+          });
+          return;
+        }
+        const validateOptions = contracts.validator("FileParseOptions");
+        if (!validateOptions(options)) {
+          done({
+            error: makeError(contracts, requestId, "VALIDATION_SCHEMA", undefined, ajvDetails(validateOptions.errors)),
+          });
+          return;
+        }
+      }
+      done({ fileName, mediaType, sizeBytes, options });
+    });
+
+    req.pipe(busboy);
+  });
+}

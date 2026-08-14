@@ -1,0 +1,123 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+/**
+ * M0 冒烟测试（静态分析方案）。
+ *
+ * 说明：当前依赖中未安装 @testing-library/react 与 jsdom（按约定不新增安装），
+ * 因此以「读取页面源码 + 断言关键字符串」替代渲染断言，覆盖 PRD F01 的硬性要点。
+ * M1 补齐渲染环境后应升级为真实渲染测试。
+ */
+
+const here = dirname(fileURLToPath(import.meta.url));
+const webRoot = join(here, "..", "..");
+
+function readSource(rel: string): string {
+  return readFileSync(join(webRoot, rel), "utf8");
+}
+
+const landing = readSource("app/page.tsx");
+const appLayout = readSource("app/app/layout.tsx");
+const rootLayout = readSource("app/layout.tsx");
+
+describe("Landing（PRD F01）", () => {
+  it("首屏包含三个信任信息：本地优先 / BYO Key / 开源", () => {
+    expect(landing).toContain("本地优先");
+    expect(landing).toContain("BYO Key");
+    expect(landing).toContain("开源");
+  });
+
+  it("包含 CTA：立即开始（→/app）与 查看开源部署", () => {
+    expect(landing).toContain("立即开始");
+    expect(landing).toContain('href="/app"');
+    expect(landing).toContain("查看开源部署");
+  });
+
+  it("信任带说明为事实性陈述（指明 IndexedDB / 本机密钥库 / MIT）", () => {
+    expect(landing).toContain("IndexedDB");
+    expect(landing).toContain("本机密钥库");
+    expect(landing).toContain("MIT");
+  });
+
+  it("不含虚构用户数、公司 Logo 墙或效果数字等营销话术", () => {
+    const banned = [
+      /[\d,]+\s*\+?\s*(位|名)?用户/,
+      /用户信赖|用户的共同选择/,
+      /家公司|企业都在用/,
+      /提升\s*\d+\s*%/,
+      /offer\s*率/,
+      / Logo 墙|logo 墙/,
+    ];
+    for (const pattern of banned) {
+      expect(landing).not.toMatch(pattern);
+    }
+  });
+
+  it("四步闭环：母版 → JD → 投递 → 面试", () => {
+    for (const step of ["母版", "JD", "投递", "面试"]) {
+      expect(landing).toContain(step);
+    }
+  });
+
+  it("页脚包含 隐私 / 文档 链接与版本号 2.0.0", () => {
+    expect(landing).toContain('href="/privacy"');
+    expect(landing).toContain('href="/docs"');
+    expect(landing).toContain("2.0.0");
+  });
+
+  it("为静态 SSR 页面（不含客户端指令）", () => {
+    expect(landing).not.toContain('"use client"');
+    expect(landing).not.toContain("'use client'");
+  });
+});
+
+describe("根 layout（a11y）", () => {
+  it('html lang="zh-CN"', () => {
+    expect(rootLayout).toContain('lang="zh-CN"');
+  });
+
+  it("包含跳转主内容链接", () => {
+    expect(rootLayout).toContain('href="#main"');
+    expect(rootLayout).toContain("跳到主内容");
+  });
+});
+
+describe("工作台壳", () => {
+  it("一级导航固定六项：总览 / 简历 / JD / 匹配 / 投递 / 面试", () => {
+    for (const label of ["总览", "简历", "JD", "匹配", "投递", "面试"]) {
+      expect(appLayout).toContain(`label: "${label}"`);
+    }
+  });
+
+  it("底部三项：AI 状态与设置 / 本地数据与备份 / 帮助·隐私·版本", () => {
+    expect(appLayout).toContain("AI 状态与设置");
+    expect(appLayout).toContain("本地数据与备份");
+    expect(appLayout).toContain("帮助 / 隐私 / 版本");
+  });
+
+  it("移动端响应式：底部栏收束规则存在", () => {
+    expect(appLayout).toContain("bottom-0");
+    expect(appLayout).toContain("md:w-60");
+  });
+});
+
+describe("工作台占位页", () => {
+  it.each([
+    "app/app/page.tsx",
+    "app/app/resumes/page.tsx",
+    "app/app/jds/page.tsx",
+    "app/app/match/page.tsx",
+    "app/app/applications/page.tsx",
+    "app/app/interview/page.tsx",
+  ])("%s 使用统一空态组件", (rel) => {
+    expect(readSource(rel)).toContain("EmptyState");
+  });
+
+  it("空态组件带「M1 交付」标注", () => {
+    expect(readSource("app/app/_components/EmptyState.tsx")).toContain(
+      "M1 交付",
+    );
+  });
+});

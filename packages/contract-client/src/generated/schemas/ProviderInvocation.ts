@@ -1,0 +1,15 @@
+/**
+ * AUTO-GENERATED from @jdlens/contracts v2.0.0 (frozen).
+ * Do not edit by hand; run `pnpm --filter @jdlens/contract-client run generate`.
+ */
+
+export type ProviderInvocation = {
+  [k: string]: unknown;
+} & {
+  providerId: "kimi" | "deepseek" | "qwen" | "glm" | "custom" | "unknown";
+  baseUrl?: string;
+  model: string;
+  parameters?: {
+    [k: string]: string | number | boolean | null;
+  };
+};

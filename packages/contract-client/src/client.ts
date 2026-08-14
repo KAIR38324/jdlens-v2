@@ -1,0 +1,428 @@
+/**
+ * Typed HTTP client for the frozen JDLens V2.0 contract (14 operations).
+ *
+ *  - Request and response bodies are validated at runtime with Ajv against
+ *    the frozen schemas (the generated TS types alone cannot express the
+ *    contract's conditional constraints).
+ *  - The AI key is only injected per call via `Authorization: Bearer`
+ *    (from `getAuthToken()`); it is never stored by this package. Operations
+ *    that do not need a key (API-03, API-05, /health/*) simply omit the
+ *    header when `getAuthToken` returns undefined.
+ *  - Every request carries a generated `X-Request-Id` (UUID v4); every
+ *    response must carry `X-Contract-Version: 2.0.0`.
+ *  - Non-2xx responses are parsed as ErrorEnvelope and thrown as
+ *    {@link ContractError}.
+ */
+import type { paths } from "./generated/openapi.js";
+import type {
+  API02PartialData,
+  API02StreamEvent,
+  API04PartialData,
+  API04StreamEvent,
+  API06PartialData,
+  API06StreamEvent,
+  API07PartialData,
+  API07StreamEvent,
+  API08PartialData,
+  API08StreamEvent,
+  API09PartialData,
+  API09StreamEvent,
+  API10PartialData,
+  API10StreamEvent,
+  API11PartialData,
+  API11StreamEvent,
+  API12PartialData,
+  API12StreamEvent,
+  FileParseOptions,
+  InterviewNextTurnResult,
+  InterviewReportResult,
+  JdAnalysisResult,
+  MatchReport,
+  QuestionGenerateResult,
+  ResumeFieldAssistResult,
+  ResumeRewriteResult,
+  ResumeStructureResult,
+  SelfIntroGenerateResult,
+} from "./generated/schemas/index.js";
+import { ContractError, ContractValidationError } from "./errors.js";
+import { consumeEventStream, type StreamCallbacks } from "./sse.js";
+import { assertValid, validateSchema } from "./validator.js";
+
+export const CONTRACT_VERSION = "2.0.0" as const;
+
+// ---------------------------------------------------------------------------
+// Type helpers over the generated OpenAPI paths
+// ---------------------------------------------------------------------------
+
+type JsonRequest<P extends keyof paths> = paths[P] extends {
+  post: { requestBody: { content: { "application/json": infer B } } };
+}
+  ? B
+  : never;
+
+type JsonSuccess<P extends keyof paths, M extends "post" | "get" = "post"> = paths[P] extends {
+  [K in M]: { responses: { 200: { content: { "application/json": infer R } } } };
+}
+  ? R
+  : never;
+
+export type TestConnectionRequest = JsonRequest<"/api/v2/ai/connections:test">;
+export type TestConnectionResponse = JsonSuccess<"/api/v2/ai/connections:test">;
+export type AssistResumeFieldsRequest = JsonRequest<"/api/v2/ai/resume-fields:assist">;
+export type ParseResumeFileResponse = JsonSuccess<"/api/v2/files/resumes:parse">;
+export type StructureResumeRequest = JsonRequest<"/api/v2/ai/resumes:structure">;
+export type FetchJdRequest = JsonRequest<"/api/v2/web/jds:fetch">;
+export type FetchJdResponse = JsonSuccess<"/api/v2/web/jds:fetch">;
+export type AnalyzeJdRequest = JsonRequest<"/api/v2/ai/jds:analyze">;
+export type ReportMatchRequest = JsonRequest<"/api/v2/ai/matches:report">;
+export type RewriteResumeRequest = JsonRequest<"/api/v2/ai/resumes:rewrite">;
+export type GenerateQuestionsRequest = JsonRequest<"/api/v2/ai/interview/questions:generate">;
+export type GenerateSelfIntroRequest = JsonRequest<"/api/v2/ai/interview/self-intros:generate">;
+export type NextInterviewTurnRequest = JsonRequest<"/api/v2/ai/interview/turns:next">;
+export type GenerateInterviewReportRequest = JsonRequest<"/api/v2/ai/interview/reports:generate">;
+export type HealthLiveResponse = JsonSuccess<"/health/live", "get">;
+export type HealthReadyResponse = JsonSuccess<"/health/ready", "get">;
+
+export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
+
+export interface ContractClientOptions {
+  /** e.g. "http://127.0.0.1:4010" — trailing slash is stripped. */
+  baseUrl: string;
+  /** Called per request; return the AI key to inject as Bearer, or undefined to omit. */
+  getAuthToken?: () => string | undefined | Promise<string | undefined>;
+  /** Injectable fetch implementation (used by tests / non-standard runtimes). */
+  fetchImpl?: FetchLike;
+}
+
+export interface RequestOptions {
+  signal?: AbortSignal;
+}
+
+export interface StreamRequestOptions<TEvent, TPartial, TResult> extends RequestOptions {
+  callbacks?: StreamCallbacks<TEvent, TPartial, TResult>;
+}
+
+/** API-03 multipart input: the resume file plus optional parse options. */
+export interface ParseResumeFileInput {
+  file: Blob;
+  fileName?: string;
+  options?: FileParseOptions;
+}
+
+interface StreamOperation<TEvent, TPartial, TResult> {
+  path: string;
+  requestSchemaTitle: string;
+  eventSchemaTitle: string;
+  resultSchemaTitle: string;
+}
+
+export interface ContractClient {
+  // API-01 (non-streaming)
+  testConnection(body: TestConnectionRequest, options?: RequestOptions): Promise<TestConnectionResponse>;
+  // API-02..API-12 streaming operations
+  assistResumeFields(
+    body: AssistResumeFieldsRequest,
+    options?: StreamRequestOptions<API02StreamEvent, API02PartialData, ResumeFieldAssistResult>,
+  ): Promise<ResumeFieldAssistResult>;
+  structureResume(
+    body: StructureResumeRequest,
+    options?: StreamRequestOptions<API04StreamEvent, API04PartialData, ResumeStructureResult>,
+  ): Promise<ResumeStructureResult>;
+  analyzeJd(
+    body: AnalyzeJdRequest,
+    options?: StreamRequestOptions<API06StreamEvent, API06PartialData, JdAnalysisResult>,
+  ): Promise<JdAnalysisResult>;
+  reportMatch(
+    body: ReportMatchRequest,
+    options?: StreamRequestOptions<API07StreamEvent, API07PartialData, MatchReport>,
+  ): Promise<MatchReport>;
+  rewriteResume(
+    body: RewriteResumeRequest,
+    options?: StreamRequestOptions<API08StreamEvent, API08PartialData, ResumeRewriteResult>,
+  ): Promise<ResumeRewriteResult>;
+  generateQuestions(
+    body: GenerateQuestionsRequest,
+    options?: StreamRequestOptions<API09StreamEvent, API09PartialData, QuestionGenerateResult>,
+  ): Promise<QuestionGenerateResult>;
+  generateSelfIntro(
+    body: GenerateSelfIntroRequest,
+    options?: StreamRequestOptions<API10StreamEvent, API10PartialData, SelfIntroGenerateResult>,
+  ): Promise<SelfIntroGenerateResult>;
+  nextInterviewTurn(
+    body: NextInterviewTurnRequest,
+    options?: StreamRequestOptions<API11StreamEvent, API11PartialData, InterviewNextTurnResult>,
+  ): Promise<InterviewNextTurnResult>;
+  generateInterviewReport(
+    body: GenerateInterviewReportRequest,
+    options?: StreamRequestOptions<API12StreamEvent, API12PartialData, InterviewReportResult>,
+  ): Promise<InterviewReportResult>;
+  // API-03 multipart (non-streaming)
+  parseResumeFile(input: ParseResumeFileInput, options?: RequestOptions): Promise<ParseResumeFileResponse>;
+  // API-05 (non-streaming)
+  fetchJd(body: FetchJdRequest, options?: RequestOptions): Promise<FetchJdResponse>;
+  // Health probes
+  healthLive(options?: RequestOptions): Promise<HealthLiveResponse>;
+  healthReady(options?: RequestOptions): Promise<HealthReadyResponse>;
+}
+
+// ---------------------------------------------------------------------------
+// Implementation
+// ---------------------------------------------------------------------------
+
+const STREAM_OPERATIONS = {
+  assistResumeFields: {
+    path: "/api/v2/ai/resume-fields:assist",
+    requestSchemaTitle: "ResumeFieldAssistRequest",
+    eventSchemaTitle: "API02StreamEvent",
+    resultSchemaTitle: "ResumeFieldAssistResult",
+  },
+  structureResume: {
+    path: "/api/v2/ai/resumes:structure",
+    requestSchemaTitle: "ResumeStructureRequest",
+    eventSchemaTitle: "API04StreamEvent",
+    resultSchemaTitle: "ResumeStructureResult",
+  },
+  analyzeJd: {
+    path: "/api/v2/ai/jds:analyze",
+    requestSchemaTitle: "JdAnalyzeRequest",
+    eventSchemaTitle: "API06StreamEvent",
+    resultSchemaTitle: "JdAnalysisResult",
+  },
+  reportMatch: {
+    path: "/api/v2/ai/matches:report",
+    requestSchemaTitle: "MatchReportRequest",
+    eventSchemaTitle: "API07StreamEvent",
+    resultSchemaTitle: "MatchReport",
+  },
+  rewriteResume: {
+    path: "/api/v2/ai/resumes:rewrite",
+    requestSchemaTitle: "ResumeRewriteRequest",
+    eventSchemaTitle: "API08StreamEvent",
+    resultSchemaTitle: "ResumeRewriteResult",
+  },
+  generateQuestions: {
+    path: "/api/v2/ai/interview/questions:generate",
+    requestSchemaTitle: "QuestionGenerateRequest",
+    eventSchemaTitle: "API09StreamEvent",
+    resultSchemaTitle: "QuestionGenerateResult",
+  },
+  generateSelfIntro: {
+    path: "/api/v2/ai/interview/self-intros:generate",
+    requestSchemaTitle: "SelfIntroGenerateRequest",
+    eventSchemaTitle: "API10StreamEvent",
+    resultSchemaTitle: "SelfIntroGenerateResult",
+  },
+  nextInterviewTurn: {
+    path: "/api/v2/ai/interview/turns:next",
+    requestSchemaTitle: "InterviewNextTurnRequest",
+    eventSchemaTitle: "API11StreamEvent",
+    resultSchemaTitle: "InterviewNextTurnResult",
+  },
+  generateInterviewReport: {
+    path: "/api/v2/ai/interview/reports:generate",
+    requestSchemaTitle: "InterviewReportRequest",
+    eventSchemaTitle: "API12StreamEvent",
+    resultSchemaTitle: "InterviewReportResult",
+  },
+} as const;
+
+function randomRequestId(): string {
+  return globalThis.crypto.randomUUID();
+}
+
+export function createContractClient(options: ContractClientOptions): ContractClient {
+  const baseUrl = options.baseUrl.replace(/\/+$/, "");
+  const fetchImpl: FetchLike =
+    options.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
+
+  async function buildHeaders(extra?: Record<string, string>): Promise<Record<string, string>> {
+    const headers: Record<string, string> = {
+      "X-Request-Id": randomRequestId(),
+      ...extra,
+    };
+    const token = await options.getAuthToken?.();
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+    return headers;
+  }
+
+  function checkContractVersion(response: Response): void {
+    const version = response.headers.get("x-contract-version");
+    if (version !== CONTRACT_VERSION) {
+      throw new ContractError({
+        code: "CONTRACT_VERSION_MISMATCH",
+        message: `expected X-Contract-Version ${CONTRACT_VERSION}, got ${version ?? "(missing)"}`,
+        retryable: false,
+        httpStatus: response.status,
+      });
+    }
+  }
+
+  async function readErrorEnvelope(response: Response): Promise<never> {
+    let body: unknown;
+    try {
+      body = await response.json();
+    } catch {
+      throw new ContractError({
+        code: "HTTP_ERROR",
+        message: `HTTP ${response.status} with non-JSON body`,
+        retryable: response.status >= 500,
+        httpStatus: response.status,
+      });
+    }
+    const check = validateSchema("ErrorEnvelope", body);
+    if (!check.valid) {
+      throw new ContractError({
+        code: "INVALID_ERROR_ENVELOPE",
+        message: `HTTP ${response.status} body is not a valid ErrorEnvelope`,
+        retryable: false,
+        details: check.errors,
+        httpStatus: response.status,
+      });
+    }
+    const envelope = body as {
+      requestId: string;
+      error: { code: string; message: string; retryable: boolean; details?: unknown[] };
+    };
+    throw new ContractError({
+      code: envelope.error.code,
+      message: envelope.error.message,
+      retryable: envelope.error.retryable,
+      details: envelope.error.details ?? [],
+      requestId: envelope.requestId,
+      httpStatus: response.status,
+    });
+  }
+
+  async function jsonRequest<Req, Res>(init: {
+    method: "POST" | "GET";
+    path: string;
+    body?: Req;
+    requestSchemaTitle?: string;
+    responseSchemaTitle: string;
+    signal?: AbortSignal;
+  }): Promise<Res> {
+    if (init.body !== undefined && init.requestSchemaTitle) {
+      assertValid(init.requestSchemaTitle, init.body);
+    }
+    const response = await fetchImpl(`${baseUrl}${init.path}`, {
+      method: init.method,
+      headers: await buildHeaders(
+        init.body !== undefined ? { "Content-Type": "application/json" } : undefined,
+      ),
+      body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+      signal: init.signal ?? null,
+    });
+    checkContractVersion(response);
+    if (!response.ok) await readErrorEnvelope(response);
+    const payload: unknown = await response.json();
+    assertValid(init.responseSchemaTitle, payload);
+    return payload as Res;
+  }
+
+  async function streamRequest<Req, TEvent, TPartial, TResult>(
+    op: StreamOperation<TEvent, TPartial, TResult>,
+    body: Req,
+    requestOptions?: StreamRequestOptions<TEvent, TPartial, TResult>,
+  ): Promise<TResult> {
+    assertValid(op.requestSchemaTitle, body);
+    const response = await fetchImpl(`${baseUrl}${op.path}`, {
+      method: "POST",
+      headers: await buildHeaders({
+        "Content-Type": "application/json",
+        Accept: "text/event-stream",
+      }),
+      body: JSON.stringify(body),
+      signal: requestOptions?.signal ?? null,
+    });
+    checkContractVersion(response);
+    if (!response.ok) await readErrorEnvelope(response);
+    return consumeEventStream<TEvent, TPartial, TResult>({
+      response,
+      eventSchemaTitle: op.eventSchemaTitle,
+      resultSchemaTitle: op.resultSchemaTitle,
+      ...(requestOptions?.signal ? { signal: requestOptions.signal } : {}),
+      ...(requestOptions?.callbacks ? { callbacks: requestOptions.callbacks } : {}),
+    });
+  }
+
+  function streamMethod<Req, TEvent, TPartial, TResult>(
+    op: StreamOperation<TEvent, TPartial, TResult>,
+  ) {
+    return (
+      body: Req,
+      requestOptions?: StreamRequestOptions<TEvent, TPartial, TResult>,
+    ): Promise<TResult> => streamRequest(op, body, requestOptions);
+  }
+
+  return {
+    testConnection: (body, requestOptions) =>
+      jsonRequest<TestConnectionRequest, TestConnectionResponse>({
+        method: "POST",
+        path: "/api/v2/ai/connections:test",
+        body,
+        requestSchemaTitle: "ConnectionTestRequest",
+        responseSchemaTitle: "API01SuccessResponse",
+        ...(requestOptions?.signal ? { signal: requestOptions.signal } : {}),
+      }),
+
+    assistResumeFields: streamMethod(STREAM_OPERATIONS.assistResumeFields),
+    structureResume: streamMethod(STREAM_OPERATIONS.structureResume),
+    analyzeJd: streamMethod(STREAM_OPERATIONS.analyzeJd),
+    reportMatch: streamMethod(STREAM_OPERATIONS.reportMatch),
+    rewriteResume: streamMethod(STREAM_OPERATIONS.rewriteResume),
+    generateQuestions: streamMethod(STREAM_OPERATIONS.generateQuestions),
+    generateSelfIntro: streamMethod(STREAM_OPERATIONS.generateSelfIntro),
+    nextInterviewTurn: streamMethod(STREAM_OPERATIONS.nextInterviewTurn),
+    generateInterviewReport: streamMethod(STREAM_OPERATIONS.generateInterviewReport),
+
+    parseResumeFile: async (input, requestOptions) => {
+      if (input.options !== undefined) {
+        assertValid("FileParseOptions", input.options);
+      }
+      const form = new FormData();
+      form.append("file", input.file, input.fileName ?? "resume.bin");
+      if (input.options !== undefined) {
+        form.append("options", JSON.stringify(input.options));
+      }
+      const response = await fetchImpl(`${baseUrl}/api/v2/files/resumes:parse`, {
+        method: "POST",
+        headers: await buildHeaders(), // no Content-Type: fetch sets the multipart boundary
+        body: form,
+        signal: requestOptions?.signal ?? null,
+      });
+      checkContractVersion(response);
+      if (!response.ok) await readErrorEnvelope(response);
+      const payload: unknown = await response.json();
+      assertValid("API03SuccessResponse", payload);
+      return payload as ParseResumeFileResponse;
+    },
+
+    fetchJd: (body, requestOptions) =>
+      jsonRequest<FetchJdRequest, FetchJdResponse>({
+        method: "POST",
+        path: "/api/v2/web/jds:fetch",
+        body,
+        requestSchemaTitle: "JdFetchRequest",
+        responseSchemaTitle: "API05SuccessResponse",
+        ...(requestOptions?.signal ? { signal: requestOptions.signal } : {}),
+      }),
+
+    healthLive: (requestOptions) =>
+      jsonRequest<never, HealthLiveResponse>({
+        method: "GET",
+        path: "/health/live",
+        responseSchemaTitle: "HealthStatus",
+        ...(requestOptions?.signal ? { signal: requestOptions.signal } : {}),
+      }),
+
+    healthReady: (requestOptions) =>
+      jsonRequest<never, HealthReadyResponse>({
+        method: "GET",
+        path: "/health/ready",
+        responseSchemaTitle: "HealthStatus",
+        ...(requestOptions?.signal ? { signal: requestOptions.signal } : {}),
+      }),
+  };
+}
+
+export { ContractError, ContractValidationError };
