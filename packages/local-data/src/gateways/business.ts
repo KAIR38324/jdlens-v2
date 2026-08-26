@@ -23,6 +23,7 @@ import type { Table } from "dexie";
 import type { BaseEntity } from "@jdlens/domain";
 import { ENTITY_COLLECTION_KEYS } from "@jdlens/domain";
 import type { EntityCollectionKey } from "@jdlens/domain";
+import { SEARCH_INDEX_VERSION, buildSearchTokens, queryTokens } from "@jdlens/domain";
 import { BusinessDatabase, type BusinessDatabaseOptions } from "../db/business.js";
 import {
   createRevisionBroadcaster,
@@ -38,6 +39,9 @@ import type {
   CreateResult,
   EntityRow,
   RevisionConflict,
+  SearchDocumentRow,
+  SearchHit,
+  TaskStateRow,
   UpdateResult,
 } from "../types.js";
 
@@ -109,6 +113,30 @@ export class BusinessGateway {
     }
   }
 
+  /**
+   * Search-document sync (TRD §5.3): entity writes and their search tokens
+   * commit in the SAME transaction, so the index can never drift from the
+   * authoritative entities. Must be called inside the write transaction.
+   */
+  private async syncSearchDocument(
+    collection: EntityCollectionKey,
+    entity: AnyEntity | null,
+    id?: string,
+  ): Promise<void> {
+    const entityKey = `${collection}:${entity ? entity.meta.id : id}`;
+    if (entity === null) {
+      await this.#db.searchDocuments.delete(entityKey);
+      return;
+    }
+    const tokens = buildSearchTokens(collection, entity);
+    if (tokens.length === 0) {
+      await this.#db.searchDocuments.delete(entityKey);
+      return;
+    }
+    const row: SearchDocumentRow = { entityKey, tokens, updatedAt: this.now() };
+    await this.#db.searchDocuments.put(row);
+  }
+
   /** Broadcasts after the transaction has committed, never inside it. */
   private publishRevision(notice: PendingNotice): void {
     this.broadcaster.publish({
@@ -135,12 +163,13 @@ export class BusinessGateway {
     };
     this.validate(collection, stamped);
     const table = this.table(collection);
-    const result = await this.#db.transaction("rw", table, async () => {
+    const result = await this.#db.transaction("rw", [table, this.#db.searchDocuments], async () => {
       const existing = await table.get(stamped.meta.id);
       if (existing) {
         return { status: "exists", entityId: stamped.meta.id } as const;
       }
       await table.add(toRow(stamped));
+      await this.syncSearchDocument(collection, stamped);
       return { status: "created", entity: stamped } as const;
     });
     if (result.status === "created") {
@@ -155,7 +184,7 @@ export class BusinessGateway {
     baseRevision: number,
   ): Promise<UpdateResult<AnyEntity>> {
     const table = this.table(collection);
-    const result = await this.#db.transaction("rw", table, async (): Promise<UpdateResult<AnyEntity>> => {
+    const result = await this.#db.transaction("rw", [table, this.#db.searchDocuments], async (): Promise<UpdateResult<AnyEntity>> => {
       const stored = await table.get(input.meta.id);
       if (!stored) {
         return { status: "not-found", entityId: input.meta.id };
@@ -183,6 +212,7 @@ export class BusinessGateway {
       };
       this.validate(collection, stamped);
       await table.put(toRow(stamped));
+      await this.syncSearchDocument(collection, stamped);
       return { status: "ok", entity: stamped, revision: stamped.meta.revision };
     });
     if (result.status === "ok") {
@@ -229,10 +259,11 @@ export class BusinessGateway {
   /** Removes an entity by id; returns whether a row was deleted. */
   async remove(collection: EntityCollectionKey, id: string): Promise<boolean> {
     const table = this.table(collection);
-    const removed = await this.#db.transaction("rw", table, async () => {
+    const removed = await this.#db.transaction("rw", [table, this.#db.searchDocuments], async () => {
       const existing = await table.get(id);
       if (!existing) return false;
       await table.delete(id);
+      await this.syncSearchDocument(collection, null, id);
       return true;
     });
     if (removed) {
@@ -289,6 +320,152 @@ export class BusinessGateway {
 
   async setMeta(key: string, value: unknown): Promise<void> {
     await this.#db.meta.put({ key, value });
+  }
+
+  // ---------------------------------------------------------------------
+  // taskStates (TRD §7.1: 表单草稿/长任务, persistent until done/discarded/expired)
+  // ---------------------------------------------------------------------
+
+  /** Upserts a task state row; stamps updatedAt. Payload stays opaque. */
+  async saveTaskState(
+    row: Omit<TaskStateRow, "updatedAt"> & { updatedAt?: string },
+  ): Promise<TaskStateRow> {
+    const stamped: TaskStateRow = { ...row, updatedAt: row.updatedAt ?? this.now() };
+    await this.#db.taskStates.put(stamped);
+    return stamped;
+  }
+
+  async getTaskState(id: string): Promise<TaskStateRow | undefined> {
+    return this.#db.taskStates.get(id);
+  }
+
+  async listTaskStates(kind?: TaskStateRow["kind"]): Promise<TaskStateRow[]> {
+    if (kind) {
+      return this.#db.taskStates.where("kind").equals(kind).toArray();
+    }
+    return this.#db.taskStates.toArray();
+  }
+
+  async deleteTaskState(id: string): Promise<boolean> {
+    const existing = await this.#db.taskStates.get(id);
+    if (!existing) return false;
+    await this.#db.taskStates.delete(id);
+    return true;
+  }
+
+  /** Deletes expired rows; returns how many were purged. */
+  async purgeExpiredTaskStates(now: string = this.now()): Promise<number> {
+    const all = await this.#db.taskStates.toArray();
+    const expired = all.filter((row) => row.expiresAt !== null && row.expiresAt < now);
+    if (expired.length === 0) return 0;
+    await this.#db.taskStates.bulkDelete(expired.map((row) => row.id));
+    return expired.length;
+  }
+
+  /**
+   * Resumable tasks of a kind: not expired and not in a terminal status,
+   * most recently updated first (TRD §7.2: refresh restores local state).
+   */
+  async getResumableTaskStates(kind: TaskStateRow["kind"], now: string = this.now()): Promise<TaskStateRow[]> {
+    const TERMINAL = new Set(["committed", "cancelled", "failed", "expired", "completed"]);
+    const rows = await this.listTaskStates(kind);
+    return rows
+      .filter((row) => !TERMINAL.has(row.status))
+      .filter((row) => row.expiresAt === null || row.expiresAt > now)
+      .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+  }
+
+  // ---------------------------------------------------------------------
+  // Local full-text search (searchDocuments store, TRD §5.2/§5.3)
+  // ---------------------------------------------------------------------
+
+  /**
+   * Rebuilds the whole search index from the authoritative entities in one
+   * transaction, then records SEARCH_INDEX_VERSION in meta. This is the
+   * repair path for a corrupted or stale index.
+   */
+  async rebuildSearchIndex(): Promise<number> {
+    const entityTables = ENTITY_COLLECTION_KEYS.map((key) => this.#db.table(key));
+    const tables = [...entityTables, this.#db.searchDocuments, this.#db.meta];
+    let documents = 0;
+    await this.#db.transaction("rw", tables, async () => {
+      await this.#db.searchDocuments.clear();
+      for (const collection of ENTITY_COLLECTION_KEYS) {
+        const rows = (await this.#db.table(collection).toArray()) as AnyRow[];
+        for (const row of rows) {
+          const entity = fromRow(row);
+          const tokens = buildSearchTokens(collection, entity);
+          if (tokens.length === 0) continue;
+          await this.#db.searchDocuments.put({
+            entityKey: `${collection}:${entity.meta.id}`,
+            tokens,
+            updatedAt: this.now(),
+          });
+          documents += 1;
+        }
+      }
+      await this.#db.meta.put({ key: "searchIndexVersion", value: SEARCH_INDEX_VERSION });
+    });
+    return documents;
+  }
+
+  /**
+   * Ensures the index matches the current tokenizer version; rebuilds when
+   * meta.searchIndexVersion is missing or stale. Called lazily by search().
+   */
+  async ensureSearchIndex(): Promise<void> {
+    const version = await this.getMeta("searchIndexVersion");
+    if (version !== SEARCH_INDEX_VERSION) {
+      await this.rebuildSearchIndex();
+    }
+  }
+
+  /** One search hit: the entity plus the collection it lives in. */
+  // (kept as a method result type, see SearchHit in types.ts)
+
+  /**
+   * Local full-text search over name/company/position/body tokens
+   * (TRD §6.4). Every query token must prefix-match a document token.
+   * Archived entities are excluded unless includeArchived is set.
+   */
+  async search(
+    query: string,
+    options: {
+      collections?: readonly EntityCollectionKey[];
+      includeArchived?: boolean;
+      limit?: number;
+    } = {},
+  ): Promise<SearchHit[]> {
+    const needles = queryTokens(query);
+    if (needles.length === 0) return [];
+    await this.ensureSearchIndex();
+
+    // Intersect per-token prefix matches on the *tokens multi-value index.
+    let candidateKeys: Set<string> | undefined;
+    for (const needle of needles) {
+      const rows = await this.#db.searchDocuments.where("tokens").startsWith(needle).toArray();
+      const keys = new Set(rows.map((row) => row.entityKey));
+      candidateKeys =
+        candidateKeys === undefined
+          ? keys
+          : new Set([...candidateKeys].filter((key) => keys.has(key)));
+      if (candidateKeys.size === 0) return [];
+    }
+
+    const allowed = options.collections ? new Set(options.collections) : undefined;
+    const limit = options.limit ?? 100;
+    const hits: SearchHit[] = [];
+    for (const entityKey of candidateKeys ?? []) {
+      const [collection, id] = entityKey.split(":") as [EntityCollectionKey, string];
+      if (allowed && !allowed.has(collection)) continue;
+      if (!ENTITY_COLLECTION_KEYS.includes(collection)) continue;
+      const entity = await this.get(collection, id);
+      if (!entity) continue;
+      if (!options.includeArchived && entity.meta.archivedAt !== null) continue;
+      hits.push({ collection, entity });
+      if (hits.length >= limit) break;
+    }
+    return hits;
   }
 
   /** Closes the underlying database and broadcaster. */

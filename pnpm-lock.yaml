@@ -136,6 +136,10 @@ importers:
         version: 3.0.1(ajv@8.17.1)
 
   packages/domain:
+    dependencies:
+      '@jdlens/contract-client':
+        specifier: workspace:*
+        version: link:../contract-client
     devDependencies:
       typescript:
         specifier: 5.9.3

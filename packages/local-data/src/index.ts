@@ -9,7 +9,8 @@
  * only expose masked reads, writes and lifecycle operations
  * (M0-Frontend-Contract-Review §5.1/§5.3). Tests may reach the low-level DB
  * classes via intra-package relative imports only.
- * Out of scope for M0: backup ZIP I/O, search tokenization worker, UI logic.
+ * M1 adds: taskStates persistence/recovery, searchDocuments token sync with
+ * rebuild, storage-event broadcast fallback and the backup ZIP flow.
  */
 export {
   BUSINESS_DB_NAME,
@@ -54,12 +55,16 @@ export type {
 
 export {
   LOCAL_DATA_CHANNEL,
+  StorageFallbackBroadcaster,
   createRevisionBroadcaster,
 } from "./broadcast.js";
 export type {
   BroadcastHandler,
   LocalDataBroadcastMessage,
   RevisionBroadcaster,
+  StorageEventLike,
+  StorageEventTargetLike,
+  StorageLike,
 } from "./broadcast.js";
 
 export {
@@ -81,6 +86,7 @@ export type {
   ProviderConfigMasked,
   RevisionConflict,
   SearchDocumentRow,
+  SearchHit,
   TaskStateRow,
   UpdateConflict,
   UpdateNotFound,

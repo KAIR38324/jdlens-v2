@@ -4,9 +4,8 @@
  *
  * The gateway broadcasts entity revision changes and data-cleared events so
  * other tabs can offer "view diff / keep my copy / reload" instead of silently
- * overwriting. Where BroadcastChannel is unavailable (older browsers, some
- * workers, Node without the global), the broadcaster degrades to a no-op:
- * publishing and subscribing never throw.
+ * overwriting. Fallback chain (TRD §5.4): BroadcastChannel -> storage events
+ * (localStorage) -> no-op. No path ever throws.
  */
 import type { EntityCollectionKey } from "./types.js";
 
@@ -80,14 +79,95 @@ class ChannelBroadcaster implements RevisionBroadcaster {
 }
 
 /**
- * Creates a broadcaster, or a no-op stand-in when BroadcastChannel is not
- * available in the current environment.
+ * Storage-event fallback for browsers without BroadcastChannel (TRD §5.4:
+ * "不支持时使用 storage event 退化"). Publish writes a keyed JSON envelope
+ * into localStorage; other tabs receive it via the `storage` event (which
+ * never fires in the publishing tab, so no self-echo handling is needed).
+ * Delivery is deduplicated by nonce.
+ */
+export interface StorageLike {
+  setItem(key: string, value: string): void;
+}
+
+export interface StorageEventTargetLike {
+  addEventListener(type: "storage", listener: (event: StorageEventLike) => void): void;
+  removeEventListener(type: "storage", listener: (event: StorageEventLike) => void): void;
+}
+
+export interface StorageEventLike {
+  key: string | null;
+  newValue: string | null;
+}
+
+interface StorageEnvelope {
+  nonce: string;
+  message: LocalDataBroadcastMessage;
+}
+
+export class StorageFallbackBroadcaster implements RevisionBroadcaster {
+  private readonly seen = new Set<string>();
+  private readonly listeners = new Set<(event: StorageEventLike) => void>();
+
+  constructor(
+    private readonly storage: StorageLike,
+    private readonly target: StorageEventTargetLike,
+    private readonly channelName: string,
+  ) {}
+
+  private storageKey(): string {
+    return `${this.channelName}:storage-fallback`;
+  }
+
+  publish(message: LocalDataBroadcastMessage): void {
+    const envelope: StorageEnvelope = { nonce: crypto.randomUUID(), message };
+    this.storage.setItem(this.storageKey(), JSON.stringify(envelope));
+  }
+
+  subscribe(handler: BroadcastHandler): () => void {
+    const listener = (event: StorageEventLike) => {
+      if (event.key !== this.storageKey() || !event.newValue) return;
+      let envelope: StorageEnvelope;
+      try {
+        envelope = JSON.parse(event.newValue) as StorageEnvelope;
+      } catch {
+        return; // ignore malformed payloads from other apps
+      }
+      if (this.seen.has(envelope.nonce)) return;
+      this.seen.add(envelope.nonce);
+      // Bound the dedupe set; nonces are only compared within a session.
+      if (this.seen.size > 500) this.seen.clear();
+      handler(envelope.message);
+    };
+    this.listeners.add(listener);
+    this.target.addEventListener("storage", listener);
+    return () => {
+      this.listeners.delete(listener);
+      this.target.removeEventListener("storage", listener);
+    };
+  }
+
+  close(): void {
+    for (const listener of this.listeners) {
+      this.target.removeEventListener("storage", listener);
+    }
+    this.listeners.clear();
+  }
+}
+
+/**
+ * Creates a broadcaster with the TRD §5.4 fallback chain:
+ * BroadcastChannel -> storage events -> no-op (never throws).
  */
 export function createRevisionBroadcaster(
   channelName: string = LOCAL_DATA_CHANNEL,
 ): RevisionBroadcaster {
-  if (typeof BroadcastChannel === "undefined") {
-    return new NoopBroadcaster();
+  if (typeof BroadcastChannel !== "undefined") {
+    return new ChannelBroadcaster(channelName);
   }
-  return new ChannelBroadcaster(channelName);
+  const storage = typeof localStorage !== "undefined" ? localStorage : undefined;
+  const target = typeof window !== "undefined" ? window : undefined;
+  if (storage && target && typeof target.addEventListener === "function") {
+    return new StorageFallbackBroadcaster(storage, target, channelName);
+  }
+  return new NoopBroadcaster();
 }

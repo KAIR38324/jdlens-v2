@@ -127,6 +127,12 @@ export interface SearchDocumentRow {
   updatedAt: string;
 }
 
+/** One local search hit: the entity plus the collection it was found in. */
+export interface SearchHit {
+  collection: EntityCollectionKey;
+  entity: CollectionEntityMap[EntityCollectionKey];
+}
+
 /** meta store row (schemaVersion, lastBackupAt, searchIndexVersion, migration checkpoints). */
 export interface MetaRow {
   key: string;

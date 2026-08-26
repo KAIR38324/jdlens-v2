@@ -53,3 +53,59 @@ export type {
   SelfIntroDraft,
   ViewConfig,
 } from "./types.js";
+export {
+  SEARCH_INDEX_VERSION,
+  buildSearchTokens,
+  documentMatches,
+  extractSearchTexts,
+  queryTokens,
+  tokenize,
+} from "./search.js";
+export {
+  WIZARD_STEPS,
+  WIZARD_STEP_COUNT,
+  blockingWizardIssues,
+  computeCompleteness,
+  createWizardDraft,
+  defaultSectionOrder,
+  emptyResumeContent,
+  isCampusFirstStructure,
+  validateWizardContent,
+  wizardDraftToResume,
+} from "./wizard.js";
+export type {
+  CreateWizardDraftOptions,
+  WizardCompletionInput,
+  WizardIssue,
+  WizardIssueCode,
+  WizardStepId,
+} from "./wizard.js";
+export {
+  CommandStack,
+  createFieldUpdateCommand,
+  createPaperCommand,
+  createReorderCommand,
+  createSetHiddenCommand,
+  createTemplateCommand,
+} from "./commands.js";
+export type { EditorCommand } from "./commands.js";
+export {
+  analyzeLayout,
+  buildLayoutFlow,
+  contrastRatio,
+  estimateLines,
+  textUnits,
+} from "./layout.js";
+export type { LayoutOptions } from "./layout.js";
+export {
+  IllegalTaskTransitionError,
+  canTransitionTask,
+  createAiTaskState,
+  isTerminalTaskStatus,
+  transitionAiTask,
+} from "./task-state.js";
+export type {
+  AiTaskStatus,
+  CreateAiTaskStateInput,
+  TransitionPatch,
+} from "./task-state.js";
