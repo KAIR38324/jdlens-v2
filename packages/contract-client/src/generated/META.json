@@ -1,6 +1,6 @@
 {
   "contractVersion": "2.0.0",
-  "generatedAt": "2026-08-26T06:55:40.420Z",
+  "generatedAt": "2026-08-26T07:36:44.223Z",
   "sources": {
     "openapi/jdlens-api.v2.yaml": "8028604147af3b4d5aa8e8f213ec94f72cf552636783e79d636ac3f0aabbe809",
     "schemas/v2/AIProviderConfigPublic.schema.json": "e8923221b8be4e0bf8c8c599d4846c3db76050a4537edb6f581cd99deca25348",
