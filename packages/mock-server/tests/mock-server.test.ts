@@ -50,6 +50,40 @@ async function postJson(
   return { status: res.status, headers: res.headers, json: await res.json() };
 }
 
+interface FileParseRequestFixture {
+  fileName: string;
+  mediaType: string;
+  contentBase64: string;
+  options?: Record<string, unknown>;
+}
+
+/**
+ * Posts a fixture's request against its route using the wire format the
+ * contract mandates: multipart/form-data for API-03, JSON elsewhere.
+ * The API-03 requestFile is the JSON representation of the multipart
+ * upload (fileName/mediaType/contentBase64/options) and is mapped back to
+ * a real FormData body here.
+ */
+async function postFixture(
+  route: { path: string; multipart: boolean },
+  f: ManifestFixture,
+  headers: Record<string, string> = {},
+): Promise<{ status: number; headers: Headers; json: unknown }> {
+  if (!route.multipart) {
+    return postJson(route.path, requestBodyOf(f), headers);
+  }
+  const req = requestBodyOf(f) as FileParseRequestFixture;
+  const form = new FormData();
+  if (req.options) form.append("options", JSON.stringify(req.options));
+  form.append(
+    "file",
+    new Blob([Buffer.from(req.contentBase64, "base64")], { type: req.mediaType }),
+    req.fileName,
+  );
+  const res = await fetch(`${baseUrl}${route.path}`, { method: "POST", headers, body: form });
+  return { status: res.status, headers: res.headers, json: await res.json() };
+}
+
 function expectContractHeaders(headers: Headers): void {
   expect(headers.get("x-contract-version")).toBe("2.0.0");
   expect(headers.get("x-request-id")).toMatch(
@@ -125,36 +159,9 @@ describe("default success scenarios", () => {
     it(`${route.capability} ${route.path} returns 200 with schema-valid response`, async () => {
       const success = fixture(`${route.capability.toLowerCase()}-success`);
       const requestId = randomUUID();
-      let status: number;
-      let headers: Headers;
-      let json: unknown;
-      if (route.multipart) {
-        const req = requestBodyOf(success) as {
-          fileName: string;
-          mediaType: string;
-          contentBase64: string;
-          options?: Record<string, unknown>;
-        };
-        const form = new FormData();
-        if (req.options) form.append("options", JSON.stringify(req.options));
-        form.append(
-          "file",
-          new Blob([Buffer.from(req.contentBase64, "base64")], { type: req.mediaType }),
-          req.fileName,
-        );
-        const res = await fetch(`${baseUrl}${route.path}`, {
-          method: "POST",
-          headers: { "x-request-id": requestId },
-          body: form,
-        });
-        status = res.status;
-        headers = res.headers;
-        json = await res.json();
-      } else {
-        ({ status, headers, json } = await postJson(route.path, requestBodyOf(success), {
-          "x-request-id": requestId,
-        }));
-      }
+      const { status, headers, json } = await postFixture(route, success, {
+        "x-request-id": requestId,
+      });
       expect(status).toBe(200);
       expectContractHeaders(headers);
       expect(headers.get("x-request-id")).toBe(requestId);
@@ -167,7 +174,7 @@ describe("error scenarios", () => {
   for (const route of API_ROUTES) {
     it(`${route.capability} structure-error returns contract envelope`, async () => {
       const f = fixture(`${route.capability.toLowerCase()}-structure-error`);
-      const { status, headers, json } = await postJson(route.path, requestBodyOf(f), {
+      const { status, headers, json } = await postFixture(route, f, {
         "x-mock-scenario": f.id,
       });
       expect(status).toBe(f.expectedStatus);
@@ -182,7 +189,7 @@ describe("error scenarios", () => {
       const expected = JSON.parse(
         readFileSync(mock.contracts.fixturePath(f.responseFile ?? ""), "utf8"),
       ) as { error: { code: string; retryable: boolean } };
-      const { status, headers, json } = await postJson(route.path, requestBodyOf(f), {
+      const { status, headers, json } = await postFixture(route, f, {
         "x-mock-scenario": f.id,
       });
       expect(status).toBe(f.expectedStatus);
@@ -400,18 +407,25 @@ describe("manifest integrity", () => {
   });
 
   it("every HTTP fixture references existing files with matching sha256", () => {
+    // Frozen manifest contract (TRD §2.7): every entry carries a requestFile
+    // plus exactly one of responseFile / streamFile. requestFile is the JSON
+    // representation of the request (multipart for API-03); responseFile holds
+    // the single HTTP response, streamFile the NDJSON SSE recording.
     const failures: string[] = [];
     for (const f of mock.contracts.manifest.fixtures) {
       if (!f.capability.startsWith("API-")) continue;
+      if (!f.requestFile) {
+        failures.push(`${f.id}: missing requestFile`);
+      }
+      if (!f.responseFile === !f.streamFile) {
+        failures.push(`${f.id}: must reference exactly one of responseFile/streamFile`);
+      }
       for (const [kind, rel] of [
         ["request", f.requestFile],
         ["response", f.responseFile],
         ["stream", f.streamFile],
       ] as const) {
-        if (!rel) {
-          failures.push(`${f.id}: missing ${kind}File`);
-          continue;
-        }
+        if (!rel) continue;
         let content: Buffer;
         try {
           content = readFileSync(mock.contracts.fixturePath(rel));
