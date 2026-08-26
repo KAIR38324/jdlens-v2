@@ -121,3 +121,28 @@ HEAD = `7acdd739657c22da8be465688fd5387f238b6a43`（交付报告提交后将前�
 - 迁移失败注入测试（`migration-recovery.test.ts`）：创建 v1 旧库并写入可识别数据 `{ id: "a", label: "old" }` → v2 迁移函数主动抛出 `injected migration failure` → 旧版本重开验证 `probe.verno === 1`、`schemaVersion === 1`、业务数据原样保留 → 读取 v2 检查点为 `{ status: "failed", fromVersion: 1, error 含注入信息 }` → 用修复后的迁移安全重试 → v2 升级成功、数据完成 rename、检查点翻转 `completed`。local-data 全套 31/31 测试通过（9 个文件，含新增 2 个迁移恢复测试与 4 个公共 API 边界测试）。
 - Secrets 公共边界：`public-api.test.ts` 静态断言入口源码不存在 `\bBusinessDatabase\b` / `\bSecretsDatabase\b` / `\bProviderConfigRecord\b` / `getRawKey`；运行时断言模块命名空间无 DB 类、gateway 实例 `"db" in instance === false`；既有 `secrets.test.ts` 断言掩码视图序列化后不含完整 key。
 - 闸门：`pnpm --filter @jdlens/contracts run check` 通过；根 `pnpm run check`（lint/typecheck/test/test:contract/build）exit 0；`git diff --check` 通过；`git status --short` 干净。
+
+## 13. 集成二审返修：Turbo 同包生成竞态（2026-08-26，CHANGES_REQUIRED → 已修复）
+
+### 13.1 问题
+
+`turbo.json` 中 `typecheck` / `test` / `test:contract` 只声明 `dependsOn: ["^build"]`（上游 workspace），缺少同包 `build` 依赖。`TURBO_FORCE=true` 全量运行时 Turbo 可同时调度 `@jdlens/contract-client#build`（执行 generate.mjs，删除并重建 `src/generated`）与 `@jdlens/contract-client#test`（加载 `./generated/schemas-bundle.json`），在删除窗口报 `Cannot find module './generated/schemas-bundle.json'`。此前无缓存通过只是偶然时序。另发现 build `outputs` 配置的 `generated/**` 不匹配任何真实产物（实际位于 `src/generated/**`），缓存未追踪真实生成目录。
+
+### 13.2 修复（提交 `5d198f1`，仅 turbo.json，4 行改动）
+
+- `typecheck` / `test` / `test:contract` 的 `dependsOn` 改为 `["^build", "build"]`：保留上游 workspace 依赖，同时强制同包 build（含 generate）先完成。
+- build `outputs` 由 `generated/**` 修正为 `src/generated/**`，缓存正确追踪/恢复真实生成目录。
+- 未使用 sleep、重试或关闭并发；test 自身不启动另一份 generate（test 脚本仅为 `vitest run`）。
+- 同类竞态排查：`turbo --dry=json` 证实 contract-client 与 api 的 `typecheck` / `test` / `test:contract` 三类任务均已依赖各自同包 `#build`；其余包测试直接消费 TS 源码，无自生成文件；`lint` 无同类窗口（根 eslint.config.mjs `ignores` 含 `**/generated/**`）。
+
+### 13.3 验证（真实运行、串行执行）
+
+前置：`pnpm --filter @jdlens/contracts run check` → exit 0（breaking check 通过）。随后连续三次 `TURBO_FORCE=true pnpm run check`（日志确认每次全部任务 `cache bypass`、`0 cached`）：
+
+| 运行 | exit | contract-client | local-data | api 单测 | api 契约 | generated 缺失 | 检查后工作区 |
+|---|---:|---|---|---|---|---|---|
+| 1 | 0 | 24/24 | 31/31 | 13/13 | 10/10 | 无 | 干净 |
+| 2 | 0 | 24/24 | 31/31 | 13/13 | 10/10 | 无 | 干净 |
+| 3 | 0 | 24/24 | 31/31 | 13/13 | 10/10 | 无 | 干净 |
+
+每次检查后均执行 `git status --short`（无输出）、`git diff --check`（通过）、确认 `packages/contract-client/src/generated/schemas-bundle.json` 存在。`packages/contracts` 与 `apps/api` 零改动。
