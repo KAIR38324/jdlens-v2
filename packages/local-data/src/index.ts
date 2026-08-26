@@ -82,8 +82,12 @@ export type {
   CreateResult,
   EntityCollectionKey,
   EntityRow,
+  MergeResolution,
   MetaRow,
   ProviderConfigMasked,
+  RestoreMode,
+  RestorePlan,
+  RestoreWriteReport,
   RevisionConflict,
   SearchDocumentRow,
   SearchHit,
@@ -93,3 +97,24 @@ export type {
   UpdateOk,
   UpdateResult,
 } from "./types.js";
+
+export { RestoreNeedsDecisionError } from "./gateways/business.js";
+
+export {
+  BACKUP_MANIFEST_PATH,
+  BackupInspectionError,
+  backupEntityPath,
+  backupFileHashKey,
+  exportBackupZip,
+  inspectBackupZip,
+  restoreBackupZip,
+  sha256Hex,
+} from "./backup.js";
+export type {
+  BackupConflict,
+  BackupInspection,
+  ExportBackupOptions,
+  ExportedBackup,
+  RestoreOptions,
+  RestoreResult,
+} from "./backup.js";

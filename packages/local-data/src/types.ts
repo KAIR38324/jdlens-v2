@@ -133,6 +133,29 @@ export interface SearchHit {
   entity: CollectionEntityMap[EntityCollectionKey];
 }
 
+// ---------------------------------------------------------------------------
+// Backup restore (TRD §5.5; F13)
+// ---------------------------------------------------------------------------
+
+export type RestoreMode = "merge" | "replace";
+
+/** Per-collection conflict decision for merge mode (按实体类别决策). */
+export type MergeResolution = "keep-existing" | "use-incoming";
+
+export interface RestorePlan {
+  mode: RestoreMode;
+  /** Required in merge mode for every collection that has id conflicts. */
+  resolutions?: Partial<Record<EntityCollectionKey, MergeResolution>>;
+}
+
+export interface RestoreWriteReport {
+  inserted: number;
+  overwritten: number;
+  skipped: number;
+  /** True when replace mode cleared the previous business data first. */
+  cleared: boolean;
+}
+
 /** meta store row (schemaVersion, lastBackupAt, searchIndexVersion, migration checkpoints). */
 export interface MetaRow {
   key: string;

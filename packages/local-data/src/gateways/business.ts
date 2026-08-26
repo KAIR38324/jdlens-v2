@@ -20,8 +20,8 @@
  * typed on BaseEntity, with casts confined to the generic boundary.
  */
 import type { Table } from "dexie";
-import type { BaseEntity } from "@jdlens/domain";
-import { ENTITY_COLLECTION_KEYS } from "@jdlens/domain";
+import type { BaseEntity, EntityCollection } from "@jdlens/domain";
+import { ENTITY_COLLECTION_KEYS, canonicalStringify, emptyEntityCollection } from "@jdlens/domain";
 import type { EntityCollectionKey } from "@jdlens/domain";
 import { SEARCH_INDEX_VERSION, buildSearchTokens, queryTokens } from "@jdlens/domain";
 import { BusinessDatabase, type BusinessDatabaseOptions } from "../db/business.js";
@@ -38,12 +38,29 @@ import type {
   CollectionEntityMap,
   CreateResult,
   EntityRow,
+  RestorePlan,
+  RestoreWriteReport,
   RevisionConflict,
   SearchDocumentRow,
   SearchHit,
   TaskStateRow,
   UpdateResult,
 } from "../types.js";
+
+/**
+ * Thrown when a merge restore meets an id conflict that has no per-collection
+ * resolution yet. Thrown BEFORE any write, so the database stays untouched
+ * (F13-AC04: 合并冲突不以最后写入静默覆盖).
+ */
+export class RestoreNeedsDecisionError extends Error {
+  constructor(
+    readonly collection: EntityCollectionKey,
+    readonly entityId: string,
+  ) {
+    super(`Merge restore needs a conflict decision for ${collection}/${entityId}`);
+    this.name = "RestoreNeedsDecisionError";
+  }
+}
 
 export interface BusinessGatewayOptions extends BusinessDatabaseOptions {
   /**
@@ -466,6 +483,95 @@ export class BusinessGateway {
       if (hits.length >= limit) break;
     }
     return hits;
+  }
+
+  // ---------------------------------------------------------------------
+  // Backup export/restore write path (TRD §5.5; F13)
+  // ---------------------------------------------------------------------
+
+  /** Reads all ten business collections verbatim for backup export. */
+  async exportEntities(): Promise<EntityCollection> {
+    const result = emptyEntityCollection();
+    for (const key of ENTITY_COLLECTION_KEYS) {
+      (result[key] as BaseEntity[]) = (await this.list(key)) as BaseEntity[];
+    }
+    return result;
+  }
+
+  /**
+   * System-level restore write. Unlike user CRUD this preserves the incoming
+   * ids, revisions and timestamps verbatim (backup identity must survive a
+   * round trip, F13-AC01). Guarantees:
+   * - every incoming entity passes contract validation BEFORE any write;
+   * - merge conflicts without a resolution throw RestoreNeedsDecisionError
+   *   before any write;
+   * - replace mode clears previous business data and writes the package in
+   *   ONE transaction — a failure aborts and leaves old data intact
+   *   (F13-AC05);
+   * - search documents are rebuilt in the same transaction.
+   */
+  async restoreEntities(
+    entities: EntityCollection,
+    plan: RestorePlan,
+  ): Promise<RestoreWriteReport> {
+    for (const key of ENTITY_COLLECTION_KEYS) {
+      for (const entity of entities[key]) {
+        this.validate(key, entity as BaseEntity);
+      }
+    }
+
+    const entityTables = ENTITY_COLLECTION_KEYS.map((key) => this.#db.table(key));
+    const tables = [...entityTables, this.#db.searchDocuments, this.#db.taskStates, this.#db.meta];
+    const report: RestoreWriteReport = {
+      inserted: 0,
+      overwritten: 0,
+      skipped: 0,
+      cleared: plan.mode === "replace",
+    };
+
+    await this.#db.transaction("rw", tables, async () => {
+      if (plan.mode === "replace") {
+        for (const table of entityTables) await table.clear();
+        await this.#db.searchDocuments.clear();
+        // Stale task states would reference a deleted world; drop them.
+        await this.#db.taskStates.clear();
+      }
+      for (const key of ENTITY_COLLECTION_KEYS) {
+        const table = this.#db.table(key);
+        for (const entity of entities[key]) {
+          if (plan.mode === "merge") {
+            const existing = await table.get(entity.meta.id);
+            if (existing) {
+              // Identical content is not a conflict: skip without a decision.
+              if (canonicalStringify(fromRow(existing as AnyRow)) === canonicalStringify(entity)) {
+                report.skipped += 1;
+                continue;
+              }
+              const resolution = plan.resolutions?.[key];
+              if (!resolution) {
+                throw new RestoreNeedsDecisionError(key, entity.meta.id);
+              }
+              if (resolution === "keep-existing") {
+                report.skipped += 1;
+                continue;
+              }
+              report.overwritten += 1;
+            } else {
+              report.inserted += 1;
+            }
+          } else {
+            report.inserted += 1;
+          }
+          await table.put(toRow(entity as AnyEntity));
+          await this.syncSearchDocument(key, entity as AnyEntity);
+        }
+      }
+      await this.#db.meta.put({ key: "searchIndexVersion", value: SEARCH_INDEX_VERSION });
+    });
+
+    // Mass change: other tabs must drop in-memory state and reload.
+    this.broadcaster.publish({ kind: "data-cleared", scope: "business" });
+    return report;
   }
 
   /** Closes the underlying database and broadcaster. */

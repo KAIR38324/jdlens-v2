@@ -1,0 +1,268 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { strToU8, unzipSync, zipSync } from "fflate";
+import type { Resume } from "@jdlens/domain";
+import { canonicalStringify } from "@jdlens/domain";
+import { BusinessGateway, RestoreNeedsDecisionError } from "../gateways/business.js";
+import {
+  BackupInspectionError,
+  backupEntityPath,
+  backupFileHashKey,
+  exportBackupZip,
+  inspectBackupZip,
+  restoreBackupZip,
+  sha256Hex,
+} from "../backup.js";
+import { FIXED_NOW, makeResume, uniqueDbName } from "./helpers.js";
+
+const gateways: BusinessGateway[] = [];
+
+function makeGateway(): BusinessGateway {
+  const gateway = new BusinessGateway({ name: uniqueDbName("backup"), now: () => FIXED_NOW });
+  gateways.push(gateway);
+  return gateway;
+}
+
+afterEach(() => {
+  while (gateways.length > 0) gateways.pop()?.close();
+});
+
+async function exportFrom(gateway: BusinessGateway) {
+  return exportBackupZip(gateway, { appVersion: "2.0.0-m1", now: FIXED_NOW });
+}
+
+describe("exportBackupZip", () => {
+  it("exports a ZIP with manifest, per-file SHA-256 and frozen exclusions", async () => {
+    const gateway = makeGateway();
+    await gateway.create("resumes", makeResume());
+    const { bytes, manifest } = await exportFrom(gateway);
+
+    const files = unzipSync(bytes);
+    expect(Object.keys(files)).toContain("manifest.json");
+    expect(Object.keys(files)).toContain(backupEntityPath("resumes"));
+
+    expect(manifest.exclusions).toEqual([
+      "apiKeys",
+      "originalFiles",
+      "caches",
+      "temporaryAiResponses",
+      "runtimeLogs",
+    ]);
+    expect(manifest.counts["resumes"]).toBe(1);
+    expect(manifest.dependencyCheck.valid).toBe(true);
+    expect(manifest.checksum).toMatch(/^[a-f0-9]{64}$/);
+    // per-file digest actually matches the file content
+    const digest = await sha256Hex(new Uint8Array(files[backupEntityPath("resumes")] ?? []));
+    expect(manifest.counts[backupFileHashKey("resumes")]).toBe(digest);
+
+    // export records lastBackupAt
+    expect(await gateway.getMeta("lastBackupAt")).toBe(FIXED_NOW);
+  });
+});
+
+describe("inspectBackupZip (zero writes)", () => {
+  it("round-trips a valid package and leaves the database untouched", async () => {
+    const source = makeGateway();
+    await source.create("resumes", makeResume());
+    const { bytes } = await exportFrom(source);
+
+    const target = makeGateway();
+    const before = await target.count("resumes");
+    const inspection = await inspectBackupZip(bytes, { gateway: target });
+    expect(inspection.valid).toBe(true);
+    expect(inspection.issues).toEqual([]);
+    expect(inspection.additions).toBe(1);
+    expect(inspection.conflicts).toEqual([]);
+    expect(await target.count("resumes")).toBe(before); // zero writes
+  });
+
+  it("rejects a corrupted entity file (hash mismatch)", async () => {
+    const source = makeGateway();
+    await source.create("resumes", makeResume());
+    const { bytes } = await exportFrom(source);
+
+    const files = unzipSync(bytes);
+    files[backupEntityPath("resumes")] = strToU8("[{}]"); // tamper
+    const tampered = zipSync(files);
+
+    const inspection = await inspectBackupZip(tampered);
+    expect(inspection.valid).toBe(false);
+    expect(inspection.issues.some((i) => i.includes("哈希不匹配"))).toBe(true);
+  });
+
+  it("rejects a manifest that fails the frozen BackupPackage schema", async () => {
+    const source = makeGateway();
+    const { bytes } = await exportFrom(source);
+    const files = unzipSync(bytes);
+    const manifest = JSON.parse(new TextDecoder().decode(files["manifest.json"] ?? new Uint8Array()));
+    delete manifest.checksum; // required by the frozen schema
+    files["manifest.json"] = strToU8(JSON.stringify(manifest));
+
+    const inspection = await inspectBackupZip(zipSync(files));
+    expect(inspection.valid).toBe(false);
+    expect(inspection.issues.some((i) => i.includes("manifest schema"))).toBe(true);
+  });
+
+  it("rejects packages with dangling dependencies", async () => {
+    const source = makeGateway();
+    const { manifest } = await exportFrom(source);
+    // Hand-build a package whose application references a missing JD.
+    manifest.entities.applications = [
+      {
+        meta: {
+          id: crypto.randomUUID(),
+          schemaVersion: "2.0.0",
+          revision: 1,
+          createdAt: FIXED_NOW,
+          updatedAt: FIXED_NOW,
+          archivedAt: null,
+        },
+        company: "公司",
+        position: "岗位",
+        jdId: crypto.randomUUID(), // dangling
+        resumeVariantId: null,
+      } as never,
+    ];
+    const files: Record<string, Uint8Array> = {
+      "manifest.json": strToU8(canonicalStringify(manifest)),
+      ...Object.fromEntries(
+        Object.entries(manifest.entities).map(([key, value]) => [
+          `entities/${key}.json`,
+          strToU8(canonicalStringify(value)),
+        ]),
+      ),
+    };
+    const inspection = await inspectBackupZip(zipSync(files));
+    expect(inspection.valid).toBe(false);
+    expect(inspection.issues.some((i) => i.includes("dependency"))).toBe(true);
+  });
+
+  it("rejects non-ZIP input", async () => {
+    const inspection = await inspectBackupZip(strToU8("not a zip"));
+    expect(inspection.valid).toBe(false);
+  });
+});
+
+describe("restoreBackupZip", () => {
+  it("merge restore inserts new entities and rebuilds search", async () => {
+    const source = makeGateway();
+    await source.create("resumes", makeResume({ name: "来自备份的母版" }));
+    const { bytes } = await exportFrom(source);
+
+    const target = makeGateway();
+    const result = await restoreBackupZip(target, bytes, { mode: "merge" });
+    expect(result.report.inserted).toBe(1);
+    expect(result.integrity.valid).toBe(true);
+    expect(await target.count("resumes")).toBe(1);
+    // search index rebuilt: entity findable by its name
+    expect((await target.search("备份")).length).toBe(1);
+  });
+
+  it("merge with an undecided conflict refuses to write (conflict cancel)", async () => {
+    const source = makeGateway();
+    const created = await source.create("resumes", makeResume());
+    if (created.status !== "created") throw new Error("expected created");
+    const { bytes } = await exportFrom(source);
+
+    const target = makeGateway();
+    // Same id, different content -> conflict.
+    const diverged = { ...created.entity, name: "本地已修改" } as Resume;
+    await target.create("resumes", diverged);
+
+    await expect(restoreBackupZip(target, bytes, { mode: "merge" })).rejects.toThrow(
+      RestoreNeedsDecisionError,
+    );
+    // zero writes: local diverged entity is untouched
+    const still = await target.get("resumes", created.entity.meta.id);
+    expect(still?.name).toBe("本地已修改");
+  });
+
+  it("merge honors per-collection decisions (keep-existing / use-incoming)", async () => {
+    const source = makeGateway();
+    const created = await source.create("resumes", makeResume({ name: "备份版本" }));
+    if (created.status !== "created") throw new Error("expected created");
+    const { bytes } = await exportFrom(source);
+
+    const target = makeGateway();
+    await target.create("resumes", { ...created.entity, name: "本地版本" } as Resume);
+
+    const keep = await restoreBackupZip(target, bytes, {
+      mode: "merge",
+      resolutions: { resumes: "keep-existing" },
+    });
+    expect(keep.report.skipped).toBe(1);
+    expect((await target.get("resumes", created.entity.meta.id))?.name).toBe("本地版本");
+
+    const overwrite = await restoreBackupZip(target, bytes, {
+      mode: "merge",
+      resolutions: { resumes: "use-incoming" },
+    });
+    expect(overwrite.report.overwritten).toBe(1);
+    expect((await target.get("resumes", created.entity.meta.id))?.name).toBe("备份版本");
+  });
+
+  it("identical content merges without requiring a decision", async () => {
+    const source = makeGateway();
+    const created = await source.create("resumes", makeResume());
+    if (created.status !== "created") throw new Error("expected created");
+    const { bytes } = await exportFrom(source);
+
+    const target = makeGateway();
+    await target.create("resumes", created.entity); // identical row
+    const result = await restoreBackupZip(target, bytes, { mode: "merge" });
+    expect(result.report.skipped).toBe(1);
+  });
+
+  it("replace restore swaps the whole dataset and passes integrity recheck", async () => {
+    const target = makeGateway();
+    await target.create("resumes", makeResume({ name: "旧数据" }));
+    await target.saveTaskState({ id: crypto.randomUUID(), kind: "wizardDraft", status: "draft", expiresAt: null, payload: {} });
+
+    const source = makeGateway();
+    await source.create("resumes", makeResume({ name: "新世界的母版" }));
+    const { bytes } = await exportFrom(source);
+
+    const result = await restoreBackupZip(target, bytes, { mode: "replace" });
+    expect(result.report.cleared).toBe(true);
+    expect(result.integrity.valid).toBe(true);
+    expect(await target.count("resumes")).toBe(1);
+    expect((await target.list("resumes"))[0]?.name).toBe("新世界的母版");
+    // stale task states are dropped with the old world
+    expect(await target.listTaskStates("wizardDraft")).toEqual([]);
+    expect((await target.search("新世界")).length).toBe(1);
+  });
+
+  it("replace failure rolls back and keeps old data (F13-AC05)", async () => {
+    const source = makeGateway();
+    const bad = makeResume({ name: "会在写入时失败" });
+    await source.create("resumes", bad);
+    const { bytes } = await exportFrom(source);
+
+    // Gateway whose validator rejects exactly this entity on write.
+    const failing = new BusinessGateway({
+      name: uniqueDbName("backup-rollback"),
+      now: () => FIXED_NOW,
+      validator: (collection, entity) => {
+        const id = (entity as { meta?: { id?: string } }).meta?.id;
+        if (collection === "resumes" && id === bad.meta.id) {
+          return [{ path: "/name", keyword: "injected", message: "injected write failure" }];
+        }
+        return [];
+      },
+    });
+    gateways.push(failing);
+    await failing.create("resumes", makeResume({ name: "受保护的旧数据" }));
+
+    await expect(restoreBackupZip(failing, bytes, { mode: "replace" })).rejects.toThrow();
+    const survivors = await failing.list("resumes");
+    expect(survivors).toHaveLength(1);
+    expect(survivors[0]?.name).toBe("受保护的旧数据");
+  });
+
+  it("a package failing inspection is never written", async () => {
+    const target = makeGateway();
+    await expect(restoreBackupZip(target, strToU8("garbage"), { mode: "replace" })).rejects.toThrow(
+      BackupInspectionError,
+    );
+    expect(await target.count("resumes")).toBe(0);
+  });
+});
