@@ -102,3 +102,22 @@ HEAD = `7acdd739657c22da8be465688fd5387f238b6a43`（交付报告提交后将前�
 ## 11. 是否建议进入 M1
 
 **建议进入 M1。** 前置条件已全部满足：契约冻结且零漂移（check:drift 通过）、contract-client 生成链与运行时校验就绪、local-data 双库/CAS/迁移基线就位、Mock Server 54/54、设计 Token 与页面状态规范成文并有实测证据。M1 可直接在生成类型与 gateway 之上生长向导与资产库，无需手写任何契约副本。
+
+## 12. 集成复审返修（2026-08-26，复审结论 CHANGES_REQUIRED → 已修复）
+
+集成负责人独立复审确认全仓测试与冻结契约检查通过，但提出三项合并前返修。本轮修复为 3 个独立原子提交，`packages/contracts` 与 `apps/api` 保持零改动。
+
+### 12.1 问题与修复对照
+
+| # | 复审问题 | 修复 | 提交 |
+|---|---|---|---|
+| 1 | `generate.mjs` 的 META.json `generatedAt` 使用 `new Date().toISOString()`，每次 build/check 都脏化已跟踪文件；`7acdd73` 只是又提交了一次时间戳 | META.json 彻底移除动态时间戳字段，只保留 `contractVersion` + 源文件 sha256；`check:drift` 不再读取时间；新增 `check:determinism`（`scripts/verify-determinism.mjs`）：连续 generate 两次、111 个产物文件 Buffer 级比对、第二次后 `git diff HEAD -- src/generated` 必须为空 | `c677570` |
+| 2 | 公共入口导出 `BusinessDatabase` / `SecretsDatabase` / 含 raw apiKey 的 `ProviderConfigRecord`；`BusinessGateway.db` / `SecretsGateway.db` 为 public readonly，调用方可直达 Dexie 表读完整 apiKey | 三者从 `index.ts` 公共入口移除；两个 gateway 的数据库实例改为 ECMAScript `#db` 私有字段（编译期与运行期均不可达）；公共面恰好为 写入 / 掩码读 / 掩码列 / 删除 / clearAll / close，未新增任何 getRawKey 式接口；新增 `public-api.test.ts` 边界测试（入口源码静态扫描 + 运行时模块命名空间与实例检查），防止未来重新导出 | `e871783` |
+| 3 | `migrations.ts` 在 upgrade 事务内写 `status: "in-progress"` 检查点；升级事务失败时检查点随事务回滚，"失败后可见检查点"不成立 | 重写为诚实的两阶段协议：阶段一 `prepareMigrationCheckpoints` 在触发 versionchange 之前，以旧版本独立已提交事务持久化 in-progress 检查点（回滚后仍可读）；阶段二升级事务内只做 数据变换 + schemaVersion + 检查点 completed 翻转，保持原子性、不产生半升级状态；失败后将待办检查点持久标记 `failed`（含错误信息），旧版本重开即可读取并安全重试（prepare 幂等）；`BusinessDatabase.open()`（含 Dexie 惰性自动打开路径）自动执行该协议；如实记录 pre-meta 旧库无法落检查点的限制 | `071fe7a` |
+
+### 12.2 修复证据（真实运行、串行执行）
+
+- 生成链确定性：`pnpm --filter @jdlens/contract-client run check:determinism` → 两次 generate 共 111 个产物文件字节级一致；第二次执行后 `git diff HEAD -- packages/contract-client/src/generated` 为空。完整 `pnpm run check` 结束后工作区直接干净，未再通过提交新时间戳伪造干净状态。
+- 迁移失败注入测试（`migration-recovery.test.ts`）：创建 v1 旧库并写入可识别数据 `{ id: "a", label: "old" }` → v2 迁移函数主动抛出 `injected migration failure` → 旧版本重开验证 `probe.verno === 1`、`schemaVersion === 1`、业务数据原样保留 → 读取 v2 检查点为 `{ status: "failed", fromVersion: 1, error 含注入信息 }` → 用修复后的迁移安全重试 → v2 升级成功、数据完成 rename、检查点翻转 `completed`。local-data 全套 31/31 测试通过（9 个文件，含新增 2 个迁移恢复测试与 4 个公共 API 边界测试）。
+- Secrets 公共边界：`public-api.test.ts` 静态断言入口源码不存在 `\bBusinessDatabase\b` / `\bSecretsDatabase\b` / `\bProviderConfigRecord\b` / `getRawKey`；运行时断言模块命名空间无 DB 类、gateway 实例 `"db" in instance === false`；既有 `secrets.test.ts` 断言掩码视图序列化后不含完整 key。
+- 闸门：`pnpm --filter @jdlens/contracts run check` 通过；根 `pnpm run check`（lint/typecheck/test/test:contract/build）exit 0；`git diff --check` 通过；`git status --short` 干净。
