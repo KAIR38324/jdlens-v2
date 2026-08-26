@@ -37,7 +37,7 @@ test("provider consumes delayed upstream bodies before closing its dispatcher an
     request.on("end", () => {
       const model = JSON.parse(body) as { model: string; messages: unknown; response_format: unknown; stream: unknown };
       assert.equal(model.stream, false);
-      assert.deepEqual(model.response_format, { type: "json_object" });
+      assert.equal(model.response_format, undefined);
       const requestedStatus = /^status-(\d+)$/.exec(model.model)?.[1];
       if (requestedStatus) {
         response.writeHead(Number(requestedStatus), { "content-type": "application/json" });
