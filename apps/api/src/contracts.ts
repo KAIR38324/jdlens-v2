@@ -15,9 +15,23 @@ const addFormats = nodeRequire("ajv-formats").default as (ajv: object) => void;
 export const CONTRACT_VERSION = "2.0.0" as const;
 
 export type ContractName =
+  | "ConnectionTestRequest"
+  | "API01SuccessResponse"
   | "ResumeFieldAssistRequest"
   | "API02SuccessResponse"
   | "API02StreamEvent"
+  | "FileParseOptions"
+  | "API03SuccessResponse"
+  | "ResumeStructureRequest"
+  | "ResumeStructureResult"
+  | "API04SuccessResponse"
+  | "API04StreamEvent"
+  | "JdFetchRequest"
+  | "API05SuccessResponse"
+  | "JdAnalyzeRequest"
+  | "JdAnalysisResult"
+  | "API06SuccessResponse"
+  | "API06StreamEvent"
   | "ErrorEnvelope"
   | "HealthStatus";
 
@@ -46,7 +60,15 @@ export class ContractValidator {
     }
 
     this.validators = new Map(
-      (["ResumeFieldAssistRequest", "API02SuccessResponse", "API02StreamEvent", "ErrorEnvelope", "HealthStatus"] as const).map(
+      ([
+        "ConnectionTestRequest", "API01SuccessResponse",
+        "ResumeFieldAssistRequest", "API02SuccessResponse", "API02StreamEvent",
+        "FileParseOptions", "API03SuccessResponse",
+        "ResumeStructureRequest", "ResumeStructureResult", "API04SuccessResponse", "API04StreamEvent",
+        "JdFetchRequest", "API05SuccessResponse",
+        "JdAnalyzeRequest", "JdAnalysisResult", "API06SuccessResponse", "API06StreamEvent",
+        "ErrorEnvelope", "HealthStatus",
+      ] as const).map(
         (name) => {
           const validator = ajv.getSchema(`https://schemas.jdlens.local/v2/${name}.schema.json`);
           if (!validator) throw new Error(`Frozen contract schema is unavailable: ${name}`);
