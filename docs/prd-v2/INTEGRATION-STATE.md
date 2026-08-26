@@ -1,0 +1,211 @@
+# JDLens V2 集成状态与恢复记录
+
+> 最后更新：2026-08-26（Asia/Shanghai）  
+> 维护者：JDLens V2 集成负责人  
+> 用途：这是会话压缩、窗口切换或模型更换后的**单一项目恢复入口**。它记录事实状态，但不覆盖 PRD、批准的决策日志或冻结契约。
+
+## 1. 恢复协议
+
+任何接手集成负责人的模型必须按顺序执行：
+
+1. 进入 `C:\Users\KAIR\Desktop\JDLENS-V2`，确认当前分支是 `main`。
+2. 完整阅读 `AGENTS.md` 和本文。
+3. 按需阅读 PRD、对应 TRD、冻结报告、决策日志和当前里程碑交付报告。
+4. 运行 `git status --short`、`git worktree list`、`git branch -vv`，以实时 Git 状态校验本文。
+5. 不因聊天摘要与本文冲突而直接修改仓库；先以 Git、测试结果和交付报告取证。
+6. 集成、复审、建新工作树、关闭里程碑或发现阻塞后，更新本文并提交到 `main`。
+
+权威顺序：
+
+`PRD > 已批准决策日志 > 冻结共享契约 > TRD > 已验证实现 > 本状态文件 > 聊天摘要`
+
+## 2. 仓库身份
+
+### 2.1 V2 权威仓库
+
+- 路径：`C:\Users\KAIR\Desktop\JDLENS-V2`
+- 分支：`main`
+- 最近验证的代码基线：`82b9d54`（`docs(m1): close backend delivery as pass`）
+- 当前 HEAD：以 `git rev-parse HEAD` 为准；状态记录提交会位于上述代码基线之后
+- 远端：**未配置**
+- 当前状态：干净
+- 冻结契约版本：`2.0.0`
+- 冻结规模：12 APIs、107 Schemas、118 fixtures
+
+### 2.2 禁止作为 V2 实现来源的旧/救援仓库
+
+- 路径：`C:\Users\KAIR\Desktop\JDLENS`
+- 分支：`codex/rescue-mixed-20260815`
+- HEAD：`2726463`
+- 远端：`origin -> https://github.com/KAIR38324/jd_lens.git`
+- 规则：这是旧项目/救援仓库。V2 模型不得读取、参考、复制、包装、迁移或复用其中的业务代码、组件、路由、Prompt、Schema、错误处理或视觉。
+
+## 3. 当前工作树与所有权
+
+| 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
+|---|---|---|---|---|---|---|
+| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `82b9d54` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 | 前端工作域、必要前端包、M1 前端报告 | `packages/contracts/**`、`apps/api/**`、M2+ |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m2` | `codex/backend-m2` | `82b9d54` | GPT 5.6 Terra | Backend M2 | `apps/api/**`、必要后端文档和依赖锁 | `packages/contracts/**`、`apps/web/**`、M3+ |
+
+所有权规则：
+
+- 一个模型只拥有一个分支和一个工作树。
+- 功能模型不得切换分支、操作 `main`、创建额外工作树、push 或合并。
+- 功能模型完成后只提交报告和原子提交，由集成负责人复审、返修和合并。
+- 两个功能分支都可能合法修改 `pnpm-lock.yaml`；第二个被合并的分支必须由集成负责人基于最新 `main` 重新生成并验证锁文件，不能盲目选择任一侧版本。
+
+## 4. 里程碑状态
+
+| 工作项 | 状态 | 集成结论与证据 |
+|---|---|---|
+| Contract M0 | **PASS / FROZEN** | `2.0.0`；12 APIs、107 Schemas、118 fixtures；见 `M0-Contract-Freeze-Report.md` |
+| Frontend M0 | **PASS / MERGED** | `codex/frontend-m0` 已快进合入 `main`；收口 HEAD `e58b488`；见 `M0-Frontend-Delivery-Report.md` |
+| Backend M1 | **PASS / MERGED** | API-02、Provider/Prompt、SSE/取消、安全与隐私基线已进入 `main`；报告在 `82b9d54` 关闭为 PASS |
+| Frontend M1 | **PREPARED / ASSIGNED** | 工作树与依赖已准备；交付提示词已给 Kimi；等待 `M1-Frontend-Delivery-Report.md` 和最终摘要 |
+| Backend M2 | **PREPARED / ASSIGNED** | 工作树、依赖和起点基线已准备；交付提示词已给 Terra；等待 `M2-Backend-Delivery-Report.md` 和最终摘要 |
+| Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
+| Backend M3+ | **NOT STARTED** | 不得由 Backend M2 自动延伸 |
+| Frontend M3+ | **NOT STARTED** | 不得由 Frontend M1 自动延伸 |
+
+`PREPARED / ASSIGNED` 只表示工作树和提示词已就绪，不代表外部模型已经开始运行或已有交付。
+
+## 5. 已验证的基线
+
+### 5.1 Frontend M0 合并后主分支
+
+在 `main@e58b488` 上执行并通过：
+
+- `pnpm --filter @jdlens/contracts run check`
+- `TURBO_FORCE=true pnpm run check`
+- lint：8/8，0 cached
+- typecheck：14/14，0 cached
+- test：14/14，0 cached
+- test:contract：8/8，0 cached
+- build：7/7，0 cached
+- `git diff --check`
+- 生成的 `schemas-bundle.json` 存在
+- 工作区干净
+
+`82b9d54` 相比该已验证代码基线只更新 `M1-Backend-Delivery-Report.md` 的验收结论，没有修改业务代码或契约。
+
+### 5.2 Backend M2 工作树起点
+
+在 `codex/backend-m2@82b9d54` 上执行并通过：
+
+- 契约检查：12 APIs、107 Schemas、118 fixtures、breaking check PASS
+- `apps/api` lint PASS
+- `apps/api` typecheck PASS
+- `apps/api` test 13/13 PASS
+- `apps/api` test:contract 10/10 PASS
+- `apps/api` build PASS
+- 工作区干净
+
+### 5.3 已关闭的关键缺陷
+
+- contract-client 生成链已移除动态时间戳并具备字节级确定性验证。
+- local-data 已封闭 raw Dexie/secrets 公共逃逸口。
+- 数据迁移已使用事务外预检查点 + 事务内原子升级的两阶段恢复协议。
+- Turbo `typecheck/test/test:contract` 已依赖同包 `build`，消除生成目录并发删除竞态。
+- `turbo.json` outputs 已追踪真实 `src/generated/**`。
+
+## 6. 当前并行任务的硬边界
+
+### 6.1 Kimi：Frontend M1
+
+范围：
+
+- F01 Landing 与首次使用
+- F02 七步母版向导和 API-02 候选审核
+- F04 简历资产库
+- F05 编辑器、预览和 PDF 基础
+- F06 两个代表模板
+- 本地 ZIP 备份/恢复
+- searchDocuments、storage event 降级、相关 taskStates
+- 视觉、响应式、a11y、Playwright 和交付证据
+
+禁止：文件导入实现、完整六模板、JD、匹配、投递、面试、扩展、M2+、冻结契约、后端。
+
+预期报告：`docs/prd-v2/M1-Frontend-Delivery-Report.md`
+
+### 6.2 Terra：Backend M2
+
+范围：
+
+- API-01 Provider 连接测试
+- API-03 PDF/DOCX 安全解析
+- API-04 简历结构化
+- API-05 JD URL 抓取与 SSRF 防护
+- API-06 JD 分析
+- Kimi、DeepSeek、Qwen、GLM、Custom 五 Provider
+- 对应 Prompt、事实安全、错误、SSE、取消、清理、隐私和安全测试
+
+禁止：API-07 至 API-12、M3+、冻结契约、前端、数据库、账号、session、队列、Key 池或业务历史。
+
+预期报告：`docs/prd-v2/M2-Backend-Delivery-Report.md`
+
+## 7. 冻结契约不变量
+
+- `packages/contracts/**` 只有获得批准的 CCR 才能修改。
+- 前后端共享 DTO 只能从冻结契约生成，禁止手写语义重复类型。
+- 后端保持无状态，不保存用户业务数据、文件正文或 Key。
+- AI partial/candidate 在用户确认前不是事实实体。
+- 错误码、HTTP 信封、SSE 事件、不变量和 fixtures 不得私有分叉。
+- 发现契约阻塞时，功能模型只能提交 CCR/Decision Request 草案，不能自行修改契约。
+
+## 8. 集成与复审协议
+
+每个功能模型返回交付摘要后，集成负责人必须：
+
+1. 验证分支、HEAD、工作区和提交范围。
+2. 不信任交付方脚本的结论，独立读取关键实现和测试。
+3. 验证 `packages/contracts` 零漂移及责任边界。
+4. 运行包级检查、契约检查和强制无缓存根检查。
+5. 针对高风险能力运行阴性/变异或浏览器实证，而非只采信报告。
+6. 有问题时只让原功能模型在原分支返修；不得直接把未审代码合入 `main`。
+7. 复审 PASS 后向用户提供四种分支收尾选择；用户明确选择本地合并后才能合并。
+8. 合并后在真实 `main` 再跑完整检查。
+9. 更新本文中的 HEAD、里程碑状态、证据、风险和下一步，然后提交。
+
+并行分支没有固定合并顺序。先达到独立 PASS 的分支可先集成；第二个分支必须针对最新 `main` 处理真实冲突，特别是 `pnpm-lock.yaml`，然后重新运行全仓检查。
+
+## 9. 已知运维事实与风险
+
+- V2 仓库目前没有 Git remote；任何“已 push”声明都必须视为不真实，除非先由用户授权并配置远端。
+- `C:\Users\KAIR\Desktop\JDLENS-V2-frontend` 和 `C:\Users\KAIR\Desktop\JDLENS-V2-backend` 已不在 `git worktree list`，只是 Windows 删除失败后的非 Git 残余目录，可由用户通过资源管理器删除。
+- 不得删除或误用活跃目录 `JDLENS-V2-frontend-m1` 与 `JDLENS-V2-backend-m2`。
+- 旧救援仓库 `JDLENS` 有 GitHub remote，但不能因此把它当作 V2 发布仓库。
+- Frontend M1 与 Backend M2 都可能新增依赖；锁文件是预期的集成热点。
+- API-03 文件解析和 API-05 SSRF 是 Backend M2 最高安全风险，应在 Terra 交付后安排独立专项复审，优先考虑 GPT 5.6 Sol。
+
+## 10. 下一步队列
+
+- [ ] 接收并记录 Kimi 的 Frontend M1 最终摘要和报告。
+- [ ] 独立复审 Frontend M1 的功能、数据、PDF、视觉、a11y 和测试证据。
+- [ ] 接收并记录 Terra 的 Backend M2 最终摘要和报告。
+- [ ] 独立复审 API-03 文件安全与 API-05 SSRF，必要时安排 Sol 专审。
+- [ ] 将第一个通过复审且经用户批准的分支合入 `main`，在主分支重跑检查。
+- [ ] 集成第二个分支并重新生成/验证锁文件。
+- [ ] 两个并行任务都集成后更新路线状态，再决定 Frontend M2 / Backend M3 的启动顺序。
+
+## 11. 关键文件索引
+
+- PRD：`docs/prd-v2/PRD-V2.0-P00.md`
+- 前端 TRD：`docs/prd-v2/TRD-Frontend-V2.0.md`
+- 后端 TRD：`docs/prd-v2/TRD-Backend-V2.0.md`
+- 契约冻结：`docs/prd-v2/M0-Contract-Freeze-Report.md`
+- 决策日志：`docs/prd-v2/M0-Contract-Decision-Log.md`
+- Frontend M0：`docs/prd-v2/M0-Frontend-Delivery-Report.md`
+- Backend M1：`docs/prd-v2/M1-Backend-Delivery-Report.md`
+- 冻结契约：`packages/contracts/`
+
+## 12. 状态变更日志
+
+### 2026-08-26
+
+- Frontend M0 二审返修通过并快进合入 `main`，收口 HEAD 为 `e58b488`。
+- 在合并后的 `main` 执行强制无缓存全仓检查，全部通过。
+- Backend M1 报告从历史 `PARTIAL` 正式关闭为 `PASS`，提交 `82b9d54`。
+- 创建 `codex/frontend-m1` / `JDLENS-V2-frontend-m1` 并交付 Kimi 提示词。
+- 创建 `codex/backend-m2` / `JDLENS-V2-backend-m2`，验证后端基线并交付 Terra 提示词。
+- 建立本文作为上下文压缩后的持久化集成记忆。

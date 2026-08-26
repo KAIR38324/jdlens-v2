@@ -4,6 +4,8 @@
 
 Read `docs/prd-v2/PRD-V2.0-P00.md`, the relevant frontend/backend TRD, and `docs/prd-v2/M0-Contract-Freeze-Report.md` before implementation. Authority is PRD > approved decision log > frozen shared contract > TRD > implementation.
 
+For integration, review, milestone handoff, or session recovery, also read `docs/prd-v2/INTEGRATION-STATE.md`. It is the canonical operational snapshot after context compression, but it does not override the authority order above. Feature agents treat it as read-only; only the integration owner updates it on `main` after verifying repository state, tests, reviews, merges, or blockers.
+
 JDLens V2 is greenfield. Do not read, copy, wrap, migrate, or use the legacy JDLens repository as an implementation reference. If a requirement cannot be implemented from V2 documents and frozen contracts, submit a Decision Request instead of consulting legacy code.
 
 ## Structure
