@@ -146,7 +146,7 @@ export async function verifyBackupPackage(
     issues.push(...dangling.map((d) => `dependency: ${d}`));
   }
   const storedCheck = pkg.dependencyCheck;
-  if (!storedCheck || storedCheck.valid !== dangling.length === 0) {
+  if (!storedCheck || storedCheck.valid !== (dangling.length === 0)) {
     issues.push("dependencyCheck.valid does not match recomputed dependency graph");
   } else {
     const storedIssues = [...storedCheck.issues].sort();
