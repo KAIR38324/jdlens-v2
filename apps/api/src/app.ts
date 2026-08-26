@@ -94,9 +94,10 @@ export function buildApp(options: AppOptions = {}): FastifyInstance {
 
   app.setErrorHandler((error, request, reply) => {
     const id = requestId(request.headers["x-request-id"]);
-    const code = error.code === "FST_ERR_CTP_BODY_TOO_LARGE" || error.code === "FST_REQ_FILE_TOO_LARGE"
+    const errorCode = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "";
+    const code = errorCode === "FST_ERR_CTP_BODY_TOO_LARGE" || errorCode === "FST_REQ_FILE_TOO_LARGE"
       ? "VALIDATION_PAYLOAD_TOO_LARGE"
-      : error.code === "FST_ERR_CTP_INVALID_MEDIA_TYPE"
+      : errorCode === "FST_ERR_CTP_INVALID_MEDIA_TYPE"
         ? "VALIDATION_UNSUPPORTED_MEDIA_TYPE"
         : "INTERNAL_ERROR";
     const response = errorResponse(validator, id, new ApiError(code));
