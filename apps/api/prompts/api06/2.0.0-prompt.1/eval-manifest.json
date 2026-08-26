@@ -1,0 +1,1 @@
+{"version":"2.0.0-prompt.1","fixedSeed":20260826,"cases":["complete-jd","short-jd","mixed-jd","prompt-injection","confirmed-field","invalid-range","unsupported-fact","markdown-json","truncated","refusal"]}

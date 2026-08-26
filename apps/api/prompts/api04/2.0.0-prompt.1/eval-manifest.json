@@ -1,0 +1,1 @@
+{"version":"2.0.0-prompt.1","fixedSeed":20260826,"cases":["zh-resume","en-resume","mixed-resume","prompt-injection","unsupported-fact","invalid-evidence","markdown-json","truncated","refusal"]}

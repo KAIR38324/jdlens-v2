@@ -1,0 +1,1 @@
+{"positive":["A literal employer and role may be classified with a matching block quote."],"negative":["Do not invent an email, metric, employer, degree, date, or skill."],"inputSchema":"https://schemas.jdlens.local/v2/ResumeStructureRequest.schema.json","outputSchema":"https://schemas.jdlens.local/v2/ResumeStructureResult.schema.json"}
