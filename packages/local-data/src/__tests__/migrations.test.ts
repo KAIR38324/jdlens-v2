@@ -7,6 +7,7 @@ import Dexie from "dexie";
 import { BusinessDatabase } from "../db/business.js";
 import {
   applyMigrations,
+  openWithMigrationCheckpoints,
   readMigrationCheckpoint,
   readSchemaVersion,
   type Migration,
@@ -84,7 +85,7 @@ describe("migration checkpoints", () => {
     ];
     const v2 = new Dexie(name);
     applyMigrations(v2, migrations, { now: () => FIXED_NOW, onMigrationApplied });
-    await v2.open();
+    await openWithMigrationCheckpoints(name, migrations, () => v2.open(), { now: () => FIXED_NOW });
     try {
       expect(onMigrationApplied).toHaveBeenCalledTimes(1);
       expect(onMigrationApplied.mock.calls[0]?.[0]).toMatchObject({ version: 2 });

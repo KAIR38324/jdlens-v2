@@ -6,7 +6,7 @@
  * The v1 store/index definition below is the frozen table from
  * M0-Frontend-Contract-Review §5.2 — do not edit without an approved CCR.
  */
-import Dexie, { type Table } from "dexie";
+import Dexie, { type PromiseExtended, type Table } from "dexie";
 import type {
   CollectionEntityMap,
   EntityRow,
@@ -14,7 +14,7 @@ import type {
   SearchDocumentRow,
   TaskStateRow,
 } from "../types.js";
-import { applyMigrations, type ApplyMigrationsOptions, type Migration } from "../migrations.js";
+import { applyMigrations, openWithMigrationCheckpoints, type ApplyMigrationsOptions, type Migration } from "../migrations.js";
 
 export const BUSINESS_DB_NAME = "jdlens-business-v2";
 export const BUSINESS_SCHEMA_VERSION = 1;
@@ -74,8 +74,29 @@ export class BusinessDatabase extends Dexie {
   searchDocuments!: Table<SearchDocumentRow, string>;
   meta!: Table<MetaRow, string>;
 
+  private readonly migrationOptions: ApplyMigrationsOptions;
+
   constructor(options: BusinessDatabaseOptions = {}) {
     super(options.name ?? BUSINESS_DB_NAME);
+    this.migrationOptions = options;
     applyMigrations(this, BUSINESS_MIGRATIONS, options);
+  }
+
+  /**
+   * Two-phase open (TRD §5.5): persist recoverable "in-progress" checkpoints
+   * in a committed transaction at the installed version BEFORE Dexie's
+   * versionchange runs, then perform the atomic upgrade; on failure, mark the
+   * checkpoints "failed" durably. Dexie's lazy auto-open also routes through
+   * this override, so gateway consumers get the protocol either way.
+   */
+  override open(): PromiseExtended<Dexie> {
+    // Dexie types open() as PromiseExtended<Dexie>; the two-phase wrapper is a
+    // plain async flow, so the result is cast back at the boundary.
+    return openWithMigrationCheckpoints(
+      this.name,
+      BUSINESS_MIGRATIONS,
+      () => super.open(),
+      this.migrationOptions,
+    ).then(() => this) as PromiseExtended<Dexie>;
   }
 }

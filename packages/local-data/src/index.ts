@@ -40,6 +40,8 @@ export {
   META_SCHEMA_VERSION_KEY,
   applyMigrations,
   migrationCheckpointKey,
+  openWithMigrationCheckpoints,
+  prepareMigrationCheckpoints,
   readMigrationCheckpoint,
   readSchemaVersion,
 } from "./migrations.js";
@@ -47,6 +49,7 @@ export type {
   ApplyMigrationsOptions,
   Migration,
   MigrationCheckpoint,
+  MigrationPreparation,
 } from "./migrations.js";
 
 export {
