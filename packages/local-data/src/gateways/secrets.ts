@@ -57,13 +57,18 @@ export interface SecretsGatewayOptions extends SecretsDatabaseOptions {
 }
 
 export class SecretsGateway {
-  readonly db: SecretsDatabase;
+  /**
+   * ECMAScript-private: the raw Dexie instance is unreachable from outside
+   * this class, at compile time AND at runtime — the only way in or out of
+   * the secrets store is a masked/write/lifecycle method below.
+   */
+  #db: SecretsDatabase;
   private readonly broadcaster: RevisionBroadcaster;
   private readonly now: () => string;
 
   constructor(options: SecretsGatewayOptions = {}) {
     const { broadcaster, now, ...dbOptions } = options;
-    this.db = new SecretsDatabase(dbOptions);
+    this.#db = new SecretsDatabase(dbOptions);
     this.broadcaster = broadcaster ?? createRevisionBroadcaster();
     this.now = now ?? (() => new Date().toISOString());
   }
@@ -73,8 +78,8 @@ export class SecretsGateway {
    * other config for the same provider is demoted in the same transaction.
    */
   async putProviderConfig(input: ProviderConfigInput): Promise<ProviderConfigMasked> {
-    const table = this.db.providerConfigs;
-    const record = await this.db.transaction("rw", table, async () => {
+    const table = this.#db.providerConfigs;
+    const record = await this.#db.transaction("rw", table, async () => {
       const existing = await table.get(input.id);
       const timestamp = this.now();
       if (input.isDefault) {
@@ -98,22 +103,22 @@ export class SecretsGateway {
 
   /** Masked read by id. The full key is never returned. */
   async getMasked(id: string): Promise<ProviderConfigMasked | undefined> {
-    const record = await this.db.providerConfigs.get(id);
+    const record = await this.#db.providerConfigs.get(id);
     return record ? toMasked(record) : undefined;
   }
 
   /** Masked listing, optionally filtered by providerId. */
   async listMasked(providerId?: string): Promise<ProviderConfigMasked[]> {
     const records = providerId
-      ? await this.db.providerConfigs.where("providerId").equals(providerId).toArray()
-      : await this.db.providerConfigs.toArray();
+      ? await this.#db.providerConfigs.where("providerId").equals(providerId).toArray()
+      : await this.#db.providerConfigs.toArray();
     return records.map(toMasked);
   }
 
   /** Deletes a provider config; returns whether a row was removed. */
   async deleteProviderConfig(id: string): Promise<boolean> {
-    const table = this.db.providerConfigs;
-    return this.db.transaction("rw", table, async () => {
+    const table = this.#db.providerConfigs;
+    return this.#db.transaction("rw", table, async () => {
       const existing = await table.get(id);
       if (!existing) return false;
       await table.delete(id);
@@ -123,13 +128,13 @@ export class SecretsGateway {
 
   /** Wipes the secrets database (user-initiated site-data reset). */
   async clearAll(): Promise<void> {
-    await this.db.providerConfigs.clear();
+    await this.#db.providerConfigs.clear();
     this.broadcaster.publish({ kind: "data-cleared", scope: "secrets" });
   }
 
   close(): void {
     this.broadcaster.close();
-    this.db.close();
+    this.#db.close();
   }
 }
 

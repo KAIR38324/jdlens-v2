@@ -80,21 +80,25 @@ interface PendingNotice {
 }
 
 export class BusinessGateway {
-  readonly db: BusinessDatabase;
+  /**
+   * ECMAScript-private: the raw Dexie instance is unreachable from outside
+   * this class, at compile time AND at runtime (TRD §5.4: 组件不直连 Dexie 表).
+   */
+  #db: BusinessDatabase;
   private readonly validator: EntityValidator | null;
   private readonly broadcaster: RevisionBroadcaster;
   private readonly now: () => string;
 
   constructor(options: BusinessGatewayOptions = {}) {
     const { validator, broadcaster, now, ...dbOptions } = options;
-    this.db = new BusinessDatabase(dbOptions);
+    this.#db = new BusinessDatabase(dbOptions);
     this.validator = resolveValidator(validator);
     this.broadcaster = broadcaster ?? createRevisionBroadcaster();
     this.now = now ?? (() => new Date().toISOString());
   }
 
   private table(collection: EntityCollectionKey): Table<AnyRow, string> {
-    return this.db.table(collection) as Table<AnyRow, string>;
+    return this.#db.table(collection) as Table<AnyRow, string>;
   }
 
   private validate(collection: EntityCollectionKey, entity: BaseEntity): void {
@@ -131,7 +135,7 @@ export class BusinessGateway {
     };
     this.validate(collection, stamped);
     const table = this.table(collection);
-    const result = await this.db.transaction("rw", table, async () => {
+    const result = await this.#db.transaction("rw", table, async () => {
       const existing = await table.get(stamped.meta.id);
       if (existing) {
         return { status: "exists", entityId: stamped.meta.id } as const;
@@ -151,7 +155,7 @@ export class BusinessGateway {
     baseRevision: number,
   ): Promise<UpdateResult<AnyEntity>> {
     const table = this.table(collection);
-    const result = await this.db.transaction("rw", table, async (): Promise<UpdateResult<AnyEntity>> => {
+    const result = await this.#db.transaction("rw", table, async (): Promise<UpdateResult<AnyEntity>> => {
       const stored = await table.get(input.meta.id);
       if (!stored) {
         return { status: "not-found", entityId: input.meta.id };
@@ -225,7 +229,7 @@ export class BusinessGateway {
   /** Removes an entity by id; returns whether a row was deleted. */
   async remove(collection: EntityCollectionKey, id: string): Promise<boolean> {
     const table = this.table(collection);
-    const removed = await this.db.transaction("rw", table, async () => {
+    const removed = await this.#db.transaction("rw", table, async () => {
       const existing = await table.get(id);
       if (!existing) return false;
       await table.delete(id);
@@ -264,12 +268,12 @@ export class BusinessGateway {
    */
   async clearAll(): Promise<void> {
     const tables = [
-      ...ENTITY_COLLECTION_KEYS.map((key) => this.db.table(key)),
-      this.db.taskStates,
-      this.db.searchDocuments,
-      this.db.meta,
+      ...ENTITY_COLLECTION_KEYS.map((key) => this.#db.table(key)),
+      this.#db.taskStates,
+      this.#db.searchDocuments,
+      this.#db.meta,
     ];
-    await this.db.transaction("rw", tables, async () => {
+    await this.#db.transaction("rw", tables, async () => {
       for (const table of tables) {
         await table.clear();
       }
@@ -279,18 +283,18 @@ export class BusinessGateway {
 
   /** Low-level meta access (schemaVersion, lastBackupAt, searchIndexVersion). */
   async getMeta(key: string): Promise<unknown> {
-    const row = await this.db.meta.get(key);
+    const row = await this.#db.meta.get(key);
     return row?.value;
   }
 
   async setMeta(key: string, value: unknown): Promise<void> {
-    await this.db.meta.put({ key, value });
+    await this.#db.meta.put({ key, value });
   }
 
   /** Closes the underlying database and broadcaster. */
   close(): void {
     this.broadcaster.close();
-    this.db.close();
+    this.#db.close();
   }
 }
 

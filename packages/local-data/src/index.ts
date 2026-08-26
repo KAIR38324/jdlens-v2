@@ -2,21 +2,25 @@
  * Public API of @jdlens/local-data (M0).
  *
  * UI and domain services must go through the gateways — never touch Dexie
- * tables directly (TRD §5.4). Out of scope for M0: backup ZIP I/O, search
- * tokenization worker, UI logic.
+ * tables directly (TRD §5.4). To enforce that boundary, the concrete
+ * BusinessDatabase / SecretsDatabase classes and the raw ProviderConfigRecord
+ * type (which carries the full apiKey) are deliberately NOT exported here;
+ * the gateways keep their Dexie instances in ECMAScript-private fields and
+ * only expose masked reads, writes and lifecycle operations
+ * (M0-Frontend-Contract-Review §5.1/§5.3). Tests may reach the low-level DB
+ * classes via intra-package relative imports only.
+ * Out of scope for M0: backup ZIP I/O, search tokenization worker, UI logic.
  */
 export {
   BUSINESS_DB_NAME,
   BUSINESS_MIGRATIONS,
   BUSINESS_SCHEMA_V1,
   BUSINESS_SCHEMA_VERSION,
-  BusinessDatabase,
 } from "./db/business.js";
 export type { BusinessDatabaseOptions } from "./db/business.js";
 export {
   SECRETS_DB_NAME,
   SECRETS_SCHEMA_V1,
-  SecretsDatabase,
 } from "./db/secrets.js";
 export type { SecretsDatabaseOptions } from "./db/secrets.js";
 
@@ -72,7 +76,6 @@ export type {
   EntityRow,
   MetaRow,
   ProviderConfigMasked,
-  ProviderConfigRecord,
   RevisionConflict,
   SearchDocumentRow,
   TaskStateRow,
