@@ -1,0 +1,39 @@
+/**
+ * Public entry point of @jdlens/contract-client.
+ *
+ * Everything exported here is either generated from the frozen
+ * `packages/contracts` 2.0.0 artifacts (types, runtime schema bundle) or a
+ * thin transport/validation layer over them. No business DTOs are
+ * handwritten in this package.
+ */
+export { CONTRACT_VERSION, createContractClient } from "./client.js";
+export type {
+  AnalyzeJdRequest,
+  AssistResumeFieldsRequest,
+  ContractClient,
+  ContractClientOptions,
+  FetchJdRequest,
+  FetchJdResponse,
+  FetchLike,
+  GenerateInterviewReportRequest,
+  GenerateQuestionsRequest,
+  GenerateSelfIntroRequest,
+  HealthLiveResponse,
+  HealthReadyResponse,
+  NextInterviewTurnRequest,
+  ParseResumeFileInput,
+  ParseResumeFileResponse,
+  ReportMatchRequest,
+  RequestOptions,
+  RewriteResumeRequest,
+  StreamRequestOptions,
+  StructureResumeRequest,
+  TestConnectionRequest,
+  TestConnectionResponse,
+} from "./client.js";
+export { ContractError, ContractValidationError } from "./errors.js";
+export type { SchemaValidationIssue } from "./errors.js";
+export { SseParser, consumeEventStream } from "./sse.js";
+export type { ConsumeEventStreamOptions, StreamCallbacks, StreamEventWire } from "./sse.js";
+export { SCHEMA_TITLES, assertValid, getValidator, validateSchema } from "./validator.js";
+export type { SchemaValidationResult } from "./validator.js";

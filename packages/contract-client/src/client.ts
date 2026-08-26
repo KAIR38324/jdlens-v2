@@ -109,7 +109,13 @@ export interface ParseResumeFileInput {
   options?: FileParseOptions;
 }
 
-interface StreamOperation<TEvent, TPartial, TResult> {
+/**
+ * Static description of a streaming operation. The event/partial/result
+ * types are bound at the call site of {@link createContractClient}'s
+ * streamMethod factory, not on this record — the wire shape is enforced
+ * at runtime through the schema titles below.
+ */
+interface StreamOperation {
   path: string;
   requestSchemaTitle: string;
   eventSchemaTitle: string;
@@ -320,7 +326,7 @@ export function createContractClient(options: ContractClientOptions): ContractCl
   }
 
   async function streamRequest<Req, TEvent, TPartial, TResult>(
-    op: StreamOperation<TEvent, TPartial, TResult>,
+    op: StreamOperation,
     body: Req,
     requestOptions?: StreamRequestOptions<TEvent, TPartial, TResult>,
   ): Promise<TResult> {
@@ -346,7 +352,7 @@ export function createContractClient(options: ContractClientOptions): ContractCl
   }
 
   function streamMethod<Req, TEvent, TPartial, TResult>(
-    op: StreamOperation<TEvent, TPartial, TResult>,
+    op: StreamOperation,
   ) {
     return (
       body: Req,
@@ -365,15 +371,54 @@ export function createContractClient(options: ContractClientOptions): ContractCl
         ...(requestOptions?.signal ? { signal: requestOptions.signal } : {}),
       }),
 
-    assistResumeFields: streamMethod(STREAM_OPERATIONS.assistResumeFields),
-    structureResume: streamMethod(STREAM_OPERATIONS.structureResume),
-    analyzeJd: streamMethod(STREAM_OPERATIONS.analyzeJd),
-    reportMatch: streamMethod(STREAM_OPERATIONS.reportMatch),
-    rewriteResume: streamMethod(STREAM_OPERATIONS.rewriteResume),
-    generateQuestions: streamMethod(STREAM_OPERATIONS.generateQuestions),
-    generateSelfIntro: streamMethod(STREAM_OPERATIONS.generateSelfIntro),
-    nextInterviewTurn: streamMethod(STREAM_OPERATIONS.nextInterviewTurn),
-    generateInterviewReport: streamMethod(STREAM_OPERATIONS.generateInterviewReport),
+    assistResumeFields: streamMethod<
+      AssistResumeFieldsRequest,
+      API02StreamEvent,
+      API02PartialData,
+      ResumeFieldAssistResult
+    >(STREAM_OPERATIONS.assistResumeFields),
+    structureResume: streamMethod<
+      StructureResumeRequest,
+      API04StreamEvent,
+      API04PartialData,
+      ResumeStructureResult
+    >(STREAM_OPERATIONS.structureResume),
+    analyzeJd: streamMethod<AnalyzeJdRequest, API06StreamEvent, API06PartialData, JdAnalysisResult>(
+      STREAM_OPERATIONS.analyzeJd,
+    ),
+    reportMatch: streamMethod<ReportMatchRequest, API07StreamEvent, API07PartialData, MatchReport>(
+      STREAM_OPERATIONS.reportMatch,
+    ),
+    rewriteResume: streamMethod<
+      RewriteResumeRequest,
+      API08StreamEvent,
+      API08PartialData,
+      ResumeRewriteResult
+    >(STREAM_OPERATIONS.rewriteResume),
+    generateQuestions: streamMethod<
+      GenerateQuestionsRequest,
+      API09StreamEvent,
+      API09PartialData,
+      QuestionGenerateResult
+    >(STREAM_OPERATIONS.generateQuestions),
+    generateSelfIntro: streamMethod<
+      GenerateSelfIntroRequest,
+      API10StreamEvent,
+      API10PartialData,
+      SelfIntroGenerateResult
+    >(STREAM_OPERATIONS.generateSelfIntro),
+    nextInterviewTurn: streamMethod<
+      NextInterviewTurnRequest,
+      API11StreamEvent,
+      API11PartialData,
+      InterviewNextTurnResult
+    >(STREAM_OPERATIONS.nextInterviewTurn),
+    generateInterviewReport: streamMethod<
+      GenerateInterviewReportRequest,
+      API12StreamEvent,
+      API12PartialData,
+      InterviewReportResult
+    >(STREAM_OPERATIONS.generateInterviewReport),
 
     parseResumeFile: async (input, requestOptions) => {
       if (input.options !== undefined) {
