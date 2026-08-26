@@ -1,13 +1,14 @@
 # JDLens V2.0 M1 后端交付报告
 
-- 结论：**PARTIAL**
+- 结论：**PASS**
 - 日期：2026-08-15
+- 集成关闭日期：2026-08-26
 - contractVersion：`2.0.0`
 - 阶段范围：Backend M1（API-02 Provider/Prompt 基座、无状态与隐私基线）
 
 ## 1. 最终结论
 
-集成复核提出的六项 M1 后端阻塞问题已修复，并通过新增回归测试。由于仓库级 `pnpm run check` 在其他既有 V2 工作区的 ESLint 配置处失败，无法满足“仓库检查全部通过”的全局门槛，因此本报告继续保持 `PARTIAL`，而不是 `PASS`。该失败不在 API-02/M1 后端实现范围内，且未修改任何无关包来掩盖问题。
+**PASS。** 集成复核提出的六项 M1 后端阻塞问题均已修复并通过回归测试。原先阻止本报告从 `PARTIAL` 升级为 `PASS` 的仓库级 ESLint/任务图问题，已由后续 M0 前端与集成返修消除。2026-08-26，集成负责人在合并后的 `main`（`e58b488`）上重新执行冻结契约检查及强制无缓存的仓库级 `pnpm run check`，全部通过；API-02、SSE/取消、安全与隐私基线和生成契约边界均保持通过。因此 Backend M1 正式关闭为 `PASS`。
 
 ## 2. 实际完成的 M1 工作
 
@@ -105,20 +106,22 @@ pnpm --filter @jdlens/api run build
   PASS
 
 pnpm run check
-  BLOCKED: @jdlens/{contract-client,domain,local-data,mock-server,ui,web}
-  的既有 lint 脚本执行 `eslint .`，但这些包没有适用的 ESLint 文件匹配配置。
-  @jdlens/api lint 已通过。
+  PASS（2026-08-26，main e58b488，TURBO_FORCE=true）
+  lint: 8/8 tasks，0 cached
+  typecheck: 14/14 tasks，0 cached
+  test: 14/14 tasks，0 cached
+  test:contract: 8/8 tasks，0 cached
+  build: 7/7 tasks，0 cached
 ```
 
 ## 9. 未完成事项
 
-- 仓库级 `pnpm run check` 尚未通过；需要相应工作区的集成/脚手架负责人修复 ESLint 配置或脚本。
 - API-01、API-03 至 API-12，以及 M2 及之后的文件、抓取、匹配、改写和面试能力，均未启动，符合阶段边界；禁止自动进入 M2。
 
 ## 10. 已知风险
 
 - M1 的 Provider adapter 是 API-02 基座；五类 Provider 的完整兼容性矩阵、连接测试和更广的安全/限流/容器加固属于后续 M2/M5。
-- 根检查失败若未由工作区负责人处理，会阻止以 `PASS` 形式进行阶段整体验收。
+- M1 当前无未关闭的阻塞项；后续里程碑仍须在各自范围内补齐对应 API、契约场景和安全验证，不得把本次 `PASS` 外推为 M2+ 已完成。
 
 ## 11. 冻结契约
 
@@ -130,4 +133,4 @@ pnpm run check
 
 ## 13. 是否建议进入 M2
 
-当前不建议自动进入 M2。M1 必须保持 `PARTIAL` 并等待集成复核；应先由集成/脚手架负责人修复仓库级 ESLint 配置，使 `pnpm run check` 通过。这不是冻结契约裁决事项。
+Backend M1 已满足阶段完成定义并正式关闭为 `PASS`。当前不自动启动 Backend M2：下一步按总体里程碑推进 Frontend M1（Landing、首次使用、母版向导、资产库、编辑器基础、本地备份和两个代表模板），继续使用冻结契约与 Mock/API-02 基座；Backend M2 需由集成负责人另行下达明确范围后启动。
