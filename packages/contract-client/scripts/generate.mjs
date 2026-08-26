@@ -12,7 +12,9 @@
  *  4. Emit src/generated/schemas-bundle.json — the original (unmodified)
  *     schemas keyed by title, used by the runtime Ajv validator.
  *  5. Write src/generated/META.json with contractVersion + sha256 of every
- *     source file (used by check-drift.mjs).
+ *     source file (used by check-drift.mjs). META.json is fully deterministic:
+ *     it carries no timestamps, so rerunning generate on unchanged contracts
+ *     produces byte-identical output and leaves the git worktree clean.
  *
  * The contracts directory is NEVER written to.
  */
@@ -114,10 +116,11 @@ async function main() {
       JSON.stringify(bundle),
     );
 
-    // 3. META.json with source hashes for drift detection
+    // 3. META.json with source hashes for drift detection. Deterministic by
+    // contract: no wall-clock fields — drift is detected from content hashes
+    // alone, and `pnpm run check` must never dirty the worktree.
     const meta = {
       contractVersion: "2.0.0",
-      generatedAt: new Date().toISOString(),
       sources: {
         "openapi/jdlens-api.v2.yaml": sha256(OPENAPI_FILE),
         ...Object.fromEntries(

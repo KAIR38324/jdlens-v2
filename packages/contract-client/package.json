@@ -11,6 +11,7 @@
   "scripts": {
     "generate": "node scripts/generate.mjs",
     "check:drift": "node scripts/check-drift.mjs",
+    "check:determinism": "node scripts/verify-determinism.mjs",
     "build": "pnpm run generate && tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",

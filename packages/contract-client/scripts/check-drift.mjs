@@ -63,7 +63,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `[check:drift] OK — ${Object.keys(actual).length} sources match META.json (contract ${meta.contractVersion}, generated ${meta.generatedAt})`,
+    `[check:drift] OK — ${Object.keys(actual).length} sources match META.json (contract ${meta.contractVersion})`,
   );
 }
 
