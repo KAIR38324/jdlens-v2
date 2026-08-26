@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // rootDir is the monorepo root (not "src") because this package consumes
+    // workspace TypeScript sources directly (@jdlens/domain by relative path,
+    // @jdlens/contract-client via its exports map to src/index.ts); a
+    // src-scoped rootDir would trip TS6059 on those files. Same pattern as
+    // packages/domain/tsconfig.typecheck.json. dist/ is a type-level gate
+    // only — consumers resolve src via the package exports map.
+    "rootDir": "../..",
+    "outDir": "dist",
+    "noEmit": false
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/__tests__/**", "dist"]
+}
