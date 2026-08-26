@@ -17,6 +17,9 @@
   --accent: #bc3f24;
   --accent-ink: #8f2d16;
 
+  /* ---- AI 标识专用语义色：区别于品牌朱砂，配合非颜色线索使用 ---- */
+  --ai: #0f766e;
+
   /* ---- 语义色（亮域） ---- */
   --success: #3e6b48;
   --warning: #a96f1b;
@@ -27,6 +30,21 @@
   --font-display: "Source Serif 4", "Noto Serif SC", "Songti SC", serif;
   --font-sans: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "SF Mono", Consolas, monospace;
+
+  /* ---- 字号阶梯（px）：12 / 14 / 16 / 18 / 20 / 24 / 30 / 36 ---- */
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-base: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 20px;
+  --font-size-xl2: 24px;
+  --font-size-xl3: 30px;
+  --font-size-xl4: 36px;
+
+  /* ---- 行高：标题 tight / 界面 normal / 中文正文段落 relaxed ---- */
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.75;
 
   /* ---- 8pt 间距阶梯 ---- */
   --space-1: 4px;
@@ -46,6 +64,22 @@
   /* ---- 阴影：仅一层极浅 popover 用 ---- */
   --shadow-popover: 0 1px 4px rgb(25 28 31 / 0.08);
 
+  /* ---- 边框：全站统一 1px hairline ---- */
+  --line-width: 1px;
+
+  /* ---- 层级：工作台导航 < 浮层（跳转链接 / popover）< 即时反馈（toast） ---- */
+  --z-nav: 40;
+  --z-overlay: 50;
+  --z-toast: 60;
+
+  /* ---- 断点（参考值；媒体查询经 @theme --breakpoint-* 生效） ---- */
+  --bp-md: 768px;
+  --bp-xl: 1280px;
+
+  /* ---- 焦点环：永远可见 ---- */
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
   /* ---- 动效 ---- */
   --dur-fast: 120ms;
   --dur: 200ms;
@@ -60,6 +94,9 @@
   --hairline: #2e3238;
   --accent: #e0603f;
   --accent-ink: #eb8265;
+
+  /* AI 标识色相应提亮 */
+  --ai: #5fb5a4;
 
   /* 语义色相应提亮，保持对暗纸面对比度 ≥ 4.5 */
   --success: #7fb08a;
@@ -79,6 +116,7 @@
   --color-hairline: var(--hairline);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-ai: var(--ai);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
@@ -87,6 +125,19 @@
   --font-display: var(--font-display);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
+
+  --text-xs: var(--font-size-xs);
+  --text-sm: var(--font-size-sm);
+  --text-base: var(--font-size-base);
+  --text-lg: var(--font-size-lg);
+  --text-xl: var(--font-size-xl);
+  --text-2xl: var(--font-size-xl2);
+  --text-3xl: var(--font-size-xl3);
+  --text-4xl: var(--font-size-xl4);
+
+  --leading-tight: var(--line-height-tight);
+  --leading-normal: var(--line-height-normal);
+  --leading-relaxed: var(--line-height-relaxed);
 
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius);
@@ -97,20 +148,32 @@
   --ease-jd: var(--ease);
 }
 
+/* ---- 断点（构建期解析，与 TRD §3.2 响应式策略对齐） ---- */
+@theme {
+  --breakpoint-md: 768px;
+  --breakpoint-xl: 1280px;
+}
+
 /* ---- 键盘焦点永远可见：2px 朱砂 + 2px offset ---- */
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
+
+/* ---- 选区：克制的朱砂淡染 ---- */
+::selection {
+  background-color: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 /* ============================================================
  * 四类语义标识（不依赖颜色单独传达信息，PRD 硬性要求）
  * ========================================================== */
 
-/* AI 候选：2px 朱砂左轨 + 印章式 "AI" 徽标；提示文案用斜体 */
+/* AI 候选：2px 黛绿左轨 + 印章式 "AI" 徽标；提示文案用斜体。
+ * 颜色上与品牌朱砂明确区分（--ai 语义色），且不只依赖颜色。 */
 .jd-ai-candidate {
   position: relative;
-  border-left: 2px solid var(--accent);
+  border-left: 2px solid var(--ai);
   padding-left: var(--space-3);
 }
 
@@ -119,14 +182,14 @@
   display: inline-block;
   margin-right: var(--space-2);
   padding: 0 var(--space-1);
-  border: 1px solid var(--accent);
+  border: 1px solid var(--ai);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
   font-size: 10px;
   font-style: normal;
   line-height: 1.6;
   letter-spacing: 0.08em;
-  color: var(--accent-ink);
+  color: var(--ai);
   vertical-align: baseline;
 }
 
@@ -180,6 +243,167 @@
   font-family: var(--font-mono);
   font-size: 0.85em;
   color: var(--ink);
+}
+
+/* ============================================================
+ * 通用状态与交互组件（TRD §3.3 页面状态模型的样式基座）
+ * ========================================================== */
+
+/* ---- 按钮：jd-btn + jd-btn--primary / jd-btn--secondary ----
+ * 完整交互态：hover / focus-visible（全局焦点环）/ active / disabled /
+ * loading（data-loading="true"，附 spinner，保留原宽不跳动） */
+.jd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: var(--line-width) solid transparent;
+  border-radius: var(--radius);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: var(--line-height-normal);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.jd-btn--primary {
+  background-color: var(--accent);
+  color: var(--paper);
+}
+
+.jd-btn--primary:hover {
+  background-color: var(--accent-ink);
+}
+
+.jd-btn--primary:active {
+  background-color: var(--accent-ink);
+  filter: brightness(0.92);
+}
+
+.jd-btn--secondary {
+  background-color: var(--surface);
+  border-color: var(--hairline);
+  color: var(--ink);
+}
+
+.jd-btn--secondary:hover {
+  border-color: var(--ink-soft);
+}
+
+.jd-btn--secondary:active {
+  background-color: var(--paper);
+}
+
+.jd-btn:disabled,
+.jd-btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.jd-btn[data-loading="true"] {
+  cursor: progress;
+}
+
+.jd-btn[data-loading="true"]::before {
+  content: "";
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: jd-spin 0.8s linear infinite;
+}
+
+/* ---- 警示条：jd-alert，色调经 data-tone 切换 ----
+ * 左轨 + 标签文字 + 语义色三重编码；文案遵循
+ * 「发生了什么 / 数据是否安全 / 下一步」三句式（见 UI-SPEC）。 */
+.jd-alert {
+  border: var(--line-width) solid var(--hairline);
+  border-left: 2px solid var(--info);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  color: var(--ink);
+}
+
+.jd-alert[data-tone="success"] {
+  border-left-color: var(--success);
+}
+
+.jd-alert[data-tone="warning"] {
+  border-left-color: var(--warning);
+}
+
+.jd-alert[data-tone="danger"] {
+  border-left-color: var(--danger);
+}
+
+.jd-alert__label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+}
+
+.jd-alert[data-tone="info"] > .jd-alert__label {
+  color: var(--info);
+}
+
+.jd-alert[data-tone="success"] > .jd-alert__label {
+  color: var(--success);
+}
+
+.jd-alert[data-tone="warning"] > .jd-alert__label {
+  color: var(--ink);
+}
+
+.jd-alert[data-tone="danger"] > .jd-alert__label {
+  color: var(--danger);
+}
+
+/* ---- 加载指示：jd-spinner ---- */
+.jd-spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid var(--ink-soft);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: jd-spin 0.8s linear infinite;
+  vertical-align: -0.125em;
+}
+
+@keyframes jd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- 骨架屏：jd-skeleton，近似真实布局的占位块 ----
+ * 用平稳的明暗脉动，不用扫光动画，保持编辑台的安静气质。 */
+.jd-skeleton {
+  display: block;
+  border-radius: var(--radius-sm);
+  background-color: var(--hairline);
+  animation: jd-pulse 1.6s var(--ease) infinite;
+}
+
+@keyframes jd-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
 }
 
 /* ---- 打印：转纯黑白 hairline，校样气质落到纸上 ---- */

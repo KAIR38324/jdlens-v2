@@ -1,6 +1,6 @@
 # @jdlens/ui — Proof Desk 校样台设计系统（V2.0 / M0）
 
-JDLens V2.0 的设计 Token 包：CSS 变量（`tokens.css`）+ 类型化 TS 导出（`tokens.ts`）+ WCAG 2.2 AA 对比度测试证据。本文即 TRD「设计系统」章节初稿。
+JDLens V2.0 的设计 Token 包：CSS 变量（`tokens.css`）+ 类型化 TS 导出（`tokens.ts`）+ WCAG 2.2 AA 对比度测试证据。完整设计系统章节见 `docs/prd-v2/M0-Frontend-UI-SPEC.md`。
 
 ## 设计方向：Proof Desk 校样台
 
@@ -20,12 +20,19 @@ JDLens V2.0 的设计 Token 包：CSS 变量（`tokens.css`）+ 类型化 TS 导
 | 墨 | `--ink` / `--ink-soft` | `#191C1F` / `#4A4F54` | `#EDEAE2` / `#A8A49A` |
 | 细线 | `--hairline` | `#E3E0D8` | `#2E3238` |
 | 朱砂 | `--accent` / `--accent-ink` | `#BC3F24` / `#8F2D16` | `#E0603F` / `#EB8265` |
+| AI 标识 | `--ai`（区别于品牌色） | `#0F766E` | `#5FB5A4` |
 | 语义 | `--success/--warning/--danger/--info` | `#3E6B48` `#A96F1B` `#A63232` `#34586E` | `#7FB08A` `#D9A44A` `#D97B6E` `#8FB4C9` |
 
 - **字体**（M0 仅系统栈，零远程字体加载）：`--font-display`（Source Serif 4 → Noto Serif SC → Songti SC，品牌标题/大数字）、`--font-sans`（Inter → PingFang SC → Microsoft YaHei，界面正文）、`--font-mono`（JetBrains Mono → SF Mono → Consolas，ID/状态码/证据引用）。
+- **字号 / 行高**：`--font-size-xs…xl4`（12–36px 八级），`--line-height-tight/normal/relaxed`（1.25 / 1.5 / 1.75，中文正文偏松）。
 - **间距**：8pt 阶梯 `--space-1…16`（4/8/12/16/24/32/48/64）。
 - **圆角**：`--radius-sm 2px` / `--radius 4px` / `--radius-lg 6px`。
+- **边框 / 阴影 / 层级**：全站 1px hairline（`--line-width`）；仅 `--shadow-popover` 一层浅阴影；`--z-nav 40` < `--z-overlay 50` < `--z-toast 60`。
+- **断点**：`--breakpoint-md 768px` / `--breakpoint-xl 1280px`（`@theme` 构建期解析）。
+- **焦点环**：`--focus-width 2px` + `--focus-offset 2px`，全局 `:focus-visible` 生效。
 - **动效**：`--dur-fast 120ms` / `--dur 200ms`，统一 `cubic-bezier(0.2,0,0,1)`。
+
+通用状态组件类（TRD §3.3 页面状态模型的样式基座，见 `tokens.css` 末节）：`.jd-btn`（`--primary` / `--secondary`，含 hover / active / disabled / `data-loading` 态）、`.jd-alert`（`data-tone="info|success|warning|danger"`，左轨 + 文字标签 + 语义色三重编码）、`.jd-spinner`、`.jd-skeleton`。
 
 所有 token 是**运行时 CSS 变量**：暗域通过 `[data-theme="dark"]` 切换，Tailwind v4 侧用 `@theme inline` 引用变量（`bg-paper`、`text-ink`、`border-hairline`、`text-accent`、`font-display` 等工具类随主题即时切换，无需重建）。
 
@@ -35,7 +42,7 @@ PRD 硬性要求：AI 生成、用户原文、系统分析、事实证据必须�
 
 | 类型 | 类名 | 非颜色线索 |
 | --- | --- | --- |
-| AI 候选 | `.jd-ai-candidate` | 2px 朱砂**左轨** + 印章式 **"AI" 徽标** + 斜体提示（`__hint`） |
+| AI 候选 | `.jd-ai-candidate` | 2px **黛绿左轨**（`--ai`，区别于品牌朱砂）+ 印章式 **"AI" 徽标** + 斜体提示（`__hint`） |
 | 用户原文 | `.jd-user-original` | **等宽字体**引用块 + 左侧引号条 |
 | 系统分析 | `.jd-system-analysis` | 细**点阵底纹**卡片 + 全大写 letter-spacing 小标题（`__title`） |
 | 事实证据 | `.jd-evidence` | **¶ 前缀**引用条 + 等宽 fieldPath（`__path`） |

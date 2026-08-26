@@ -61,10 +61,7 @@ export default function DocsPage() {
             <Link href="/privacy" className="text-ink-soft hover:text-ink">
               隐私
             </Link>
-            <Link
-              href="/app"
-              className="rounded-md bg-accent px-4 py-2 font-medium text-paper transition-colors duration-150 hover:bg-accent-ink"
-            >
+            <Link href="/app" className="jd-btn jd-btn--primary">
               立即开始
             </Link>
           </div>

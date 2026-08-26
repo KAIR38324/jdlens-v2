@@ -59,6 +59,10 @@ describe("WCAG 2.2 AA 对比度 — 亮域", () => {
   it.each(BODY_TEXT_KEYS)("%s 对 surface ≥ 4.5", (key) => {
     expect(contrastRatio(c[key], c.surface)).toBeGreaterThanOrEqual(BODY_TEXT_MIN);
   });
+  it("ai 标识色对 paper / surface ≥ 4.5", () => {
+    expect(contrastRatio(c.ai, c.paper)).toBeGreaterThanOrEqual(BODY_TEXT_MIN);
+    expect(contrastRatio(c.ai, c.surface)).toBeGreaterThanOrEqual(BODY_TEXT_MIN);
+  });
   it("warning 对 paper ≥ 3.0（限大文本 / UI 使用）", () => {
     expect(contrastRatio(c.warning, c.paper)).toBeGreaterThanOrEqual(
       LARGE_TEXT_OR_UI_MIN,
@@ -95,6 +99,10 @@ describe("WCAG 2.2 AA 对比度 — 暗域", () => {
       );
     },
   );
+  it("ai 标识色对 paper / surface ≥ 4.5", () => {
+    expect(contrastRatio(c.ai, c.paper)).toBeGreaterThanOrEqual(BODY_TEXT_MIN);
+    expect(contrastRatio(c.ai, c.surface)).toBeGreaterThanOrEqual(BODY_TEXT_MIN);
+  });
   it("主按钮：paper 文字对 accent 底 ≥ 3.0（UI / 加粗标签）", () => {
     expect(contrastRatio(c.paper, c.accent)).toBeGreaterThanOrEqual(
       LARGE_TEXT_OR_UI_MIN,

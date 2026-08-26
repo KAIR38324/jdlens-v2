@@ -2,10 +2,18 @@
 
 exports[`Proof Desk token 完整性 > token 全集快照 1`] = `
 {
+  "border": {
+    "line": "1px",
+  },
+  "breakpoint": {
+    "md": "768px",
+    "xl": "1280px",
+  },
   "color": {
     "dark": {
       "accent": "#E0603F",
       "accentInk": "#EB8265",
+      "ai": "#5FB5A4",
       "danger": "#D97B6E",
       "hairline": "#2E3238",
       "info": "#8FB4C9",
@@ -19,6 +27,7 @@ exports[`Proof Desk token 完整性 > token 全集快照 1`] = `
     "light": {
       "accent": "#BC3F24",
       "accentInk": "#8F2D16",
+      "ai": "#0F766E",
       "danger": "#A63232",
       "hairline": "#E3E0D8",
       "info": "#34586E",
@@ -30,10 +39,29 @@ exports[`Proof Desk token 完整性 > token 全集快照 1`] = `
       "warning": "#A96F1B",
     },
   },
+  "focusRing": {
+    "offset": "2px",
+    "width": "2px",
+  },
   "font": {
     "display": ""Source Serif 4", "Noto Serif SC", "Songti SC", serif",
     "mono": ""JetBrains Mono", "SF Mono", Consolas, monospace",
     "sans": ""Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif",
+  },
+  "fontSize": {
+    "base": "16px",
+    "lg": "18px",
+    "sm": "14px",
+    "xl": "20px",
+    "xl2": "24px",
+    "xl3": "30px",
+    "xl4": "36px",
+    "xs": "12px",
+  },
+  "lineHeight": {
+    "normal": "1.5",
+    "relaxed": "1.75",
+    "tight": "1.25",
   },
   "motion": {
     "dur": "200ms",
@@ -63,6 +91,19 @@ exports[`Proof Desk token 完整性 > token 全集快照 1`] = `
     "space4": "16px",
     "space6": "24px",
     "space8": "32px",
+  },
+  "state": {
+    "alert": "jd-alert",
+    "btn": "jd-btn",
+    "btnPrimary": "jd-btn--primary",
+    "btnSecondary": "jd-btn--secondary",
+    "skeleton": "jd-skeleton",
+    "spinner": "jd-spinner",
+  },
+  "zIndex": {
+    "nav": "40",
+    "overlay": "50",
+    "toast": "60",
   },
 }
 `;

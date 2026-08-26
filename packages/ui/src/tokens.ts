@@ -16,6 +16,8 @@ export interface ColorTokens {
   hairline: string;
   accent: string;
   accentInk: string;
+  /** AI 标识专用语义色（区别于品牌朱砂，配合非颜色线索使用） */
+  ai: string;
   success: string;
   warning: string;
   danger: string;
@@ -31,6 +33,7 @@ export const lightColors: ColorTokens = {
   hairline: "#E3E0D8",
   accent: "#BC3F24",
   accentInk: "#8F2D16",
+  ai: "#0F766E",
   success: "#3E6B48",
   warning: "#A96F1B",
   danger: "#A63232",
@@ -46,6 +49,7 @@ export const darkColors: ColorTokens = {
   hairline: "#2E3238",
   accent: "#E0603F",
   accentInk: "#EB8265",
+  ai: "#5FB5A4",
   success: "#7FB08A",
   warning: "#D9A44A",
   danger: "#D97B6E",
@@ -64,6 +68,25 @@ export const fontTokens = {
   mono: '"JetBrains Mono", "SF Mono", Consolas, monospace',
 } as const;
 
+/** 字号阶梯（px）：12 / 14 / 16 / 18 / 20 / 24 / 30 / 36 */
+export const fontSizeTokens = {
+  xs: "12px",
+  sm: "14px",
+  base: "16px",
+  lg: "18px",
+  xl: "20px",
+  xl2: "24px",
+  xl3: "30px",
+  xl4: "36px",
+} as const;
+
+/** 行高：标题 tight / 界面 normal / 正文段落 relaxed（中文正文偏松） */
+export const lineHeightTokens = {
+  tight: "1.25",
+  normal: "1.5",
+  relaxed: "1.75",
+} as const;
+
 /** 8pt 间距阶梯：4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 */
 export const spacingTokens = {
   space1: "4px",
@@ -76,6 +99,11 @@ export const spacingTokens = {
   space16: "64px",
 } as const;
 
+/** 分隔线宽：全站统一 1px hairline */
+export const borderTokens = {
+  line: "1px",
+} as const;
+
 export const radiusTokens = {
   sm: "2px",
   base: "4px",
@@ -85,6 +113,27 @@ export const radiusTokens = {
 /** 仅一层极浅 popover 阴影 */
 export const shadowTokens = {
   popover: "0 1px 4px rgb(25 28 31 / 0.08)",
+} as const;
+
+/** 层级：工作台导航 < 浮层（跳转链接 / popover）< 即时反馈（toast） */
+export const zIndexTokens = {
+  nav: "40",
+  overlay: "50",
+  toast: "60",
+} as const;
+
+/** 断点（与 Tailwind 默认对齐；CSS 变量无法用于媒体查询，此处为单一事实来源） */
+export const breakpointTokens = {
+  /** 平板 / 工作台双栏起点 */
+  md: "768px",
+  /** 桌面完整多栏起点 */
+  xl: "1280px",
+} as const;
+
+/** 键盘焦点环：永远可见，2px 朱砂 + 2px offset */
+export const focusRingTokens = {
+  width: "2px",
+  offset: "2px",
 } as const;
 
 export const motionTokens = {
@@ -101,14 +150,31 @@ export const semanticMarkerClasses = {
   evidence: "jd-evidence",
 } as const;
 
+/** 通用状态 / 交互组件类名 */
+export const stateClasses = {
+  btn: "jd-btn",
+  btnPrimary: "jd-btn--primary",
+  btnSecondary: "jd-btn--secondary",
+  alert: "jd-alert",
+  spinner: "jd-spinner",
+  skeleton: "jd-skeleton",
+} as const;
+
 export const tokens = {
   color: colorTokens,
   font: fontTokens,
+  fontSize: fontSizeTokens,
+  lineHeight: lineHeightTokens,
   spacing: spacingTokens,
+  border: borderTokens,
   radius: radiusTokens,
   shadow: shadowTokens,
+  zIndex: zIndexTokens,
+  breakpoint: breakpointTokens,
+  focusRing: focusRingTokens,
   motion: motionTokens,
   semanticMarker: semanticMarkerClasses,
+  state: stateClasses,
 } as const;
 
 export type Tokens = typeof tokens;

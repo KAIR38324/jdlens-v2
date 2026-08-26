@@ -66,6 +66,16 @@ export default function AppLayout({
             ))}
           </ul>
         </nav>
+
+        {/* 状态区：本地优先承诺与版本，常驻侧栏底部 */}
+        <div className="hidden border-t border-hairline px-4 py-3 md:block">
+          <p className="text-xs leading-normal text-ink-soft">
+            本地优先 · 数据保存在本设备
+          </p>
+          <p className="mt-1 font-mono text-[10px] tracking-widest text-ink-soft">
+            v2.0.0 · M0
+          </p>
+        </div>
       </aside>
 
       {/* 移动端为底部导航栏留出空间 */}

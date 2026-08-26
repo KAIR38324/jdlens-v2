@@ -78,25 +78,22 @@ export default function LandingPage() {
             JDLens
           </Link>
           <div className="flex items-center gap-6 text-sm">
-            <a href="#trust" className="text-ink-soft hover:text-ink">
+            <a href="#trust" className="hidden text-ink-soft hover:text-ink md:inline">
               信任保证
             </a>
-            <a href="#flow" className="text-ink-soft hover:text-ink">
+            <a href="#flow" className="hidden text-ink-soft hover:text-ink md:inline">
               四步闭环
             </a>
-            <a href="#faq" className="text-ink-soft hover:text-ink">
+            <a href="#faq" className="hidden text-ink-soft hover:text-ink md:inline">
               常见问题
             </a>
-            <Link href="/privacy" className="text-ink-soft hover:text-ink">
+            <Link href="/privacy" className="hidden text-ink-soft hover:text-ink md:inline">
               隐私
             </Link>
-            <Link href="/docs" className="text-ink-soft hover:text-ink">
+            <Link href="/docs" className="hidden text-ink-soft hover:text-ink md:inline">
               文档
             </Link>
-            <Link
-              href="/app"
-              className="rounded-md bg-accent px-4 py-2 font-medium text-paper transition-colors duration-150 hover:bg-accent-ink"
-            >
+            <Link href="/app" className="jd-btn jd-btn--primary whitespace-nowrap">
               立即开始
             </Link>
           </div>
@@ -114,16 +111,10 @@ export default function LandingPage() {
             从一份母版简历出发，为每个 JD 生成有据可依的定制简历，追踪投递、准备面试——全部数据留在你自己的设备上。
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Link
-              href="/app"
-              className="rounded-md bg-accent px-6 py-3 font-medium text-paper transition-colors duration-150 hover:bg-accent-ink"
-            >
+            <Link href="/app" className="jd-btn jd-btn--primary">
               立即开始
             </Link>
-            <Link
-              href="/docs#self-host"
-              className="rounded-md border border-hairline bg-surface px-6 py-3 font-medium text-ink transition-colors duration-150 hover:border-ink-soft"
-            >
+            <Link href="/docs#self-host" className="jd-btn jd-btn--secondary">
               查看开源部署
             </Link>
           </div>
