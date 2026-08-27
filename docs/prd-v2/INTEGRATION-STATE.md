@@ -25,7 +25,7 @@
 
 - 路径：`C:\Users\KAIR\Desktop\JDLENS-V2`
 - 分支：`main`
-- 最近验证的代码基线：`82b9d54`（`docs(m1): close backend delivery as pass`）
+- 最近验证的代码基线：`2569d04`（`merge: integrate backend M2`）
 - 当前 HEAD：以 `git rev-parse HEAD` 为准；状态记录提交会位于上述代码基线之后
 - 远端：**未配置**
 - 当前状态：干净
@@ -44,9 +44,8 @@
 
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
-| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `82b9d54` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `2569d04` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 | 前端工作域、必要前端包、M1 前端报告 | `packages/contracts/**`、`apps/api/**`、M2+ |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m2` | `codex/backend-m2` | `82b9d54` | GPT 5.6 Terra | Backend M2 | `apps/api/**`、必要后端文档和依赖锁 | `packages/contracts/**`、`apps/web/**`、M3+ |
 
 所有权规则：
 
@@ -62,8 +61,8 @@
 | Contract M0 | **PASS / FROZEN** | `2.0.0`；12 APIs、107 Schemas、118 fixtures；见 `M0-Contract-Freeze-Report.md` |
 | Frontend M0 | **PASS / MERGED** | `codex/frontend-m0` 已快进合入 `main`；收口 HEAD `e58b488`；见 `M0-Frontend-Delivery-Report.md` |
 | Backend M1 | **PASS / MERGED** | API-02、Provider/Prompt、SSE/取消、安全与隐私基线已进入 `main`；报告在 `82b9d54` 关闭为 PASS |
-| Frontend M1 | **PREPARED / ASSIGNED** | 工作树与依赖已准备；交付提示词已给 Kimi；等待 `M1-Frontend-Delivery-Report.md` 和最终摘要 |
-| Backend M2 | **PASS / REVIEWED** | 五审通过，候选 HEAD `60bc63b`；PDF 安全边界已改为 parsed object inspection，API 53/53、合同 23/23、eval 33/33、强制无缓存根门禁全绿；等待用户选择分支收尾方式 |
+| Frontend M1 | **IN PROGRESS** | Kimi 工作树活跃，最近观测 HEAD `7ad38f2`；尚未收到最终交付报告与摘要 |
+| Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
 | Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
 | Backend M3+ | **NOT STARTED** | 不得由 Backend M2 自动延伸 |
 | Frontend M3+ | **NOT STARTED** | 不得由 Frontend M1 自动延伸 |
@@ -196,7 +195,7 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 
 预期报告：`docs/prd-v2/M1-Frontend-Delivery-Report.md`
 
-### 6.2 Terra：Backend M2
+### 6.2 Terra：Backend M2（已完成并合并）
 
 范围：
 
@@ -240,11 +239,11 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 ## 9. 已知运维事实与风险
 
 - V2 仓库目前没有 Git remote；任何“已 push”声明都必须视为不真实，除非先由用户授权并配置远端。
-- `C:\Users\KAIR\Desktop\JDLENS-V2-frontend` 和 `C:\Users\KAIR\Desktop\JDLENS-V2-backend` 已不在 `git worktree list`，只是 Windows 删除失败后的非 Git 残余目录，可由用户通过资源管理器删除。
-- 不得删除或误用活跃目录 `JDLENS-V2-frontend-m1` 与 `JDLENS-V2-backend-m2`。
+- `C:\Users\KAIR\Desktop\JDLENS-V2-frontend`、`C:\Users\KAIR\Desktop\JDLENS-V2-backend` 和 `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m2` 已不在 `git worktree list`，只是 Windows 删除失败后的非 Git 残余目录，可由用户通过资源管理器删除。
+- 不得删除或误用当前唯一活跃功能目录 `JDLENS-V2-frontend-m1`。
 - 旧救援仓库 `JDLENS` 有 GitHub remote，但不能因此把它当作 V2 发布仓库。
-- Frontend M1 与 Backend M2 都可能新增依赖；锁文件是预期的集成热点。
-- API-03 文件解析和 API-05 SSRF 是 Backend M2 最高安全风险，应在 Terra 交付后安排独立专项复审，优先考虑 GPT 5.6 Sol。
+- Backend M2 已先行合并并更新锁文件；Frontend M1 集成时必须针对最新 `main` 重新生成并验证锁文件，不能采用旧基线版本。
+- API-03 文件解析和 API-05 SSRF 的独立专项复审已在 Backend M2 五审中完成并通过。
 
 ## 10. 下一步队列
 
@@ -262,8 +261,8 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 - [x] 用成熟、xref/stream-aware 的 PDF 对象模型替换自制整文件扫描。
 - [x] eval 场景显式声明 mutation target/traits，并通过真实 before/after diff 与输入断言验证。
 - [x] 对 Backend M2 架构返修执行五审；结论 `PASS / REVIEWED`。
-- [ ] 用户选择 Backend M2 分支收尾方式：本地合并、Push/PR、保留或丢弃。
-- [ ] 将第一个通过复审且经用户批准的分支合入 `main`，在主分支重跑检查。
+- [x] 用户授权集成负责人决定 Backend M2 收尾方式；选择本地合并。
+- [x] Backend M2 已合入 `main@2569d04`，并在真实主分支重跑冻结契约与强制无缓存全仓检查。
 - [ ] 集成第二个分支并重新生成/验证锁文件。
 - [ ] 两个并行任务都集成后更新路线状态，再决定 Frontend M2 / Backend M3 的启动顺序。
 
@@ -309,3 +308,6 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 - 接收 Terra 最终候选 HEAD `60bc63b`；确认自制 lexer 已由 `pdf-lib` parsed object inspection 取代，eval 元测试核对实际 changed paths 与真实输入 traits。
 - 独立重放 escaped/stream-desync/末尾恶意 ObjStm 均被拒绝，良性对象流正常导入；API 53/53、合同 23/23、eval 33/33 通过且 eval 报告两次哈希一致。
 - 强制无缓存根门禁全部通过，禁止目录零改动且工作区干净；Backend M2 五审正式裁决为 `PASS / REVIEWED`，等待用户选择分支收尾方式。
+- 用户授权集成负责人决定收尾；将 `codex/backend-m2@60bc63b` 无冲突合入 `main`，merge commit 为 `2569d04`。
+- 合并后的 `main` 再次通过冻结契约检查和 `TURBO_FORCE=true pnpm run check`（lint 8/8、typecheck 14/14、test 14/14、test:contract 8/8、build 7/7，全部 0 cached）。
+- Backend M2 Git 工作树登记与分支已清除；Windows 留下的普通目录 `JDLENS-V2-backend-m2` 不再是 Git 工作树，已记录为可手工删除的残余目录。Kimi 的 Frontend M1 工作树未受影响。
