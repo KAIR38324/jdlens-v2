@@ -63,7 +63,7 @@
 | Frontend M0 | **PASS / MERGED** | `codex/frontend-m0` 已快进合入 `main`；收口 HEAD `e58b488`；见 `M0-Frontend-Delivery-Report.md` |
 | Backend M1 | **PASS / MERGED** | API-02、Provider/Prompt、SSE/取消、安全与隐私基线已进入 `main`；报告在 `82b9d54` 关闭为 PASS |
 | Frontend M1 | **PREPARED / ASSIGNED** | 工作树与依赖已准备；交付提示词已给 Kimi；等待 `M1-Frontend-Delivery-Report.md` 和最终摘要 |
-| Backend M2 | **REWORKED / CHANGES_REQUIRED** | Terra 二轮返修 HEAD `4a63b90`；普通 `/ObjStm` 与 eval runner 已扩展，但 `/Obj#53tm` Name 转义仍绕过对象流识别，多个 eval 类别标签与真实输入/变异不一致，禁止合并 |
+| Backend M2 | **REWORK IN PROGRESS / CHANGES_REQUIRED** | Terra 正在 `4a63b90` 之上进行第三轮返修；PDF lexer 核心与字段级 mutation 已有未提交实现，但真实 eval 输入、报告、全门禁和原子提交尚未完成，禁止验收或合并 |
 | Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
 | Backend M3+ | **NOT STARTED** | 不得由 Backend M2 自动延伸 |
 | Frontend M3+ | **NOT STARTED** | 不得由 Frontend M1 自动延伸 |
@@ -234,6 +234,7 @@ Terra 在 `codex/backend-m2@4a63b90` 增加普通 Flate `/ObjStm` 扫描与 33 �
 - [x] Terra 完成第二轮返修并接受三审；普通 `/ObjStm` 被识别，但 Name 转义和伪场景 eval 仍阻塞。
 - [ ] Terra 在原分支使用 PDF lexical/object 语义解析封堵 `/Obj#53tm`、转义 key 和注释空白变体，并补充真实反例。
 - [ ] 将每个 eval 类别落实为真实独立输入与对应字段变异，增加防止类别/载荷漂移的元测试。
+- [ ] Terra 完成第三轮返修的真实 eval 输入、报告、全门禁与原子提交，并清理工作区后再交付。
 - [ ] 对 Backend M2 第三轮返修执行四审，必要时再安排 Sol 安全专审。
 - [ ] 将第一个通过复审且经用户批准的分支合入 `main`，在主分支重跑检查。
 - [ ] 集成第二个分支并重新生成/验证锁文件。
@@ -273,3 +274,5 @@ Terra 在 `codex/backend-m2@4a63b90` 增加普通 Flate `/ObjStm` 扫描与 33 �
 - 接收 Terra 第二轮返修 HEAD `4a63b90`；独立复跑契约、API 50/50、合同 23/23、eval 33/33 均通过。
 - 使用合法 `/Type /Obj#53tm` Flate object stream 再次复现 `/Launch` 被接受；确认对象流识别仍可被 PDF Name 转义绕过。
 - 逐 case 核查发现多项 eval 仅更换类别标签，实际输入或变异没有覆盖对应场景；三审继续 `CHANGES_REQUIRED`。
+- Terra 报告第三轮返修中间状态：受限 PDF lexer 与 13 类 xref-stream fixture 已完成核心验证，eval 字段级 mutation 和元测试已开始；但真实输入、报告、全门禁和提交未完成。
+- 只读核对确认 `codex/backend-m2` 仍在 `4a63b90`，6 个 `apps/api` 文件有未提交改动，`git diff --check` 通过；未对功能工作树执行任何写操作。
