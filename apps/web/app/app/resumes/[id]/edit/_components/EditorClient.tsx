@@ -1,0 +1,486 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import type { Resume } from "@jdlens/contract-client/generated";
+import {
+  CommandStack,
+  computeCompleteness,
+  createPaperCommand,
+  createTemplateCommand,
+  type EditorCommand,
+} from "@jdlens/domain";
+import type { RevisionConflict } from "@jdlens/local-data";
+import { getBusinessGateway } from "../../../../_lib/runtime";
+import { M1_TEMPLATES, getM1Template } from "../../../../_lib/templates";
+import { buildRenderModel } from "../../../../_lib/render/model";
+import { Dialog } from "../../../../_components/Dialog";
+import { ResumePaper } from "../../../../_components/ResumePaper";
+import { useToast } from "../../../../_components/Toast";
+import { createSetValueCommand, setAtPath } from "../_lib/paths";
+import { BasicsEditor } from "./BasicsEditor";
+import { SectionPanels } from "./SectionPanels";
+
+type SaveState = "saving" | "saved" | "failed";
+type LoadState = "loading" | "ready" | "not-found" | "error";
+
+const SAVE_LABEL: Record<SaveState, string> = {
+  saving: "保存中",
+  saved: "已保存",
+  failed: "保存失败",
+};
+
+const AUTOSAVE_DEBOUNCE_MS = 650;
+
+/**
+ * Resume editor (F05). Semantics implemented here:
+ * - in-memory draft first; debounced (650ms) CAS save via gateway.update with
+ *   baseRevision — conflicts NEVER silently overwrite;
+ * - save state is exactly 保存中 / 已保存 / 保存失败;
+ * - failed saves keep the draft; flush is attempted on pagehide/hidden;
+ * - undo/redo through the domain CommandStack (Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z).
+ */
+export function EditorClient() {
+  const params = useParams<{ id: string }>();
+  const id = params.id;
+  const toast = useToast();
+  const gatewayRef = useRef(getBusinessGateway());
+  const gateway = gatewayRef.current;
+
+  const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [saved, setSaved] = useState<Resume | null>(null);
+  const [draft, setDraft] = useState<Resume | null>(null);
+  const [saveState, setSaveState] = useState<SaveState>("saved");
+  const [conflict, setConflict] = useState<{ conflict: RevisionConflict; stored: Resume } | null>(null);
+  const [showDiff, setShowDiff] = useState(false);
+  const stackRef = useRef(new CommandStack());
+  const draftRef = useRef<Resume | null>(null);
+  const dirtyRef = useRef(false);
+  const savingRef = useRef(false);
+  const [, forceRender] = useState(0);
+
+  draftRef.current = draft;
+
+  const rerender = useCallback(() => forceRender((n) => n + 1), []);
+
+  // Load
+  useEffect(() => {
+    let cancelled = false;
+    void gateway
+      .get("resumes", id)
+      .then((entity) => {
+        if (cancelled) return;
+        if (!entity) {
+          setLoadState("not-found");
+          return;
+        }
+        const resume = entity as unknown as Resume;
+        setSaved(resume);
+        setDraft(resume);
+        setLoadState("ready");
+      })
+      .catch(() => {
+        if (!cancelled) setLoadState("error");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [gateway, id]);
+
+  const save = useCallback(
+    async (target: Resume) => {
+      if (savingRef.current) return;
+      savingRef.current = true;
+      setSaveState("saving");
+      try {
+        const withMeta = {
+          ...target,
+          completeness: computeCompleteness(target.content),
+        };
+        const result = await gateway.update(
+          "resumes",
+          withMeta as never,
+          target.meta.revision,
+        );
+        if (result.status === "ok") {
+          const entity = result.entity as unknown as Resume;
+          // If the draft moved on while saving, stay dirty and let the next
+          // debounce cycle persist the newer state.
+          if (draftRef.current === target) {
+            setSaved(entity);
+            setDraft(entity);
+            dirtyRef.current = false;
+            setSaveState("saved");
+          } else {
+            setSaved(entity);
+          }
+        } else if (result.status === "conflict") {
+          const stored = (await gateway.get("resumes", id)) as unknown as Resume;
+          if (stored) setConflict({ conflict: result.conflict, stored });
+          setSaveState("saved");
+        } else {
+          setSaveState("failed");
+        }
+      } catch {
+        // 保存失败不得清空内存草稿 — draft state untouched.
+        setSaveState("failed");
+      } finally {
+        savingRef.current = false;
+      }
+    },
+    [gateway, id],
+  );
+
+  // Debounced autosave
+  useEffect(() => {
+    if (!draft || !saved || draft === saved) return;
+    dirtyRef.current = true;
+    setSaveState("saving");
+    const timer = setTimeout(() => {
+      const target = draftRef.current;
+      if (target && dirtyRef.current) void save(target);
+    }, AUTOSAVE_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [draft, saved, save]);
+
+  // Flush on hide/leave (best effort)
+  useEffect(() => {
+    const flush = () => {
+      const target = draftRef.current;
+      if (target && dirtyRef.current && !savingRef.current) void save(target);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [save]);
+
+  const runCommand = useCallback((command: EditorCommand) => {
+    setDraft((prev) => (prev ? stackRef.current.execute(prev, command) : prev));
+    rerender();
+  }, [rerender]);
+
+  const editField = useCallback((path: string, value: unknown) => {
+    setDraft((prev) => (prev ? setAtPath(prev, path, value) : prev));
+  }, []);
+
+  const commitField = useCallback(
+    (path: string, previous: unknown, next: unknown) => {
+      if (JSON.stringify(previous) === JSON.stringify(next)) return;
+      const command = createSetValueCommand(path, previous, next);
+      // Draft already holds `next`; pushing the command records the edit for
+      // undo without changing content.
+      stackRef.current.execute(draftRef.current as Resume, command);
+      rerender();
+    },
+    [rerender],
+  );
+
+  // Keyboard undo/redo (skip native text editing contexts)
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      const targetEl = event.target as HTMLElement | null;
+      const inTextField =
+        targetEl && (targetEl.tagName === "INPUT" || targetEl.tagName === "TEXTAREA" || targetEl.isContentEditable);
+      const key = event.key.toLowerCase();
+      if (!(event.ctrlKey || event.metaKey) || key !== "z") return;
+      if (inTextField) return;
+      event.preventDefault();
+      const stack = stackRef.current;
+      const current = draftRef.current;
+      if (!current) return;
+      if (event.shiftKey) {
+        if (stack.canRedo) {
+          setDraft(stack.redo(current).resume);
+          rerender();
+        }
+      } else if (stack.canUndo) {
+        setDraft(stack.undo(current).resume);
+        rerender();
+      }
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [rerender]);
+
+  const actions = useMemo(
+    () => ({ runCommand, editField, commitField }),
+    [runCommand, editField, commitField],
+  );
+
+  // ------------------------------------------------------------------
+  // Conflict resolution (F05: 查看差异 / 保留副本 / 重新载入; never silent)
+  // ------------------------------------------------------------------
+
+  const reloadStored = () => {
+    if (!conflict) return;
+    setSaved(conflict.stored);
+    setDraft(conflict.stored);
+    stackRef.current.clear();
+    dirtyRef.current = false;
+    setConflict(null);
+    setSaveState("saved");
+    toast({ message: "已重新载入存储版本", tone: "info" });
+  };
+
+  const keepCopy = async () => {
+    if (!conflict || !draft) return;
+    const copy: Resume = structuredClone(draft);
+    copy.meta = { ...copy.meta, id: crypto.randomUUID() };
+    copy.name = `${draft.name}（冲突副本）`;
+    const result = await gateway.create("resumes", copy as never);
+    if (result.status === "created") {
+      toast({ message: "内存草稿已另存为冲突副本", tone: "success" });
+      reloadStored();
+    } else {
+      toast({ message: "副本保存失败，请重试", tone: "danger" });
+    }
+  };
+
+  const diffLines = useMemo(() => {
+    if (!conflict || !draft) return [];
+    const lines: string[] = [];
+    const tops: [string, string][] = [
+      ["name", "名称"],
+      ["content", "正文"],
+      ["presentation", "排版设置"],
+      ["language", "语言"],
+    ];
+    for (const [key, label] of tops) {
+      const a = JSON.stringify((draft as unknown as Record<string, unknown>)[key]);
+      const b = JSON.stringify((conflict.stored as unknown as Record<string, unknown>)[key]);
+      lines.push(`${label}：${a === b ? "一致" : "不一致"}`);
+    }
+    return lines;
+  }, [conflict, draft]);
+
+  // ------------------------------------------------------------------
+  // Render
+  // ------------------------------------------------------------------
+
+  if (loadState === "loading") {
+    return (
+      <div className="mx-auto max-w-6xl px-6 py-10" aria-busy="true">
+        <span className="jd-skeleton h-8 w-72" />
+        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+          <span className="jd-skeleton h-96 w-full" />
+          <span className="jd-skeleton hidden h-96 w-full lg:block" />
+        </div>
+      </div>
+    );
+  }
+
+  if (loadState === "not-found" || loadState === "error") {
+    return (
+      <div className="mx-auto max-w-3xl px-6 py-16">
+        <div className="jd-alert" data-tone={loadState === "error" ? "danger" : "warning"} role="alert">
+          <span className="jd-alert__label">
+            {loadState === "error" ? "读取失败" : "未找到这份简历"}
+          </span>
+          <p className="mt-1 text-sm">
+            {loadState === "error"
+              ? "本地数据读取失败，数据仍在设备上，请重试。"
+              : "它可能已被删除。你的其他数据不受影响。"}
+          </p>
+        </div>
+        <p className="mt-6">
+          <Link href="/app/resumes" className="jd-btn jd-btn--secondary">
+            返回资产库
+          </Link>
+        </p>
+      </div>
+    );
+  }
+
+  if (!draft) return null;
+
+  const template = getM1Template(draft.presentation.templateId);
+  const paperUnsupported =
+    template && !template.supportedPaper.includes(draft.presentation.paper as "A4" | "Letter");
+
+  return (
+    <div className="mx-auto max-w-7xl px-6 py-6">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <Link href="/app/resumes" className="jd-btn jd-btn--secondary px-2 py-1 text-xs">
+            ← 资产库
+          </Link>
+          <input
+            aria-label="简历名称"
+            className="w-56 rounded-[var(--radius)] border border-transparent bg-transparent px-2 py-1 font-display text-xl font-semibold tracking-tight hover:border-hairline focus-visible:border-accent focus-visible:outline-none"
+            value={draft.name}
+            onChange={(event) => editField("/name", event.target.value)}
+            onBlur={(event) => {
+              const previous = saved?.name ?? "";
+              if (event.target.value !== previous) {
+                commitField("/name", previous, event.target.value);
+              }
+            }}
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            role="status"
+            aria-live="polite"
+            className={`text-xs ${saveState === "failed" ? "text-[var(--danger)]" : "text-ink-soft"}`}
+          >
+            {SAVE_LABEL[saveState]}
+            {saveState === "failed" ? "（内容未丢失，可重试）" : ""}
+          </span>
+          {saveState === "failed" ? (
+            <button
+              type="button"
+              className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
+              onClick={() => draftRef.current && void save(draftRef.current)}
+            >
+              重试保存
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
+            disabled={!stackRef.current.canUndo}
+            onClick={() => {
+              const current = draftRef.current;
+              if (current && stackRef.current.canUndo) {
+                setDraft(stackRef.current.undo(current).resume);
+                rerender();
+              }
+            }}
+            aria-label={`撤销${stackRef.current.undoLabel ? `：${stackRef.current.undoLabel}` : ""}`}
+          >
+            撤销
+          </button>
+          <button
+            type="button"
+            className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
+            disabled={!stackRef.current.canRedo}
+            onClick={() => {
+              const current = draftRef.current;
+              if (current && stackRef.current.canRedo) {
+                setDraft(stackRef.current.redo(current).resume);
+                rerender();
+              }
+            }}
+            aria-label={`重做${stackRef.current.redoLabel ? `：${stackRef.current.redoLabel}` : ""}`}
+          >
+            重做
+          </button>
+          <label className="flex items-center gap-1 text-xs">
+            模板
+            <select
+              className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
+              value={draft.presentation.templateId}
+              onChange={(event) => runCommand(createTemplateCommand(event.target.value))}
+            >
+              {M1_TEMPLATES.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-1 text-xs">
+            纸张
+            <select
+              className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
+              value={draft.presentation.paper}
+              onChange={(event) =>
+                runCommand(createPaperCommand(event.target.value as "A4" | "Letter"))
+              }
+            >
+              <option value="A4">A4</option>
+              <option value="Letter">Letter</option>
+            </select>
+          </label>
+          <Link
+            href={`/app/resumes/${id}/preview`}
+            className="jd-btn jd-btn--primary px-3 py-1.5 text-xs"
+          >
+            预览与导出
+          </Link>
+        </div>
+      </header>
+
+      {paperUnsupported ? (
+        <p className="jd-alert mt-4" data-tone="warning" role="status">
+          <span className="jd-alert__label">纸张说明</span>
+          <span className="ml-2 text-sm">
+            {template.name} 仅支持 {template.supportedPaper.join("/")}；预览与导出将使用{" "}
+            {template.supportedPaper[0]}。
+          </span>
+        </p>
+      ) : null}
+
+      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div role="group" aria-label="简历内容编辑" className="space-y-8">
+          <BasicsEditor draft={draft} actions={actions} />
+          <SectionPanels draft={draft} actions={actions} />
+        </div>
+        <div className="hidden lg:block">
+          <div className="sticky top-6">
+            <p className="jd-eyebrow mb-2">实时预览（{template?.name ?? draft.presentation.templateId}）</p>
+            <div className="max-h-[80vh] overflow-auto rounded-[var(--radius)] border border-hairline bg-[var(--paper)] p-4">
+              <ResumePaper
+                model={buildRenderModel(draft.content, draft.presentation)}
+                mode="flow"
+                className="shadow-[var(--shadow-popover)]"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* CAS 冲突：绝不静默覆盖 */}
+      <Dialog
+        open={conflict !== null}
+        title="保存冲突"
+        dismissible={false}
+        onClose={() => {}}
+        footer={
+          <>
+            <button
+              type="button"
+              className="jd-btn jd-btn--secondary"
+              onClick={() => setShowDiff((v) => !v)}
+            >
+              {showDiff ? "收起差异" : "查看差异"}
+            </button>
+            <button type="button" className="jd-btn jd-btn--secondary" onClick={() => void keepCopy()}>
+              保留我的副本并载入存储版本
+            </button>
+            <button type="button" className="jd-btn jd-btn--primary" onClick={reloadStored}>
+              放弃草稿，重新载入
+            </button>
+          </>
+        }
+      >
+        {conflict ? (
+          <>
+            <p>
+              这份简历已在别处被修改（存储版本 rev {conflict.conflict.actualRevision}，你的编辑基于 rev{" "}
+              {conflict.conflict.expectedRevision}）。自动保存已停止，以免覆盖对方内容。
+            </p>
+            <p className="mt-2 text-ink-soft">
+              存储版本更新于 {new Date(conflict.conflict.localUpdatedAt).toLocaleString("zh-CN")}
+              。你的内存草稿仍在，不会被清除。
+            </p>
+            {showDiff ? (
+              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm" aria-label="差异摘要">
+                {diffLines.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            ) : null}
+          </>
+        ) : null}
+      </Dialog>
+    </div>
+  );
+}

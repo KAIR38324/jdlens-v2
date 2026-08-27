@@ -51,3 +51,33 @@ body {
   letter-spacing: 0.08em;
   color: var(--ink-soft);
 }
+
+/* ---- 打印 / PDF 导出（F05）：只输出简历正文，浏览器完成分页 ---- */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  /* 预览页缩放仅是屏幕效果，打印恢复 1:1 */
+  .resume-zoom {
+    transform: none !important;
+    position: static !important;
+  }
+
+  .resume-zoom-outer {
+    width: auto !important;
+    height: auto !important;
+  }
+
+  /* 滚动容器在打印时必须展开全部内容 */
+  .print-area {
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .resume-page {
+    box-shadow: none !important;
+  }
+}

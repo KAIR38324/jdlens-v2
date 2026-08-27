@@ -29,7 +29,7 @@ export default function AppLayout({
   return (
     <div className="min-h-screen bg-paper text-ink md:flex">
       {/* 左侧导航壳（移动端收为底部栏） */}
-      <aside className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-surface md:static md:flex md:min-h-screen md:w-60 md:shrink-0 md:flex-col md:border-t-0 md:border-r">
+      <aside className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-surface md:static md:flex md:min-h-screen md:w-60 md:shrink-0 md:flex-col md:border-t-0 md:border-r">
         <div className="hidden items-baseline justify-between border-b border-hairline px-4 py-4 md:flex">
           <Link
             href="/"

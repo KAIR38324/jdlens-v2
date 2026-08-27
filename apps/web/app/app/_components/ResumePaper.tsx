@@ -9,29 +9,35 @@ const PAPER_MM = {
 } as const;
 
 /**
- * One physical page of a resume at real paper size. This single component is
+ * One physical page of a resume at real paper width. This single component is
  * the render path for thumbnails, on-screen preview pages and print/PDF —
  * the three never diverge (F05: 预览与导出同一语义模型).
+ *
+ * mode "page": fixed paper height, overflow hidden (thumbnails, single-page
+ * estimate). mode "flow": auto height, content flows and the browser
+ * paginates at print time via @page + break-inside rules (preview/PDF).
  */
 export function ResumePaper({
   model,
   scale = 1,
+  mode = "page",
   className = "",
 }: {
   model: RenderModel;
   /** CSS transform scale for thumbnails (does not affect layout). */
   scale?: number;
+  mode?: "page" | "flow";
   className?: string;
 }) {
   const paper = PAPER_MM[model.paper];
   const inner = (
     <div
       className={`resume-page bg-white ${className}`}
+      data-paper={model.paper}
       style={{
         width: `${paper.width}mm`,
-        height: `${paper.height}mm`,
+        ...(mode === "page" ? { height: `${paper.height}mm`, overflow: "hidden" } : {}),
         padding: "14mm 16mm",
-        overflow: "hidden",
         fontSize: "3.4mm",
         boxSizing: "border-box",
       }}
