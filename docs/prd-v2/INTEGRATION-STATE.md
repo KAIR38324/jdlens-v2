@@ -65,7 +65,7 @@
 | Frontend M1 | **CHANGES_REQUIRED** | 候选 `0990b4f` 正常门禁与 E2E 通过，但独立复现即时刷新丢草稿、E3 推断可直接采用、AI task 归属竞态、备份主线程无预算、替换失败不回滚；见 `M1-Frontend-Integration-Review.md` |
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
 | Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
-| Backend M3 | **PREPARED / ASSIGNED** | 工作树 `JDLENS-V2-backend-m3`、分支 `codex/backend-m3` 已创建；API-07/08 执行提示词与启动基线均已完成，等待 Terra 开始 |
+| Backend M3 | **CANDIDATE / UNREVIEWED** | 只读观测到 `codex/backend-m3@eb85366` 已提交实现、测试与报告且工作树干净；尚未执行集成复审，不得视为 PASS 或合并 |
 | Backend M4+ | **NOT STARTED** | 不得由 Backend M3 自动延伸 |
 | Frontend M3+ | **NOT STARTED** | 不得由 Frontend M1 自动延伸 |
 
@@ -204,6 +204,12 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 
 裁决：`CHANGES_REQUIRED`。不得合并或启动 Frontend M2；Kimi 必须在原分支完成 B-01 至 B-05 和 Q-01，详见 `M1-Frontend-Integration-Review.md`。
 
+### 5.11 Backend M3 候选观测（未复审）
+
+在 Frontend M1 复审收尾时只读核对并行工作树，发现 `codex/backend-m3` 已推进至 `eb85366`，包含四个 M3 提交：API-07/08 服务、Prompt/离线评测、事实安全/流测试和交付文档。工作树干净，变更集中在 `apps/api/**` 与两份 M3 报告；未观察到冻结契约、前端或共享包修改。
+
+这只是候选存在性记录，不采信其报告结论，也没有完成高风险 EvidenceRef、E1–E4、immutable/normalization、SSE 或 eval 的独立反例复审。Backend M3 当前仍不得合并、push 或启动 M4。
+
 ## 6. 当前并行任务的硬边界
 
 ### 6.1 Kimi：Frontend M1
@@ -281,7 +287,8 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 - [ ] 对 Frontend M1 返修执行二审；通过前不得合并或启动 Frontend M2。
 - [x] 固化 Backend M3 API-07/08 执行提示词与责任边界。
 - [x] 创建并验证 `codex/backend-m3` 独立工作树，将提示词交付 Terra。
-- [ ] 接收 Backend M3 最终报告后独立复审 EvidenceRef、E1–E4、immutable/normalization、SSE 和真实 eval 证据。
+- [x] 只读记录 Backend M3 候选 `eb85366` 与两份报告，确认工作树干净和责任范围表面无漂移。
+- [ ] 独立复审 Backend M3 的 EvidenceRef、E1–E4、immutable/normalization、SSE 和真实 eval 证据；复审前不得判定 PASS。
 - [x] 接收并记录 Terra 的 Backend M2 首轮摘要和报告（HEAD `010d92f`）。
 - [x] 完成 Backend M2 首轮独立复审；结论为 `CHANGES_REQUIRED`。
 - [x] Terra 完成首轮返修；API-05 边界、开发环回策略和结构修复上下文已通过二审。
@@ -353,3 +360,4 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 - 真实浏览器复现 600 ms 自动保存窗口导致立即刷新丢字段，并证明契约合法 E3 候选会丢失 `missingQuestions`、显示采用动作且可写入虚构事实。
 - 静态与事务边界复审确认 aiTask 全局最新记录竞态、备份主线程同步解压且无资源预算、替换恢复后置失败不回滚；视觉 E2E 还会覆盖七张跟踪截图但不做基线比较。
 - Frontend M1 首轮裁决为 `CHANGES_REQUIRED`，独立报告写入 `M1-Frontend-Integration-Review.md`；功能分支未被修改，等待 Kimi 原分支返修。
+- 只读发现 Backend M3 已形成候选 `eb85366` 并提交交付/事实安全报告；仅登记为 `CANDIDATE / UNREVIEWED`，未提前采信或合并。
