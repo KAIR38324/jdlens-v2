@@ -77,3 +77,11 @@ OSV 首扫 89 个生产依赖发现 6 条公告：Ajv 1 条、Fastify 4 条、ya
 | eval 证据 | case 名称清单不可证明代码路径执行 | 固定 fixture/mock 输出驱动真实 M2 服务；15/15、结构 9/9；明确只属离线确定性结果，不声明“≥99%”真实模型质量 |
 
 结论：本次范围内没有未关闭的高、中、低安全发现，没有真实 Key 或公网 Provider 依赖，没有安全例外或待批 Decision Request。
+
+## 集成二审返修：compressed object-stream
+
+此前的 PDF.js 公共 action API 与原始 Name 扫描都不能可靠覆盖 xref stream 指向的 Flate `/ObjStm` 内对象，尤其是 `/Launch`。文件解析器现在在完整 PDF 对象图上执行第二道语义扫描：解析每个直接对象的 ObjStm 字典，受限解压 Flate 内容，校验 `/N`、`/First` 和对象 offset 表，再扫描每个压缩对象。累计输出限制 32 MiB、ObjStm 数限制 2,048、对象总数限制 100,000；未知过滤器、损坏 header、异常 offset 或任何预算超限均 fail closed。不会因为含 ObjStm 而拒绝文件。
+
+回归测试使用四个真实 PDF 1.7/xref-stream 夹具，均先确认 PDF.js 正常打开为 1 页并能抽取文本。Catalog 位于压缩对象流的 benign fixture 继续成功导入；压缩对象流中的 Launch、JavaScript/JS 与 EmbeddedFile/Filespec fixture 分别命中对象图检测并由 `parseResumeFile` 返回 `SECURITY_MALICIOUS_DOCUMENT`。未新增依赖，因此本轮没有新增依赖漏洞面；既有 OSV 生产树扫描结论不变。
+
+同轮离线评测报告固定为 33 个独立 API-04/API-06 场景，报告输出全部 case 的执行状态、能力/场景统计、结构契约通过率、未执行数与严重事实错误数。当前为 33/33、23/23、0、0；结果明确标注为 deterministic offline mock，不能外推为真实 Provider 在线质量。

@@ -148,3 +148,10 @@ git diff --check
 | PDF 主动内容绕过 | 原始字节正则无法识别 PDF Name hex escaping，且不是解析器语义检查 | PDF.js `getJSActions`/`getAttachments`/`getOpenAction`、页面 actions/annotations 为主要边界；解码 `#hh` Name 扫描为纵深防御 | 真实可解析恶意 PDF fixture 覆盖普通 JS、`Java#53cript`、Launch/OpenAction、EmbeddedFile、间接对象、页面 action；先证明 PDF.js 成功打开并触发检测 API，再断言安全拒绝 |
 | 结构修复为盲重试 | 第二次调用只含泛化指令，没有第一次输出和失败原因 | 有界不可信输出 + 结构化校验摘要进入隔离 user envelope；固定 system 规则禁止事实变化；只修一次且复跑全链校验 | API-04/API-06 测试验证携带内容/错误、修复成功、注入隔离、新事实拒绝、二次无效确定性失败 |
 | eval manifest 未执行 | manifest 只有名称，没有输入、输出、期望和 runner | manifest 绑定冻结 fixture、变换、模拟输出、期望；新增确定性 runner、测试与机器报告 | `eval:m2` 15/15，结构契约 9/9；覆盖合法/Markdown/malformed/Schema/Evidence/injection/protected fact/修复/取消/超时；报告明确 offline mock 限制 |
+
+## 16. 集成二审返修
+
+- **PDF compressed object-stream**：根因是 PDF.js 的公共 `getOpenAction()` 不保证暴露 `/Launch`，而原始字节 Name 扫描无法看到 Flate `/ObjStm`。现在在 PDF.js 解析成功后，额外扫描完整物理对象图：所有 direct object 和每个 Flate object stream 的 header/contained object 均被检查。解压使用每流及累计 32 MiB 上限、2,048 条对象流和 100,000 对象总上限；格式/预算异常 fail closed 为 `SECURITY_MALICIOUS_DOCUMENT`。这不是拒绝 `/ObjStm`：真实 xref-stream 的 benign fixture 仍导入成功。
+- 四个真实 PDF 1.7 fixture 都先通过 PDF.js（1 页、可提取文本）：`benign-compressed-object-stream` 成功导入；`launch-compressed-object-stream` 命中 `Launch`、`javascript-compressed-object-stream` 命中 `JavaScript`/`JS`、`attachment-compressed-object-stream` 命中 `EmbeddedFile`，三者均在 `parseResumeFile` 返回 `SECURITY_MALICIOUS_DOCUMENT`。
+- **固定离线评测矩阵**：独立于冻结契约 fixture 的 `apps/api/evals/fixtures/m2-scenarios.ts` 现在执行 33 个确定性场景。API-04 覆盖中/英/混合、技术/校招、充分/不足事实、四类事实篡改、Markdown、缺字段/错误类型、截断、拒答、证据失配、注入与两种 repair 结局；API-06 覆盖完整/短/重复/不匹配/中英混合 JD、数字/年限/学历/语言/confirmedFields 篡改、证据失配、格式、Provider 失败、注入与 repair。
+- 机器报告 `apps/api/evals/reports/m2-offline-eval.json`：33/33 通过、23/23 结构契约成功、未执行 0、严重事实错误 0；类别统计逐项输出。它仅是 deterministic offline mock，不主张真实 Provider 在线质量或 >=99%。未新增生产依赖。
