@@ -104,13 +104,17 @@ describe("工作台壳", () => {
 
 describe("工作台占位页", () => {
   it.each([
-    "app/app/page.tsx",
     "app/app/jds/page.tsx",
     "app/app/match/page.tsx",
     "app/app/applications/page.tsx",
     "app/app/interview/page.tsx",
   ])("%s 使用统一空态组件", (rel) => {
     expect(readSource(rel)).toContain("EmptyState");
+  });
+
+  it("总览与本地数据页已在 M1 实现为真实功能页", () => {
+    expect(readSource("app/app/page.tsx")).toContain("OverviewPanel");
+    expect(readSource("app/app/data/page.tsx")).toContain("BackupPanel");
   });
 
   it("空态组件默认带「M2 交付」阶段标注", () => {

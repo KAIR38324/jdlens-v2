@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { buildRenderModel } from "./app/_lib/render/model";
+import { ResumePaper } from "./app/_components/ResumePaper";
+import { ContinuePanel } from "./_components/ContinuePanel";
+import {
+  SAMPLE_PRESENTATION,
+  SAMPLE_PRESENTATION_ENGINEERING,
+  sampleResumeContent,
+} from "./_lib/sample-resume";
 
 export const metadata: Metadata = {
   title: "JDLens — 本地优先的 AI 求职工作台",
@@ -63,8 +71,15 @@ const faqs = [
 ] as const;
 
 export default function LandingPage() {
+  const sampleContent = sampleResumeContent();
   return (
     <div className="min-h-screen bg-paper text-ink">
+      <noscript>
+        <p className="border-b border-hairline bg-surface px-6 py-3 text-center text-sm">
+          当前浏览器已禁用 JavaScript：产品介绍、隐私说明与部署文档均可正常阅读；进入工作台需要启用
+          JavaScript（数据仍只保存在你自己的设备上）。
+        </p>
+      </noscript>
       {/* 细线顶部导航 */}
       <header className="border-b border-hairline">
         <nav
@@ -103,7 +118,10 @@ export default function LandingPage() {
       <main id="main">
         {/* Hero */}
         <section className="mx-auto max-w-5xl px-6 pt-24 pb-20">
-          <p className="jd-eyebrow">Proof Desk · 校样台</p>
+          <div className="max-w-5xl">
+            <ContinuePanel />
+          </div>
+          <p className="jd-eyebrow mt-10">Proof Desk · 校样台</p>
           <h1 className="mt-4 max-w-3xl font-display text-5xl leading-tight font-semibold tracking-tight">
             把每一次投递，当作一次有依据的校对。
           </h1>
@@ -117,6 +135,49 @@ export default function LandingPage() {
             <Link href="/docs#self-host" className="jd-btn jd-btn--secondary">
               查看开源部署
             </Link>
+          </div>
+        </section>
+
+        {/* 真实产品预览：与工作台完全相同的渲染管线，非截图、非营销图 */}
+        <section
+          aria-labelledby="preview-heading"
+          className="border-t border-hairline"
+        >
+          <div className="mx-auto max-w-5xl px-6 py-16">
+            <h2 id="preview-heading" className="jd-eyebrow">
+              真实产品预览
+            </h2>
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-soft">
+              以下两份示例简历由工作台的真实渲染管线直接生成（同一份内容、两种模板），不是截图。模板只改变排版，正文不需要重复录入。
+            </p>
+            <div className="mt-8 grid gap-8 md:grid-cols-2">
+              <figure>
+                <div className="overflow-hidden rounded-[var(--radius)] border border-hairline bg-white shadow-[var(--shadow-popover)]">
+                  <ResumePaper
+                    model={buildRenderModel(sampleContent, SAMPLE_PRESENTATION)}
+                    mode="page"
+                    scale={0.52}
+                    className="origin-top-left"
+                  />
+                </div>
+                <figcaption className="mt-3 text-xs text-ink-soft">
+                  示例 · 克制单栏（ATS 友好，文本提取顺序与视觉一致）
+                </figcaption>
+              </figure>
+              <figure>
+                <div className="overflow-hidden rounded-[var(--radius)] border border-hairline bg-white shadow-[var(--shadow-popover)]">
+                  <ResumePaper
+                    model={buildRenderModel(sampleContent, SAMPLE_PRESENTATION_ENGINEERING)}
+                    mode="page"
+                    scale={0.52}
+                    className="origin-top-left"
+                  />
+                </div>
+                <figcaption className="mt-3 text-xs text-ink-soft">
+                  示例 · 研发双栏（信息密度更高，适合技术研发岗位）
+                </figcaption>
+              </figure>
+            </div>
           </div>
         </section>
 
