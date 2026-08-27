@@ -63,7 +63,7 @@
 | Frontend M0 | **PASS / MERGED** | `codex/frontend-m0` 已快进合入 `main`；收口 HEAD `e58b488`；见 `M0-Frontend-Delivery-Report.md` |
 | Backend M1 | **PASS / MERGED** | API-02、Provider/Prompt、SSE/取消、安全与隐私基线已进入 `main`；报告在 `82b9d54` 关闭为 PASS |
 | Frontend M1 | **PREPARED / ASSIGNED** | 工作树与依赖已准备；交付提示词已给 Kimi；等待 `M1-Frontend-Delivery-Report.md` 和最终摘要 |
-| Backend M2 | **REWORK IN PROGRESS / CHANGES_REQUIRED** | Terra 正在 `4a63b90` 之上进行第三轮返修；PDF lexer 核心与字段级 mutation 已有未提交实现，但真实 eval 输入、报告、全门禁和原子提交尚未完成，禁止验收或合并 |
+| Backend M2 | **REWORKED / CHANGES_REQUIRED** | Terra 第三轮返修 HEAD `8043161`；Name 转义和字段级 eval 已改善，但整文件 lexer 可被前置 stream 二进制打乱并漏掉后续恶意 ObjStm，eval 元测试仍未核对真实 changed paths，禁止合并 |
 | Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
 | Backend M3+ | **NOT STARTED** | 不得由 Backend M2 自动延伸 |
 | Frontend M3+ | **NOT STARTED** | 不得由 Frontend M1 自动延伸 |
@@ -154,6 +154,16 @@ Terra 在 `codex/backend-m2@4a63b90` 增加普通 Flate `/ObjStm` 扫描与 33 �
 
 裁决继续为 `CHANGES_REQUIRED`。不得以现有绿色门禁或 case 数量替代语义覆盖。
 
+### 5.7 Backend M2 第三轮返修四审
+
+Terra 在 `codex/backend-m2@8043161` 引入 PDF Name lexer、13 类 xref-stream fixtures、字段级 eval mutation 和元测试。独立复跑契约检查、API test 51/51、test:contract 23/23、eval 33/33 均通过；但新的真实反例证明扫描架构仍不安全：
+
+- 在恶意 ObjStm 之前加入一个合法、未引用、`/Length 1` 且内容为单个 `(` 的普通 stream。PDF.js 正常解析 1 页并提取正文，但 `lexPdf(source)` 将后续文件视为未闭合 literal string，`scanPdfObjectGraph` 只见 5 个直接对象、0 个对象流、0 个压缩对象，最终接受压缩 `/Launch`。
+- 根因是 lexer 对整份原始文件运行，没有按 stream dictionary 的 Length/xref 跳过二进制 payload。继续增加 Name 或字符特例无法建立可靠对象边界。
+- eval mutation 已落到目标字段，但 `scenarioMutationTarget()` 仍由 case id 推导；元测试只断言这个推导结果，没有执行 before/after JSON diff 来证明实际 changed paths，也只检查存在 injection 类别而未断言注入载荷。
+
+裁决继续为 `CHANGES_REQUIRED`。下一轮不得继续扩展“整文件文本 lexer”；必须采用尊重 stream/xref 的成熟对象解析或等价架构，并让 eval 元测试验证实际变异结果。
+
 ## 6. 当前并行任务的硬边界
 
 ### 6.1 Kimi：Frontend M1
@@ -235,7 +245,10 @@ Terra 在 `codex/backend-m2@4a63b90` 增加普通 Flate `/ObjStm` 扫描与 33 �
 - [ ] Terra 在原分支使用 PDF lexical/object 语义解析封堵 `/Obj#53tm`、转义 key 和注释空白变体，并补充真实反例。
 - [ ] 将每个 eval 类别落实为真实独立输入与对应字段变异，增加防止类别/载荷漂移的元测试。
 - [ ] Terra 完成第三轮返修的真实 eval 输入、报告、全门禁与原子提交，并清理工作区后再交付。
-- [ ] 对 Backend M2 第三轮返修执行四审，必要时再安排 Sol 安全专审。
+- [x] 完成 Backend M2 第三轮返修四审；stream payload 可打乱整文件 lexer，继续阻塞。
+- [ ] 用成熟、xref/stream-aware 的 PDF 对象模型替换自制整文件扫描，或提交经批准的安全边界调整；不得继续堆叠字符特例。
+- [ ] eval 场景显式声明 mutation target/traits，并通过真实 before/after diff 与输入断言验证。
+- [ ] 对 Backend M2 架构返修执行五审，必要时再安排 Sol 安全专审。
 - [ ] 将第一个通过复审且经用户批准的分支合入 `main`，在主分支重跑检查。
 - [ ] 集成第二个分支并重新生成/验证锁文件。
 - [ ] 两个并行任务都集成后更新路线状态，再决定 Frontend M2 / Backend M3 的启动顺序。
@@ -276,3 +289,6 @@ Terra 在 `codex/backend-m2@4a63b90` 增加普通 Flate `/ObjStm` 扫描与 33 �
 - 逐 case 核查发现多项 eval 仅更换类别标签，实际输入或变异没有覆盖对应场景；三审继续 `CHANGES_REQUIRED`。
 - Terra 报告第三轮返修中间状态：受限 PDF lexer 与 13 类 xref-stream fixture 已完成核心验证，eval 字段级 mutation 和元测试已开始；但真实输入、报告、全门禁和提交未完成。
 - 只读核对确认 `codex/backend-m2` 仍在 `4a63b90`，6 个 `apps/api` 文件有未提交改动，`git diff --check` 通过；未对功能工作树执行任何写操作。
+- 接收 Terra 第三轮返修 HEAD `8043161`；独立复跑契约、API 51/51、合同 23/23、eval 33/33 均通过。
+- 使用前置单字节 `(` stream + 后置 Flate ObjStm `/Launch` 的合法 PDF 复现 lexer desynchronization；PDF.js 可解析且正文可提取，解析器仍接受恶意 action。
+- 四审继续 `CHANGES_REQUIRED`；后续转为对象解析架构修复，不再接受自制整文件 lexer 的特例补丁。
