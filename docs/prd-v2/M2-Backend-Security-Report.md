@@ -85,3 +85,7 @@ OSV 首扫 89 个生产依赖发现 6 条公告：Ajv 1 条、Fastify 4 条、ya
 回归测试使用四个真实 PDF 1.7/xref-stream 夹具，均先确认 PDF.js 正常打开为 1 页并能抽取文本。Catalog 位于压缩对象流的 benign fixture 继续成功导入；压缩对象流中的 Launch、JavaScript/JS 与 EmbeddedFile/Filespec fixture 分别命中对象图检测并由 `parseResumeFile` 返回 `SECURITY_MALICIOUS_DOCUMENT`。未新增依赖，因此本轮没有新增依赖漏洞面；既有 OSV 生产树扫描结论不变。
 
 同轮离线评测报告固定为 33 个独立 API-04/API-06 场景，报告输出全部 case 的执行状态、能力/场景统计、结构契约通过率、未执行数与严重事实错误数。当前为 33/33、23/23、0、0；结果明确标注为 deterministic offline mock，不能外推为真实 Provider 在线质量。
+
+## 集成三审返修：PDF lexer 与评测真实性
+
+对象流检查不再通过 `/Type /ObjStm` 原始正则定位。受限 lexer 跳过 comment、literal string 和 hex string，只向对象图扫描提供解码后的 Name/number/keyword/delimiter token；因此 `/Obj#53tm`、`/Ty#70e`、`/Fl#61teDecode` 和 comment whitespace 被正常解析，文档说明文字不触发主动内容拒绝。评测的事实篡改也按目标字段产生并由 meta test 检查，避免类别标签代替真实载荷。

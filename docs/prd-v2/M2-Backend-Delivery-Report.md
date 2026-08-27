@@ -155,3 +155,8 @@ git diff --check
 - 四个真实 PDF 1.7 fixture 都先通过 PDF.js（1 页、可提取文本）：`benign-compressed-object-stream` 成功导入；`launch-compressed-object-stream` 命中 `Launch`、`javascript-compressed-object-stream` 命中 `JavaScript`/`JS`、`attachment-compressed-object-stream` 命中 `EmbeddedFile`，三者均在 `parseResumeFile` 返回 `SECURITY_MALICIOUS_DOCUMENT`。
 - **固定离线评测矩阵**：独立于冻结契约 fixture 的 `apps/api/evals/fixtures/m2-scenarios.ts` 现在执行 33 个确定性场景。API-04 覆盖中/英/混合、技术/校招、充分/不足事实、四类事实篡改、Markdown、缺字段/错误类型、截断、拒答、证据失配、注入与两种 repair 结局；API-06 覆盖完整/短/重复/不匹配/中英混合 JD、数字/年限/学历/语言/confirmedFields 篡改、证据失配、格式、Provider 失败、注入与 repair。
 - 机器报告 `apps/api/evals/reports/m2-offline-eval.json`：33/33 通过、23/23 结构契约成功、未执行 0、严重事实错误 0；类别统计逐项输出。它仅是 deterministic offline mock，不主张真实 Provider 在线质量或 >=99%。未新增生产依赖。
+
+## 17. 集成三审返修
+
+- PDF object-stream 发现改为受限 lexer：Name 的 `#hh`、comments-as-whitespace、literal/hex string 与 delimiter 均按 PDF lexical rules 处理。`/Obj#53tm`、转义 key/value、转义 Flate filter 与 action Name 均由相同 token 流识别；字符串或注释中的 `/Launch`、`/JavaScript` 不构成 Name，不误报。
+- eval 场景真实载荷化：company、school、date、number、experience、education、language 分别落在其声明字段；short、duplicate、facts-insufficient、mixed language 与 prompt injection 均有独立原始输入。元测试检查唯一 ID、mutation path、short 长度及注入类别，报告继续只陈述离线 mock 结果。
