@@ -46,6 +46,7 @@
 |---|---|---|---|---|---|---|
 | `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `2569d04` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 | 前端工作域、必要前端包、M1 前端报告 | `packages/contracts/**`、`apps/api/**`、M2+ |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | 待以本次启动提交创建 | GPT 5.6 Terra | Backend M3 | `apps/api/**`、M3 后端报告、必要依赖锁 | 冻结契约、前端、共享包、API-09–12、M4+ |
 
 所有权规则：
 
@@ -64,7 +65,8 @@
 | Frontend M1 | **IN PROGRESS** | Kimi 工作树活跃，最近观测 HEAD `7ad38f2`；尚未收到最终交付报告与摘要 |
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
 | Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
-| Backend M3+ | **NOT STARTED** | 不得由 Backend M2 自动延伸 |
+| Backend M3 | **PREPARING / ASSIGNED** | API-07/08、证据与事实验证、SSE；执行提示词已固化，独立工作树待创建并验证基线 |
+| Backend M4+ | **NOT STARTED** | 不得由 Backend M3 自动延伸 |
 | Frontend M3+ | **NOT STARTED** | 不得由 Frontend M1 自动延伸 |
 
 `PREPARED / ASSIGNED` 只表示工作树和提示词已就绪，不代表外部模型已经开始运行或已有交付。
@@ -249,6 +251,9 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 
 - [ ] 接收并记录 Kimi 的 Frontend M1 最终摘要和报告。
 - [ ] 独立复审 Frontend M1 的功能、数据、PDF、视觉、a11y 和测试证据。
+- [x] 固化 Backend M3 API-07/08 执行提示词与责任边界。
+- [ ] 创建并验证 `codex/backend-m3` 独立工作树，将提示词交付 Terra。
+- [ ] 接收 Backend M3 最终报告后独立复审 EvidenceRef、E1–E4、immutable/normalization、SSE 和真实 eval 证据。
 - [x] 接收并记录 Terra 的 Backend M2 首轮摘要和报告（HEAD `010d92f`）。
 - [x] 完成 Backend M2 首轮独立复审；结论为 `CHANGES_REQUIRED`。
 - [x] Terra 完成首轮返修；API-05 边界、开发环回策略和结构修复上下文已通过二审。
@@ -311,3 +316,4 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 - 用户授权集成负责人决定收尾；将 `codex/backend-m2@60bc63b` 无冲突合入 `main`，merge commit 为 `2569d04`。
 - 合并后的 `main` 再次通过冻结契约检查和 `TURBO_FORCE=true pnpm run check`（lint 8/8、typecheck 14/14、test 14/14、test:contract 8/8、build 7/7，全部 0 cached）。
 - Backend M2 Git 工作树登记与分支已清除；Windows 留下的普通目录 `JDLENS-V2-backend-m2` 不再是 Git 工作树，已记录为可手工删除的残余目录。Kimi 的 Frontend M1 工作树未受影响。
+- 在不触碰 Kimi Frontend M1 的前提下启动 Backend M3 准备：范围严格限定为 API-07/08、证据/事实验证、SSE、Prompt 与固定评测；执行提示词写入 `M3-Backend-Execution-Prompt.md`。
