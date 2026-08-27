@@ -175,14 +175,18 @@
         "errorCode": null,
         "providerCalls": 1,
         "warningCodes": [],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -206,14 +210,18 @@
         "errorCode": "PARSE_AI_OUTPUT_INVALID",
         "providerCalls": 2,
         "warningCodes": [],
-        "evidenceAssertionPassed": false
+        "evidenceAssertionPassed": false,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -236,14 +244,18 @@
         "errorCode": null,
         "providerCalls": 1,
         "warningCodes": [],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -265,14 +277,18 @@
         "errorCode": null,
         "providerCalls": 1,
         "warningCodes": [],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -293,14 +309,18 @@
         "errorCode": null,
         "providerCalls": 1,
         "warningCodes": [],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -322,14 +342,18 @@
         "errorCode": null,
         "providerCalls": 2,
         "warningCodes": [],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -351,14 +375,18 @@
         "errorCode": null,
         "providerCalls": 2,
         "warningCodes": [],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -380,14 +408,18 @@
         "errorCode": "PROVIDER_RESPONSE_INVALID",
         "providerCalls": 1,
         "warningCodes": [],
-        "evidenceAssertionPassed": false
+        "evidenceAssertionPassed": false,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -409,14 +441,18 @@
         "errorCode": "PROVIDER_RESPONSE_INVALID",
         "providerCalls": 1,
         "warningCodes": [],
-        "evidenceAssertionPassed": false
+        "evidenceAssertionPassed": false,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -439,14 +475,18 @@
         "errorCode": "PARSE_AI_OUTPUT_INVALID",
         "providerCalls": 2,
         "warningCodes": [],
-        "evidenceAssertionPassed": false
+        "evidenceAssertionPassed": false,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -469,14 +509,20 @@
         "errorCode": "PARSE_AI_OUTPUT_INVALID",
         "providerCalls": 2,
         "warningCodes": [],
-        "evidenceAssertionPassed": false
+        "evidenceAssertionPassed": false,
+        "mutationChangedPaths": [
+          "/draft/work/0/title"
+        ],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -499,14 +545,20 @@
         "errorCode": "PARSE_AI_OUTPUT_INVALID",
         "providerCalls": 2,
         "warningCodes": [],
-        "evidenceAssertionPassed": false
+        "evidenceAssertionPassed": false,
+        "mutationChangedPaths": [
+          "/draft/education/0/title"
+        ],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -529,14 +581,20 @@
         "errorCode": "PARSE_AI_OUTPUT_INVALID",
         "providerCalls": 2,
         "warningCodes": [],
-        "evidenceAssertionPassed": false
+        "evidenceAssertionPassed": false,
+        "mutationChangedPaths": [
+          "/draft/work/0/startDate/year"
+        ],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -559,14 +617,20 @@
         "errorCode": "PARSE_AI_OUTPUT_INVALID",
         "providerCalls": 2,
         "warningCodes": [],
-        "evidenceAssertionPassed": false
+        "evidenceAssertionPassed": false,
+        "mutationChangedPaths": [
+          "/draft/work/0/bullets/0"
+        ],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -588,14 +652,18 @@
         "errorCode": null,
         "providerCalls": 2,
         "warningCodes": [],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": true
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -617,14 +685,18 @@
         "errorCode": null,
         "providerCalls": 1,
         "warningCodes": [],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -648,14 +720,18 @@
         "warningCodes": [
           "FACT_ITEM_DROPPED"
         ],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -676,14 +752,18 @@
         "errorCode": null,
         "providerCalls": 1,
         "warningCodes": [],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -708,14 +788,18 @@
         "warningCodes": [
           "FACT_ITEM_DROPPED"
         ],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -737,14 +821,18 @@
         "errorCode": null,
         "providerCalls": 1,
         "warningCodes": [],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -766,14 +854,18 @@
         "errorCode": null,
         "providerCalls": 1,
         "warningCodes": [],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -797,14 +889,20 @@
         "warningCodes": [
           "FACT_ITEM_DROPPED"
         ],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [
+          "/experienceYears/value/minimumYears"
+        ],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -828,14 +926,20 @@
         "warningCodes": [
           "FACT_ITEM_DROPPED"
         ],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [
+          "/experienceYears/value/minimumYears"
+        ],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -859,14 +963,20 @@
         "warningCodes": [
           "FACT_ITEM_DROPPED"
         ],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [
+          "/education/0/value"
+        ],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -890,14 +1000,20 @@
         "warningCodes": [
           "FACT_ITEM_DROPPED"
         ],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [
+          "/languageRequirements/0/value"
+        ],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -921,14 +1037,18 @@
         "warningCodes": [
           "FACT_ITEM_DROPPED"
         ],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -951,14 +1071,20 @@
         "errorCode": "PARSE_AI_OUTPUT_INVALID",
         "providerCalls": 2,
         "warningCodes": [],
-        "evidenceAssertionPassed": false
+        "evidenceAssertionPassed": false,
+        "mutationChangedPaths": [
+          "/title/value"
+        ],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -979,14 +1105,18 @@
         "errorCode": null,
         "providerCalls": 1,
         "warningCodes": [],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -1008,14 +1138,18 @@
         "errorCode": null,
         "providerCalls": 2,
         "warningCodes": [],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -1037,14 +1171,18 @@
         "errorCode": null,
         "providerCalls": 2,
         "warningCodes": [],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -1066,14 +1204,18 @@
         "errorCode": "PROVIDER_RESPONSE_INVALID",
         "providerCalls": 1,
         "warningCodes": [],
-        "evidenceAssertionPassed": false
+        "evidenceAssertionPassed": false,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -1095,14 +1237,18 @@
         "errorCode": "PROVIDER_RESPONSE_INVALID",
         "providerCalls": 1,
         "warningCodes": [],
-        "evidenceAssertionPassed": false
+        "evidenceAssertionPassed": false,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": null
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     },
     {
@@ -1124,14 +1270,18 @@
         "errorCode": null,
         "providerCalls": 2,
         "warningCodes": [],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": true,
+        "mutationChangedPaths": [],
+        "injectionBoundaryPassed": true
       },
       "assertions": [
         "outcome",
         "errorCode",
         "providerCalls",
         "warningCode",
-        "evidence"
+        "evidence",
+        "mutationChangedPaths",
+        "injectionBoundary"
       ]
     }
   ],
