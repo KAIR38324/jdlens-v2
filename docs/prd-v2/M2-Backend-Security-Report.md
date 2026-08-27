@@ -88,4 +88,12 @@ OSV 首扫 89 个生产依赖发现 6 条公告：Ajv 1 条、Fastify 4 条、ya
 
 ## 集成三审返修：PDF lexer 与评测真实性
 
+## 集成四审返修：解析对象图而非原始字节 lexer
+
+整文件 latin1 lexer 已从 PDF 安全边界移除；不会再扫描 stream payload、猜测 `endstream` 或为单个 delimiter 增加例外。`pdf-lib@1.17.1` 以严格选项读取 xref/object stream 并枚举解析后的间接对象，递归 dict/array/name/ref/stream、使用 visited set 限制循环并在 PDF.js 文本提取前执行。安全解析失败与 PDF.js 成功的意见不一致时一律拒绝。
+
+拒绝条件是对象 dictionary 的语义，而不是字面危险单词：危险 `/S` action、EmbeddedFile、Catalog OpenAction、AA、annotation A、Names EmbeddedFiles/JavaScript。literal/hex string、comment、普通正文和任意二进制 stream 内容不触发。`stream-desync-before-objstm` 及 `%`、`obj`、`/Type /ObjStm`、Flate delimiter、多 ObjStm 反例均由 PDF.js 成功解析/提取，但对象枚举实际包含压缩 Catalog `1 0 R` 与 Launch `6 0 R`，随后返回 `SECURITY_MALICIOUS_DOCUMENT`；benign binary stream + benign ObjStm 继续可导入。
+
+新增依赖后对 API 完整 production tree 的 100 个包执行 OSV querybatch。扫描发现既有 `undici@6.21.1` 的 14 条公告；升级固定版本到 `6.28.0` 后复扫 `findingCount: 0`。详见 ADR-M2-004；此前报告中「未新增依赖」的表述由本节取代。
+
 对象流检查不再通过 `/Type /ObjStm` 原始正则定位。受限 lexer 跳过 comment、literal string 和 hex string，只向对象图扫描提供解码后的 Name/number/keyword/delimiter token；因此 `/Obj#53tm`、`/Ty#70e`、`/Fl#61teDecode` 和 comment whitespace 被正常解析，文档说明文字不触发主动内容拒绝。评测的事实篡改也按目标字段产生并由 meta test 检查，避免类别标签代替真实载荷。
