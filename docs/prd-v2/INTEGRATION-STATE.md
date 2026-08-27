@@ -46,7 +46,7 @@
 |---|---|---|---|---|---|---|
 | `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `2569d04` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 | 前端工作域、必要前端包、M1 前端报告 | `packages/contracts/**`、`apps/api/**`、M2+ |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | 待以本次启动提交创建 | GPT 5.6 Terra | Backend M3 | `apps/api/**`、M3 后端报告、必要依赖锁 | 冻结契约、前端、共享包、API-09–12、M4+ |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `386b36c` | GPT 5.6 Terra | Backend M3 | `apps/api/**`、M3 后端报告、必要依赖锁 | 冻结契约、前端、共享包、API-09–12、M4+ |
 
 所有权规则：
 
@@ -65,7 +65,7 @@
 | Frontend M1 | **IN PROGRESS** | Kimi 工作树活跃，最近观测 HEAD `7ad38f2`；尚未收到最终交付报告与摘要 |
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
 | Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
-| Backend M3 | **PREPARING / ASSIGNED** | API-07/08、证据与事实验证、SSE；执行提示词已固化，独立工作树待创建并验证基线 |
+| Backend M3 | **PREPARED / ASSIGNED** | 工作树 `JDLENS-V2-backend-m3`、分支 `codex/backend-m3` 已创建；API-07/08 执行提示词与启动基线均已完成，等待 Terra 开始 |
 | Backend M4+ | **NOT STARTED** | 不得由 Backend M3 自动延伸 |
 | Frontend M3+ | **NOT STARTED** | 不得由 Frontend M1 自动延伸 |
 
@@ -178,6 +178,18 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 
 裁决：`PASS / REVIEWED`。Backend M2 无需继续返修；尚未合并、push 或启动 M3，等待用户选择本地合并、PR、保留或丢弃分支。
 
+### 5.9 Backend M3 启动基线
+
+在 `codex/backend-m3@386b36c` 的独立工作树执行并通过：
+
+- 冻结契约检查：12 APIs、107 Schemas、118 fixtures、breaking check PASS。
+- `apps/api` lint、typecheck、build PASS。
+- `apps/api` test：53/53 PASS。
+- `apps/api` test:contract：23/23 PASS。
+- `git diff --check` PASS，`git status --short` 无输出。
+
+本轮范围固定为 API-07/API-08、EvidenceRef 与 E1–E4 事实验证、immutable/normalization、SSE、Prompt 和固定评测；禁止延伸至 API-09–12、前端、冻结契约或共享包。
+
 ## 6. 当前并行任务的硬边界
 
 ### 6.1 Kimi：Frontend M1
@@ -242,7 +254,7 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 
 - V2 仓库目前没有 Git remote；任何“已 push”声明都必须视为不真实，除非先由用户授权并配置远端。
 - `C:\Users\KAIR\Desktop\JDLENS-V2-frontend`、`C:\Users\KAIR\Desktop\JDLENS-V2-backend` 和 `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m2` 已不在 `git worktree list`，只是 Windows 删除失败后的非 Git 残余目录，可由用户通过资源管理器删除。
-- 不得删除或误用当前唯一活跃功能目录 `JDLENS-V2-frontend-m1`。
+- 不得删除或误用活跃功能目录 `JDLENS-V2-frontend-m1` 与 `JDLENS-V2-backend-m3`。
 - 旧救援仓库 `JDLENS` 有 GitHub remote，但不能因此把它当作 V2 发布仓库。
 - Backend M2 已先行合并并更新锁文件；Frontend M1 集成时必须针对最新 `main` 重新生成并验证锁文件，不能采用旧基线版本。
 - API-03 文件解析和 API-05 SSRF 的独立专项复审已在 Backend M2 五审中完成并通过。
@@ -252,7 +264,7 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 - [ ] 接收并记录 Kimi 的 Frontend M1 最终摘要和报告。
 - [ ] 独立复审 Frontend M1 的功能、数据、PDF、视觉、a11y 和测试证据。
 - [x] 固化 Backend M3 API-07/08 执行提示词与责任边界。
-- [ ] 创建并验证 `codex/backend-m3` 独立工作树，将提示词交付 Terra。
+- [x] 创建并验证 `codex/backend-m3` 独立工作树，将提示词交付 Terra。
 - [ ] 接收 Backend M3 最终报告后独立复审 EvidenceRef、E1–E4、immutable/normalization、SSE 和真实 eval 证据。
 - [x] 接收并记录 Terra 的 Backend M2 首轮摘要和报告（HEAD `010d92f`）。
 - [x] 完成 Backend M2 首轮独立复审；结论为 `CHANGES_REQUIRED`。
@@ -317,3 +329,4 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 - 合并后的 `main` 再次通过冻结契约检查和 `TURBO_FORCE=true pnpm run check`（lint 8/8、typecheck 14/14、test 14/14、test:contract 8/8、build 7/7，全部 0 cached）。
 - Backend M2 Git 工作树登记与分支已清除；Windows 留下的普通目录 `JDLENS-V2-backend-m2` 不再是 Git 工作树，已记录为可手工删除的残余目录。Kimi 的 Frontend M1 工作树未受影响。
 - 在不触碰 Kimi Frontend M1 的前提下启动 Backend M3 准备：范围严格限定为 API-07/08、证据/事实验证、SSE、Prompt 与固定评测；执行提示词写入 `M3-Backend-Execution-Prompt.md`。
+- 创建 `codex/backend-m3` / `JDLENS-V2-backend-m3`，从 `main@386b36c` 起步；冻结契约、API 53/53、合同 23/23、lint/typecheck/build 与工作区清洁检查全部通过。
