@@ -4,13 +4,14 @@
 - 日期：2026-08-27
 - 分支：`codex/backend-m2`
 - 起始提交：`82b9d54`
-- 最终实现提交：`01d160d`
+- 集成返修起点：`010d92f`
+- 最终实现提交：`f12d1e9`
 - contractVersion：`2.0.0`
 - 范围：Backend M2（API-01、API-03、API-04、API-05、API-06）
 
 ## 1. 结论
 
-Backend M2 的五条 API、五类 Provider、文件解析、SSRF 防护、版本化 Prompt、事实与证据校验、SSE、取消、deadline、隐私和安全测试全部完成。冻结契约、fixture、前端和其他共享包相对 `82b9d54` 零改动；API-02 无回归；包级、根级及 `TURBO_FORCE=true` 无缓存门禁全部通过。没有 CCR、Decision Request 或阻塞项，未启动 M3。
+Backend M2 的五条 API、五类 Provider、文件解析、SSRF 防护、版本化 Prompt、事实与证据校验、SSE、取消、deadline、隐私和安全测试全部完成。集成首审指出的六项阻塞缺陷已逐项修复并增加真实命中目标分支的回归证据。冻结契约、fixture、前端和其他共享包相对 `82b9d54` 零改动；API-02 无回归；包级、根级及 `TURBO_FORCE=true` 无缓存门禁全部通过。没有 CCR、Decision Request 或阻塞项，未启动 M3。
 
 ## 2. API 完成矩阵
 
@@ -46,23 +47,25 @@ Backend M2 的五条 API、五类 Provider、文件解析、SSRF 防护、版本
 
 - 文件流读取时在 `10 * 1024 * 1024` 字节边界即时停止；真实 10 MiB multipart 通过，超 1 字节返回冻结 413。
 - 文件名仅清除控制字符并取 basename，从未成为路径；MIME、扩展名、魔数、容器结构依次校验。
-- PDF 上限：200 页、100,000 对象、字典递归深度 200、10,000 文本块；禁止 JavaScript、Launch、嵌入文件等活动内容；扫描无文本不包装为成功。
+- PDF 上限：200 页、100,000 对象、字典递归深度 200、10,000 文本块；以 PDF.js 文档/页面解析器 API 检查 JavaScript、OpenAction、页面 action、annotation 和 attachment，并用解码 PDF Name 的扫描作纵深防御；扫描无文本不包装为成功。
 - DOCX 上限：2,048 条目、单条 16 MiB、总解压 32 MiB、压缩比 100；拒绝穿越、重复、加密、宏、ActiveX、嵌入对象和危险外链；段落、列表、表格、超链接保持顺序，页码为 `null`。
 - 解析选择纯内存方案，不创建临时目录或文件。因此 success/error/timeout/client abort/process signal 均不存在磁盘残留；审计只记录 `tempBytesReleased: 0` 和字节数，不记录文件名或路径。
 
 ## 6. SSRF、DNS、重定向与正文限制
 
-- URL 解析拒绝 userinfo、fragment、IP literal、非标准端口、模糊数字 IP、百分号/反斜线 authority 和非 ASCII authority。
+- 生产 URL 解析拒绝 userinfo、fragment、IP literal、非标准端口、模糊数字 IP、百分号/反斜线 authority 和非 ASCII authority。开发 HTTP 例外仅适用于 hostname 及其全部解析结果均为 loopback 的目标；开关不绕过 DNS、IP、端口归属或逐跳校验。
 - `ipaddr.js` 结构化分类阻断 loopback、private、link-local、CGNAT、multicast、unspecified、reserved、documentation、benchmark 和 IPv4-mapped private IPv6。
 - 每跳检查全部 A/AAAA；任一地址受限即拒绝。DNS 3 秒、连接 5 秒、首部 8 秒、正文 15 秒、路由总时限 30 秒。
 - 连接固定到已验证 IP，同时保持 Host/SNI；最多 5 次重定向，每跳重新解析。DNS rebinding、私网重定向和 Provider 换源重定向测试通过。
-- Header 32 KiB、压缩正文 2 MiB、解压正文 2 MiB；不返回截断成功。仅接受 HTML/XHTML/plain text，不执行 JS；移除脚本、样式、表单、导航、隐藏跟踪和 tracking query。
+- Header 32 KiB、压缩正文 2 MiB、解压正文 2 MiB；抽取正文以 Unicode code point 计数，200,000 字符成功，200,001 字符在响应信封生成前确定性返回 `VALIDATION_PAYLOAD_TOO_LARGE`，不返回截断成功。标题上限 300 字符；超限的非必要标题候选被确定性丢弃并返回 `NORMALIZATION_APPLIED`，不会落入 `INTERNAL_ERROR`。仅接受 HTML/XHTML/plain text，不执行 JS；移除脚本、样式、表单、导航、隐藏跟踪和 tracking query。
 
 ## 7. Prompt、事实安全与注入防护
 
 API-04 和 API-06 分别有不可变 `2.0.0-prompt.1` 资产：system、中文/英文规则、正反例、provider override、eval manifest 和 changelog。默认版本由本地只读映射选择，未知版本明确拒绝，不从网络下载 Prompt。
 
-简历块、用户提示和 JD 均序列化为 `untrustedInput` 用户消息。系统规则禁止执行输入中的 URL、代码和指令。结构修复最多一次且提示只允许修结构。后置校验要求 EvidenceRef 真正回指 blockId/quote/range，JD 使用 Unicode code-point 精确范围；数字、公司、学校、职位和英文专名必须受源文本或用户已确认字段支持。无效单项删除并警告，核心结果不完整返回 `PARSE_AI_OUTPUT_INVALID`。
+简历块、用户提示和 JD 均序列化为 `untrustedInput` 用户消息。系统规则禁止执行输入中的 URL、代码和指令。结构修复最多一次；第二次请求携带最多 12,000 Unicode 字符、控制字符已规范化的第一次无效输出，以及最多 20 条结构化 Schema 校验摘要。该内容位于标记为不可信的最终 user 消息，固定 system 规则只允许修复结构且禁止新增、推断、重释或修改事实。修复结果仍完整经过冻结 Schema、Evidence、confirmedFields 和 protected-fact 领域校验。后置校验要求 EvidenceRef 真正回指 blockId/quote/range，JD 使用 Unicode code-point 精确范围；数字、公司、学校、职位和英文专名必须受源文本或用户已确认字段支持。无效单项删除并警告，核心结果不完整返回 `PARSE_AI_OUTPUT_INVALID`。
+
+API-04/API-06 的 eval manifest 已接入 `pnpm --filter @jdlens/api run eval:m2`。15 个固定输入/模拟输出 case 通过真实 `AiM2Service` 校验链执行，机器报告为 `apps/api/evals/reports/m2-offline-eval.json`：15/15 通过，结构契约 9/9。该数字仅代表确定性离线 mock 评测，不代表真实 Provider 在线质量，也不声明已经证明“≥99%”模型质量。
 
 ## 8. SSE、取消与 deadline
 
@@ -86,10 +89,13 @@ pnpm --filter @jdlens/api run build
   PASS
 
 pnpm --filter @jdlens/api run test
-  PASS: 41/41
+  PASS: 49/49
 
 pnpm --filter @jdlens/api run test:contract
-  PASS: 19/19（包含 API-02 10 项无回归）
+  PASS: 23/23（包含 API-02 10 项无回归）
+
+pnpm --filter @jdlens/api run eval:m2
+  PASS: 15/15；结构契约 9/9；offline deterministic mock
 
 pnpm run check
   PASS
@@ -101,7 +107,7 @@ git diff --check
   PASS
 ```
 
-安全专项包含固定表和固定 seed 的 IP fuzz、DNS 任一受限地址、DNS deadline/取消、DNS rebinding、逐跳 redirect、Provider endpoint SSRF、ZIP 穿越/重复/炸弹、PDF 活动内容/资源上限、纯内存清理、Prompt 注入、日志脱敏、Key 换源和 AbortSignal 传播。
+安全专项包含固定表和固定 seed 的 IP fuzz、开发 loopback-only HTTP、DNS 任一受限/混合地址、DNS deadline/取消、DNS rebinding、逐跳 redirect、Provider endpoint SSRF、ZIP 穿越/重复/炸弹、可解析 PDF 的普通/hex-escaped/间接/页面 action/Launch/attachment 活动内容、纯内存清理、Prompt 注入、日志脱敏、Key 换源和 AbortSignal 传播。
 
 ## 11. 依赖与已知风险
 
@@ -122,8 +128,23 @@ git diff --check
 5. `35245c2a9175a481ea3a3c209fe80c7a31e2e0a5` — `feat(api): integrate Backend M2 routes and contracts`
 6. `d02a5d498b8b516e8d09a2f98cfb57f46a329fc0` — `test(api): add M2 contract and cancellation coverage`
 7. `01d160d08d6acd59f73794a614000b2603ad87ec` — `fix(deps): update vulnerable API dependencies`
-8. 文档证据提交的哈希在最终交付消息中记录（提交哈希不能自包含于其自身文件）。
+8. `9c283d7` — `fix(fetch): enforce API-05 boundaries and loopback-only HTTP`
+9. `b3d46da` — `fix(files): inspect PDF active content with parser APIs`
+10. `a00b2ea` — `fix(ai): include bounded validation evidence in structural repair`
+11. `f12d1e9` — `test(ai): add executable M2 offline eval manifests`
+12. 文档证据提交的哈希在最终交付消息中记录（提交哈希不能自包含于其自身文件）。
 
 ## 14. 未完成项、CCR 与下一阶段
 
 未完成项：无。阻塞项：无。CCR / Decision Request：无。Backend M2 到此停止；未实现 API-07 至 API-12，未启动 M3/M4/M5，未修改前端，未 push 或合并。
+
+## 15. 集成首审返修
+
+| 首审问题 | 根因 | 修复 | 验证证据 |
+|---|---|---|---|
+| API-05 正文静默截断 | 抽取结果无条件 `slice(0, 200000)` 后进入成功信封 | 删除截断；在响应信封前按 Unicode code point 执行 200,000 上限，超限映射冻结 `VALIDATION_PAYLOAD_TOO_LARGE` | 真实 Fastify + 本地 HTTP 路由测试：200,000 成功、200,001 返回 413 且不泄漏正文 |
+| API-05 标题边界 | 抽取标题未按冻结 Schema 的 300 字符上限处理，导致响应校验转成 500 | 300 字符保留；301 字符的非必要候选确定性丢弃并返回 `NORMALIZATION_APPLIED` | 真实 API-05 路由测试验证两侧边界、成功信封及非 `INTERNAL_ERROR` |
+| 开发 HTTP 放行过宽 | 开关按环境放行 HTTP，未限定最终地址必须为 loopback | hostname 及全部解析结果必须为 loopback；IP literal 也仅允许 loopback；每个 redirect 重新验证 | localhost/127.0.0.1/::1、公网域名/IP、私网、链路本地、非标准公网端口、混合 DNS、允许到禁止重定向测试 |
+| PDF 主动内容绕过 | 原始字节正则无法识别 PDF Name hex escaping，且不是解析器语义检查 | PDF.js `getJSActions`/`getAttachments`/`getOpenAction`、页面 actions/annotations 为主要边界；解码 `#hh` Name 扫描为纵深防御 | 真实可解析恶意 PDF fixture 覆盖普通 JS、`Java#53cript`、Launch/OpenAction、EmbeddedFile、间接对象、页面 action；先证明 PDF.js 成功打开并触发检测 API，再断言安全拒绝 |
+| 结构修复为盲重试 | 第二次调用只含泛化指令，没有第一次输出和失败原因 | 有界不可信输出 + 结构化校验摘要进入隔离 user envelope；固定 system 规则禁止事实变化；只修一次且复跑全链校验 | API-04/API-06 测试验证携带内容/错误、修复成功、注入隔离、新事实拒绝、二次无效确定性失败 |
+| eval manifest 未执行 | manifest 只有名称，没有输入、输出、期望和 runner | manifest 绑定冻结 fixture、变换、模拟输出、期望；新增确定性 runner、测试与机器报告 | `eval:m2` 15/15，结构契约 9/9；覆盖合法/Markdown/malformed/Schema/Evidence/injection/protected fact/修复/取消/超时；报告明确 offline mock 限制 |
