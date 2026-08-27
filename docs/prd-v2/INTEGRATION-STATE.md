@@ -45,7 +45,7 @@
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
 | `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `2569d04` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 | 前端工作域、必要前端包、M1 前端报告 | `packages/contracts/**`、`apps/api/**`、M2+ |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 返修（候选 `0990b4f` 一审未通过） | 前端工作域、必要前端包、M1 前端报告 | `packages/contracts/**`、`apps/api/**`、M2+ |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `386b36c` | GPT 5.6 Terra | Backend M3 | `apps/api/**`、M3 后端报告、必要依赖锁 | 冻结契约、前端、共享包、API-09–12、M4+ |
 
 所有权规则：
@@ -62,7 +62,7 @@
 | Contract M0 | **PASS / FROZEN** | `2.0.0`；12 APIs、107 Schemas、118 fixtures；见 `M0-Contract-Freeze-Report.md` |
 | Frontend M0 | **PASS / MERGED** | `codex/frontend-m0` 已快进合入 `main`；收口 HEAD `e58b488`；见 `M0-Frontend-Delivery-Report.md` |
 | Backend M1 | **PASS / MERGED** | API-02、Provider/Prompt、SSE/取消、安全与隐私基线已进入 `main`；报告在 `82b9d54` 关闭为 PASS |
-| Frontend M1 | **IN PROGRESS** | Kimi 工作树活跃，最近观测 HEAD `7ad38f2`；尚未收到最终交付报告与摘要 |
+| Frontend M1 | **CHANGES_REQUIRED** | 候选 `0990b4f` 正常门禁与 E2E 通过，但独立复现即时刷新丢草稿、E3 推断可直接采用、AI task 归属竞态、备份主线程无预算、替换失败不回滚；见 `M1-Frontend-Integration-Review.md` |
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
 | Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
 | Backend M3 | **PREPARED / ASSIGNED** | 工作树 `JDLENS-V2-backend-m3`、分支 `codex/backend-m3` 已创建；API-07/08 执行提示词与启动基线均已完成，等待 Terra 开始 |
@@ -190,6 +190,20 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 
 本轮范围固定为 API-07/API-08、EvidenceRef 与 E1–E4 事实验证、immutable/normalization、SSE、Prompt 和固定评测；禁止延伸至 API-09–12、前端、冻结契约或共享包。
 
+### 5.10 Frontend M1 首轮集成复审
+
+接收 `codex/frontend-m1@0990b4f` 后，集成负责人独立确认：
+
+- 九个原子提交、起点 `82b9d54` 和责任范围与交付摘要一致；`packages/contracts/**`、`apps/api/**` 零改动。
+- `TURBO_FORCE=true pnpm run check` 通过，全部 0 cached；Playwright 19/19 通过；基础视觉、响应式和 axe 自动检查无阻断。
+- 真实 Chromium 在母版名称输入后立即刷新，重载值从 `复审-即时刷新-不应丢失` 变回空字符串；现有测试用 800 ms sleep 绕过 600 ms debounce 风险窗口。
+- 向 API-02 注入契约合法的 E3 候选与 `missingQuestions` 后，页面丢弃问题、显示“采用”，并可把 `主导百人团队并创造一亿元营收。` 直接写入个人总结，违反 E3 只能追问的事实硬边界。
+- AI 面板通过全局最新 `aiTask` 推断本次 taskId，存在并发任务错提交；备份使用主线程 `zipSync/unzipSync` 且无解压预算；替换恢复的事务后索引/完整性失败不回滚旧数据。
+- E2E 的视觉证据步骤会覆盖七张已跟踪 PNG，却没有视觉基线比较。复审结束时已只恢复这些由复审命令产生的截图变化，候选工作树重新干净。
+- 与最新 `main` 的只读试合并仅在 `pnpm-lock.yaml` 冲突，待候选通过后由集成负责人重新生成解决。
+
+裁决：`CHANGES_REQUIRED`。不得合并或启动 Frontend M2；Kimi 必须在原分支完成 B-01 至 B-05 和 Q-01，详见 `M1-Frontend-Integration-Review.md`。
+
 ## 6. 当前并行任务的硬边界
 
 ### 6.1 Kimi：Frontend M1
@@ -261,8 +275,10 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 
 ## 10. 下一步队列
 
-- [ ] 接收并记录 Kimi 的 Frontend M1 最终摘要和报告。
-- [ ] 独立复审 Frontend M1 的功能、数据、PDF、视觉、a11y 和测试证据。
+- [x] 接收并记录 Kimi 的 Frontend M1 首轮摘要和报告（候选 `0990b4f`）。
+- [x] 完成 Frontend M1 首轮独立复审；裁决为 `CHANGES_REQUIRED`。
+- [ ] Kimi 在原分支修复即时刷新、E3/unknown、taskId 归属、备份资源预算/Worker、替换回滚和视觉测试确定性后重新交付。
+- [ ] 对 Frontend M1 返修执行二审；通过前不得合并或启动 Frontend M2。
 - [x] 固化 Backend M3 API-07/08 执行提示词与责任边界。
 - [x] 创建并验证 `codex/backend-m3` 独立工作树，将提示词交付 Terra。
 - [ ] 接收 Backend M3 最终报告后独立复审 EvidenceRef、E1–E4、immutable/normalization、SSE 和真实 eval 证据。
@@ -291,6 +307,8 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 - 契约冻结：`docs/prd-v2/M0-Contract-Freeze-Report.md`
 - 决策日志：`docs/prd-v2/M0-Contract-Decision-Log.md`
 - Frontend M0：`docs/prd-v2/M0-Frontend-Delivery-Report.md`
+- Frontend M1 交付：`docs/prd-v2/M1-Frontend-Delivery-Report.md`（当前仅在功能分支）
+- Frontend M1 集成复审：`docs/prd-v2/M1-Frontend-Integration-Review.md`
 - Backend M1：`docs/prd-v2/M1-Backend-Delivery-Report.md`
 - 冻结契约：`packages/contracts/`
 
@@ -330,3 +348,8 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 - Backend M2 Git 工作树登记与分支已清除；Windows 留下的普通目录 `JDLENS-V2-backend-m2` 不再是 Git 工作树，已记录为可手工删除的残余目录。Kimi 的 Frontend M1 工作树未受影响。
 - 在不触碰 Kimi Frontend M1 的前提下启动 Backend M3 准备：范围严格限定为 API-07/08、证据/事实验证、SSE、Prompt 与固定评测；执行提示词写入 `M3-Backend-Execution-Prompt.md`。
 - 创建 `codex/backend-m3` / `JDLENS-V2-backend-m3`，从 `main@386b36c` 起步；冻结契约、API 53/53、合同 23/23、lint/typecheck/build 与工作区清洁检查全部通过。
+- 接收 Kimi Frontend M1 候选 `0990b4f`；确认九个提交、交付报告、冻结契约/后端零改动和干净起始状态。
+- 独立执行强制无缓存根门禁与 Playwright 19/19 均通过；视觉、响应式和自动 a11y 达到可用基线。
+- 真实浏览器复现 600 ms 自动保存窗口导致立即刷新丢字段，并证明契约合法 E3 候选会丢失 `missingQuestions`、显示采用动作且可写入虚构事实。
+- 静态与事务边界复审确认 aiTask 全局最新记录竞态、备份主线程同步解压且无资源预算、替换恢复后置失败不回滚；视觉 E2E 还会覆盖七张跟踪截图但不做基线比较。
+- Frontend M1 首轮裁决为 `CHANGES_REQUIRED`，独立报告写入 `M1-Frontend-Integration-Review.md`；功能分支未被修改，等待 Kimi 原分支返修。
