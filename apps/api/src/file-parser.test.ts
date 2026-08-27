@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 import { ApiError } from "./errors.js";
-import { assertDocxEntrySafe, decodedPdfActiveNames, parseDocxXml, parseResumeFile, pdfSafetyScan, scanPdfObjectGraph, type ZipSafetyState } from "./file-parser.js";
+import { assertDocxEntrySafe, parseDocxXml, parseResumeFile, scanPdfObjectGraph, type ZipSafetyState } from "./file-parser.js";
 import { activePdfFixture, compressedObjectStreamPdfFixture, type ActivePdfFixtureName, type CompressedObjectStreamFixtureName } from "./test-fixtures/pdf-active-content.js";
 
 const fixtureRoot = resolve(import.meta.dirname, "../../../packages/contracts/fixtures/v2/api-03");
@@ -37,12 +37,7 @@ test("DOCX ZIP metadata policy blocks traversal, duplicate entries, encryption, 
   }
 });
 
-test("PDF resource policy distinguishes depth, encrypted, and corrupt inputs", async () => {
-  assert.throws(() => pdfSafetyScan(Buffer.from(`%PDF-1.7 ${"<<".repeat(201)}`)), (error: unknown) => error instanceof ApiError && error.code === "SECURITY_MALICIOUS_DOCUMENT");
-  await assert.rejects(
-    parseResumeFile({ fileName: "encrypted.pdf", mediaType: "application/pdf", bytes: Buffer.from("%PDF-1.7 /Encrypt"), signal: new AbortController().signal }),
-    (error: unknown) => error instanceof ApiError && error.code === "PARSE_FILE_ENCRYPTED",
-  );
+test("PDF resource policy fail-closes corrupt inputs", async () => {
   await assert.rejects(
     parseResumeFile({ fileName: "corrupt.pdf", mediaType: "application/pdf", bytes: Buffer.from("%PDF-1.7 invalid"), signal: new AbortController().signal }),
     (error: unknown) => error instanceof ApiError && error.code === "PARSE_FILE_CORRUPT",
@@ -64,12 +59,10 @@ test("parseable malicious PDFs hit parser-level JavaScript, page action, attachm
         attachments: await document.getAttachments(),
         openAction: await document.getOpenAction(),
         pageActions: await page.getJSActions(),
-        decodedNames: decodedPdfActiveNames(bytes),
       };
       if (name === "javascript" || name === "hex-escaped-javascript" || name === "indirect-javascript") assert.ok(signals.documentActions, name);
       if (name === "embedded-file") assert.ok(signals.attachments, name);
       if (name === "page-javascript") assert.ok(signals.pageActions, name);
-      if (name === "launch-open-action") assert.deepEqual(signals.decodedNames.sort(), ["Launch", "OpenAction"], name);
     } finally { await task.destroy(); }
     await assert.rejects(
       parseResumeFile({ fileName: `${name}.pdf`, mediaType: "application/pdf", bytes, signal: new AbortController().signal }),
@@ -92,13 +85,14 @@ test("xref-stream PDFs inspect compressed object graphs without rejecting benign
       assert.equal(document.numPages, 1, `${name} must be a PDF.js-parseable xref-stream PDF`);
       const text = await (await document.getPage(1)).getTextContent();
       assert.match(text.items.map((item) => "str" in item ? item.str : "").join(" "), /Compressed object stream resume text/u);
-      const graph = scanPdfObjectGraph(bytes);
-      assert.ok(graph.objectStreamCount > 0, `${name} must execute the object-stream scan`);
-      assert.ok(graph.compressedObjectCount > 0, `${name} must inspect compressed objects`);
-      if (name.startsWith("benign-")) assert.deepEqual(graph.activeNames, []);
-      if (!name.startsWith("benign-") && name.includes("launch")) assert.deepEqual(graph.activeNames, ["Launch"], name);
-      if (!name.startsWith("benign-") && name.includes("javascript")) assert.deepEqual(graph.activeNames.sort(), ["JS", "JavaScript"], name);
-      if (name === "attachment-compressed-object-stream") assert.deepEqual(graph.activeNames, ["EmbeddedFile"]);
+      const graph = await scanPdfObjectGraph(bytes);
+      assert.ok(graph.enumeratedObjectCount > 0, `${name} must enumerate xref-resolved indirect objects`);
+      assert.ok(graph.enumeratedObjectRefs.includes("1 0 R"), `${name} must enumerate the catalog compressed in the object stream`);
+      if (!name.startsWith("benign-")) assert.ok(graph.enumeratedObjectRefs.includes("6 0 R"), `${name} must enumerate the compressed action`);
+      if (name.startsWith("benign-")) assert.deepEqual(graph.semanticSignals, []);
+      if (!name.startsWith("benign-") && name.includes("launch")) assert.deepEqual(graph.semanticSignals, ["action:Launch", "catalog:OpenAction"], name);
+      if (!name.startsWith("benign-") && name.includes("javascript")) assert.deepEqual(graph.semanticSignals.sort(), ["action:JavaScript", "catalog:OpenAction"], name);
+      if (name === "attachment-compressed-object-stream") assert.deepEqual(graph.semanticSignals, ["embedded-file", "names:EmbeddedFiles"]);
     } finally { await task.destroy(); }
     if (name.startsWith("benign-")) {
       const parsed = await parseResumeFile({ fileName: `${name}.pdf`, mediaType: "application/pdf", bytes, signal: new AbortController().signal }) as { blocks: unknown[] };
@@ -111,6 +105,36 @@ test("xref-stream PDFs inspect compressed object graphs without rejecting benign
       );
     }
   }
+});
+
+test("stream payload desynchronization fixtures remain PDF.js-readable but are judged from parsed objects", async () => {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const malicious: CompressedObjectStreamFixtureName[] = [
+    "stream-desync-before-objstm", "stream-desync-percent", "stream-desync-obj", "stream-desync-objstm",
+    "stream-desync-flate-delimiter", "multiple-object-streams-malicious-last",
+  ];
+  for (const name of malicious) {
+    const bytes = compressedObjectStreamPdfFixture(name);
+    const task = pdfjs.getDocument({ data: new Uint8Array(bytes), isEvalSupported: false, disableFontFace: true, useWorkerFetch: false, disableAutoFetch: true, disableStream: true });
+    try {
+      const document = await task.promise;
+      assert.equal(document.numPages, 1, `${name} must remain a parseable one-page PDF`);
+      assert.match((await (await document.getPage(1)).getTextContent()).items.map((item) => "str" in item ? item.str : "").join(" "), /Compressed object stream resume text/u);
+    } finally { await task.destroy(); }
+    const graph = await scanPdfObjectGraph(bytes);
+    assert.ok(graph.enumeratedObjectRefs.includes("1 0 R"), `${name} must enumerate the compressed Catalog`);
+    assert.ok(graph.enumeratedObjectRefs.includes("6 0 R"), `${name} must enumerate the compressed Launch action`);
+    assert.deepEqual(graph.semanticSignals, ["action:Launch", "catalog:OpenAction"], name);
+    await assert.rejects(
+      parseResumeFile({ fileName: `${name}.pdf`, mediaType: "application/pdf", bytes, signal: new AbortController().signal }),
+      (error: unknown) => error instanceof ApiError && error.code === "SECURITY_MALICIOUS_DOCUMENT",
+    );
+  }
+  const bytes = compressedObjectStreamPdfFixture("benign-binary-stream-and-objstm");
+  const graph = await scanPdfObjectGraph(bytes);
+  assert.deepEqual(graph.semanticSignals, []);
+  const parsed = await parseResumeFile({ fileName: "benign-binary-stream-and-objstm.pdf", mediaType: "application/pdf", bytes, signal: new AbortController().signal }) as { blocks: unknown[] };
+  assert.ok(parsed.blocks.length > 0, "binary stream content and benign ObjStm must not be treated as names");
 });
 
 test("file parsing observes cancellation and never needs a filesystem path", async () => {

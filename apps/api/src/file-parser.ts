@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
 import { Readable } from "node:stream";
-import { inflateSync } from "node:zlib";
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRef, PDFStream, type PDFObject } from "pdf-lib";
 import yauzl, { type Entry, type ZipFile } from "yauzl";
 import { SaxesParser } from "saxes";
 import { ApiError } from "./errors.js";
@@ -14,8 +14,6 @@ const DOCX_MAX_RATIO = 100;
 const PDF_MAX_PAGES = 200;
 const PDF_MAX_OBJECTS = 100_000;
 const PDF_MAX_DICTIONARY_DEPTH = 200;
-const PDF_MAX_OBJECT_STREAM_BYTES = 32 * 1024 * 1024;
-const PDF_MAX_OBJECT_STREAMS = 2_048;
 const MAX_BLOCKS = 10_000;
 const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
@@ -70,118 +68,75 @@ function warning(code: string, message: string, severity: "warning" | "review_re
   return { code, message, severity, path: null, action: null };
 }
 
-export function pdfSafetyScan(bytes: Buffer): void {
-  const source = bytes.toString("latin1");
-  const objectCount = (source.match(/\bobj\b/gu) ?? []).length;
-  if (objectCount > PDF_MAX_OBJECTS) {
-    throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
-  }
-  let depth = 0;
-  let maxDepth = 0;
-  for (const token of source.match(/<<|>>/gu) ?? []) {
-    depth += token === "<<" ? 1 : -1;
-    maxDepth = Math.max(maxDepth, depth);
-    if (depth < 0 || maxDepth > PDF_MAX_DICTIONARY_DEPTH) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
-  }
-  if (/\/Encrypt\b/gu.test(source)) throw new ApiError("PARSE_FILE_ENCRYPTED");
-}
-
-export function decodedPdfActiveNames(bytes: Buffer): string[] {
-  const watched = new Set(["JavaScript", "JS", "Launch", "EmbeddedFile", "OpenAction", "SubmitForm"]);
-  return lexPdf(bytes.toString("latin1")).filter((token) => token.kind === "name" && watched.has(token.value)).map((token) => token.value);
-}
-
-const ACTIVE_PDF_NAMES = new Set(["JavaScript", "JS", "Launch", "SubmitForm", "ImportData", "EmbeddedFile"]);
-type PdfToken = Readonly<{ kind: "name" | "number" | "keyword" | "delimiter"; value: string; start: number; end: number }>;
-const pdfWhitespace = /[\0\t\n\f\r ]/u;
-const pdfDelimiter = /[()<>[\]{}/%]/u;
-const decodePdfName = (value: string) => value.replace(/#([0-9a-f]{2})/giu, (_token, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)));
-
-/** Bounded lexical scanner: comments and strings are skipped, while Name tokens are decoded per PDF #hh rules. */
-export function lexPdf(source: string): PdfToken[] {
-  const tokens: PdfToken[] = [];
-  for (let index = 0; index < source.length;) {
-    const start = index; const character = source[index]!;
-    if (pdfWhitespace.test(character)) { index += 1; continue; }
-    if (character === "%") { while (index < source.length && !/[\r\n]/u.test(source[index]!)) index += 1; continue; }
-    if (character === "(") { let depth = 1; index += 1; while (index < source.length && depth > 0) { if (source[index] === "\\") index += 2; else { if (source[index] === "(") depth += 1; if (source[index] === ")") depth -= 1; index += 1; } } continue; }
-    if (character === "<" && source[index + 1] !== "<") { index += 1; while (index < source.length && source[index] !== ">") index += 1; index += 1; continue; }
-    if (character === "/") { index += 1; while (index < source.length && !pdfWhitespace.test(source[index]!) && !pdfDelimiter.test(source[index]!)) index += 1; tokens.push({ kind: "name", value: decodePdfName(source.slice(start + 1, index)), start, end: index }); continue; }
-    if (source.startsWith("<<", index) || source.startsWith(">>", index)) { index += 2; tokens.push({ kind: "delimiter", value: source.slice(start, index), start, end: index }); continue; }
-    if (pdfDelimiter.test(character)) { index += 1; tokens.push({ kind: "delimiter", value: character, start, end: index }); continue; }
-    while (index < source.length && !pdfWhitespace.test(source[index]!) && !pdfDelimiter.test(source[index]!)) index += 1;
-    const value = source.slice(start, index); tokens.push({ kind: /^[-+]?\d+(?:\.\d+)?$/u.test(value) ? "number" : "keyword", value, start, end: index });
-  }
-  return tokens;
-}
-
-function decodedPdfNames(source: string): string[] { return lexPdf(source).filter((token) => token.kind === "name" && ACTIVE_PDF_NAMES.has(token.value)).map((token) => token.value); }
-
 export type PdfObjectGraphScan = Readonly<{
-  directObjectCount: number;
-  compressedObjectCount: number;
-  objectStreamCount: number;
-  inflatedBytes: number;
-  activeNames: string[];
+  enumeratedObjectCount: number;
+  enumeratedObjectRefs: string[];
+  semanticSignals: string[];
 }>;
 
+const PDF_ACTION_TYPES = new Set(["JavaScript", "Launch", "SubmitForm", "ImportData", "GoToE", "Rendition", "Sound", "Movie"]);
+const pdfName = (name: string) => PDFName.of(name);
+const nameValue = (object: PDFObject | undefined): string | null => object instanceof PDFName ? object.decodeText() : null;
+
 /**
- * Inspects every physically present indirect object and every object contained in a
- * Flate object stream. It deliberately does not trust PDF.js convenience APIs:
- * xref streams may point at objects that those APIs do not expose (notably /Launch).
- * Inflating is bounded both per stream and cumulatively before any decoded bytes are
- * retained, so this scanner cannot turn a small PDF into an unbounded allocation.
+ * Loads the xref-aware object graph with pdf-lib. No byte-level PDF lexer is used:
+ * strings, comments, and arbitrary stream payloads therefore cannot manufacture
+ * security syntax. pdf-lib resolves xref and object streams before enumeration.
  */
-export function scanPdfObjectGraph(bytes: Buffer): PdfObjectGraphScan {
-  const source = bytes.toString("latin1");
-  const activeNames = new Set(decodedPdfNames(source));
-  const tokens = lexPdf(source);
-  const objects = tokens.flatMap((token, index) => token.kind === "number" && tokens[index + 1]?.kind === "number" && tokens[index + 2]?.kind === "keyword" && tokens[index + 2]?.value === "obj" ? [{ start: token.start, bodyStart: tokens[index + 2]!.end, tokenIndex: index + 3 }] : []);
-  if (objects.length > PDF_MAX_OBJECTS) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
-  let compressedObjectCount = 0;
-  let objectStreamCount = 0;
-  let inflatedBytes = 0;
-  for (let index = 0; index < objects.length; index += 1) {
-    const object = objects[index]!; const objectEnd = objects[index + 1]?.start ?? source.length;
-    const objectTokens = tokens.slice(object.tokenIndex).filter((token) => token.start < objectEnd);
-    const streamIndex = objectTokens.findIndex((token) => token.kind === "keyword" && token.value === "stream");
-    if (streamIndex < 0) continue;
-    const dictionaryTokens = objectTokens.slice(0, streamIndex);
-    const pairValue = (key: string) => { const keyIndex = dictionaryTokens.findIndex((token) => token.kind === "name" && token.value === key); return keyIndex >= 0 ? dictionaryTokens[keyIndex + 1] : undefined; };
-    if (pairValue("Type")?.kind !== "name" || pairValue("Type")?.value !== "ObjStm") continue;
-    objectStreamCount += 1;
-    const filter = pairValue("Filter");
-    if (objectStreamCount > PDF_MAX_OBJECT_STREAMS || filter?.kind !== "name" || !["FlateDecode", "Fl"].includes(filter.value)) {
-      throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
-    }
-    const length = Number.parseInt(pairValue("Length")?.value ?? "", 10);
-    const first = Number.parseInt(pairValue("First")?.value ?? "", 10);
-    const count = Number.parseInt(pairValue("N")?.value ?? "", 10);
-    if (!Number.isSafeInteger(length) || !Number.isSafeInteger(first) || !Number.isSafeInteger(count) || length < 1 || first < 1 || count < 1 || count > PDF_MAX_OBJECTS) {
-      throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
-    }
-    let payloadStart = objectTokens[streamIndex]!.end; while (payloadStart < bytes.length && /[\r\n ]/u.test(source[payloadStart]!)) payloadStart += 1;
-    const payload = bytes.subarray(payloadStart, payloadStart + length);
-    if (payload.length !== length || inflatedBytes >= PDF_MAX_OBJECT_STREAM_BYTES) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
-    let decoded: Buffer;
-    try {
-      decoded = inflateSync(payload, { maxOutputLength: PDF_MAX_OBJECT_STREAM_BYTES - inflatedBytes });
-    } catch {
-      throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
-    }
-    inflatedBytes += decoded.length;
-    const decodedSource = decoded.toString("latin1");
-    const header = decodedSource.slice(0, first).trim().split(/\s+/u);
-    if (header.length !== count * 2 || header.some((entry) => !/^\d+$/u.test(entry))) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
-    const offsets = header.filter((_entry, headerIndex) => headerIndex % 2 === 1).map((entry) => Number.parseInt(entry, 10));
-    if (offsets.some((offset, offsetIndex) => !Number.isSafeInteger(offset) || offset < 0 || offset >= decoded.length - first || (offsetIndex > 0 && offset <= offsets[offsetIndex - 1]!))) {
-      throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
-    }
-    compressedObjectCount += count;
-    if (objects.length + compressedObjectCount > PDF_MAX_OBJECTS) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
-    for (const name of decodedPdfNames(decodedSource.slice(first))) activeNames.add(name);
+export async function scanPdfObjectGraph(bytes: Buffer, signal?: AbortSignal): Promise<PdfObjectGraphScan> {
+  if (bytes.length > MAX_FILE_BYTES || signal?.aborted) throw new ApiError(signal?.aborted ? "TIMEOUT" : "SECURITY_MALICIOUS_DOCUMENT");
+  let pdf: PDFDocument;
+  try {
+    pdf = await PDFDocument.load(new Uint8Array(bytes), { ignoreEncryption: false, throwOnInvalidObject: true, updateMetadata: false, capNumbers: true });
+  } catch (error) {
+    if (error instanceof Error && /encrypted/iu.test(error.message)) throw new ApiError("PARSE_FILE_ENCRYPTED");
+    throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
   }
-  return { directObjectCount: objects.length, compressedObjectCount, objectStreamCount, inflatedBytes, activeNames: [...activeNames].sort() };
+  if (signal?.aborted) throw new ApiError("TIMEOUT");
+  if (pdf.isEncrypted) throw new ApiError("PARSE_FILE_ENCRYPTED");
+
+  const indirectObjects = pdf.context.enumerateIndirectObjects();
+  if (indirectObjects.length === 0) throw new ApiError("PARSE_FILE_CORRUPT");
+  if (indirectObjects.length > PDF_MAX_OBJECTS) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
+  const visitedObjects = new WeakSet<object>();
+  const semanticSignals = new Set<string>();
+  let maxDepth = 0;
+
+  const resolve = (object: PDFObject | undefined): PDFObject | undefined => {
+    if (!(object instanceof PDFRef)) return object;
+    const resolved = pdf.context.lookup(object);
+    if (!resolved) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
+    return resolved;
+  };
+  const dictName = (dict: PDFDict, key: string): string | null => nameValue(resolve(dict.get(pdfName(key))));
+  const visit = (object: PDFObject | undefined, depth: number): void => {
+    if (signal?.aborted) throw new ApiError("TIMEOUT");
+    if (!object) return;
+    maxDepth = Math.max(maxDepth, depth);
+    if (maxDepth > PDF_MAX_DICTIONARY_DEPTH) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
+    if (object instanceof PDFRef) { visit(resolve(object), depth + 1); return; }
+    if (typeof object === "object") { if (visitedObjects.has(object)) return; visitedObjects.add(object); }
+    if (object instanceof PDFStream) { visit(object.dict, depth + 1); return; }
+    if (object instanceof PDFArray) { for (const item of object.asArray()) visit(item, depth + 1); return; }
+    if (!(object instanceof PDFDict)) return;
+
+    const type = dictName(object, "Type");
+    const actionType = dictName(object, "S");
+    if (PDF_ACTION_TYPES.has(actionType ?? "")) semanticSignals.add(`action:${actionType}`);
+    if (type === "EmbeddedFile") semanticSignals.add("embedded-file");
+    if (type === "Catalog" && object.has(pdfName("OpenAction"))) semanticSignals.add("catalog:OpenAction");
+    if (object.has(pdfName("AA"))) semanticSignals.add("additional-actions");
+    if (type === "Annot" && object.has(pdfName("A"))) semanticSignals.add("annotation:action");
+    if (object.has(pdfName("EmbeddedFiles"))) semanticSignals.add("names:EmbeddedFiles");
+    if (object.has(pdfName("JavaScript"))) semanticSignals.add("names:JavaScript");
+    for (const [, value] of object.entries()) visit(value, depth + 1);
+  };
+  for (const [, object] of indirectObjects) visit(object, 0);
+  return {
+    enumeratedObjectCount: indirectObjects.length,
+    enumeratedObjectRefs: indirectObjects.map(([ref]) => ref.tag).sort(),
+    semanticSignals: [...semanticSignals].sort(),
+  };
 }
 
 type PdfSecurityPage = Readonly<{
@@ -201,9 +156,8 @@ function hasObjectEntries(value: object | null): boolean {
   return value !== null && Object.keys(value).length > 0;
 }
 
-export async function assertNoPdfActiveContent(document: PdfSecurityDocument, bytes: Buffer, activeAnnotationTypes: ReadonlySet<number>): Promise<void> {
-  const graph = scanPdfObjectGraph(bytes);
-  if (graph.activeNames.length > 0) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
+export async function assertNoPdfActiveContent(document: PdfSecurityDocument, graph: PdfObjectGraphScan, activeAnnotationTypes: ReadonlySet<number>): Promise<void> {
+  if (graph.semanticSignals.length > 0) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
   const [documentActions, attachments, openAction] = await Promise.all([
     document.getJSActions(), document.getAttachments(), document.getOpenAction(),
   ]);
@@ -217,9 +171,6 @@ export async function assertNoPdfActiveContent(document: PdfSecurityDocument, by
       throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
     }
   }
-  // Retain the old raw-name check as a cheap defence-in-depth signal. The object
-  // graph scan above is the security boundary for compressed object streams.
-  if (decodedPdfActiveNames(bytes).length > 0) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
 }
 
 export type ZipSafetyState = { count: number; total: number; seen: Set<string> };
@@ -240,8 +191,10 @@ export function assertDocxEntrySafe(metadata: ZipEntryMetadata, state: ZipSafety
 }
 
 async function parsePdf(input: ResumeFileInput): Promise<unknown> {
-  pdfSafetyScan(input.bytes);
   try {
+    // This strict, xref-aware parse is deliberately before PDF.js: disagreement
+    // (including a security-parser failure) fails closed and cannot import text.
+    const graph = await scanPdfObjectGraph(input.bytes, input.signal);
     const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
     const task = pdfjs.getDocument({
       data: new Uint8Array(input.bytes), isEvalSupported: false, disableFontFace: true,
@@ -256,7 +209,7 @@ async function parsePdf(input: ResumeFileInput): Promise<unknown> {
         pdfjs.AnnotationType.FILEATTACHMENT, pdfjs.AnnotationType.SOUND, pdfjs.AnnotationType.MOVIE,
         pdfjs.AnnotationType.SCREEN, pdfjs.AnnotationType.THREED,
       ]);
-      await assertNoPdfActiveContent(document, input.bytes, activeAnnotationTypes);
+      await assertNoPdfActiveContent(document, graph, activeAnnotationTypes);
       const blocks: unknown[] = [];
       const warnings: unknown[] = [];
       for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {

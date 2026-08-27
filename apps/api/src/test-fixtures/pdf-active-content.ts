@@ -1,7 +1,7 @@
 import { deflateSync } from "node:zlib";
 
 export type ActivePdfFixtureName = "javascript" | "hex-escaped-javascript" | "launch-open-action" | "embedded-file" | "indirect-javascript" | "page-javascript";
-export type CompressedObjectStreamFixtureName = "benign-compressed-object-stream" | "launch-compressed-object-stream" | "javascript-compressed-object-stream" | "attachment-compressed-object-stream" | "benign-escaped-objstm" | "launch-escaped-objstm" | "javascript-escaped-key" | "launch-double-escaped" | "launch-comment-whitespace" | "launch-escaped-filter" | "benign-literal-launch" | "benign-comment-javascript" | "launch-escaped-action";
+export type CompressedObjectStreamFixtureName = "benign-compressed-object-stream" | "launch-compressed-object-stream" | "javascript-compressed-object-stream" | "attachment-compressed-object-stream" | "benign-escaped-objstm" | "launch-escaped-objstm" | "javascript-escaped-key" | "launch-double-escaped" | "launch-comment-whitespace" | "launch-escaped-filter" | "benign-literal-launch" | "benign-comment-javascript" | "launch-escaped-action" | "stream-desync-before-objstm" | "stream-desync-percent" | "stream-desync-obj" | "stream-desync-objstm" | "stream-desync-flate-delimiter" | "multiple-object-streams-malicious-last" | "benign-binary-stream-and-objstm";
 
 type PdfVariant = Readonly<{
   catalogExtra?: string;
@@ -85,6 +85,7 @@ function objectStream(objects: readonly [number, string][]): { dictionary: strin
 
 /** A PDF 1.7 xref stream whose catalog is compressed in a Flate ObjStm. */
 export function compressedObjectStreamPdfFixture(name: CompressedObjectStreamFixtureName): Buffer {
+  if (name === "multiple-object-streams-malicious-last") return multipleObjectStreamsMaliciousLast();
   const benign = name.startsWith("benign-");
   const javascript = name === "javascript-compressed-object-stream" || name === "javascript-escaped-key";
   const attachment = name === "attachment-compressed-object-stream";
@@ -107,6 +108,8 @@ export function compressedObjectStreamPdfFixture(name: CompressedObjectStreamFix
     [7, pdfStream("attachment payload", "/Type /EmbeddedFile")],
   ]);
   let pdf = "%PDF-1.7\n";
+  const prelude = unreferencedStreamPrelude(name);
+  if (prelude) pdf += pdfObject(10, prelude);
   const offsets = new Map<number, number>();
   for (const id of [2, 3, 4, 5]) { offsets.set(id, Buffer.byteLength(pdf, "latin1")); pdf += pdfObject(id, direct.get(id)!); }
   offsets.set(9, Buffer.byteLength(pdf, "latin1"));
@@ -124,5 +127,54 @@ export function compressedObjectStreamPdfFixture(name: CompressedObjectStreamFix
   }
   const xref = Buffer.concat(rows);
   pdf += `${xrefId} 0 obj\n<< /Type /XRef /Size 10 /Root 1 0 R /W [1 4 2] /Index [0 10] /Length ${xref.length} >>\nstream\n${xref.toString("latin1")}\nendstream\nendobj\nstartxref\n${offsets.get(xrefId)}\n%%EOF\n`;
+  return Buffer.from(pdf, "latin1");
+}
+
+/** Deliberately unreferenced streams exercise stream-boundary handling before ObjStm parsing. */
+function unreferencedStreamPrelude(name: CompressedObjectStreamFixtureName): string | null {
+  const literalPayloads: Partial<Record<CompressedObjectStreamFixtureName, Buffer>> = {
+    "stream-desync-before-objstm": Buffer.from("(", "latin1"),
+    "stream-desync-percent": Buffer.from("%", "latin1"),
+    "stream-desync-obj": Buffer.from("obj", "latin1"),
+    "stream-desync-objstm": Buffer.from("/Type /ObjStm", "latin1"),
+    "benign-binary-stream-and-objstm": Buffer.from([0, 40, 37, 47, 255, 128]),
+  };
+  if (name === "stream-desync-flate-delimiter") {
+    const payload = deflateSync(Buffer.from("random delimiter payload: ()<>[]/% /Type /ObjStm", "latin1"));
+    return `<< /Filter /FlateDecode /Length ${payload.length} >>\nstream\n${payload.toString("latin1")}\nendstream`;
+  }
+  const payload = literalPayloads[name];
+  return payload ? `<< /Length ${payload.length} >>\nstream\n${payload.toString("latin1")}\nendstream` : null;
+}
+
+/** Two xref-addressed ObjStm objects: only the last contains the catalog and Launch action. */
+function multipleObjectStreamsMaliciousLast(): Buffer {
+  const harmless = objectStream([[11, "<< /Producer (benign object stream) >>"]]);
+  const malicious = objectStream([[1, "<< /Type /Catalog /Pages 2 0 R /OpenAction 6 0 R >>"], [6, "<< /S /Launch /F (synthetic.exe) >>"]]);
+  const direct = new Map<number, string>([
+    [2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>"],
+    [3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>"],
+    [4, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"],
+    [5, pdfStream("BT /F1 12 Tf 72 720 Td (Compressed object stream resume text) Tj ET")],
+  ]);
+  let pdf = "%PDF-1.7\n";
+  const offsets = new Map<number, number>();
+  for (const id of [2, 3, 4, 5]) { offsets.set(id, Buffer.byteLength(pdf, "latin1")); pdf += pdfObject(id, direct.get(id)!); }
+  for (const [id, stream] of [[9, harmless], [10, malicious]] as const) {
+    offsets.set(id, Buffer.byteLength(pdf, "latin1"));
+    pdf += pdfObject(id, `${stream.dictionary}\nstream\n${stream.bytes.toString("latin1")}\nendstream`);
+  }
+  const xrefId = 8; offsets.set(xrefId, Buffer.byteLength(pdf, "latin1"));
+  const compressed = new Map([[1, [10, 0]], [6, [10, 1]], [11, [9, 0]]]);
+  const rows: Buffer[] = [];
+  for (let id = 0; id < 12; id += 1) {
+    if (id === 0) rows.push(Buffer.from([0, 0, 0, 0, 0, 255, 255]));
+    else if (compressed.has(id)) { const row = Buffer.alloc(7); const [streamId, index] = compressed.get(id)!; row[0] = 2; row.writeUInt32BE(streamId!, 1); row.writeUInt16BE(index!, 5); rows.push(row); }
+    else if (!offsets.has(id)) rows.push(Buffer.alloc(7));
+    else { const row = Buffer.alloc(7); row[0] = 1; row.writeUInt32BE(offsets.get(id)!, 1); rows.push(row); }
+  }
+  const xref = Buffer.concat(rows);
+  pdf += pdfObject(xrefId, `<< /Type /XRef /Size 12 /Root 1 0 R /W [1 4 2] /Index [0 12] /Length ${xref.length} >>\nstream\n${xref.toString("latin1")}\nendstream`);
+  pdf += `startxref\n${offsets.get(xrefId)}\n%%EOF\n`;
   return Buffer.from(pdf, "latin1");
 }
