@@ -70,7 +70,7 @@ function warning(code: string, message: string, severity: "warning" | "review_re
 export function pdfSafetyScan(bytes: Buffer): void {
   const source = bytes.toString("latin1");
   const objectCount = (source.match(/\bobj\b/gu) ?? []).length;
-  if (objectCount > PDF_MAX_OBJECTS || /\/(?:JavaScript|JS|Launch|EmbeddedFile|SubmitForm)\b/gu.test(source)) {
+  if (objectCount > PDF_MAX_OBJECTS) {
     throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
   }
   let depth = 0;
@@ -81,6 +81,50 @@ export function pdfSafetyScan(bytes: Buffer): void {
     if (depth < 0 || maxDepth > PDF_MAX_DICTIONARY_DEPTH) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
   }
   if (/\/Encrypt\b/gu.test(source)) throw new ApiError("PARSE_FILE_ENCRYPTED");
+}
+
+export function decodedPdfActiveNames(bytes: Buffer): string[] {
+  const source = bytes.toString("latin1");
+  const names = new Set<string>();
+  for (const match of source.matchAll(/\/([^\s<>[\](){}%/]+)/gu)) {
+    const decoded = match[1]!.replace(/#([0-9a-f]{2})/giu, (_token, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)));
+    if (["JavaScript", "JS", "Launch", "EmbeddedFile", "OpenAction", "SubmitForm"].includes(decoded)) names.add(decoded);
+  }
+  return [...names];
+}
+
+type PdfSecurityPage = Readonly<{
+  getJSActions(): Promise<object | null>;
+  getAnnotations(options?: { intent?: string }): Promise<Array<{ annotationType?: number }>>;
+}>;
+
+type PdfSecurityDocument = Readonly<{
+  numPages: number;
+  getJSActions(): Promise<object | null>;
+  getAttachments(): Promise<object | null>;
+  getOpenAction(): Promise<object | null>;
+  getPage(pageNumber: number): Promise<PdfSecurityPage>;
+}>;
+
+function hasObjectEntries(value: object | null): boolean {
+  return value !== null && Object.keys(value).length > 0;
+}
+
+export async function assertNoPdfActiveContent(document: PdfSecurityDocument, bytes: Buffer, activeAnnotationTypes: ReadonlySet<number>): Promise<void> {
+  const [documentActions, attachments, openAction] = await Promise.all([
+    document.getJSActions(), document.getAttachments(), document.getOpenAction(),
+  ]);
+  if (hasObjectEntries(documentActions) || hasObjectEntries(attachments) || hasObjectEntries(openAction)) {
+    throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
+  }
+  for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
+    const page = await document.getPage(pageNumber);
+    const [pageActions, annotations] = await Promise.all([page.getJSActions(), page.getAnnotations({ intent: "display" })]);
+    if (hasObjectEntries(pageActions) || annotations.some((annotation) => annotation.annotationType !== undefined && activeAnnotationTypes.has(annotation.annotationType))) {
+      throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
+    }
+  }
+  if (decodedPdfActiveNames(bytes).length > 0) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
 }
 
 export type ZipSafetyState = { count: number; total: number; seen: Set<string> };
@@ -113,6 +157,11 @@ async function parsePdf(input: ResumeFileInput): Promise<unknown> {
     try {
       const document = await task.promise;
       if (document.numPages > PDF_MAX_PAGES) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
+      const activeAnnotationTypes = new Set([
+        pdfjs.AnnotationType.FILEATTACHMENT, pdfjs.AnnotationType.SOUND, pdfjs.AnnotationType.MOVIE,
+        pdfjs.AnnotationType.SCREEN, pdfjs.AnnotationType.THREED,
+      ]);
+      await assertNoPdfActiveContent(document, input.bytes, activeAnnotationTypes);
       const blocks: unknown[] = [];
       const warnings: unknown[] = [];
       for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {

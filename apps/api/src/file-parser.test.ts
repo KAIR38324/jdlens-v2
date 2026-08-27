@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 import { ApiError } from "./errors.js";
-import { assertDocxEntrySafe, parseDocxXml, parseResumeFile, pdfSafetyScan, type ZipSafetyState } from "./file-parser.js";
+import { assertDocxEntrySafe, decodedPdfActiveNames, parseDocxXml, parseResumeFile, pdfSafetyScan, type ZipSafetyState } from "./file-parser.js";
+import { activePdfFixture, type ActivePdfFixtureName } from "./test-fixtures/pdf-active-content.js";
 
 const fixtureRoot = resolve(import.meta.dirname, "../../../packages/contracts/fixtures/v2/api-03");
 function fixture(name: string): { fileName: string; mediaType: string; contentBase64: string; options: Record<string, unknown> } {
@@ -36,8 +37,7 @@ test("DOCX ZIP metadata policy blocks traversal, duplicate entries, encryption, 
   }
 });
 
-test("PDF resource and active-content policy distinguishes malicious, encrypted, corrupt, and no-text inputs", async () => {
-  assert.throws(() => pdfSafetyScan(Buffer.from("%PDF-1.7 /JavaScript /JS")), (error: unknown) => error instanceof ApiError && error.code === "SECURITY_MALICIOUS_DOCUMENT");
+test("PDF resource policy distinguishes depth, encrypted, and corrupt inputs", async () => {
   assert.throws(() => pdfSafetyScan(Buffer.from(`%PDF-1.7 ${"<<".repeat(201)}`)), (error: unknown) => error instanceof ApiError && error.code === "SECURITY_MALICIOUS_DOCUMENT");
   await assert.rejects(
     parseResumeFile({ fileName: "encrypted.pdf", mediaType: "application/pdf", bytes: Buffer.from("%PDF-1.7 /Encrypt"), signal: new AbortController().signal }),
@@ -47,6 +47,36 @@ test("PDF resource and active-content policy distinguishes malicious, encrypted,
     parseResumeFile({ fileName: "corrupt.pdf", mediaType: "application/pdf", bytes: Buffer.from("%PDF-1.7 invalid"), signal: new AbortController().signal }),
     (error: unknown) => error instanceof ApiError && error.code === "PARSE_FILE_CORRUPT",
   );
+});
+
+test("parseable malicious PDFs hit parser-level JavaScript, page action, attachment, indirect object, and defensive Name checks", async () => {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const names: ActivePdfFixtureName[] = ["javascript", "hex-escaped-javascript", "launch-open-action", "embedded-file", "indirect-javascript", "page-javascript"];
+  for (const name of names) {
+    const bytes = activePdfFixture(name);
+    const task = pdfjs.getDocument({ data: new Uint8Array(bytes), isEvalSupported: false, disableFontFace: true, useWorkerFetch: false, disableAutoFetch: true, disableStream: true });
+    try {
+      const document = await task.promise;
+      assert.equal(document.numPages, 1, `${name} must be a genuinely parseable PDF`);
+      const page = await document.getPage(1);
+      const signals = {
+        documentActions: await document.getJSActions(),
+        attachments: await document.getAttachments(),
+        openAction: await document.getOpenAction(),
+        pageActions: await page.getJSActions(),
+        decodedNames: decodedPdfActiveNames(bytes),
+      };
+      if (name === "javascript" || name === "hex-escaped-javascript" || name === "indirect-javascript") assert.ok(signals.documentActions, name);
+      if (name === "embedded-file") assert.ok(signals.attachments, name);
+      if (name === "page-javascript") assert.ok(signals.pageActions, name);
+      if (name === "launch-open-action") assert.deepEqual(signals.decodedNames.sort(), ["Launch", "OpenAction"], name);
+    } finally { await task.destroy(); }
+    await assert.rejects(
+      parseResumeFile({ fileName: `${name}.pdf`, mediaType: "application/pdf", bytes, signal: new AbortController().signal }),
+      (error: unknown) => error instanceof ApiError && error.code === "SECURITY_MALICIOUS_DOCUMENT",
+      `${name} must reach active-content rejection rather than corrupt-file fallback`,
+    );
+  }
 });
 
 test("file parsing observes cancellation and never needs a filesystem path", async () => {
