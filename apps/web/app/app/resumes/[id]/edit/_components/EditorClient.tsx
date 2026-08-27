@@ -375,6 +375,7 @@ export function EditorClient() {
           <label className="flex items-center gap-1 text-xs">
             模板
             <select
+              aria-label="模板"
               className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
               value={draft.presentation.templateId}
               onChange={(event) => runCommand(createTemplateCommand(event.target.value))}
@@ -389,6 +390,7 @@ export function EditorClient() {
           <label className="flex items-center gap-1 text-xs">
             纸张
             <select
+              aria-label="纸张"
               className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
               value={draft.presentation.paper}
               onChange={(event) =>
@@ -426,7 +428,12 @@ export function EditorClient() {
         <div className="hidden lg:block">
           <div className="sticky top-6">
             <p className="jd-eyebrow mb-2">实时预览（{template?.name ?? draft.presentation.templateId}）</p>
-            <div className="max-h-[80vh] overflow-auto rounded-[var(--radius)] border border-hairline bg-[var(--paper)] p-4">
+            <div
+              className="max-h-[80vh] overflow-auto rounded-[var(--radius)] border border-hairline bg-[var(--paper)] p-4"
+              role="region"
+              aria-label="实时预览滚动区"
+              tabIndex={0}
+            >
               <ResumePaper
                 model={buildRenderModel(draft.content, draft.presentation)}
                 mode="flow"

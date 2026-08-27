@@ -244,6 +244,9 @@ export function PreviewClient() {
         <div
           ref={scrollRef}
           className="max-h-[calc(100vh-8rem)] overflow-auto bg-[var(--paper)] px-4 py-6 print-area"
+          role="region"
+          aria-label="预览滚动区"
+          tabIndex={0}
         >
           <PreviewPage model={model} zoom={zoom} pageCount={pageCount} measureRef={measureRef} />
           <p className="no-print mt-3 text-center text-[11px] text-ink-soft">

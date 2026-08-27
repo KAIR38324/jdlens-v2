@@ -277,14 +277,20 @@ export function WizardClient() {
             client={getContractClient()}
             gateway={gateway}
             outputLanguage={draft.language === "en-US" ? "en-US" : "zh-CN"}
-            factualContext={[
-              {
-                entityId: draft.taskId,
-                itemId: assistRequest.itemId,
-                fieldPath: assistRequest.fieldPath,
-                text: assistRequest.currentValue,
-              },
-            ]}
+            factualContext={
+              // The frozen schema requires text minLength 1; an empty field
+              // means "no existing draft", so the entry is omitted entirely.
+              assistRequest.currentValue.trim()
+                ? [
+                    {
+                      entityId: draft.taskId,
+                      itemId: assistRequest.itemId,
+                      fieldPath: assistRequest.fieldPath,
+                      text: assistRequest.currentValue,
+                    },
+                  ]
+                : []
+            }
             onClose={() => setAssistRequest(null)}
           />
         ) : aiProvider === null ? (

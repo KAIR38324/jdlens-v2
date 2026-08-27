@@ -156,7 +156,7 @@ export default function LandingPage() {
                   <ResumePaper
                     model={buildRenderModel(sampleContent, SAMPLE_PRESENTATION)}
                     mode="page"
-                    scale={0.52}
+                    scale={0.42}
                     className="origin-top-left"
                   />
                 </div>
@@ -169,7 +169,7 @@ export default function LandingPage() {
                   <ResumePaper
                     model={buildRenderModel(sampleContent, SAMPLE_PRESENTATION_ENGINEERING)}
                     mode="page"
-                    scale={0.52}
+                    scale={0.42}
                     className="origin-top-left"
                   />
                 </div>

@@ -1,0 +1,266 @@
+import { expect, test } from "@playwright/test";
+import {
+  MOCK_SCENARIO_KEY,
+  createMasterViaWizard,
+  dismissDraftDialog,
+  expectNoHorizontalOverflow,
+  seedAiProvider,
+  watchConsoleErrors,
+} from "./helpers";
+
+/**
+ * M1 end-to-end flows. Each test runs in a fresh browser context (isolated
+ * IndexedDB), so flows that need a master resume drive the real wizard.
+ * AI flows select mock-server scenarios via localStorage (X-Mock-Scenario).
+ */
+
+test.describe("M1 核心闭环", () => {
+  test("1. 无 AI 创建母版（完整向导 → 唯一母版 → 编辑器）", async ({ page }) => {
+    const consoleWatch = watchConsoleErrors(page);
+    const id = await createMasterViaWizard(page, { summary: "五年全栈经验，关注可观测性。" });
+    // 创建后直接落在真实编辑器
+    await expect(page.getByRole("button", { name: /^撤销/ })).toBeVisible();
+    await expect(page.getByLabel("简历名称")).toHaveValue("E2E 母版");
+    // 完成事务只创建一份母版
+    await page.goto("/app/resumes");
+    await expect(page.getByRole("list", { name: "简历列表" }).getByRole("listitem")).toHaveCount(1);
+    await expect(page.getByText("母版").first()).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    expect(consoleWatch.errors).toEqual([]);
+    expect(id).toBeTruthy();
+  });
+
+  test("2. 向导中断后恢复全部字段与最后步骤", async ({ page }) => {
+    await page.goto("/app/resumes/new");
+    await dismissDraftDialog(page);
+    await page.getByLabel("母版名称").fill("中断恢复母版");
+    await page.getByLabel("姓名").fill("张三");
+    await page.getByLabel("个人总结").fill("三年前端经验。");
+    await page.getByRole("button", { name: "下一步" }).click();
+    // 等到步骤 2 再刷新（自动保存在每次有效修改后触发）
+    await expect(page.getByText(/第 2 \/ 7 步/)).toBeVisible();
+    await page.waitForTimeout(800);
+
+    await page.reload();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText(/未完成的母版向导草稿/)).toBeVisible();
+    await dialog.getByRole("button", { name: "继续上次草稿" }).click();
+    // 恢复到最后步骤（第 2 步）
+    await expect(page.getByText(/第 2 \/ 7 步/)).toBeVisible();
+    // 回到第 1 步验证字段完整恢复
+    await page.getByRole("button", { name: "1. 目标与基本信息" }).click();
+    await expect(page.getByLabel("母版名称")).toHaveValue("中断恢复母版");
+    await expect(page.getByLabel("姓名")).toHaveValue("张三");
+    await expect(page.getByLabel("个人总结")).toHaveValue("三年前端经验。");
+  });
+
+  test("3. 丢弃草稿后从零开始", async ({ page }) => {
+    await page.goto("/app/resumes/new");
+    await dismissDraftDialog(page);
+    await page.getByLabel("母版名称").fill("将被丢弃的草稿");
+    await page.getByLabel("姓名").fill("李四");
+    await page.waitForTimeout(800);
+    await page.reload();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "丢弃草稿，重新开始" }).click();
+    await expect(page.getByLabel("母版名称")).toHaveValue("");
+    // 再次刷新不再出现草稿提示
+    await page.reload();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("4. 编辑 → 去抖自动保存 → 刷新恢复", async ({ page }) => {
+    const id = await createMasterViaWizard(page);
+    const summary = page.getByRole("group", { name: "简历内容编辑" }).getByLabel("个人总结");
+    await summary.click();
+    await summary.fill("八年经验，主导过三次大型重构。");
+    await summary.blur();
+    await expect(page.getByText("已保存").first()).toBeVisible({ timeout: 5000 });
+    await page.reload();
+    await expect(
+      page.getByRole("group", { name: "简历内容编辑" }).getByLabel("个人总结"),
+    ).toHaveValue("八年经验，主导过三次大型重构。");
+    expect(page.url()).toContain(`/app/resumes/${id}/edit`);
+  });
+
+  test("5. 切换两个模板，正文不变", async ({ page }) => {
+    await createMasterViaWizard(page, { summary: "模板切换正文校验文本。" });
+    const editor = page.getByRole("group", { name: "简历内容编辑" });
+    await expect(editor.getByLabel("个人总结")).toHaveValue("模板切换正文校验文本。");
+    await page.getByLabel("模板", { exact: true }).selectOption("template-engineering");
+    await expect(page.getByText(/实时预览（/).first()).toBeVisible();
+    // 正文不变
+    await expect(editor.getByLabel("个人总结")).toHaveValue("模板切换正文校验文本。");
+    await expect(editor.getByLabel("姓名")).toHaveValue("测试用户");
+    // 撤销模板切换
+    await page.getByRole("button", { name: /^撤销/ }).click();
+    await expect(page.getByLabel("模板", { exact: true })).toHaveValue("template-ats");
+  });
+
+  test("6. 预览：A4/Letter、缩放、分页与 PDF 导出入口", async ({ page }) => {
+    const id = await createMasterViaWizard(page, {
+      summary: "可搜索的中文与 English mixed summary，用于预览与打印验证。".repeat(3),
+    });
+    await page.addInitScript(() => {
+      (window as unknown as { __printCalled: number }).__printCalled = 0;
+      window.print = () => {
+        (window as unknown as { __printCalled: number }).__printCalled += 1;
+      };
+    });
+    await page.goto(`/app/resumes/${id}/preview`);
+    // 纸张切换（ATS 模板同时支持 A4/Letter）
+    await page.getByLabel("纸张").selectOption("Letter");
+    await expect(page.locator("style").first()).toBeAttached();
+    // 缩放控件
+    await page.getByRole("button", { name: "实际大小" }).click();
+    await page.getByRole("button", { name: "适宽" }).click();
+    // LayoutIssue 面板存在且可操作
+    await expect(page.getByText(/布局检查/).first()).toBeVisible();
+    // PDF 导出触发打印（headless 下用桩验证调用，而非真弹打印对话框）
+    await page.getByRole("button", { name: "导出 PDF" }).click();
+    const printCalled = await page.evaluate(
+      () => (window as unknown as { __printCalled: number }).__printCalled,
+    );
+    expect(printCalled).toBe(1);
+    await expectNoHorizontalOverflow(page);
+  });
+
+  test("7. 导出备份 → 清除数据 → 检查 → 替换恢复", async ({ page }) => {
+    await createMasterViaWizard(page, { name: "备份恢复母版", summary: "备份恢复验证内容。" });
+    await page.goto("/app/data");
+    // 导出
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "导出备份 ZIP" }).click();
+    const download = await downloadPromise;
+    const path = await download.path();
+    expect(path).toBeTruthy();
+    await expect(page.getByText(/上次导出：/).first()).toBeVisible();
+    // 清除（等待清除事务完成再离开页面）
+    await page.getByRole("button", { name: "清除全部业务数据…" }).click();
+    await page.getByRole("button", { name: "永久清除" }).click();
+    await expect(page.getByText(/业务数据已清除/)).toBeVisible();
+    await page.goto("/app/resumes");
+    await expect(page.getByText(/还没有简历|没有结果/).first()).toBeVisible();
+    // 恢复（替换模式）
+    await page.goto("/app/data");
+    const chooser = page.getByLabel("选择备份 ZIP 文件");
+    await chooser.setInputFiles({
+      name: "backup.zip",
+      mimeType: "application/zip",
+      buffer: Buffer.from(await (await import("node:fs/promises")).readFile(path!)),
+    });
+    await expect(page.getByText("检查通过")).toBeVisible({ timeout: 15000 });
+    await page.getByRole("radio", { name: /替换/ }).check();
+    await page.getByRole("button", { name: "确认恢复" }).click();
+    await page.getByRole("button", { name: "开始恢复" }).click();
+    await expect(page.getByText(/完整性复核：通过/)).toBeVisible({ timeout: 15000 });
+    // 母版回来了
+    await page.goto("/app/resumes");
+    await expect(page.getByText("备份恢复母版")).toBeVisible();
+  });
+
+  test("8. 资产库：搜索、归档、恢复、删除与会话撤销", async ({ page }) => {
+    await createMasterViaWizard(page, { name: "资产库母版", summary: "独特关键词：可观测性布道师。" });
+    await page.goto("/app/resumes");
+    // 搜索命中正文
+    await page.getByLabel("搜索").fill("可观测性布道师");
+    await expect(page.getByText("资产库母版")).toBeVisible();
+    // 无结果 → 一键清除
+    await page.getByLabel("搜索").fill("绝不可能命中的词");
+    await expect(page.getByText(/没有结果/)).toBeVisible();
+    await page.getByRole("button", { name: "清除搜索与筛选" }).click();
+    await expect(page.getByText("资产库母版")).toBeVisible();
+    // 归档 → 显示已归档 → 恢复
+    await page.getByRole("button", { name: "归档" }).first().click();
+    await page.getByLabel("显示已归档").check();
+    await expect(page.getByText("已归档").first()).toBeVisible();
+    await page.getByRole("button", { name: "恢复" }).first().click();
+    await expect(page.getByText("资产库母版")).toBeVisible();
+    // 删除（确认）→ 会话内撤销
+    await page.getByRole("button", { name: "删除" }).first().click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: /确认删除/ }).click();
+    await expect(page.getByText(/还没有简历|没有结果/).first()).toBeVisible();
+    await page.getByRole("button", { name: "撤销" }).click();
+    await expect(page.getByText("资产库母版")).toBeVisible();
+  });
+});
+
+test.describe("API-02 Mock 与 AI 候选审核", () => {
+  test("9. Mock 成功 / 错误 / 取消，候选未经确认不写入", async ({ page }) => {
+    // 成功：候选出现，未采用前不写入
+    await page.addInitScript(
+      ([key]) => window.localStorage.setItem(key as string, "api-02-stream-complete"),
+      [MOCK_SCENARIO_KEY],
+    );
+    await page.goto("/app/resumes/new");
+    await dismissDraftDialog(page);
+    // M1 没有 AI 设置界面（F12 随 M2）：直接向 secrets 库预置提供方并重载
+    await seedAiProvider(page);
+    await page.reload();
+    await dismissDraftDialog(page);
+    await page.getByLabel("母版名称").fill("AI 母版");
+    await page.getByLabel("姓名").fill("王五");
+    await page.getByRole("button", { name: "让 AI 给出候选" }).first().click();
+    await page.getByRole("button", { name: "生成候选" }).click();
+    const reviewRegion = page.getByRole("region", { name: /AI 候选审核区/ });
+    await expect(reviewRegion.getByText(/AI 候选 · 证据等级/).first()).toBeVisible({ timeout: 15000 });
+    // 未经确认不写入草稿
+    await expect(page.getByRole("textbox", { name: "个人总结" })).toHaveValue("");
+    // 采用第一条候选 → 写入
+    await reviewRegion.getByRole("button", { name: "采用" }).first().click();
+    await expect(page.getByRole("textbox", { name: "个人总结" })).not.toHaveValue("");
+  });
+
+  test("9b. Mock 错误：结构化失败呈现，流程可继续", async ({ page }) => {
+    await page.addInitScript(
+      ([key]) => window.localStorage.setItem(key as string, "api-02-retryable-error"),
+      [MOCK_SCENARIO_KEY],
+    );
+    await page.goto("/app/resumes/new");
+    await dismissDraftDialog(page);
+    await seedAiProvider(page);
+    await page.reload();
+    await dismissDraftDialog(page);
+    await page.getByLabel("母版名称").fill("AI 错误母版");
+    await page.getByLabel("姓名").fill("王五");
+    await page.getByRole("button", { name: "让 AI 给出候选" }).first().click();
+    await page.getByRole("button", { name: "生成候选" }).click();
+    await expect(page.getByText(/生成失败|可以重试|检查 AI 配置/).first()).toBeVisible({ timeout: 15000 });
+    // 错误后仍可手工继续（AI 不可用不阻塞流程）
+    await expect(page.getByRole("button", { name: "下一步" })).toBeEnabled();
+  });
+
+  test("9c. Mock 取消：用户取消后呈现取消态", async ({ page }) => {
+    await page.addInitScript(
+      ([key]) => window.localStorage.setItem(key as string, "api-02-stream-cancelled"),
+      [MOCK_SCENARIO_KEY],
+    );
+    await page.goto("/app/resumes/new");
+    await dismissDraftDialog(page);
+    await seedAiProvider(page);
+    await page.reload();
+    await dismissDraftDialog(page);
+    await page.getByLabel("母版名称").fill("AI 取消母版");
+    await page.getByLabel("姓名").fill("王五");
+    await page.getByRole("button", { name: "让 AI 给出候选" }).first().click();
+    await page.getByRole("button", { name: "生成候选" }).click();
+    await page.getByRole("button", { name: "取消", exact: true }).click();
+    await expect(page.getByText(/已取消/).first()).toBeVisible({ timeout: 15000 });
+  });
+
+  test("10. IndexedDB 不可用时给出真实限制而非假界面", async ({ context, page }) => {
+    await context.addInitScript(() => {
+      Object.defineProperty(window, "indexedDB", { value: undefined, configurable: true });
+    });
+    await page.goto("/app");
+    await expect(page.getByText("无法进入工作台")).toBeVisible();
+    await expect(page.getByText(/本地存储不可用/)).toBeVisible();
+    // 提供真实解决办法与重新检测
+    await expect(page.getByRole("button", { name: "重新检测" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "返回首页" })).toBeVisible();
+  });
+});

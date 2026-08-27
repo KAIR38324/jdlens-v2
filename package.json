@@ -28,6 +28,9 @@
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild"
-    ]
+    ],
+    "overrides": {
+      "playwright-core": "1.59.0"
+    }
   }
 }

@@ -170,7 +170,9 @@ export async function runFieldAssist(options: RunAssistOptions): Promise<AssistS
           fieldPath: options.fieldPath,
           currentValue: options.currentValue,
           factualContext: options.factualContext,
-          instruction: options.instruction,
+          // Frozen schema requires instruction minLength 1 — a blank input in
+          // the panel means "use your judgement", mapped to a neutral default.
+          instruction: options.instruction.trim() || "基于给定事实生成候选，不要虚构经历或数据。",
         },
       },
       {
