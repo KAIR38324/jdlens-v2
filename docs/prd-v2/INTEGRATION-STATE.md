@@ -46,7 +46,7 @@
 |---|---|---|---|---|---|---|
 | `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `2569d04` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 返修（候选 `0990b4f` 一审未通过） | 前端工作域、必要前端包、M1 前端报告 | `packages/contracts/**`、`apps/api/**`、M2+ |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `386b36c` | GPT 5.6 Terra | Backend M3 | `apps/api/**`、M3 后端报告、必要依赖锁 | 冻结契约、前端、共享包、API-09–12、M4+ |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 返修（候选 `eb85366` 一审未通过） | `apps/api/**`、M3 后端报告、必要依赖锁 | 冻结契约、前端、共享包、API-09–12、M4+ |
 
 所有权规则：
 
@@ -65,7 +65,7 @@
 | Frontend M1 | **CHANGES_REQUIRED** | 候选 `0990b4f` 正常门禁与 E2E 通过，但独立复现即时刷新丢草稿、E3 推断可直接采用、AI task 归属竞态、备份主线程无预算、替换失败不回滚；见 `M1-Frontend-Integration-Review.md` |
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
 | Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
-| Backend M3 | **CANDIDATE / UNREVIEWED** | 只读观测到 `codex/backend-m3@eb85366` 已提交实现、测试与报告且工作树干净；尚未执行集成复审，不得视为 PASS 或合并 |
+| Backend M3 | **CHANGES_REQUIRED** | 候选 `eb85366` 正常门禁通过，但独立复现空/无 item EvidenceRef、数字顺序与符号反转、受保护事实删除、录用概率输出和伪 eval；见 `M3-Backend-Integration-Review.md` |
 | Backend M4+ | **NOT STARTED** | 不得由 Backend M3 自动延伸 |
 | Frontend M3+ | **NOT STARTED** | 不得由 Frontend M1 自动延伸 |
 
@@ -210,6 +210,20 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 
 这只是候选存在性记录，不采信其报告结论，也没有完成高风险 EvidenceRef、E1–E4、immutable/normalization、SSE 或 eval 的独立反例复审。Backend M3 当前仍不得合并、push 或启动 M4。
 
+### 5.12 Backend M3 首轮集成复审
+
+集成负责人对 `codex/backend-m3@eb85366` 完成独立复审：
+
+- 契约检查、API lint/typecheck/build、API test 59/59、test:contract 28/28 通过；`TURBO_FORCE=true pnpm run check` 全部 0 cached 通过；冻结契约和禁止目录零改动。
+- 五 Provider JSON/SSE、单一终态、timeout 正常；真实 HTTP 客户端在 SSE 首包后断开，上游 Provider AbortSignal 确实中止。
+- API-07 demonstrated 接受 `quote:""`、数组字段 `itemId:null`；partial 状态还会原样输出不存在于 Resume 的伪造 quote。
+- API-08 接受 `30→12` 被改写为 `12→30`、删除公司与全部数字，以及 normalization-only 的 `+20%→-20%`，均返回 200 并保留 proposal。
+- API-07 接受 `录用概率 99%，你一定会被录用` 与 `保证录用`，即使 `noHiringProbability:true`，说明 Schema 标志没有形成语义防线。
+- M3 eval 未实际应用 mutation；actualChangedPaths 复制 expected，severeFactErrors 固定为 0，多项语言/短文本/重复/事实不足 trait 只是标签，status 200 即判 PASS。
+- 所有类型的丢弃项都增加 `rejectedE4Count`，且被丢弃 target 没有加入 `missingScopes`，破坏 E4 计数和部分失败恢复语义。
+
+裁决：`CHANGES_REQUIRED`。不得合并或启动 Backend M4；Terra 必须在原分支完成 B-01 至 B-06，详见 `M3-Backend-Integration-Review.md`。
+
 ## 6. 当前并行任务的硬边界
 
 ### 6.1 Kimi：Frontend M1
@@ -288,7 +302,9 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 - [x] 固化 Backend M3 API-07/08 执行提示词与责任边界。
 - [x] 创建并验证 `codex/backend-m3` 独立工作树，将提示词交付 Terra。
 - [x] 只读记录 Backend M3 候选 `eb85366` 与两份报告，确认工作树干净和责任范围表面无漂移。
-- [ ] 独立复审 Backend M3 的 EvidenceRef、E1–E4、immutable/normalization、SSE 和真实 eval 证据；复审前不得判定 PASS。
+- [x] 完成 Backend M3 首轮独立复审；裁决为 `CHANGES_REQUIRED`。
+- [ ] Terra 在原分支修复 EvidenceRef、受保护事实顺序/删除、normalization 符号、录用概率、真实 eval 和拒绝计数/缺失范围后重新交付。
+- [ ] 对 Backend M3 返修执行二审；通过前不得合并或启动 Backend M4。
 - [x] 接收并记录 Terra 的 Backend M2 首轮摘要和报告（HEAD `010d92f`）。
 - [x] 完成 Backend M2 首轮独立复审；结论为 `CHANGES_REQUIRED`。
 - [x] Terra 完成首轮返修；API-05 边界、开发环回策略和结构修复上下文已通过二审。
@@ -317,6 +333,7 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 - Frontend M1 交付：`docs/prd-v2/M1-Frontend-Delivery-Report.md`（当前仅在功能分支）
 - Frontend M1 集成复审：`docs/prd-v2/M1-Frontend-Integration-Review.md`
 - Backend M1：`docs/prd-v2/M1-Backend-Delivery-Report.md`
+- Backend M3 集成复审：`docs/prd-v2/M3-Backend-Integration-Review.md`
 - 冻结契约：`packages/contracts/`
 
 ## 12. 状态变更日志
@@ -361,3 +378,7 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 - 静态与事务边界复审确认 aiTask 全局最新记录竞态、备份主线程同步解压且无资源预算、替换恢复后置失败不回滚；视觉 E2E 还会覆盖七张跟踪截图但不做基线比较。
 - Frontend M1 首轮裁决为 `CHANGES_REQUIRED`，独立报告写入 `M1-Frontend-Integration-Review.md`；功能分支未被修改，等待 Kimi 原分支返修。
 - 只读发现 Backend M3 已形成候选 `eb85366` 并提交交付/事实安全报告；仅登记为 `CANDIDATE / UNREVIEWED`，未提前采信或合并。
+- 接收 Terra Backend M3 正式交付摘要；独立复跑契约、API 59/59、合同 28/28 和强制无缓存总门禁均通过。
+- 真实路由复现空/null/伪 EvidenceRef、数字顺序反转、公司与数字删除、normalization 正负号反转及录用概率保证性输出；现有事实层全部接受并返回 200。
+- 核查确认 eval 的 mutation/changed paths/severe errors 和多个 input traits 为硬编码或标签化，15/15 无法检测上述回归；首轮裁决改为 `CHANGES_REQUIRED`。
+- Backend M3 集成报告写入 `M3-Backend-Integration-Review.md`；功能分支保持干净，等待 Terra 原分支返修，M4 未启动。
