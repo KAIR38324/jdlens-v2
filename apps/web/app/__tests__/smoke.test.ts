@@ -4,11 +4,10 @@ import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * M0 冒烟测试（静态分析方案）。
+ * 冒烟测试（静态分析方案）。
  *
- * 说明：当前依赖中未安装 @testing-library/react 与 jsdom（按约定不新增安装），
- * 因此以「读取页面源码 + 断言关键字符串」替代渲染断言，覆盖 PRD F01 的硬性要点。
- * M1 补齐渲染环境后应升级为真实渲染测试。
+ * 渲染级行为测试见同目录的 wizard.test.tsx 等组件测试；此文件只保留对
+ * SSR Landing 与工作台壳的源码级断言（JS 禁用场景必须可用的部分）。
  */
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -115,9 +114,9 @@ describe("工作台占位页", () => {
     expect(readSource(rel)).toContain("EmptyState");
   });
 
-  it("空态组件带「M1 交付」标注", () => {
+  it("空态组件默认带「M2 交付」阶段标注", () => {
     expect(readSource("app/app/_components/EmptyState.tsx")).toContain(
-      "M1 交付",
+      "M2 交付",
     );
   });
 });

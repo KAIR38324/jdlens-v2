@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NavLink } from "./_components/NavLink";
+import { StorageGate } from "./_components/StorageGate";
+import { ToastProvider } from "./_components/Toast";
 
 export const metadata: Metadata = {
   title: "工作台",
@@ -73,14 +75,16 @@ export default function AppLayout({
             本地优先 · 数据保存在本设备
           </p>
           <p className="mt-1 font-mono text-[10px] tracking-widest text-ink-soft">
-            v2.0.0 · M0
+            v2.0.0 · M1
           </p>
         </div>
       </aside>
 
       {/* 移动端为底部导航栏留出空间 */}
       <main id="main" className="flex-1 pb-16 md:pb-0">
-        {children}
+        <ToastProvider>
+          <StorageGate>{children}</StorageGate>
+        </ToastProvider>
       </main>
     </div>
   );

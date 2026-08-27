@@ -90,6 +90,12 @@ export interface ContractClientOptions {
   baseUrl: string;
   /** Called per request; return the AI key to inject as Bearer, or undefined to omit. */
   getAuthToken?: () => string | undefined | Promise<string | undefined>;
+  /**
+   * Extra headers merged into every request (after Authorization). Intended
+   * for development/mock transport concerns such as the mock server's
+   * X-Mock-Scenario selector; production clients should omit this.
+   */
+  extraHeaders?: () => Record<string, string>;
   /** Injectable fetch implementation (used by tests / non-standard runtimes). */
   fetchImpl?: FetchLike;
 }
@@ -248,6 +254,7 @@ export function createContractClient(options: ContractClientOptions): ContractCl
     };
     const token = await options.getAuthToken?.();
     if (token) headers["Authorization"] = `Bearer ${token}`;
+    Object.assign(headers, options.extraHeaders?.() ?? {});
     return headers;
   }
 

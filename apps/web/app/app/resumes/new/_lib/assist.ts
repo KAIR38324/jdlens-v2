@@ -1,0 +1,240 @@
+/**
+ * API-02 field-assist client glue for the wizard (F02-AC05).
+ *
+ * All wire types come from the generated contract client; the AI lifecycle is
+ * mirrored into an AiTaskState row (kind "aiTask") via the domain state
+ * machine, so interrupted tasks keep honest terminal statuses. Candidates
+ * returned here stay in the review area until the user explicitly accepts —
+ * nothing in this module writes to drafts or resumes.
+ */
+import type {
+  API02StreamEvent,
+  AiTaskState,
+  ResumeFieldAssistResult,
+} from "@jdlens/contract-client/generated";
+import { ContractError, type ContractClient } from "@jdlens/contract-client";
+import type { ProviderInvocation } from "@jdlens/contract-client/generated";
+import {
+  createAiTaskState,
+  transitionAiTask,
+} from "@jdlens/domain";
+import type { BusinessGateway } from "@jdlens/local-data";
+
+/** Ergonomic view of a candidate (generated tuples are unwieldy at call sites). */
+export interface AssistCandidate {
+  candidateId: string;
+  text: string;
+  evidenceRefs: {
+    entityType: string;
+    entityId: string;
+    fieldPath: string;
+    quote?: string | null;
+  }[];
+  evidenceLevel: "E1" | "E2" | "E3" | "unknown";
+  rationale: string;
+  warnings: { code: string; message: string }[];
+}
+
+export type AssistPhase =
+  | "idle"
+  | "streaming"
+  | "partial"
+  | "reviewable"
+  | "error"
+  | "cancelled";
+
+export interface AssistState {
+  phase: AssistPhase;
+  candidates: AssistCandidate[];
+  /** Progress note from stream events (e.g. stage labels). */
+  progressNote: string | null;
+  error: { code: string; message: string; retryable: boolean } | null;
+}
+
+export const idleAssistState: AssistState = {
+  phase: "idle",
+  candidates: [],
+  progressNote: null,
+  error: null,
+};
+
+function toCandidates(result: ResumeFieldAssistResult | null): AssistCandidate[] {
+  if (!result) return [];
+  return (result.candidates as readonly unknown[]).map((raw) => {
+    const candidate = raw as AssistCandidate;
+    return {
+      candidateId: candidate.candidateId,
+      text: candidate.text,
+      evidenceRefs: candidate.evidenceRefs ?? [],
+      evidenceLevel: candidate.evidenceLevel ?? "unknown",
+      rationale: candidate.rationale ?? "",
+      warnings: (candidate.warnings ?? []) as { code: string; message: string }[],
+    };
+  });
+}
+
+function now(): string {
+  return new Date().toISOString();
+}
+
+async function persistTask(
+  gateway: BusinessGateway,
+  state: AiTaskState,
+): Promise<void> {
+  await gateway.saveTaskState({
+    id: state.taskId,
+    kind: "aiTask",
+    status: state.status,
+    expiresAt: state.expiresAt,
+    payload: state as unknown as Record<string, unknown>,
+  });
+}
+
+export interface RunAssistOptions {
+  client: ContractClient;
+  gateway: BusinessGateway;
+  provider: ProviderInvocation;
+  outputLanguage: "zh-CN" | "en-US";
+  /** Field being assisted, e.g. "/basics/summary" or "/work/0/bullets". */
+  fieldPath: string;
+  currentValue: string;
+  instruction: string;
+  factualContext: {
+    entityId: string;
+    itemId: string | null;
+    fieldPath: string;
+    text: string;
+  }[];
+  /** Caller-owned abort signal (取消 button). */
+  signal: AbortSignal;
+  onUpdate: (state: AssistState) => void;
+}
+
+/**
+ * Runs one API-02 assist stream to completion, updating the caller through
+ * onUpdate and mirroring the lifecycle into an aiTask row. Resolves to the
+ * final AssistState; errors and cancellations are reported, never thrown past
+ * the boundary (the panel must always settle into a renderable state).
+ */
+export async function runFieldAssist(options: RunAssistOptions): Promise<AssistState> {
+  const { client, gateway, onUpdate } = options;
+  let task = createAiTaskState(now(), { capability: "API-02" });
+  await persistTask(gateway, task);
+
+  const signal = options.signal;
+  let latestResult: ResumeFieldAssistResult | null = null;
+  let eventCount = 0;
+  let state: AssistState = { ...idleAssistState, phase: "streaming" };
+  onUpdate(state);
+
+  task = transitionAiTask(task, "queued", { now: now() });
+  await persistTask(gateway, task);
+  task = transitionAiTask(task, "running", { now: now() });
+  await persistTask(gateway, task);
+
+  const finish = async (next: AssistState, status: "reviewable" | "failed" | "cancelled") => {
+    // The frozen state machine requires running/partial -> validating ->
+    // reviewable; candidates stay in the panel until the user accepts one
+    // (commit happens via commitAssistTask).
+    if (status === "reviewable") {
+      if (task.status !== "validating") {
+        task = transitionAiTask(task, "validating", { now: now() });
+      }
+      task = transitionAiTask(task, "reviewable", { now: now() });
+    } else {
+      task = transitionAiTask(task, status, { now: now() });
+    }
+    await persistTask(gateway, task);
+    onUpdate(next);
+    return next;
+  };
+
+  const noteSequence = (event: API02StreamEvent): void => {
+    eventCount += 1;
+    const sequence = (event as { sequence?: number }).sequence;
+    if (typeof sequence === "number" && sequence > task.lastSequence) {
+      task = { ...task, lastSequence: sequence };
+    }
+    state = { ...state, progressNote: `已收到第 ${eventCount} 个事件` };
+    onUpdate(state);
+  };
+
+  try {
+    // Result validation happens inside the contract client against the
+    // frozen ResumeFieldAssistResult schema.
+    const result = await client.assistResumeFields(
+      {
+        provider: options.provider,
+        outputLanguage: options.outputLanguage,
+        input: {
+          fieldPath: options.fieldPath,
+          currentValue: options.currentValue,
+          factualContext: options.factualContext,
+          instruction: options.instruction,
+        },
+      },
+      {
+        signal,
+        callbacks: {
+          onStarted: noteSequence,
+          onProgress: (_progress, event) => noteSequence(event),
+          onPartial: (_partial, event) => {
+            noteSequence(event);
+            if (task.status === "running") {
+              task = transitionAiTask(task, "partial", { now: now() });
+            }
+          },
+          onCompleted: (data) => {
+            latestResult = data;
+          },
+        },
+      },
+    );
+    const candidates = toCandidates(result ?? latestResult);
+    state = {
+      phase: candidates.length > 0 ? "reviewable" : "partial",
+      candidates,
+      progressNote: null,
+      error: null,
+    };
+    return await finish(state, "reviewable");
+  } catch (error) {
+    if (signal.aborted || (error instanceof DOMException && error.name === "AbortError")) {
+      state = { ...state, phase: "cancelled", progressNote: null };
+      return await finish(state, "cancelled");
+    }
+    const contractError =
+      error instanceof ContractError
+        ? { code: error.code, message: error.message, retryable: error.retryable }
+        : {
+            code: "NETWORK",
+            message: error instanceof Error ? error.message : "网络请求失败",
+            retryable: true,
+          };
+    state = { ...state, phase: "error", progressNote: null, error: contractError };
+    return await finish(state, "failed");
+  }
+}
+
+/** Marks the reviewable aiTask committed once the user accepts a candidate. */
+export async function commitAssistTask(
+  gateway: BusinessGateway,
+  taskId: string,
+): Promise<void> {
+  const row = await gateway.getTaskState(taskId);
+  if (!row || row.kind !== "aiTask") return;
+  const state = row.payload as unknown as AiTaskState;
+  if (state.status !== "reviewable") return;
+  const committed = transitionAiTask(state, "committed", { now: now() });
+  await gateway.saveTaskState({
+    ...row,
+    status: committed.status,
+    payload: committed as unknown as Record<string, unknown>,
+  });
+}
+
+/** Creates the abort handle used by the panel's 取消 button. */
+export function createAssistAbort(): { signal: AbortSignal; cancel: () => void } {
+  const controller = new AbortController();
+  return { signal: controller.signal, cancel: () => controller.abort() };
+}

@@ -1,0 +1,324 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import type { ResumeContent, WizardDraft } from "@jdlens/contract-client/generated";
+import type { ProviderInvocation } from "@jdlens/contract-client/generated";
+import {
+  createWizardDraft,
+  validateWizardContent,
+  wizardDraftToResume,
+  WIZARD_STEPS,
+} from "@jdlens/domain";
+import {
+  getBusinessGateway,
+  getContractClient,
+  getSecretsGateway,
+} from "../../../_lib/runtime";
+import { DEFAULT_TEMPLATE_ID } from "../../../_lib/templates";
+import { Dialog } from "../../../_components/Dialog";
+import { useToast } from "../../../_components/Toast";
+import {
+  discardDraft,
+  loadResumableDrafts,
+  markDraftCommitted,
+  saveDraft,
+} from "../_lib/draft-storage";
+import { AiAssistPanel } from "./AiAssistPanel";
+import { StepBasics } from "./StepBasics";
+import { StepEducation, StepProjects, StepSkills, StepWork } from "./StepSections";
+import { StepExtra } from "./StepExtra";
+import { StepFinish } from "./StepFinish";
+import type { AssistRequest } from "./step-props";
+
+const STEP_LABELS = [
+  "目标与基本信息",
+  "工作经历",
+  "项目经历",
+  "教育经历",
+  "技能",
+  "其他",
+  "完成",
+] as const;
+
+type SaveState = "idle" | "saving" | "saved" | "failed";
+
+const SAVE_STATE_LABEL: Record<SaveState, string> = {
+  idle: "尚未修改",
+  saving: "保存中",
+  saved: "已保存",
+  failed: "保存失败",
+};
+
+/**
+ * Seven-step master-resume wizard (F02). Draft state is the single source of
+ * truth; every change auto-saves to taskStates (debounced) so refresh or
+ * closing the tab restores all fields and the last step (F02-AC02/AC03).
+ */
+export function WizardClient() {
+  const router = useRouter();
+  const toast = useToast();
+  const [phase, setPhase] = useState<"loading" | "choosing" | "editing">("loading");
+  const [resumable, setResumable] = useState<WizardDraft[]>([]);
+  const [draft, setDraft] = useState<WizardDraft | null>(null);
+  const [saveState, setSaveState] = useState<SaveState>("idle");
+  const [creating, setCreating] = useState(false);
+  const [assistRequest, setAssistRequest] = useState<AssistRequest | null>(null);
+  const [aiProvider, setAiProvider] = useState<ProviderInvocation | null | undefined>(undefined);
+  const gatewayRef = useRef(getBusinessGateway());
+  const gateway = gatewayRef.current;
+
+  // Load resumable drafts on entry; purge expired rows first.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      await gateway.purgeExpiredTaskStates();
+      const drafts = await loadResumableDrafts(gateway);
+      if (cancelled) return;
+      if (drafts.length > 0) {
+        setResumable(drafts);
+        setPhase("choosing");
+      } else {
+        startNew();
+      }
+      // AI availability: a default provider with a key in the secrets vault.
+      const providers = await getSecretsGateway().listMasked();
+      const defaultProvider = providers.find((p) => p.isDefault && p.hasApiKey) ?? providers.find((p) => p.hasApiKey);
+      if (!cancelled) {
+        setAiProvider(
+          defaultProvider
+            ? ({
+                providerId: defaultProvider.providerId,
+                model: defaultProvider.model,
+                ...(defaultProvider.baseUrl ? { baseUrl: defaultProvider.baseUrl } : {}),
+              } as ProviderInvocation)
+            : null,
+        );
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const startNew = useCallback(() => {
+    const now = new Date().toISOString();
+    setDraft(createWizardDraft(now, { templateId: DEFAULT_TEMPLATE_ID }));
+    setPhase("editing");
+  }, []);
+
+  // Auto-save: every valid draft change persists after a 600ms debounce.
+  useEffect(() => {
+    if (!draft) return;
+    setSaveState("saving");
+    const timer = setTimeout(() => {
+      saveDraft(gateway, draft)
+        .then(() => setSaveState("saved"))
+        .catch(() => setSaveState("failed"));
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [draft, gateway]);
+
+  const patchDraft = useCallback((fn: (d: WizardDraft) => WizardDraft) => {
+    setDraft((prev) => (prev ? { ...fn(prev), updatedAt: new Date().toISOString() } : prev));
+  }, []);
+
+  const patchContent = useCallback(
+    (fn: (content: ResumeContent) => ResumeContent) => {
+      patchDraft((d) => ({ ...d, content: fn(d.content) }));
+    },
+    [patchDraft],
+  );
+
+  const issues = useMemo(
+    () => (draft ? validateWizardContent(draft.content) : []),
+    [draft],
+  );
+
+  const goToStep = (index: number) => {
+    patchDraft((d) => ({ ...d, currentStep: index }));
+  };
+
+  const create = async () => {
+    if (!draft || creating) return;
+    setCreating(true);
+    try {
+      // Flush the pending auto-save first so the committed draft row is fresh.
+      await saveDraft(gateway, draft);
+      const resume = wizardDraftToResume({ draft, now: new Date().toISOString() });
+      const result = await gateway.create("resumes", resume);
+      if (result.status !== "created") {
+        throw new Error("母版创建被拒绝（id 冲突），请重试");
+      }
+      await markDraftCommitted(gateway, draft.taskId);
+      toast({ message: "母版已创建", tone: "success" });
+      router.push(`/app/resumes/${result.entity.meta.id}/edit`);
+    } catch (error) {
+      toast({
+        message: error instanceof Error ? error.message : "创建失败，请重试",
+        tone: "danger",
+      });
+      setCreating(false);
+    }
+  };
+
+  if (phase === "loading") {
+    return (
+      <div className="mx-auto max-w-3xl px-6 py-16" aria-busy="true">
+        <span className="jd-skeleton h-8 w-64" />
+        <span className="jd-skeleton mt-6 h-40 w-full" />
+        <p className="mt-6 text-sm text-ink-soft" role="status">
+          正在检查可恢复的草稿…
+        </p>
+      </div>
+    );
+  }
+
+  if (phase === "choosing") {
+    return (
+      <Dialog
+        open
+        title="发现未完成的向导草稿"
+        dismissible={false}
+        onClose={() => {}}
+        footer={
+          <>
+            <button
+              type="button"
+              className="jd-btn jd-btn--secondary"
+              onClick={() => {
+                const latest = resumable[0];
+                if (latest) void discardDraft(gateway, latest.taskId);
+                startNew();
+              }}
+            >
+              丢弃草稿，重新开始
+            </button>
+            <button
+              type="button"
+              className="jd-btn jd-btn--primary"
+              onClick={() => {
+                const latest = resumable[0];
+                if (!latest) return;
+                setDraft(latest);
+                setPhase("editing");
+              }}
+            >
+              继续上次草稿
+            </button>
+          </>
+        }
+      >
+        <p>
+          检测到一份未完成的母版向导草稿（
+          {resumable[0]?.masterResumeName || "未命名"}，更新于{" "}
+          {resumable[0] ? new Date(resumable[0].updatedAt).toLocaleString("zh-CN") : "—"}
+          ，停在第 {resumable[0] ? resumable[0].currentStep + 1 : 1} 步）。
+        </p>
+        <p className="mt-2 text-ink-soft">
+          只有在你主动选择后才会继续；丢弃会删除草稿且不可恢复。
+        </p>
+      </Dialog>
+    );
+  }
+
+  if (!draft) return null;
+
+  const stepIndex = draft.currentStep;
+  const stepProps = { draft, issues, patchContent, patchDraft, requestAssist: setAssistRequest };
+
+  return (
+    <div className="mx-auto max-w-3xl px-6 py-10">
+      <p className="jd-eyebrow">新建母版</p>
+      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-3">
+        <h1 className="font-display text-3xl font-semibold tracking-tight">七步简历母版向导</h1>
+        <p className="text-xs text-ink-soft" role="status" aria-live="polite">
+          草稿{SAVE_STATE_LABEL[saveState]}
+          {saveState === "failed" ? "（内容仍在内存中，请勿关闭页面）" : ""}
+        </p>
+      </div>
+
+      <nav aria-label="向导步骤" className="mt-6">
+        <ol className="flex flex-wrap gap-1">
+          {WIZARD_STEPS.map((step, index) => (
+            <li key={step.id}>
+              <button
+                type="button"
+                aria-current={index === stepIndex ? "step" : undefined}
+                className={`rounded-[var(--radius-sm)] border px-2.5 py-1.5 text-xs ${
+                  index === stepIndex
+                    ? "border-accent bg-surface font-semibold"
+                    : "border-hairline bg-surface text-ink-soft"
+                }`}
+                onClick={() => goToStep(index)}
+              >
+                {index + 1}. {STEP_LABELS[index]}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <div className="mt-8">
+        {stepIndex === 0 ? <StepBasics {...stepProps} /> : null}
+        {stepIndex === 1 ? <StepWork {...stepProps} /> : null}
+        {stepIndex === 2 ? <StepProjects {...stepProps} /> : null}
+        {stepIndex === 3 ? <StepEducation {...stepProps} /> : null}
+        {stepIndex === 4 ? <StepSkills {...stepProps} /> : null}
+        {stepIndex === 5 ? <StepExtra {...stepProps} /> : null}
+        {stepIndex === 6 ? <StepFinish {...stepProps} onCreate={() => void create()} creating={creating} /> : null}
+      </div>
+
+      {assistRequest ? (
+        aiProvider ? (
+          <AiAssistPanel
+            request={assistRequest}
+            provider={aiProvider}
+            client={getContractClient()}
+            gateway={gateway}
+            outputLanguage={draft.language === "en-US" ? "en-US" : "zh-CN"}
+            factualContext={[
+              {
+                entityId: draft.taskId,
+                itemId: assistRequest.itemId,
+                fieldPath: assistRequest.fieldPath,
+                text: assistRequest.currentValue,
+              },
+            ]}
+            onClose={() => setAssistRequest(null)}
+          />
+        ) : aiProvider === null ? (
+          <div className="jd-alert mt-6" data-tone="info" role="status">
+            <span className="jd-alert__label">未配置 AI</span>
+            <p className="mt-1 text-sm">
+              本设备还没有配置 AI 提供方（AI 设置界面随 M2 交付）。这不影响任何手工流程——
+              你可以直接填写全部字段并完成向导。
+            </p>
+          </div>
+        ) : null
+      ) : null}
+
+      <div className="mt-10 flex items-center justify-between border-t border-hairline pt-6">
+        <button
+          type="button"
+          className="jd-btn jd-btn--secondary"
+          disabled={stepIndex === 0}
+          onClick={() => goToStep(stepIndex - 1)}
+        >
+          上一步
+        </button>
+        <span className="text-xs text-ink-soft">
+          第 {stepIndex + 1} / {WIZARD_STEPS.length} 步
+        </span>
+        <button
+          type="button"
+          className="jd-btn jd-btn--secondary"
+          disabled={stepIndex === WIZARD_STEPS.length - 1}
+          onClick={() => goToStep(stepIndex + 1)}
+        >
+          下一步
+        </button>
+      </div>
+    </div>
+  );
+}

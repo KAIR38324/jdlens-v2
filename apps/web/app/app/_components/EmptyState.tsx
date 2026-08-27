@@ -1,22 +1,23 @@
 import Link from "next/link";
 
 /**
- * M0 空态占位：标题 + 一句说明 +「M1 交付」标注 + 下一步行动引导。
- * 保持 Proof Desk 版式：eyebrow 等宽小标 + 衬线标题 + hairline 分隔。
- * 页面状态文案遵循「发生了什么 / 数据是否安全 / 下一步」：
- * badge 说明发生了什么（M1 交付），description 说明现状，
- * action 给出立即可做的下一步。
+ * 占位空态：标题 + 一句说明 + 阶段标注 + 下一步行动引导。
+ * M1 起仅用于 M2 范围页面（JD/匹配/投递/面试等）；保持 Proof Desk 版式。
+ * 页面状态文案遵循「发生了什么 / 数据是否安全 / 下一步」。
  */
 export function EmptyState({
   eyebrow,
   title,
   description,
+  badge = "M2 交付",
   action,
   children,
 }: {
   eyebrow: string;
   title: string;
   description: string;
+  /** 阶段标注，默认 M2 交付 */
+  badge?: string;
   /** 下一步行动引导：指向已存在的真实页面或文档锚点 */
   action?: { href: string; label: string };
   children?: React.ReactNode;
@@ -28,7 +29,7 @@ export function EmptyState({
         <h1 className="font-display text-4xl font-semibold tracking-tight">
           {title}
         </h1>
-        <span className="jd-m1-badge">M1 交付</span>
+        <span className="jd-m1-badge">{badge}</span>
       </div>
       <p className="mt-4 max-w-xl leading-relaxed text-ink-soft">
         {description}

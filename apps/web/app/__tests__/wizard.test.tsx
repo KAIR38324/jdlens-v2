@@ -1,0 +1,252 @@
+// @vitest-environment jsdom
+/**
+ * Wizard behavior tests (F02). The runtime module is mocked with an
+ * in-memory gateway stub so the tests assert real component behavior —
+ * autosave, resume/discard, validation gating, AI review and the single
+ * creation transaction — without IndexedDB.
+ */
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Resume, WizardDraft } from "@jdlens/contract-client/generated";
+import { createWizardDraft } from "@jdlens/domain";
+import type { TaskStateRow } from "@jdlens/local-data";
+import type { AssistCandidate } from "../app/resumes/new/_lib/assist";
+
+const stubs = vi.hoisted(() => {
+  const taskStates = new Map<string, TaskStateRow>();
+  const resumes = new Map<string, Resume>();
+  const pushCalls: string[] = [];
+  const state = {
+    taskStates,
+    resumes,
+    pushCalls,
+    providers: [] as { providerId: string; model: string; baseUrl: string | null; hasApiKey: boolean; isDefault: boolean }[],
+    assistResult: null as null | { candidates: AssistCandidate[] },
+    assistError: null as null | Error,
+    reset() {
+      taskStates.clear();
+      resumes.clear();
+      pushCalls.length = 0;
+      state.providers = [];
+      state.assistResult = null;
+      state.assistError = null;
+    },
+  };
+  return state;
+});
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: (href: string) => {
+      stubs.pushCalls.push(href);
+    },
+  }),
+  useParams: () => ({}),
+  usePathname: () => "/app/resumes/new",
+}));
+
+vi.mock("../app/_lib/runtime", () => {
+  const gateway = {
+    purgeExpiredTaskStates: async () => 0,
+    getResumableTaskStates: async (kind: string) =>
+      [...stubs.taskStates.values()].filter((row) => row.kind === kind && row.status === "in-progress"),
+    saveTaskState: async (row: TaskStateRow) => {
+      stubs.taskStates.set(row.id, { ...row, updatedAt: new Date().toISOString() });
+      return row;
+    },
+    getTaskState: async (id: string) => stubs.taskStates.get(id),
+    deleteTaskState: async (id: string) => stubs.taskStates.delete(id),
+    listTaskStates: async (kind?: string) =>
+      [...stubs.taskStates.values()].filter((row) => !kind || row.kind === kind),
+    create: async (_collection: string, entity: Resume) => {
+      if (stubs.resumes.has(entity.meta.id)) return { status: "exists", entityId: entity.meta.id };
+      stubs.resumes.set(entity.meta.id, entity);
+      return { status: "created", entity };
+    },
+  };
+  return {
+    getBusinessGateway: () => gateway,
+    getSecretsGateway: () => ({ listMasked: async () => stubs.providers }),
+    getContractClient: () => ({
+      assistResumeFields: async () => {
+        if (stubs.assistError) throw stubs.assistError;
+        return stubs.assistResult ?? { candidates: [] };
+      },
+    }),
+  };
+});
+
+import { WizardClient } from "../app/resumes/new/_components/WizardClient";
+
+function seedResumableDraft(overrides: Partial<WizardDraft> = {}): WizardDraft {
+  const draft = createWizardDraft("2026-08-01T00:00:00.000Z", {
+    masterResumeName: "未完成的母版",
+    templateId: "template-ats",
+  });
+  draft.currentStep = 2;
+  draft.content.basics.fullName = "张三";
+  Object.assign(draft, overrides);
+  stubs.taskStates.set(draft.taskId, {
+    id: draft.taskId,
+    kind: "wizardDraft",
+    status: "in-progress",
+    updatedAt: draft.updatedAt,
+    expiresAt: draft.expiresAt,
+    payload: draft as unknown as Record<string, unknown>,
+  });
+  return draft;
+}
+
+beforeEach(() => stubs.reset());
+afterEach(() => cleanup());
+
+describe("七步向导（F02）", () => {
+  it("无草稿时直接进入第 1 步，编辑后自动保存到 taskStates", async () => {
+    render(<WizardClient />);
+    const nameInput = await screen.findByLabelText(/母版名称/);
+    fireEvent.change(nameInput, { target: { value: "2026 校招母版" } });
+    // 自动保存在 600ms 去抖后写入
+    await waitFor(
+      () => {
+        const rows = [...stubs.taskStates.values()].filter((row) => row.kind === "wizardDraft");
+        expect(rows.length).toBe(1);
+        expect((rows[0]!.payload as unknown as WizardDraft).masterResumeName).toBe("2026 校招母版");
+      },
+      { timeout: 3000 },
+    );
+    expect(screen.getByText(/已保存|保存中/)).toBeTruthy();
+  });
+
+  it("发现草稿时仅在主动点击后继续，并恢复字段与步骤", async () => {
+    const draft = seedResumableDraft();
+    render(<WizardClient />);
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.textContent).toContain("未完成的母版");
+    fireEvent.click(screen.getByRole("button", { name: "继续上次草稿" }));
+    // 恢复到第 3 步（currentStep=2），点击步骤 1 后字段值仍在
+    expect(screen.getByRole("button", { name: /3\. 项目经历/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /1\. 目标与基本信息/ }));
+    expect((await screen.findByLabelText(/母版名称/)) as HTMLInputElement).toHaveProperty(
+      "value",
+      "未完成的母版",
+    );
+    expect(draft.content.basics.fullName).toBe("张三");
+  });
+
+  it("丢弃草稿后从 taskStates 删除并进入全新向导", async () => {
+    const draft = seedResumableDraft();
+    render(<WizardClient />);
+    await screen.findByRole("dialog");
+    fireEvent.click(screen.getByRole("button", { name: "丢弃草稿，重新开始" }));
+    await screen.findByLabelText(/母版名称/);
+    await waitFor(() => {
+      expect(stubs.taskStates.has(draft.taskId)).toBe(false);
+    });
+  });
+
+  it("完成步列出阻塞问题：姓名、教育与技能缺失时禁止创建", async () => {
+    render(<WizardClient />);
+    await screen.findByLabelText(/母版名称/);
+    fireEvent.click(screen.getByRole("button", { name: /7\. 完成/ }));
+    expect(await screen.findByText(/必须先解决/)).toBeTruthy();
+    const createButton = screen.getByRole("button", { name: /创建母版/ }) as HTMLButtonElement;
+    expect(createButton.disabled).toBe(true);
+  });
+
+  it("勾选「暂无工作经历」后切换为校招/项目优先结构", async () => {
+    render(<WizardClient />);
+    await screen.findByLabelText(/母版名称/);
+    fireEvent.click(screen.getByRole("button", { name: /2\. 工作经历/ }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: /我暂时没有工作经历/ }));
+    expect(await screen.findByText(/已声明暂无工作经历/)).toBeTruthy();
+  });
+
+  it("完整走完七步且只创建一份母版并跳转编辑器", async () => {
+    render(<WizardClient />);
+    fireEvent.change(await screen.findByLabelText(/母版名称/), { target: { value: "完整母版" } });
+    fireEvent.change(screen.getByLabelText(/姓名/), { target: { value: "李四" } });
+    fireEvent.click(screen.getByRole("button", { name: /4\. 教育经历/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "添加教育经历" }));
+    fireEvent.change(await screen.findByLabelText(/学校/), { target: { value: "某大学" } });
+    fireEvent.click(screen.getByRole("button", { name: /5\. 技能/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "添加技能" }));
+    fireEvent.change(await screen.findByLabelText(/技能或技能组/), { target: { value: "TypeScript" } });
+    fireEvent.click(screen.getByRole("button", { name: /7\. 完成/ }));
+    const createButton = (await screen.findByRole("button", { name: /创建母版/ })) as HTMLButtonElement;
+    await waitFor(() => expect(createButton.disabled).toBe(false));
+    fireEvent.click(createButton);
+    await waitFor(() => {
+      expect(stubs.resumes.size).toBe(1);
+      expect(stubs.pushCalls[0]).toMatch(/^\/app\/resumes\/.+\/edit$/);
+    });
+    const resume = [...stubs.resumes.values()][0]!;
+    expect(resume.name).toBe("完整母版");
+    expect(resume.presentation.templateId).toBe("template-ats");
+  });
+});
+
+describe("AI 候选审核区（F02-AC05）", () => {
+  const candidate: AssistCandidate = {
+    candidateId: "cand-1",
+    text: "主导订单系统重构，P99 延迟降低 42%。",
+    evidenceRefs: [{ entityType: "resume", entityId: "r1", fieldPath: "/work/0", quote: "订单系统" }],
+    evidenceLevel: "E1",
+    rationale: "基于你填写的工作事实提炼量化表达。",
+    warnings: [],
+  };
+
+  async function openAssistPanel(): Promise<void> {
+    stubs.providers = [
+      { providerId: "kimi", model: "k2", baseUrl: null, hasApiKey: true, isDefault: true },
+    ];
+    render(<WizardClient />);
+    fireEvent.click(await screen.findByRole("button", { name: "让 AI 给出候选" }));
+    await screen.findByLabelText(/给 AI 的要求/);
+  }
+
+  it("候选带证据与理由；采用前不写入草稿，采用后写入", async () => {
+    stubs.assistResult = { candidates: [candidate] };
+    await openAssistPanel();
+    fireEvent.click(screen.getByRole("button", { name: "生成候选" }));
+    const card = await screen.findByText(candidate.text);
+    expect(card).toBeTruthy();
+    expect(screen.getByText(/证据等级 E1/)).toBeTruthy();
+    expect(screen.getByText(candidate.rationale)).toBeTruthy();
+    // 未采用前：summary 仍为空
+    const summary = screen.getByLabelText("个人总结") as HTMLTextAreaElement;
+    expect(summary.value).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: "采用" }));
+    await waitFor(() => {
+      expect((screen.getByLabelText("个人总结") as HTMLTextAreaElement).value).toBe(candidate.text);
+    });
+  });
+
+  it("拒绝候选后不再显示", async () => {
+    stubs.assistResult = { candidates: [candidate] };
+    await openAssistPanel();
+    fireEvent.click(screen.getByRole("button", { name: "生成候选" }));
+    await screen.findByText(candidate.text);
+    fireEvent.click(screen.getByRole("button", { name: "拒绝" }));
+    await waitFor(() => {
+      expect(screen.queryByText(candidate.text)).toBeNull();
+    });
+  });
+
+  it("AI 调用失败时显示错误状态且不写草稿", async () => {
+    stubs.assistError = new Error("connect failed");
+    await openAssistPanel();
+    fireEvent.click(screen.getByRole("button", { name: "生成候选" }));
+    expect(await screen.findByText(/生成失败/)).toBeTruthy();
+    expect((screen.getByLabelText("个人总结") as HTMLTextAreaElement).value).toBe("");
+  });
+
+  it("未配置 AI 时给出说明而不阻塞手工流程", async () => {
+    render(<WizardClient />);
+    fireEvent.click(await screen.findByRole("button", { name: "让 AI 给出候选" }));
+    expect(await screen.findByText(/未配置 AI/)).toBeTruthy();
+    // 手工填写仍可用
+    const nameInput = screen.getByLabelText(/母版名称/) as HTMLInputElement;
+    fireEvent.change(nameInput, { target: { value: "手工母版" } });
+    expect(nameInput.value).toBe("手工母版");
+  });
+});
