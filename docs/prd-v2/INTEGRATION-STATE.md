@@ -63,7 +63,7 @@
 | Frontend M0 | **PASS / MERGED** | `codex/frontend-m0` 已快进合入 `main`；收口 HEAD `e58b488`；见 `M0-Frontend-Delivery-Report.md` |
 | Backend M1 | **PASS / MERGED** | API-02、Provider/Prompt、SSE/取消、安全与隐私基线已进入 `main`；报告在 `82b9d54` 关闭为 PASS |
 | Frontend M1 | **PREPARED / ASSIGNED** | 工作树与依赖已准备；交付提示词已给 Kimi；等待 `M1-Frontend-Delivery-Report.md` 和最终摘要 |
-| Backend M2 | **DELIVERED / CHANGES_REQUIRED** | Terra 交付 HEAD `010d92f`；范围与现有门禁通过，但集成独立变异验证发现 5 项阻塞实现缺陷及 1 项评测证据缺口，禁止合并，必须在原分支返修 |
+| Backend M2 | **REWORKED / CHANGES_REQUIRED** | Terra 返修 HEAD `41d8e8d`；API-05、loopback HTTP 和结构修复已通过二审，但压缩 PDF object stream 仍可携带 `/Launch` 绕过检测，固定 eval 覆盖仍不满足 TRD §13.2，禁止合并 |
 | Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
 | Backend M3+ | **NOT STARTED** | 不得由 Backend M2 自动延伸 |
 | Frontend M3+ | **NOT STARTED** | 不得由 Frontend M1 自动延伸 |
@@ -128,6 +128,22 @@
 6. API-04/API-06 eval manifests 没有接入可执行评测或固定 cases，不能支撑交付报告中的评测完成声明。
 
 裁决：`CHANGES_REQUIRED`。不得合并、push 或启动 M3；由 Terra 在原工作树修复并补充真实回归证据后重新复审。
+
+### 5.5 Backend M2 返修二审
+
+Terra 在 `codex/backend-m2@41d8e8d` 完成 5 个返修提交。独立复跑确认：
+
+- 冻结契约检查 PASS；API test 49/49；test:contract 23/23；离线 eval 15/15
+- API-05 正文 200,000/200,001 和标题 300/301 的真实路由边界已修复
+- 开发 HTTP 已限定为所有解析结果均为 loopback，公网、私网、混合 DNS 和重定向逃逸被拒绝
+- 第二次结构修复调用已携带有界不可信原输出与结构化校验摘要，并保持一次重试和事实后置校验
+
+二审仍发现两项阻塞：
+
+1. **PDF compressed object-stream 绕过**：构造合法 PDF 1.7，将 Catalog 与 `/Launch` action 放入 Flate 压缩的 `/ObjStm`。PDF.js 正常解析 1 页并提取正文，但 `getOpenAction()`、`getJSActions()`、`getAttachments()`、page actions 和原始 Name 扫描均无信号，`parseResumeFile` 最终接受文件。现有测试只覆盖间接对象，没有覆盖压缩对象流。
+2. **固定 eval 覆盖不足**：15 个 case 只复用 API-04/API-06 各自的单一冻结成功请求。未覆盖 TRD §13.2 要求的中文技术、中文校招、英文、混合简历，短/重复/不匹配 JD，截断、拒答，以及数字/日期/公司/学校变化；9/9 仅表示当前窄离线 mock 集合通过，不能关闭固定评测 DoD。
+
+裁决继续为 `CHANGES_REQUIRED`。现有 49/49、23/23 和 15/15 不能覆盖上述反例，不得合并。
 
 ## 6. 当前并行任务的硬边界
 
@@ -204,8 +220,10 @@
 - [ ] 独立复审 Frontend M1 的功能、数据、PDF、视觉、a11y 和测试证据。
 - [x] 接收并记录 Terra 的 Backend M2 首轮摘要和报告（HEAD `010d92f`）。
 - [x] 完成 Backend M2 首轮独立复审；结论为 `CHANGES_REQUIRED`。
-- [ ] Terra 在原分支修复 API-05 边界、开发环回策略、PDF 主动内容绕过、结构修复上下文及可执行 eval。
-- [ ] 对 Backend M2 返修执行二次独立复审，必要时再安排 Sol 安全专审。
+- [x] Terra 完成首轮返修；API-05 边界、开发环回策略和结构修复上下文已通过二审。
+- [x] 完成 Backend M2 返修二审；压缩 PDF object stream 绕过与 eval 覆盖不足仍阻塞。
+- [ ] Terra 在原分支封堵 compressed object-stream 主动内容，并补齐 TRD §13.2 固定 eval 矩阵。
+- [ ] 对 Backend M2 第二轮返修执行三审，必要时再安排 Sol 安全专审。
 - [ ] 将第一个通过复审且经用户批准的分支合入 `main`，在主分支重跑检查。
 - [ ] 集成第二个分支并重新生成/验证锁文件。
 - [ ] 两个并行任务都集成后更新路线状态，再决定 Frontend M2 / Backend M3 的启动顺序。
@@ -238,3 +256,6 @@
 - 独立确认提交范围干净、冻结契约零漂移、API 测试 41/41、合同测试 19/19 通过。
 - 通过真实路由与模块级变异复现 API-05 静默截断、超长标题 500、开发 HTTP 公网放行、PDF escaped-name 绕过和伪结构修复等问题。
 - 集成裁决改为 `CHANGES_REQUIRED`；禁止合并，等待 Terra 原分支返修。
+- 接收 Terra 首轮返修 HEAD `41d8e8d`；独立复跑契约、API 49/49、合同 23/23、eval 15/15 均通过。
+- 确认 API-05 边界、loopback-only HTTP 和结构修复已关闭；独立构造的 Flate `/ObjStm` Launch PDF 仍被解析器接受。
+- 确认 eval runner 已可执行，但覆盖矩阵仍缺失 TRD §13.2 的语言、内容和失败类型要求；二审继续 `CHANGES_REQUIRED`。
