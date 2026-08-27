@@ -11,8 +11,8 @@
     "failed": 0,
     "unexecuted": 0,
     "assertionPassRate": 1,
-    "structureContractEvaluated": 23,
-    "structureContractPassed": 23,
+    "structureContractEvaluated": 22,
+    "structureContractPassed": 22,
     "offlineStructureContractPassRate": 1,
     "severeFactErrors": 0
   },
@@ -195,17 +195,18 @@
       ],
       "passed": true,
       "expected": {
-        "outcome": "success",
-        "providerCalls": 1,
-        "structureContractExpected": true,
-        "evidenceExpected": true
+        "outcome": "error",
+        "errorCode": "PARSE_AI_OUTPUT_INVALID",
+        "providerCalls": 2,
+        "structureContractExpected": false,
+        "evidenceExpected": false
       },
       "actual": {
-        "outcome": "success",
-        "errorCode": null,
-        "providerCalls": 1,
+        "outcome": "error",
+        "errorCode": "PARSE_AI_OUTPUT_INVALID",
+        "providerCalls": 2,
         "warningCodes": [],
-        "evidenceAssertionPassed": true
+        "evidenceAssertionPassed": false
       },
       "assertions": [
         "outcome",
@@ -644,7 +645,9 @@
         "outcome": "success",
         "errorCode": null,
         "providerCalls": 1,
-        "warningCodes": [],
+        "warningCodes": [
+          "FACT_ITEM_DROPPED"
+        ],
         "evidenceAssertionPassed": true
       },
       "assertions": [

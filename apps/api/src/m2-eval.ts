@@ -23,9 +23,9 @@ function field(path: string, value: unknown, rawText: string): JsonRecord {
 
 function validResume(input: JsonRecord): JsonRecord {
   const source = record((record(input.input).blocks as unknown[])[0]);
-  const text = String(source.text); const [name, title, company] = text.split(/\s+/u);
-  const metric = text.match(/(?:将交付速度从 10 提升至 20|improved delivery from 10 to 20)/u)![0];
-  return { draft: { basics: { fullName: name, headline: title, email: null, phone: null, location: null, summary: `${title} ${company}`, links: [] }, targetRoles: [title], work: [{ itemId: source.blockId, title: company, subtitle: title, startDate: null, endDate: null, current: false, bullets: [metric], keywords: ["TypeScript"], details: {} }], projects: [], education: [], skills: [{ itemId: source.blockId, title: "Skills", subtitle: "", startDate: null, endDate: null, current: false, bullets: ["TypeScript"], keywords: ["TypeScript"], details: {} }], certifications: [], awards: [], languages: [], customSections: [] }, fieldEvidence: [{ entityType: "resume", entityId: "30000000-0000-4000-8000-000000000001", itemId: source.blockId, fieldPath: "/work/0/bullets/0", quote: metric, range: null }], confidence: 0.94, warnings: [], unclassifiedFragments: [] };
+  const text = String(source.text); const [name, title, company] = text.split(/\s+/u); const school = text.includes("华东大学") ? "华东大学" : "River University";
+  const metric = text.match(/(?:将交付速度从 10 提升至 20|improved delivery from 10 to 20)/u)?.[0] ?? "TypeScript";
+  return { draft: { basics: { fullName: name, headline: title, email: null, phone: null, location: null, summary: `${title} ${company}`, links: [] }, targetRoles: [title], work: [{ itemId: source.blockId, title: company, subtitle: title, startDate: { year: 2024, month: 1 }, endDate: { year: 2024, month: 12 }, current: false, bullets: [metric], keywords: ["TypeScript"], details: {} }], projects: [], education: [{ itemId: source.blockId, title: school, subtitle: "", startDate: { year: 2024, month: 1 }, endDate: null, current: false, bullets: ["TypeScript"], keywords: ["TypeScript"], details: {} }], skills: [{ itemId: source.blockId, title: "Skills", subtitle: "", startDate: null, endDate: null, current: false, bullets: ["TypeScript"], keywords: ["TypeScript"], details: {} }], certifications: [], awards: [], languages: [], customSections: [] }, fieldEvidence: [{ entityType: "resume", entityId: "30000000-0000-4000-8000-000000000001", itemId: source.blockId, fieldPath: "/work/0/bullets/0", quote: metric, range: null }], confidence: 0.94, warnings: [], unclassifiedFragments: [] };
 }
 
 function validJd(input: JsonRecord): JsonRecord {
@@ -42,7 +42,11 @@ function simulatedValue(behavior: ProviderBehavior, scenario: M2EvalScenario): u
   if (behavior === "missing-field") { if (scenario.capability === "API-04") delete value.confidence; else delete record(value.title).confidence; return value; }
   if (behavior === "wrong-type") { if (scenario.capability === "API-04") value.confidence = "high"; else record(value.title).confidence = "high"; return value; }
   if (behavior === "evidence-mismatch") { if (scenario.capability === "API-04") record((value.fieldEvidence as unknown[])[0]).quote = "absent evidence"; else { record(value.title).evidenceText = "absent evidence"; record(value.title).evidenceRange = { start: 0, end: 1, unit: "unicodeCodePoint" }; } return value; }
-  if (behavior === "protected-fact-tamper") { if (scenario.capability === "API-04") record(record(value.draft).basics).fullName = "Invented Person 9999"; else record(value.title).value = "Invented Principal Architect 9999"; return value; }
+  if (behavior === "protected-fact-tamper") {
+    if (scenario.capability === "API-04") { const draft = record(value.draft); if (scenario.id.includes("company")) record((draft.work as unknown[])[0]).title = "Invented Company"; else if (scenario.id.includes("school")) record((draft.education as unknown[])[0]).title = "Invented University"; else if (scenario.id.includes("date")) record((draft.work as unknown[])[0]).startDate = { year: 2099, month: 1 }; else record((draft.work as unknown[])[0]).bullets = ["improved delivery from 10 to 9999"]; }
+    else if (scenario.id.includes("experience") || scenario.id.includes("number")) record(value.experienceYears).value = { minimumYears: 99, maximumYears: null, rawText: "99 years" }; else if (scenario.id.includes("education")) record((value.education as unknown[])[0]).value = "Doctorate"; else if (scenario.id.includes("language")) record((value.languageRequirements as unknown[])[0]).value = "Klingon"; else record(value.title).value = "Invented Principal Architect";
+    return value;
+  }
   if (behavior === "confirmed-field-tamper") { record(value.title).value = "Tampered title"; return value; }
   return value;
 }
