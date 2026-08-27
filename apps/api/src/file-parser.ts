@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
 import { Readable } from "node:stream";
+import { inflateSync } from "node:zlib";
 import yauzl, { type Entry, type ZipFile } from "yauzl";
 import { SaxesParser } from "saxes";
 import { ApiError } from "./errors.js";
@@ -13,6 +14,8 @@ const DOCX_MAX_RATIO = 100;
 const PDF_MAX_PAGES = 200;
 const PDF_MAX_OBJECTS = 100_000;
 const PDF_MAX_DICTIONARY_DEPTH = 200;
+const PDF_MAX_OBJECT_STREAM_BYTES = 32 * 1024 * 1024;
+const PDF_MAX_OBJECT_STREAMS = 2_048;
 const MAX_BLOCKS = 10_000;
 const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
@@ -93,6 +96,84 @@ export function decodedPdfActiveNames(bytes: Buffer): string[] {
   return [...names];
 }
 
+const ACTIVE_PDF_NAMES = new Set(["JavaScript", "JS", "Launch", "SubmitForm", "ImportData", "EmbeddedFile"]);
+
+function decodedPdfNames(source: string): string[] {
+  const names = new Set<string>();
+  for (const match of source.matchAll(/\/([^\s<>[\](){}%/]+)/gu)) {
+    const decoded = match[1]!.replace(/#([0-9a-f]{2})/giu, (_token, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)));
+    if (ACTIVE_PDF_NAMES.has(decoded)) names.add(decoded);
+  }
+  return [...names];
+}
+
+export type PdfObjectGraphScan = Readonly<{
+  directObjectCount: number;
+  compressedObjectCount: number;
+  objectStreamCount: number;
+  inflatedBytes: number;
+  activeNames: string[];
+}>;
+
+/**
+ * Inspects every physically present indirect object and every object contained in a
+ * Flate object stream. It deliberately does not trust PDF.js convenience APIs:
+ * xref streams may point at objects that those APIs do not expose (notably /Launch).
+ * Inflating is bounded both per stream and cumulatively before any decoded bytes are
+ * retained, so this scanner cannot turn a small PDF into an unbounded allocation.
+ */
+export function scanPdfObjectGraph(bytes: Buffer): PdfObjectGraphScan {
+  const source = bytes.toString("latin1");
+  const activeNames = new Set(decodedPdfNames(source));
+  const objectPattern = /(?:^|[\r\n])\s*(\d+)\s+(\d+)\s+obj\b/gmu;
+  const objects = [...source.matchAll(objectPattern)];
+  if (objects.length > PDF_MAX_OBJECTS) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
+  let compressedObjectCount = 0;
+  let objectStreamCount = 0;
+  let inflatedBytes = 0;
+  for (let index = 0; index < objects.length; index += 1) {
+    const objectStart = objects[index]!.index! + objects[index]![0].length;
+    const objectEnd = objects[index + 1]?.index ?? source.length;
+    const objectBody = source.slice(objectStart, objectEnd);
+    const dictionaryEnd = objectBody.indexOf(">>");
+    const streamMarker = objectBody.search(/\bstream\r?\n/u);
+    if (dictionaryEnd < 0 || streamMarker < 0) continue;
+    const dictionary = objectBody.slice(0, dictionaryEnd + 2);
+    if (!/\/Type\s*\/ObjStm\b/u.test(dictionary)) continue;
+    objectStreamCount += 1;
+    if (objectStreamCount > PDF_MAX_OBJECT_STREAMS || !/\/Filter\s*\/FlateDecode\b/u.test(dictionary)) {
+      throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
+    }
+    const length = Number.parseInt(dictionary.match(/\/Length\s+(\d+)\b/u)?.[1] ?? "", 10);
+    const first = Number.parseInt(dictionary.match(/\/First\s+(\d+)\b/u)?.[1] ?? "", 10);
+    const count = Number.parseInt(dictionary.match(/\/N\s+(\d+)\b/u)?.[1] ?? "", 10);
+    if (!Number.isSafeInteger(length) || !Number.isSafeInteger(first) || !Number.isSafeInteger(count) || length < 1 || first < 1 || count < 1 || count > PDF_MAX_OBJECTS) {
+      throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
+    }
+    const payloadStart = objectStart + streamMarker + objectBody.slice(streamMarker).match(/^stream\r?\n/u)![0].length;
+    const payload = bytes.subarray(payloadStart, payloadStart + length);
+    if (payload.length !== length || inflatedBytes >= PDF_MAX_OBJECT_STREAM_BYTES) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
+    let decoded: Buffer;
+    try {
+      decoded = inflateSync(payload, { maxOutputLength: PDF_MAX_OBJECT_STREAM_BYTES - inflatedBytes });
+    } catch {
+      throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
+    }
+    inflatedBytes += decoded.length;
+    const decodedSource = decoded.toString("latin1");
+    const header = decodedSource.slice(0, first).trim().split(/\s+/u);
+    if (header.length !== count * 2 || header.some((entry) => !/^\d+$/u.test(entry))) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
+    const offsets = header.filter((_entry, headerIndex) => headerIndex % 2 === 1).map((entry) => Number.parseInt(entry, 10));
+    if (offsets.some((offset, offsetIndex) => !Number.isSafeInteger(offset) || offset < 0 || offset >= decoded.length - first || (offsetIndex > 0 && offset <= offsets[offsetIndex - 1]!))) {
+      throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
+    }
+    compressedObjectCount += count;
+    if (objects.length + compressedObjectCount > PDF_MAX_OBJECTS) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
+    for (const name of decodedPdfNames(decodedSource.slice(first))) activeNames.add(name);
+  }
+  return { directObjectCount: objects.length, compressedObjectCount, objectStreamCount, inflatedBytes, activeNames: [...activeNames].sort() };
+}
+
 type PdfSecurityPage = Readonly<{
   getJSActions(): Promise<object | null>;
   getAnnotations(options?: { intent?: string }): Promise<Array<{ annotationType?: number }>>;
@@ -111,6 +192,8 @@ function hasObjectEntries(value: object | null): boolean {
 }
 
 export async function assertNoPdfActiveContent(document: PdfSecurityDocument, bytes: Buffer, activeAnnotationTypes: ReadonlySet<number>): Promise<void> {
+  const graph = scanPdfObjectGraph(bytes);
+  if (graph.activeNames.length > 0) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
   const [documentActions, attachments, openAction] = await Promise.all([
     document.getJSActions(), document.getAttachments(), document.getOpenAction(),
   ]);
@@ -124,6 +207,8 @@ export async function assertNoPdfActiveContent(document: PdfSecurityDocument, by
       throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
     }
   }
+  // Retain the old raw-name check as a cheap defence-in-depth signal. The object
+  // graph scan above is the security boundary for compressed object streams.
   if (decodedPdfActiveNames(bytes).length > 0) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
 }
 

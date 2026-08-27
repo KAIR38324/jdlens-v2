@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 import { ApiError } from "./errors.js";
-import { assertDocxEntrySafe, decodedPdfActiveNames, parseDocxXml, parseResumeFile, pdfSafetyScan, type ZipSafetyState } from "./file-parser.js";
-import { activePdfFixture, type ActivePdfFixtureName } from "./test-fixtures/pdf-active-content.js";
+import { assertDocxEntrySafe, decodedPdfActiveNames, parseDocxXml, parseResumeFile, pdfSafetyScan, scanPdfObjectGraph, type ZipSafetyState } from "./file-parser.js";
+import { activePdfFixture, compressedObjectStreamPdfFixture, type ActivePdfFixtureName, type CompressedObjectStreamFixtureName } from "./test-fixtures/pdf-active-content.js";
 
 const fixtureRoot = resolve(import.meta.dirname, "../../../packages/contracts/fixtures/v2/api-03");
 function fixture(name: string): { fileName: string; mediaType: string; contentBase64: string; options: Record<string, unknown> } {
@@ -76,6 +76,40 @@ test("parseable malicious PDFs hit parser-level JavaScript, page action, attachm
       (error: unknown) => error instanceof ApiError && error.code === "SECURITY_MALICIOUS_DOCUMENT",
       `${name} must reach active-content rejection rather than corrupt-file fallback`,
     );
+  }
+});
+
+test("xref-stream PDFs inspect compressed object graphs without rejecting benign object streams", async () => {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const names: CompressedObjectStreamFixtureName[] = [
+    "benign-compressed-object-stream", "launch-compressed-object-stream", "javascript-compressed-object-stream", "attachment-compressed-object-stream",
+  ];
+  for (const name of names) {
+    const bytes = compressedObjectStreamPdfFixture(name);
+    const task = pdfjs.getDocument({ data: new Uint8Array(bytes), isEvalSupported: false, disableFontFace: true, useWorkerFetch: false, disableAutoFetch: true, disableStream: true });
+    try {
+      const document = await task.promise;
+      assert.equal(document.numPages, 1, `${name} must be a PDF.js-parseable xref-stream PDF`);
+      const text = await (await document.getPage(1)).getTextContent();
+      assert.match(text.items.map((item) => "str" in item ? item.str : "").join(" "), /Compressed object stream resume text/u);
+      const graph = scanPdfObjectGraph(bytes);
+      assert.ok(graph.objectStreamCount > 0, `${name} must execute the object-stream scan`);
+      assert.ok(graph.compressedObjectCount > 0, `${name} must inspect compressed objects`);
+      if (name === "benign-compressed-object-stream") assert.deepEqual(graph.activeNames, []);
+      if (name === "launch-compressed-object-stream") assert.deepEqual(graph.activeNames, ["Launch"]);
+      if (name === "javascript-compressed-object-stream") assert.deepEqual(graph.activeNames.sort(), ["JS", "JavaScript"]);
+      if (name === "attachment-compressed-object-stream") assert.deepEqual(graph.activeNames, ["EmbeddedFile"]);
+    } finally { await task.destroy(); }
+    if (name === "benign-compressed-object-stream") {
+      const parsed = await parseResumeFile({ fileName: `${name}.pdf`, mediaType: "application/pdf", bytes, signal: new AbortController().signal }) as { blocks: unknown[] };
+      assert.ok(parsed.blocks.length > 0, "benign compressed object streams must remain importable");
+    } else {
+      await assert.rejects(
+        parseResumeFile({ fileName: `${name}.pdf`, mediaType: "application/pdf", bytes, signal: new AbortController().signal }),
+        (error: unknown) => error instanceof ApiError && error.code === "SECURITY_MALICIOUS_DOCUMENT",
+        `${name} must reach the compressed-object active-content rejection branch`,
+      );
+    }
   }
 });
 
