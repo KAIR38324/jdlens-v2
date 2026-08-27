@@ -87,25 +87,35 @@ export function pdfSafetyScan(bytes: Buffer): void {
 }
 
 export function decodedPdfActiveNames(bytes: Buffer): string[] {
-  const source = bytes.toString("latin1");
-  const names = new Set<string>();
-  for (const match of source.matchAll(/\/([^\s<>[\](){}%/]+)/gu)) {
-    const decoded = match[1]!.replace(/#([0-9a-f]{2})/giu, (_token, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)));
-    if (["JavaScript", "JS", "Launch", "EmbeddedFile", "OpenAction", "SubmitForm"].includes(decoded)) names.add(decoded);
-  }
-  return [...names];
+  const watched = new Set(["JavaScript", "JS", "Launch", "EmbeddedFile", "OpenAction", "SubmitForm"]);
+  return lexPdf(bytes.toString("latin1")).filter((token) => token.kind === "name" && watched.has(token.value)).map((token) => token.value);
 }
 
 const ACTIVE_PDF_NAMES = new Set(["JavaScript", "JS", "Launch", "SubmitForm", "ImportData", "EmbeddedFile"]);
+type PdfToken = Readonly<{ kind: "name" | "number" | "keyword" | "delimiter"; value: string; start: number; end: number }>;
+const pdfWhitespace = /[\0\t\n\f\r ]/u;
+const pdfDelimiter = /[()<>[\]{}/%]/u;
+const decodePdfName = (value: string) => value.replace(/#([0-9a-f]{2})/giu, (_token, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)));
 
-function decodedPdfNames(source: string): string[] {
-  const names = new Set<string>();
-  for (const match of source.matchAll(/\/([^\s<>[\](){}%/]+)/gu)) {
-    const decoded = match[1]!.replace(/#([0-9a-f]{2})/giu, (_token, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)));
-    if (ACTIVE_PDF_NAMES.has(decoded)) names.add(decoded);
+/** Bounded lexical scanner: comments and strings are skipped, while Name tokens are decoded per PDF #hh rules. */
+export function lexPdf(source: string): PdfToken[] {
+  const tokens: PdfToken[] = [];
+  for (let index = 0; index < source.length;) {
+    const start = index; const character = source[index]!;
+    if (pdfWhitespace.test(character)) { index += 1; continue; }
+    if (character === "%") { while (index < source.length && !/[\r\n]/u.test(source[index]!)) index += 1; continue; }
+    if (character === "(") { let depth = 1; index += 1; while (index < source.length && depth > 0) { if (source[index] === "\\") index += 2; else { if (source[index] === "(") depth += 1; if (source[index] === ")") depth -= 1; index += 1; } } continue; }
+    if (character === "<" && source[index + 1] !== "<") { index += 1; while (index < source.length && source[index] !== ">") index += 1; index += 1; continue; }
+    if (character === "/") { index += 1; while (index < source.length && !pdfWhitespace.test(source[index]!) && !pdfDelimiter.test(source[index]!)) index += 1; tokens.push({ kind: "name", value: decodePdfName(source.slice(start + 1, index)), start, end: index }); continue; }
+    if (source.startsWith("<<", index) || source.startsWith(">>", index)) { index += 2; tokens.push({ kind: "delimiter", value: source.slice(start, index), start, end: index }); continue; }
+    if (pdfDelimiter.test(character)) { index += 1; tokens.push({ kind: "delimiter", value: character, start, end: index }); continue; }
+    while (index < source.length && !pdfWhitespace.test(source[index]!) && !pdfDelimiter.test(source[index]!)) index += 1;
+    const value = source.slice(start, index); tokens.push({ kind: /^[-+]?\d+(?:\.\d+)?$/u.test(value) ? "number" : "keyword", value, start, end: index });
   }
-  return [...names];
+  return tokens;
 }
+
+function decodedPdfNames(source: string): string[] { return lexPdf(source).filter((token) => token.kind === "name" && ACTIVE_PDF_NAMES.has(token.value)).map((token) => token.value); }
 
 export type PdfObjectGraphScan = Readonly<{
   directObjectCount: number;
@@ -125,32 +135,32 @@ export type PdfObjectGraphScan = Readonly<{
 export function scanPdfObjectGraph(bytes: Buffer): PdfObjectGraphScan {
   const source = bytes.toString("latin1");
   const activeNames = new Set(decodedPdfNames(source));
-  const objectPattern = /(?:^|[\r\n])\s*(\d+)\s+(\d+)\s+obj\b/gmu;
-  const objects = [...source.matchAll(objectPattern)];
+  const tokens = lexPdf(source);
+  const objects = tokens.flatMap((token, index) => token.kind === "number" && tokens[index + 1]?.kind === "number" && tokens[index + 2]?.kind === "keyword" && tokens[index + 2]?.value === "obj" ? [{ start: token.start, bodyStart: tokens[index + 2]!.end, tokenIndex: index + 3 }] : []);
   if (objects.length > PDF_MAX_OBJECTS) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
   let compressedObjectCount = 0;
   let objectStreamCount = 0;
   let inflatedBytes = 0;
   for (let index = 0; index < objects.length; index += 1) {
-    const objectStart = objects[index]!.index! + objects[index]![0].length;
-    const objectEnd = objects[index + 1]?.index ?? source.length;
-    const objectBody = source.slice(objectStart, objectEnd);
-    const dictionaryEnd = objectBody.indexOf(">>");
-    const streamMarker = objectBody.search(/\bstream\r?\n/u);
-    if (dictionaryEnd < 0 || streamMarker < 0) continue;
-    const dictionary = objectBody.slice(0, dictionaryEnd + 2);
-    if (!/\/Type\s*\/ObjStm\b/u.test(dictionary)) continue;
+    const object = objects[index]!; const objectEnd = objects[index + 1]?.start ?? source.length;
+    const objectTokens = tokens.slice(object.tokenIndex).filter((token) => token.start < objectEnd);
+    const streamIndex = objectTokens.findIndex((token) => token.kind === "keyword" && token.value === "stream");
+    if (streamIndex < 0) continue;
+    const dictionaryTokens = objectTokens.slice(0, streamIndex);
+    const pairValue = (key: string) => { const keyIndex = dictionaryTokens.findIndex((token) => token.kind === "name" && token.value === key); return keyIndex >= 0 ? dictionaryTokens[keyIndex + 1] : undefined; };
+    if (pairValue("Type")?.kind !== "name" || pairValue("Type")?.value !== "ObjStm") continue;
     objectStreamCount += 1;
-    if (objectStreamCount > PDF_MAX_OBJECT_STREAMS || !/\/Filter\s*\/FlateDecode\b/u.test(dictionary)) {
+    const filter = pairValue("Filter");
+    if (objectStreamCount > PDF_MAX_OBJECT_STREAMS || filter?.kind !== "name" || !["FlateDecode", "Fl"].includes(filter.value)) {
       throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
     }
-    const length = Number.parseInt(dictionary.match(/\/Length\s+(\d+)\b/u)?.[1] ?? "", 10);
-    const first = Number.parseInt(dictionary.match(/\/First\s+(\d+)\b/u)?.[1] ?? "", 10);
-    const count = Number.parseInt(dictionary.match(/\/N\s+(\d+)\b/u)?.[1] ?? "", 10);
+    const length = Number.parseInt(pairValue("Length")?.value ?? "", 10);
+    const first = Number.parseInt(pairValue("First")?.value ?? "", 10);
+    const count = Number.parseInt(pairValue("N")?.value ?? "", 10);
     if (!Number.isSafeInteger(length) || !Number.isSafeInteger(first) || !Number.isSafeInteger(count) || length < 1 || first < 1 || count < 1 || count > PDF_MAX_OBJECTS) {
       throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
     }
-    const payloadStart = objectStart + streamMarker + objectBody.slice(streamMarker).match(/^stream\r?\n/u)![0].length;
+    let payloadStart = objectTokens[streamIndex]!.end; while (payloadStart < bytes.length && /[\r\n ]/u.test(source[payloadStart]!)) payloadStart += 1;
     const payload = bytes.subarray(payloadStart, payloadStart + length);
     if (payload.length !== length || inflatedBytes >= PDF_MAX_OBJECT_STREAM_BYTES) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
     let decoded: Buffer;

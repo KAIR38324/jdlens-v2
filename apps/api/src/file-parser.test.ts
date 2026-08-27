@@ -82,7 +82,7 @@ test("parseable malicious PDFs hit parser-level JavaScript, page action, attachm
 test("xref-stream PDFs inspect compressed object graphs without rejecting benign object streams", async () => {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const names: CompressedObjectStreamFixtureName[] = [
-    "benign-compressed-object-stream", "launch-compressed-object-stream", "javascript-compressed-object-stream", "attachment-compressed-object-stream",
+    "benign-compressed-object-stream", "launch-compressed-object-stream", "javascript-compressed-object-stream", "attachment-compressed-object-stream", "benign-escaped-objstm", "launch-escaped-objstm", "javascript-escaped-key", "launch-double-escaped", "launch-comment-whitespace", "launch-escaped-filter", "benign-literal-launch", "benign-comment-javascript", "launch-escaped-action",
   ];
   for (const name of names) {
     const bytes = compressedObjectStreamPdfFixture(name);
@@ -95,12 +95,12 @@ test("xref-stream PDFs inspect compressed object graphs without rejecting benign
       const graph = scanPdfObjectGraph(bytes);
       assert.ok(graph.objectStreamCount > 0, `${name} must execute the object-stream scan`);
       assert.ok(graph.compressedObjectCount > 0, `${name} must inspect compressed objects`);
-      if (name === "benign-compressed-object-stream") assert.deepEqual(graph.activeNames, []);
-      if (name === "launch-compressed-object-stream") assert.deepEqual(graph.activeNames, ["Launch"]);
-      if (name === "javascript-compressed-object-stream") assert.deepEqual(graph.activeNames.sort(), ["JS", "JavaScript"]);
+      if (name.startsWith("benign-")) assert.deepEqual(graph.activeNames, []);
+      if (!name.startsWith("benign-") && name.includes("launch")) assert.deepEqual(graph.activeNames, ["Launch"], name);
+      if (!name.startsWith("benign-") && name.includes("javascript")) assert.deepEqual(graph.activeNames.sort(), ["JS", "JavaScript"], name);
       if (name === "attachment-compressed-object-stream") assert.deepEqual(graph.activeNames, ["EmbeddedFile"]);
     } finally { await task.destroy(); }
-    if (name === "benign-compressed-object-stream") {
+    if (name.startsWith("benign-")) {
       const parsed = await parseResumeFile({ fileName: `${name}.pdf`, mediaType: "application/pdf", bytes, signal: new AbortController().signal }) as { blocks: unknown[] };
       assert.ok(parsed.blocks.length > 0, "benign compressed object streams must remain importable");
     } else {

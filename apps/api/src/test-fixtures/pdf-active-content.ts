@@ -1,7 +1,7 @@
 import { deflateSync } from "node:zlib";
 
 export type ActivePdfFixtureName = "javascript" | "hex-escaped-javascript" | "launch-open-action" | "embedded-file" | "indirect-javascript" | "page-javascript";
-export type CompressedObjectStreamFixtureName = "benign-compressed-object-stream" | "launch-compressed-object-stream" | "javascript-compressed-object-stream" | "attachment-compressed-object-stream";
+export type CompressedObjectStreamFixtureName = "benign-compressed-object-stream" | "launch-compressed-object-stream" | "javascript-compressed-object-stream" | "attachment-compressed-object-stream" | "benign-escaped-objstm" | "launch-escaped-objstm" | "javascript-escaped-key" | "launch-double-escaped" | "launch-comment-whitespace" | "launch-escaped-filter" | "benign-literal-launch" | "benign-comment-javascript" | "launch-escaped-action";
 
 type PdfVariant = Readonly<{
   catalogExtra?: string;
@@ -73,25 +73,32 @@ export function activePdfFixture(name: ActivePdfFixtureName): Buffer {
   return Buffer.from(pdf, "latin1");
 }
 
-function objectStream(objects: readonly [number, string][]): { dictionary: string; bytes: Buffer } {
+function objectStream(objects: readonly [number, string][]): { dictionary: string; bytes: Buffer; first: number } {
   const bodies = objects.map(([, body]) => body);
   const offsets: number[] = [];
   let position = 0;
   for (const body of bodies) { offsets.push(position); position += Buffer.byteLength(body, "latin1"); }
   const header = objects.flatMap(([id], index) => [String(id), String(offsets[index]!)]).join(" ").concat(" ");
   const compressed = deflateSync(Buffer.from(`${header}${bodies.join("")}`, "latin1"));
-  return { dictionary: `<< /Type /ObjStm /N ${objects.length} /First ${Buffer.byteLength(header, "latin1")} /Filter /FlateDecode /Length ${compressed.length} >>`, bytes: compressed };
+  return { dictionary: `<< /Type /ObjStm /N ${objects.length} /First ${Buffer.byteLength(header, "latin1")} /Filter /FlateDecode /Length ${compressed.length} >>`, bytes: compressed, first: Buffer.byteLength(header, "latin1") };
 }
 
 /** A PDF 1.7 xref stream whose catalog is compressed in a Flate ObjStm. */
 export function compressedObjectStreamPdfFixture(name: CompressedObjectStreamFixtureName): Buffer {
-  const action = name === "launch-compressed-object-stream" ? "<< /S /Launch /F (synthetic.exe) >>"
-    : name === "javascript-compressed-object-stream" ? "<< /S /JavaScript /JS (app.alert\\(1\\)) >>"
-      : name === "attachment-compressed-object-stream" ? "<< /Type /Filespec /F (payload.txt) /EF << /F 7 0 R >> >>" : "";
-  const catalog = name === "benign-compressed-object-stream" ? "<< /Type /Catalog /Pages 2 0 R >>"
+  const benign = name.startsWith("benign-");
+  const javascript = name === "javascript-compressed-object-stream" || name === "javascript-escaped-key";
+  const attachment = name === "attachment-compressed-object-stream";
+  const action = name === "launch-escaped-action" ? "<< /S /La#75nch /F (synthetic.exe) >>" : !benign && !javascript && !attachment ? "<< /S /Launch /F (synthetic.exe) >>"
+    : javascript ? "<< /S /JavaScript /JS (app.alert\\(1\\)) >>" : attachment ? "<< /Type /Filespec /F (payload.txt) /EF << /F 7 0 R >> >>" : "";
+  const catalog = benign ? `<< /Type /Catalog /Pages 2 0 R ${name === "benign-literal-launch" ? "/ViewerPreferences (documentation mentions /Launch)" : name === "benign-comment-javascript" ? "% /JavaScript in comment\n" : ""} >>`
     : name === "attachment-compressed-object-stream" ? "<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Names [(payload.txt) 6 0 R] >> >> >>"
       : "<< /Type /Catalog /Pages 2 0 R /OpenAction 6 0 R >>";
-  const compressed = objectStream(name === "benign-compressed-object-stream" ? [[1, catalog]] : [[1, catalog], [6, action]]);
+  const compressed = objectStream(benign ? [[1, catalog]] : [[1, catalog], [6, action]]);
+  const typeName = name === "benign-escaped-objstm" || name === "launch-escaped-objstm" || name === "launch-double-escaped" ? "/Obj#53tm" : "/ObjStm";
+  const typeKey = name === "javascript-escaped-key" || name === "launch-double-escaped" ? "/Ty#70e" : "/Type";
+  const filter = name === "launch-escaped-filter" ? "/Fl#61teDecode" : "/FlateDecode";
+  const dictionarySeparator = name === "launch-comment-whitespace" ? "%comment\n" : " ";
+  compressed.dictionary = `<< ${typeKey}${dictionarySeparator}${typeName} /N ${benign ? 1 : 2} /First ${compressed.first} /Filter ${filter} /Length ${compressed.bytes.length} >>`;
   const direct = new Map<number, string>([
     [2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>"],
     [3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>"],
@@ -108,7 +115,7 @@ export function compressedObjectStreamPdfFixture(name: CompressedObjectStreamFix
   const xrefId = 8;
   offsets.set(xrefId, Buffer.byteLength(pdf, "latin1"));
   const rows: Buffer[] = [];
-  const compressedIds = name === "benign-compressed-object-stream" ? new Map([[1, 0]]) : new Map([[1, 0], [6, 1]]);
+  const compressedIds = benign ? new Map([[1, 0]]) : new Map([[1, 0], [6, 1]]);
   for (let id = 0; id < 10; id += 1) {
     if (id === 0) rows.push(Buffer.from([0, 0, 0, 0, 0, 255, 255]));
     else if (compressedIds.has(id)) { const row = Buffer.alloc(7); row[0] = 2; row.writeUInt32BE(9, 1); row.writeUInt16BE(compressedIds.get(id)!, 5); rows.push(row); }
