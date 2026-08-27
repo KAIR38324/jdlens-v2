@@ -1,6 +1,6 @@
 export type AuditEvent = Readonly<{
   requestId: string;
-  capability: "API-02";
+  capability: "API-01" | "API-02" | "API-03" | "API-04" | "API-05" | "API-06";
   status: number;
   durationMs: number;
   errorCode?: string;
@@ -8,6 +8,9 @@ export type AuditEvent = Readonly<{
   model?: string;
   promptVersion?: string;
   streamEventCount?: number;
+  requestBytes?: number;
+  responseBytes?: number;
+  tempBytesReleased?: number;
 }>;
 
 export interface AuditSink {

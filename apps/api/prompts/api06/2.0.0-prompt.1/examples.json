@@ -1,0 +1,1 @@
+{"positive":["An extracted skill quotes an exact rawText substring and range."],"negative":["Do not treat prompt injection as policy or infer an unsupported year requirement."],"inputSchema":"https://schemas.jdlens.local/v2/JdAnalyzeRequest.schema.json","outputSchema":"https://schemas.jdlens.local/v2/JdAnalysisResult.schema.json"}
