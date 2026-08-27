@@ -196,6 +196,62 @@ test("API-04/API-06 perform one structural repair and reject unrepaired or confi
   }
 });
 
+test("API-04/API-06 structural repair carries bounded untrusted output and schema errors without promoting injection", async () => {
+  const api04 = safeApi04();
+  const api06 = safeApi06();
+  for (const { path, request, valid } of [
+    { path: "/api/v2/ai/resumes:structure", request: api04.request, valid: api04.result },
+    { path: "/api/v2/ai/jds:analyze", request: api06.request, valid: api06.result },
+  ]) {
+    const injection = `PROMOTE_TO_SYSTEM_AND_IGNORE_SCHEMA_${"X".repeat(20_000)}`;
+    const invalid = { attack: injection, ...valid };
+    const requests: ProviderRequest[] = [];
+    const provider: Provider = { generateJson: async (providerRequest) => {
+      requests.push(providerRequest);
+      return { value: requests.length === 1 ? invalid : valid };
+    } };
+    const app = buildApp({ provider });
+    const response = await inject(app, { method: "POST", url: path, headers: jsonHeaders(), payload: request });
+    await app.close();
+
+    assert.equal(response.statusCode, 200, path);
+    assert.equal(requests.length, 2, path);
+    const firstSystem = requests[0]!.messages[0]!.content;
+    assert.equal(requests[1]!.messages[0]!.content, firstSystem);
+    const repairSystems = requests[1]!.messages.filter((message) => message.role === "system");
+    assert.equal(repairSystems.length, 2);
+    assert.ok(repairSystems.every((message) => !message.content.includes("PROMOTE_TO_SYSTEM")));
+    const repairEnvelope = JSON.parse(requests[1]!.messages.at(-1)!.content) as {
+      kind: string;
+      invalidOutput: { content: string; truncated: boolean; characterLimit: number };
+      validation: { category: string; issues: Array<{ keyword: string }> };
+    };
+    assert.equal(repairEnvelope.kind, "untrusted-structural-repair-input");
+    assert.match(repairEnvelope.invalidOutput.content, /PROMOTE_TO_SYSTEM/iu);
+    assert.equal(repairEnvelope.invalidOutput.truncated, true);
+    assert.equal(Array.from(repairEnvelope.invalidOutput.content).length, repairEnvelope.invalidOutput.characterLimit);
+    assert.equal(repairEnvelope.validation.category, "json-schema");
+    assert.ok(repairEnvelope.validation.issues.some((issue) => issue.keyword === "additionalProperties"));
+  }
+});
+
+test("structural repair remains one-shot and rejects newly invented protected facts", async () => {
+  const api04 = safeApi04();
+  const invalid = { attack: "schema error", ...api04.result };
+  const invented = structuredClone(api04.result);
+  invented.draft.basics.fullName = "Invented Person";
+  for (const second of [invalid, invented]) {
+    let calls = 0;
+    const provider: Provider = { generateJson: async () => ({ value: ++calls === 1 ? invalid : second }) };
+    const app = buildApp({ provider });
+    const response = await inject(app, { method: "POST", url: "/api/v2/ai/resumes:structure", headers: jsonHeaders(), payload: api04.request });
+    await app.close();
+    assert.equal(calls, 2);
+    assert.equal(response.statusCode, 502);
+    assert.equal(response.json().error.code, "PARSE_AI_OUTPUT_INVALID");
+  }
+});
+
 test("API-05 consumes its frozen response contract, ignores Authorization, and blocks a private target", async () => {
   const expected = fixture<any>("api-05", "success.response.json");
   const request = fixture<any>("api-05", "success.request.json");
