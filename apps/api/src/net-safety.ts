@@ -84,6 +84,9 @@ export function normalizeUrl(raw: string, policy: UrlPolicy): URL {
   if (isIP(hostname) !== 0 && !policy.allowIpLiteral && !developmentLoopback) {
     throw new ApiError(policy.purpose === "provider" ? "SECURITY_ENDPOINT_BLOCKED" : "SECURITY_PRIVATE_ADDRESS_BLOCKED");
   }
+  if (developmentLoopback && isIP(hostname) !== 0 && blockedAddressReason(hostname) !== "loopback") {
+    throw new ApiError(policy.purpose === "provider" ? "SECURITY_ENDPOINT_BLOCKED" : "SECURITY_PRIVATE_ADDRESS_BLOCKED");
+  }
   return url;
 }
 
@@ -101,10 +104,10 @@ export async function resolveUrlTarget(
       ? [{ address: hostname, family: isIP(hostname) as 4 | 6 }]
       : await resolveWithinDeadline(hostname, lookupAll, signal, policy.dnsTimeoutMs ?? 3_000);
     if (addresses.length === 0) throw new ApiError("NETWORK_DNS_FAILED");
-    if (addresses.some((entry) => {
-      const reason = blockedAddressReason(entry.address);
-      return reason !== undefined && !(developmentLoopback && reason === "loopback");
-    })) {
+    const blocked = developmentLoopback
+      ? addresses.some((entry) => blockedAddressReason(entry.address) !== "loopback")
+      : addresses.some((entry) => blockedAddressReason(entry.address) !== undefined);
+    if (blocked) {
       throw new ApiError(policy.purpose === "provider" ? "SECURITY_ENDPOINT_BLOCKED" : "SECURITY_PRIVATE_ADDRESS_BLOCKED");
     }
     return { url, addresses, selected: addresses[0]! };

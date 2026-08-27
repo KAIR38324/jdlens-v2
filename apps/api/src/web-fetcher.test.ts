@@ -48,6 +48,23 @@ test("fetch revalidates every redirect and blocks DNS rebinding", async () => {
   } finally { await close(server); }
 });
 
+test("development redirect from an allowed loopback target to a public target is blocked before connecting", async () => {
+  const server = createServer((_request, response) => { response.writeHead(302, { location: "http://blocked.test:8080/final" }); response.end(); });
+  const port = await listen(server);
+  const lookedUp: string[] = [];
+  try {
+    const fetcher = new SafeWebFetcher({
+      allowDevelopmentLoopbackHttp: true,
+      lookupAll: async (hostname) => {
+        lookedUp.push(hostname);
+        return hostname === "allowed.test" ? [{ address: "127.0.0.1", family: 4 }] : [{ address: "8.8.8.8", family: 4 }];
+      },
+    });
+    await assert.rejects(fetcher.fetch(`http://allowed.test:${port}/start`, new AbortController().signal), (error: unknown) => error instanceof ApiError && error.code === "SECURITY_REDIRECT_BLOCKED");
+    assert.deepEqual(lookedUp, ["allowed.test", "blocked.test"]);
+  } finally { await close(server); }
+});
+
 test("fetch blocks loopback in production, unsupported content, login walls, oversized bodies, and excessive redirects", async () => {
   await assert.rejects(new SafeWebFetcher().fetch("http://127.0.0.1/job", new AbortController().signal), (error: unknown) => error instanceof ApiError && error.code === "SECURITY_PRIVATE_ADDRESS_BLOCKED");
   const server = createServer((request, response) => {

@@ -45,6 +45,25 @@ test("DNS resolution has an independent bounded deadline and observes cancellati
   await assert.rejects(pending, (error: unknown) => error instanceof ApiError && error.code === "TIMEOUT");
 });
 
+test("development HTTP permits only loopback hostnames and addresses", async () => {
+  const policy = { purpose: "fetch" as const, allowDevelopmentLoopbackHttp: true, allowIpLiteral: true };
+  const localhost = await resolveUrlTarget("http://localhost:4010/job", policy, async () => [{ address: "127.0.0.1", family: 4 }]);
+  assert.equal(localhost.selected.address, "127.0.0.1");
+  assert.equal((await resolveUrlTarget("http://127.0.0.1:4010/job", policy)).selected.address, "127.0.0.1");
+  assert.equal((await resolveUrlTarget("http://[::1]:4010/job", policy)).selected.address, "::1");
+
+  for (const [url, records] of [
+    ["http://example.com:8080/job", [{ address: "93.184.216.34", family: 4 as const }]],
+    ["http://public.example:8080/job", [{ address: "8.8.8.8", family: 4 as const }]],
+    ["http://private.example:8080/job", [{ address: "10.0.0.8", family: 4 as const }]],
+    ["http://link-local.example:8080/job", [{ address: "169.254.169.254", family: 4 as const }]],
+    ["http://mixed.example:8080/job", [{ address: "127.0.0.1", family: 4 as const }, { address: "8.8.8.8", family: 4 as const }]],
+  ] as const) {
+    await assert.rejects(resolveUrlTarget(url, policy, async () => records), (error: unknown) => error instanceof ApiError && error.code === "SECURITY_PRIVATE_ADDRESS_BLOCKED", url);
+  }
+  await assert.rejects(resolveUrlTarget("http://8.8.8.8:8080/job", policy), (error: unknown) => error instanceof ApiError && error.code === "SECURITY_PRIVATE_ADDRESS_BLOCKED");
+});
+
 test("fixed-seed private-address fuzz cases remain blocked", () => {
   let state = 20260826;
   const next = () => { state = (state * 1664525 + 1013904223) >>> 0; return state; };

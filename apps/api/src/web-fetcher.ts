@@ -11,6 +11,8 @@ const MAX_DECOMPRESSED_BYTES = 2 * 1024 * 1024;
 const CONNECT_TIMEOUT_MS = 5_000;
 const HEADERS_TIMEOUT_MS = 8_000;
 const BODY_TIMEOUT_MS = 15_000;
+const MAX_TEXT_CHARACTERS = 200_000;
+const MAX_TITLE_CHARACTERS = 300;
 
 export type SafeWebFetcherOptions = Readonly<{
   lookupAll?: LookupAll;
@@ -66,6 +68,10 @@ function normalizeWhitespace(text: string): string {
   return text.replace(/\u00a0/gu, " ").replace(/[ \t]+/gu, " ").replace(/\n[ \t]+/gu, "\n").replace(/\n{3,}/gu, "\n\n").trim();
 }
 
+function characterLength(text: string): number {
+  return Array.from(text).length;
+}
+
 function safeCanonical(raw: string | undefined, finalUrl: URL): string | null {
   if (!raw) return null;
   try {
@@ -77,12 +83,13 @@ function safeCanonical(raw: string | undefined, finalUrl: URL): string | null {
   }
 }
 
-function extractHtml(html: string, finalUrl: URL): { text: string; titleCandidates: string[]; canonicalUrl: string | null; lowConfidence: boolean } {
+function extractHtml(html: string, finalUrl: URL): { text: string; titleCandidates: string[]; canonicalUrl: string | null; lowConfidence: boolean; metadataDropped: boolean } {
   const $ = cheerio.load(html, { xmlMode: false });
   $("script,style,noscript,template,iframe,object,embed,svg,canvas,form,nav,aside,footer,header,[hidden],[aria-hidden='true']").remove();
   $("[style]").filter((_index, element) => /(?:display\s*:\s*none|visibility\s*:\s*hidden)/iu.test($(element).attr("style") ?? "")).remove();
-  const titleCandidates = [$("h1").first().text(), $("title").text(), $("meta[property='og:title']").attr("content") ?? ""]
-    .map(normalizeWhitespace).filter((value, index, all) => value.length > 0 && all.indexOf(value) === index).slice(0, 20);
+  const normalizedTitles = [$("h1").first().text(), $("title").text(), $("meta[property='og:title']").attr("content") ?? ""]
+    .map(normalizeWhitespace).filter((value, index, all) => value.length > 0 && all.indexOf(value) === index);
+  const titleCandidates = normalizedTitles.filter((value) => characterLength(value) <= MAX_TITLE_CHARACTERS).slice(0, 20);
   const parts: string[] = [];
   $("main h1,main h2,main h3,main h4,main p,main li,article h1,article h2,article h3,article h4,article p,article li,body h1,body h2,body h3,body h4,body p,body li").each((_index, element) => {
     const value = normalizeWhitespace($(element).text());
@@ -91,7 +98,7 @@ function extractHtml(html: string, finalUrl: URL): { text: string; titleCandidat
   let text = normalizeWhitespace(parts.join("\n"));
   if (!text) text = normalizeWhitespace($("body").text());
   const canonical = $("link[rel~='canonical']").first().attr("href");
-  return { text, titleCandidates, canonicalUrl: safeCanonical(canonical, finalUrl), lowConfidence: parts.length < 2 };
+  return { text, titleCandidates, canonicalUrl: safeCanonical(canonical, finalUrl), lowConfidence: parts.length < 2, metadataDropped: titleCandidates.length !== normalizedTitles.length };
 }
 
 function looksLikeLoginWall(text: string, html: string): boolean {
@@ -156,15 +163,19 @@ export class SafeWebFetcher {
         if (!["text/html", "application/xhtml+xml", "text/plain"].includes(contentType)) throw new ApiError("PARSE_URL_FETCH_FAILED");
         const rawText = decoded.toString("utf8");
         const extracted = contentType === "text/plain"
-          ? { text: normalizeWhitespace(rawText), titleCandidates: [] as string[], canonicalUrl: null, lowConfidence: false }
+          ? { text: normalizeWhitespace(rawText), titleCandidates: [] as string[], canonicalUrl: null, lowConfidence: false, metadataDropped: false }
           : extractHtml(rawText, target.url);
         if (!extracted.text || looksLikeLoginWall(extracted.text, rawText)) throw new ApiError("PARSE_URL_FETCH_FAILED");
-        const warnings = extracted.lowConfidence
-          ? [{ code: "FETCH_CONTENT_LOW_CONFIDENCE", message: "网页正文提取可信度较低，请与原页面核对", severity: "review_required", path: null, action: null }]
-          : [];
+        if (characterLength(extracted.text) > MAX_TEXT_CHARACTERS) {
+          throw new ApiError("VALIDATION_PAYLOAD_TOO_LARGE", [{ path: "/text", reason: "maxLength", limit: MAX_TEXT_CHARACTERS, stage: "upstream" }]);
+        }
+        const warnings = [
+          ...(extracted.lowConfidence ? [{ code: "FETCH_CONTENT_LOW_CONFIDENCE", message: "网页正文提取可信度较低，请与原页面核对", severity: "review_required", path: null, action: null }] : []),
+          ...(extracted.metadataDropped ? [{ code: "NORMALIZATION_APPLIED", message: "超出契约长度的非必要标题元数据已丢弃", severity: "info", path: "/titleCandidates", action: null }] : []),
+        ];
         return {
           requestedUrl: requested.href, finalUrl: redactedUrl(target.url).href, canonicalUrl: extracted.canonicalUrl,
-          titleCandidates: extracted.titleCandidates, text: extracted.text.slice(0, 200_000), contentType,
+          titleCandidates: extracted.titleCandidates, text: extracted.text, contentType,
           fetchedAt: (this.options.now?.() ?? new Date()).toISOString(), redirectCount: redirects, warnings,
         };
       } catch (error) {
