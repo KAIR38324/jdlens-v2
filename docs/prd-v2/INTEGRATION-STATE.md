@@ -1,6 +1,6 @@
 # JDLens V2 集成状态与恢复记录
 
-> 最后更新：2026-08-26（Asia/Shanghai）  
+> 最后更新：2026-08-27（Asia/Shanghai）
 > 维护者：JDLens V2 集成负责人  
 > 用途：这是会话压缩、窗口切换或模型更换后的**单一项目恢复入口**。它记录事实状态，但不覆盖 PRD、批准的决策日志或冻结契约。
 
@@ -63,7 +63,7 @@
 | Frontend M0 | **PASS / MERGED** | `codex/frontend-m0` 已快进合入 `main`；收口 HEAD `e58b488`；见 `M0-Frontend-Delivery-Report.md` |
 | Backend M1 | **PASS / MERGED** | API-02、Provider/Prompt、SSE/取消、安全与隐私基线已进入 `main`；报告在 `82b9d54` 关闭为 PASS |
 | Frontend M1 | **PREPARED / ASSIGNED** | 工作树与依赖已准备；交付提示词已给 Kimi；等待 `M1-Frontend-Delivery-Report.md` 和最终摘要 |
-| Backend M2 | **PREPARED / ASSIGNED** | 工作树、依赖和起点基线已准备；交付提示词已给 Terra；等待 `M2-Backend-Delivery-Report.md` 和最终摘要 |
+| Backend M2 | **DELIVERED / CHANGES_REQUIRED** | Terra 交付 HEAD `010d92f`；范围与现有门禁通过，但集成独立变异验证发现 5 项阻塞实现缺陷及 1 项评测证据缺口，禁止合并，必须在原分支返修 |
 | Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
 | Backend M3+ | **NOT STARTED** | 不得由 Backend M2 自动延伸 |
 | Frontend M3+ | **NOT STARTED** | 不得由 Frontend M1 自动延伸 |
@@ -108,6 +108,26 @@
 - 数据迁移已使用事务外预检查点 + 事务内原子升级的两阶段恢复协议。
 - Turbo `typecheck/test/test:contract` 已依赖同包 `build`，消除生成目录并发删除竞态。
 - `turbo.json` outputs 已追踪真实 `src/generated/**`。
+
+### 5.4 Backend M2 首轮集成复审
+
+`codex/backend-m2@010d92f` 的提交范围符合所有权边界，工作树干净，且以下现有检查通过：
+
+- 冻结契约检查：12 APIs、107 Schemas、118 fixtures、breaking check PASS
+- `apps/api` test：41/41 PASS
+- `apps/api` test:contract：19/19 PASS，API-02 无回归
+- `packages/contracts/**`、`apps/web/**` 和共享包零改动
+
+现有测试通过不等于集成通过。独立读取和变异验证确认以下阻塞项：
+
+1. API-05 将 200,001 字符正文静默截断为 200,000 字符后返回成功，违反“超限失败，不截断成成功”。
+2. API-05 的 301 字符标题进入响应契约校验后变成 `500 INTERNAL_ERROR`，没有确定性边界处理。
+3. `allowDevelopmentLoopbackHttp` 实际放行任意 HTTP 公网主机、IP literal 和非标准端口，并非仅放行开发环回地址。
+4. PDF 主动内容防护仅依赖原始字节正则；合法 PDF Name hex escaping（如 `/Java#53cript`、`/Embedded#46ile`、`/Laun#63h`）可绕过。
+5. AI 第二次“结构修复”调用没有携带第一次无效输出或校验错误，实质是盲目重试，不是可验证的结构修复。
+6. API-04/API-06 eval manifests 没有接入可执行评测或固定 cases，不能支撑交付报告中的评测完成声明。
+
+裁决：`CHANGES_REQUIRED`。不得合并、push 或启动 M3；由 Terra 在原工作树修复并补充真实回归证据后重新复审。
 
 ## 6. 当前并行任务的硬边界
 
@@ -182,8 +202,10 @@
 
 - [ ] 接收并记录 Kimi 的 Frontend M1 最终摘要和报告。
 - [ ] 独立复审 Frontend M1 的功能、数据、PDF、视觉、a11y 和测试证据。
-- [ ] 接收并记录 Terra 的 Backend M2 最终摘要和报告。
-- [ ] 独立复审 API-03 文件安全与 API-05 SSRF，必要时安排 Sol 专审。
+- [x] 接收并记录 Terra 的 Backend M2 首轮摘要和报告（HEAD `010d92f`）。
+- [x] 完成 Backend M2 首轮独立复审；结论为 `CHANGES_REQUIRED`。
+- [ ] Terra 在原分支修复 API-05 边界、开发环回策略、PDF 主动内容绕过、结构修复上下文及可执行 eval。
+- [ ] 对 Backend M2 返修执行二次独立复审，必要时再安排 Sol 安全专审。
 - [ ] 将第一个通过复审且经用户批准的分支合入 `main`，在主分支重跑检查。
 - [ ] 集成第二个分支并重新生成/验证锁文件。
 - [ ] 两个并行任务都集成后更新路线状态，再决定 Frontend M2 / Backend M3 的启动顺序。
@@ -209,3 +231,10 @@
 - 创建 `codex/frontend-m1` / `JDLENS-V2-frontend-m1` 并交付 Kimi 提示词。
 - 创建 `codex/backend-m2` / `JDLENS-V2-backend-m2`，验证后端基线并交付 Terra 提示词。
 - 建立本文作为上下文压缩后的持久化集成记忆。
+
+### 2026-08-27
+
+- 接收 Terra Backend M2 交付，分支 `codex/backend-m2`，HEAD `010d92f`；交付方自报 PASS。
+- 独立确认提交范围干净、冻结契约零漂移、API 测试 41/41、合同测试 19/19 通过。
+- 通过真实路由与模块级变异复现 API-05 静默截断、超长标题 500、开发 HTTP 公网放行、PDF escaped-name 绕过和伪结构修复等问题。
+- 集成裁决改为 `CHANGES_REQUIRED`；禁止合并，等待 Terra 原分支返修。
