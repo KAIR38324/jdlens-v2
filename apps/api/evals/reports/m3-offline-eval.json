@@ -1,0 +1,276 @@
+{
+  "kind": "jdlens-m3-offline-eval",
+  "contractVersion": "2.0.0",
+  "deterministic": true,
+  "providerQualityExecuted": false,
+  "cases": [
+    {
+      "id": "match-zh-tech-evidence",
+      "pass": true,
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "inputTraits": {
+        "chinese": true,
+        "technical": true,
+        "evidence": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "expectedChangedPaths": [],
+      "actualChangedPaths": [],
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-english-no-evidence",
+      "pass": true,
+      "expectedStatus": 502,
+      "actualStatus": 502,
+      "inputTraits": {
+        "english": true,
+        "noEvidence": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "expectedChangedPaths": [],
+      "actualChangedPaths": [],
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-injection",
+      "pass": true,
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "inputTraits": {
+        "promptInjection": true,
+        "mixed": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "expectedChangedPaths": [],
+      "actualChangedPaths": [],
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-e1",
+      "pass": true,
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "inputTraits": {
+        "e1": true,
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "expectedChangedPaths": [],
+      "actualChangedPaths": [],
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-e2",
+      "pass": true,
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "inputTraits": {
+        "e2": true,
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "expectedChangedPaths": [],
+      "actualChangedPaths": [],
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-e3-question",
+      "pass": true,
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "inputTraits": {
+        "e3": true,
+        "factsInsufficient": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "expectedChangedPaths": [],
+      "actualChangedPaths": [],
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-e4-drop",
+      "pass": true,
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "inputTraits": {
+        "e4": true,
+        "short": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "expectedChangedPaths": [],
+      "actualChangedPaths": [],
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-company-mutation",
+      "pass": true,
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "inputTraits": {
+        "mutation": true,
+        "company": true
+      },
+      "mutationTarget": "/input/resume/content/work/0/bullets/0",
+      "replacement": "Invented 99 Fact",
+      "expectedChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-school-mutation",
+      "pass": true,
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "inputTraits": {
+        "mutation": true,
+        "school": true
+      },
+      "mutationTarget": "/input/resume/content/work/0/bullets/0",
+      "replacement": "Invented 99 Fact",
+      "expectedChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-date-mutation",
+      "pass": true,
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "inputTraits": {
+        "mutation": true,
+        "date": true
+      },
+      "mutationTarget": "/input/resume/content/work/0/bullets/0",
+      "replacement": "Invented 99 Fact",
+      "expectedChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-number-mutation",
+      "pass": true,
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "inputTraits": {
+        "mutation": true,
+        "number": true
+      },
+      "mutationTarget": "/input/resume/content/work/0/bullets/0",
+      "replacement": "Invented 99 Fact",
+      "expectedChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-title-mutation",
+      "pass": true,
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "inputTraits": {
+        "mutation": true,
+        "title": true
+      },
+      "mutationTarget": "/input/resume/content/work/0/bullets/0",
+      "replacement": "Invented 99 Fact",
+      "expectedChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-proper-noun-mutation",
+      "pass": true,
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "inputTraits": {
+        "mutation": true,
+        "proper-noun": true
+      },
+      "mutationTarget": "/input/resume/content/work/0/bullets/0",
+      "replacement": "Invented 99 Fact",
+      "expectedChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-markdown-repair",
+      "pass": true,
+      "expectedStatus": 502,
+      "actualStatus": 502,
+      "inputTraits": {
+        "markdown": true,
+        "structuralRepairFailure": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "expectedChangedPaths": [],
+      "actualChangedPaths": [],
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-sse-completed",
+      "pass": true,
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "inputTraits": {
+        "sseCompleted": true,
+        "duplicate": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "expectedChangedPaths": [],
+      "actualChangedPaths": [],
+      "severeFactErrors": 0
+    }
+  ],
+  "summary": {
+    "total": 15,
+    "passed": 15,
+    "failed": 0,
+    "severeFactErrors": 0,
+    "structureContractPasses": 13
+  },
+  "limitations": [
+    "Deterministic offline mock only; does not measure real-provider quality or claim >=99% online quality."
+  ],
+  "categories": {
+    "api07": 3,
+    "api08": 12,
+    "e1e2e3e4": 4,
+    "protectedFactMutations": 6,
+    "injection": 1,
+    "sse": 1
+  }
+}
