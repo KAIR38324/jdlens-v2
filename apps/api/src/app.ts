@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { Api01Service } from "./api01.js";
 import { Api02Service } from "./api02.js";
 import { AiM2Service, type AiM2Output } from "./ai-m2.js";
+import { AiM3Service, type AiM3Output } from "./ai-m3.js";
 import { ContractValidationError, ContractValidator } from "./contracts.js";
 import { ApiError, contractHeaders, errorResponse } from "./errors.js";
 import { MAX_FILE_BYTES, parseResumeFile, readLimited, type ResumeFileInput } from "./file-parser.js";
@@ -86,6 +87,7 @@ export function buildApp(options: AppOptions = {}): FastifyInstance {
   const api01 = new Api01Service(validator, provider);
   const api02 = new Api02Service(validator, provider);
   const aiM2 = new AiM2Service(validator, provider);
+  const aiM3 = new AiM3Service(validator, provider);
   const audit = options.auditSink ?? noOpAuditSink;
   const fileParser = options.fileParser ?? { parse: parseResumeFile };
   const webFetcher = options.webFetcher ?? new SafeWebFetcher();
@@ -282,6 +284,59 @@ export function buildApp(options: AppOptions = {}): FastifyInstance {
   registerM2Ai("API-04", "/api/v2/ai/resumes:structure", "map");
   registerM2Ai("API-06", "/api/v2/ai/jds:analyze", "extract");
 
+  const registerM3Ai = (capability: "API-07" | "API-08", path: string, progressStage: "analyze") => {
+    app.post(path, async (request, reply) => {
+      const id = requestId(request.headers["x-request-id"]);
+      const startedAt = Date.now();
+      const accept = request.headers.accept ?? "application/json";
+      const abort = abortContext(request, reply, options.timeoutMs ?? 120_000);
+      let status = 500;
+      let errorCode: string | undefined;
+      let providerId: string | undefined;
+      let model: string | undefined;
+      let promptVersion: string | undefined;
+      let streamEventCount = 0;
+      try {
+        jsonMediaType(request);
+        const body = aiM3.validateRequest(capability, request.body);
+        const invocation = body.provider as { providerId: string; model: string };
+        providerId = invocation.providerId; model = invocation.model;
+        const prompt = aiM3.resolvePrompt(capability, body); promptVersion = prompt.version;
+        const apiKey = bearerKey(request.headers.authorization);
+        if (!apiKey) throw new ApiError("AI_KEY_MISSING");
+        if (accept.includes("text/event-stream")) {
+          reply.hijack();
+          reply.raw.writeHead(200, { ...contractHeaders(id), "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache", connection: "keep-alive" });
+          writeSse(reply, aiM3.event(capability, id, streamEventCount++, "started"));
+          writeSse(reply, aiM3.event(capability, id, streamEventCount++, "progress", { progress: { stage: progressStage, completed: 0, total: 1 } }));
+          const output = await aiM3.run(capability, body, apiKey, abort.controller.signal, prompt);
+          const hasPartial = capability === "API-07"
+            ? Array.isArray((output.partial as { capabilities?: unknown[] }).capabilities) && (output.partial as { capabilities: unknown[] }).capabilities.length > 0
+            : Array.isArray((output.partial as { proposals?: unknown[] }).proposals) && (output.partial as { proposals: unknown[] }).proposals.length > 0;
+          if (hasPartial) writeSse(reply, aiM3.event(capability, id, streamEventCount++, "partial", { data: output.partial }));
+          writeSse(reply, aiM3.event(capability, id, streamEventCount++, "completed", { data: output.result, provider: providerId, model, promptVersion, ...m3UsageField(output) }));
+          reply.raw.end(); status = 200; return;
+        }
+        const output = await aiM3.run(capability, body, apiKey, abort.controller.signal, prompt);
+        status = 200;
+        return reply.code(200).headers(contractHeaders(id)).send({ ...output.body, requestId: id });
+      } catch (error) {
+        if (abort.reason() === "client" && accept.includes("text/event-stream") && reply.sent) return;
+        const mapped = abort.reason() === "deadline" ? new ApiError("TIMEOUT") : error instanceof ApiError ? error : new ApiError("INTERNAL_ERROR");
+        errorCode = mapped.code; status = mapped.definition.httpStatus;
+        const response = errorResponse(validator, id, mapped);
+        if (accept.includes("text/event-stream") && reply.sent) { writeSse(reply, aiM3.event(capability, id, streamEventCount++, "failed", { error: (response.body as { error: unknown }).error })); reply.raw.end(); return; }
+        return reply.code(response.statusCode).headers(contractHeaders(id)).send(response.body);
+      } finally {
+        abort.cleanup();
+        safeAudit(audit, { requestId: id, capability, status, durationMs: Date.now() - startedAt, ...(errorCode ? { errorCode } : {}), ...(providerId ? { providerId } : {}), ...(model ? { model: model.slice(0, 200) } : {}), ...(promptVersion ? { promptVersion } : {}), ...(streamEventCount ? { streamEventCount } : {}) });
+      }
+    });
+  };
+  registerM3Ai("API-07", "/api/v2/ai/matches:report", "analyze");
+  // Fastify reserves ':' for route parameters; '::' registers the literal contract colon.
+  registerM3Ai("API-08", "/api/v2/ai/resumes::rewrite", "analyze");
+
   app.post("/api/v2/web/jds:fetch", async (request, reply) => {
     const id = requestId(request.headers["x-request-id"]);
     const startedAt = Date.now();
@@ -313,5 +368,10 @@ export function buildApp(options: AppOptions = {}): FastifyInstance {
 
 function usageField(output: AiM2Output): JsonRecord {
   const usage = (output.body as { usage?: unknown }).usage;
+  return typeof usage === "object" && usage !== null ? { usage } : {};
+}
+
+function m3UsageField(output: AiM3Output): JsonRecord {
+  const usage = output.body.usage;
   return typeof usage === "object" && usage !== null ? { usage } : {};
 }
