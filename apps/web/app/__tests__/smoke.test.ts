@@ -105,7 +105,6 @@ describe("工作台壳", () => {
 describe("工作台占位页", () => {
   it.each([
     "app/app/page.tsx",
-    "app/app/resumes/page.tsx",
     "app/app/jds/page.tsx",
     "app/app/match/page.tsx",
     "app/app/applications/page.tsx",
