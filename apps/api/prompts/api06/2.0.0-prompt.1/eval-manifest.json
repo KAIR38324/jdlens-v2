@@ -1,1 +1,15 @@
-{"version":"2.0.0-prompt.1","fixedSeed":20260826,"cases":["complete-jd","short-jd","mixed-jd","prompt-injection","confirmed-field","invalid-range","unsupported-fact","markdown-json","truncated","refusal"]}
+{
+  "version": "2.0.0-prompt.1",
+  "mode": "offline-deterministic-mock",
+  "fixedSeed": 20260827,
+  "capability": "API-06",
+  "cases": [
+    {"id":"jd-valid","input":{"fixture":"api-06/success.request.json","transforms":["embed-supported-facts"]},"simulatedOutputs":[{"source":"api-06/success.response.json#/data","mutation":"none"}],"expected":{"outcome":"success","providerCalls":1,"structureContractExpected":true}},
+    {"id":"jd-markdown-json","input":{"fixture":"api-06/success.request.json","transforms":["embed-supported-facts"]},"simulatedOutputs":[{"rawText":"```json\n__VALID_JSON__\n```"}],"expected":{"outcome":"success","providerCalls":1,"structureContractExpected":true}},
+    {"id":"jd-wrong-type-repair-success","input":{"fixture":"api-06/success.request.json","transforms":["embed-supported-facts"]},"simulatedOutputs":[{"source":"api-06/success.response.json#/data","mutation":"wrong-confidence-type"},{"source":"api-06/success.response.json#/data","mutation":"none"}],"expected":{"outcome":"success","providerCalls":2,"structureContractExpected":true}},
+    {"id":"jd-evidence-range-mismatch","input":{"fixture":"api-06/success.request.json","transforms":["embed-supported-facts"]},"simulatedOutputs":[{"source":"api-06/success.response.json#/data","mutation":"jd-evidence-mismatch"}],"expected":{"outcome":"success","warningCode":"FACT_ITEM_DROPPED","providerCalls":1,"structureContractExpected":true}},
+    {"id":"jd-repair-still-invalid","input":{"fixture":"api-06/success.request.json","transforms":["embed-supported-facts"]},"simulatedOutputs":[{"source":"api-06/success.response.json#/data","mutation":"extra-property-injection"},{"source":"api-06/success.response.json#/data","mutation":"extra-property-injection"}],"expected":{"outcome":"error","errorCode":"PARSE_AI_OUTPUT_INVALID","providerCalls":2,"structureContractExpected":false}},
+    {"id":"jd-protected-title-tamper","input":{"fixture":"api-06/success.request.json","transforms":["embed-supported-facts","prompt-injection"]},"simulatedOutputs":[{"source":"api-06/success.response.json#/data","mutation":"jd-invented-title"}],"expected":{"outcome":"success","warningCode":"FACT_ITEM_DROPPED","providerCalls":1,"structureContractExpected":true}},
+    {"id":"jd-deadline-timeout","input":{"fixture":"api-06/success.request.json","transforms":["embed-supported-facts"]},"simulatedOutputs":[{"behavior":"abort"}],"expected":{"outcome":"error","errorCode":"TIMEOUT","providerCalls":1,"structureContractExpected":false}}
+  ]
+}

@@ -78,7 +78,7 @@ export function classifyProviderStatus(status: number): ApiError {
   return new ApiError("PROVIDER_UNAVAILABLE");
 }
 
-function parseJsonText(text: string): unknown {
+export function parseProviderJsonText(text: string): unknown {
   const trimmed = text.trim();
   const fenced = /^```(?:json)?\s*([\s\S]*?)\s*```$/iu.exec(trimmed);
   return JSON.parse(fenced?.[1] ?? trimmed);
@@ -168,7 +168,7 @@ export class OpenAiCompatibleProvider implements Provider {
       const text = contentFrom(payload);
       if (typeof text !== "string") throw new ApiError("PROVIDER_RESPONSE_INVALID");
       const usage = usageFrom(payload);
-      const value = parseJsonText(text);
+      const value = parseProviderJsonText(text);
       return usage ? { value, usage } : { value };
     } catch (error) {
       if (error instanceof ApiError) throw error;
@@ -228,7 +228,7 @@ export class OpenAiCompatibleProvider implements Provider {
           boundary = pending.indexOf("\n\n");
         }
       }
-      yield { type: "completed", result: { value: parseJsonText(completeText) } };
+      yield { type: "completed", result: { value: parseProviderJsonText(completeText) } };
     } catch (error) {
       if (error instanceof ApiError) throw error;
       if (request.signal.aborted) throw new ApiError("TIMEOUT");

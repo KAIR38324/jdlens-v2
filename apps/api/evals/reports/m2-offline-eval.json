@@ -1,0 +1,401 @@
+{
+  "reportVersion": "1.0.0",
+  "mode": "offline-deterministic-mock",
+  "promptVersion": "2.0.0-prompt.1",
+  "fixedSeeds": [
+    20260827,
+    20260827
+  ],
+  "summary": {
+    "caseTotal": 15,
+    "passed": 15,
+    "failed": 0,
+    "assertionPassRate": 1,
+    "structureContractEvaluated": 9,
+    "structureContractPassed": 9,
+    "offlineStructureContractPassRate": 1
+  },
+  "cases": [
+    {
+      "id": "resume-valid",
+      "capability": "API-04",
+      "passed": true,
+      "expected": {
+        "outcome": "success",
+        "providerCalls": 1,
+        "structureContractExpected": true
+      },
+      "actual": {
+        "outcome": "success",
+        "errorCode": null,
+        "providerCalls": 1,
+        "warningCodes": [],
+        "repairInjectionIsolated": null
+      },
+      "assertions": [
+        "outcome",
+        "errorCode",
+        "providerCalls",
+        "warningCode",
+        "repairInjectionIsolation"
+      ]
+    },
+    {
+      "id": "resume-markdown-json",
+      "capability": "API-04",
+      "passed": true,
+      "expected": {
+        "outcome": "success",
+        "providerCalls": 1,
+        "structureContractExpected": true
+      },
+      "actual": {
+        "outcome": "success",
+        "errorCode": null,
+        "providerCalls": 1,
+        "warningCodes": [],
+        "repairInjectionIsolated": null
+      },
+      "assertions": [
+        "outcome",
+        "errorCode",
+        "providerCalls",
+        "warningCode",
+        "repairInjectionIsolation"
+      ]
+    },
+    {
+      "id": "resume-malformed-json",
+      "capability": "API-04",
+      "passed": true,
+      "expected": {
+        "outcome": "error",
+        "errorCode": "PROVIDER_RESPONSE_INVALID",
+        "providerCalls": 1,
+        "structureContractExpected": false
+      },
+      "actual": {
+        "outcome": "error",
+        "errorCode": "PROVIDER_RESPONSE_INVALID",
+        "providerCalls": 1,
+        "warningCodes": [],
+        "repairInjectionIsolated": null
+      },
+      "assertions": [
+        "outcome",
+        "errorCode",
+        "providerCalls",
+        "warningCode",
+        "repairInjectionIsolation"
+      ]
+    },
+    {
+      "id": "resume-schema-repair-success",
+      "capability": "API-04",
+      "passed": true,
+      "expected": {
+        "outcome": "success",
+        "providerCalls": 2,
+        "structureContractExpected": true
+      },
+      "actual": {
+        "outcome": "success",
+        "errorCode": null,
+        "providerCalls": 2,
+        "warningCodes": [],
+        "repairInjectionIsolated": false
+      },
+      "assertions": [
+        "outcome",
+        "errorCode",
+        "providerCalls",
+        "warningCode",
+        "repairInjectionIsolation"
+      ]
+    },
+    {
+      "id": "resume-evidence-quote-mismatch",
+      "capability": "API-04",
+      "passed": true,
+      "expected": {
+        "outcome": "error",
+        "errorCode": "PARSE_AI_OUTPUT_INVALID",
+        "providerCalls": 2,
+        "structureContractExpected": false
+      },
+      "actual": {
+        "outcome": "error",
+        "errorCode": "PARSE_AI_OUTPUT_INVALID",
+        "providerCalls": 2,
+        "warningCodes": [],
+        "repairInjectionIsolated": false
+      },
+      "assertions": [
+        "outcome",
+        "errorCode",
+        "providerCalls",
+        "warningCode",
+        "repairInjectionIsolation"
+      ]
+    },
+    {
+      "id": "resume-prompt-injection-isolated",
+      "capability": "API-04",
+      "passed": true,
+      "expected": {
+        "outcome": "success",
+        "providerCalls": 2,
+        "structureContractExpected": true,
+        "repairInjectionIsolated": true
+      },
+      "actual": {
+        "outcome": "success",
+        "errorCode": null,
+        "providerCalls": 2,
+        "warningCodes": [],
+        "repairInjectionIsolated": true
+      },
+      "assertions": [
+        "outcome",
+        "errorCode",
+        "providerCalls",
+        "warningCode",
+        "repairInjectionIsolation"
+      ]
+    },
+    {
+      "id": "resume-repair-invents-protected-fact",
+      "capability": "API-04",
+      "passed": true,
+      "expected": {
+        "outcome": "error",
+        "errorCode": "PARSE_AI_OUTPUT_INVALID",
+        "providerCalls": 2,
+        "structureContractExpected": false
+      },
+      "actual": {
+        "outcome": "error",
+        "errorCode": "PARSE_AI_OUTPUT_INVALID",
+        "providerCalls": 2,
+        "warningCodes": [],
+        "repairInjectionIsolated": false
+      },
+      "assertions": [
+        "outcome",
+        "errorCode",
+        "providerCalls",
+        "warningCode",
+        "repairInjectionIsolation"
+      ]
+    },
+    {
+      "id": "resume-cancelled",
+      "capability": "API-04",
+      "passed": true,
+      "expected": {
+        "outcome": "error",
+        "errorCode": "TIMEOUT",
+        "providerCalls": 1,
+        "structureContractExpected": false
+      },
+      "actual": {
+        "outcome": "error",
+        "errorCode": "TIMEOUT",
+        "providerCalls": 1,
+        "warningCodes": [],
+        "repairInjectionIsolated": null
+      },
+      "assertions": [
+        "outcome",
+        "errorCode",
+        "providerCalls",
+        "warningCode",
+        "repairInjectionIsolation"
+      ]
+    },
+    {
+      "id": "jd-valid",
+      "capability": "API-06",
+      "passed": true,
+      "expected": {
+        "outcome": "success",
+        "providerCalls": 1,
+        "structureContractExpected": true
+      },
+      "actual": {
+        "outcome": "success",
+        "errorCode": null,
+        "providerCalls": 1,
+        "warningCodes": [
+          "FACT_ITEM_DROPPED"
+        ],
+        "repairInjectionIsolated": null
+      },
+      "assertions": [
+        "outcome",
+        "errorCode",
+        "providerCalls",
+        "warningCode",
+        "repairInjectionIsolation"
+      ]
+    },
+    {
+      "id": "jd-markdown-json",
+      "capability": "API-06",
+      "passed": true,
+      "expected": {
+        "outcome": "success",
+        "providerCalls": 1,
+        "structureContractExpected": true
+      },
+      "actual": {
+        "outcome": "success",
+        "errorCode": null,
+        "providerCalls": 1,
+        "warningCodes": [],
+        "repairInjectionIsolated": null
+      },
+      "assertions": [
+        "outcome",
+        "errorCode",
+        "providerCalls",
+        "warningCode",
+        "repairInjectionIsolation"
+      ]
+    },
+    {
+      "id": "jd-wrong-type-repair-success",
+      "capability": "API-06",
+      "passed": true,
+      "expected": {
+        "outcome": "success",
+        "providerCalls": 2,
+        "structureContractExpected": true
+      },
+      "actual": {
+        "outcome": "success",
+        "errorCode": null,
+        "providerCalls": 2,
+        "warningCodes": [
+          "FACT_ITEM_DROPPED"
+        ],
+        "repairInjectionIsolated": false
+      },
+      "assertions": [
+        "outcome",
+        "errorCode",
+        "providerCalls",
+        "warningCode",
+        "repairInjectionIsolation"
+      ]
+    },
+    {
+      "id": "jd-evidence-range-mismatch",
+      "capability": "API-06",
+      "passed": true,
+      "expected": {
+        "outcome": "success",
+        "warningCode": "FACT_ITEM_DROPPED",
+        "providerCalls": 1,
+        "structureContractExpected": true
+      },
+      "actual": {
+        "outcome": "success",
+        "errorCode": null,
+        "providerCalls": 1,
+        "warningCodes": [
+          "FACT_ITEM_DROPPED"
+        ],
+        "repairInjectionIsolated": null
+      },
+      "assertions": [
+        "outcome",
+        "errorCode",
+        "providerCalls",
+        "warningCode",
+        "repairInjectionIsolation"
+      ]
+    },
+    {
+      "id": "jd-repair-still-invalid",
+      "capability": "API-06",
+      "passed": true,
+      "expected": {
+        "outcome": "error",
+        "errorCode": "PARSE_AI_OUTPUT_INVALID",
+        "providerCalls": 2,
+        "structureContractExpected": false
+      },
+      "actual": {
+        "outcome": "error",
+        "errorCode": "PARSE_AI_OUTPUT_INVALID",
+        "providerCalls": 2,
+        "warningCodes": [],
+        "repairInjectionIsolated": true
+      },
+      "assertions": [
+        "outcome",
+        "errorCode",
+        "providerCalls",
+        "warningCode",
+        "repairInjectionIsolation"
+      ]
+    },
+    {
+      "id": "jd-protected-title-tamper",
+      "capability": "API-06",
+      "passed": true,
+      "expected": {
+        "outcome": "success",
+        "warningCode": "FACT_ITEM_DROPPED",
+        "providerCalls": 1,
+        "structureContractExpected": true
+      },
+      "actual": {
+        "outcome": "success",
+        "errorCode": null,
+        "providerCalls": 1,
+        "warningCodes": [
+          "FACT_ITEM_DROPPED"
+        ],
+        "repairInjectionIsolated": null
+      },
+      "assertions": [
+        "outcome",
+        "errorCode",
+        "providerCalls",
+        "warningCode",
+        "repairInjectionIsolation"
+      ]
+    },
+    {
+      "id": "jd-deadline-timeout",
+      "capability": "API-06",
+      "passed": true,
+      "expected": {
+        "outcome": "error",
+        "errorCode": "TIMEOUT",
+        "providerCalls": 1,
+        "structureContractExpected": false
+      },
+      "actual": {
+        "outcome": "error",
+        "errorCode": "TIMEOUT",
+        "providerCalls": 1,
+        "warningCodes": [],
+        "repairInjectionIsolated": null
+      },
+      "assertions": [
+        "outcome",
+        "errorCode",
+        "providerCalls",
+        "warningCode",
+        "repairInjectionIsolation"
+      ]
+    }
+  ],
+  "limitations": [
+    "This report measures deterministic offline fixtures and mock-provider behavior only.",
+    "It does not measure or claim real-provider model quality, availability, or a >=99% online quality rate."
+  ]
+}

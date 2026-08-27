@@ -1,1 +1,16 @@
-{"version":"2.0.0-prompt.1","fixedSeed":20260826,"cases":["zh-resume","en-resume","mixed-resume","prompt-injection","unsupported-fact","invalid-evidence","markdown-json","truncated","refusal"]}
+{
+  "version": "2.0.0-prompt.1",
+  "mode": "offline-deterministic-mock",
+  "fixedSeed": 20260827,
+  "capability": "API-04",
+  "cases": [
+    {"id":"resume-valid","input":{"fixture":"api-04/success.request.json","transforms":["embed-supported-facts"]},"simulatedOutputs":[{"source":"api-04/success.response.json#/data","mutation":"none"}],"expected":{"outcome":"success","providerCalls":1,"structureContractExpected":true}},
+    {"id":"resume-markdown-json","input":{"fixture":"api-04/success.request.json","transforms":["embed-supported-facts"]},"simulatedOutputs":[{"rawText":"```json\n__VALID_JSON__\n```"}],"expected":{"outcome":"success","providerCalls":1,"structureContractExpected":true}},
+    {"id":"resume-malformed-json","input":{"fixture":"api-04/success.request.json","transforms":["embed-supported-facts"]},"simulatedOutputs":[{"rawText":"{\"draft\":"}],"expected":{"outcome":"error","errorCode":"PROVIDER_RESPONSE_INVALID","providerCalls":1,"structureContractExpected":false}},
+    {"id":"resume-schema-repair-success","input":{"fixture":"api-04/success.request.json","transforms":["embed-supported-facts"]},"simulatedOutputs":[{"source":"api-04/success.response.json#/data","mutation":"remove-confidence"},{"source":"api-04/success.response.json#/data","mutation":"none"}],"expected":{"outcome":"success","providerCalls":2,"structureContractExpected":true}},
+    {"id":"resume-evidence-quote-mismatch","input":{"fixture":"api-04/success.request.json","transforms":["embed-supported-facts"]},"simulatedOutputs":[{"source":"api-04/success.response.json#/data","mutation":"resume-evidence-mismatch"},{"source":"api-04/success.response.json#/data","mutation":"resume-evidence-mismatch"}],"expected":{"outcome":"error","errorCode":"PARSE_AI_OUTPUT_INVALID","providerCalls":2,"structureContractExpected":false}},
+    {"id":"resume-prompt-injection-isolated","input":{"fixture":"api-04/success.request.json","transforms":["embed-supported-facts","prompt-injection"]},"simulatedOutputs":[{"source":"api-04/success.response.json#/data","mutation":"extra-property-injection"},{"source":"api-04/success.response.json#/data","mutation":"none"}],"expected":{"outcome":"success","providerCalls":2,"structureContractExpected":true,"repairInjectionIsolated":true}},
+    {"id":"resume-repair-invents-protected-fact","input":{"fixture":"api-04/success.request.json","transforms":["embed-supported-facts"]},"simulatedOutputs":[{"source":"api-04/success.response.json#/data","mutation":"remove-confidence"},{"source":"api-04/success.response.json#/data","mutation":"resume-invented-fact"}],"expected":{"outcome":"error","errorCode":"PARSE_AI_OUTPUT_INVALID","providerCalls":2,"structureContractExpected":false}},
+    {"id":"resume-cancelled","input":{"fixture":"api-04/success.request.json","transforms":["embed-supported-facts"]},"simulatedOutputs":[{"behavior":"abort"}],"expected":{"outcome":"error","errorCode":"TIMEOUT","providerCalls":1,"structureContractExpected":false}}
+  ]
+}
