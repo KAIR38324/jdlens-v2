@@ -37,9 +37,8 @@ test.describe("M1 核心闭环", () => {
     await page.getByLabel("姓名").fill("张三");
     await page.getByLabel("个人总结").fill("三年前端经验。");
     await page.getByRole("button", { name: "下一步" }).click();
-    // 等到步骤 2 再刷新（自动保存在每次有效修改后触发）
+    // 等到步骤 2：步骤切换本身是一次有效修改，会立即进入持久化队列
     await expect(page.getByText(/第 2 \/ 7 步/)).toBeVisible();
-    await page.waitForTimeout(800);
 
     await page.reload();
     const dialog = page.getByRole("dialog");
@@ -53,6 +52,53 @@ test.describe("M1 核心闭环", () => {
     await expect(page.getByLabel("母版名称")).toHaveValue("中断恢复母版");
     await expect(page.getByLabel("姓名")).toHaveValue("张三");
     await expect(page.getByLabel("个人总结")).toHaveValue("三年前端经验。");
+  });
+
+  test("2b. 输入后立即刷新（无等待），最后修改不丢失", async ({ page }) => {
+    await page.goto("/app/resumes/new");
+    await dismissDraftDialog(page);
+    await page.getByLabel("姓名").fill("复审即时刷新");
+    // 关键：不在刷新前做任何等待 —— 输入与 reload 之间没有保存窗口
+    await page.getByLabel("母版名称").fill("复审-即时刷新-不应丢失");
+    await page.reload();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "继续上次草稿" }).click();
+    await expect(page.getByLabel("母版名称")).toHaveValue("复审-即时刷新-不应丢失");
+    await expect(page.getByLabel("姓名")).toHaveValue("复审即时刷新");
+  });
+
+  test("2c. 输入后立即站内跳转再返回，最后修改不丢失", async ({ page }) => {
+    await page.goto("/app/resumes/new");
+    await dismissDraftDialog(page);
+    // 姓名是冻结 Schema 的必填字段（minLength 1）；先填姓名让草稿合法
+    await page.getByLabel("姓名").fill("复审跳转");
+    await page.getByLabel("母版名称").fill("复审-即时跳转");
+    // 不等待保存完成，直接站内导航离开向导（组件卸载 flush）
+    await page.goto("/app/resumes");
+    await expect(page.getByText(/还没有简历|简历/).first()).toBeVisible();
+    await page.goto("/app/resumes/new");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "继续上次草稿" }).click();
+    await expect(page.getByLabel("母版名称")).toHaveValue("复审-即时跳转");
+    await expect(page.getByLabel("姓名")).toHaveValue("复审跳转");
+  });
+
+  test("2d. 输入后立即关闭标签页并重新打开，最后修改不丢失", async ({ context, page }) => {
+    await page.goto("/app/resumes/new");
+    await dismissDraftDialog(page);
+    await page.getByLabel("姓名").fill("复审重开");
+    await page.getByLabel("母版名称").fill("复审-关闭重开");
+    // 不等待保存完成即关闭标签页（pagehide flush），在同一 context 重新打开
+    await page.close();
+    const reopened = await context.newPage();
+    await reopened.goto("/app/resumes/new");
+    const dialog = reopened.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "继续上次草稿" }).click();
+    await expect(reopened.getByLabel("母版名称")).toHaveValue("复审-关闭重开");
+    await expect(reopened.getByLabel("姓名")).toHaveValue("复审重开");
   });
 
   test("3. 丢弃草稿后从零开始", async ({ page }) => {
@@ -250,6 +296,98 @@ test.describe("API-02 Mock 与 AI 候选审核", () => {
     await page.getByRole("button", { name: "生成候选" }).click();
     await page.getByRole("button", { name: "取消", exact: true }).click();
     await expect(page.getByText(/已取消/).first()).toBeVisible({ timeout: 15000 });
+  });
+
+  test("9d. 事实安全边界：E3 转追问、unknown 禁止写入、missingQuestions 保留（B-02）", async ({ page }) => {
+    // Inject a legal API-02 SSE stream with E3 / unknown / E2 candidates and
+    // missingQuestions via route interception (frozen fixtures stay untouched).
+    const events = [
+      { eventId: "00000001-0000-4000-8000-000000000000", sequence: 0, type: "started", requestId: "11111111-1111-4111-8111-111111111111", capability: "API-02", timestamp: "2026-08-27T08:00:00Z" },
+      {
+        eventId: "00000002-0000-4000-8000-000000000000", sequence: 1, type: "completed", requestId: "11111111-1111-4111-8111-111111111111", capability: "API-02", timestamp: "2026-08-27T08:00:01Z",
+        data: {
+          candidates: [
+            {
+              candidateId: "66666666-6666-4666-8666-666666666661",
+              text: "主导百人团队并创造一亿元营收。",
+              evidenceRefs: [],
+              evidenceLevel: "E3",
+              rationale: "基于有限信息的推断。",
+              warnings: [],
+            },
+            {
+              candidateId: "66666666-6666-4666-8666-666666666662",
+              text: "证据等级不明的候选文本。",
+              evidenceRefs: [],
+              evidenceLevel: "unknown",
+              rationale: "等级未知。",
+              warnings: [],
+            },
+            {
+              candidateId: "66666666-6666-4666-8666-666666666663",
+              text: "五年全栈经验，主导订单系统重构。",
+              evidenceRefs: [
+                { entityType: "resume", entityId: "22222222-2222-4222-8222-222222222222", itemId: null, fieldPath: "/basics/summary", quote: "订单系统重构", range: null },
+              ],
+              evidenceLevel: "E2",
+              rationale: "基于你已填写的事实提炼。",
+              warnings: [],
+            },
+          ],
+          missingQuestions: ["团队规模是多少？", "营收数据的出处是什么？"],
+        },
+        provider: "kimi", model: "mock-model", promptVersion: "2.0.0-prompt.1",
+        usage: { inputTokens: 10, outputTokens: 20, totalTokens: 30 },
+      },
+    ];
+    const sseBody = events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join("");
+    await page.route("**/api/v2/ai/resume-fields:assist", async (route) => {
+      await route.fulfill({
+        status: 200,
+        headers: {
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache",
+          "X-Contract-Version": "2.0.0",
+          "X-Request-Id": "11111111-1111-4111-8111-111111111111",
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Expose-Headers": "X-Contract-Version, X-Request-Id",
+        },
+        body: sseBody,
+      });
+    });
+
+    await page.goto("/app/resumes/new");
+    await dismissDraftDialog(page);
+    await seedAiProvider(page);
+    await page.reload();
+    await dismissDraftDialog(page);
+    await page.getByLabel("母版名称").fill("边界母版");
+    await page.getByLabel("姓名").fill("王五");
+    await page.getByRole("button", { name: "让 AI 给出候选" }).first().click();
+    await page.getByRole("button", { name: "生成候选" }).click();
+
+    const reviewRegion = page.getByRole("region", { name: /AI 候选审核区/ });
+    // missingQuestions 完整展示
+    await expect(reviewRegion.getByText("AI 需要向你确认的问题")).toBeVisible({ timeout: 15000 });
+    await expect(reviewRegion.getByText("团队规模是多少？")).toBeVisible();
+    await expect(reviewRegion.getByText("营收数据的出处是什么？")).toBeVisible();
+
+    // E3：转为追问，无写入口径
+    const e3Card = page.locator("li", { hasText: "主导百人团队并创造一亿元营收。" });
+    await expect(e3Card.getByText(/推断，仅作追问/)).toBeVisible();
+    await expect(e3Card.getByRole("button", { name: "采用", exact: true })).toHaveCount(0);
+    await expect(e3Card.getByRole("button", { name: "编辑后采用" })).toHaveCount(0);
+
+    // unknown：fail-safe 禁止写入
+    const unknownCard = page.locator("li", { hasText: "证据等级不明的候选文本。" });
+    await expect(unknownCard.getByText(/已按安全策略禁止写入/)).toBeVisible();
+    await expect(unknownCard.getByRole("button", { name: "采用", exact: true })).toHaveCount(0);
+    await expect(unknownCard.getByRole("button", { name: "编辑后采用" })).toHaveCount(0);
+
+    // E2 带证据：可采用，且写入是显式动作
+    const e2Card = page.locator("li", { hasText: "五年全栈经验，主导订单系统重构。" });
+    await e2Card.getByRole("button", { name: "采用", exact: true }).click();
+    await expect(page.getByRole("textbox", { name: "个人总结" })).toHaveValue("五年全栈经验，主导订单系统重构。");
   });
 
   test("10. IndexedDB 不可用时给出真实限制而非假界面", async ({ context, page }) => {
