@@ -52,8 +52,9 @@ const SAVE_STATE_LABEL: Record<SaveState, string> = {
 
 /**
  * Seven-step master-resume wizard (F02). Draft state is the single source of
- * truth; every change auto-saves to taskStates (debounced) so refresh or
- * closing the tab restores all fields and the last step (F02-AC02/AC03).
+ * truth; every change is enqueued for immediate serialized persistence to
+ * taskStates (plus pagehide/visibility/unmount flush), so refresh or closing
+ * the tab restores all fields and the last step (F02-AC02/AC03, PRD §14.2).
  */
 export function WizardClient() {
   const router = useRouter();
@@ -107,21 +108,74 @@ export function WizardClient() {
     setPhase("editing");
   }, []);
 
-  // Auto-save: every valid draft change persists after a 600ms debounce.
-  useEffect(() => {
-    if (!draft) return;
-    setSaveState("saving");
-    const timer = setTimeout(() => {
-      saveDraft(gateway, draft)
-        .then(() => setSaveState("saved"))
-        .catch(() => setSaveState("failed"));
-    }, 600);
-    return () => clearTimeout(timer);
-  }, [draft, gateway]);
+  // ---------------------------------------------------------------------
+  // Auto-save persistence queue (F02-AC02, PRD §14.2).
+  //
+  // Every change enters a serialized write queue IMMEDIATELY (no debounce
+  // window to lose data in); while a write is in flight newer snapshots are
+  // coalesced. pagehide / visibilitychange:hidden / component unmount flush
+  // the pending snapshot so refresh, crash-adjacent navigation and SPA
+  // transitions never strand the last edit. "已保存" is only shown after a
+  // write actually completed.
+  // ---------------------------------------------------------------------
+  const latestDraftRef = useRef<WizardDraft | null>(null);
+  const dirtyRef = useRef(false);
+  const inFlightRef = useRef(false);
 
-  const patchDraft = useCallback((fn: (d: WizardDraft) => WizardDraft) => {
-    setDraft((prev) => (prev ? { ...fn(prev), updatedAt: new Date().toISOString() } : prev));
-  }, []);
+  const flushDraft = useCallback(async () => {
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
+    try {
+      while (dirtyRef.current && latestDraftRef.current) {
+        const snapshot = latestDraftRef.current;
+        dirtyRef.current = false;
+        try {
+          await saveDraft(gateway, snapshot);
+          if (!dirtyRef.current) setSaveState("saved");
+        } catch {
+          dirtyRef.current = true;
+          setSaveState("failed");
+          break;
+        }
+      }
+    } finally {
+      inFlightRef.current = false;
+    }
+  }, [gateway]);
+
+  useEffect(() => {
+    const flush = () => {
+      void flushDraft();
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      flush(); // SPA navigation / unmount: start the write before teardown
+    };
+  }, [flushDraft]);
+
+  const patchDraft = useCallback(
+    (fn: (d: WizardDraft) => WizardDraft) => {
+      setDraft((prev) => {
+        if (!prev) return prev;
+        const next = { ...fn(prev), updatedAt: new Date().toISOString() };
+        // Persist synchronously in the event turn (not in a deferred effect):
+        // a hard reload right after input must already find the write
+        // queued, otherwise the last change is lost (B-01).
+        latestDraftRef.current = next;
+        dirtyRef.current = true;
+        queueMicrotask(() => void flushDraft());
+        return next;
+      });
+      setSaveState("saving");
+    },
+    [flushDraft],
+  );
 
   const patchContent = useCallback(
     (fn: (content: ResumeContent) => ResumeContent) => {
