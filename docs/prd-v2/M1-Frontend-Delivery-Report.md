@@ -9,7 +9,7 @@
 
 ## 1. 最终结论
 
-**PASS。** Frontend M1 的全部阻塞项已关闭：无 AI 条件下可以完成"创建母版 → 编辑 → 预览 → 导出 PDF → 备份 → 清除 → 恢复"的完整闭环；API-02 通过生成的 contract-client 接入 mock-server 三种场景（成功/可重试错误/取消），AI 候选未经用户确认绝不写入事实实体；CAS 冲突不静默覆盖；两个冻结 TemplateDescriptor 场景的模板渲染同一 ResumeContent。根级 `pnpm run check`、强制无缓存 `TURBO_FORCE=true pnpm run check`、`packages/contracts` 检查全部通过；`packages/contracts` 与 `apps/api` 相对 `82b9d54` 零 diff；工作区干净。
+**PASS。** Frontend M1 的全部阻塞项已关闭：无 AI 条件下可以完成"创建母版 → 编辑 → 预览 → 导出 PDF → 备份 → 清除 → 恢复"的完整闭环；API-02 通过生成的 contract-client 接入 mock-server 三种场景（成功/可重试错误/取消），AI 候选未经用户确认绝不写入事实实体；CAS 冲突不静默覆盖；两个冻结 TemplateDescriptor 场景的模板渲染同一 ResumeContent。根级 `pnpm run check`、强制无缓存 `TURBO_FORCE=true pnpm run check`、`packages/contracts` 检查全部通过；`packages/contracts` 与 `apps/api` 相对 `82b9d54` 零 diff；工作区干净。集成一审（CHANGES_REQUIRED）的 B-01~B-05 与 Q-01 已全部返修并附先失败后通过证据，见第 14 节。
 
 ## 2. 提交信息
 
@@ -134,11 +134,11 @@ PDF 走浏览器打印：文本可选择可搜索、无第三方字体/遥测请
 | 命令 | 结果 |
 |---|---|
 | `pnpm --filter @jdlens/contracts run check` | 通过（含 breaking-change 检查） |
-| `pnpm run check` | 通过，14 tasks successful |
-| `TURBO_FORCE=true pnpm run check` | 通过，无缓存全量重建，generated 目录竞态未复现 |
+| `pnpm run check` | 通过，7 tasks successful |
+| `TURBO_FORCE=true pnpm run check` | 通过（7/7，0 cached），无缓存全量重建，generated 目录竞态未复现 |
 | `git diff --check` | 无输出（干净） |
-| 单测合计 | 310 通过：web 55、domain 74、local-data 60、ui 43、contract-client 24、mock-server 54 |
-| `pnpm exec playwright test`（apps/web） | 19 通过（12 流程 + 7 视觉/a11y），连续两轮全绿 |
+| 单测合计（返修后） | 335 通过：web 67、domain 74、local-data 73、ui 43、contract-client 24、mock-server 54 |
+| `pnpm exec playwright test`（apps/web，返修后） | 24 通过（16 流程 + 8 视觉/a11y），连续两轮全绿且 `git status --short` 无输出 |
 
 E2E 环境：`@playwright/test` 1.59.0（精确锁定）复用本机已安装 chromium-1217，未额外下载浏览器；mock-server 以 Playwright webServer 方式在 :4010 启动。
 
@@ -154,7 +154,7 @@ E2E 环境：`@playwright/test` 1.59.0（精确锁定）复用本机已安装 ch
 |---|---|---|
 | AI 提供方设置界面 | 否 | 属 F12/M2 范围；E2E 直接向 secrets 库预置提供方 |
 | 真实后端鉴权 | 否 | `getAuthToken` 当前返回 undefined（匿名）；API-02 已对 mock-server 全场景验证 |
-| PDF 程序化生成 | 否 | M1 走浏览器打印路径；文本可选择/搜索与灰度可读已验证 |
+| PDF 程序化生成 | 否 | M1 走浏览器打印路径；E2E 中的 `window.print` 桩**只能证明打印入口被调用**，不构成真实 PDF 产物的程序化验证；文本可选择/搜索与灰度可读为人工核查结论 |
 | 屏幕阅读器人工验证 | 否 | 自动化 axe 全绿；NVDA/JAWS 人工验证待排期，未伪造 |
 | 文件导入、其余四类模板 | 否 | 明确属 M2，入口如实标记阶段状态 |
 
@@ -169,3 +169,63 @@ E2E 环境：`@playwright/test` 1.59.0（精确锁定）复用本机已安装 ch
 7. `493f359` fix(mock-server): add CORS headers for browser callers
 8. `933e4b7` test(web): add E2E, visual and a11y coverage with browser-driven fixes
 9. 本报告提交（docs: M1 frontend delivery report）
+
+## 14. 集成一审返修（`0990b4f` → 返修 HEAD）
+
+集成一审（`M1-Frontend-Integration-Review.md`）结论为 CHANGES_REQUIRED。以下逐项对照 B-01 至 B-05 与 Q-01 的返修结果；所有回归测试均验证了"先失败后通过"。
+
+### B-01 向导最后一次修改可在立即刷新时丢失 → 已修复（`bebe4a1`）
+
+- 根因是双重的：600ms 去抖窗口，且保存由 useEffect 异步触发——fill 后立即 reload 时 effect 尚未执行，修改只在内存里。
+- 修复：`WizardClient.tsx` 的 patchDraft 在事件回合同步入队（queueMicrotask + 串行 flushDraft，`inFlight`/`dirty`/`latestDraftRef` 三个 ref 保证不丢不重），并在 pagehide / visibilitychange:hidden / 组件卸载时 flush；"已保存"只在真实写入完成后设置。未使用任何 sleep 或重试。
+- 回归测试：组件测试"卸载时 flush 最后修改"（`wizard.test.tsx`）；E2E 2b 输入后立即刷新、2c 输入后立即站内跳转再返回、2d 关闭标签页重新打开（`m1-flow.spec.ts`），均无等待直接断言最后修改在场。
+- 先失败后通过：检出修复前的 `WizardClient.tsx` 重新构建后，2b/2c 在真实浏览器中失败（最后修改丢失）；恢复修复后全绿。
+
+### B-02 事实安全边界 + B-03 AI 任务归属 → 已修复（`8dbfc7c`，测试 `7feb2bc`）
+
+- `assist.ts` 新增 `candidateAdoptability()`：E1/E2 且带 evidenceRefs 才可采用；E3 只能作为追问展示（无写入口径）；unknown 与"E1/E2 但零证据"一律 fail-safe 禁止写入。`missingQuestions` 完整进入 AssistState，并在审核面板渲染为"AI 需要向你确认的问题"列表，不再丢弃。
+- `runFieldAssist` 显式返回 `{ taskId, state }`；`AiAssistPanel` 的采用/编辑后采用/提交只使用本次返回的 taskId，删除了"读取全局最新 aiTask"的推断逻辑。
+- 回归测试：`assist-boundary.test.ts` 7 例（adoptability 四象限、missingQuestions 保留与回退、两个交错任务证明采用 A 只提交 A 且 B 保持 reviewable）；`wizard.test.tsx` 增补 E3/unknown/无证据/E2 用例；E2E 9d 用 route 拦截注入含 E3+unknown+E2 的 SSE 流，在真实浏览器断言：E3/unknown 卡片无任何写入口径、missingQuestions 可见、E2 可采用且写入是显式动作。
+- 先失败后通过：检出 `8dbfc7c^` 的 `assist.ts`/`AiAssistPanel.tsx` 后，`assist-boundary.test.ts` 7/7 全部失败；恢复后通过。
+
+### B-04 备份主线程边界与资源预算 → 已修复（`85c03da` 数据层 + `f949d24` UI）
+
+- 数据层新增 `readBackupArchive`：通过 fflate 的 Unzip 回调只读 ZIP 中央目录（不调 `file.start()` 即不解压），先强制执行全部预算再解压——压缩体积 64MB、条目数 64、单条目解压 32MB、累计解压 128MB、压缩比 100x；条目尺寸信息缺失时 fail-safe 拒绝。预算超限在 inspect 层呈现为"超出备份资源预算"的安全拒绝。
+- web 侧：`backup.worker.ts` + `backup-worker-client.ts` 把解压/哈希/Schema 校验与打包移入 Web Worker；Worker 不可用（jsdom、老旧浏览器）或执行中失败时回退主进程同一组纯函数，行为一致、只有调度不同。
+- 回归测试：`backup-archive.test.ts` 7 例（正常小包、五项预算各自触发、高压缩比炸弹在解压前拒绝、损坏 ZIP、inspect 层预算拒绝）；E2E 7b 心跳测试——500 份 Schema 合规简历（约 6MB 解压量，变化文本保证压缩比低于预算）检查期间，主线程 20ms 定时器在忙碌指示可见时持续跳动，且经测试插桩（`__backupWorkerMode`）确认真实走了 Worker 路径。
+- 先失败后通过：检出修复前的 local-data 实现后，inspect 层预算用例失败；心跳测试的 Worker 断言在修复前代码上不可能通过（Worker 与插桩均不存在）。
+- 附带修复（测试可靠性）：原测试 7 的"检查通过"文本断言会提前命中页面说明文字中的同名字样（"…检查通过并确认后才会写入"），已改为精确锁定检查结论的 alert 标签；7b 调试期间确认此前该断言可能虚过。
+
+### B-05 replace 恢复失败不回滚 → 已修复（`85c03da`）
+
+- `restoreEntities` 现在把全部实体写入、searchDocuments 索引同步、依赖图复核（`findDanglingReferences` 读回校验）与 replace 模式计数核对放进**同一个 Dexie 事务**；任一环节失败抛出 `RestoreIntegrityError` 触发事务 abort——实体、搜索索引、taskStates、meta 全部保持原样，成功广播只在提交之后发出。原"事务后重建索引 + 事后复核"的路径删除，复核由事务内检查替代（成功即恒通过，失败只以异常出现）。
+- 回归测试：`backup-rollback.test.ts` 5 例——写后故障（经 test-only `plan.hooks.beforeCommit` 注入）、QuotaExceededError、悬挂依赖、merge 中途故障、完整 `restoreBackupZip` replace + 强制失败，逐一断言旧实体/索引/taskStates/meta 原样保留且无成功广播。
+- 先失败后通过：检出 `7feb2bc` 的 local-data 实现后，5/5 回滚用例全部行为性失败（部分写入残留、索引与实体不一致）；恢复修复后 73/73 全绿。
+
+### Q-01 视觉证据测试改写已跟踪文件 → 已修复（`5e02d16`）
+
+- `visual-a11y.spec.ts` 普通运行的截图改写到已 gitignore 的 `apps/web/test-results/visual/`；已跟踪证据集 `docs/prd-v2/evidence/m1-frontend/` 只在显式 `RECORD_EVIDENCE=1 pnpm exec playwright test e2e/visual-a11y.spec.ts` 时重写，证据更新成为有意识的发布动作而非测试副作用。
+- 验收：连续两次完整 Playwright 运行（各 24 通过）后 `git status --short` 无输出，已实测。
+
+### 返修门禁汇总
+
+| 命令 | 结果 |
+|---|---|
+| `pnpm --filter @jdlens/contracts run check` | 通过（含 breaking-change 检查） |
+| `pnpm run check` | 通过，7/7 tasks |
+| `TURBO_FORCE=true pnpm run check` | 通过，7/7 tasks、0 cached，generated 竞态未复现 |
+| `git diff --check` | 无输出 |
+| `git diff 82b9d54 -- packages/contracts apps/api` | 无输出（零 diff） |
+| web 单测 | 67/67 |
+| local-data 单测 | 73/73 |
+| Playwright（连续两次） | 24/24 × 2，运行后 `git status --short` 无输出 |
+
+### 返修新增提交
+
+1. `bebe4a1` fix(web): persist wizard drafts at event time with lifecycle flush（B-01）
+2. `8dbfc7c` fix(web): enforce API-02 fact-safety boundary and task ownership（B-02/B-03）
+3. `7feb2bc` test(web): regression coverage for review items B-01/B-02/B-03
+4. `85c03da` fix(local-data): budgeted archive reads and single-transaction restore rollback（B-04/B-05 数据层）
+5. `f949d24` feat(web): run backup inspect and pack in a Web Worker（B-04 UI）
+6. `5e02d16` test(web): keep visual E2E screenshots out of tracked evidence（Q-01）
+7. 本报告更新提交（docs）
