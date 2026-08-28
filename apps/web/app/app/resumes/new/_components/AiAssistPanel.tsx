@@ -6,6 +6,7 @@ import type { ProviderInvocation } from "@jdlens/contract-client/generated";
 import type { BusinessGateway } from "@jdlens/local-data";
 import { Field, inputClassName } from "../../../_components/Field";
 import {
+  candidateAdoptability,
   commitAssistTask,
   idleAssistState,
   runFieldAssist,
@@ -56,8 +57,9 @@ export function AiAssistPanel({
     abortRef.current = controller;
     setRejected(new Set());
     setEditing(null);
-    // Track the aiTask id for commit-on-accept: runFieldAssist persists the
-    // row before streaming; read it back via the gateway afterwards.
+    // The aiTask id for commit-on-accept comes from THIS run's explicit
+    // return value — never inferred from the globally latest aiTask row,
+    // which a concurrent panel or tab could have updated (B-03).
     const result = await runFieldAssist({
       client,
       gateway,
@@ -70,11 +72,8 @@ export function AiAssistPanel({
       signal: controller.signal,
       onUpdate: setState,
     });
-    // Find the latest aiTask row for commit tracking.
-    const rows = await gateway.listTaskStates("aiTask");
-    const latest = rows.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1))[0];
-    taskIdRef.current = latest?.id ?? null;
-    return result;
+    taskIdRef.current = result.taskId;
+    return result.state;
   };
 
   useEffect(() => {
@@ -171,30 +170,46 @@ export function AiAssistPanel({
       ) : null}
 
       {state.phase === "reviewable" || state.phase === "partial" ? (
-        <ul className="space-y-3" aria-label="候选列表">
-          {visibleCandidates.length === 0 ? (
-            <li className="text-sm text-ink-soft">所有候选均已拒绝。</li>
-          ) : (
-            visibleCandidates.map((candidate) => (
-              <CandidateCard
-                key={candidate.candidateId}
-                candidate={candidate}
-                editing={editing}
-                onAccept={(text) => void accept(text)}
-                onEdit={() => setEditing({ candidateId: candidate.candidateId, text: candidate.text })}
-                onReject={() =>
-                  setRejected((current) => new Set(current).add(candidate.candidateId))
-                }
-                onEditChange={(text) => setEditing({ candidateId: candidate.candidateId, text })}
-                onEditCancel={() => setEditing(null)}
-              />
-            ))
-          )}
-        </ul>
+        <>
+          {state.missingQuestions.length > 0 ? (
+            <div className="jd-alert" data-tone="info" role="status">
+              <span className="jd-alert__label">AI 需要向你确认的问题</span>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm">
+                {state.missingQuestions.map((question, index) => (
+                  <li key={index}>{question}</li>
+                ))}
+              </ul>
+              <p className="mt-1 text-xs text-ink-soft">
+                回答这些问题后更新上方事实并重新生成，AI 才能给出有证据的候选。
+              </p>
+            </div>
+          ) : null}
+          <ul className="space-y-3" aria-label="候选列表">
+            {visibleCandidates.length === 0 ? (
+              <li className="text-sm text-ink-soft">所有候选均已拒绝。</li>
+            ) : (
+              visibleCandidates.map((candidate) => (
+                <CandidateCard
+                  key={candidate.candidateId}
+                  candidate={candidate}
+                  editing={editing}
+                  onAccept={(text) => void accept(text)}
+                  onEdit={() => setEditing({ candidateId: candidate.candidateId, text: candidate.text })}
+                  onReject={() =>
+                    setRejected((current) => new Set(current).add(candidate.candidateId))
+                  }
+                  onEditChange={(text) => setEditing({ candidateId: candidate.candidateId, text })}
+                  onEditCancel={() => setEditing(null)}
+                />
+              ))
+            )}
+          </ul>
+        </>
       ) : null}
 
       <p className="text-xs leading-relaxed text-ink-soft">
-        候选只是建议：未经你点击「采用」或「应用编辑」，不会写入简历草稿。
+        候选只是建议：只有带事实证据的候选（证据等级 E1/E2）可以点击「采用」或「应用编辑」写入草稿；
+        E3 推断只会转为追问，证据不明的候选一律禁止写入。
       </p>
     </section>
   );
@@ -218,10 +233,16 @@ function CandidateCard({
   onEditCancel: () => void;
 }) {
   const isEditing = editing?.candidateId === candidate.candidateId;
+  // Fact-safety boundary (PRD §12.2, B-02): only E1/E2 candidates WITH
+  // evidence references expose write actions; E3 becomes a follow-up
+  // question; unknown / no-evidence is fail-safe blocked.
+  const adoptability = candidateAdoptability(candidate);
   return (
     <li className="jd-ai-candidate space-y-3">
       <p className="jd-ai-candidate__hint">
         AI 候选 · 证据等级 {candidate.evidenceLevel}
+        {adoptability === "question" ? " · 推断，仅作追问" : ""}
+        {adoptability === "blocked" ? " · 证据不足，禁止写入" : ""}
       </p>
       {isEditing ? (
         <Field label="编辑候选文本">
@@ -268,36 +289,62 @@ function CandidateCard({
         </ul>
       ) : null}
 
+      {adoptability === "question" ? (
+        <div className="jd-system-analysis">
+          <p className="jd-system-analysis__title">这段内容需要你先确认</p>
+          <p className="mt-1 text-xs leading-relaxed">
+            以上是 AI 基于有限信息的推断（E3），不能直接写入简历。请结合上方
+            「需要确认的问题」补充事实后重新生成；在此之前不提供任何写入口径。
+          </p>
+        </div>
+      ) : null}
+
+      {adoptability === "blocked" ? (
+        <div className="jd-alert" data-tone="warning" role="status">
+          <span className="jd-alert__label">已按安全策略禁止写入</span>
+          <p className="mt-1 text-sm">
+            该候选的证据等级无法确认或完全缺少事实证据，系统不提供采用或编辑入口。
+            你可以拒绝它，或补充事实后重新生成。
+          </p>
+        </div>
+      ) : null}
+
       <div className="flex flex-wrap gap-2">
-        {isEditing ? (
-          <>
-            <button
-              type="button"
-              className="jd-btn jd-btn--primary px-2 py-1 text-xs"
-              onClick={() => onAccept(editing.text)}
-            >
-              应用编辑后的文本
-            </button>
-            <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onEditCancel}>
-              放弃编辑
-            </button>
-          </>
+        {adoptability === "adoptable" ? (
+          isEditing ? (
+            <>
+              <button
+                type="button"
+                className="jd-btn jd-btn--primary px-2 py-1 text-xs"
+                onClick={() => onAccept(editing.text)}
+              >
+                应用编辑后的文本
+              </button>
+              <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onEditCancel}>
+                放弃编辑
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="jd-btn jd-btn--primary px-2 py-1 text-xs"
+                onClick={() => onAccept(candidate.text)}
+              >
+                采用
+              </button>
+              <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onEdit}>
+                编辑后采用
+              </button>
+              <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onReject}>
+                拒绝
+              </button>
+            </>
+          )
         ) : (
-          <>
-            <button
-              type="button"
-              className="jd-btn jd-btn--primary px-2 py-1 text-xs"
-              onClick={() => onAccept(candidate.text)}
-            >
-              采用
-            </button>
-            <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onEdit}>
-              编辑后采用
-            </button>
-            <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onReject}>
-              拒绝
-            </button>
-          </>
+          <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onReject}>
+            移除该候选
+          </button>
         )}
       </div>
     </li>

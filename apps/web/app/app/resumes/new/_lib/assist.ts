@@ -46,6 +46,12 @@ export type AssistPhase =
 export interface AssistState {
   phase: AssistPhase;
   candidates: AssistCandidate[];
+  /**
+   * Follow-up questions returned by API-02 (frozen `missingQuestions`).
+   * Never dropped: they are the only lawful destination of E3 inferences
+   * (PRD §12.2) and must stay visible/answerable to the user.
+   */
+  missingQuestions: string[];
   /** Progress note from stream events (e.g. stage labels). */
   progressNote: string | null;
   error: { code: string; message: string; retryable: boolean } | null;
@@ -54,9 +60,32 @@ export interface AssistState {
 export const idleAssistState: AssistState = {
   phase: "idle",
   candidates: [],
+  missingQuestions: [],
   progressNote: null,
   error: null,
 };
+
+/**
+ * Fact-safety boundary for candidates (PRD §12.2):
+ * - "adoptable": E1/E2 with at least one evidence reference — the only
+ *   candidates that may be written into a draft, and only via explicit
+ *   采用 / 编辑后采用;
+ * - "question": E3 inference — never writable; it must be turned into a
+ *   follow-up question for the user;
+ * - "blocked": unknown level, or E1/E2 without any evidence reference —
+ *   fail-safe, no write action is offered at all.
+ */
+export type CandidateAdoptability = "adoptable" | "question" | "blocked";
+
+export function candidateAdoptability(
+  candidate: Pick<AssistCandidate, "evidenceLevel" | "evidenceRefs">,
+): CandidateAdoptability {
+  if (candidate.evidenceLevel === "E3") return "question";
+  if (candidate.evidenceLevel === "E1" || candidate.evidenceLevel === "E2") {
+    return candidate.evidenceRefs.length > 0 ? "adoptable" : "blocked";
+  }
+  return "blocked";
+}
 
 function toCandidates(result: ResumeFieldAssistResult | null): AssistCandidate[] {
   if (!result) return [];
@@ -111,15 +140,27 @@ export interface RunAssistOptions {
 }
 
 /**
+ * Result of one assist run. `taskId` is the aiTask row THIS call created and
+ * owns — callers must use it for commit-on-accept and must never infer
+ * ownership from the globally latest aiTask row (concurrent panels / tabs).
+ */
+export interface AssistRunResult {
+  taskId: string;
+  state: AssistState;
+}
+
+/**
  * Runs one API-02 assist stream to completion, updating the caller through
  * onUpdate and mirroring the lifecycle into an aiTask row. Resolves to the
- * final AssistState; errors and cancellations are reported, never thrown past
- * the boundary (the panel must always settle into a renderable state).
+ * task id plus final AssistState; errors and cancellations are reported,
+ * never thrown past the boundary (the panel must always settle into a
+ * renderable state).
  */
-export async function runFieldAssist(options: RunAssistOptions): Promise<AssistState> {
+export async function runFieldAssist(options: RunAssistOptions): Promise<AssistRunResult> {
   const { client, gateway, onUpdate } = options;
   let task = createAiTaskState(now(), { capability: "API-02" });
   await persistTask(gateway, task);
+  const taskId = task.taskId;
 
   const signal = options.signal;
   let latestResult: ResumeFieldAssistResult | null = null;
@@ -135,7 +176,7 @@ export async function runFieldAssist(options: RunAssistOptions): Promise<AssistS
   const finish = async (next: AssistState, status: "reviewable" | "failed" | "cancelled") => {
     // The frozen state machine requires running/partial -> validating ->
     // reviewable; candidates stay in the panel until the user accepts one
-    // (commit happens via commitAssistTask).
+    // (commit happens via commitAssistTask with THIS run's taskId).
     if (status === "reviewable") {
       if (task.status !== "validating") {
         task = transitionAiTask(task, "validating", { now: now() });
@@ -146,7 +187,7 @@ export async function runFieldAssist(options: RunAssistOptions): Promise<AssistS
     }
     await persistTask(gateway, task);
     onUpdate(next);
-    return next;
+    return { taskId, state: next };
   };
 
   const noteSequence = (event: API02StreamEvent): void => {
@@ -192,10 +233,12 @@ export async function runFieldAssist(options: RunAssistOptions): Promise<AssistS
         },
       },
     );
-    const candidates = toCandidates(result ?? latestResult);
+    const finalResult = result ?? latestResult;
+    const candidates = toCandidates(finalResult);
     state = {
       phase: candidates.length > 0 ? "reviewable" : "partial",
       candidates,
+      missingQuestions: [...(finalResult?.missingQuestions ?? [])],
       progressNote: null,
       error: null,
     };
