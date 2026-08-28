@@ -1,6 +1,6 @@
 # JDLens V2 集成状态与恢复记录
 
-> 最后更新：2026-08-27（Asia/Shanghai）
+> 最后更新：2026-08-28（Asia/Shanghai）
 > 维护者：JDLens V2 集成负责人  
 > 用途：这是会话压缩、窗口切换或模型更换后的**单一项目恢复入口**。它记录事实状态，但不覆盖 PRD、批准的决策日志或冻结契约。
 
@@ -46,7 +46,7 @@
 |---|---|---|---|---|---|---|
 | `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `2569d04` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 返修（候选 `0990b4f` 一审未通过） | 前端工作域、必要前端包、M1 前端报告 | `packages/contracts/**`、`apps/api/**`、M2+ |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 返修（候选 `eb85366` 一审未通过） | `apps/api/**`、M3 后端报告、必要依赖锁 | 冻结契约、前端、共享包、API-09–12、M4+ |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 二轮返修（候选 `e589eb9` 二审未通过） | `apps/api/**`、M3 后端报告、必要依赖锁 | 冻结契约、前端、共享包、API-09–12、M4+ |
 
 所有权规则：
 
@@ -65,7 +65,7 @@
 | Frontend M1 | **CHANGES_REQUIRED** | 候选 `0990b4f` 正常门禁与 E2E 通过，但独立复现即时刷新丢草稿、E3 推断可直接采用、AI task 归属竞态、备份主线程无预算、替换失败不回滚；见 `M1-Frontend-Integration-Review.md` |
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
 | Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
-| Backend M3 | **CHANGES_REQUIRED** | 候选 `eb85366` 正常门禁通过，但独立复现空/无 item EvidenceRef、数字顺序与符号反转、受保护事实删除、录用概率输出和伪 eval；见 `M3-Backend-Integration-Review.md` |
+| Backend M3 | **CHANGES_REQUIRED (R2)** | 候选 `e589eb9` 已关闭引用、normalization 和计数问题，但仍放行事实关系反转、无后缀/小写专名替换和常见招聘倾向性语言；eval 20/20 漏报这些严重错误。见 `M3-Backend-Integration-Review-R2.md` |
 | Backend M4+ | **NOT STARTED** | 不得由 Backend M3 自动延伸 |
 | Frontend M3+ | **NOT STARTED** | 不得由 Frontend M1 自动延伸 |
 
@@ -224,6 +224,19 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 
 裁决：`CHANGES_REQUIRED`。不得合并或启动 Backend M4；Terra 必须在原分支完成 B-01 至 B-06，详见 `M3-Backend-Integration-Review.md`。
 
+### 5.13 Backend M3 返修二审
+
+Terra 在 `codex/backend-m3@e589eb9` 完成 B-01～B-06 首轮返修。集成负责人和独立深度审查代理分别复核并交叉确认：
+
+- 提交范围、冻结契约、前端和共享包边界正确；API test 66/66、test:contract 35/35、eval 20/20 和强制无缓存根门禁全部通过，候选工作树干净。
+- B-01 EvidenceRef、B-03 normalization-only、B-06 rejectedE4Count/missingScopes 已实质关闭。
+- API-08 仍接受 `30 分钟降至 12 分钟` → `30 分钟增至 12 分钟`，因为事实层只比较 span 值与顺序，没有比较指标关系和方向。
+- API-08 仍接受 `星河计划` → `银河计划` 及 `kubernetes/postgres` → `nomad/mysql`，无后缀中文专名和全小写英文技术名未进入保护集合。
+- API-07 仍接受 `拿到 offer 的可能性很高` 和 `very likely to be hired`；递归扫描正确，但有限 deny-list 未覆盖常见倾向性表达。
+- eval 已走真实路由，但输出断言、SSE data、trait fail-closed、注入反例和 severe error 场景仍不足，生产路由接受上述严重错误时仍报告 20/20、`severeFactErrors=0`。
+
+二审裁决继续为 `CHANGES_REQUIRED`。不得合并或启动 Backend M4；下一轮必须修复事实关系、request-scoped 专名保护、招聘结论组合语义，并把所有真实反例纳入会失败的固定 eval。详见 `M3-Backend-Integration-Review-R2.md` 和 `M3-Backend-Code-Review-R2.md`。
+
 ## 6. 当前并行任务的硬边界
 
 ### 6.1 Kimi：Frontend M1
@@ -303,8 +316,10 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 - [x] 创建并验证 `codex/backend-m3` 独立工作树，将提示词交付 Terra。
 - [x] 只读记录 Backend M3 候选 `eb85366` 与两份报告，确认工作树干净和责任范围表面无漂移。
 - [x] 完成 Backend M3 首轮独立复审；裁决为 `CHANGES_REQUIRED`。
-- [ ] Terra 在原分支修复 EvidenceRef、受保护事实顺序/删除、normalization 符号、录用概率、真实 eval 和拒绝计数/缺失范围后重新交付。
-- [ ] 对 Backend M3 返修执行二审；通过前不得合并或启动 Backend M4。
+- [x] Terra 在原分支完成 B-01～B-06 首轮返修并交付候选 `e589eb9`。
+- [x] 对 Backend M3 返修执行二审；裁决仍为 `CHANGES_REQUIRED`。
+- [ ] Terra 修复事实关系反转、无后缀/小写专名替换、招聘倾向性语言和 eval 假 PASS 后重新交付。
+- [ ] 对 Backend M3 第二轮返修执行三审；通过前不得合并或启动 Backend M4。
 - [x] 接收并记录 Terra 的 Backend M2 首轮摘要和报告（HEAD `010d92f`）。
 - [x] 完成 Backend M2 首轮独立复审；结论为 `CHANGES_REQUIRED`。
 - [x] Terra 完成首轮返修；API-05 边界、开发环回策略和结构修复上下文已通过二审。
@@ -333,7 +348,9 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 - Frontend M1 交付：`docs/prd-v2/M1-Frontend-Delivery-Report.md`（当前仅在功能分支）
 - Frontend M1 集成复审：`docs/prd-v2/M1-Frontend-Integration-Review.md`
 - Backend M1：`docs/prd-v2/M1-Backend-Delivery-Report.md`
-- Backend M3 集成复审：`docs/prd-v2/M3-Backend-Integration-Review.md`
+- Backend M3 首轮集成复审：`docs/prd-v2/M3-Backend-Integration-Review.md`
+- Backend M3 返修二审：`docs/prd-v2/M3-Backend-Integration-Review-R2.md`
+- Backend M3 独立深度代码审查：`docs/prd-v2/M3-Backend-Code-Review-R2.md`
 - 冻结契约：`packages/contracts/`
 
 ## 12. 状态变更日志
@@ -382,3 +399,11 @@ Terra 在 `codex/backend-m2@60bc63b` 使用 `pdf-lib@1.17.1` 的 xref/object-str
 - 真实路由复现空/null/伪 EvidenceRef、数字顺序反转、公司与数字删除、normalization 正负号反转及录用概率保证性输出；现有事实层全部接受并返回 200。
 - 核查确认 eval 的 mutation/changed paths/severe errors 和多个 input traits 为硬编码或标签化，15/15 无法检测上述回归；首轮裁决改为 `CHANGES_REQUIRED`。
 - Backend M3 集成报告写入 `M3-Backend-Integration-Review.md`；功能分支保持干净，等待 Terra 原分支返修，M4 未启动。
+
+### 2026-08-28
+
+- 接收 Backend M3 返修候选 `e589eb9`；确认五个返修提交、禁止目录零改动和工作区干净。
+- 独立复跑冻结契约、API 66/66、合同 35/35、eval 20/20 和强制无缓存根门禁，全部工程检查通过。
+- 真实路由复现事实关系反转、无后缀中文项目名替换、全小写技术栈替换，以及中英文招聘倾向性语言绕过，均被生产路由以 HTTP 200 接受。
+- 独立深度代码审查得到相同结论，并确认固定 eval 的场景和断言无法把上述严重错误计入失败。
+- B-01、B-03、B-06 关闭；B-02、B-04、B-05 继续失败。二审维持 `CHANGES_REQUIRED`，报告写入 `M3-Backend-Integration-Review-R2.md`，M4 未启动。
