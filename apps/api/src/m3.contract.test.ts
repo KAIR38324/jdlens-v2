@@ -125,6 +125,19 @@ test("API-07 sanitizes every EvidenceRef status and rejects empty or ambiguous l
   assert.equal(response.statusCode, 200); assert.deepEqual(response.json().data.capabilities[0].evidenceRefs, []);
 });
 
+test("API-07 resolves escaped JSON Pointer segments and Unicode code-point ranges", async () => {
+  const request = m3Request("api-07");
+  const result = structuredClone(m3Result("api-07")); const ref = result.capabilities[0].evidenceRefs[0];
+  ref.fieldPath = "/basics/summary"; ref.itemId = null; ref.quote = "靠"; ref.range = { start: 4, end: 5, unit: "unicodeCodePoint" };
+  const app = buildApp({ provider: { generateJson: async () => ({ value: result }) } });
+  const response = await app.inject({ method: "POST", url: "/api/v2/ai/matches:report", headers: headers(), payload: request }); await app.close();
+  assert.equal(response.statusCode, 200); assert.equal(response.json().data.capabilities.length, 1);
+  const escaped = structuredClone(result); escaped.capabilities[0].evidenceRefs[0].fieldPath = "/work/0/bullets/0~1escaped";
+  const escapedApp = buildApp({ provider: { generateJson: async () => ({ value: escaped }) } });
+  const escapedResponse = await escapedApp.inject({ method: "POST", url: "/api/v2/ai/matches:report", headers: headers(), payload: request }); await escapedApp.close();
+  assert.equal(escapedResponse.statusCode, 200); assert.equal(escapedResponse.json().data.capabilities.length, 0);
+});
+
 test("API-08 preserves protected fact sequence and only allows semantic-safe normalization", async () => {
   const request = m3Request("api-08"); const source = "示例科技有限公司将批处理耗时从 30 分钟降至 12 分钟，营收增长 +20%。";
   request.input.resume.content.work[0].bullets[0] = source;
@@ -143,6 +156,21 @@ test("API-08 preserves protected fact sequence and only allows semantic-safe nor
     assert.equal(response.statusCode, 200); assert.equal(response.json().data.proposals.length, 0); assert.equal(response.json().data.rejectedE4Count, 1);
   }
   const safe = { proposals: [{ ...proposal, normalizedOnly: true, riskFlags: [], suggestedText: "示例科技有限公司将批处理耗时从30分钟降至12分钟，营收增长＋20％。" }], missingScopes: [], rejectedE4Count: 0, warnings: [] };
+  const app = buildApp({ provider: { generateJson: async () => ({ value: safe }) } }); const response = await app.inject({ method: "POST", url: "/api/v2/ai/resumes:rewrite", headers: headers(), payload: request }); await app.close();
+  assert.equal(response.statusCode, 200); assert.equal(response.json().data.proposals.length, 1);
+});
+
+test("API-08 rejects currency, decimal, and date mutations while allowing date formatting", async () => {
+  const request = m3Request("api-08"); const source = "示例科技有限公司于 2024/01/02 将成本 ¥1.2 降至 -20%，耗时 12 分钟。";
+  request.input.resume.content.work[0].bullets[0] = source;
+  const proposal = structuredClone(m3Result("api-08").proposals[0]);
+  proposal.originalText = source; proposal.suggestedText = source; proposal.jdRequirement = "性能优化经验"; proposal.evidenceRefs[0].quote = source; proposal.evidenceRefs[0].range = null;
+  for (const suggestedText of [source.replace("¥1.2", "$1.2"), source.replace("12 分钟", "1.2 分钟"), source.replace("2024/01/02", "2024-01-03")]) {
+    const result = { proposals: [{ ...proposal, suggestedText }], missingScopes: [], rejectedE4Count: 0, warnings: [] };
+    const app = buildApp({ provider: { generateJson: async () => ({ value: result }) } }); const response = await app.inject({ method: "POST", url: "/api/v2/ai/resumes:rewrite", headers: headers(), payload: request }); await app.close();
+    assert.equal(response.statusCode, 200); assert.equal(response.json().data.proposals.length, 0); assert.equal(response.json().data.rejectedE4Count, 1);
+  }
+  const safe = { proposals: [{ ...proposal, normalizedOnly: true, riskFlags: [], suggestedText: "示例科技有限公司于2024-01-02将成本￥１.２降至－20％，耗时12分钟。" }], missingScopes: [], rejectedE4Count: 0, warnings: [] };
   const app = buildApp({ provider: { generateJson: async () => ({ value: safe }) } }); const response = await app.inject({ method: "POST", url: "/api/v2/ai/resumes:rewrite", headers: headers(), payload: request }); await app.close();
   assert.equal(response.statusCode, 200); assert.equal(response.json().data.proposals.length, 1);
 });
