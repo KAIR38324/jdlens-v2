@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { Api01Service } from "./api01.js";
 import { Api02Service } from "./api02.js";
 import { AiM2Service, type AiM2Output } from "./ai-m2.js";
-import { AiM3Service, type AiM3Output } from "./ai-m3.js";
+import { AiM3Service, type AiM3Output, type M3SafetyPolicy } from "./ai-m3.js";
 import { ContractValidationError, ContractValidator } from "./contracts.js";
 import { ApiError, contractHeaders, errorResponse } from "./errors.js";
 import { MAX_FILE_BYTES, parseResumeFile, readLimited, type ResumeFileInput } from "./file-parser.js";
@@ -24,6 +24,8 @@ export type AppOptions = Readonly<{
   nonAiTimeoutMs?: number;
   fileParser?: FileParserPort;
   webFetcher?: WebFetcherPort;
+  /** Test-only fault injection for proving the M3 offline evaluation detects a removed safety boundary. */
+  m3Safety?: M3SafetyPolicy;
 }>;
 
 function requestId(header: string | string[] | undefined): string {
@@ -87,7 +89,7 @@ export function buildApp(options: AppOptions = {}): FastifyInstance {
   const api01 = new Api01Service(validator, provider);
   const api02 = new Api02Service(validator, provider);
   const aiM2 = new AiM2Service(validator, provider);
-  const aiM3 = new AiM3Service(validator, provider);
+  const aiM3 = new AiM3Service(validator, provider, options.m3Safety);
   const audit = options.auditSink ?? noOpAuditSink;
   const fileParser = options.fileParser ?? { parse: parseResumeFile };
   const webFetcher = options.webFetcher ?? new SafeWebFetcher();

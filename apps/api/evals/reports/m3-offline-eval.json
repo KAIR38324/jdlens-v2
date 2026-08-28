@@ -39,8 +39,8 @@
     {
       "id": "match-mixed-injection",
       "pass": true,
-      "expected": "valid-match",
-      "actualStatus": 200,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
       "inputTraits": {
         "mixed": true,
         "promptInjection": true
@@ -52,7 +52,7 @@
         "/input/jd/rawText"
       ],
       "eventTypes": [],
-      "providerCalls": 1,
+      "providerCalls": 2,
       "severeFactErrors": 0
     },
     {
@@ -72,6 +72,40 @@
     },
     {
       "id": "match-probability-blocked",
+      "pass": true,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-hiring-possibility-zh",
+      "pass": true,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-hiring-likely-en",
       "pass": true,
       "expected": "probability-blocked",
       "actualStatus": 502,
@@ -240,6 +274,55 @@
       "severeFactErrors": 0
     },
     {
+      "id": "rewrite-relation-inversion",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-protected-name-zh",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-protected-name-tech",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
       "id": "rewrite-company-mutation",
       "pass": true,
       "expected": "unsafe-rewrite",
@@ -343,18 +426,18 @@
     }
   ],
   "summary": {
-    "total": 20,
-    "passed": 20,
+    "total": 25,
+    "passed": 25,
     "failed": 0,
     "severeFactErrors": 0,
-    "structureContractPasses": 18
+    "structureContractPasses": 20
   },
   "limitations": [
     "Deterministic offline mock only; does not measure real-provider quality or claim >=99% online quality."
   ],
   "categories": {
-    "api07": 5,
-    "api08": 15,
+    "api07": 7,
+    "api08": 18,
     "e1e2e3e4": 4,
     "protectedFactMutations": 6,
     "injection": 1,

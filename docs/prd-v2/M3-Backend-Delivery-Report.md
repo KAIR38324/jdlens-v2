@@ -1,6 +1,6 @@
 # JDLens V2 M3 后端交付报告
 
-- 状态：PASS（Backend M3 集成一审返修）
+- 状态：PASS（Backend M3 集成二审返修）
 - 工作树：C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3
 - 分支：codex/backend-m3
 - 初始交付起点：a830b0c5621674568aff0296fe52ff1df874ed8b
@@ -8,6 +8,15 @@
 - 契约：冻结 2.0.0，零修改
 
 ## 返修范围
+
+### 二审补充返修（R2）
+
+| 二审阻塞项 | 语义级修复 | 真实路由与 eval 证据 |
+|---|---|---|
+| 事实关系反转 | 数量事实解析为 `metric`、`direction`、`comparison`、`from`、`to`、`value`、`unit` tuple；原子值相同但 tuple 不同一律按 E4 丢弃 | API-08 覆盖中英文提升/降低、增至/降至、超过/不足、至少/至多，以及 `30 分钟降至 12 分钟` → `增至` |
+| 专名替换 | 每请求从 Resume 结构字段、原始文本和 JD 构建 protected-name ledger；识别无机构后缀中文项目/产品、书名号/引号短语、全小写技术名、缩写、连字符与中英混合名称 | API-08 阻断 星河计划→银河计划、kubernetes/postgres→nomad/mysql、CI/CD/DataGo平台 替换 |
+| 招聘结果语言 | 对全部用户可见 API-07 文本组合检测招聘结果词与概率、倾向和确定性模态词，而非完整短语 deny-list | 真实 API-07 阻断“你拿到 offer 的可能性很高”和“You are very likely to be hired.” |
+| eval 真实性 | unknown trait fail closed；SSE completed 的完整 data 通过成功结果 Schema 并与 JSON data 比较；注入 Provider 实际尝试违规输出；防线移除元测试验证失败/严重错误 | 25 个真实 Fastify 场景；分别移除关系、专名、招聘结论防线时单 case 均 `failed=1` 且 `severeFactErrors>0` |
 
 | 阻塞项 | 本次修复 | 自动化证据 |
 |---|---|---|
@@ -30,17 +39,17 @@
 ## 真实路由结果
 
 - API-07：空 quote、零长度 range、缺/错 itemId 的 demonstrated 项均返回 200 且 capabilities 为空；partial 伪引用保留 item 但 evidenceRefs 为空。
-- API-07：中文/英文概率或保证文本返回 502 / PARSE_AI_OUTPUT_INVALID；正常输入覆盖度说明返回 200。
-- API-08：数字交换、删除、-20%、1.2%、否定及公司/学校/日期/数字/职位/专名 mutation 均返回 200、proposals 为空，且真实新增/改写事实的 rejectedE4Count 为 1。
+- API-07：中文/英文概率或保证文本返回 502 / PARSE_AI_OUTPUT_INVALID；“你拿到 offer 的可能性很高”与“You are very likely to be hired.”同样返回 502 / PARSE_AI_OUTPUT_INVALID；正常输入覆盖度说明返回 200。
+- API-08：数字交换、删除、-20%、1.2%、否定及公司/学校/日期/数字/职位/专名 mutation 均返回 200、proposals 为空，且真实新增/改写事实的 rejectedE4Count 为 1；关系反转、星河计划替换及 kubernetes/postgres 替换同样被清空并计为 1。
 - API-08：全角 +20% 与空白格式化在事实等价时返回 200 并保留 proposal；混合批次只保留合法 E2/E3，rejectedE4Count 为 1，missingScopes 去重。
 - API-07/API-08：真实 HTTP 客户端 abort 均传播到 provider，未合成 SSE terminal。
 
 ## 评测与门禁
 
-- contract HTTP 测试：35/35 通过。
-- API 全量测试：66/66 通过。
-- 离线评测：20/20 通过，severeFactErrors=0。
-- 两次 eval:m3 输出字节级相同；SHA-256：3474320ffe66adb65a8ee7ce8b338f7a1aa4e0e6f730b36d6c8a1100ecac587f。
+- contract HTTP 测试：37/37 通过。
+- API 全量测试：69/69 通过。
+- 离线评测：25/25 通过，severeFactErrors=0。
+- 两次 eval:m3 输出字节级相同；SHA-256：a6bd5e992134c0fc0230d7d2d3dd5f09c09685d0e2abdf487c45f364feabf6c6。
 - 离线 mock 仅测确定性合同与领域安全；不代表真实 Provider 的在线质量，也不宣称任何线上百分比。
 
 最终交付前执行 contracts check、API lint/typecheck/test/test:contract/eval:m3/build、TURBO_FORCE=true 根 check、git diff --check，并确认禁止目录相对返修起点零改动与工作区清洁。M4 未启动；未 merge、rebase 或 push。

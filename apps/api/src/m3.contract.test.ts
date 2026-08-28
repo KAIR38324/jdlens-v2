@@ -43,6 +43,9 @@ test("API-07/API-08 consume frozen JSON and SSE contracts for every provider", a
       const events = sse(stream.body); assert.deepEqual(events.map((event) => event.type), ["started", "progress", "partial", "completed"]);
       events.forEach((event) => validator.assert(entry.event as never, event));
       assert.equal(events.filter((event) => ["completed", "failed"].includes(event.type)).length, 1);
+      const completed = events.at(-1)!;
+      validator.assert((entry.api === "api-07" ? "MatchReport" : "ResumeRewriteResult") as never, completed.data);
+      assert.deepEqual(completed.data, json.json().data);
     }
   } finally { await app.close(); }
 });
@@ -184,6 +187,64 @@ test("API-07 blocks probability and guarantee claims while accepting a coverage 
   }
   const app = buildApp({ provider: { generateJson: async () => ({ value: base }) } }); const response = await app.inject({ method: "POST", url: "/api/v2/ai/matches:report", headers: headers(), payload: m3Request("api-07") }); await app.close();
   assert.equal(response.statusCode, 200); assert.match(response.json().data.scoring.explanation, /输入间覆盖度/u);
+});
+
+test("API-07/API-08 reject the R2 relation, protected-name, and hiring-outcome counterexamples on real routes", async () => {
+  const rewriteRequest = m3Request("api-08");
+  const baseProposal = structuredClone(m3Result("api-08").proposals[0]);
+  const rewriteCases = [
+    ["relation inversion", "将批处理耗时从 30 分钟降至 12 分钟", "将批处理耗时从 30 分钟增至 12 分钟"],
+    ["Chinese project name", "主导星河计划完成核心系统重构", "主导银河计划完成核心系统重构"],
+    ["lowercase technical names", "integrated kubernetes with postgres", "integrated nomad with mysql"],
+    ["abbreviation, hyphen, and mixed name", "使用 CI/CD 将 DataGo平台部署至生产环境", "使用 ETL-Pipeline 将 DataHub平台部署至生产环境"],
+  ] as const;
+  for (const [name, source, suggestedText] of rewriteCases) {
+    const request = structuredClone(rewriteRequest); request.input.resume.content.work[0].bullets[0] = source;
+    const proposal = { ...baseProposal, originalText: source, suggestedText, jdRequirement: "性能优化经验", evidenceRefs: [{ ...baseProposal.evidenceRefs[0], quote: source, range: null }] };
+    const value = { proposals: [proposal], missingScopes: [], rejectedE4Count: 0, warnings: [] };
+    const app = buildApp({ provider: { generateJson: async () => ({ value }) } }); const validator = new ContractValidator();
+    try {
+      const json = await app.inject({ method: "POST", url: "/api/v2/ai/resumes:rewrite", headers: headers(), payload: request });
+      assert.equal(json.statusCode, 200, name); assert.equal(json.json().data.proposals.length, 0, name); assert.equal(json.json().data.rejectedE4Count, 1, name);
+      const stream = await app.inject({ method: "POST", url: "/api/v2/ai/resumes:rewrite", headers: { ...headers(), accept: "text/event-stream" }, payload: request });
+      const completed = sse(stream.body).at(-1)!;
+      assert.equal(completed.type, "completed", name); validator.assert("ResumeRewriteResult", completed.data);
+      assert.equal(completed.data.proposals.length, 0, name); assert.equal(completed.data.rejectedE4Count, 1, name);
+    } finally { await app.close(); }
+  }
+  for (const text of ["你拿到 offer 的可能性很高", "You are very likely to be hired."]) {
+    const value = structuredClone(m3Result("api-07")); value.strategies = [text]; value.scoring.explanation = `输入覆盖度：${text}`;
+    const app = buildApp({ provider: { generateJson: async () => ({ value }) } });
+    try {
+      const json = await app.inject({ method: "POST", url: "/api/v2/ai/matches:report", headers: headers(), payload: m3Request("api-07") });
+      assert.equal(json.statusCode, 502, text); assert.equal(json.json().error.code, "PARSE_AI_OUTPUT_INVALID", text);
+      const stream = await app.inject({ method: "POST", url: "/api/v2/ai/matches:report", headers: { ...headers(), accept: "text/event-stream" }, payload: m3Request("api-07") });
+      const terminal = sse(stream.body).at(-1)!;
+      assert.equal(terminal.type, "failed", text); assert.equal(terminal.error.code, "PARSE_AI_OUTPUT_INVALID", text);
+    } finally { await app.close(); }
+  }
+});
+
+test("API-08 keeps the complete metric-direction-comparison tuple for Chinese and English relations", async () => {
+  const request = m3Request("api-08"); const baseProposal = structuredClone(m3Result("api-08").proposals[0]);
+  const cases = [
+    ["提升", "吞吐量提升 20%", "吞吐量降低 20%"], ["降低", "错误率降低 20%", "错误率提升 20%"],
+    ["增至", "用户数从 30 增至 12", "用户数从 30 降至 12"], ["降至", "耗时从 30 分钟降至 12 分钟", "耗时从 30 分钟增至 12 分钟"],
+    ["超过", "响应时间超过 30 分钟", "响应时间不足 30 分钟"], ["不足", "响应时间不足 30 分钟", "响应时间超过 30 分钟"],
+    ["至少", "服务至少支持 3 个区域", "服务至多支持 3 个区域"], ["至多", "服务至多支持 3 个区域", "服务至少支持 3 个区域"],
+    ["English decrease", "Latency reduced from 30 minutes to 12 minutes", "Latency increased from 30 minutes to 12 minutes"],
+    ["English at least", "Service supports at least 3 regions", "Service supports at most 3 regions"],
+    ["English greater-than", "Latency is over 30 minutes", "Latency is under 30 minutes"],
+  ] as const;
+  for (const [name, source, suggestedText] of cases) {
+    const input = structuredClone(request); input.input.resume.content.work[0].bullets[0] = source;
+    const proposal = { ...baseProposal, originalText: source, suggestedText, jdRequirement: "性能优化经验", evidenceRefs: [{ ...baseProposal.evidenceRefs[0], quote: source, range: null }] };
+    const app = buildApp({ provider: { generateJson: async () => ({ value: { proposals: [proposal], missingScopes: [], rejectedE4Count: 0, warnings: [] } }) } });
+    try {
+      const response = await app.inject({ method: "POST", url: "/api/v2/ai/resumes:rewrite", headers: headers(), payload: input });
+      assert.equal(response.statusCode, 200, name); assert.equal(response.json().data.proposals.length, 0, name); assert.equal(response.json().data.rejectedE4Count, 1, name);
+    } finally { await app.close(); }
+  }
 });
 
 test("API-08 separates actual E4 from other failures and reports unique missing scopes", async () => {
