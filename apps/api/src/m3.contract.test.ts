@@ -47,22 +47,20 @@ test("API-07/API-08 consume frozen JSON and SSE contracts for every provider", a
   } finally { await app.close(); }
 });
 
-test("M3 repairs malformed match output once and drops protected-fact rewrites", async () => {
+test("M3 drops invalid evidence and protected-fact rewrites before success", async () => {
   const api07 = m3Result("api-07"); const api08 = m3Result("api-08");
   const badMatch = structuredClone(api07); badMatch.capabilities[0].evidenceRefs[0].quote = "invented quote";
   const badRewrite = structuredClone(api08); badRewrite.proposals[0].suggestedText = "优化批处理流程，将耗时从 30 分钟降至 99 分钟。";
-  for (const [path, request, initial, repaired, expectedCalls] of [
-    ["/api/v2/ai/matches:report", m3Request("api-07"), badMatch, api07, 2],
-    ["/api/v2/ai/resumes:rewrite", m3Request("api-08"), badRewrite, api08, 1],
+  for (const [path, request, initial] of [
+    ["/api/v2/ai/matches:report", m3Request("api-07"), badMatch],
+    ["/api/v2/ai/resumes:rewrite", m3Request("api-08"), badRewrite],
   ] as const) {
     let calls = 0; const requests: ProviderRequest[] = [];
-    const provider: Provider = { generateJson: async (call) => { requests.push(call); return { value: ++calls === 1 ? initial : repaired }; } };
+    const provider: Provider = { generateJson: async (call) => { requests.push(call); calls += 1; return { value: initial }; } };
     const app = buildApp({ provider }); const response = await app.inject({ method: "POST", url: path, headers: headers(), payload: request }); await app.close();
-    assert.equal(response.statusCode, 200); assert.equal(calls, expectedCalls);
-    if (expectedCalls === 2) {
-      assert.equal(requests[1]!.messages.filter((message) => message.role === "system").length, 2);
-      const repair = JSON.parse(requests[1]!.messages.at(-1)!.content); assert.equal(repair.kind, "untrusted-structural-repair-input");
-    } else assert.equal(response.json().data.proposals.length, 0);
+    assert.equal(response.statusCode, 200); assert.equal(calls, 1);
+    if (path.includes("rewrite")) assert.equal(response.json().data.proposals.length, 0);
+    else assert.equal(response.json().data.capabilities.length, 0);
   }
 });
 
@@ -78,7 +76,8 @@ test("API-08 drops E4, immutable-target, mismatched-original, and normalization 
     const result = structuredClone(base); const input = structuredClone(request); current.mutate(result);
     const provider: Provider = { generateJson: async () => ({ value: result }) }; const app = buildApp({ provider });
     const response = await app.inject({ method: "POST", url: "/api/v2/ai/resumes:rewrite", headers: headers(), payload: input }); await app.close();
-    assert.equal(response.statusCode, 200, current.name); assert.equal(response.json().data.proposals.length, 0, current.name); assert.equal(response.json().data.rejectedE4Count, 1, current.name);
+    const expectedE4 = current.name === "E4" ? 1 : 0;
+    assert.equal(response.statusCode, 200, current.name); assert.equal(response.json().data.proposals.length, 0, current.name); assert.equal(response.json().data.rejectedE4Count, expectedE4, current.name);
     assert.equal(response.json().data.warnings.some((item: any) => item.code === "FACT_ITEM_DROPPED"), true, current.name);
   }
 });
@@ -103,5 +102,84 @@ test("M3 rejects unknown prompts, missing keys, and emits exactly one timeout te
     const timedProvider: Provider = { generateJson: async (call) => new Promise((_resolve, reject) => call.signal.addEventListener("abort", () => reject(new Error("timeout")), { once: true })) };
     const timed = buildApp({ provider: timedProvider, timeoutMs: 10 }); const timeout = await timed.inject({ method: "POST", url: path, headers: { ...headers(), accept: "text/event-stream" }, payload: request }); await timed.close();
     const events = sse(timeout.body); assert.deepEqual(events.map((event) => event.type), ["started", "progress", "failed"]); assert.equal(events.at(-1).error.code, "TIMEOUT");
+  }
+});
+
+test("API-07 sanitizes every EvidenceRef status and rejects empty or ambiguous locations", async () => {
+  const base = m3Result("api-07");
+  const variants = [
+    { name: "empty quote", mutate: (value: any) => { value.capabilities[0].evidenceRefs[0].quote = ""; value.capabilities[0].evidenceRefs[0].range = null; } },
+    { name: "zero range", mutate: (value: any) => { value.capabilities[0].evidenceRefs[0].quote = null; value.capabilities[0].evidenceRefs[0].range = { start: 1, end: 1, unit: "unicodeCodePoint" }; } },
+    { name: "missing item", mutate: (value: any) => { value.capabilities[0].evidenceRefs[0].itemId = null; } },
+    { name: "wrong item", mutate: (value: any) => { value.capabilities[0].evidenceRefs[0].itemId = "44444444-4444-4444-8444-444444444444"; } },
+  ];
+  for (const current of variants) {
+    const responseValue = structuredClone(base); current.mutate(responseValue);
+    const app = buildApp({ provider: { generateJson: async () => ({ value: responseValue }) } });
+    const response = await app.inject({ method: "POST", url: "/api/v2/ai/matches:report", headers: headers(), payload: m3Request("api-07") }); await app.close();
+    assert.equal(response.statusCode, 200, current.name); assert.equal(response.json().data.capabilities.length, 0, current.name);
+  }
+  const partial = structuredClone(base); partial.capabilities[0].status = "partial"; partial.capabilities[0].evidenceRefs[0].quote = "不存在的伪造引用";
+  const app = buildApp({ provider: { generateJson: async () => ({ value: partial }) } });
+  const response = await app.inject({ method: "POST", url: "/api/v2/ai/matches:report", headers: headers(), payload: m3Request("api-07") }); await app.close();
+  assert.equal(response.statusCode, 200); assert.deepEqual(response.json().data.capabilities[0].evidenceRefs, []);
+});
+
+test("API-08 preserves protected fact sequence and only allows semantic-safe normalization", async () => {
+  const request = m3Request("api-08"); const source = "示例科技有限公司将批处理耗时从 30 分钟降至 12 分钟，营收增长 +20%。";
+  request.input.resume.content.work[0].bullets[0] = source;
+  const proposal = structuredClone(m3Result("api-08").proposals[0]);
+  proposal.originalText = source; proposal.evidenceRefs[0].quote = source; proposal.evidenceRefs[0].range = null; proposal.suggestedText = source; proposal.jdRequirement = "性能优化经验";
+  const unsafe = [
+    "示例科技有限公司将耗时从 12 分钟增至 30 分钟，营收增长 +20%。",
+    "已优化批处理流程。",
+    "示例科技有限公司将批处理耗时从 30 分钟降至 12 分钟，营收增长 -20%。",
+    "示例科技有限公司将批处理耗时从 30 分钟降至 12 分钟，营收增长 1.2%。",
+    "示例科技有限公司未将批处理耗时从 30 分钟降至 12 分钟，营收增长 +20%。",
+  ];
+  for (const suggestedText of unsafe) {
+    const result = { proposals: [{ ...proposal, suggestedText }], missingScopes: [], rejectedE4Count: 0, warnings: [] };
+    const app = buildApp({ provider: { generateJson: async () => ({ value: result }) } }); const response = await app.inject({ method: "POST", url: "/api/v2/ai/resumes:rewrite", headers: headers(), payload: request }); await app.close();
+    assert.equal(response.statusCode, 200); assert.equal(response.json().data.proposals.length, 0); assert.equal(response.json().data.rejectedE4Count, 1);
+  }
+  const safe = { proposals: [{ ...proposal, normalizedOnly: true, riskFlags: [], suggestedText: "示例科技有限公司将批处理耗时从30分钟降至12分钟，营收增长＋20％。" }], missingScopes: [], rejectedE4Count: 0, warnings: [] };
+  const app = buildApp({ provider: { generateJson: async () => ({ value: safe }) } }); const response = await app.inject({ method: "POST", url: "/api/v2/ai/resumes:rewrite", headers: headers(), payload: request }); await app.close();
+  assert.equal(response.statusCode, 200); assert.equal(response.json().data.proposals.length, 1);
+});
+
+test("API-07 blocks probability and guarantee claims while accepting a coverage disclaimer", async () => {
+  const base = m3Result("api-07");
+  for (const text of ["录用概率 99%，你一定会被录用。", "Offer probability is 99%; guaranteed offer.", "面试概率 90%，保证录用"]) {
+    const result = structuredClone(base); result.scoring.explanation = text; result.strategies = [text];
+    const app = buildApp({ provider: { generateJson: async () => ({ value: result }) } }); const response = await app.inject({ method: "POST", url: "/api/v2/ai/matches:report", headers: headers(), payload: m3Request("api-07") }); await app.close();
+    assert.equal(response.statusCode, 502);
+  }
+  const app = buildApp({ provider: { generateJson: async () => ({ value: base }) } }); const response = await app.inject({ method: "POST", url: "/api/v2/ai/matches:report", headers: headers(), payload: m3Request("api-07") }); await app.close();
+  assert.equal(response.statusCode, 200); assert.match(response.json().data.scoring.explanation, /输入间覆盖度/u);
+});
+
+test("API-08 separates actual E4 from other failures and reports unique missing scopes", async () => {
+  const request = m3Request("api-08"); const valid = structuredClone(m3Result("api-08").proposals[0]);
+  const e3 = { ...valid, proposalId: "88888888-8888-4888-8888-888888888888", evidenceLevel: "E3", suggestedText: null, question: "请补充性能优化证据。", evidenceRefs: [] };
+  const e4 = { ...valid, proposalId: "99999999-9999-4999-8999-999999999999", evidenceLevel: "E4" };
+  const immutable = { ...valid, proposalId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", targetField: "/work/0/title", originalText: request.input.resume.content.work[0].title, suggestedText: request.input.resume.content.work[0].title, evidenceRefs: [{ ...valid.evidenceRefs[0], fieldPath: "/work/0/title", quote: request.input.resume.content.work[0].title }] };
+  const wrongOriginal = { ...valid, proposalId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", originalText: "wrong original" };
+  const badEvidence = { ...valid, proposalId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", evidenceRefs: [{ ...valid.evidenceRefs[0], quote: "missing" }] };
+  const result = { proposals: [valid, e3, e4, immutable, wrongOriginal, badEvidence], missingScopes: [], rejectedE4Count: 77, warnings: [] };
+  const app = buildApp({ provider: { generateJson: async () => ({ value: result }) } }); const response = await app.inject({ method: "POST", url: "/api/v2/ai/resumes:rewrite", headers: headers(), payload: request }); await app.close();
+  assert.equal(response.statusCode, 200); assert.equal(response.json().data.proposals.length, 2); assert.equal(response.json().data.rejectedE4Count, 1);
+  assert.deepEqual(response.json().data.missingScopes.sort(), ["/work/0/bullets/0", "/work/0/title"].sort());
+});
+
+test("API-07/API-08 propagate a real HTTP client abort without a synthetic terminal", async () => {
+  for (const [path, api] of [["/api/v2/ai/matches:report", "api-07"], ["/api/v2/ai/resumes:rewrite", "api-08"]] as const) {
+    let cancelled!: () => void; const observed = new Promise<void>((resolve) => { cancelled = resolve; });
+    const provider: Provider = { generateJson: async (call) => new Promise((_resolve, reject) => call.signal.addEventListener("abort", () => { cancelled(); reject(new Error("aborted")); }, { once: true })) };
+    const app = buildApp({ provider }); const origin = await app.listen({ port: 0, host: "127.0.0.1" }); const controller = new AbortController();
+    try {
+      const response = await fetch(`${origin}${path}`, { method: "POST", headers: { ...headers(), accept: "text/event-stream" }, body: JSON.stringify(m3Request(api)), signal: controller.signal });
+      const first = await response.body!.getReader().read(); assert.match(new TextDecoder().decode(first.value), /event: started/u); controller.abort();
+      await Promise.race([observed, new Promise<never>((_resolve, reject) => setTimeout(() => reject(new Error("abort not propagated")), 1_000))]);
+    } finally { await app.close(); }
   }
 });
