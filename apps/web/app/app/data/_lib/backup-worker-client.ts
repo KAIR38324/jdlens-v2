@@ -1,0 +1,108 @@
+/**
+ * Main-thread client for the backup Web Worker (B-04).
+ *
+ * The worker carries the CPU-heavy stages (budgeted unzip, SHA-256, JSON
+ * parse, schema validation, zip packing). When Web Workers are unavailable
+ * (jsdom tests, very old browsers) the same pure functions run in-process as
+ * a fallback — behavior is identical, only scheduling differs.
+ */
+import {
+  inspectBackupPackage,
+  packBackupPackage,
+} from "@jdlens/local-data";
+import type { BackupPackageInspection, ExportedBackup } from "@jdlens/local-data";
+import type { EntityCollection } from "@jdlens/domain";
+import type { BackupWorkerRequest, BackupWorkerResponse } from "./backup.worker";
+
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+
+let worker: Worker | null = null;
+let nextId = 1;
+const pending = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void }>();
+
+function getWorker(): Worker | null {
+  if (typeof Worker === "undefined") return null;
+  if (worker) return worker;
+  try {
+    worker = new Worker(new URL("./backup.worker.ts", import.meta.url), { type: "module" });
+    worker.onmessage = (event: MessageEvent<BackupWorkerResponse>) => {
+      const response = event.data;
+      const entry = pending.get(response.id);
+      if (!entry) return;
+      pending.delete(response.id);
+      if (response.ok) entry.resolve(response.result);
+      else entry.reject(new Error(response.error));
+    };
+    worker.onerror = (event) => {
+      // A broken worker must not hang the UI: reject everything pending and
+      // fall back to in-process execution for subsequent calls.
+      const error = new Error(event.message || "备份 Worker 执行失败");
+      for (const entry of pending.values()) entry.reject(error);
+      pending.clear();
+      worker?.terminate();
+      worker = null;
+    };
+    return worker;
+  } catch {
+    return null;
+  }
+}
+
+function callInWorker<T>(request: DistributiveOmit<BackupWorkerRequest, "id">, transfer: Transferable[] = []): Promise<T> {
+  const instance = getWorker();
+  if (!instance) return Promise.reject(new Error("worker unavailable"));
+  const id = nextId++;
+  return new Promise<T>((resolve, reject) => {
+    pending.set(id, { resolve: resolve as (value: unknown) => void, reject });
+    instance.postMessage({ ...request, id }, transfer);
+  });
+}
+
+/**
+ * Test instrumentation (E2E heartbeat, B-04): records whether the last
+ * inspect/pack ran in the Web Worker or fell back to in-process execution.
+ * Mirrors the existing `__printCalled` test hook pattern.
+ */
+function markBackupExecutionMode(mode: "worker" | "fallback"): void {
+  if (typeof window !== "undefined") {
+    (window as unknown as { __backupWorkerMode?: string }).__backupWorkerMode = mode;
+  }
+}
+
+/** Budgeted unzip + hash + schema validation, off the main thread. */
+export async function inspectBackupInWorker(bytes: Uint8Array): Promise<BackupPackageInspection> {
+  const instance = getWorker();
+  if (!instance) {
+    markBackupExecutionMode("fallback");
+    return inspectBackupPackage(bytes);
+  }
+  try {
+    const result = await callInWorker<BackupPackageInspection>({ kind: "inspect", bytes });
+    markBackupExecutionMode("worker");
+    return result;
+  } catch {
+    // Worker failed mid-task: fall back in-process so the user is never stuck.
+    markBackupExecutionMode("fallback");
+    return inspectBackupPackage(bytes);
+  }
+}
+
+/** Manifest build + hashing + zip packing, off the main thread. */
+export async function packBackupInWorker(
+  entities: EntityCollection,
+  appVersion: string,
+): Promise<ExportedBackup> {
+  const instance = getWorker();
+  if (!instance) {
+    markBackupExecutionMode("fallback");
+    return packBackupPackage(entities, { appVersion });
+  }
+  try {
+    const result = await callInWorker<ExportedBackup>({ kind: "pack", entities, appVersion });
+    markBackupExecutionMode("worker");
+    return result;
+  } catch {
+    markBackupExecutionMode("fallback");
+    return packBackupPackage(entities, { appVersion });
+  }
+}

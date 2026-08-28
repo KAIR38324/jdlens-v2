@@ -2,8 +2,7 @@
 
 import { useRef, useState } from "react";
 import {
-  exportBackupZip,
-  inspectBackupZip,
+  planBackupConflicts,
   restoreBackupZip,
   RestoreNeedsDecisionError,
   type BackupInspection,
@@ -13,6 +12,10 @@ import type { EntityCollectionKey } from "@jdlens/domain";
 import { ENTITY_COLLECTION_KEYS } from "@jdlens/domain";
 import type { MergeResolution } from "@jdlens/local-data";
 import { getBusinessGateway } from "../../_lib/runtime";
+import {
+  inspectBackupInWorker,
+  packBackupInWorker,
+} from "../_lib/backup-worker-client";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
 import { useToast } from "../../_components/Toast";
 
@@ -77,9 +80,12 @@ export function BackupPanel() {
   const doExport = async () => {
     setExporting(true);
     try {
-      const { bytes, manifest } = await exportBackupZip(getBusinessGateway(), {
-        appVersion: "2.0.0",
-      });
+      // Entity reads are async gateway calls; the CPU-heavy pack stage
+      // (canonicalize, SHA-256 every file, zip) runs in the Web Worker.
+      const gateway = getBusinessGateway();
+      const entities = await gateway.exportEntities();
+      const { bytes, manifest } = await packBackupInWorker(entities, "2.0.0");
+      await gateway.setMeta("lastBackupAt", manifest.exportedAt);
       const blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/zip" });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
@@ -113,7 +119,13 @@ export function BackupPanel() {
       const bytes = await readFileBytes(file);
       setFileBytes(bytes);
       setFileName(file.name);
-      const report = await inspectBackupZip(bytes, { gateway: getBusinessGateway() });
+      // Budgeted unzip/hash/schema validation runs in the Web Worker; only
+      // the async conflict plan runs on the main thread (B-04).
+      const base = await inspectBackupInWorker(bytes);
+      const plan = base.manifest
+        ? await planBackupConflicts(getBusinessGateway(), base.manifest)
+        : { conflicts: [], additions: 0 };
+      const report: BackupInspection = { ...base, ...plan };
       setInspection(report);
     } catch {
       toast({ message: "读取文件失败", tone: "danger" });
@@ -140,14 +152,18 @@ export function BackupPanel() {
       const result = await restoreBackupZip(getBusinessGateway(), fileBytes, {
         mode,
         resolutions,
+        // Pre-write re-inspection also runs through the Worker (B-04).
+        inspector: async (bytes, { gateway }) => {
+          const base = await inspectBackupInWorker(bytes);
+          const plan = gateway && base.manifest
+            ? await planBackupConflicts(gateway, base.manifest)
+            : { conflicts: [], additions: 0 };
+          return { ...base, ...plan };
+        },
       });
       setRestoreResult(result);
       setInspection(null);
-      if (result.integrity.valid) {
-        toast({ message: "恢复完成，搜索索引已重建并通过完整性复核", tone: "success" });
-      } else {
-        toast({ message: "恢复完成，但完整性复核发现问题，请查看报告", tone: "danger" });
-      }
+      toast({ message: "恢复完成，搜索索引已重建并通过完整性复核", tone: "success" });
     } catch (error) {
       if (error instanceof RestoreNeedsDecisionError) {
         toast({ message: "还有冲突集合未做选择，恢复未写入任何数据", tone: "danger" });

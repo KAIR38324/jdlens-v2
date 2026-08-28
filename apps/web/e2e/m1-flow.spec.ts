@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { emptyEntityCollection } from "@jdlens/domain";
+import { packBackupPackage } from "@jdlens/local-data";
 import {
   MOCK_SCENARIO_KEY,
   createMasterViaWizard,
@@ -197,7 +199,8 @@ test.describe("M1 核心闭环", () => {
       mimeType: "application/zip",
       buffer: Buffer.from(await (await import("node:fs/promises")).readFile(path!)),
     });
-    await expect(page.getByText("检查通过")).toBeVisible({ timeout: 15000 });
+    // 精确锁定检查结论的 alert 标签（说明文字里也有“检查通过”字样）
+    await expect(page.getByRole("status").getByText("检查通过", { exact: true })).toBeVisible({ timeout: 15000 });
     await page.getByRole("radio", { name: /替换/ }).check();
     await page.getByRole("button", { name: "确认恢复" }).click();
     await page.getByRole("button", { name: "开始恢复" }).click();
@@ -205,6 +208,62 @@ test.describe("M1 核心闭环", () => {
     // 母版回来了
     await page.goto("/app/resumes");
     await expect(page.getByText("备份恢复母版")).toBeVisible();
+  });
+
+  test("7b. 大备份检查在 Worker 中执行，主线程心跳不停（B-04）", async ({ page }) => {
+    // Budget-compliant but CPU-meaningful backup (~6MB uncompressed across
+    // 500 schema-valid resumes — summary is capped at 6000 chars by the
+    // frozen schema, so size comes from entity count; varied text keeps the
+    // compression ratio under the 100x budget).
+    const resumes = Array.from({ length: 500 }, (_, i) =>
+      makeBackupResume(`第${i}份：${buildLargeVariedText(10 * 1024)}`),
+    );
+    const entities = {
+      ...emptyEntityCollection(),
+      resumes,
+    } as unknown as Parameters<typeof packBackupPackage>[0];
+    const { bytes } = await packBackupPackage(entities, { appVersion: "2.0.0" });
+
+    await page.goto("/app/data");
+    // Main-thread heartbeat: a 20ms interval whose counter must keep
+    // advancing while the inspection busy indicator is visible.
+    await page.evaluate(() => {
+      const w = window as unknown as { __ticks: number };
+      w.__ticks = 0;
+      setInterval(() => {
+        w.__ticks += 1;
+      }, 20);
+    });
+
+    await page.getByLabel("选择备份 ZIP 文件").setInputFiles({
+      name: "big-backup.zip",
+      mimeType: "application/zip",
+      buffer: Buffer.from(bytes),
+    });
+
+    // If unzip/SHA-256 ran on the main thread, timers would freeze during the
+    // busy window and this predicate would time out.
+    const heartbeatKept = await page
+      .waitForFunction(
+        () => {
+          const w = window as unknown as { __ticks: number; __tickBase?: number };
+          if (w.__tickBase === undefined) w.__tickBase = w.__ticks;
+          const busy = document.body.textContent?.includes("正在检查") ?? false;
+          return busy && w.__ticks - w.__tickBase >= 3;
+        },
+        null,
+        { timeout: 15000 },
+      )
+      .then(() => true)
+      .catch(() => false);
+    expect(heartbeatKept).toBe(true);
+
+    // 说明文字里也含“检查通过”字样，必须锁定检查结论的 alert 标签
+    await expect(page.getByRole("status").getByText("检查通过", { exact: true })).toBeVisible({ timeout: 30000 });
+    const mode = await page.evaluate(
+      () => (window as unknown as { __backupWorkerMode?: string }).__backupWorkerMode,
+    );
+    expect(mode).toBe("worker");
   });
 
   test("8. 资产库：搜索、归档、恢复、删除与会话撤销", async ({ page }) => {
@@ -402,3 +461,56 @@ test.describe("API-02 Mock 与 AI 候选审核", () => {
     await expect(page.getByRole("link", { name: "返回首页" })).toBeVisible();
   });
 });
+
+// ---------------------------------------------------------------------------
+// B-04 heartbeat test helpers
+// ---------------------------------------------------------------------------
+
+/** Varied pseudo-random text (~targetBytes UTF-8) so the zip ratio stays < 100x. */
+function buildLargeVariedText(targetBytes: number): string {
+  const parts: string[] = [];
+  let size = 0;
+  let i = 0;
+  while (size < targetBytes) {
+    const part = `第${i}段：可观测性、分布式追踪、简历正文与项目描述 ${Math.random().toString(36).slice(2)}。\n`;
+    parts.push(part);
+    size += part.length * 3; // CJK ≈ 3 bytes UTF-8
+    i += 1;
+  }
+  return parts.join("");
+}
+
+/** Minimal contract-valid Resume with a large summary (mirrors local-data test helpers). */
+function makeBackupResume(summary: string) {
+  return {
+    meta: {
+      id: crypto.randomUUID(),
+      schemaVersion: "2.0.0",
+      revision: 0,
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+      archivedAt: null,
+    },
+    name: "心跳测试大备份",
+    language: "zh-CN",
+    targetRoles: ["后端工程师"],
+    content: {
+      basics: { fullName: "心跳", summary },
+      work: [],
+      projects: [],
+      education: [],
+      skills: [],
+    },
+    presentation: {
+      templateId: "classic",
+      paper: "A4",
+      appearance: {},
+      sectionOrder: [],
+      hiddenSections: [],
+    },
+    completeness: 0,
+    warnings: [],
+    lastCheckedAt: null,
+    status: "active",
+  };
+}
