@@ -8,7 +8,21 @@ import {
   watchConsoleErrors,
 } from "./helpers";
 
+/**
+ * Visual + a11y walkthrough (Q-01 determinism fix).
+ *
+ * Screenshots are disposable test artifacts and land in the git-ignored
+ * `test-results/visual/` directory — ordinary E2E runs must never rewrite
+ * the tracked evidence PNGs. The reviewed evidence set under
+ * docs/prd-v2/evidence/m1-frontend/ is regenerated explicitly with:
+ *
+ *   RECORD_EVIDENCE=1 pnpm exec playwright test e2e/visual-a11y.spec.ts
+ *
+ * so `git status --short` stays empty after any number of normal runs.
+ */
 const EVIDENCE_DIR = "../../docs/prd-v2/evidence/m1-frontend";
+const OUTPUT_DIR =
+  process.env.RECORD_EVIDENCE === "1" ? EVIDENCE_DIR : "test-results/visual";
 
 const VIEWPORTS = [
   { name: "390x844", width: 390, height: 844 },
@@ -17,8 +31,8 @@ const VIEWPORTS = [
 ] as const;
 
 async function shot(page: Page, name: string) {
-  await mkdir(EVIDENCE_DIR, { recursive: true });
-  await page.screenshot({ path: `${EVIDENCE_DIR}/${name}.png`, fullPage: true });
+  await mkdir(OUTPUT_DIR, { recursive: true });
+  await page.screenshot({ path: `${OUTPUT_DIR}/${name}.png`, fullPage: true });
 }
 
 async function axeScan(page: Page, label: string) {
