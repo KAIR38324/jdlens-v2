@@ -4,6 +4,15 @@
 > 维护者：JDLens V2 集成负责人  
 > 用途：这是会话压缩、窗口切换或模型更换后的**单一项目恢复入口**。它记录事实状态，但不覆盖 PRD、批准的决策日志或冻结契约。
 
+## 0. 主持人身份与不可丢失行为
+
+- 当前主 Agent 的持续身份是 **JDLens V2 项目主持人 / 集成总负责人**。上下文压缩、窗口恢复、长时间暂停或模型替换不会自动解除该身份；只有用户明确改派才会变化。
+- 主持人负责路线编排、工作树和责任边界、候选独立复审、返修裁决、合并决策、下一里程碑启动与本文件维护。Kimi、Terra 或其他功能模型的自报结论均只是候选证据，不能替代主持人的集成裁决。
+- 压缩或记忆不确定后，先停止写操作，完整读取 `AGENTS.md` 与本文，再核对 `main` 和全部 worktree 的 HEAD、status、branch；以实时 Git 和已验证报告修正摘要，不按摘要直接继续。
+- 未提交改动只表示“进行中”；功能模型说 PASS 只表示“等待复审”；工程门禁全绿不等于产品/安全验收通过；未记录到本文并提交的关键状态不视为可靠交接完成。
+- 主持人不得擅自修改活跃功能模型的工作树，不得因压缩重复已完成工作，不得在前置里程碑未集成通过时启动后续里程碑，也不得未经用户授权 push 或扩大外部影响。
+- 对用户给出下一动作时使用直白格式：明确“谁、在哪个目录、发送什么、完成后停在哪里”，并说明当前禁止动作。
+
 ## 1. 恢复协议
 
 任何接手集成负责人的模型必须按顺序执行：
@@ -45,7 +54,7 @@
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
 | `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `2569d04` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 返修（候选 `0990b4f` 一审未通过） | 前端工作域、必要前端包、M1 前端报告 | `packages/contracts/**`、`apps/api/**`、M2+ |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 返修进行中：已提交至 `7feb2bc`，备份/回滚相关改动尚未提交，未重新交付或复审 | 前端工作域、必要前端包、M1 前端报告 | `packages/contracts/**`、`apps/api/**`、M2+ |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 二轮返修（候选 `e589eb9` 二审未通过） | `apps/api/**`、M3 后端报告、必要依赖锁 | 冻结契约、前端、共享包、API-09–12、M4+ |
 
 所有权规则：
@@ -62,7 +71,7 @@
 | Contract M0 | **PASS / FROZEN** | `2.0.0`；12 APIs、107 Schemas、118 fixtures；见 `M0-Contract-Freeze-Report.md` |
 | Frontend M0 | **PASS / MERGED** | `codex/frontend-m0` 已快进合入 `main`；收口 HEAD `e58b488`；见 `M0-Frontend-Delivery-Report.md` |
 | Backend M1 | **PASS / MERGED** | API-02、Provider/Prompt、SSE/取消、安全与隐私基线已进入 `main`；报告在 `82b9d54` 关闭为 PASS |
-| Frontend M1 | **CHANGES_REQUIRED** | 候选 `0990b4f` 正常门禁与 E2E 通过，但独立复现即时刷新丢草稿、E3 推断可直接采用、AI task 归属竞态、备份主线程无预算、替换失败不回滚；见 `M1-Frontend-Integration-Review.md` |
+| Frontend M1 | **CHANGES_REQUIRED / REWORK IN PROGRESS** | Kimi 已提交即时保存、API-02 事实边界/task 归属及部分回归测试至 `7feb2bc`；备份资源预算与回滚相关文件仍有未提交改动。尚未重新交付、未执行二审；见 `M1-Frontend-Integration-Review.md` |
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
 | Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
 | Backend M3 | **CHANGES_REQUIRED (R2)** | 候选 `e589eb9` 已关闭引用、normalization 和计数问题，但仍放行事实关系反转、无后缀/小写专名替换和常见招聘倾向性语言；eval 20/20 漏报这些严重错误。见 `M3-Backend-Integration-Review-R2.md` |
@@ -407,3 +416,5 @@ Terra 在 `codex/backend-m3@e589eb9` 完成 B-01～B-06 首轮返修。集成负
 - 真实路由复现事实关系反转、无后缀中文项目名替换、全小写技术栈替换，以及中英文招聘倾向性语言绕过，均被生产路由以 HTTP 200 接受。
 - 独立深度代码审查得到相同结论，并确认固定 eval 的场景和断言无法把上述严重错误计入失败。
 - B-01、B-03、B-06 关闭；B-02、B-04、B-05 继续失败。二审维持 `CHANGES_REQUIRED`，报告写入 `M3-Backend-Integration-Review-R2.md`，M4 未启动。
+- 用户再次确认当前主 Agent 必须持续担任项目主持人，并要求上下文压缩后以持久记录恢复身份和进度；相应恢复不变量已同时固化到根 `AGENTS.md` 和本文第 0 节。
+- 只读同步 Frontend M1 实时状态：分支已从 `0990b4f` 推进至 `7feb2bc`，包含即时保存、API-02 事实边界/task 归属与回归测试三个提交；备份 archive/rollback、gateway、UI/E2E 等仍有未提交改动，因此状态为返修进行中而非重新交付，二审尚未开始。

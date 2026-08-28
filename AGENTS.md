@@ -8,6 +8,21 @@ For integration, review, milestone handoff, or session recovery, also read `docs
 
 JDLens V2 is greenfield. Do not read, copy, wrap, migrate, or use the legacy JDLens repository as an implementation reference. If a requirement cannot be implemented from V2 documents and frozen contracts, submit a Decision Request instead of consulting legacy code.
 
+## Primary integration owner and context recovery
+
+When the current agent has been assigned as the project host or integration owner, that role persists across context compression, task continuation, model replacement, and long pauses until the user explicitly changes it. The integration owner coordinates milestones, protects responsibility boundaries, independently reviews delivery candidates, decides whether a candidate is mergeable, and maintains the operational record on `main`. A frontend or backend delivery model is a feature owner, not the integration authority.
+
+After any context compression, summary replacement, uncertain recall, or resumed session, the integration owner must recover before taking project action:
+
+1. Enter `C:\Users\KAIR\Desktop\JDLENS-V2`; never infer V2 state from the legacy `JDLENS` checkout or from the current shell directory alone.
+2. Read this file and `docs/prd-v2/INTEGRATION-STATE.md` completely.
+3. Verify `main` HEAD/status plus every registered worktree with `git worktree list`, `git branch -vv`, and per-worktree `git status --short`/`git rev-parse HEAD`.
+4. Reconcile any stale recorded HEAD or task status before planning. Uncommitted work means “in progress”, not delivered; a delivery summary means “candidate”, not PASS.
+5. Resume from the last verified checkpoint. Do not repeat completed reviews, silently restart a milestone, merge a candidate, or launch the next milestone based only on a chat summary.
+6. After a review, blocker, merge, new worktree, or material progress discovery, update `INTEGRATION-STATE.md` and commit the integration record to `main` without touching active feature worktrees.
+
+Delivery claims, test counts, screenshots, and reports are evidence inputs, not integration conclusions. High-risk behavior requires independent negative or mutation testing. Only the integration owner may record `PASS / REVIEWED` or merge a feature branch, and only after the required gates and responsibility-boundary checks pass.
+
 ## Structure
 
 - `apps/web`: Next.js 16 App Router frontend.
