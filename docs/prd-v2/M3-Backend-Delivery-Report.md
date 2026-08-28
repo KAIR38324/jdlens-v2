@@ -37,8 +37,8 @@
 
 ## 评测与门禁
 
-- contract HTTP 测试：33/33 通过。
-- API 全量测试：64/64 通过。
+- contract HTTP 测试：35/35 通过。
+- API 全量测试：66/66 通过。
 - 离线评测：20/20 通过，severeFactErrors=0。
 - 两次 eval:m3 输出字节级相同；SHA-256：3474320ffe66adb65a8ee7ce8b338f7a1aa4e0e6f730b36d6c8a1100ecac587f。
 - 离线 mock 仅测确定性合同与领域安全；不代表真实 Provider 的在线质量，也不宣称任何线上百分比。
