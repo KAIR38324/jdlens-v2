@@ -98,7 +98,14 @@ export type {
   UpdateResult,
 } from "./types.js";
 
-export { RestoreNeedsDecisionError } from "./gateways/business.js";
+export { RestoreNeedsDecisionError, RestoreIntegrityError } from "./gateways/business.js";
+
+export {
+  DEFAULT_BACKUP_BUDGETS,
+  BackupBudgetError,
+  readBackupArchive,
+} from "./backup-archive.js";
+export type { BackupBudgets } from "./backup-archive.js";
 
 export {
   BACKUP_MANIFEST_PATH,
@@ -106,13 +113,17 @@ export {
   backupEntityPath,
   backupFileHashKey,
   exportBackupZip,
+  inspectBackupPackage,
   inspectBackupZip,
+  packBackupPackage,
+  planBackupConflicts,
   restoreBackupZip,
   sha256Hex,
 } from "./backup.js";
 export type {
   BackupConflict,
   BackupInspection,
+  BackupPackageInspection,
   ExportBackupOptions,
   ExportedBackup,
   RestoreOptions,

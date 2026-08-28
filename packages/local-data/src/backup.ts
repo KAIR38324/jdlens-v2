@@ -16,16 +16,20 @@
  * the dependency graph and compute the merge conflict plan.
  */
 
-import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
+import { strFromU8, strToU8, zipSync } from "fflate";
 import {
   buildBackupPackage,
   canonicalStringify,
-  findDanglingReferences,
   verifyBackupPackage,
 } from "@jdlens/domain";
 import type { BackupPackage, EntityCollectionKey } from "@jdlens/domain";
 import { ENTITY_COLLECTION_KEYS } from "@jdlens/domain";
 import { validateSchema } from "@jdlens/contract-client";
+import {
+  BackupBudgetError,
+  readBackupArchive,
+  type BackupBudgets,
+} from "./backup-archive.js";
 import { RestoreNeedsDecisionError, type BusinessGateway } from "./gateways/business.js";
 import type { MergeResolution, RestoreWriteReport } from "./types.js";
 
@@ -69,17 +73,14 @@ export interface ExportedBackup {
 }
 
 /**
- * Collects all business entities and packs them into a backup ZIP. Records
- * `lastBackupAt` in meta. Secrets, original uploads, caches, transient AI
- * responses and logs are never read here — the exclusion list is frozen in
- * the manifest (F13-AC02).
+ * Pure packing stage (Worker-safe, B-04): canonicalizes entities, hashes
+ * every file, builds the frozen BackupPackage manifest and zips it. No
+ * database access.
  */
-export async function exportBackupZip(
-  gateway: BusinessGateway,
+export async function packBackupPackage(
+  entities: import("@jdlens/domain").EntityCollection,
   options: ExportBackupOptions,
 ): Promise<ExportedBackup> {
-  const entities = await gateway.exportEntities();
-
   const fileHashes: Record<string, string> = {};
   for (const key of ENTITY_COLLECTION_KEYS) {
     fileHashes[backupFileHashKey(key)] = await sha256Hex(canonicalStringify(entities[key]));
@@ -102,8 +103,24 @@ export async function exportBackupZip(
   }
 
   const bytes = zipSync(files);
-  await gateway.setMeta("lastBackupAt", manifest.exportedAt);
   return { bytes, manifest };
+}
+
+/**
+ * Collects all business entities and packs them into a backup ZIP. Records
+ * `lastBackupAt` in meta. Secrets, original uploads, caches, transient AI
+ * responses and logs are never read here — the exclusion list is frozen in
+ * the manifest (F13-AC02). The CPU-heavy pack stage can run in a Web Worker
+ * via packBackupPackage (B-04).
+ */
+export async function exportBackupZip(
+  gateway: BusinessGateway,
+  options: ExportBackupOptions,
+): Promise<ExportedBackup> {
+  const entities = await gateway.exportEntities();
+  const packed = await packBackupPackage(entities, options);
+  await gateway.setMeta("lastBackupAt", packed.manifest.exportedAt);
+  return packed;
 }
 
 // ---------------------------------------------------------------------------
@@ -127,36 +144,47 @@ export interface BackupInspection {
   additions: number;
 }
 
+/** Pure package inspection result (no database access — Worker-safe). */
+export interface BackupPackageInspection {
+  valid: boolean;
+  issues: string[];
+  manifest: BackupPackage | null;
+}
+
 /**
- * Reads a backup ZIP and produces a full report WITHOUT writing anything:
- * ZIP structure -> per-file SHA-256 -> BackupPackage schema -> entity schemas
- * -> checksum -> dependency graph -> merge conflict plan (F13-AC03).
+ * Zero-database inspection of a backup ZIP: budgeted archive read ->
+ * manifest parse -> BackupPackage schema -> per-file SHA-256 ->
+ * file/manifest consistency -> package-level verification (exclusions,
+ * counts, dependency graph, checksum, per-entity schemas). Runs entirely on
+ * the bytes; safe to execute in a Web Worker (B-04).
  */
-export async function inspectBackupZip(
+export async function inspectBackupPackage(
   bytes: Uint8Array,
-  options: { gateway?: BusinessGateway } = {},
-): Promise<BackupInspection> {
+  options: { budgets?: BackupBudgets } = {},
+): Promise<BackupPackageInspection> {
   const issues: string[] = [];
-  const conflicts: BackupConflict[] = [];
-  let additions = 0;
 
   let files: Record<string, Uint8Array>;
   try {
-    files = unzipSync(bytes);
-  } catch {
-    return { valid: false, issues: ["不是合法的 ZIP 文件"], manifest: null, conflicts, additions };
+    // Budgets are enforced from the central directory BEFORE any inflation.
+    files = readBackupArchive(bytes, options.budgets);
+  } catch (error) {
+    if (error instanceof BackupBudgetError) {
+      return { valid: false, issues: [`超出备份资源预算：${error.message}`], manifest: null };
+    }
+    return { valid: false, issues: ["不是合法的 ZIP 文件"], manifest: null };
   }
 
   const manifestBytes = files[BACKUP_MANIFEST_PATH];
   if (!manifestBytes) {
-    return { valid: false, issues: ["缺少 manifest.json"], manifest: null, conflicts, additions };
+    return { valid: false, issues: ["缺少 manifest.json"], manifest: null };
   }
 
   let manifest: BackupPackage;
   try {
     manifest = JSON.parse(strFromU8(manifestBytes)) as BackupPackage;
   } catch {
-    return { valid: false, issues: ["manifest.json 不是合法 JSON"], manifest: null, conflicts, additions };
+    return { valid: false, issues: ["manifest.json 不是合法 JSON"], manifest: null };
   }
 
   // BackupPackage schema validation (frozen contract).
@@ -196,33 +224,64 @@ export async function inspectBackupZip(
   });
   issues.push(...verify.issues);
 
-  // Merge conflict plan against the current database (reads only).
-  if (options.gateway) {
-    for (const key of ENTITY_COLLECTION_KEYS) {
-      for (const incoming of manifest.entities?.[key] ?? []) {
-        const existing = await options.gateway.get(key, incoming.meta.id);
-        if (!existing) {
-          additions += 1;
-          continue;
-        }
-        if (canonicalStringify(existing) !== canonicalStringify(incoming)) {
-          conflicts.push({
-            collection: key,
-            entityId: incoming.meta.id,
-            existingRevision: existing.meta.revision,
-            incomingRevision: incoming.meta.revision,
-          });
-        }
+  return { valid: issues.length === 0, issues, manifest };
+}
+
+/**
+ * Merge conflict plan against the current database (reads only, async and
+ * non-blocking). Split from inspectBackupZip so the UI can run the pure
+ * byte-level inspection in a Web Worker and only do database reads on the
+ * main thread (B-04).
+ */
+export async function planBackupConflicts(
+  gateway: BusinessGateway,
+  manifest: BackupPackage,
+): Promise<{ conflicts: BackupConflict[]; additions: number }> {
+  const conflicts: BackupConflict[] = [];
+  let additions = 0;
+  for (const key of ENTITY_COLLECTION_KEYS) {
+    for (const incoming of manifest.entities?.[key] ?? []) {
+      const existing = await gateway.get(key, incoming.meta.id);
+      if (!existing) {
+        additions += 1;
+        continue;
+      }
+      if (canonicalStringify(existing) !== canonicalStringify(incoming)) {
+        conflicts.push({
+          collection: key,
+          entityId: incoming.meta.id,
+          existingRevision: existing.meta.revision,
+          incomingRevision: incoming.meta.revision,
+        });
       }
     }
   }
+  return { conflicts, additions };
+}
+
+/**
+ * Reads a backup ZIP and produces a full report WITHOUT writing anything:
+ * budgeted archive read -> per-file SHA-256 -> BackupPackage schema ->
+ * entity schemas -> checksum -> dependency graph -> merge conflict plan
+ * (F13-AC03). The byte-level stage (unzip/hash/validate) is pure and runs
+ * in a Web Worker at the UI layer; only the conflict plan touches the
+ * (async, non-blocking) gateway.
+ */
+export async function inspectBackupZip(
+  bytes: Uint8Array,
+  options: { gateway?: BusinessGateway; budgets?: BackupBudgets } = {},
+): Promise<BackupInspection> {
+  const base = await inspectBackupPackage(bytes, { budgets: options.budgets });
+  const plan = options.gateway && base.manifest
+    ? await planBackupConflicts(options.gateway, base.manifest)
+    : { conflicts: [], additions: 0 };
 
   return {
-    valid: issues.length === 0,
-    issues,
-    manifest,
-    conflicts,
-    additions,
+    valid: base.valid,
+    issues: base.issues,
+    manifest: base.manifest,
+    conflicts: plan.conflicts,
+    additions: plan.additions,
   };
 }
 
@@ -241,6 +300,12 @@ export interface RestoreOptions {
   mode: "merge" | "replace";
   /** Merge mode: one decision per conflicting collection (按实体类别). */
   resolutions?: Partial<Record<EntityCollectionKey, MergeResolution>>;
+  /**
+   * Inspection delegate. Defaults to in-process inspectBackupZip; the UI
+   * passes a Worker-backed inspector so unzip/hash/validate stay off the
+   * main thread during the mandatory pre-write re-inspection (B-04).
+   */
+  inspector?: (bytes: Uint8Array, options: { gateway?: BusinessGateway }) => Promise<BackupInspection>;
 }
 
 export interface RestoreResult {
@@ -252,16 +317,19 @@ export interface RestoreResult {
 
 /**
  * Full restore flow: re-inspect (full validation BEFORE any write), enforce
- * merge conflict decisions, write via the gateway's single-transaction
- * restore, rebuild the search index and run an integrity recheck
- * (TRD §5.5 导入顺序). Replace mode keeps old data intact on any failure.
+ * merge conflict decisions, then write via the gateway's single-transaction
+ * restore — which also rebuilds the search index and runs the integrity
+ * verification (dependency graph + replace-mode counts) INSIDE the same
+ * rollback boundary. Any failure — writes, index sync, verification, quota —
+ * aborts the transaction: old entities, index, taskStates and meta stay
+ * intact and no success broadcast is emitted (B-05; TRD §5.5; F13-AC05).
  */
 export async function restoreBackupZip(
   gateway: BusinessGateway,
   bytes: Uint8Array,
   options: RestoreOptions,
 ): Promise<RestoreResult> {
-  const inspection = await inspectBackupZip(bytes, { gateway });
+  const inspection = await (options.inspector ?? inspectBackupZip)(bytes, { gateway });
   if (!inspection.valid || !inspection.manifest) {
     throw new BackupInspectionError(inspection.issues);
   }
@@ -286,23 +354,12 @@ export async function restoreBackupZip(
     resolutions: options.resolutions,
   });
 
-  // Rebuild the search index from restored entities, then recheck integrity.
-  await gateway.rebuildSearchIndex();
-  const after = await gateway.exportEntities();
-  const integrityIssues: string[] = findDanglingReferences(after).map((d) => `dependency: ${d}`);
-  if (options.mode === "replace") {
-    for (const key of ENTITY_COLLECTION_KEYS) {
-      const expected = (manifest.entities[key] ?? []).length;
-      if (after[key].length !== expected) {
-        integrityIssues.push(`counts: ${key} expected ${expected} after replace, got ${after[key].length}`);
-      }
-    }
-  }
-
+  // Reaching this line means the transaction committed WITH a passing
+  // verification; failures above throw RestoreIntegrityError instead.
   return {
     report,
     inspection,
-    integrity: { valid: integrityIssues.length === 0, issues: integrityIssues },
+    integrity: { valid: true, issues: [] },
   };
 }
 

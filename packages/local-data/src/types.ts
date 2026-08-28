@@ -146,6 +146,16 @@ export interface RestorePlan {
   mode: RestoreMode;
   /** Required in merge mode for every collection that has id conflicts. */
   resolutions?: Partial<Record<EntityCollectionKey, MergeResolution>>;
+  /**
+   * Test-only fault injection: invoked INSIDE the restore transaction after
+   * all writes and the integrity verification. Throwing aborts the
+   * transaction, so tests can prove index/integrity/quota-style failures
+   * leave the old world intact (integration review B-05). Never used by
+   * production callers.
+   */
+  hooks?: {
+    beforeCommit?: (report: RestoreWriteReport) => void | Promise<void>;
+  };
 }
 
 export interface RestoreWriteReport {

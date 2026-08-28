@@ -22,6 +22,7 @@
 import type { Table } from "dexie";
 import type { BaseEntity, EntityCollection } from "@jdlens/domain";
 import { ENTITY_COLLECTION_KEYS, canonicalStringify, emptyEntityCollection } from "@jdlens/domain";
+import { findDanglingReferences } from "@jdlens/domain";
 import type { EntityCollectionKey } from "@jdlens/domain";
 import { SEARCH_INDEX_VERSION, buildSearchTokens, queryTokens } from "@jdlens/domain";
 import { BusinessDatabase, type BusinessDatabaseOptions } from "../db/business.js";
@@ -59,6 +60,19 @@ export class RestoreNeedsDecisionError extends Error {
   ) {
     super(`Merge restore needs a conflict decision for ${collection}/${entityId}`);
     this.name = "RestoreNeedsDecisionError";
+  }
+}
+
+/**
+ * Thrown INSIDE the restore transaction when the post-write verification
+ * (dependency graph, replace-mode counts) fails. The throw aborts the Dexie
+ * transaction, so data, search documents, taskStates and meta all roll back
+ * to the pre-restore world (integration review B-05; F13-AC05).
+ */
+export class RestoreIntegrityError extends Error {
+  constructor(readonly issues: readonly string[]) {
+    super(`Restore verification failed: ${issues.slice(0, 3).join("; ")}`);
+    this.name = "RestoreIntegrityError";
   }
 }
 
@@ -508,7 +522,12 @@ export class BusinessGateway {
    * - replace mode clears previous business data and writes the package in
    *   ONE transaction — a failure aborts and leaves old data intact
    *   (F13-AC05);
-   * - search documents are rebuilt in the same transaction.
+   * - search documents are rebuilt in the same transaction;
+   * - the integrity verification (dependency graph + replace-mode counts)
+   *   also runs INSIDE that transaction: any failure throws
+   *   RestoreIntegrityError, aborting the transaction so entities, search
+   *   index, taskStates and meta all keep their pre-restore state, and no
+   *   success-style broadcast is emitted (integration review B-05).
    */
   async restoreEntities(
     entities: EntityCollection,
@@ -566,10 +585,40 @@ export class BusinessGateway {
           await this.syncSearchDocument(key, entity as AnyEntity);
         }
       }
+
+      // In-transaction integrity verification: read back the just-written
+      // world and check the dependency graph (and replace-mode counts).
+      // Throwing here aborts the transaction — nothing above persists.
+      const after = emptyEntityCollection();
+      for (const key of ENTITY_COLLECTION_KEYS) {
+        const rows = (await this.#db.table(key).toArray()) as AnyRow[];
+        (after[key] as BaseEntity[]) = rows.map((row) => fromRow(row));
+      }
+      const integrityIssues: string[] = findDanglingReferences(after).map((d) => `dependency: ${d}`);
+      if (plan.mode === "replace") {
+        for (const key of ENTITY_COLLECTION_KEYS) {
+          const expected = (entities[key] ?? []).length;
+          if (after[key].length !== expected) {
+            integrityIssues.push(
+              `counts: ${key} expected ${expected} after replace, got ${after[key].length}`,
+            );
+          }
+        }
+      }
+      if (integrityIssues.length > 0) {
+        throw new RestoreIntegrityError(integrityIssues);
+      }
+
+      // Test-only fault injection point (index/quota/commit failures share
+      // this exact abort path). Runs before the version marker so a throw
+      // rolls back EVERYTHING including search documents and meta.
+      await plan.hooks?.beforeCommit?.(report);
+
       await this.#db.meta.put({ key: "searchIndexVersion", value: SEARCH_INDEX_VERSION });
     });
 
-    // Mass change: other tabs must drop in-memory state and reload.
+    // Mass change: other tabs must drop in-memory state and reload. Only
+    // reached after a successful commit — a rollback never broadcasts.
     this.broadcaster.publish({ kind: "data-cleared", scope: "business" });
     return report;
   }
