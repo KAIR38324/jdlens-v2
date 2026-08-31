@@ -13,7 +13,7 @@ import {
   type RevisionBroadcaster,
 } from "../index.js";
 import type { LocalDataBroadcastMessage } from "../index.js";
-import { exportBackupZip } from "../backup.js";
+import { exportBackupZip, restoreBackupZip } from "../backup.js";
 import { FIXED_NOW, makeResume, uniqueDbName } from "./helpers.js";
 
 const gateways: BusinessGateway[] = [];
@@ -222,5 +222,38 @@ describe("restoreEntities rollback boundary (B-05)", () => {
     const entitiesAfter = await gateway.exportEntities();
     expect(entitiesAfter).toEqual(entitiesBefore);
     await expectOldWorldIntact(gateway);
+  });
+
+  it("restoreBackupZip public wrapper: gateway failure after inspection propagates and writes nothing (IN-01)", async () => {
+    // A real, valid backup built in a source database.
+    const source = makeGateway();
+    await source.create("resumes", makeResume({ name: "包装层母版" }));
+    const { bytes } = await exportBackupZip(source, { appVersion: "2.0.0-m1", now: FIXED_NOW });
+
+    // Target keeps its own old world and a broadcast spy.
+    const messages: LocalDataBroadcastMessage[] = [];
+    const target = makeGateway(spyBroadcaster(messages));
+    await seedOldWorld(target);
+    const entitiesBefore = await target.exportEntities();
+    messages.length = 0;
+
+    // Gateway double: real reads (the wrapper's inspection/conflict plan go
+    // through it) but a restoreEntities that rejects as if the commit failed.
+    const double = {
+      get: target.get.bind(target),
+      restoreEntities: async () => {
+        throw new Error("injected gateway failure after inspection");
+      },
+    } as unknown as BusinessGateway;
+
+    await expect(restoreBackupZip(double, bytes, { mode: "replace" })).rejects.toThrow(
+      /injected gateway failure after inspection/,
+    );
+
+    // Observable state is completely unchanged: entities, index, taskStates,
+    // meta, and no success broadcast.
+    expect(await target.exportEntities()).toEqual(entitiesBefore);
+    await expectOldWorldIntact(target);
+    expect(messages).toEqual([]);
   });
 });

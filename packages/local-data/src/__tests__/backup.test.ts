@@ -102,10 +102,41 @@ describe("inspectBackupZip (zero writes)", () => {
     expect(inspection.issues.some((i) => i.includes("manifest schema"))).toBe(true);
   });
 
+  it("returns bounded schema issues for JSON null / {} manifests, never throwing or planning conflicts (WR-02)", async () => {
+    for (const payload of ["null", "{}"]) {
+      const zip = zipSync({ "manifest.json": strToU8(payload) });
+      const gateway = makeGateway();
+      // Any conflict planning would read the database through gateway.get.
+      let getCalls = 0;
+      const originalGet = gateway.get.bind(gateway);
+      gateway.get = ((...args: Parameters<BusinessGateway["get"]>) => {
+        getCalls += 1;
+        return originalGet(...args);
+      }) as BusinessGateway["get"];
+
+      const inspection = await inspectBackupZip(zip, { gateway });
+      expect(inspection.valid).toBe(false);
+      expect(inspection.manifest).toBeNull();
+      expect(inspection.issues.length).toBeGreaterThan(0);
+      expect(inspection.issues.every((i) => i.startsWith("manifest schema"))).toBe(true);
+      expect(inspection.conflicts).toEqual([]);
+      expect(getCalls).toBe(0);
+
+      // The restore wrapper turns this into a structured refusal, not a throw
+      // from typed dereferences.
+      await expect(restoreBackupZip(gateway, zip, { mode: "replace" })).rejects.toThrow(
+        BackupInspectionError,
+      );
+      expect(await gateway.count("resumes")).toBe(0);
+    }
+  });
+
   it("rejects packages with dangling dependencies", async () => {
     const source = makeGateway();
     const { manifest } = await exportFrom(source);
     // Hand-build a package whose application references a missing JD.
+    // The entity is fully schema-valid so inspection reaches the dependency
+    // graph (schema-invalid manifests now stop at bounded schema issues).
     manifest.entities.applications = [
       {
         meta: {
@@ -118,8 +149,25 @@ describe("inspectBackupZip (zero writes)", () => {
         },
         company: "公司",
         position: "岗位",
+        location: null,
+        salary: null,
+        source: null,
+        url: null,
         jdId: crypto.randomUUID(), // dangling
         resumeVariantId: null,
+        linkedAssetSnapshots: [],
+        status: "saved",
+        appliedAt: null,
+        nextStepAt: null,
+        nextStepType: null,
+        priority: "unknown",
+        contactName: null,
+        contactRole: null,
+        contactInfo: null,
+        notes: "",
+        tags: [],
+        customFields: {},
+        events: [],
       } as never,
     ];
     const files: Record<string, Uint8Array> = {

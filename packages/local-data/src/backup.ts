@@ -26,6 +26,7 @@ import type { BackupPackage, EntityCollectionKey } from "@jdlens/domain";
 import { ENTITY_COLLECTION_KEYS } from "@jdlens/domain";
 import { validateSchema } from "@jdlens/contract-client";
 import {
+  BackupArchiveError,
   BackupBudgetError,
   readBackupArchive,
   type BackupBudgets,
@@ -166,11 +167,15 @@ export async function inspectBackupPackage(
 
   let files: Record<string, Uint8Array>;
   try {
-    // Budgets are enforced from the central directory BEFORE any inflation.
+    // Budgets are enforced from the EOCD/ZIP64 central directory BEFORE any
+    // inflation, and actual output is counted during inflation (F-R2-B01).
     files = readBackupArchive(bytes, options.budgets);
   } catch (error) {
     if (error instanceof BackupBudgetError) {
       return { valid: false, issues: [`超出备份资源预算：${error.message}`], manifest: null };
+    }
+    if (error instanceof BackupArchiveError) {
+      return { valid: false, issues: [`备份归档不完整或被篡改：${error.message}`], manifest: null };
     }
     return { valid: false, issues: ["不是合法的 ZIP 文件"], manifest: null };
   }
@@ -180,20 +185,25 @@ export async function inspectBackupPackage(
     return { valid: false, issues: ["缺少 manifest.json"], manifest: null };
   }
 
-  let manifest: BackupPackage;
+  let parsed: unknown;
   try {
-    manifest = JSON.parse(strFromU8(manifestBytes)) as BackupPackage;
+    parsed = JSON.parse(strFromU8(manifestBytes));
   } catch {
     return { valid: false, issues: ["manifest.json 不是合法 JSON"], manifest: null };
   }
 
-  // BackupPackage schema validation (frozen contract).
-  const schemaResult = validateSchema("BackupPackage", manifest);
+  // BackupPackage schema validation (frozen contract). Keep the parsed value
+  // as unknown: if validation fails we return bounded issues immediately and
+  // NEVER dereference the untrusted shape (WR-02).
+  const schemaResult = validateSchema("BackupPackage", parsed);
   if (!schemaResult.valid) {
-    issues.push(
-      ...schemaResult.errors.map((e) => `manifest schema: ${e.path || "/"} ${e.message}`),
-    );
+    return {
+      valid: false,
+      issues: schemaResult.errors.map((e) => `manifest schema: ${e.path || "/"} ${e.message}`),
+      manifest: null,
+    };
   }
+  const manifest = parsed as BackupPackage;
 
   // Per-file SHA-256 + file/manifest consistency.
   for (const key of ENTITY_COLLECTION_KEYS) {
@@ -272,7 +282,8 @@ export async function inspectBackupZip(
   options: { gateway?: BusinessGateway; budgets?: BackupBudgets } = {},
 ): Promise<BackupInspection> {
   const base = await inspectBackupPackage(bytes, { budgets: options.budgets });
-  const plan = options.gateway && base.manifest
+  // Never run conflict planning for an invalid package (WR-02).
+  const plan = options.gateway && base.valid && base.manifest
     ? await planBackupConflicts(options.gateway, base.manifest)
     : { conflicts: [], additions: 0 };
 

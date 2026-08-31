@@ -102,10 +102,12 @@ export { RestoreNeedsDecisionError, RestoreIntegrityError } from "./gateways/bus
 
 export {
   DEFAULT_BACKUP_BUDGETS,
+  BackupArchiveError,
   BackupBudgetError,
+  parseZipCentralDirectory,
   readBackupArchive,
 } from "./backup-archive.js";
-export type { BackupBudgets } from "./backup-archive.js";
+export type { BackupBudgets, CentralDirectoryEntry, ParsedZip } from "./backup-archive.js";
 
 export {
   BACKUP_MANIFEST_PATH,
