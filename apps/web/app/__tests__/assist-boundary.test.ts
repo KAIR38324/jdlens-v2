@@ -1,8 +1,10 @@
 /**
- * Regression tests for integration review B-02 (fact-safety boundary) and
- * B-03 (AI task ownership). These fail against the pre-rework
- * implementation: E3/unknown candidates exposed write actions,
- * missingQuestions was dropped, and commit used the globally latest aiTask.
+ * Regression tests for integration review B-02 (fact-safety boundary),
+ * B-03 (AI task ownership) and rework F-R2-B02 (verifiable evidence
+ * semantics). These fail against the pre-rework implementation: E3/unknown
+ * candidates exposed write actions, missingQuestions was dropped, commit
+ * used the globally latest aiTask, and any non-empty evidenceRefs array —
+ * including contract-valid empty shells — made a candidate adoptable.
  */
 import { describe, expect, it } from "vitest";
 import type {
@@ -15,9 +17,12 @@ import type { TaskStateRow } from "@jdlens/local-data";
 import {
   candidateAdoptability,
   commitAssistTask,
+  evidenceRefResolves,
   runFieldAssist,
   type AssistCandidate,
+  type AssistEvidenceRef,
   type AssistState,
+  type FactualContextEntry,
 } from "../app/resumes/new/_lib/assist";
 
 function makeGateway() {
@@ -47,27 +52,103 @@ function candidate(overrides: Partial<AssistCandidate>): AssistCandidate {
   };
 }
 
-const EVIDENCE = [{ entityType: "resume", entityId: "r1", fieldPath: "/work/0", quote: "原文" }];
+const CONTEXT: FactualContextEntry[] = [
+  {
+    entityId: "r1",
+    itemId: null,
+    fieldPath: "/work/0",
+    text: "原文出自这里：主导订单系统重构，P99 延迟降低。",
+  },
+];
+
+/** A reference that verifiably resolves to CONTEXT (quote hits verbatim). */
+const EVIDENCE: AssistEvidenceRef[] = [
+  { entityType: "resume", entityId: "r1", itemId: null, fieldPath: "/work/0", quote: "原文", range: null },
+];
+
+function ref(overrides: Partial<AssistEvidenceRef>): AssistEvidenceRef[] {
+  return [{ entityType: "resume", entityId: "r1", itemId: null, fieldPath: "/work/0", quote: "原文", range: null, ...overrides }];
+}
 
 describe("B-02 事实安全边界：candidateAdoptability", () => {
-  it("E1/E2 且有证据引用 → 可采用", () => {
-    expect(candidateAdoptability(candidate({ evidenceLevel: "E1", evidenceRefs: EVIDENCE }))).toBe("adoptable");
-    expect(candidateAdoptability(candidate({ evidenceLevel: "E2", evidenceRefs: EVIDENCE }))).toBe("adoptable");
+  it("E1/E2 且证据可解析到本次 factualContext → 可采用", () => {
+    expect(candidateAdoptability(candidate({ evidenceLevel: "E1", evidenceRefs: EVIDENCE }), CONTEXT)).toBe("adoptable");
+    expect(candidateAdoptability(candidate({ evidenceLevel: "E2", evidenceRefs: EVIDENCE }), CONTEXT)).toBe("adoptable");
   });
 
   it("E3 → 只能转为追问，不可采用", () => {
-    expect(candidateAdoptability(candidate({ evidenceLevel: "E3", evidenceRefs: EVIDENCE }))).toBe("question");
-    expect(candidateAdoptability(candidate({ evidenceLevel: "E3" }))).toBe("question");
+    expect(candidateAdoptability(candidate({ evidenceLevel: "E3", evidenceRefs: EVIDENCE }), CONTEXT)).toBe("question");
+    expect(candidateAdoptability(candidate({ evidenceLevel: "E3" }), CONTEXT)).toBe("question");
   });
 
   it("unknown → fail-safe 禁止写入", () => {
-    expect(candidateAdoptability(candidate({ evidenceLevel: "unknown", evidenceRefs: EVIDENCE }))).toBe("blocked");
-    expect(candidateAdoptability(candidate({ evidenceLevel: "unknown" }))).toBe("blocked");
+    expect(candidateAdoptability(candidate({ evidenceLevel: "unknown", evidenceRefs: EVIDENCE }), CONTEXT)).toBe("blocked");
+    expect(candidateAdoptability(candidate({ evidenceLevel: "unknown" }), CONTEXT)).toBe("blocked");
   });
 
   it("E1/E2 但完全没有证据引用 → fail-safe 禁止写入", () => {
-    expect(candidateAdoptability(candidate({ evidenceLevel: "E1" }))).toBe("blocked");
-    expect(candidateAdoptability(candidate({ evidenceLevel: "E2" }))).toBe("blocked");
+    expect(candidateAdoptability(candidate({ evidenceLevel: "E1" }), CONTEXT)).toBe("blocked");
+    expect(candidateAdoptability(candidate({ evidenceLevel: "E2" }), CONTEXT)).toBe("blocked");
+  });
+
+  it("E1/E2 且证据可解析，但请求的 factualContext 为空 → 禁止写入", () => {
+    expect(candidateAdoptability(candidate({ evidenceLevel: "E1", evidenceRefs: EVIDENCE }), [])).toBe("blocked");
+  });
+});
+
+describe("F-R2-B02 空证据矩阵：契约合法但不可用的引用一律无采用入口", () => {
+  it("quote: null 且 range: null（评审复现样本）→ 无证据", () => {
+    const refs = ref({ quote: null, range: null });
+    expect(candidateAdoptability(candidate({ evidenceLevel: "E2", evidenceRefs: refs }), CONTEXT)).toBe("blocked");
+  });
+
+  it("空 quote → 无证据", () => {
+    const refs = ref({ quote: "", range: null });
+    expect(candidateAdoptability(candidate({ evidenceLevel: "E1", evidenceRefs: refs }), CONTEXT)).toBe("blocked");
+  });
+
+  it("quote 未逐字命中上下文 → 无证据", () => {
+    const refs = ref({ quote: "上下文里不存在的话", range: null });
+    expect(candidateAdoptability(candidate({ evidenceLevel: "E1", evidenceRefs: refs }), CONTEXT)).toBe("blocked");
+  });
+
+  it("零长度 range（end === start）→ 无证据", () => {
+    const refs = ref({ quote: null, range: { start: 2, end: 2, unit: "unicodeCodePoint" } });
+    expect(candidateAdoptability(candidate({ evidenceLevel: "E1", evidenceRefs: refs }), CONTEXT)).toBe("blocked");
+  });
+
+  it("越界 range（end 超出文本码点长度）→ 无证据", () => {
+    const refs = ref({ quote: null, range: { start: 0, end: 9999, unit: "unicodeCodePoint" } });
+    expect(candidateAdoptability(candidate({ evidenceLevel: "E1", evidenceRefs: refs }), CONTEXT)).toBe("blocked");
+  });
+
+  it("合法 range（end > start、不越界、切片非空）→ 有证据", () => {
+    const refs = ref({ quote: null, range: { start: 0, end: 2, unit: "unicodeCodePoint" } });
+    expect(candidateAdoptability(candidate({ evidenceLevel: "E1", evidenceRefs: refs }), CONTEXT)).toBe("adoptable");
+  });
+
+  it("错误 entityId / itemId / fieldPath → 无证据", () => {
+    expect(
+      candidateAdoptability(candidate({ evidenceLevel: "E1", evidenceRefs: ref({ entityId: "r2" }) }), CONTEXT),
+    ).toBe("blocked");
+    expect(
+      candidateAdoptability(candidate({ evidenceLevel: "E1", evidenceRefs: ref({ itemId: "item-9" }) }), CONTEXT),
+    ).toBe("blocked");
+    expect(
+      candidateAdoptability(candidate({ evidenceLevel: "E1", evidenceRefs: ref({ fieldPath: "/work/1" }) }), CONTEXT),
+    ).toBe("blocked");
+  });
+
+  it("多个引用中只要有一个可解析 → 可采用；全部不可解析 → 禁止", () => {
+    const mixed = [...ref({ entityId: "r2", quote: null, range: null }), ...EVIDENCE];
+    expect(candidateAdoptability(candidate({ evidenceLevel: "E2", evidenceRefs: mixed }), CONTEXT)).toBe("adoptable");
+    const allBad = [...ref({ entityId: "r2" }), ...ref({ quote: null, range: null })];
+    expect(candidateAdoptability(candidate({ evidenceLevel: "E2", evidenceRefs: allBad }), CONTEXT)).toBe("blocked");
+  });
+
+  it("quote 优先：quote 为空时回退到 range 判定", () => {
+    const refs = ref({ quote: "", range: { start: 0, end: 3, unit: "unicodeCodePoint" } });
+    expect(evidenceRefResolves(refs[0]!, CONTEXT)).toBe(true);
   });
 });
 

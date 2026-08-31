@@ -357,7 +357,53 @@ test.describe("API-02 Mock 与 AI 候选审核", () => {
     await expect(page.getByText(/已取消/).first()).toBeVisible({ timeout: 15000 });
   });
 
-  test("9d. 事实安全边界：E3 转追问、unknown 禁止写入、missingQuestions 保留（B-02）", async ({ page }) => {
+  test("9d. 事实安全边界：E3 转追问、unknown 禁止写入、missingQuestions 保留（B-02/F-R2-B02）", async ({ page }) => {
+    // F-R2-B02：E2 候选必须携带可解析证据——entityId 是本次向导的真实
+    // taskId，quote 逐字出现在当前字段文本中。因此先填写字段、等待自动保存，
+    // 从 IndexedDB 读出真实 taskId 后再注册路由拦截。
+    await page.goto("/app/resumes/new");
+    await dismissDraftDialog(page);
+    await seedAiProvider(page);
+    await page.reload();
+    await dismissDraftDialog(page);
+    await page.getByLabel("母版名称").fill("边界母版");
+    await page.getByLabel("姓名").fill("王五");
+    await page.getByLabel("个人总结").fill("我主导订单系统重构，负责核心链路稳定性治理。");
+
+    // 等待自动保存落库后读取真实 taskId
+    const readWizardTaskId = () =>
+      page.evaluate(async () => {
+        const db = await new Promise<IDBDatabase>((resolve, reject) => {
+          const request = indexedDB.open("jdlens-business-v2");
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+        try {
+          return await new Promise<string | null>((resolve, reject) => {
+            const tx = db.transaction("taskStates", "readonly");
+            const request = tx.objectStore("taskStates").getAll();
+            request.onsuccess = () => {
+              const row = (request.result as { id: string; kind: string }[]).find(
+                (r) => r.kind === "wizardDraft",
+              );
+              resolve(row?.id ?? null);
+            };
+            request.onerror = () => reject(request.error);
+          });
+        } finally {
+          db.close();
+        }
+      });
+    let taskId: string | null = null;
+    await expect
+      .poll(async () => {
+        taskId = await readWizardTaskId();
+        return taskId;
+      }, { timeout: 15000 })
+      .not.toBeNull();
+    if (!taskId) throw new Error("wizardDraft taskState 未在自动保存后出现");
+    const wizardTaskId: string = taskId;
+
     // Inject a legal API-02 SSE stream with E3 / unknown / E2 candidates and
     // missingQuestions via route interception (frozen fixtures stay untouched).
     const events = [
@@ -386,7 +432,7 @@ test.describe("API-02 Mock 与 AI 候选审核", () => {
               candidateId: "66666666-6666-4666-8666-666666666663",
               text: "五年全栈经验，主导订单系统重构。",
               evidenceRefs: [
-                { entityType: "resume", entityId: "22222222-2222-4222-8222-222222222222", itemId: null, fieldPath: "/basics/summary", quote: "订单系统重构", range: null },
+                { entityType: "resume", entityId: wizardTaskId, itemId: null, fieldPath: "/basics/summary", quote: "订单系统重构", range: null },
               ],
               evidenceLevel: "E2",
               rationale: "基于你已填写的事实提炼。",
@@ -415,13 +461,6 @@ test.describe("API-02 Mock 与 AI 候选审核", () => {
       });
     });
 
-    await page.goto("/app/resumes/new");
-    await dismissDraftDialog(page);
-    await seedAiProvider(page);
-    await page.reload();
-    await dismissDraftDialog(page);
-    await page.getByLabel("母版名称").fill("边界母版");
-    await page.getByLabel("姓名").fill("王五");
     await page.getByRole("button", { name: "让 AI 给出候选" }).first().click();
     await page.getByRole("button", { name: "生成候选" }).click();
 

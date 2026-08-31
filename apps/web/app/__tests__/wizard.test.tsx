@@ -208,6 +208,46 @@ describe("AI 候选审核区（F02-AC05）", () => {
     warnings: [],
   };
 
+  // 可解析证据（F-R2-B02）：entityId 必须是本次向导的真实 taskId，
+  // fieldPath/itemId 与 assistRequest 一致，quote 逐字出现在当前字段文本里。
+  const summaryText = "我主导订单系统重构，负责核心链路稳定性治理。";
+
+  function resolvableCandidate(taskId: string, overrides: Partial<AssistCandidate> = {}): AssistCandidate {
+    return {
+      ...candidate,
+      evidenceRefs: [
+        {
+          entityType: "resume",
+          entityId: taskId,
+          itemId: null,
+          fieldPath: "/basics/summary",
+          quote: "订单系统",
+          range: null,
+        },
+      ],
+      ...overrides,
+    };
+  }
+
+  // 先填写个人总结并等待自动保存，返回真实 taskId；此后注入 assistResult
+  // 再打开面板，使 factualContext 非空且证据可解析。
+  async function renderWithDraft(): Promise<string> {
+    stubs.providers = [
+      { providerId: "kimi", model: "k2", baseUrl: null, hasApiKey: true, isDefault: true },
+    ];
+    render(<WizardClient />);
+    fireEvent.change(await screen.findByLabelText(/母版名称/), { target: { value: "2026 校招母版" } });
+    fireEvent.change(screen.getByLabelText("个人总结"), { target: { value: summaryText } });
+    await waitFor(() => {
+      const rows = [...stubs.taskStates.values()].filter((row) => row.kind === "wizardDraft");
+      expect(rows.length).toBe(1);
+    });
+    const row = [...stubs.taskStates.values()].find((r) => r.kind === "wizardDraft")!;
+    fireEvent.click(screen.getByRole("button", { name: "让 AI 给出候选" }));
+    await screen.findByLabelText(/给 AI 的要求/);
+    return row.id;
+  }
+
   async function openAssistPanel(): Promise<void> {
     stubs.providers = [
       { providerId: "kimi", model: "k2", baseUrl: null, hasApiKey: true, isDefault: true },
@@ -218,16 +258,16 @@ describe("AI 候选审核区（F02-AC05）", () => {
   }
 
   it("候选带证据与理由；采用前不写入草稿，采用后写入", async () => {
-    stubs.assistResult = { candidates: [candidate] };
-    await openAssistPanel();
+    const taskId = await renderWithDraft();
+    stubs.assistResult = { candidates: [resolvableCandidate(taskId)] };
     fireEvent.click(screen.getByRole("button", { name: "生成候选" }));
     const card = await screen.findByText(candidate.text);
     expect(card).toBeTruthy();
     expect(screen.getByText(/AI 候选 · 证据等级 E1/)).toBeTruthy();
     expect(screen.getByText(candidate.rationale)).toBeTruthy();
-    // 未采用前：summary 仍为空
+    // 未采用前：summary 仍是用户原文
     const summary = screen.getByLabelText("个人总结") as HTMLTextAreaElement;
-    expect(summary.value).toBe("");
+    expect(summary.value).toBe(summaryText);
     fireEvent.click(screen.getByRole("button", { name: "采用" }));
     await waitFor(() => {
       expect((screen.getByLabelText("个人总结") as HTMLTextAreaElement).value).toBe(candidate.text);
@@ -235,8 +275,8 @@ describe("AI 候选审核区（F02-AC05）", () => {
   });
 
   it("拒绝候选后不再显示", async () => {
-    stubs.assistResult = { candidates: [candidate] };
-    await openAssistPanel();
+    const taskId = await renderWithDraft();
+    stubs.assistResult = { candidates: [resolvableCandidate(taskId)] };
     fireEvent.click(screen.getByRole("button", { name: "生成候选" }));
     await screen.findByText(candidate.text);
     fireEvent.click(screen.getByRole("button", { name: "拒绝" }));
@@ -299,16 +339,43 @@ describe("AI 候选审核区（F02-AC05）", () => {
   });
 
   it("E2 候选带证据时可采用（B-02 边界正向）", async () => {
+    const taskId = await renderWithDraft();
     stubs.assistResult = {
-      candidates: [{ ...candidate, candidateId: "cand-e2", evidenceLevel: "E2" }],
+      candidates: [resolvableCandidate(taskId, { candidateId: "cand-e2", evidenceLevel: "E2" })],
     };
-    await openAssistPanel();
     fireEvent.click(screen.getByRole("button", { name: "生成候选" }));
     await screen.findByText(/证据等级 E2/);
     fireEvent.click(screen.getByRole("button", { name: "采用" }));
     await waitFor(() => {
       expect((screen.getByLabelText("个人总结") as HTMLTextAreaElement).value).toBe(candidate.text);
     });
+  });
+
+  it("E1/E2 候选证据为空壳引用（无 quote 无 range）时无采用入口（F-R2-B02）", async () => {
+    const taskId = await renderWithDraft();
+    stubs.assistResult = {
+      candidates: [
+        resolvableCandidate(taskId, {
+          candidateId: "cand-shell-e1",
+          evidenceRefs: [
+            { entityType: "resume", entityId: taskId, itemId: null, fieldPath: "/basics/summary", quote: null, range: null },
+          ],
+        }),
+        resolvableCandidate(taskId, {
+          candidateId: "cand-shell-e2",
+          evidenceLevel: "E2",
+          evidenceRefs: [
+            { entityType: "resume", entityId: taskId, itemId: null, fieldPath: "/basics/summary", quote: "", range: null },
+          ],
+        }),
+      ],
+    };
+    fireEvent.click(screen.getByRole("button", { name: "生成候选" }));
+    expect(await screen.findByText(/证据等级 E1/)).toBeTruthy();
+    expect(await screen.findByText(/证据等级 E2/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "采用" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "编辑后采用" })).toBeNull();
+    expect((screen.getByLabelText("个人总结") as HTMLTextAreaElement).value).toBe(summaryText);
   });
 
   it("未配置 AI 时给出说明而不阻塞手工流程", async () => {

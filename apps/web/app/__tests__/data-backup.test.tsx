@@ -179,7 +179,7 @@ describe("本地备份与恢复（F13）", () => {
     renderPanel();
     await chooseFile(strToU8("this is not a zip"), "broken.zip");
     expect(await screen.findByText("检查未通过")).toBeTruthy();
-    expect(screen.getByText("不是合法的 ZIP 文件")).toBeTruthy();
+    expect(screen.getByText(/备份归档不完整或被篡改/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "确认恢复" })).toBeNull();
     expect(stubs.restoreCalls).toBe(0);
   });

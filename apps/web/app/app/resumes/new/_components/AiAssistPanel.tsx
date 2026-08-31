@@ -192,6 +192,7 @@ export function AiAssistPanel({
                 <CandidateCard
                   key={candidate.candidateId}
                   candidate={candidate}
+                  factualContext={factualContext}
                   editing={editing}
                   onAccept={(text) => void accept(text)}
                   onEdit={() => setEditing({ candidateId: candidate.candidateId, text: candidate.text })}
@@ -217,6 +218,7 @@ export function AiAssistPanel({
 
 function CandidateCard({
   candidate,
+  factualContext,
   editing,
   onAccept,
   onEdit,
@@ -225,6 +227,7 @@ function CandidateCard({
   onEditCancel,
 }: {
   candidate: AssistCandidate;
+  factualContext: { entityId: string; itemId: string | null; fieldPath: string; text: string }[];
   editing: { candidateId: string; text: string } | null;
   onAccept: (text: string) => void;
   onEdit: () => void;
@@ -233,10 +236,12 @@ function CandidateCard({
   onEditCancel: () => void;
 }) {
   const isEditing = editing?.candidateId === candidate.candidateId;
-  // Fact-safety boundary (PRD §12.2, B-02): only E1/E2 candidates WITH
-  // evidence references expose write actions; E3 becomes a follow-up
-  // question; unknown / no-evidence is fail-safe blocked.
-  const adoptability = candidateAdoptability(candidate);
+  // Fact-safety boundary (PRD §12.2, B-02/F-R2-B02): only E1/E2 candidates
+  // with at least one evidence reference that verifiably resolves to THIS
+  // run's factual context expose write actions; E3 becomes a follow-up
+  // question; unknown / unresolvable / empty-shell evidence is fail-safe
+  // blocked.
+  const adoptability = candidateAdoptability(candidate, factualContext);
   return (
     <li className="jd-ai-candidate space-y-3">
       <p className="jd-ai-candidate__hint">

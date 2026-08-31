@@ -24,15 +24,41 @@ import type { BusinessGateway } from "@jdlens/local-data";
 export interface AssistCandidate {
   candidateId: string;
   text: string;
-  evidenceRefs: {
-    entityType: string;
-    entityId: string;
-    fieldPath: string;
-    quote?: string | null;
-  }[];
+  evidenceRefs: AssistEvidenceRef[];
   evidenceLevel: "E1" | "E2" | "E3" | "unknown";
   rationale: string;
   warnings: { code: string; message: string }[];
+}
+
+/**
+ * Full generated EvidenceRef shape (F-R2-B02): the previous view type dropped
+ * `range` and `itemId`, making empty-shell references indistinguishable from
+ * usable evidence. Keep every contract field.
+ */
+export interface AssistEvidenceRef {
+  entityType:
+    | "resume"
+    | "resumeVariant"
+    | "jd"
+    | "application"
+    | "question"
+    | "selfIntro"
+    | "interviewTurn"
+    | "sourceText"
+    | "unknown";
+  entityId: string;
+  itemId?: string | null;
+  fieldPath: string;
+  quote?: string | null;
+  range?: { start: number; end: number; unit: "unicodeCodePoint" } | null;
+}
+
+/** One entry of the request's factual context (what evidence must resolve to). */
+export interface FactualContextEntry {
+  entityId: string;
+  itemId: string | null;
+  fieldPath: string;
+  text: string;
 }
 
 export type AssistPhase =
@@ -67,22 +93,72 @@ export const idleAssistState: AssistState = {
 
 /**
  * Fact-safety boundary for candidates (PRD §12.2):
- * - "adoptable": E1/E2 with at least one evidence reference — the only
- *   candidates that may be written into a draft, and only via explicit
- *   采用 / 编辑后采用;
+ * - "adoptable": E1/E2 with at least one evidence reference that VERIFIABLY
+ *   resolves to this run's factual context — the only candidates that may be
+ *   written into a draft, and only via explicit 采用 / 编辑后采用;
  * - "question": E3 inference — never writable; it must be turned into a
  *   follow-up question for the user;
- * - "blocked": unknown level, or E1/E2 without any evidence reference —
+ * - "blocked": unknown level, or E1/E2 without any resolvable evidence —
  *   fail-safe, no write action is offered at all.
  */
 export type CandidateAdoptability = "adoptable" | "question" | "blocked";
 
+/**
+ * Verifiable evidence semantics (F-R2-B02, consumer-side — the frozen schema
+ * is untouched). A reference is usable only when ALL of the following hold:
+ *
+ * 1. it resolves to an entry of THIS request's factual context: entityId,
+ *    itemId (null-safe) and fieldPath must all match — a wrong entity/item/
+ *    path is treated as absent evidence;
+ * 2. it carries either a non-empty `quote` that hits the context text
+ *    verbatim, or a unicode code-point `range` with end > start, in bounds,
+ *    whose slice is non-empty.
+ *
+ * null/empty quotes, null/zero-length/out-of-bounds ranges and unresolvable
+ * targets are all treated as "no evidence".
+ */
+export function evidenceRefResolves(
+  ref: AssistEvidenceRef,
+  factualContext: readonly FactualContextEntry[],
+): boolean {
+  const entry = factualContext.find(
+    (candidate) =>
+      candidate.entityId === ref.entityId &&
+      (candidate.itemId ?? null) === (ref.itemId ?? null) &&
+      candidate.fieldPath === ref.fieldPath,
+  );
+  if (!entry) return false;
+
+  const quote = typeof ref.quote === "string" ? ref.quote : null;
+  if (quote !== null && quote.length > 0) {
+    return entry.text.includes(quote);
+  }
+
+  const range = ref.range;
+  if (
+    range &&
+    range.unit === "unicodeCodePoint" &&
+    Number.isInteger(range.start) &&
+    Number.isInteger(range.end) &&
+    range.end > range.start
+  ) {
+    const points = [...entry.text]; // iterate by unicode code point
+    if (range.end > points.length) return false;
+    return points.slice(range.start, range.end).length > 0;
+  }
+
+  return false;
+}
+
 export function candidateAdoptability(
   candidate: Pick<AssistCandidate, "evidenceLevel" | "evidenceRefs">,
+  factualContext: readonly FactualContextEntry[],
 ): CandidateAdoptability {
   if (candidate.evidenceLevel === "E3") return "question";
   if (candidate.evidenceLevel === "E1" || candidate.evidenceLevel === "E2") {
-    return candidate.evidenceRefs.length > 0 ? "adoptable" : "blocked";
+    return candidate.evidenceRefs.some((ref) => evidenceRefResolves(ref, factualContext))
+      ? "adoptable"
+      : "blocked";
   }
   return "blocked";
 }
@@ -94,7 +170,16 @@ function toCandidates(result: ResumeFieldAssistResult | null): AssistCandidate[]
     return {
       candidateId: candidate.candidateId,
       text: candidate.text,
-      evidenceRefs: candidate.evidenceRefs ?? [],
+      // Preserve the FULL evidence refs (itemId + range included) — the
+      // adoptability boundary needs them to verify resolvability (F-R2-B02).
+      evidenceRefs: (candidate.evidenceRefs ?? []).map((ref) => ({
+        entityType: ref.entityType,
+        entityId: ref.entityId,
+        itemId: ref.itemId ?? null,
+        fieldPath: ref.fieldPath,
+        quote: ref.quote ?? null,
+        range: ref.range ?? null,
+      })),
       evidenceLevel: candidate.evidenceLevel ?? "unknown",
       rationale: candidate.rationale ?? "",
       warnings: (candidate.warnings ?? []) as { code: string; message: string }[],
