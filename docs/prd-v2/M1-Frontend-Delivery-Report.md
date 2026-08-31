@@ -157,6 +157,7 @@ E2E 环境：`@playwright/test` 1.59.0（精确锁定）复用本机已安装 ch
 | PDF 程序化生成 | 否 | M1 走浏览器打印路径；E2E 中的 `window.print` 桩**只能证明打印入口被调用**，不构成真实 PDF 产物的程序化验证；文本可选择/搜索与灰度可读为人工核查结论 |
 | 屏幕阅读器人工验证 | 否 | 自动化 axe 全绿；NVDA/JAWS 人工验证待排期，未伪造 |
 | 文件导入、其余四类模板 | 否 | 明确属 M2，入口如实标记阶段状态 |
+| 半填必填字段的向导草稿恢复（DR 候选，R2 发现） | 否（R2 不阻塞） | 冻结 WizardDraft schema 经 ResumeContent 引用要求 `fullName` 等 minLength 1；姓名仍为空的进行中草稿在恢复时被 schema 校验跳过（安全设计）。所有恢复测试与 E2E 均填写必填字段故不触发。真正支持"半填必填字段也可恢复"需契约层决策（草稿专用宽松 content 或落库规范化），按 Decision Request 流程提交，不在返修中擅改冻结契约 |
 
 ## 13. 原子提交清单（`82b9d54..HEAD`）
 
@@ -229,3 +230,82 @@ E2E 环境：`@playwright/test` 1.59.0（精确锁定）复用本机已安装 ch
 5. `f949d24` feat(web): run backup inspect and pack in a Web Worker（B-04 UI）
 6. `5e02d16` test(web): keep visual E2E screenshots out of tracked evidence（Q-01）
 7. 本报告更新提交（docs）
+
+
+## 15. 集成二审返修 R2（`fc4ea19` → R2 返修 HEAD）
+
+集成二审（`M1-Frontend-Integration-Review-R2.md` + `M1-Frontend-Code-Review-R2.md`）结论为 CHANGES_REQUIRED。以下逐项对照 F-R2-B01 至 F-R2-B04 与 WR-01/WR-02/WR-03、IN-01/IN-02 的返修结果。所有新增回归测试均针对修复前实现会先失败。
+
+### F-R2-B01 备份归档解析只信中央目录 + 解压期预算 → 已修复（`67bffd6`）
+
+- 根因：一审的预算读取依赖 fflate Unzip 回调的条目元数据，攻击者可在 local header / 中央目录 / data descriptor 之间制造不一致（虚报尺寸、隐藏条目、尾随垃圾、CRC 篡改均未被拒绝）。
+- 修复：`backup-archive.ts` 重写为自研 EOCD/ZIP64 中央目录解析器（`parseZipCentralDirectory`），fflate 仅用于逐条 `Inflate`。校验链：EOCD 扫描（comment 必须恰好到 EOF，拒绝尾随垃圾）→ ZIP64 locator/EOCD（sentinel 值必须有对应记录，拒绝多磁盘）→ 中央目录逐条（拒绝加密/未知 method/重复名/危险路径）→ 预算（压缩 64MB、条目 64、单条目 32MB、累计 128MB、压缩比 100，全部取中央目录权威值）→ local/central 一致性（名字/方法/flags/CRC/尺寸；bit3 data-descriptor 必须与中央一致；ZIP64 本地头从本地 extra 0x0001 取真实值）→ 物理布局连续性（首条目 offset 0、逐条紧邻、末条恰好接中央目录起点，隐藏/重叠/缝隙全拒）→ 逐条解压按实际输出计数 fail-closed + 自实现 CRC-32 校验。
+- 测试：`backup-archive.test.ts` 21 例（预算 7 例 + 变异矩阵：local 头虚报（评审复现样本）、中央虚报、隐藏条目、重复名、尾随垃圾、CRC 损坏、data descriptor 合法与篡改、ZIP64 合法与缺 locator）。
+- 真实限制：预算默认值是常量（DEFAULT_BACKUP_BUDGETS），尚未提供用户可调入口（PRD 未要求）。
+
+### WR-02 manifest schema 失败必须 structured invalid → 已修复（`67bffd6`）
+
+- `inspectBackupPackage`：manifest JSON.parse 结果保持 `unknown`，`validateSchema("BackupPackage")` 失败立即返回 `{valid:false, issues:[…], manifest:null}`，不再继续哈希比对/依赖图/冲突计划；`inspectBackupZip` 只在 `valid && manifest` 时运行 `planBackupConflicts`。
+- 测试：`backup.test.ts` 新增"null"/"{}" manifest 用例——结构化拒绝、gateway.get 零调用、`restoreBackupZip` 抛 `BackupInspectionError` 且零写入。
+
+### IN-01 公共包装层回滚 → 已补测（`67bffd6`）
+
+- `backup-rollback.test.ts` 新增经公共 `restoreBackupZip()` 的故障注入用例（gateway double 在 restoreEntities 抛错）：断言 reject、exportEntities 逐字节不变、旧世界（实体/索引/taskStates/meta）完整、零成功广播。
+
+### F-R2-B02 EvidenceRef 可验证语义 → 已修复（`8d2b284`，E2E 对齐 `5ab5797`）
+
+- 根因：`AssistCandidate` 视图类型丢弃了 `itemId`/`range`，且"非空 evidenceRefs 数组"即可采用——契约合法的空壳引用（无 quote 无 range）与指向错误实体的引用都被当作证据。
+- 修复：`AssistEvidenceRef` 保留完整冻结形状；`evidenceRefResolves(ref, factualContext)` 要求 entityId+itemId（null-safe）+fieldPath 三元匹配本次请求的 factualContext，且 quote 逐字命中或 code-point range 合法（end>start、不越界、切片非空）；`candidateAdoptability` 仅对"E1/E2 且至少一条引用可解析"返回 adoptable，其余 blocked（E3 仍为 question、unknown 仍 fail-safe）。
+- 测试：`assist-boundary.test.ts` 空证据矩阵 10 例（quote:null+range:null 评审样本、空 quote、未命中 quote、零长度/越界 range、合法 range 正向、错 entityId/itemId/fieldPath、多引用混合）；`wizard.test.tsx` 正向用例改为真实 taskId+可解析证据，新增空壳引用组件用例；E2E 9d 改为从 IndexedDB 读真实 taskId 后注入 SSE；E2E 9 保留真实 mock-server 成功流并断言 fixture 证据不可解析时全部 blocked；新增 E2E 9a 证明可解析证据的显式采用写入。
+- 先失败后通过：空壳/错实体引用在修复前实现上全部可采用（旧判定只看数组非空）；新测试在修复前实现上失败。
+- 真实限制：可验证性是消费侧语义（冻结契约未动）；它证明"引用指向本次上下文的某段文字"，不证明 AI 的提炼忠实于原文——忠实性仍由用户审核承担。
+
+### WR-03 AI task 持久化错误边界 → 已修复（`27befe6`）
+
+- `runFieldAssist` 的 created/queued/running/终态 persist 全部包进错误边界：失败落入稳定可见的 `LOCAL_PERSIST` 错误态（不可重试、文案明确指向本地存储、与 provider 失败区分），内存任务保持最后合法状态，created/running 阶段失败时 fail-closed 不调用 provider。`commitAssistTask` 失败不再抛出面板外：采用内容保留在草稿，面板显示本地保存失败而不是暗示已提交。
+- 测试：`assist-boundary.test.ts` 新增 4 例——created/running/reviewable/commit 各阶段注入 saveTaskState 失败，断言 LOCAL_PERSIST 错误态、provider 未被调用（前两阶段）、候选不静默丢弃、commit 失败不伪提交（行保持 reviewable）。
+
+### F-R2-B03 备份选择状态机 → 已修复（`fb7917d`）
+
+- 根因：`fileBytes`/`fileName`/`inspection` 三个独立状态在快速连续选择或过期 Worker 结果下可错位，replace 模式可能"审核 A 恢复 B"。
+- 修复：单一不可拆分 `BackupSelection {selectionId, name, bytes, digest, inspection}`；generation 单调递增，过期 Worker/冲突计划结果丢弃；检查/恢复期间禁用文件输入；确认恢复前重新核对当前 selection 的 SHA-256 digest 与 generation；检查报告与确认对话框都显示文件名 + digest 前缀，用户批准的与恢复的字节可人工核对。
+- 测试：`data-backup.test.tsx` 新增 3 例——检查期间输入禁用、清除数据后过期结果被 generation 守卫丢弃、digest 从检查到确认到恢复全链绑定、恢复内容正是审核过的字节。
+
+### WR-01 File.size 预检与 Worker transfer → 已修复（`fb7917d`）
+
+- 选择文件时先用 `File.size` 对 `maxCompressedBytes` 预检，超限在任何读取前结构化拒绝（测试断言 Worker 零调用）；Worker inspect 改用有界拷贝 + transferable（`bytes.slice(0)` 副本的 buffer 转移给 Worker，主线程保留原 bytes 供恢复——归档读取器在解压前拒绝 >64MB，拷贝有界）。
+- 真实限制：restore 需要原始 bytes，因此主线程保留一份有界拷贝（≤64MB），不做 transfer 后悬空引用。
+
+### F-R2-B04 向导草稿跨标签 CAS → 已修复（`617819d`）
+
+- 根因：`saveTaskState` 是裸 put，两个标签页编辑同一 taskId 会静默互相覆盖。
+- 修复：`BusinessGateway.saveTaskStateCAS(row, expectedUpdatedAt)` 在 Dexie 事务内读现有行，updatedAt 不匹配即抛 `TaskStateConflictError`（绝不静默覆盖）；成功时新时间戳严格递增（毫秒碰撞 +1ms）并广播 `taskstate-revision`；新增 `subscribeBroadcast` 网关方法。`WizardClient` 自动保存带 expectedUpdatedAt（继续草稿时从存储行播种初始戳）；CAS 冲突或收到本草稿的广播 → 页面只读（编辑区 inert、patchDraft no-op、创建被禁），显示"草稿已在其他标签页被修改"与"重新载入最新草稿"。
+- 测试：网关 CAS 单测 5 例（创建/匹配/过期/重复创建/广播纪律）；组件用例证明冲突后存储行保持其他标签页版本且只读态零写入；真实双页面 Playwright E2E 2e——A、B 两标签页恢复同一草稿，B 写入后 A 转只读，A 重新载入看到 B 的版本，双方修改均未丢失。
+- 附带发现（非 R2 清单项，已记录为已知风险）：冻结 WizardDraft schema 经 ResumeContent 引用要求 `fullName` minLength 1，因此只填了母版名称、姓名仍为空的草稿在恢复时会被 schema 校验跳过（`loadResumableDrafts` 的安全设计）。全部既有恢复路径测试均填写必填字段所以不触发；真正支持"半填必填字段也可恢复"需要契约层决策（草稿专用宽松 content 或规范化落库），已在第 12 节列为 DR 候选，不在 R2 范围擅自改契约。
+
+### IN-02 心跳测试确定性语料 → 已修复（`5ea019a`）
+
+- `buildLargeVariedText` 改用种子固定的 mulberry32 PRNG（替换 `Math.random()`），语料逐字节确定；7b 在上传前断言压缩体积、条目数、累计解压大小与压缩比均在 `DEFAULT_BACKUP_BUDGETS` 内。
+
+### R2 返修门禁汇总
+
+| 命令 | 结果 |
+|---|---|
+| `pnpm --filter @jdlens/contracts run check` | 通过（含 breaking-change 检查） |
+| web 单测 | 86/86（返修前 78） |
+| local-data 单测 | 93/93（返修前 73） |
+| Playwright 完整套件（连续两轮） | 26/26 × 2；每轮后 `git status --short` 无输出 |
+| `TURBO_FORCE=true pnpm run check` | 通过，7/7 tasks、0 cached，generated 竞态未复现 |
+| `git diff --check` | 无输出 |
+| `git diff 82b9d54 -- packages/contracts apps/api` | 无输出（零 diff） |
+
+### R2 返修新增提交
+
+1. `67bffd6` fix(local-data): F-R2-B01 中央目录解析与解压期预算 + WR-02 + IN-01
+2. `8d2b284` fix(web): F-R2-B02 EvidenceRef 可验证语义
+3. `27befe6` fix(web): WR-03 AI task 持久化错误边界
+4. `fb7917d` fix(web): F-R2-B03 备份选择状态机 + WR-01 File.size 预算/transfer
+5. `617819d` fix(local-data,web): F-R2-B04 向导草稿跨标签 CAS
+6. `5ea019a` test(web): IN-02 心跳测试确定性语料与预算断言
+7. `5ab5797` test(web): API-02 E2E 与可验证证据采用对齐（9/9a/9d）
+8. 本报告更新提交（docs）
