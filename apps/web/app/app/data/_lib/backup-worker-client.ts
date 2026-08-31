@@ -77,7 +77,15 @@ export async function inspectBackupInWorker(bytes: Uint8Array): Promise<BackupPa
     return inspectBackupPackage(bytes);
   }
   try {
-    const result = await callInWorker<BackupPackageInspection>({ kind: "inspect", bytes });
+    // WR-01: hand the worker its own bounded copy via transferable — the
+    // archive reader rejects >64MB compressed before inflation, so the copy
+    // is bounded; the caller's `bytes` stay owned by the main thread for the
+    // subsequent restore.
+    const workerCopy = bytes.slice(0);
+    const result = await callInWorker<BackupPackageInspection>(
+      { kind: "inspect", bytes: workerCopy },
+      [workerCopy.buffer],
+    );
     markBackupExecutionMode("worker");
     return result;
   } catch {

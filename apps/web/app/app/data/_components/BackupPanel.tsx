@@ -2,9 +2,11 @@
 
 import { useRef, useState } from "react";
 import {
+  DEFAULT_BACKUP_BUDGETS,
   planBackupConflicts,
   restoreBackupZip,
   RestoreNeedsDecisionError,
+  sha256Hex,
   type BackupInspection,
   type RestoreResult,
 } from "@jdlens/local-data";
@@ -46,6 +48,22 @@ function readFileBytes(file: File): Promise<Uint8Array> {
 }
 
 /**
+ * One indivisible backup-file selection (F-R2-B03). name/bytes/digest/
+ * inspection can never drift apart — a stale worker or conflict-plan result
+ * is discarded via the monotonically increasing selectionId, so "inspect A
+ * but restore B" is impossible by construction.
+ */
+interface BackupSelection {
+  selectionId: number;
+  name: string;
+  /** null only when the file was rejected before any read (oversized). */
+  bytes: Uint8Array | null;
+  /** SHA-256 of `bytes`, computed at selection time and re-checked at restore. */
+  digest: string | null;
+  inspection: BackupInspection | null;
+}
+
+/**
  * Local backup & restore (F13 / M1 backup scope).
  * - Export: manifest ZIP with per-file SHA-256 and the frozen exclusion list.
  * - Inspect: strictly zero-write — read, hash, schema, dependency graph,
@@ -60,10 +78,8 @@ export function BackupPanel() {
   const [exporting, setExporting] = useState(false);
   const [lastExport, setLastExport] = useState<{ at: string; counts: Record<string, number> } | null>(null);
 
-  const [fileBytes, setFileBytes] = useState<Uint8Array | null>(null);
-  const [fileName, setFileName] = useState("");
-  const [inspection, setInspection] = useState<BackupInspection | null>(null);
-  const [inspecting, setInspecting] = useState(false);
+  const [selection, setSelection] = useState<BackupSelection | null>(null);
+  const selectionGenerationRef = useRef(0);
   const [mode, setMode] = useState<"merge" | "replace">("merge");
   const [resolutions, setResolutions] = useState<Partial<Record<EntityCollectionKey, MergeResolution>>>({});
   const [confirming, setConfirming] = useState(false);
@@ -72,6 +88,9 @@ export function BackupPanel() {
 
   const [confirmClear, setConfirmClear] = useState(false);
   const [clearing, setClearing] = useState(false);
+
+  const inspection = selection?.inspection ?? null;
+  const inspecting = selection !== null && selection.inspection === null;
 
   // ------------------------------------------------------------------
   // Export
@@ -111,27 +130,56 @@ export function BackupPanel() {
   // ------------------------------------------------------------------
 
   const onFileChosen = async (file: File) => {
-    setInspecting(true);
-    setInspection(null);
+    // New generation: any in-flight worker inspection or conflict plan from
+    // a previous selection becomes stale and its result will be discarded.
+    const generation = ++selectionGenerationRef.current;
     setRestoreResult(null);
     setResolutions({});
+
+    // WR-01: reject oversized archives from File.size BEFORE reading a
+    // single byte into memory (budget = the same maxCompressedBytes the
+    // archive reader enforces).
+    if (file.size > DEFAULT_BACKUP_BUDGETS.maxCompressedBytes) {
+      setSelection({
+        selectionId: generation,
+        name: file.name,
+        bytes: null,
+        digest: null,
+        inspection: {
+          valid: false,
+          issues: [
+            `超出备份资源预算：压缩包大小 ${file.size} 字节，上限 ${DEFAULT_BACKUP_BUDGETS.maxCompressedBytes} 字节`,
+          ],
+          manifest: null,
+          conflicts: [],
+          additions: 0,
+        },
+      });
+      return;
+    }
+
+    setSelection({ selectionId: generation, name: file.name, bytes: null, digest: null, inspection: null });
     try {
       const bytes = await readFileBytes(file);
-      setFileBytes(bytes);
-      setFileName(file.name);
+      const digest = await sha256Hex(bytes);
+      if (selectionGenerationRef.current !== generation) return; // stale
+      setSelection({ selectionId: generation, name: file.name, bytes, digest, inspection: null });
       // Budgeted unzip/hash/schema validation runs in the Web Worker; only
       // the async conflict plan runs on the main thread (B-04).
       const base = await inspectBackupInWorker(bytes);
       const plan = base.manifest
         ? await planBackupConflicts(getBusinessGateway(), base.manifest)
         : { conflicts: [], additions: 0 };
-      const report: BackupInspection = { ...base, ...plan };
-      setInspection(report);
+      if (selectionGenerationRef.current !== generation) return; // stale
+      setSelection((prev) =>
+        prev && prev.selectionId === generation
+          ? { ...prev, inspection: { ...base, ...plan } }
+          : prev,
+      );
     } catch {
+      if (selectionGenerationRef.current !== generation) return;
       toast({ message: "读取文件失败", tone: "danger" });
-      setFileBytes(null);
-    } finally {
-      setInspecting(false);
+      setSelection(null);
     }
   };
 
@@ -145,11 +193,20 @@ export function BackupPanel() {
   // ------------------------------------------------------------------
 
   const doRestore = async () => {
-    if (!fileBytes) return;
+    const current = selection;
+    if (!current?.bytes || !current.digest || !current.inspection?.valid) return;
     setConfirming(false);
+    // F-R2-B03: before any write, prove the bytes about to be restored are
+    // exactly the selection the user reviewed — same generation, same digest.
+    const digestNow = await sha256Hex(current.bytes);
+    if (digestNow !== current.digest || selectionGenerationRef.current !== current.selectionId) {
+      toast({ message: "所选文件已变化，请重新检查后再恢复", tone: "danger" });
+      setSelection(null);
+      return;
+    }
     setRestoring(true);
     try {
-      const result = await restoreBackupZip(getBusinessGateway(), fileBytes, {
+      const result = await restoreBackupZip(getBusinessGateway(), current.bytes, {
         mode,
         resolutions,
         // Pre-write re-inspection also runs through the Worker (B-04).
@@ -162,7 +219,7 @@ export function BackupPanel() {
         },
       });
       setRestoreResult(result);
-      setInspection(null);
+      setSelection(null);
       toast({ message: "恢复完成，搜索索引已重建并通过完整性复核", tone: "success" });
     } catch (error) {
       if (error instanceof RestoreNeedsDecisionError) {
@@ -185,9 +242,9 @@ export function BackupPanel() {
       await getBusinessGateway().clearAll();
       toast({ message: "本设备上的业务数据已清除", tone: "success" });
       setLastExport(null);
-      setInspection(null);
+      setSelection(null);
+      selectionGenerationRef.current += 1; // invalidate in-flight inspections
       setRestoreResult(null);
-      setFileBytes(null);
     } catch {
       toast({ message: "清除失败", tone: "danger" });
     } finally {
@@ -239,12 +296,17 @@ export function BackupPanel() {
           accept=".zip,application/zip"
           className="mt-4 block text-sm"
           aria-label="选择备份 ZIP 文件"
+          disabled={inspecting || restoring}
           onChange={(event) => {
             const file = event.target.files?.[0];
             if (file) void onFileChosen(file);
           }}
         />
-        {inspecting ? <p className="mt-3 text-sm text-ink-soft">正在检查（不会写入任何数据）…</p> : null}
+        {inspecting ? (
+          <p className="mt-3 text-sm text-ink-soft" role="status">
+            正在检查 {selection?.name}（不会写入任何数据）…
+          </p>
+        ) : null}
 
         {inspection ? (
           <div className="mt-4 space-y-4" aria-live="polite">
@@ -256,6 +318,11 @@ export function BackupPanel() {
                     备份导出于 {new Date(inspection.manifest.exportedAt).toLocaleString("zh-CN")}，应用版本{" "}
                     {inspection.manifest.appVersion}；新增 {inspection.additions} 条，冲突{" "}
                     {inspection.conflicts.length} 条。
+                  </p>
+                ) : null}
+                {selection?.digest ? (
+                  <p className="mt-1 text-xs text-ink-soft">
+                    文件 {selection.name} · SHA-256 <code>{selection.digest.slice(0, 16)}…</code>
                   </p>
                 ) : null}
                 {inspection.issues.length > 0 ? (
@@ -378,7 +445,13 @@ export function BackupPanel() {
         title="确认恢复备份"
         body={
           <p className="text-sm">
-            将以<b>{mode === "merge" ? "合并" : "替换"}</b>模式恢复 {fileName}。
+            将以<b>{mode === "merge" ? "合并" : "替换"}</b>模式恢复 {selection?.name}
+            {selection?.digest ? (
+              <>
+                （SHA-256 <code className="text-xs">{selection.digest.slice(0, 16)}…</code>）
+              </>
+            ) : null}
+            。
             {mode === "replace" ? "当前设备上的现有数据将被备份内容整体替换（验证失败时保留）。" : "冲突条目将按你的选择处理。"}
           </p>
         }

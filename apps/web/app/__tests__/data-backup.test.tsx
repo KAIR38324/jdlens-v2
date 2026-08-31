@@ -14,7 +14,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import type { Resume } from "@jdlens/contract-client/generated";
 import { computeCompleteness, emptyResumeContent, ENTITY_COLLECTION_KEYS } from "@jdlens/domain";
 import type { EntityCollection, EntityCollectionKey } from "@jdlens/domain";
-import { exportBackupZip } from "@jdlens/local-data";
+import { DEFAULT_BACKUP_BUDGETS, exportBackupZip } from "@jdlens/local-data";
 import type { MergeResolution } from "@jdlens/local-data";
 
 type Row = Record<string, unknown> & { meta: { id: string; revision: number } };
@@ -106,6 +106,31 @@ vi.mock("../app/_lib/runtime", () => ({
   getContractClient: () => ({}),
 }));
 
+// Controllable worker-client mock (F-R2-B03): lets the race test hold back
+// the FIRST inspection while the second runs to completion. Default behavior
+// is the real implementation (in-process fallback under jsdom).
+const workerControl = vi.hoisted(() => ({
+  inspectCalls: 0,
+  hook: null as null | ((bytes: Uint8Array, callIndex: number) => Promise<unknown> | undefined),
+  reset() {
+    workerControl.inspectCalls = 0;
+    workerControl.hook = null;
+  },
+}));
+
+vi.mock("../app/data/_lib/backup-worker-client", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../app/data/_lib/backup-worker-client")>();
+  return {
+    ...original,
+    inspectBackupInWorker: (bytes: Uint8Array) => {
+      workerControl.inspectCalls += 1;
+      const callIndex = workerControl.inspectCalls;
+      const override = workerControl.hook?.(bytes, callIndex);
+      return override ?? original.inspectBackupInWorker(bytes);
+    },
+  };
+});
+
 import { BackupPanel } from "../app/data/_components/BackupPanel";
 import { ToastProvider } from "../app/_components/Toast";
 
@@ -155,6 +180,7 @@ async function chooseFile(bytes: Uint8Array, name = "backup.zip") {
 
 beforeEach(() => {
   stubs.reset();
+  workerControl.reset();
   vi.stubGlobal("URL", Object.assign(URL, {
     createObjectURL: () => "blob:mock",
     revokeObjectURL: () => {},
@@ -260,5 +286,78 @@ describe("本地备份与恢复（F13）", () => {
     fireEvent.click(screen.getByRole("button", { name: "清除全部业务数据…" }));
     fireEvent.click(await screen.findByRole("button", { name: "永久清除" }));
     await waitFor(() => expect(stubs.stores.get("resumes")!.size).toBe(0));
+  });
+});
+
+describe("备份选择状态机（F-R2-B03）与读取前预算（WR-01）", () => {
+  it("检查期间文件输入被禁用；清除数据后过期的检查结果被丢弃（不可审核 A 恢复 B）", async () => {
+    stubs.stores.get("resumes")!.set("a", makeResume("甲A", "总结A") as unknown as Row);
+    const { bytes: bytesA } = await exportBackupZip(gatewayStub as never, { appVersion: "2.0.0" });
+    stubs.reset();
+
+    // 挂起 worker 检查，直到测试放行
+    let releaseA!: (value: unknown) => void;
+    workerControl.hook = (_bytes, callIndex) => {
+      if (callIndex === 1) return new Promise((resolve) => { releaseA = resolve; });
+      return undefined;
+    };
+
+    renderPanel();
+    await chooseFile(bytesA, "a.zip");
+    expect(await screen.findByText(/正在检查 a\.zip/)).toBeTruthy();
+    // 检查期间禁止再选择文件（状态机第一道防线）
+    expect((screen.getByLabelText("选择备份 ZIP 文件") as HTMLInputElement).disabled).toBe(true);
+
+    // 检查未完成时清除全部数据：generation 失效
+    fireEvent.click(screen.getByRole("button", { name: "清除全部业务数据…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "永久清除" }));
+    await waitFor(() => {
+      expect(screen.queryByText(/正在检查 a\.zip/)).toBeNull();
+    });
+
+    // 放行过期的检查结果——必须被 generation 守卫丢弃
+    releaseA({ valid: true, issues: [], manifest: null, conflicts: [], additions: 0 });
+    await waitFor(() => {
+      expect(screen.queryByText("检查通过")).toBeNull();
+    });
+    expect(screen.queryByRole("button", { name: "确认恢复" })).toBeNull();
+    expect(stubs.restoreCalls).toBe(0);
+  });
+
+  it("确认对话框展示所选文件名与 SHA-256 摘要；恢复的正是审核过的字节", async () => {
+    stubs.stores.get("resumes")!.set("b", makeResume("乙B", "总结B") as unknown as Row);
+    const { bytes: bytesB } = await exportBackupZip(gatewayStub as never, { appVersion: "2.0.0" });
+    stubs.reset();
+
+    renderPanel();
+    await chooseFile(bytesB, "b.zip");
+    expect(await screen.findByText("检查通过")).toBeTruthy();
+    const { sha256Hex } = await import("@jdlens/local-data");
+    const expectedDigest = await sha256Hex(bytesB);
+    expect(screen.getByText(new RegExp(`文件 b\\.zip · SHA-256`))).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "确认恢复" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.textContent).toContain("b.zip");
+    expect(dialog.textContent).toContain(expectedDigest.slice(0, 16));
+    fireEvent.click(screen.getByRole("button", { name: "开始恢复" }));
+    await screen.findByText("恢复报告");
+    const names = [...stubs.stores.get("resumes")!.values()].map((row) => row.name);
+    expect(names).toEqual(["乙B"]);
+  });
+
+  it("超过压缩体积预算的文件在任何读取之前被拒绝，Worker 零调用", async () => {
+    renderPanel();
+    const oversized = {
+      name: "huge.zip",
+      size: DEFAULT_BACKUP_BUDGETS.maxCompressedBytes + 1,
+    } as File;
+    const input = screen.getByLabelText("选择备份 ZIP 文件");
+    fireEvent.change(input, { target: { files: [oversized] } });
+    expect(await screen.findByText("检查未通过")).toBeTruthy();
+    expect(screen.getByText(/超出备份资源预算：压缩包大小/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "确认恢复" })).toBeNull();
+    expect(workerControl.inspectCalls).toBe(0);
+    expect(stubs.restoreCalls).toBe(0);
   });
 });
