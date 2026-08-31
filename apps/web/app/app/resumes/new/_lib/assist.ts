@@ -191,6 +191,22 @@ function now(): string {
   return new Date().toISOString();
 }
 
+/** Stable code for local task-state persistence failures (WR-03). */
+export const LOCAL_PERSIST_ERROR_CODE = "LOCAL_PERSIST";
+
+/**
+ * Local persistence failure — deliberately distinct from provider/contract
+ * errors: non-retryable against the AI provider, and the message tells the
+ * user the failure is in LOCAL storage, not the network.
+ */
+function localPersistFailure(error: unknown): { code: string; message: string; retryable: boolean } {
+  return {
+    code: LOCAL_PERSIST_ERROR_CODE,
+    message: `AI 任务状态无法写入本地存储：${error instanceof Error ? error.message : "未知错误"}。本次结果不会被保存到任务历史。`,
+    retryable: false,
+  };
+}
+
 async function persistTask(
   gateway: BusinessGateway,
   state: AiTaskState,
@@ -244,19 +260,48 @@ export interface AssistRunResult {
 export async function runFieldAssist(options: RunAssistOptions): Promise<AssistRunResult> {
   const { client, gateway, onUpdate } = options;
   let task = createAiTaskState(now(), { capability: "API-02" });
-  await persistTask(gateway, task);
   const taskId = task.taskId;
 
   const signal = options.signal;
   let latestResult: ResumeFieldAssistResult | null = null;
   let eventCount = 0;
   let state: AssistState = { ...idleAssistState, phase: "streaming" };
+
+  // WR-03 error boundary: EVERY lifecycle persist is guarded. A local
+  // persistence failure lands the panel in a stable, visible error state
+  // (LOCAL_PERSIST, non-retryable) and keeps the in-memory task at its last
+  // LEGAL status — the failure is never masked as a provider error, and the
+  // run never continues with an unmirrorable lifecycle (fail-closed).
+  const failLocal = (error: unknown): AssistRunResult => {
+    const failed: AssistState = {
+      ...state,
+      phase: "error",
+      progressNote: null,
+      error: localPersistFailure(error),
+    };
+    onUpdate(failed);
+    return { taskId, state: failed };
+  };
+
+  try {
+    await persistTask(gateway, task);
+  } catch (error) {
+    return failLocal(error);
+  }
   onUpdate(state);
 
   task = transitionAiTask(task, "queued", { now: now() });
-  await persistTask(gateway, task);
+  try {
+    await persistTask(gateway, task);
+  } catch (error) {
+    return failLocal(error);
+  }
   task = transitionAiTask(task, "running", { now: now() });
-  await persistTask(gateway, task);
+  try {
+    await persistTask(gateway, task);
+  } catch (error) {
+    return failLocal(error);
+  }
 
   const finish = async (next: AssistState, status: "reviewable" | "failed" | "cancelled") => {
     // The frozen state machine requires running/partial -> validating ->
@@ -270,7 +315,21 @@ export async function runFieldAssist(options: RunAssistOptions): Promise<AssistR
     } else {
       task = transitionAiTask(task, status, { now: now() });
     }
-    await persistTask(gateway, task);
+    try {
+      await persistTask(gateway, task);
+    } catch (error) {
+      // Terminal persist failed: the task keeps its last legal in-memory
+      // status, the panel shows a local-storage error (not a provider error),
+      // and the computed candidates stay attached to the returned state.
+      const failed: AssistState = {
+        ...next,
+        phase: "error",
+        progressNote: null,
+        error: localPersistFailure(error),
+      };
+      onUpdate(failed);
+      return { taskId, state: failed };
+    }
     onUpdate(next);
     return { taskId, state: next };
   };

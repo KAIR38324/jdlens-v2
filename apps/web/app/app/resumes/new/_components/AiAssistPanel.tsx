@@ -9,6 +9,7 @@ import {
   candidateAdoptability,
   commitAssistTask,
   idleAssistState,
+  LOCAL_PERSIST_ERROR_CODE,
   runFieldAssist,
   type AssistCandidate,
   type AssistState,
@@ -87,7 +88,27 @@ export function AiAssistPanel({
   const accept = async (text: string) => {
     request.onAccept(text);
     if (taskIdRef.current) {
-      await commitAssistTask(gateway, taskIdRef.current);
+      // WR-03: a commit-stage persistence failure must not throw past the
+      // panel. The adopted text is already in the draft (user's explicit
+      // action stands); the panel stays open with a visible LOCAL_PERSIST
+      // error so the dishonest "committed" state is never implied.
+      try {
+        await commitAssistTask(gateway, taskIdRef.current);
+      } catch (error) {
+        setState((prev) => ({
+          ...prev,
+          phase: "error",
+          progressNote: null,
+          error: {
+            code: LOCAL_PERSIST_ERROR_CODE,
+            message: `采用内容已写入草稿，但 AI 任务状态无法写入本地存储：${
+              error instanceof Error ? error.message : "未知错误"
+            }。`,
+            retryable: false,
+          },
+        }));
+        return;
+      }
     }
     onClose();
   };
@@ -154,10 +175,16 @@ export function AiAssistPanel({
 
       {state.phase === "error" && state.error ? (
         <div className="jd-alert" data-tone="danger" role="alert">
-          <span className="jd-alert__label">生成失败</span>
+          <span className="jd-alert__label">
+            {state.error.code === LOCAL_PERSIST_ERROR_CODE ? "本地保存失败" : "生成失败"}
+          </span>
           <p className="mt-1 text-sm">
             {state.error.message}（{state.error.code}）
-            {state.error.retryable ? " · 可以重试" : " · 请检查 AI 配置或网络"}
+            {state.error.retryable
+              ? " · 可以重试"
+              : state.error.code === LOCAL_PERSIST_ERROR_CODE
+                ? " · 请检查浏览器本地存储是否可用"
+                : " · 请检查 AI 配置或网络"}
           </p>
         </div>
       ) : null}

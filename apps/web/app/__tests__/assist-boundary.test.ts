@@ -18,6 +18,7 @@ import {
   candidateAdoptability,
   commitAssistTask,
   evidenceRefResolves,
+  LOCAL_PERSIST_ERROR_CODE,
   runFieldAssist,
   type AssistCandidate,
   type AssistEvidenceRef,
@@ -248,5 +249,107 @@ describe("B-03 任务归属：runFieldAssist 显式返回 taskId", () => {
     await commitAssistTask(gateway as never, resultA.taskId);
     expect((rows.get(resultA.taskId)!.payload as unknown as AiTaskState).status).toBe("committed");
     expect((rows.get(runB.taskId)!.payload as unknown as AiTaskState).status).toBe("reviewable");
+  });
+});
+
+describe("WR-03 持久化错误边界：saveTaskState 各阶段注入失败", () => {
+  function makeFailingGateway(failOnCalls: ReadonlySet<number>) {
+    const rows = new Map<string, TaskStateRow>();
+    let call = 0;
+    return {
+      rows,
+      gateway: {
+        saveTaskState: async (row: TaskStateRow) => {
+          call += 1;
+          if (failOnCalls.has(call)) throw new Error("IndexedDB quota exceeded");
+          rows.set(row.id, { ...row, updatedAt: new Date().toISOString() });
+          return row;
+        },
+        getTaskState: async (id: string) => rows.get(id),
+        listTaskStates: async (kind?: string) =>
+          [...rows.values()].filter((row) => !kind || row.kind === kind),
+      },
+    };
+  }
+
+  it("created 阶段持久化失败：fail-closed 不调用 provider，落到 LOCAL_PERSIST 错误态", async () => {
+    const { gateway, rows } = makeFailingGateway(new Set([1]));
+    let providerCalled = false;
+    const updates: AssistState[] = [];
+    const run = await runFieldAssist({
+      ...BASE_OPTIONS,
+      client: fakeClient(async () => {
+        providerCalled = true;
+        return { candidates: [], missingQuestions: [] } as ResumeFieldAssistResult;
+      }),
+      gateway: gateway as never,
+      onUpdate: (state) => updates.push(state),
+    });
+    expect(providerCalled).toBe(false);
+    expect(run.state.phase).toBe("error");
+    expect(run.state.error?.code).toBe(LOCAL_PERSIST_ERROR_CODE);
+    expect(run.state.error?.retryable).toBe(false);
+    expect(updates.at(-1)?.phase).toBe("error");
+    expect(rows.size).toBe(0);
+  });
+
+  it("running 阶段持久化失败：中断运行，错误与 provider 失败可区分", async () => {
+    const { gateway } = makeFailingGateway(new Set([3]));
+    let providerCalled = false;
+    const run = await runFieldAssist({
+      ...BASE_OPTIONS,
+      client: fakeClient(async () => {
+        providerCalled = true;
+        return { candidates: [], missingQuestions: [] } as ResumeFieldAssistResult;
+      }),
+      gateway: gateway as never,
+    });
+    expect(providerCalled).toBe(false);
+    expect(run.state.phase).toBe("error");
+    expect(run.state.error?.code).toBe(LOCAL_PERSIST_ERROR_CODE);
+    expect(run.state.error?.message).toContain("本地存储");
+  });
+
+  it("reviewable 终态持久化失败：保留最后合法内存状态与候选，报 LOCAL_PERSIST", async () => {
+    const { gateway, rows } = makeFailingGateway(new Set([4]));
+    const run = await runFieldAssist({
+      ...BASE_OPTIONS,
+      client: fakeClient(async () => ({
+        candidates: [candidate({ evidenceLevel: "E1", evidenceRefs: EVIDENCE, text: "保留下来的候选。" })],
+        missingQuestions: [],
+      } as ResumeFieldAssistResult)),
+      gateway: gateway as never,
+    });
+    expect(run.state.phase).toBe("error");
+    expect(run.state.error?.code).toBe(LOCAL_PERSIST_ERROR_CODE);
+    // 候选不随持久化失败静默丢弃
+    expect(run.state.candidates.map((c) => c.text)).toContain("保留下来的候选。");
+    // 最后一次成功持久化的是 running 状态（合法迁移序列未被破坏）
+    expect((rows.get(run.taskId)!.payload as unknown as AiTaskState).status).toBe("running");
+  });
+
+  it("commit 阶段持久化失败：错误显式传播，任务保持 reviewable 不被伪提交", async () => {
+    const { gateway, rows } = makeGateway();
+    const run = await runFieldAssist({
+      ...BASE_OPTIONS,
+      client: fakeClient(async () => ({
+        candidates: [candidate({ evidenceLevel: "E1", evidenceRefs: EVIDENCE })],
+        missingQuestions: [],
+      } as ResumeFieldAssistResult)),
+      gateway: gateway as never,
+    });
+    expect((rows.get(run.taskId)!.payload as unknown as AiTaskState).status).toBe("reviewable");
+
+    const failingGateway = {
+      ...gateway,
+      saveTaskState: async () => {
+        throw new Error("IndexedDB quota exceeded");
+      },
+    };
+    await expect(commitAssistTask(failingGateway as never, run.taskId)).rejects.toThrow(
+      "IndexedDB quota exceeded",
+    );
+    // 失败不是伪提交：行保持 reviewable
+    expect((rows.get(run.taskId)!.payload as unknown as AiTaskState).status).toBe("reviewable");
   });
 });
