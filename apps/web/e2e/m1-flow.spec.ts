@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { emptyEntityCollection } from "@jdlens/domain";
-import { packBackupPackage } from "@jdlens/local-data";
+import { DEFAULT_BACKUP_BUDGETS, packBackupPackage } from "@jdlens/local-data";
+import { unzipSync } from "fflate";
 import {
   MOCK_SCENARIO_KEY,
   createMasterViaWizard,
@@ -281,6 +282,16 @@ test.describe("M1 核心闭环", () => {
       resumes,
     } as unknown as Parameters<typeof packBackupPackage>[0];
     const { bytes } = await packBackupPackage(entities, { appVersion: "2.0.0" });
+
+    // IN-02: corpus is deterministic (seeded PRNG); assert the archive sits
+    // inside every budget before upload so the test exercises the happy path
+    // rather than tripping a budget guard by accident.
+    const packedEntries = unzipSync(bytes);
+    const uncompressedTotal = Object.values(packedEntries).reduce((sum, entry) => sum + entry.length, 0);
+    expect(bytes.length).toBeLessThanOrEqual(DEFAULT_BACKUP_BUDGETS.maxCompressedBytes);
+    expect(Object.keys(packedEntries).length).toBeLessThanOrEqual(DEFAULT_BACKUP_BUDGETS.maxEntries);
+    expect(uncompressedTotal).toBeLessThanOrEqual(DEFAULT_BACKUP_BUDGETS.maxTotalUncompressedBytes);
+    expect(uncompressedTotal / bytes.length).toBeLessThanOrEqual(DEFAULT_BACKUP_BUDGETS.maxCompressionRatio);
 
     await page.goto("/app/data");
     // Main-thread heartbeat: a 20ms interval whose counter must keep
@@ -563,13 +574,33 @@ test.describe("API-02 Mock 与 AI 候选审核", () => {
 // B-04 heartbeat test helpers
 // ---------------------------------------------------------------------------
 
-/** Varied pseudo-random text (~targetBytes UTF-8) so the zip ratio stays < 100x. */
-function buildLargeVariedText(targetBytes: number): string {
+/**
+ * Deterministic varied text (~targetBytes UTF-8) so the zip ratio stays
+ * < 100x (IN-02): a seeded mulberry32 PRNG replaces Math.random — the corpus
+ * is byte-identical on every run, so the heartbeat test never flakes on an
+ * unlucky highly-compressible draw.
+ */
+function mulberry32(seed: number): () => number {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function buildLargeVariedText(targetBytes: number, seed = 20260828): string {
+  const random = mulberry32(seed);
+  const alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
   const parts: string[] = [];
   let size = 0;
   let i = 0;
   while (size < targetBytes) {
-    const part = `第${i}段：可观测性、分布式追踪、简历正文与项目描述 ${Math.random().toString(36).slice(2)}。\n`;
+    let token = "";
+    for (let j = 0; j < 11; j += 1) token += alphabet[Math.floor(random() * alphabet.length)];
+    const part = `第${i}段：可观测性、分布式追踪、简历正文与项目描述 ${token}。\n`;
     parts.push(part);
     size += part.length * 3; // CJK ≈ 3 bytes UTF-8
     i += 1;
