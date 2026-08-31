@@ -8,6 +8,7 @@ import {
   dismissDraftDialog,
   expectNoHorizontalOverflow,
   seedAiProvider,
+  waitForWizardDraftTaskId,
   watchConsoleErrors,
 } from "./helpers";
 
@@ -364,8 +365,10 @@ test.describe("M1 核心闭环", () => {
 });
 
 test.describe("API-02 Mock 与 AI 候选审核", () => {
-  test("9. Mock 成功 / 错误 / 取消，候选未经确认不写入", async ({ page }) => {
-    // 成功：候选出现，未采用前不写入
+  test("9. Mock 成功流：候选出现且未经确认不写入；fixture 证据不可解析时 fail-safe（F-R2-B02）", async ({ page }) => {
+    // 真实 mock-server SSE 成功流：候选完整出现，但 fixture 证据指向冻结
+    // fixture 实体而非本次向导的真实 taskId——按可验证证据语义全部 blocked，
+    // 不提供任何写入口径（这正是事实安全边界在真实浏览器中的负向证明）。
     await page.addInitScript(
       ([key]) => window.localStorage.setItem(key as string, "api-02-stream-complete"),
       [MOCK_SCENARIO_KEY],
@@ -384,9 +387,76 @@ test.describe("API-02 Mock 与 AI 候选审核", () => {
     await expect(reviewRegion.getByText(/AI 候选 · 证据等级/).first()).toBeVisible({ timeout: 15000 });
     // 未经确认不写入草稿
     await expect(page.getByRole("textbox", { name: "个人总结" })).toHaveValue("");
-    // 采用第一条候选 → 写入
-    await reviewRegion.getByRole("button", { name: "采用" }).first().click();
-    await expect(page.getByRole("textbox", { name: "个人总结" })).not.toHaveValue("");
+    // fixture 证据引用无法解析到本次 factualContext：无任何采用入口
+    await expect(reviewRegion.getByRole("button", { name: "采用", exact: true })).toHaveCount(0);
+    await expect(reviewRegion.getByRole("button", { name: "编辑后采用" })).toHaveCount(0);
+    await expect(page.getByRole("textbox", { name: "个人总结" })).toHaveValue("");
+  });
+
+  test("9a. 注入可解析证据的候选：显式采用后写入（F-R2-B02 正向）", async ({ page }) => {
+    await page.goto("/app/resumes/new");
+    await dismissDraftDialog(page);
+    await seedAiProvider(page);
+    await page.reload();
+    await dismissDraftDialog(page);
+    await page.getByLabel("母版名称").fill("AI 母版");
+    await page.getByLabel("姓名").fill("王五");
+    await page.getByLabel("个人总结").fill("我主导订单系统重构，负责核心链路稳定性治理。");
+    // 等自动保存落库，拿真实 taskId 作为证据 entityId
+    const taskId = await waitForWizardDraftTaskId(page);
+
+    const events = [
+      { eventId: "00000001-0000-4000-8000-000000000000", sequence: 0, type: "started", requestId: "11111111-1111-4111-8111-111111111111", capability: "API-02", timestamp: "2026-08-27T08:00:00Z" },
+      {
+        eventId: "00000002-0000-4000-8000-000000000000", sequence: 1, type: "completed", requestId: "11111111-1111-4111-8111-111111111111", capability: "API-02", timestamp: "2026-08-27T08:00:01Z",
+        data: {
+          candidates: [
+            {
+              candidateId: "66666666-6666-4666-8666-666666666669",
+              text: "五年全栈经验，主导订单系统重构，P99 延迟降低 42%。",
+              evidenceRefs: [
+                { entityType: "resume", entityId: taskId, itemId: null, fieldPath: "/basics/summary", quote: "订单系统重构", range: null },
+              ],
+              evidenceLevel: "E1",
+              rationale: "基于你已填写的事实提炼。",
+              warnings: [],
+            },
+          ],
+          missingQuestions: [],
+        },
+        provider: "kimi", model: "mock-model", promptVersion: "2.0.0-prompt.1",
+        usage: { inputTokens: 10, outputTokens: 20, totalTokens: 30 },
+      },
+    ];
+    const sseBody = events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join("");
+    await page.route("**/api/v2/ai/resume-fields:assist", async (route) => {
+      await route.fulfill({
+        status: 200,
+        headers: {
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache",
+          "X-Contract-Version": "2.0.0",
+          "X-Request-Id": "11111111-1111-4111-8111-111111111111",
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Expose-Headers": "X-Contract-Version, X-Request-Id",
+        },
+        body: sseBody,
+      });
+    });
+
+    await page.getByRole("button", { name: "让 AI 给出候选" }).first().click();
+    await page.getByRole("button", { name: "生成候选" }).click();
+    const reviewRegion = page.getByRole("region", { name: /AI 候选审核区/ });
+    await expect(reviewRegion.getByText(/AI 候选 · 证据等级 E1/)).toBeVisible({ timeout: 15000 });
+    // 未经确认不写入草稿（仍是用户原文）
+    await expect(page.getByRole("textbox", { name: "个人总结" })).toHaveValue(
+      "我主导订单系统重构，负责核心链路稳定性治理。",
+    );
+    // 证据可解析 → 采用是显式动作，采用后写入
+    await reviewRegion.getByRole("button", { name: "采用", exact: true }).click();
+    await expect(page.getByRole("textbox", { name: "个人总结" })).toHaveValue(
+      "五年全栈经验，主导订单系统重构，P99 延迟降低 42%。",
+    );
   });
 
   test("9b. Mock 错误：结构化失败呈现，流程可继续", async ({ page }) => {
@@ -440,38 +510,7 @@ test.describe("API-02 Mock 与 AI 候选审核", () => {
     await page.getByLabel("个人总结").fill("我主导订单系统重构，负责核心链路稳定性治理。");
 
     // 等待自动保存落库后读取真实 taskId
-    const readWizardTaskId = () =>
-      page.evaluate(async () => {
-        const db = await new Promise<IDBDatabase>((resolve, reject) => {
-          const request = indexedDB.open("jdlens-business-v2");
-          request.onsuccess = () => resolve(request.result);
-          request.onerror = () => reject(request.error);
-        });
-        try {
-          return await new Promise<string | null>((resolve, reject) => {
-            const tx = db.transaction("taskStates", "readonly");
-            const request = tx.objectStore("taskStates").getAll();
-            request.onsuccess = () => {
-              const row = (request.result as { id: string; kind: string }[]).find(
-                (r) => r.kind === "wizardDraft",
-              );
-              resolve(row?.id ?? null);
-            };
-            request.onerror = () => reject(request.error);
-          });
-        } finally {
-          db.close();
-        }
-      });
-    let taskId: string | null = null;
-    await expect
-      .poll(async () => {
-        taskId = await readWizardTaskId();
-        return taskId;
-      }, { timeout: 15000 })
-      .not.toBeNull();
-    if (!taskId) throw new Error("wizardDraft taskState 未在自动保存后出现");
-    const wizardTaskId: string = taskId;
+    const wizardTaskId = await waitForWizardDraftTaskId(page);
 
     // Inject a legal API-02 SSE stream with E3 / unknown / E2 candidates and
     // missingQuestions via route interception (frozen fixtures stay untouched).

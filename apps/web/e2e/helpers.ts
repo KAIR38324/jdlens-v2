@@ -138,3 +138,45 @@ export function watchConsoleErrors(page: Page): { errors: string[] } {
   page.on("pageerror", (error) => errors.push(String(error)));
   return { errors };
 }
+
+/**
+ * Reads the in-progress wizardDraft taskId from the business IndexedDB.
+ * Returns null when no draft row exists yet (autosave may still be pending).
+ */
+export async function readWizardDraftTaskId(page: Page): Promise<string | null> {
+  return page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("jdlens-business-v2");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      return await new Promise<string | null>((resolve, reject) => {
+        const tx = db.transaction("taskStates", "readonly");
+        const request = tx.objectStore("taskStates").getAll();
+        request.onsuccess = () => {
+          const row = (request.result as { id: string; kind: string }[]).find(
+            (r) => r.kind === "wizardDraft",
+          );
+          resolve(row?.id ?? null);
+        };
+        request.onerror = () => reject(request.error);
+      });
+    } finally {
+      db.close();
+    }
+  });
+}
+
+/** Polls until the wizardDraft row has been autosaved; returns its taskId. */
+export async function waitForWizardDraftTaskId(page: Page, timeout = 15000): Promise<string> {
+  let taskId: string | null = null;
+  await expect
+    .poll(async () => {
+      taskId = await readWizardDraftTaskId(page);
+      return taskId;
+    }, { timeout })
+    .not.toBeNull();
+  if (!taskId) throw new Error("wizardDraft taskState 未在自动保存后出现");
+  return taskId;
+}
