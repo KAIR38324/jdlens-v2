@@ -103,6 +103,64 @@ test.describe("M1 核心闭环", () => {
     await expect(reopened.getByLabel("姓名")).toHaveValue("复审重开");
   });
 
+  test("2e. 两个标签页编辑同一草稿：后写者冲突转为只读，绝不静默覆盖（F-R2-B04）", async ({ context, page }) => {
+    // 标签页 A：创建草稿并等待自动保存
+    // （姓名必填非空——冻结 WizardDraft schema 的 ResumeContent 引用要求
+    // fullName minLength 1，否则草稿行在恢复时按 schema 校验被跳过）
+    await page.goto("/app/resumes/new");
+    await dismissDraftDialog(page);
+    await page.getByLabel("母版名称").fill("双标签母版");
+    await page.getByLabel("姓名").fill("标签页A");
+    await expect(page.getByText(/草稿已保存/)).toBeVisible({ timeout: 15000 });
+    // 硬门：确认草稿行已提交且对新连接可见（新开的 evaluate 使用新连接）
+    await expect
+      .poll(async () => {
+        return page.evaluate(async () => {
+          const db = await new Promise<IDBDatabase>((resolve, reject) => {
+            const req = indexedDB.open("jdlens-business-v2");
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+          try {
+            return await new Promise<number>((resolve) => {
+              const tx = db.transaction("taskStates", "readonly");
+              const req = tx.objectStore("taskStates").getAll();
+              req.onsuccess = () =>
+                resolve((req.result as { kind: string }[]).filter((r) => r.kind === "wizardDraft").length);
+            });
+          } finally {
+            db.close();
+          }
+        });
+      }, { timeout: 15000 })
+      .toBe(1);
+
+    // 标签页 B：恢复同一草稿并修改姓名
+    const tabB = await context.newPage();
+    await tabB.goto("/app/resumes/new");
+    const dialogB = tabB.getByRole("dialog");
+    await expect(dialogB).toBeVisible({ timeout: 15000 });
+    await dialogB.getByRole("button", { name: "继续上次草稿" }).click();
+    await expect(tabB.getByLabel("母版名称")).toHaveValue("双标签母版");
+    await tabB.getByLabel("姓名").fill("标签页B");
+    await expect(tabB.getByText(/草稿已保存/)).toBeVisible({ timeout: 15000 });
+
+    // 标签页 A：B 的写入广播到达后转为只读（或下一次保存 CAS 冲突）
+    await expect(page.getByText(/草稿已在其他标签页被修改/)).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("button", { name: "重新载入最新草稿" })).toBeVisible();
+    // 只读：编辑区整体进入 inert，A 无法再产生写入（patchDraft 亦为 no-op）
+    await expect(page.locator("div[inert]").first()).toBeAttached();
+
+    // A 重新载入后看到 B 的版本，双方的修改都未被覆盖丢失
+    await page.getByRole("button", { name: "重新载入最新草稿" }).click();
+    const dialogA = page.getByRole("dialog");
+    await expect(dialogA).toBeVisible();
+    await dialogA.getByRole("button", { name: "继续上次草稿" }).click();
+    await expect(page.getByLabel("母版名称")).toHaveValue("双标签母版");
+    await expect(page.getByLabel("姓名")).toHaveValue("标签页B");
+    await tabB.close();
+  });
+
   test("3. 丢弃草稿后从零开始", async ({ page }) => {
     await page.goto("/app/resumes/new");
     await dismissDraftDialog(page);

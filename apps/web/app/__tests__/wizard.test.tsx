@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Resume, WizardDraft } from "@jdlens/contract-client/generated";
 import { createWizardDraft } from "@jdlens/domain";
 import type { TaskStateRow } from "@jdlens/local-data";
+import { TaskStateConflictError } from "@jdlens/local-data";
 import type { AssistCandidate } from "../app/resumes/new/_lib/assist";
 
 const stubs = vi.hoisted(() => {
@@ -54,6 +55,18 @@ vi.mock("../app/_lib/runtime", () => {
       stubs.taskStates.set(row.id, { ...row, updatedAt: new Date().toISOString() });
       return row;
     },
+    // CAS 语义与真实 BusinessGateway.saveTaskStateCAS 一致：expected 不匹配即拒绝
+    saveTaskStateCAS: async (row: Omit<TaskStateRow, "updatedAt">, expected: string | null) => {
+      const existing = stubs.taskStates.get(row.id);
+      const current = existing?.updatedAt ?? null;
+      if (current !== expected) {
+        throw new TaskStateConflictError(row.id, expected, current);
+      }
+      const stamped = { ...row, updatedAt: new Date().toISOString() };
+      stubs.taskStates.set(row.id, stamped);
+      return stamped;
+    },
+    subscribeBroadcast: () => () => {},
     getTaskState: async (id: string) => stubs.taskStates.get(id),
     deleteTaskState: async (id: string) => stubs.taskStates.delete(id),
     listTaskStates: async (kind?: string) =>
@@ -117,6 +130,48 @@ describe("七步向导（F02）", () => {
     expect(screen.getByText(/已保存|保存中/)).toBeTruthy();
   });
 
+  it("跨标签冲突：其他标签页写入后本页只读，绝不静默覆盖（F-R2-B04）", async () => {
+    render(<WizardClient />);
+    const nameInput = await screen.findByLabelText(/母版名称/);
+    fireEvent.change(nameInput, { target: { value: "本标签页的母版" } });
+    await waitFor(() => {
+      const rows = [...stubs.taskStates.values()].filter((row) => row.kind === "wizardDraft");
+      expect(rows.length).toBe(1);
+    });
+    const rowId = [...stubs.taskStates.values()].find((row) => row.kind === "wizardDraft")!.id;
+
+    // 模拟另一个标签页写入了同一草稿（updatedAt 已前进）
+    const otherTab = createWizardDraft("2026-08-01T00:00:00.000Z", {
+      masterResumeName: "另一标签页的母版",
+      templateId: "template-ats",
+    });
+    stubs.taskStates.set(rowId, {
+      id: rowId,
+      kind: "wizardDraft",
+      status: "in-progress",
+      updatedAt: "2099-01-01T00:00:00.000Z",
+      expiresAt: otherTab.expiresAt,
+      payload: otherTab as unknown as Record<string, unknown>,
+    });
+
+    // 本页继续编辑 → CAS 冲突 → 只读提示，且存储行不被覆盖
+    fireEvent.change(screen.getByLabelText(/姓名/), { target: { value: "张三" } });
+    expect(await screen.findByText(/草稿已在其他标签页被修改/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "重新载入最新草稿" })).toBeTruthy();
+    const stored = stubs.taskStates.get(rowId)!;
+    expect(stored.updatedAt).toBe("2099-01-01T00:00:00.000Z");
+    expect((stored.payload as unknown as WizardDraft).masterResumeName).toBe("另一标签页的母版");
+
+    // 只读状态下后续编辑不再产生任何写入
+    const callsBefore = stubs.taskStates.size;
+    fireEvent.change(screen.getByLabelText(/姓名/), { target: { value: "李四" } });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(stubs.taskStates.size).toBe(callsBefore);
+    expect((stubs.taskStates.get(rowId)!.payload as unknown as WizardDraft).content.basics.fullName).toBe(
+      (otherTab.content.basics.fullName),
+    );
+  });
+
   it("输入后立即卸载组件（站内跳转），最后修改仍写入 taskStates", async () => {
     const view = render(<WizardClient />);
     const nameInput = await screen.findByLabelText(/母版名称/);
@@ -137,7 +192,7 @@ describe("七步向导（F02）", () => {
     expect(dialog.textContent).toContain("未完成的母版");
     fireEvent.click(screen.getByRole("button", { name: "继续上次草稿" }));
     // 恢复到第 3 步（currentStep=2），点击步骤 1 后字段值仍在
-    expect(screen.getByRole("button", { name: /3\. 项目经历/ })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /3\. 项目经历/ })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /1\. 目标与基本信息/ }));
     expect((await screen.findByLabelText(/母版名称/)) as HTMLInputElement).toHaveProperty(
       "value",

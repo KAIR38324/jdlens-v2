@@ -98,7 +98,7 @@ export type {
   UpdateResult,
 } from "./types.js";
 
-export { RestoreNeedsDecisionError, RestoreIntegrityError } from "./gateways/business.js";
+export { RestoreNeedsDecisionError, RestoreIntegrityError, TaskStateConflictError } from "./gateways/business.js";
 
 export {
   DEFAULT_BACKUP_BUDGETS,

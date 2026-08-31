@@ -36,6 +36,30 @@ export async function saveDraft(
   });
 }
 
+/**
+ * Cross-tab compare-and-swap save (F-R2-B04). Commits only when the stored
+ * row's updatedAt equals `expectedUpdatedAt` (null = caller expects no row
+ * yet); a mismatch throws TaskStateConflictError instead of silently
+ * overwriting the other tab's work. Returns the committed row stamp.
+ */
+export async function saveDraftCAS(
+  gateway: BusinessGateway,
+  draft: WizardDraft,
+  expectedUpdatedAt: string | null,
+): Promise<string> {
+  const stamped = await gateway.saveTaskStateCAS(
+    {
+      id: draft.taskId,
+      kind: "wizardDraft",
+      status: "in-progress",
+      expiresAt: draft.expiresAt,
+      payload: draft as unknown as Record<string, unknown>,
+    },
+    expectedUpdatedAt,
+  );
+  return stamped.updatedAt;
+}
+
 /** Terminal state after the completion transaction created the resume. */
 export async function markDraftCommitted(
   gateway: BusinessGateway,

@@ -15,6 +15,7 @@ import {
   getContractClient,
   getSecretsGateway,
 } from "../../../_lib/runtime";
+import { TaskStateConflictError } from "@jdlens/local-data";
 import { DEFAULT_TEMPLATE_ID } from "../../../_lib/templates";
 import { Dialog } from "../../../_components/Dialog";
 import { useToast } from "../../../_components/Toast";
@@ -23,6 +24,7 @@ import {
   loadResumableDrafts,
   markDraftCommitted,
   saveDraft,
+  saveDraftCAS,
 } from "../_lib/draft-storage";
 import { AiAssistPanel } from "./AiAssistPanel";
 import { StepBasics } from "./StepBasics";
@@ -104,6 +106,9 @@ export function WizardClient() {
 
   const startNew = useCallback(() => {
     const now = new Date().toISOString();
+    lastPersistedStampRef.current = null;
+    conflictedRef.current = false;
+    setConflicted(false);
     setDraft(createWizardDraft(now, { templateId: DEFAULT_TEMPLATE_ID }));
     setPhase("editing");
   }, []);
@@ -117,31 +122,69 @@ export function WizardClient() {
   // the pending snapshot so refresh, crash-adjacent navigation and SPA
   // transitions never strand the last edit. "已保存" is only shown after a
   // write actually completed.
+  //
+  // Cross-tab safety (F-R2-B04): saves are compare-and-swap on the stored
+  // row's updatedAt. A conflict (another tab wrote first) or a
+  // taskstate-revision broadcast for THIS draft switches the page to
+  // read-only — the other tab's work is never silently overwritten.
   // ---------------------------------------------------------------------
   const latestDraftRef = useRef<WizardDraft | null>(null);
   const dirtyRef = useRef(false);
   const inFlightRef = useRef(false);
+  /** updatedAt stamp this tab last persisted/read; null = no row yet. */
+  const lastPersistedStampRef = useRef<string | null>(null);
+  const conflictedRef = useRef(false);
+  const [conflicted, setConflicted] = useState(false);
+
+  const markConflicted = useCallback(() => {
+    conflictedRef.current = true;
+    setConflicted(true);
+  }, []);
 
   const flushDraft = useCallback(async () => {
-    if (inFlightRef.current) return;
+    if (inFlightRef.current || conflictedRef.current) return;
     inFlightRef.current = true;
     try {
       while (dirtyRef.current && latestDraftRef.current) {
+        if (conflictedRef.current) break;
         const snapshot = latestDraftRef.current;
         dirtyRef.current = false;
         try {
-          await saveDraft(gateway, snapshot);
+          const stamp = await saveDraftCAS(gateway, snapshot, lastPersistedStampRef.current);
+          lastPersistedStampRef.current = stamp;
           if (!dirtyRef.current) setSaveState("saved");
-        } catch {
+        } catch (error) {
           dirtyRef.current = true;
-          setSaveState("failed");
+          if (error instanceof TaskStateConflictError) {
+            // 其他标签页已修改同一草稿：转为只读，内容保留在内存，绝不覆盖
+            markConflicted();
+            setSaveState("idle");
+          } else {
+            setSaveState("failed");
+          }
           break;
         }
       }
     } finally {
       inFlightRef.current = false;
     }
-  }, [gateway]);
+  }, [gateway, markConflicted]);
+
+  // Another tab writing THIS draft switches this page to read-only, even if
+  // this tab has no pending save to hit the CAS conflict.
+  const editingTaskId = phase === "editing" && draft ? draft.taskId : null;
+  useEffect(() => {
+    if (!editingTaskId) return;
+    return gateway.subscribeBroadcast((message) => {
+      if (
+        message.kind === "taskstate-revision" &&
+        message.taskKind === "wizardDraft" &&
+        message.taskId === editingTaskId
+      ) {
+        markConflicted();
+      }
+    });
+  }, [gateway, editingTaskId, markConflicted]);
 
   useEffect(() => {
     const flush = () => {
@@ -161,6 +204,9 @@ export function WizardClient() {
 
   const patchDraft = useCallback(
     (fn: (d: WizardDraft) => WizardDraft) => {
+      // Read-only after a cross-tab conflict: edits stay blocked until the
+      // user explicitly reloads the latest draft (F-R2-B04).
+      if (conflictedRef.current) return;
       setDraft((prev) => {
         if (!prev) return prev;
         const next = { ...fn(prev), updatedAt: new Date().toISOString() };
@@ -194,7 +240,7 @@ export function WizardClient() {
   };
 
   const create = async () => {
-    if (!draft || creating) return;
+    if (!draft || creating || conflictedRef.current) return;
     setCreating(true);
     try {
       // Flush the pending auto-save first so the committed draft row is fresh.
@@ -254,8 +300,16 @@ export function WizardClient() {
               onClick={() => {
                 const latest = resumable[0];
                 if (!latest) return;
-                setDraft(latest);
-                setPhase("editing");
+                // Seed the CAS stamp from the stored row so this tab's first
+                // save conflicts if another tab writes in between (F-R2-B04).
+                void (async () => {
+                  const row = await gateway.getTaskState(latest.taskId);
+                  lastPersistedStampRef.current = row?.updatedAt ?? null;
+                  conflictedRef.current = false;
+                  setConflicted(false);
+                  setDraft(latest);
+                  setPhase("editing");
+                })();
               }}
             >
               继续上次草稿
@@ -291,6 +345,25 @@ export function WizardClient() {
           {saveState === "failed" ? "（内容仍在内存中，请勿关闭页面）" : ""}
         </p>
       </div>
+
+      {conflicted ? (
+        <div className="jd-alert mt-4" data-tone="danger" role="alert">
+          <span className="jd-alert__label">草稿已在其他标签页被修改</span>
+          <p className="mt-1 text-sm">
+            为避免两个标签页互相覆盖，本页已转为只读；你在本页的未保存修改仍保留在内存中。
+            重新载入后将看到最新版本并恢复编辑。
+          </p>
+          <button
+            type="button"
+            className="jd-btn jd-btn--secondary mt-3"
+            onClick={() => window.location.reload()}
+          >
+            重新载入最新草稿
+          </button>
+        </div>
+      ) : null}
+
+      <div inert={conflicted || undefined}>
 
       <nav aria-label="向导步骤" className="mt-6">
         <ol className="flex flex-wrap gap-1">
@@ -378,6 +451,7 @@ export function WizardClient() {
         >
           下一步
         </button>
+      </div>
       </div>
     </div>
   );

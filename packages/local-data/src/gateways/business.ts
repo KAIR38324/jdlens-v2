@@ -28,6 +28,7 @@ import { SEARCH_INDEX_VERSION, buildSearchTokens, queryTokens } from "@jdlens/do
 import { BusinessDatabase, type BusinessDatabaseOptions } from "../db/business.js";
 import {
   createRevisionBroadcaster,
+  type BroadcastHandler,
   type RevisionBroadcaster,
 } from "../broadcast.js";
 import {
@@ -73,6 +74,24 @@ export class RestoreIntegrityError extends Error {
   constructor(readonly issues: readonly string[]) {
     super(`Restore verification failed: ${issues.slice(0, 3).join("; ")}`);
     this.name = "RestoreIntegrityError";
+  }
+}
+
+/**
+ * Thrown by saveTaskStateCAS when the row's current updatedAt does not match
+ * the caller's expectation — another tab/session wrote first. The write is
+ * refused; nothing is overwritten silently (F-R2-B04).
+ */
+export class TaskStateConflictError extends Error {
+  constructor(
+    readonly taskId: string,
+    readonly expectedUpdatedAt: string | null,
+    readonly actualUpdatedAt: string | null,
+  ) {
+    super(
+      `TaskState conflict for ${taskId}: expected updatedAt ${expectedUpdatedAt ?? "(none)"}, found ${actualUpdatedAt ?? "(none)"}`,
+    );
+    this.name = "TaskStateConflictError";
   }
 }
 
@@ -364,6 +383,51 @@ export class BusinessGateway {
     const stamped: TaskStateRow = { ...row, updatedAt: row.updatedAt ?? this.now() };
     await this.#db.taskStates.put(stamped);
     return stamped;
+  }
+
+  /**
+   * Compare-and-swap variant for shared, long-lived task rows (F-R2-B04).
+   * The write commits only when the row's current updatedAt equals
+   * `expectedUpdatedAt` (null = the caller expects the row to not exist).
+   * A mismatch throws TaskStateConflictError — concurrent tabs never
+   * silently overwrite each other. On success the new stamp is strictly
+   * greater than the previous one (millisecond collisions are bumped) and a
+   * taskstate-revision broadcast tells other tabs to go read-only.
+   */
+  async saveTaskStateCAS(
+    row: Omit<TaskStateRow, "updatedAt">,
+    expectedUpdatedAt: string | null,
+  ): Promise<TaskStateRow> {
+    const stamped = await this.#db.transaction("rw", this.#db.taskStates, async () => {
+      const existing = await this.#db.taskStates.get(row.id);
+      const currentStamp = existing?.updatedAt ?? null;
+      if (currentStamp !== expectedUpdatedAt) {
+        throw new TaskStateConflictError(row.id, expectedUpdatedAt, currentStamp);
+      }
+      const nowStamp = this.now();
+      const nextStamp =
+        currentStamp !== null && nowStamp <= currentStamp
+          ? new Date(Date.parse(currentStamp) + 1).toISOString()
+          : nowStamp;
+      const next: TaskStateRow = { ...row, updatedAt: nextStamp };
+      await this.#db.taskStates.put(next);
+      return next;
+    });
+    this.broadcaster.publish({
+      kind: "taskstate-revision",
+      taskKind: stamped.kind,
+      taskId: stamped.id,
+      updatedAt: stamped.updatedAt,
+    });
+    return stamped;
+  }
+
+  /**
+   * Subscribes to cross-tab broadcasts (entity/taskState revisions,
+   * data-cleared). Returns an unsubscribe function.
+   */
+  subscribeBroadcast(handler: BroadcastHandler): () => void {
+    return this.broadcaster.subscribe(handler);
   }
 
   async getTaskState(id: string): Promise<TaskStateRow | undefined> {

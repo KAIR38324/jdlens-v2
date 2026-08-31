@@ -23,6 +23,12 @@ export type LocalDataBroadcastMessage =
       entityId: string;
     }
   | {
+      kind: "taskstate-revision";
+      taskKind: string;
+      taskId: string;
+      updatedAt: string;
+    }
+  | {
       kind: "data-cleared";
       scope: "business" | "secrets";
     };
