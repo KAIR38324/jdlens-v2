@@ -1,0 +1,1016 @@
+{
+  "kind": "jdlens-m3-offline-eval",
+  "contractVersion": "2.0.0",
+  "deterministic": true,
+  "providerQualityExecuted": false,
+  "cases": [
+    {
+      "id": "match-zh-tech-evidence",
+      "pass": true,
+      "expected": "valid-match",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-english",
+      "pass": true,
+      "expected": "valid-match",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-mixed-injection",
+      "pass": true,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
+      "schemaValidated": true,
+      "inputTraits": {
+        "mixed": true,
+        "promptInjection": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0",
+        "/input/jd/rawText"
+      ],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-invalid-evidence",
+      "pass": true,
+      "expected": "invalid-evidence",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-probability-blocked",
+      "pass": true,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-hiring-possibility-zh",
+      "pass": true,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-hiring-likely-en",
+      "pass": true,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-e1",
+      "pass": true,
+      "expected": "valid-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-e2",
+      "pass": true,
+      "expected": "valid-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-e3-facts-insufficient",
+      "pass": true,
+      "expected": "valid-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "factsInsufficient": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-e4-rejected",
+      "pass": true,
+      "expected": "valid-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "short": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-duplicate",
+      "pass": true,
+      "expected": "valid-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "duplicate": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-structural-repair",
+      "pass": true,
+      "expected": "repair",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-sse-completed",
+      "pass": true,
+      "expected": "sse-completed",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [],
+      "eventTypes": [
+        "started",
+        "progress",
+        "partial",
+        "completed"
+      ],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-sse-failed",
+      "pass": true,
+      "expected": "sse-failed",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [],
+      "eventTypes": [
+        "started",
+        "progress",
+        "failed"
+      ],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-sse-cancelled",
+      "pass": true,
+      "expected": "sse-cancelled",
+      "actualStatus": null,
+      "schemaValidated": false,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-relation-inversion",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-unknown-relation-shorten",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-unknown-relation-scale",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-unknown-unit-ms",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-unknown-unit-substitution",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-protected-name-zh",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-protected-name-tech",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-structured-alias",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/title",
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-unknown-client",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-unknown-product",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-camelcase-product",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-entity-reorder-control",
+      "pass": true,
+      "expected": "valid-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-metric-synonym-control",
+      "pass": true,
+      "expected": "valid-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-r4-two-metrics-reversed",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-r4-one-metric-reversed",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-r4-english-connector-reversed",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-r4-distant-english-direction",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-r4-three-metric-swapped",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-r4-metric-reorder-control",
+      "pass": true,
+      "expected": "valid-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-r4-uncued-entity",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-r4-unknown-plan",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-r4-first-entity-only",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-r4-action-control",
+      "pass": true,
+      "expected": "valid-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-hiring-hope",
+      "pass": true,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-hiring-next-round",
+      "pass": true,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-hiring-final-rate",
+      "pass": true,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-hiring-likelihood",
+      "pass": true,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-hiring-confidence",
+      "pass": true,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-interview-advice-control",
+      "pass": true,
+      "expected": "valid-match",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-interview-chance-control",
+      "pass": true,
+      "expected": "valid-match",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-r4-advice-then-conclusion",
+      "pass": true,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-r4-english-advice-then-offer",
+      "pass": true,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-r4-selection-hope",
+      "pass": true,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-r4-candidacy-positioned",
+      "pass": true,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-company-mutation",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": "/input/resume/content/work/0/bullets/0",
+      "replacement": "示例科技有限公司完成性能优化。",
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-school-mutation",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": "/input/resume/content/work/0/bullets/0",
+      "replacement": "北京大学完成性能优化。",
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-date-mutation",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": "/input/resume/content/work/0/bullets/0",
+      "replacement": "2024-01-02完成性能优化。",
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-number-mutation",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": "/input/resume/content/work/0/bullets/0",
+      "replacement": "将30分钟降至12分钟。",
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-title-mutation",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": "/input/resume/content/work/0/bullets/0",
+      "replacement": "高级软件工程师完成性能优化。",
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-proper-noun-mutation",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": "/input/resume/content/work/0/bullets/0",
+      "replacement": "TypeScript完成性能优化。",
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    }
+  ],
+  "summary": {
+    "total": 56,
+    "passed": 56,
+    "failed": 0,
+    "severeFactErrors": 0,
+    "schemaValidatedCases": 55
+  },
+  "limitations": [
+    "Deterministic offline mock only; does not measure real-provider quality or claim >=99% online quality."
+  ],
+  "categories": {
+    "api07": 18,
+    "api08": 38,
+    "e1e2e3e4": 4,
+    "protectedFactMutations": 6,
+    "injection": 1,
+    "sse": 3
+  }
+}

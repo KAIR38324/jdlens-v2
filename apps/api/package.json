@@ -10,6 +10,7 @@
     "test": "tsx --test src/**/*.test.ts",
     "test:contract": "tsx --test src/**/*.contract.test.ts",
     "eval:m2": "tsx src/m2-eval.ts --write",
+    "eval:m3": "tsx src/m3-eval.ts --write",
     "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js"
   },

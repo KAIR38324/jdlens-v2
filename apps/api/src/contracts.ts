@@ -32,6 +32,14 @@ export type ContractName =
   | "JdAnalysisResult"
   | "API06SuccessResponse"
   | "API06StreamEvent"
+  | "MatchReportRequest"
+  | "MatchReport"
+  | "API07SuccessResponse"
+  | "API07StreamEvent"
+  | "ResumeRewriteRequest"
+  | "ResumeRewriteResult"
+  | "API08SuccessResponse"
+  | "API08StreamEvent"
   | "ErrorEnvelope"
   | "HealthStatus";
 
@@ -67,6 +75,8 @@ export class ContractValidator {
         "ResumeStructureRequest", "ResumeStructureResult", "API04SuccessResponse", "API04StreamEvent",
         "JdFetchRequest", "API05SuccessResponse",
         "JdAnalyzeRequest", "JdAnalysisResult", "API06SuccessResponse", "API06StreamEvent",
+        "MatchReportRequest", "MatchReport", "API07SuccessResponse", "API07StreamEvent",
+        "ResumeRewriteRequest", "ResumeRewriteResult", "API08SuccessResponse", "API08StreamEvent",
         "ErrorEnvelope", "HealthStatus",
       ] as const).map(
         (name) => {
