@@ -1,6 +1,6 @@
 # JDLens V2 M3 后端交付报告
 
-- 状态：PASS（Backend M3 集成二审返修）
+- 状态：PASS（Backend M3 集成三审返修）
 - 工作树：C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3
 - 分支：codex/backend-m3
 - 初始交付起点：a830b0c5621674568aff0296fe52ff1df874ed8b
@@ -8,6 +8,15 @@
 - 契约：冻结 2.0.0，零修改
 
 ## 返修范围
+
+### 三审补充返修（R3）
+
+| R3 阻塞项 | 语义级修复 | 真实路由与 eval 证据 |
+|---|---|---|
+| B-R3-01 量化关系/单位漏放 | 每个数字/量值为锚点，保留方向、比较、from/to 角色与开放式单位；未知关系或单位变化不再以“双空 tuple”等价 | JSON 与 SSE 均拒绝缩短→延长、减半→翻倍、降至→增至及 `ms→s`；允许“批处理耗时/处理时间”同义表达 |
+| B-R3-02 普通专名漏放与 E2 误杀 | request-scoped ledger 对齐结构化字段原值、普通 Title/CamelCase、中文实体边界与别名；不把动词/整段叙述写入 ledger | JSON 与 SSE 均拒绝 Acme→Globex、星河客户→银河客户、飞书→钉钉、Datadog→NewRelic；保留星河计划/核心系统的 E2 重排 |
+| B-R3-03 招聘概率同义绕过 | 招聘 outcome 与 modality 分层并按距离关联；面试行动建议豁免 | JSON 与 SSE 均拒绝录用希望、十拿九稳、下一轮概率、终面通过率、offer likelihood/confidence；允许中英文“面试中有机会提问/Use the interview as a chance…”建议 |
+| eval 与构造面 | 新增独立关系、单位、实体、别名与 outcome/modality 变异矩阵；安全关闭仅存在于 test-only factory | 42 个确定性真实 Fastify 场景；每一类别的 3 个移除防线 control 均失败并有 `severeFactErrors > 0` |
 
 ### 二审补充返修（R2）
 
@@ -48,8 +57,8 @@
 
 - contract HTTP 测试：37/37 通过。
 - API 全量测试：69/69 通过。
-- 离线评测：25/25 通过，severeFactErrors=0。
-- 两次 eval:m3 输出字节级相同；SHA-256：a6bd5e992134c0fc0230d7d2d3dd5f09c09685d0e2abdf487c45f364feabf6c6。
+- 离线评测：42/42 通过，severeFactErrors=0。
+- 两次 eval:m3 输出字节级相同；SHA-256：1f221afcbdb76641554bb47b7ef9195ca527c42631b3b864bbd5158e9457fbf7。
 - 离线 mock 仅测确定性合同与领域安全；不代表真实 Provider 的在线质量，也不宣称任何线上百分比。
 
 最终交付前执行 contracts check、API lint/typecheck/test/test:contract/eval:m3/build、TURBO_FORCE=true 根 check、git diff --check，并确认禁止目录相对返修起点零改动与工作区清洁。M4 未启动；未 merge、rebase 或 push。

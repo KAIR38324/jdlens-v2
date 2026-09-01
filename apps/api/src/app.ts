@@ -24,8 +24,6 @@ export type AppOptions = Readonly<{
   nonAiTimeoutMs?: number;
   fileParser?: FileParserPort;
   webFetcher?: WebFetcherPort;
-  /** Test-only fault injection for proving the M3 offline evaluation detects a removed safety boundary. */
-  m3Safety?: M3SafetyPolicy;
 }>;
 
 function requestId(header: string | string[] | undefined): string {
@@ -83,13 +81,13 @@ function sendError(validator: ContractValidator, id: string, reply: FastifyReply
   return reply.code(response.statusCode).headers(contractHeaders(id)).send(response.body);
 }
 
-export function buildApp(options: AppOptions = {}): FastifyInstance {
+function buildAppInternal(options: AppOptions, m3Safety?: M3SafetyPolicy): FastifyInstance {
   const validator = new ContractValidator();
   const provider = options.provider ?? new OpenAiCompatibleProvider();
   const api01 = new Api01Service(validator, provider);
   const api02 = new Api02Service(validator, provider);
   const aiM2 = new AiM2Service(validator, provider);
-  const aiM3 = new AiM3Service(validator, provider, options.m3Safety);
+  const aiM3 = new AiM3Service(validator, provider, m3Safety);
   const audit = options.auditSink ?? noOpAuditSink;
   const fileParser = options.fileParser ?? { parse: parseResumeFile };
   const webFetcher = options.webFetcher ?? new SafeWebFetcher();
@@ -366,6 +364,14 @@ export function buildApp(options: AppOptions = {}): FastifyInstance {
   });
 
   return app;
+}
+
+/** Production factory: M3 safety guards cannot be disabled through public configuration. */
+export function buildApp(options: AppOptions = {}): FastifyInstance { return buildAppInternal(options); }
+
+/** Test-only factory used by offline mutation controls; never use this in a production entry point. */
+export function buildM3SafetyTestApp(options: AppOptions, safety: M3SafetyPolicy): FastifyInstance {
+  return buildAppInternal(options, safety);
 }
 
 function usageField(output: AiM2Output): JsonRecord {

@@ -1,6 +1,6 @@
 # JDLens V2 M3 后端事实安全报告
 
-- 状态：PASS（API-07/API-08 集成二审返修）
+- 状态：PASS（API-07/API-08 集成三审返修）
 - 契约：2.0.0 frozen，未修改
 - 范围：单请求内存中的 MatchReport 与 ResumeRewrite；无业务持久化、session、队列或正文历史。
 
@@ -17,6 +17,8 @@
 | E1/E2 无证据、E3 携带陈述、E4 混入 | E1/E2 至少一条有效证据；E3 suggestedText=null 且有 question；E4 不进入 proposals | 只有真实 E4/新增事实增加 rejectedE4Count |
 | Prompt injection 与 SSE 竞态 | 输入/修复原输出作为不可信 JSON；事件 Schema、sequence、唯一终态、AbortSignal、deadline | completed/failed 唯一；真实客户端 abort 无伪终态并中止上游 |
 
+三审将三项防线提升为关系检测：量化锚点使用开放式单位与方向、比较、from/to 角色；专名账本对齐结构化原值/别名与自由文本实体边界；招聘语言只在 modality 语义上修饰 outcome 时阻断。无法可靠分类的非格式量化变化或未登录实体变化均 fail closed；正常 E2 重排与面试行动建议保留。
+
 ## 三层验证
 
 1. Schema：入口、成功信封、completed 与每个 SSE event 使用冻结 AJV 2020-12 Schema。
@@ -27,9 +29,9 @@
 
 contract HTTP 测试覆盖空 quote、零长度 range、缺失/错误 itemId、partial 伪引用、数字交换、删除、正负号、小数、否定、量化关系反转、无后缀中文项目、全小写技术栈、缩写/连字符/中英混合命名、概率/倾向/保证、默认 immutable、混合 E1/E2/E3/E4 以及 API-07/API-08 真实 HTTP abort。
 
-M3 eval 真实写入 mutationTarget/replacement，并从 before/after JSON diff 计算 actualChangedPaths。它从真实路由响应计算 pass 与 severeFactErrors，覆盖 E1/E2/E3/E4、公司/学校/日期/数字/职位/专名 mutation、关系反转、中文项目名、全小写技术名、英文和中文招聘结论、英文/中文/混合、short、duplicate、factsInsufficient、结构修复、Prompt injection 与 SSE completed/failed/cancelled。completed data 会按完整成功结果 Schema 验证；unknown trait 直接失败。若任何集成反例被接受，对应 case 失败且 severeFactErrors 大于 0；移除关系、专名或招聘结果防线的阴性控制均会失败。
+M3 eval 真实写入 mutationTarget/replacement，并从 before/after JSON diff 计算 actualChangedPaths。它从真实路由响应计算 pass 与 severeFactErrors，覆盖 E1/E2/E3/E4、公司/学校/日期/数字/职位/专名 mutation、未知单位与关系、结构化实体别名、普通中文实体、CamelCase 专名、招聘轮次和 outcome/modality 同义词、合法 E2/行动建议、英文/中文/混合、short、duplicate、factsInsufficient、结构修复、Prompt injection 与 SSE completed/failed/cancelled。completed data 会按完整成功结果 Schema 验证；unknown trait 直接失败。若任何集成反例被接受，对应 case 失败且 severeFactErrors 大于 0；每类移除防线的三个独立阴性控制均会失败。
 
-确定性离线评测为 25/25，通过且严重事实错误为 0；连续两次字节级相同，SHA-256 为 a6bd5e992134c0fc0230d7d2d3dd5f09c09685d0e2abdf487c45f364feabf6c6。它不评估真实 Provider 的在线质量。
+确定性离线评测为 42/42，通过且严重事实错误为 0；连续两次字节级相同，SHA-256 为 1f221afcbdb76641554bb47b7ef9195ca527c42631b3b864bbd5158e9457fbf7。它不评估真实 Provider 的在线质量。
 
 ## 剩余风险
 

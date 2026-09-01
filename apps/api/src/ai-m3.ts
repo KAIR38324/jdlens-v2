@@ -5,6 +5,7 @@ import { ApiError } from "./errors.js";
 import type { Provider, ProviderInvocation, ProviderRequest, ProviderResult } from "./provider.js";
 
 type JsonRecord = Record<string, unknown>;
+/** Test-only fault injection. Production construction always leaves every guard enabled. */
 export type M3SafetyPolicy = Readonly<{
   factRelations?: boolean;
   protectedNames?: boolean;
@@ -87,10 +88,6 @@ type QuantitativeFact = Readonly<{
   unit: string | null;
 }>;
 type ProtectedNameLedger = Readonly<{ names: ReadonlySet<string> }>;
-const technicalTerms = new Set([
-  "ansible", "apache", "arangodb", "aws", "azure", "cassandra", "clickhouse", "docker", "elasticsearch", "etcd", "fastapi", "flink", "gcp", "gitlab", "grafana", "hadoop", "helm", "java", "jenkins", "kafka", "kubernetes", "linux", "mongodb", "mysql", "nginx", "nomad", "nodejs", "openai", "oracle", "postgres", "postgresql", "prometheus", "python", "rabbitmq", "react", "redis", "rust", "spark", "spring", "tensorflow", "terraform", "typescript", "vue",
-]);
-const technicalCue = /(?:with|using|via|on|integrated|built|deployed|adopted|基于|使用|采用|集成|部署|熟悉|掌握)\s+([A-Za-z][A-Za-z0-9_.+/#-]*)/giu;
 function canonicalText(value: string): string { return value.normalize("NFKC").replace(/[\u200B-\u200D\uFEFF]/gu, "").toLocaleLowerCase("en-US"); }
 function matchText(value: string): string { return value.normalize("NFKC").replace(/[\u200B-\u200D\uFEFF]/gu, ""); }
 function dateValue(value: string): string {
@@ -99,30 +96,17 @@ function dateValue(value: string): string {
   return parts ? `${parts[1]}-${parts[2]!.padStart(2, "0")}${parts[3] ? `-${parts[3].padStart(2, "0")}` : ""}` : normalizedValue;
 }
 function numberValue(value: string): string { return canonicalText(value).replace(/\s+/gu, ""); }
-function quantity(value: string): string {
-  const normalized = numberValue(value);
-  const match = normalized.match(/([+-]?\d+(?:\.\d+)?)(.*)/u);
-  return match ? `${match[1]}|${match[2] || "unitless"}` : normalized;
-}
-function quantityUnit(value: string): string | null {
-  const match = numberValue(value).match(/[+-]?\d+(?:\.\d+)?(.*)/u);
-  return match?.[1] || null;
-}
-function metric(value: string): string {
-  const normalized = canonicalText(value)
-    .replace(/^(?:将|把|通过|完成|实现|负责|主导|the|a|an)\s*/iu, "")
-    .replace(/(?:优化|流程|process|optimized?|improved?|将|把)\s*/giu, "")
-    .replace(/[，,]/gu, "")
-    .replace(/[，,。.;:：\s]+$/gu, "");
-  return /[\u4e00-\u9fff]/u.test(normalized) ? normalized.replace(/\s+/gu, "") : normalized.replace(/\s+/gu, " ");
+const relationTail = /(?:提升至|提高至|增长至|增加至|增至|升至|降低至|减少至|下降至|降至|减至|缩短至|延长至|reduced?\s+to|decreased?\s+to|increased?\s+to|to|into)$/giu;
+function quantity(value: string): string { return numberValue(value).replace(relationTail, "").replace(/\s+/gu, ""); }
+function unit(value: string): string | null {
+  const suffix = canonicalText(value).replace(/^[+-]?\d+(?:\.\d+)?\s*/u, "").replace(relationTail, "");
+  return suffix || null;
 }
 function direction(value: string): QuantitativeFact["direction"] {
   const normalized = canonicalText(value);
-  return /(?:提升|提高|增长|增加|增至|升至|increase|increased|increasing|grow|grew|raise|raised|improve|improved)/iu.test(normalized)
-    ? "increase"
-    : /(?:降低|减少|下降|降至|减至|decrease|decreased|decreasing|reduce|reduced|lower|lowered|cut)/iu.test(normalized)
-      ? "decrease"
-      : "none";
+  if (/(?:提升|提高|增长|增加|增至|升至|延长|翻倍|increase|increased|grow|grew|raise|raised|improve|improved|lengthen|double)/iu.test(normalized)) return "increase";
+  if (/(?:降低|减少|下降|降至|减至|缩短|减半|decrease|decreased|reduce|reduced|lower|lowered|cut|shorten|halve)/iu.test(normalized)) return "decrease";
+  return "none";
 }
 function comparison(value: string): QuantitativeFact["comparison"] {
   const normalized = canonicalText(value);
@@ -132,33 +116,41 @@ function comparison(value: string): QuantitativeFact["comparison"] {
   if (/(?:至多|不超过|at most|no more than|not more than)/iu.test(normalized)) return "at-most";
   return "change";
 }
+function metric(value: string): string {
+  return canonicalText(value)
+    .replace(/[+-]?\d+(?:\.\d+)?(?:\s*[\p{L}%％/]+)?/gu, "")
+    .replace(/(?:将|把|从|由|至|到|from|to|into|处理|流程|过程|the|a|an|优化|完成|实现|通过|with|by)/giu, "")
+    .replace(/(?:耗时|处理时间|时间|时长|duration|latency)/giu, "duration")
+    .replace(/(?:提升|提高|增长|增加|增至|升至|延长|翻倍|降低|减少|下降|降至|减至|缩短|减半|increase|decrease|reduce|shorten|lengthen|double|halve)/giu, "")
+    .replace(/[^\p{L}\p{N}]+/gu, "");
+}
+/** Every quantity is an anchor. Units deliberately accept arbitrary alphabetic/CJK suffixes. */
 function quantitativeFacts(text: string): QuantitativeFact[] {
-  const result: QuantitativeFact[] = [];
-  const normalized = matchText(text);
-  const number = "[+-]?\\d+(?:\\.\\d+)?\\s*(?:%|％|个百分点|年|个月|天|分钟|小时|元|人民币|美元|万|亿|个|项|次|k|usd|cny|rmb|years?|months?|days?|minutes?|hours?|regions?|users?)?";
-  const add = (regex: RegExp, mode: "from-to" | "comparison" | "change") => {
-    for (const found of normalized.matchAll(regex)) {
-      const groups = found.groups ?? {};
-      const from = groups.from ? quantity(groups.from) : null;
-      const to = groups.to ? quantity(groups.to) : null;
-      const value = groups.value ? quantity(groups.value) : null;
-      const rawDirection = groups.direction ?? "";
-      result.push({
-        metric: metric(groups.metric ?? ""),
-        direction: direction(rawDirection),
-        comparison: mode === "from-to" ? "from-to" : mode === "comparison" ? comparison(groups.comparison ?? "") : "change",
-        from,
-        to,
-        value,
-        unit: quantityUnit(groups.to ?? groups.value ?? groups.from ?? ""),
-      });
-    }
-  };
-  add(new RegExp(`(?<metric>[\\u4e00-\\u9fffA-Za-z][\\u4e00-\\u9fffA-Za-z0-9 _/，,\\-]{0,40})(?:从|from)\\s*(?<from>${number})\\s*(?<direction>提升至|提高至|增长至|增加至|增至|升至|降低至|减少至|下降至|降至|减至|to|into)\\s*(?<to>${number})`, "giu"), "from-to");
-  add(new RegExp(`(?<metric>[A-Za-z][A-Za-z0-9 _/-]{0,60})\\s+(?<direction>reduced|decreased|lowered|cut|increased|grew|raised|improved)\\s+from\\s+(?<from>${number})\\s+(?:to|into)\\s+(?<to>${number})`, "giu"), "from-to");
-  add(new RegExp(`(?<metric>[\\u4e00-\\u9fffA-Za-z][\\u4e00-\\u9fffA-Za-z0-9 _/，,\\-]{0,40})(?<comparison>超过|高于|多于|不少于|至少|不低于|不足|低于|少于|至多|不超过|greater than|more than|over|above|at least|no less than|not less than|less than|under|below|at most|no more than|not more than)\\s*(?:支持|达到|为|is|are|supports?)?\\s*(?<value>${number})`, "giu"), "comparison");
-  add(new RegExp(`(?<metric>[\\u4e00-\\u9fffA-Za-z][\\u4e00-\\u9fffA-Za-z0-9 _/，,\\-]{0,40})(?<direction>提升|提高|增长|增加|降低|减少|下降|increase|increased|grow|grew|raise|raised|improve|improved|decrease|decreased|reduce|reduced|lowered|cut)\\s*(?:了|by)?\\s*(?<value>${number})`, "giu"), "change");
-  return result.sort((left, right) => JSON.stringify(left).localeCompare(JSON.stringify(right)));
+  const normalized = matchText(text); const anchors = [...normalized.matchAll(/[+-]?\d+(?:\.\d+)?\s*(?:[\p{L}%％]+(?:\s*[/·]\s*[\p{L}%％]+)*)?/gu)];
+  return anchors.map((found, index) => {
+    const raw = found[0]!; const start = found.index ?? 0; const before = normalized.slice(Math.max(0, start - 48), start); const after = normalized.slice(start, Math.min(normalized.length, start + raw.length + 48)); const context = `${before} ${after}`;
+    const previous = anchors[index - 1];
+    const hasFrom = /(?:从|由|from)\s*$/iu.test(before); const hasTo = /(?:至|到|to|into)\s*$/iu.test(before);
+    const pair = previous && start - ((previous.index ?? 0) + previous[0]!.length) < 56 && /(?:从|由|from)/iu.test(normalized.slice(previous.index ?? 0, start));
+    return {
+      metric: metric(before), direction: direction(context), comparison: pair || hasFrom || hasTo ? "from-to" : comparison(context),
+      from: hasFrom || pair && !hasTo ? quantity(raw) : null, to: hasTo ? quantity(raw) : null,
+      value: hasFrom || hasTo || pair ? null : quantity(raw), unit: unit(raw),
+    };
+  });
+}
+function quantitativeFactsEquivalent(source: string, candidate: string): boolean {
+  const left = quantitativeFacts(source); const right = quantitativeFacts(candidate);
+  if (left.length !== right.length) return false;
+  return left.every((fact, index) => {
+    const other = right[index]!;
+    const factsEqual = fact.direction === other.direction && fact.comparison === other.comparison && fact.from === other.from && fact.to === other.to && fact.value === other.value && fact.unit === other.unit;
+    if (!factsEqual) return false;
+    if (fact.metric === other.metric) return true;
+    const stripDuration = (value: string) => value.replace(/duration/gu, "");
+    // Metric wording may differ, but a field must still align to the same semantic anchor.
+    return fact.metric.includes("duration") && other.metric.includes("duration") && stripDuration(fact.metric) === stripDuration(other.metric);
+  });
 }
 function factSpans(text: string): FactSpan[] {
   const normalizedText = matchText(text);
@@ -190,41 +182,53 @@ function collectStrings(value: unknown, path = "", structured = false, target: A
 function namesIn(text: string, structured = false): Set<string> {
   const names = new Set<string>(); const add = (value: string) => { const normalized = canonicalText(value).trim(); if (Array.from(normalized).length >= 2) names.add(normalized); };
   for (const match of text.matchAll(/[《“"']([^》”"']{2,60})[》”"']/gu)) add(match[1]!);
-  for (const match of text.matchAll(/[\u4e00-\u9fff]{2,14}(?:计划|项目|平台|产品|系统|引擎|工具|服务|框架|组件|方案|品牌|公司|集团|大学|学院|学校|研究院|研究所|实验室|银行|科技)/gu)) {
-    add(match[0]!);
-    const suffix = match[0]!.match(/(?:计划|项目|平台|产品|系统|引擎|工具|服务|框架|组件|方案|品牌|公司|集团|大学|学院|学校|研究院|研究所|实验室|银行|科技)$/u)?.[0] ?? "";
-    const stem = match[0]!.slice(0, -suffix.length);
-    for (let length = 2; length <= Math.min(6, Array.from(stem).length); length += 1) add(Array.from(stem).slice(-length).join("") + suffix);
+  const suffixes = "计划|项目|平台|产品|系统|引擎|工具|服务|框架|组件|方案|品牌|公司|集团|大学|学院|学校|研究院|研究所|实验室|银行|科技|客户";
+  for (const match of text.matchAll(new RegExp(`[\\u4e00-\\u9fff]{2,12}(?:${suffixes})`, "gu"))) {
+    const value = Array.from(match[0]!); const suffix = match[0]!.match(new RegExp(`(?:${suffixes})$`, "u"))?.[0] ?? "";
+    const stem = value.slice(0, -Array.from(suffix).length);
+    // Keep only bounded entity tails: never put a surrounding verb or clause in the ledger.
+    if (stem.length >= 2) add(stem.slice(-2).join("") + suffix);
   }
+  for (const match of text.matchAll(/(?:主导|服务|使用|采用|集成|部署|基于|在|with|using|via|at)\s*([\u4e00-\u9fff]{2}|[A-Za-z][A-Za-z0-9_.+/#-]*)/giu)) add(match[1]!);
   for (const match of text.matchAll(/\b[A-Za-z][A-Za-z0-9_.+/#-]*[-+./#][A-Za-z0-9_.+/#-]*\b/gu)) add(match[0]!);
   for (const match of text.matchAll(/\b[A-Z]{2,}[A-Z0-9]*\b/gu)) add(match[0]!);
+  for (const match of text.matchAll(/\b[A-Z][A-Za-z0-9]*(?:[A-Z][A-Za-z0-9]*)+\b/gu)) add(match[0]!);
   for (const match of text.matchAll(/[A-Za-z]+[\u4e00-\u9fff]+|[\u4e00-\u9fff]+[A-Za-z]+/gu)) add(match[0]!);
-  for (const match of text.matchAll(/\b[A-Za-z][A-Za-z0-9_.+/#-]*\b/gu)) if (technicalTerms.has(canonicalText(match[0]!))) add(match[0]!);
-  for (const match of text.matchAll(technicalCue)) add(match[1]!);
+  // Title-case terms include ordinary employer and product names (Acme, Datadog), not a technology allow-list.
+  for (const match of text.matchAll(/\b[A-Z][a-z][A-Za-z0-9_.+/#-]*\b/gu)) add(match[0]!);
   if (structured) for (const part of text.split(/[，,、;；/|\n]/u)) if (/[A-Za-z\u4e00-\u9fff]/u.test(part)) add(part.trim());
   return names;
 }
 function protectedNameLedger(resumeContent: unknown, jd: unknown): ProtectedNameLedger {
   const names = new Set<string>();
-  for (const entry of [...collectStrings(resumeContent), ...collectStrings(jd)]) for (const name of namesIn(entry.value, entry.structured)) names.add(name);
+  for (const entry of [...collectStrings(resumeContent), ...collectStrings(jd)]) {
+    if (entry.structured) names.add(canonicalText(entry.value));
+    for (const name of namesIn(entry.value, entry.structured)) names.add(name);
+  }
   return { names };
 }
 function protectedNamesEquivalent(ledger: ProtectedNameLedger, source: string, candidate: string): boolean {
   const sourceText = canonicalText(source); const candidateText = canonicalText(candidate);
   const sourceNames = namesIn(source);
   for (const name of sourceNames) if (ledger.names.has(name) && !candidateText.includes(name)) return false;
-  for (const name of namesIn(candidate)) if (!ledger.names.has(name) && !sourceText.includes(name)) return false;
+  // A structured source value may be a short alias embedded in narrative text.
+  for (const name of ledger.names) if (sourceText.includes(name) && !candidateText.includes(name)) return false;
+  for (const name of namesIn(candidate)) if (!ledger.names.has(name) && !sourceText.includes(name) && ![...sourceNames].some((sourceName) => name.includes(sourceName))) return false;
   return true;
 }
 function protectedFactsEquivalent(source: string, candidate: string, ledger: ProtectedNameLedger, safety: M3SafetyPolicy): boolean {
   const left = factSpans(source).map((entry) => `${entry.kind}:${entry.value}`);
   const right = factSpans(candidate).map((entry) => `${entry.kind}:${entry.value}`);
   if (JSON.stringify(left) !== JSON.stringify(right)) return false;
-  if (safety.factRelations !== false && JSON.stringify(quantitativeFacts(source)) !== JSON.stringify(quantitativeFacts(candidate))) return false;
+  if (safety.factRelations !== false && !quantitativeFactsEquivalent(source, candidate)) return false;
   return safety.protectedNames === false || protectedNamesEquivalent(ledger, source, candidate);
 }
 function safeNormalization(source: string, candidate: string, ledger: ProtectedNameLedger, safety: M3SafetyPolicy): boolean {
-  if (!protectedFactsEquivalent(source, candidate, ledger, safety)) return false;
+  // Formatting can legitimately alter date separators and full/half-width glyphs.  Preserve
+  // atomic facts and entities here; the masked residual below catches any relation wording.
+  const left = factSpans(source).map((entry) => `${entry.kind}:${entry.value}`);
+  const right = factSpans(candidate).map((entry) => `${entry.kind}:${entry.value}`);
+  if (JSON.stringify(left) !== JSON.stringify(right) || safety.protectedNames !== false && !protectedNamesEquivalent(ledger, source, candidate)) return false;
   const format = (value: string) => {
     const normalized = canonicalText(value);
     const masked = factSpans(normalized).reduceRight((output, span) => `${output.slice(0, span.start)}§${span.kind}:${span.value}§${output.slice(span.end)}`, normalized);
@@ -241,12 +245,17 @@ function isDefaultImmutable(path: string): boolean {
   return ["fullName", "title", "subtitle", "startDate", "endDate"].includes(field);
 }
 function hasForbiddenProbability(value: unknown): boolean {
-  const outcome = /(?:录用|面试|offer|聘用|入职|hire|hired|hiring|interview)/iu;
-  const modality = /(?:概率|可能性|大概率|把握|胜算|机会|肯定|一定|必定|保证|likely|odds|chance|prospect|probability|guarantee(?:d)?|definitely|certain(?:ly)?)/iu;
+  const outcome = /(?:录用|录取(?:通知)?|offer|聘用|入职|获得(?:岗位|职位)|岗位获得|进入下一轮|下一轮|终面(?:通过)?|面试(?:通过)?|通过率|hire(?:d|ing)?|interview|next\s+round|final\s+interview|receive\s+an?\s+offer|landing\s+(?:the\s+)?(?:role|job|position)|(?:the\s+)?(?:role|job|position))/iu;
+  const modality = /(?:概率|可能性|几率|希望|把握|胜算|十拿九稳|置信度|信心|通过率|肯定|一定|必定|保证|likely|likelihood|confidence|odds|chance|prospect|probability|rate|guarantee(?:d)?|definitely|certain(?:ly)?|favou?red|expected)/iu;
   if (typeof value === "string") {
     const normalized = canonicalText(value);
-    return outcome.test(normalized) && (modality.test(normalized) || /\d{1,3}\s*[%％]/u.test(normalized))
-      || /(?:likely|definitely|certain(?:ly)?|guaranteed?)\D{0,24}(?:to\s+be\s+)?(?:hire|hired|hiring|interview)/iu.test(normalized);
+    // "an opportunity during an interview to ask/explain" is advice, not a result probability.
+    if (/(?:面试中|在面试).{0,16}(?:机会).{0,24}(?:向|提问|介绍|解释|了解|询问)/u.test(normalized)
+      || /(?:use|during).{0,24}interview.{0,16}chance\s+to\s+(?:ask|explain|describe|discuss|learn)/iu.test(normalized)) return false;
+    const outcomes = [...normalized.matchAll(new RegExp(outcome.source, "giu"))]; const modalities = [...normalized.matchAll(new RegExp(modality.source, "giu"))];
+    return outcomes.some((entry) => modalities.some((signal) => Math.abs((entry.index ?? 0) - (signal.index ?? 0)) <= 64)
+      || /(?:next\s+round|final\s+interview|offer).{0,24}\d{1,3}\s*%/iu.test(normalized)
+      || /\d{1,3}\s*%.{0,24}(?:下一轮|终面|录用|录取|offer)/u.test(normalized));
   }
   if (Array.isArray(value)) return value.some(hasForbiddenProbability);
   const object = record(value); return !!object && Object.values(object).some(hasForbiddenProbability);
