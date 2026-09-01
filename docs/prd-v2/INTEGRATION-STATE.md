@@ -1,6 +1,6 @@
 # JDLens V2 集成状态与恢复记录
 
-> 最后更新：2026-08-31（Asia/Shanghai）
+> 最后更新：2026-09-01（Asia/Shanghai）
 > 维护者：JDLens V2 集成负责人  
 > 用途：这是会话压缩、窗口切换或模型更换后的**单一项目恢复入口**。它记录事实状态，但不覆盖 PRD、批准的决策日志或冻结契约。
 
@@ -55,7 +55,7 @@
 |---|---|---|---|---|---|---|
 | `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `2569d04` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 候选 `ce63bf5` 三审未通过；等待原分支第四轮返修 | 前端工作域、必要前端包、M1 前端报告 | `packages/contracts/**`、`apps/api/**`、M2+ |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 候选 `13f6ae9` 三审未通过；第三轮返修进行中，尚未重新交付 | `apps/api/**`、M3 后端报告、必要依赖锁 | 冻结契约、前端、共享包、API-09–12、M4+ |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 候选 `e72d127` 四审未通过；等待原分支第四轮返修 | `apps/api/**`、M3 后端报告、必要依赖锁 | 冻结契约、前端、共享包、API-09–12、M4+ |
 
 所有权规则：
 
@@ -74,7 +74,7 @@
 | Frontend M1 | **CHANGES_REQUIRED (R3)** | 候选 `ce63bf5` 已关闭 R2 的 ZIP 主预算、空壳证据、selection generation 与基础 CAS，但备份审批 TOCTOU、旧 payload+新 stamp、完成路径绕过 CAS、半填草稿静默过滤和 entityType 漏验仍阻塞；见 `M1-Frontend-Integration-Review-R3.md` |
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
 | Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
-| Backend M3 | **CHANGES_REQUIRED (R3)** | 候选 `13f6ae9` 已关闭 R2 固定反例，但未枚举的量化关系/单位、普通专名和招聘结果同义表达仍绕过；正常 E2 重排和面试建议还有误杀，eval 25/25 漏报。见 `M3-Backend-Integration-Review-R3.md` |
+| Backend M3 | **CHANGES_REQUIRED (R4)** | 候选 `e72d127` 已关闭 R3 固定样例，但多 claim 量化绑定、无 cue/尾部截断实体、建议豁免复合文本仍可漏放严重事实变化；合法英文 E2 仍有误杀，eval 42/42 漏报。见 `M3-Backend-Integration-Review-R4.md` |
 | Backend M4+ | **NOT STARTED** | 不得由 Backend M3 自动延伸 |
 | Frontend M3+ | **NOT STARTED** | 不得由 Frontend M1 自动延伸 |
 
@@ -285,6 +285,20 @@ Kimi 在 `codex/frontend-m1@ce63bf5` 完成八个返修提交。集成负责人�
 
 三审裁决：`CHANGES_REQUIRED`。不得合并或启动 Frontend M2；下一轮必须将备份批准绑定到实体/revision 并在写事务内复核，完成端到端向导 CAS，使用独立本地表单 envelope 恢复半填状态，并补 entityType 与 closed-set 边界。详见 `M1-Frontend-Integration-Review-R3.md` 与 `M1-Frontend-Code-Review-R3.md`。
 
+### 5.17 Backend M3 第三轮返修四审
+
+Terra 在 `codex/backend-m3@e72d127` 交付单提交 R3 返修。集成负责人和独立深度审查代理交叉确认：
+
+- 冻结契约、前端、共享包和 lockfile 相对 `13f6ae9` 零改动；候选工作区干净。
+- 契约检查、API lint/typecheck/build、API test 70/70、test:contract 38/38、eval 42/42 和强制无缓存根门禁全部通过；两次 eval 报告哈希一致。
+- 已关闭 R3 指定的开放单位、单 claim 方向、若干普通实体和招聘表达固定样例；生产 `AppOptions` 不再暴露 safety policy。
+- API-08 仍接受相邻 `收入提升 20%，成本降低 10%` 的双方向互换，也接受关系词与数字相距超过 48 字的 `reduced→increased`；JSON/SSE 均保留 proposal。
+- API-08 仍接受无 cue 的 `负责飞书迁移→负责钉钉迁移`、长中文实体前缀替换和第一个 lowercase 技术名替换；同时把普通句首 `Led→Managed` 误判为实体变化。
+- API-07 的整句建议豁免可让“正常建议 + 录用概率”组合通过，`被团队选中的希望很大` 与 `strongly positioned for selection` 也未被识别；JSON/SSE 均复现。
+- `buildM3SafetyTestApp` 与可关闭 policy 的服务构造入口仍进入生产构建；42 场景 eval 未覆盖上述反例，`structureContractPasses` 也只是 HTTP 200 计数。
+
+四审裁决：`CHANGES_REQUIRED`。不得合并或启动 Backend M4；下一轮必须以 claim 级量值绑定、保守的 source→candidate 实体差异分类和 clause 级招聘结果检测替代固定窗口/整句豁免，并将 safety-disable 路径移出生产构建。详见 `M3-Backend-Integration-Review-R4.md`、`M3-Backend-Code-Review-R4.md` 与 `M3-Backend-Rework-Prompt-R4.md`。
+
 ## 6. 当前并行任务的硬边界
 
 ### 6.1 Kimi：Frontend M1
@@ -372,8 +386,10 @@ Kimi 在 `codex/frontend-m1@ce63bf5` 完成八个返修提交。集成负责人�
 - [x] 对 Backend M3 返修执行二审；裁决仍为 `CHANGES_REQUIRED`。
 - [x] Terra 修复 R2 固定反例并重新交付候选 `13f6ae9`。
 - [x] 对 Backend M3 第二轮返修执行三审；裁决仍为 `CHANGES_REQUIRED`。
-- [ ] Terra 修复未登录关系/单位、普通专名、招聘结果同义表达、合法正例误杀和 eval 词表同构后重新交付。
-- [ ] 对 Backend M3 第三轮返修执行四审；通过前不得合并或启动 Backend M4。
+- [x] Terra 修复 R3 固定关系/单位、普通专名、招聘结果表达、合法正例与 eval 控制并交付候选 `e72d127`。
+- [x] 对 Backend M3 第三轮返修执行四审；裁决仍为 `CHANGES_REQUIRED`。
+- [ ] Terra 修复多 claim/长距离量值绑定、无 cue/截断实体、复合招聘文本、英文合法 E2 误杀和生产 safety-disable 导出后重新交付。
+- [ ] 对 Backend M3 第四轮返修执行五审；通过前不得合并或启动 Backend M4。
 - [x] 接收并记录 Terra 的 Backend M2 首轮摘要和报告（HEAD `010d92f`）。
 - [x] 完成 Backend M2 首轮独立复审；结论为 `CHANGES_REQUIRED`。
 - [x] Terra 完成首轮返修；API-05 边界、开发环回策略和结构修复上下文已通过二审。
@@ -414,6 +430,9 @@ Kimi 在 `codex/frontend-m1@ce63bf5` 完成八个返修提交。集成负责人�
 - Backend M3 返修三审：`docs/prd-v2/M3-Backend-Integration-Review-R3.md`
 - Backend M3 三审独立深度代码审查：`docs/prd-v2/M3-Backend-Code-Review-R3.md`
 - Backend M3 四审前返修提示词：`docs/prd-v2/M3-Backend-Rework-Prompt-R3.md`
+- Backend M3 返修四审：`docs/prd-v2/M3-Backend-Integration-Review-R4.md`
+- Backend M3 四审独立深度代码审查：`docs/prd-v2/M3-Backend-Code-Review-R4.md`
+- Backend M3 五审前返修提示词：`docs/prd-v2/M3-Backend-Rework-Prompt-R4.md`
 - 冻结契约：`packages/contracts/`
 
 ## 12. 状态变更日志
@@ -489,3 +508,8 @@ Kimi 在 `codex/frontend-m1@ce63bf5` 完成八个返修提交。集成负责人�
 - 真实复现半填草稿已写入但恢复数为 0、旧 payload 配新 stamp 成功 CAS、完成路径无条件覆盖新版本，以及错误 `entityType:jd` 证据仍被判为 adoptable。
 - 独立深审进一步用真实 gateway 复现备份审批后新增冲突复用旧 collection 决议并覆盖，确认 ZIP closed-set、Worker 错误分型、invalid 冲突规划和事实安全正例仍需修正。
 - Frontend M1 三审继续 `CHANGES_REQUIRED`；写入 R3 代码审查、集成裁决与四审前返修提示词。候选代码未改，不合并，不启动 Frontend M2。
+- 接收 Backend M3 R3 返修候选 `e72d127`；确认单提交、禁止目录零改动和候选工作区干净。
+- 独立复跑契约、API 70/70、合同 38/38、eval 42/42、两次 eval 哈希和强制无缓存根门禁，全部工程检查通过。
+- 真实 JSON/SSE 路由仍复现多 claim/长距离量化关系反转、无 cue/尾部截断实体替换，以及“正常建议 + 录用概率”复合文本和招聘结果同义表达漏放；普通英文句首动词改写仍被误杀。
+- 独立深审得到 3 critical、3 warning、1 info；确认生产构建仍导出 safety-disable factory，42 场景 eval 未发现真实绕过。
+- Backend M3 四审继续 `CHANGES_REQUIRED`；写入 R4 代码审查、集成裁决与五审前返修提示词。候选代码未改，不合并，不启动 Backend M4。
