@@ -65,4 +65,4 @@ JSON 均返回 `502 PARSE_AI_OUTPUT_INVALID`，SSE 均以同错误失败；单�
 
 合法英文 E2 的低影响误杀与实现词表外的扩展语料继续保留在 M5 Hardening Backlog。它们不构成当前 A 类故障，不阻止 Backend M3 本地合并；公开发布前仍需统一清零、接受明确风险或形成 Decision Request。
 
-本报告关闭 Backend M3 功能复审。下一动作是由集成负责人将候选本地合入 `main`，在真实主分支重跑冻结契约和强制无缓存全仓门禁；在合并成功前不启动 Backend M4。
+本报告关闭 Backend M3 功能复审。用户随后授权本地合并；候选已无冲突合入 `main`，merge commit 为 `42d32065120c00682048c9cc219821faf235e3fa`。合并后的真实主分支再次通过冻结契约检查与 `TURBO_FORCE=true pnpm run check`，全部任务 0 cached，工作区干净。Backend M3 最终状态为 `PASS / MERGED / FEATURE-COMPLETE`；Backend M4 尚未启动。

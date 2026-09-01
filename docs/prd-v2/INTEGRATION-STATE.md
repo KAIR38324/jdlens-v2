@@ -34,7 +34,7 @@
 
 - 路径：`C:\Users\KAIR\Desktop\JDLENS-V2`
 - 分支：`main`
-- 最近验证的代码基线：`2569d04`（`merge: integrate backend M2`）
+- 最近验证的代码基线：`42d3206`（`merge: integrate backend M3`）
 - 当前 HEAD：以 `git rev-parse HEAD` 为准；状态记录提交会位于上述代码基线之后
 - 远端：**未配置**
 - 当前状态：干净
@@ -53,9 +53,9 @@
 
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
-| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `2569d04` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `42d3206` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 候选 `ce63bf5` 三审未通过；等待原分支第四轮返修 | 前端工作域、必要前端包、M1 前端报告 | `packages/contracts/**`、`apps/api/**`、M2+ |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 候选 `076b853` 五审通过，状态 `PASS / FEATURE-COMPLETE`；等待集成负责人本地合并 | `apps/api/**`、M3 后端报告、必要依赖锁 | 冻结契约、前端、共享包、API-09–12、M4+ |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 已以 merge commit `42d3206` 合入 `main`；工作树保留为只读历史，待后续统一清理 | 无新任务 | 禁止继续开发或启动 M4+ |
 
 所有权规则：
 
@@ -74,7 +74,7 @@
 | Frontend M1 | **CHANGES_REQUIRED (R3)** | 候选 `ce63bf5` 已关闭 R2 的 ZIP 主预算、空壳证据、selection generation 与基础 CAS，但备份审批 TOCTOU、旧 payload+新 stamp、完成路径绕过 CAS、半填草稿静默过滤和 entityType 漏验仍阻塞；见 `M1-Frontend-Integration-Review-R3.md` |
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
 | Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
-| Backend M3 | **PASS / FEATURE-COMPLETE / REVIEWED** | 候选 `076b853` 已关闭三项登记 A 类事实安全阻塞；独立生产 JSON/SSE 重放、API 71/71、合同 39/39、eval 56/56 与强制无缓存根门禁通过；等待本地合并。见 `M3-Backend-Integration-Review-R5.md` |
+| Backend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 候选 `076b853` 已关闭三项登记 A 类事实安全阻塞，并以 merge commit `42d3206` 合入 `main`；合并后冻结契约与强制无缓存根门禁再次全绿。见 `M3-Backend-Integration-Review-R5.md` |
 | Backend M4+ | **NOT STARTED** | 不得由 Backend M3 自动延伸 |
 | Frontend M3+ | **NOT STARTED** | 不得由 Frontend M1 自动延伸 |
 
@@ -309,7 +309,9 @@ Terra 在 `codex/backend-m3@076b853` 交付单提交 R4 返修。集成负责人
 - safety policy 与测试 factory 已从生产配置/导出面移除；冻结契约、前端、共享包和 lockfile 相对 `e72d127` 零改动。
 - 契约检查、API lint/typecheck/build、API test 71/71、test:contract 39/39、eval 56/56 和强制无缓存根门禁全部通过；eval 两次 SHA-256 均为 `252CD30763732BCC4F49668998A4273E2BFA759202EFFB231806CD696218054F`。
 
-五审裁决：`PASS / FEATURE-COMPLETE / REVIEWED`。Backend M3 不再返修，也不再扩展开放式攻击面；合法英文 E2 低影响误杀与扩展语料进入 M5 Hardening Backlog。候选尚未合并或 push，Backend M4 尚未启动。详见 `M3-Backend-Integration-Review-R5.md`。
+五审裁决：`PASS / FEATURE-COMPLETE / REVIEWED`。Backend M3 不再返修，也不再扩展开放式攻击面；合法英文 E2 低影响误杀与扩展语料进入 M5 Hardening Backlog。详见 `M3-Backend-Integration-Review-R5.md`。
+
+用户随后授权本地合并。集成负责人将 `codex/backend-m3@076b853` 无冲突合入 `main`，merge commit 为 `42d3206`。合并后的真实主分支再次通过冻结契约检查与 `TURBO_FORCE=true pnpm run check`：lint 8/8、typecheck 14/14、test 14/14、test:contract 8/8、build 7/7，全部 0 cached；工作区干净。Backend M3 状态因此提升为 `PASS / MERGED / FEATURE-COMPLETE`，Backend M4 仍未启动。
 
 ## 6. 当前并行任务的硬边界
 
@@ -415,7 +417,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - `C:\Users\KAIR\Desktop\JDLENS-V2-frontend`、`C:\Users\KAIR\Desktop\JDLENS-V2-backend` 和 `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m2` 已不在 `git worktree list`，只是 Windows 删除失败后的非 Git 残余目录，可由用户通过资源管理器删除。
 - 不得删除或误用活跃功能目录 `JDLENS-V2-frontend-m1` 与 `JDLENS-V2-backend-m3`。
 - 旧救援仓库 `JDLENS` 有 GitHub remote，但不能因此把它当作 V2 发布仓库。
-- Backend M2 已先行合并并更新锁文件；Frontend M1 集成时必须针对最新 `main` 重新生成并验证锁文件，不能采用旧基线版本。
+- Backend M2 与 Backend M3 已先行合并；Frontend M1 集成时必须针对最新 `main@42d3206` 重新生成并验证锁文件，不能采用旧基线版本。
 - API-03 文件解析和 API-05 SSRF 的独立专项复审已在 Backend M2 五审中完成并通过。
 
 ## 10. 下一步队列
@@ -440,7 +442,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] 对 Backend M3 第三轮返修执行四审；裁决仍为 `CHANGES_REQUIRED`。
 - [x] Terra 只以 A 类门槛修复多 claim/长距离量值绑定、无 cue/截断实体和复合招聘结果文本并交付候选 `076b853`。
 - [x] 对 Backend M3 第四轮返修执行五审；裁决为 `PASS / FEATURE-COMPLETE / REVIEWED`。
-- [ ] 将 Backend M3 候选 `076b853` 本地合入 `main`，并在真实主分支重跑冻结契约与强制无缓存根门禁；合并前不得启动 Backend M4。
+- [x] Backend M3 候选 `076b853` 已以 merge commit `42d3206` 本地合入 `main`；真实主分支冻结契约与强制无缓存根门禁全部通过。
 - [x] 接收并记录 Terra 的 Backend M2 首轮摘要和报告（HEAD `010d92f`）。
 - [x] 完成 Backend M2 首轮独立复审；结论为 `CHANGES_REQUIRED`。
 - [x] Terra 完成首轮返修；API-05 边界、开发环回策略和结构修复上下文已通过二审。
@@ -571,3 +573,5 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 按新审核预算只重放已登记 A 类：多 claim/长距离量值、无 cue/截断实体、复合招聘结果文本的 JSON/SSE 反例全部关闭，直接正例仍通过。
 - 独立复跑 contracts、API 71/71、合同 39/39、eval 56/56、双次确定性哈希和 `TURBO_FORCE=true pnpm run check`，全部通过且 0 cached。
 - Backend M3 五审正式裁决为 `PASS / FEATURE-COMPLETE / REVIEWED`；不再要求返修，等待本地合并，M4 未启动。
+- 用户授权本地合并；`codex/backend-m3@076b853` 无冲突合入 `main`，merge commit 为 `42d3206`。
+- 合并后的真实 `main` 再次通过冻结契约与 `TURBO_FORCE=true pnpm run check`（lint 8/8、typecheck 14/14、test 14/14、test:contract 8/8、build 7/7，全部 0 cached）；Backend M3 更新为 `PASS / MERGED / FEATURE-COMPLETE`，M4 未启动。
