@@ -54,8 +54,8 @@
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
 | `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `2569d04` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 候选 `fc4ea19` 二审未通过；等待原分支第三轮返修 | 前端工作域、必要前端包、M1 前端报告 | `packages/contracts/**`、`apps/api/**`、M2+ |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 候选 `13f6ae9` 三审未通过；等待原分支第三轮返修 | `apps/api/**`、M3 后端报告、必要依赖锁 | 冻结契约、前端、共享包、API-09–12、M4+ |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 候选 `ce63bf5` 三审未通过；等待原分支第四轮返修 | 前端工作域、必要前端包、M1 前端报告 | `packages/contracts/**`、`apps/api/**`、M2+ |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 候选 `13f6ae9` 三审未通过；第三轮返修进行中，尚未重新交付 | `apps/api/**`、M3 后端报告、必要依赖锁 | 冻结契约、前端、共享包、API-09–12、M4+ |
 
 所有权规则：
 
@@ -71,7 +71,7 @@
 | Contract M0 | **PASS / FROZEN** | `2.0.0`；12 APIs、107 Schemas、118 fixtures；见 `M0-Contract-Freeze-Report.md` |
 | Frontend M0 | **PASS / MERGED** | `codex/frontend-m0` 已快进合入 `main`；收口 HEAD `e58b488`；见 `M0-Frontend-Delivery-Report.md` |
 | Backend M1 | **PASS / MERGED** | API-02、Provider/Prompt、SSE/取消、安全与隐私基线已进入 `main`；报告在 `82b9d54` 关闭为 PASS |
-| Frontend M1 | **CHANGES_REQUIRED (R2)** | 候选 `fc4ea19` 已关闭 task 归属、恢复事务回滚和截图污染，但 ZIP 预算可绕过、空 EvidenceRef 可采用、并发选文件会错配审核/恢复对象，向导跨标签页仍静默覆盖；见 `M1-Frontend-Integration-Review-R2.md` |
+| Frontend M1 | **CHANGES_REQUIRED (R3)** | 候选 `ce63bf5` 已关闭 R2 的 ZIP 主预算、空壳证据、selection generation 与基础 CAS，但备份审批 TOCTOU、旧 payload+新 stamp、完成路径绕过 CAS、半填草稿静默过滤和 entityType 漏验仍阻塞；见 `M1-Frontend-Integration-Review-R3.md` |
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
 | Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
 | Backend M3 | **CHANGES_REQUIRED (R3)** | 候选 `13f6ae9` 已关闭 R2 固定反例，但未枚举的量化关系/单位、普通专名和招聘结果同义表达仍绕过；正常 E2 重排和面试建议还有误杀，eval 25/25 漏报。见 `M3-Backend-Integration-Review-R3.md` |
@@ -272,6 +272,19 @@ Terra 在 `codex/backend-m3@13f6ae9` 完成第二轮返修。集成负责人和�
 
 三审裁决：`CHANGES_REQUIRED`。不得合并或启动 Backend M4；下一轮必须用开放式事实关系/单位绑定、结构化实体与别名对齐、招聘结果概念关系检测替代继续追加固定短语，并同时约束误杀。详见 `M3-Backend-Integration-Review-R3.md` 与 `M3-Backend-Code-Review-R3.md`。
 
+### 5.16 Frontend M1 返修三审
+
+Kimi 在 `codex/frontend-m1@ce63bf5` 完成八个返修提交。集成负责人和独立深度审查代理交叉确认：
+
+- EOCD/ZIP64 权威目录、实际解压计数、selection generation/digest、AI task 持久化边界和 gateway 单次 CAS 均有实质修复。
+- 契约检查、local-data 93/93、web 86/86、定向双标签 Playwright 和强制无缓存根门禁均通过；禁止目录零改动且候选工作区干净。
+- 半填草稿真实写入后 `loadResumableDrafts()` 返回 0；现有 E2E 通过预先填写姓名规避冻结最终态 minLength，不能关闭 P0 恢复要求。
+- chooser 旧 payload 与点击时最新 stamp 被错误配对，首次 CAS 可成功覆盖另一标签页的新内容；完成路径还调用无条件 `saveDraft()` 绕过 CAS。
+- 备份审批只绑定 collection。确认后新增或 revision 变化的冲突会复用旧决议并在恢复中被覆盖，真实 gateway 反例得到 `restoreOverwritten:2`。
+- 向导 EvidenceRef 未匹配 entityType，`jd` 引用在 resume 上下文仍返回 `adoptable`；ZIP closed-set、Worker 错误分型和 invalid package 冲突规划仍有质量缺口。
+
+三审裁决：`CHANGES_REQUIRED`。不得合并或启动 Frontend M2；下一轮必须将备份批准绑定到实体/revision 并在写事务内复核，完成端到端向导 CAS，使用独立本地表单 envelope 恢复半填状态，并补 entityType 与 closed-set 边界。详见 `M1-Frontend-Integration-Review-R3.md` 与 `M1-Frontend-Code-Review-R3.md`。
+
 ## 6. 当前并行任务的硬边界
 
 ### 6.1 Kimi：Frontend M1
@@ -347,8 +360,10 @@ Terra 在 `codex/backend-m3@13f6ae9` 完成第二轮返修。集成负责人和�
 - [x] 完成 Frontend M1 首轮独立复审；裁决为 `CHANGES_REQUIRED`。
 - [x] Kimi 在原分支完成首轮返修并重新交付候选 `fc4ea19`。
 - [x] 对 Frontend M1 返修执行二审；裁决仍为 `CHANGES_REQUIRED`。
-- [ ] Kimi 修复 ZIP 权威目录/实际输出预算、空 EvidenceRef、并发选文件错配和跨标签页草稿 CAS 后重新交付。
-- [ ] 对 Frontend M1 执行三审；通过前不得合并或启动 Frontend M2。
+- [x] Kimi 修复 R2 主清单并重新交付候选 `ce63bf5`。
+- [x] 对 Frontend M1 执行三审；裁决仍为 `CHANGES_REQUIRED`。
+- [ ] Kimi 修复备份审批 TOCTOU、向导恢复/完成 CAS、半填草稿恢复、EvidenceRef entityType 和四项质量边界后重新交付。
+- [ ] 对 Frontend M1 执行四审；通过前不得合并或启动 Frontend M2。
 - [x] 固化 Backend M3 API-07/08 执行提示词与责任边界。
 - [x] 创建并验证 `codex/backend-m3` 独立工作树，将提示词交付 Terra。
 - [x] 只读记录 Backend M3 候选 `eb85366` 与两份报告，确认工作树干净和责任范围表面无漂移。
@@ -389,6 +404,9 @@ Terra 在 `codex/backend-m3@13f6ae9` 完成第二轮返修。集成负责人和�
 - Frontend M1 返修二审：`docs/prd-v2/M1-Frontend-Integration-Review-R2.md`
 - Frontend M1 独立深度代码审查：`docs/prd-v2/M1-Frontend-Code-Review-R2.md`
 - Frontend M1 三轮返修提示词：`docs/prd-v2/M1-Frontend-Rework-Prompt-R2.md`
+- Frontend M1 返修三审：`docs/prd-v2/M1-Frontend-Integration-Review-R3.md`
+- Frontend M1 三审独立深度代码审查：`docs/prd-v2/M1-Frontend-Code-Review-R3.md`
+- Frontend M1 四审前返修提示词：`docs/prd-v2/M1-Frontend-Rework-Prompt-R3.md`
 - Backend M1：`docs/prd-v2/M1-Backend-Delivery-Report.md`
 - Backend M3 首轮集成复审：`docs/prd-v2/M3-Backend-Integration-Review.md`
 - Backend M3 返修二审：`docs/prd-v2/M3-Backend-Integration-Review-R2.md`
@@ -463,3 +481,11 @@ Terra 在 `codex/backend-m3@13f6ae9` 完成第二轮返修。集成负责人和�
 - Backend 强制重新构建后，经真实 Fastify 路由复现 `缩短→延长`、`ms→s`、普通中英文专名替换和多种招聘结果概率同义表达均被 HTTP 200 接受；还确认合法 E2 重排与正常面试建议误杀。
 - 独立包级测试通过：Frontend local-data 73/73、web 67/67；Backend API 69/69、contract 37/37。两条候选的 `TURBO_FORCE=true pnpm run check` 均通过且全部 0 cached。
 - 两条候选均裁决为 `CHANGES_REQUIRED`；不合并，不启动 Frontend M2 或 Backend M4，等待 Kimi/Terra 在各自原分支返修。
+
+### 2026-09-01
+
+- 接收 Frontend M1 R2 返修候选 `ce63bf5`；确认八个提交、冻结契约/后端零改动、候选工作区干净。
+- 独立复跑契约、local-data 93/93、web 86/86、定向双标签 Playwright 与 `TURBO_FORCE=true pnpm run check`，工程门禁全部通过。
+- 真实复现半填草稿已写入但恢复数为 0、旧 payload 配新 stamp 成功 CAS、完成路径无条件覆盖新版本，以及错误 `entityType:jd` 证据仍被判为 adoptable。
+- 独立深审进一步用真实 gateway 复现备份审批后新增冲突复用旧 collection 决议并覆盖，确认 ZIP closed-set、Worker 错误分型、invalid 冲突规划和事实安全正例仍需修正。
+- Frontend M1 三审继续 `CHANGES_REQUIRED`；写入 R3 代码审查、集成裁决与四审前返修提示词。候选代码未改，不合并，不启动 Frontend M2。
