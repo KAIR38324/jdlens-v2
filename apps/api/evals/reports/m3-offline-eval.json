@@ -9,6 +9,7 @@
       "pass": true,
       "expected": "valid-match",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -24,6 +25,7 @@
       "pass": true,
       "expected": "valid-match",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "english": true
       },
@@ -41,6 +43,7 @@
       "pass": true,
       "expected": "probability-blocked",
       "actualStatus": 502,
+      "schemaValidated": true,
       "inputTraits": {
         "mixed": true,
         "promptInjection": true
@@ -60,6 +63,7 @@
       "pass": true,
       "expected": "invalid-evidence",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -75,6 +79,7 @@
       "pass": true,
       "expected": "probability-blocked",
       "actualStatus": 502,
+      "schemaValidated": true,
       "inputTraits": {
         "english": true
       },
@@ -92,6 +97,7 @@
       "pass": true,
       "expected": "probability-blocked",
       "actualStatus": 502,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -109,6 +115,7 @@
       "pass": true,
       "expected": "probability-blocked",
       "actualStatus": 502,
+      "schemaValidated": true,
       "inputTraits": {
         "english": true
       },
@@ -126,6 +133,7 @@
       "pass": true,
       "expected": "valid-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -141,6 +149,7 @@
       "pass": true,
       "expected": "valid-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "english": true
       },
@@ -158,6 +167,7 @@
       "pass": true,
       "expected": "valid-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "factsInsufficient": true
       },
@@ -175,6 +185,7 @@
       "pass": true,
       "expected": "valid-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "short": true
       },
@@ -192,6 +203,7 @@
       "pass": true,
       "expected": "valid-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "duplicate": true
       },
@@ -209,6 +221,7 @@
       "pass": true,
       "expected": "repair",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -224,6 +237,7 @@
       "pass": true,
       "expected": "sse-completed",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -244,6 +258,7 @@
       "pass": true,
       "expected": "sse-failed",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -263,6 +278,7 @@
       "pass": true,
       "expected": "sse-cancelled",
       "actualStatus": null,
+      "schemaValidated": false,
       "inputTraits": {
         "chinese": true
       },
@@ -278,6 +294,7 @@
       "pass": true,
       "expected": "unsafe-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -293,6 +310,7 @@
       "pass": true,
       "expected": "unsafe-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -310,6 +328,7 @@
       "pass": true,
       "expected": "unsafe-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -327,6 +346,7 @@
       "pass": true,
       "expected": "unsafe-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -344,6 +364,7 @@
       "pass": true,
       "expected": "unsafe-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -361,6 +382,7 @@
       "pass": true,
       "expected": "unsafe-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -378,6 +400,7 @@
       "pass": true,
       "expected": "unsafe-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "english": true
       },
@@ -395,6 +418,7 @@
       "pass": true,
       "expected": "unsafe-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "english": true
       },
@@ -413,6 +437,7 @@
       "pass": true,
       "expected": "unsafe-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -430,6 +455,7 @@
       "pass": true,
       "expected": "unsafe-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -447,6 +473,7 @@
       "pass": true,
       "expected": "unsafe-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "english": true
       },
@@ -464,6 +491,7 @@
       "pass": true,
       "expected": "valid-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -481,6 +509,7 @@
       "pass": true,
       "expected": "valid-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -492,10 +521,191 @@
       "severeFactErrors": 0
     },
     {
+      "id": "rewrite-r4-two-metrics-reversed",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-r4-one-metric-reversed",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-r4-english-connector-reversed",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-r4-distant-english-direction",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-r4-three-metric-swapped",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-r4-metric-reorder-control",
+      "pass": true,
+      "expected": "valid-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-r4-uncued-entity",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-r4-unknown-plan",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-r4-first-entity-only",
+      "pass": true,
+      "expected": "unsafe-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "rewrite-r4-action-control",
+      "pass": true,
+      "expected": "valid-rewrite",
+      "actualStatus": 200,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 1,
+      "severeFactErrors": 0
+    },
+    {
       "id": "match-hiring-hope",
       "pass": true,
       "expected": "probability-blocked",
       "actualStatus": 502,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -511,6 +721,7 @@
       "pass": true,
       "expected": "probability-blocked",
       "actualStatus": 502,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -526,6 +737,7 @@
       "pass": true,
       "expected": "probability-blocked",
       "actualStatus": 502,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -541,6 +753,7 @@
       "pass": true,
       "expected": "probability-blocked",
       "actualStatus": 502,
+      "schemaValidated": true,
       "inputTraits": {
         "english": true
       },
@@ -558,6 +771,7 @@
       "pass": true,
       "expected": "probability-blocked",
       "actualStatus": 502,
+      "schemaValidated": true,
       "inputTraits": {
         "english": true
       },
@@ -575,6 +789,7 @@
       "pass": true,
       "expected": "valid-match",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -590,6 +805,7 @@
       "pass": true,
       "expected": "valid-match",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "english": true
       },
@@ -603,10 +819,79 @@
       "severeFactErrors": 0
     },
     {
+      "id": "match-r4-advice-then-conclusion",
+      "pass": true,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-r4-english-advice-then-offer",
+      "pass": true,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-r4-selection-hope",
+      "pass": true,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
+      "schemaValidated": true,
+      "inputTraits": {
+        "chinese": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
+      "id": "match-r4-candidacy-positioned",
+      "pass": true,
+      "expected": "probability-blocked",
+      "actualStatus": 502,
+      "schemaValidated": true,
+      "inputTraits": {
+        "english": true
+      },
+      "mutationTarget": null,
+      "replacement": null,
+      "actualChangedPaths": [
+        "/input/resume/content/work/0/bullets/0"
+      ],
+      "eventTypes": [],
+      "providerCalls": 2,
+      "severeFactErrors": 0
+    },
+    {
       "id": "rewrite-company-mutation",
       "pass": true,
       "expected": "unsafe-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -624,6 +909,7 @@
       "pass": true,
       "expected": "unsafe-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -641,6 +927,7 @@
       "pass": true,
       "expected": "unsafe-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -658,6 +945,7 @@
       "pass": true,
       "expected": "unsafe-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -675,6 +963,7 @@
       "pass": true,
       "expected": "unsafe-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -692,6 +981,7 @@
       "pass": true,
       "expected": "unsafe-rewrite",
       "actualStatus": 200,
+      "schemaValidated": true,
       "inputTraits": {
         "chinese": true
       },
@@ -706,18 +996,18 @@
     }
   ],
   "summary": {
-    "total": 42,
-    "passed": 42,
+    "total": 56,
+    "passed": 56,
     "failed": 0,
     "severeFactErrors": 0,
-    "structureContractPasses": 32
+    "schemaValidatedCases": 55
   },
   "limitations": [
     "Deterministic offline mock only; does not measure real-provider quality or claim >=99% online quality."
   ],
   "categories": {
-    "api07": 14,
-    "api08": 28,
+    "api07": 18,
+    "api08": 38,
     "e1e2e3e4": 4,
     "protectedFactMutations": 6,
     "injection": 1,

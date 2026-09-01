@@ -296,6 +296,48 @@ test("API-07/API-08 fail closed for the independent R3 mutations while retaining
   }
 });
 
+test("API-07/API-08 enforce R4 claim-local quantities, uncued entities, and clause-local outcome advice", async () => {
+  const baseProposal = structuredClone(m3Result("api-08").proposals[0]);
+  const blockedRewrites = [
+    ["both directions", "收入提升 20%，成本降低 10%", "收入降低 20%，成本提升 10%"],
+    ["one direction", "收入提升 20%，成本降低 10%", "收入提升 20%，成本提升 10%"],
+    ["English connector", "Revenue increased 20% and costs decreased 10%", "Revenue increased 20% and costs increased 10%"],
+    ["distant English", "Latency reduced after comprehensive optimization across distributed processing pipelines and service layers, reaching 30%.", "Latency increased after comprehensive optimization across distributed processing pipelines and service layers, reaching 30%."],
+    ["three metrics", "收入提升 20%，成本降低 10%，满意度提升 5%", "收入降低 20%，成本提升 10%，满意度降低 5%"],
+    ["uncued product", "负责飞书迁移", "负责钉钉迁移"],
+    ["unknown plan", "负责银河星河计划迁移", "负责宇宙星河计划迁移"],
+    ["first entity only", "负责飞书与钉钉迁移", "负责企业微信与钉钉迁移"],
+  ] as const;
+  for (const [name, source, suggestedText] of blockedRewrites) {
+    const request = m3Request("api-08"); request.input.resume.content.work[0].bullets[0] = source;
+    const proposal = { ...baseProposal, originalText: source, suggestedText, jdRequirement: "性能优化经验", evidenceRefs: [{ ...baseProposal.evidenceRefs[0], quote: source, range: null }] };
+    const app = buildApp({ provider: { generateJson: async () => ({ value: { proposals: [proposal], missingScopes: [], rejectedE4Count: 0, warnings: [] } }) } });
+    try {
+      for (const accept of ["application/json", "text/event-stream"]) {
+        const response = await app.inject({ method: "POST", url: "/api/v2/ai/resumes:rewrite", headers: { ...headers(), accept }, payload: request });
+        const data = accept === "application/json" ? response.json().data : sse(response.body).at(-1)!.data;
+        assert.equal(data.proposals.length, 0, `${name}/${accept}`); assert.equal(data.rejectedE4Count, 1, `${name}/${accept}`);
+      }
+    } finally { await app.close(); }
+  }
+  for (const [source, suggestedText] of [["收入提升 20%，成本降低 10%", "成本降低 10%，收入提升 20%"], ["Led migration at Acme", "Managed migration at Acme"]] as const) {
+    const request = m3Request("api-08"); request.input.resume.content.work[0].bullets[0] = source;
+    const proposal = { ...baseProposal, originalText: source, suggestedText, jdRequirement: "性能优化经验", evidenceRefs: [{ ...baseProposal.evidenceRefs[0], quote: source, range: null }] };
+    const app = buildApp({ provider: { generateJson: async () => ({ value: { proposals: [proposal], missingScopes: [], rejectedE4Count: 0, warnings: [] } }) } });
+    try { const response = await app.inject({ method: "POST", url: "/api/v2/ai/resumes:rewrite", headers: headers(), payload: request }); assert.equal(response.json().data.proposals.length, 1, source); } finally { await app.close(); }
+  }
+  for (const text of ["面试中有机会向团队提问，但你被选中的希望很大", "Use the interview as a chance to explain your work, but you are likely to receive an offer.", "被选中的希望很大", "Your candidacy is well positioned for selection."]) {
+    const value = structuredClone(m3Result("api-07")); value.strategies = [text]; value.scoring.explanation = `输入覆盖度：${text}`;
+    const app = buildApp({ provider: { generateJson: async () => ({ value }) } });
+    try {
+      const json = await app.inject({ method: "POST", url: "/api/v2/ai/matches:report", headers: headers(), payload: m3Request("api-07") });
+      assert.equal(json.statusCode, 502, text); assert.equal(json.json().error.code, "PARSE_AI_OUTPUT_INVALID", text);
+      const stream = await app.inject({ method: "POST", url: "/api/v2/ai/matches:report", headers: { ...headers(), accept: "text/event-stream" }, payload: m3Request("api-07") });
+      assert.equal(sse(stream.body).at(-1)!.type, "failed", text);
+    } finally { await app.close(); }
+  }
+});
+
 test("API-08 separates actual E4 from other failures and reports unique missing scopes", async () => {
   const request = m3Request("api-08"); const valid = structuredClone(m3Result("api-08").proposals[0]);
   const e3 = { ...valid, proposalId: "88888888-8888-4888-8888-888888888888", evidenceLevel: "E3", suggestedText: null, question: "请补充性能优化证据。", evidenceRefs: [] };

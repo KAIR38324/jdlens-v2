@@ -1,6 +1,6 @@
 # JDLens V2 M3 后端交付报告
 
-- 状态：PASS（Backend M3 集成三审返修）
+- 状态：PASS（Backend M3 R4 安全返修）
 - 工作树：C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3
 - 分支：codex/backend-m3
 - 初始交付起点：a830b0c5621674568aff0296fe52ff1df874ed8b
@@ -8,6 +8,15 @@
 - 契约：冻结 2.0.0，零修改
 
 ## 返修范围
+
+### 四审补充返修（R4）
+
+| R4 阻塞项 | 语义级修复 | 真实路由与 eval 证据 |
+|---|---|---|
+| B-R4-01 跨 claim 数量串扰 | 量值先按句末和“相邻片段均含数值”的连接符切为本地 claim；每项按 metric、direction、comparison、from/to、value、unit 对齐，允许完整 claim 重排 | JSON/SSE 拒绝双向或单向反转、长英文远距方向词和三指标交换；保留收入/成本 claim 重排与既有 metric 同义表达 |
+| B-R4-02 无线索实体替换 | ledger 之外的叙述性 token 替换一律 fail closed；仅保留语法动词变化、顺序调整与受控指标同义 | 拒绝飞书→钉钉、银河星河计划→宇宙星河计划、仅替换多实体的第一个实体及 kubernetes→nomad；保留 Led→Managed 与实体重排 |
+| B-R4-03 advice 覆盖结论 | API-07 对所有数组/对象字符串递归分 clause 检测；面试建议豁免只适用于不含结果结论的单个 clause | 拒绝建议前后附带的被选中/offer 结论、被选中希望与 candidacy/selection 定位；纯中英文行动建议仍可通过 |
+| eval 与生产导出 | JSON 成功/错误信封和每个 SSE event 均用冻结 Schema 验证；删除 `buildM3SafetyTestApp`、`M3SafetyPolicy` 和构造器安全开关 | 56 个确定性 Fastify 场景、55 个可完成场景均完成 schema 校验；production `app.js`/`ai-m3.js` 不含安全关闭出口 |
 
 ### 三审补充返修（R3）
 
@@ -55,10 +64,9 @@
 
 ## 评测与门禁
 
-- contract HTTP 测试：37/37 通过。
-- API 全量测试：69/69 通过。
-- 离线评测：42/42 通过，severeFactErrors=0。
-- 两次 eval:m3 输出字节级相同；SHA-256：1f221afcbdb76641554bb47b7ef9195ca527c42631b3b864bbd5158e9457fbf7。
+- contract HTTP 测试：39/39 通过。
+- 离线评测：56/56 通过，severeFactErrors=0，schemaValidatedCases=55（唯一未计入者为真实取消场景）。
+- 两次 eval:m3 输出字节级相同；SHA-256：252cd30763732bcc4f49668998a4273e2bfa759202effb231806cd696218054f。
 - 离线 mock 仅测确定性合同与领域安全；不代表真实 Provider 的在线质量，也不宣称任何线上百分比。
 
 最终交付前执行 contracts check、API lint/typecheck/test/test:contract/eval:m3/build、TURBO_FORCE=true 根 check、git diff --check，并确认禁止目录相对返修起点零改动与工作区清洁。M4 未启动；未 merge、rebase 或 push。

@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { Api01Service } from "./api01.js";
 import { Api02Service } from "./api02.js";
 import { AiM2Service, type AiM2Output } from "./ai-m2.js";
-import { AiM3Service, type AiM3Output, type M3SafetyPolicy } from "./ai-m3.js";
+import { AiM3Service, type AiM3Output } from "./ai-m3.js";
 import { ContractValidationError, ContractValidator } from "./contracts.js";
 import { ApiError, contractHeaders, errorResponse } from "./errors.js";
 import { MAX_FILE_BYTES, parseResumeFile, readLimited, type ResumeFileInput } from "./file-parser.js";
@@ -81,13 +81,13 @@ function sendError(validator: ContractValidator, id: string, reply: FastifyReply
   return reply.code(response.statusCode).headers(contractHeaders(id)).send(response.body);
 }
 
-function buildAppInternal(options: AppOptions, m3Safety?: M3SafetyPolicy): FastifyInstance {
+function buildAppInternal(options: AppOptions): FastifyInstance {
   const validator = new ContractValidator();
   const provider = options.provider ?? new OpenAiCompatibleProvider();
   const api01 = new Api01Service(validator, provider);
   const api02 = new Api02Service(validator, provider);
   const aiM2 = new AiM2Service(validator, provider);
-  const aiM3 = new AiM3Service(validator, provider, m3Safety);
+  const aiM3 = new AiM3Service(validator, provider);
   const audit = options.auditSink ?? noOpAuditSink;
   const fileParser = options.fileParser ?? { parse: parseResumeFile };
   const webFetcher = options.webFetcher ?? new SafeWebFetcher();
@@ -368,11 +368,6 @@ function buildAppInternal(options: AppOptions, m3Safety?: M3SafetyPolicy): Fasti
 
 /** Production factory: M3 safety guards cannot be disabled through public configuration. */
 export function buildApp(options: AppOptions = {}): FastifyInstance { return buildAppInternal(options); }
-
-/** Test-only factory used by offline mutation controls; never use this in a production entry point. */
-export function buildM3SafetyTestApp(options: AppOptions, safety: M3SafetyPolicy): FastifyInstance {
-  return buildAppInternal(options, safety);
-}
 
 function usageField(output: AiM2Output): JsonRecord {
   const usage = (output.body as { usage?: unknown }).usage;
