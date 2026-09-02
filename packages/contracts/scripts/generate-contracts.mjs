@@ -161,6 +161,8 @@ const resume = { meta, name: "合成技术简历", language: "zh-CN", targetRole
 const jd = { id: ids.entity, title: "后端工程师", company: "合成招聘公司", rawText: "负责 Node.js 服务开发，要求 TypeScript 与 API 设计经验。", responsibilities: ["开发可靠服务"], requirements: ["熟悉 TypeScript"], preferredQualifications: [], hardSkills: ["TypeScript", "Node.js"], softSkills: ["沟通协作"], education: ["本科及以上学历"], experienceYears: { minimumYears: 3, maximumYears: null, rawText: "3 年以上" }, languageRequirements: ["英语可读写"], keywords: ["TypeScript", "Node.js"] };
 const provider = { providerId: "kimi", model: "synthetic-model", parameters: {} };
 const evidence = { entityType: "resume", entityId: ids.entity, itemId: ids.item, fieldPath: "/work/0/bullets/0", quote: "将批处理耗时从 30 分钟降至 12 分钟", range: null };
+const jdEvidence = { entityType: "jd", entityId: ids.entity, itemId: null, fieldPath: "/rawText", quote: "TypeScript 与 API 设计经验", range: null };
+const turnEvidence = { entityType: "interviewTurn", entityId: ids.turn, itemId: null, fieldPath: "/answer", quote: "将批处理耗时从 30 分钟降至 12 分钟", range: null };
 const warning = (code) => { const def = WARNING_DEFINITIONS.find((entry) => entry.code === code); return { code, message: def.message, severity: def.severity, path: null, action: null }; };
 const errorEnvelope = (code, details = []) => { const def = errors.find((entry) => entry.code === code); return { requestId: ids.request, error: { code, message: def.defaultMessage, retryable: def.retryable, details } }; };
 const aiEnvelope = (data) => ({ requestId: ids.request, data, warnings: [], provider: "kimi", model: "synthetic-model", promptVersion: "2.0.0-prompt.1", usage: { inputTokens: 10, outputTokens: 20, totalTokens: 30 } });
@@ -168,7 +170,7 @@ const plainEnvelope = (data, warnings = []) => ({ requestId: ids.request, data, 
 const fieldEvidence = (fieldPath, value, source = "extracted") => ({ fieldPath, value, confidence: 0.95, source, evidenceText: String(value), evidenceRange: { start: 0, end: String(value).length, unit: "unicodeCodePoint" }, unavailable: false });
 const block = { blockId: ids.item, blockIndex: 0, pageNumber: 1, text: "林示例 后端工程师 TypeScript", bbox: null, styleHints: [], confidence: 0.98, warnings: [] };
 const turn = { turnId: ids.turn, question: "请介绍一个性能优化案例。", answer: "我将批处理耗时从 30 分钟降至 12 分钟。", feedback: null, askedAt: "2026-08-14T08:00:00Z", answeredAt: "2026-08-14T08:01:00Z" };
-const score = (dimension) => ({ dimension, score: 80, insufficientInformation: false, evidenceRefs: [evidence], action: "补充约束条件与验证方法。" });
+const score = (dimension) => ({ dimension, score: 80, insufficientInformation: false, evidenceRefs: [turnEvidence], action: "补充约束条件与验证方法。" });
 const scores = ["relevance", "structure", "factualCredibility", "evidenceSufficiency", "jobFit", "clarity"].map(score);
 const proposal = { proposalId: ids.proposal, targetField: "/work/0/bullets/0", originalText: item.bullets[0], suggestedText: "优化批处理流程，将耗时从 30 分钟降至 12 分钟。", question: null, reason: "突出可量化结果", jdRequirement: "性能优化经验", evidenceRefs: [evidence], evidenceLevel: "E2", riskFlags: [], normalizedOnly: false };
 
@@ -195,9 +197,9 @@ const resultSamples = {
   "API-06": { title: fieldEvidence("/title", jd.title), company: fieldEvidence("/company", jd.company), responsibilities: [fieldEvidence("/responsibilities/0", jd.responsibilities[0])], requirements: [fieldEvidence("/requirements/0", jd.requirements[0])], preferredQualifications: [], hardSkills: [fieldEvidence("/hardSkills/0", jd.hardSkills[0])], softSkills: [fieldEvidence("/softSkills/0", jd.softSkills[0])], education: [fieldEvidence("/education/0", jd.education[0])], experienceYears: fieldEvidence("/experienceYears", jd.experienceYears), languageRequirements: [fieldEvidence("/languageRequirements/0", jd.languageRequirements[0])], keywords: [fieldEvidence("/keywords/0", "TypeScript")], warnings: [] },
   "API-07": { reportVersion: "2.0.0", score: 82, scoring: { weights: { keyword: 0.4, evidence: 0.6 }, explanation: "分数仅表示输入间覆盖度。", noHiringProbability: true }, basicFit: [{ criterion: "技术栈", status: "met", evidenceRefs: [evidence] }], keywordCoverage: { covered: ["TypeScript"], weak: ["Node.js"], missing: [] }, capabilities: [{ capability: "性能优化", status: "demonstrated", evidenceRefs: [evidence] }], risks: [], strategies: ["突出性能优化证据"], questions: [] },
   "API-08": { proposals: [proposal], missingScopes: [], rejectedE4Count: 0, warnings: [] },
-  "API-09": { candidates: [{ candidateId: ids.candidate, question: turn.question, rationale: "对应岗位技术要求", category: "technical", difficulty: "medium", evidenceRefs: [evidence] }] },
+  "API-09": { candidates: [{ candidateId: ids.candidate, question: "请介绍一个 TypeScript API 设计案例。", rationale: "对应岗位的 TypeScript 与 API 设计要求", category: "technical", difficulty: "medium", evidenceRefs: [jdEvidence] }] },
   "API-10": { draft: "您好，我是林示例，专注于后端工程与性能优化。", estimatedDurationSec: 55, evidenceRefs: [evidence], pendingConfirmations: [] },
-  "API-11": { action: "nextQuestion", question: "你如何验证优化没有引入回归？", feedback: "回答包含量化结果。", evidenceRefs: [evidence], contextTruncated: false, warnings: [] },
+  "API-11": { action: "nextQuestion", question: "你如何验证优化没有引入回归？", feedback: "回答包含量化结果。", evidenceRefs: [turnEvidence], contextTruncated: false, warnings: [] },
   "API-12": { partial: false, insufficientInformation: false, overallScores: scores, perTurn: [{ turnId: ids.turn, scores, quotedAnswerExcerpt: turn.answer, actions: ["补充验证方法"] }], strengths: ["结果量化清晰"], risks: [], actions: ["补充约束与验证"], recommendedQuestions: ["如何验证回归？"], hiringProbabilityIncluded: false },
 };
 
@@ -411,6 +413,7 @@ const decisions = [
   ["CCR-11f", "CCR-11f", "accepted", "TemplateDescriptor 保留 supportedLanguages/scenarios 作为 TRD languages/scene 的语义等价字段，并新增 supportedPaper、rendererVersion、designRationale 及六场景 fixtures。"],
   ["CCR-11g", "CCR-11g", "accepted", "保留 immutable-fact-detection，并增加 normalization-only 与数字实际变化却伪标 normalizedOnly 的阴性对照；领域校验拒绝后者。"],
   ["CCR-11h", "CCR-11h", "accepted", "移除非标准 discriminator；Ajv 2020-12 strict 模式只显式注册 x-jdlens-* 注解；增强 SSE、baseline 和 breaking 检查，并新增审批式 baseline 冻结命令。"],
+  ["CCR-12", "CCR-12", "accepted", "修正 API-09/11/12 成功 fixtures 的 EvidenceRef 来源绑定：API-09 引用请求内 JD，API-11/12 引用请求内 interviewTurn；API-10 保持 Resume 引用。Schema、OpenAPI、类型与 P0 范围均不变。"],
 ];
 const decisionRows = decisions.map((entry) => `| ${entry[0]} | ${entry[1]} | ${entry[2]} | ${entry[3]} |`).join("\n");
 const decisionLog = `# M0 Contract Decision Log\n\n- contractVersion: \`${CONTRACT_VERSION}\`\n- status: **frozen / approved for M0 B group and M1 implementation**\n- authority: PRD > approved change > shared contract/TRD > implementation\n\n## Version note\n\nThe reviewed \`2.0.0-draft.1\` candidate passed the frontend consumer delta review and was promoted by the integration owner to the frozen \`2.0.0\` contract.\n\n| Review item | CCR | Decision | Contract treatment |\n|---|---|---|---|\n${decisionRows}\n\n## Freeze decision\n\n- No item is marked \`rejected\` or \`PRODUCT_DECISION_REQUIRED\`; P0 and Chapter 15 boundaries are unchanged.\n- CCR-08 remains modified because health endpoints must not imply that external AI providers are healthy.\n- Breaking changes now require the PRD/TRD change process and explicit product/integration approval.\n`;

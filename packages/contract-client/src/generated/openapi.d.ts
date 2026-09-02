@@ -3416,17 +3416,17 @@ export interface operations {
                      *         "candidates": [
                      *           {
                      *             "candidateId": "66666666-6666-4666-8666-666666666666",
-                     *             "question": "请介绍一个性能优化案例。",
-                     *             "rationale": "对应岗位技术要求",
+                     *             "question": "请介绍一个 TypeScript API 设计案例。",
+                     *             "rationale": "对应岗位的 TypeScript 与 API 设计要求",
                      *             "category": "technical",
                      *             "difficulty": "medium",
                      *             "evidenceRefs": [
                      *               {
-                     *                 "entityType": "resume",
+                     *                 "entityType": "jd",
                      *                 "entityId": "22222222-2222-4222-8222-222222222222",
-                     *                 "itemId": "33333333-3333-4333-8333-333333333333",
-                     *                 "fieldPath": "/work/0/bullets/0",
-                     *                 "quote": "将批处理耗时从 30 分钟降至 12 分钟",
+                     *                 "itemId": null,
+                     *                 "fieldPath": "/rawText",
+                     *                 "quote": "TypeScript 与 API 设计经验",
                      *                 "range": null
                      *               }
                      *             ]
@@ -4005,10 +4005,10 @@ export interface operations {
                      *         "feedback": "回答包含量化结果。",
                      *         "evidenceRefs": [
                      *           {
-                     *             "entityType": "resume",
-                     *             "entityId": "22222222-2222-4222-8222-222222222222",
-                     *             "itemId": "33333333-3333-4333-8333-333333333333",
-                     *             "fieldPath": "/work/0/bullets/0",
+                     *             "entityType": "interviewTurn",
+                     *             "entityId": "88888888-8888-4888-8888-888888888888",
+                     *             "itemId": null,
+                     *             "fieldPath": "/answer",
                      *             "quote": "将批处理耗时从 30 分钟降至 12 分钟",
                      *             "range": null
                      *           }
@@ -4262,10 +4262,10 @@ export interface operations {
                      *             "insufficientInformation": false,
                      *             "evidenceRefs": [
                      *               {
-                     *                 "entityType": "resume",
-                     *                 "entityId": "22222222-2222-4222-8222-222222222222",
-                     *                 "itemId": "33333333-3333-4333-8333-333333333333",
-                     *                 "fieldPath": "/work/0/bullets/0",
+                     *                 "entityType": "interviewTurn",
+                     *                 "entityId": "88888888-8888-4888-8888-888888888888",
+                     *                 "itemId": null,
+                     *                 "fieldPath": "/answer",
                      *                 "quote": "将批处理耗时从 30 分钟降至 12 分钟",
                      *                 "range": null
                      *               }
@@ -4278,10 +4278,10 @@ export interface operations {
                      *             "insufficientInformation": false,
                      *             "evidenceRefs": [
                      *               {
-                     *                 "entityType": "resume",
-                     *                 "entityId": "22222222-2222-4222-8222-222222222222",
-                     *                 "itemId": "33333333-3333-4333-8333-333333333333",
-                     *                 "fieldPath": "/work/0/bullets/0",
+                     *                 "entityType": "interviewTurn",
+                     *                 "entityId": "88888888-8888-4888-8888-888888888888",
+                     *                 "itemId": null,
+                     *                 "fieldPath": "/answer",
                      *                 "quote": "将批处理耗时从 30 分钟降至 12 分钟",
                      *                 "range": null
                      *               }
@@ -4294,10 +4294,10 @@ export interface operations {
                      *             "insufficientInformation": false,
                      *             "evidenceRefs": [
                      *               {
-                     *                 "entityType": "resume",
-                     *                 "entityId": "22222222-2222-4222-8222-222222222222",
-                     *                 "itemId": "33333333-3333-4333-8333-333333333333",
-                     *                 "fieldPath": "/work/0/bullets/0",
+                     *                 "entityType": "interviewTurn",
+                     *                 "entityId": "88888888-8888-4888-8888-888888888888",
+                     *                 "itemId": null,
+                     *                 "fieldPath": "/answer",
                      *                 "quote": "将批处理耗时从 30 分钟降至 12 分钟",
                      *                 "range": null
                      *               }
@@ -4310,10 +4310,10 @@ export interface operations {
                      *             "insufficientInformation": false,
                      *             "evidenceRefs": [
                      *               {
-                     *                 "entityType": "resume",
-                     *                 "entityId": "22222222-2222-4222-8222-222222222222",
-                     *                 "itemId": "33333333-3333-4333-8333-333333333333",
-                     *                 "fieldPath": "/work/0/bullets/0",
+                     *                 "entityType": "interviewTurn",
+                     *                 "entityId": "88888888-8888-4888-8888-888888888888",
+                     *                 "itemId": null,
+                     *                 "fieldPath": "/answer",
                      *                 "quote": "将批处理耗时从 30 分钟降至 12 分钟",
                      *                 "range": null
                      *               }
@@ -4326,10 +4326,10 @@ export interface operations {
                      *             "insufficientInformation": false,
                      *             "evidenceRefs": [
                      *               {
-                     *                 "entityType": "resume",
-                     *                 "entityId": "22222222-2222-4222-8222-222222222222",
-                     *                 "itemId": "33333333-3333-4333-8333-333333333333",
-                     *                 "fieldPath": "/work/0/bullets/0",
+                     *                 "entityType": "interviewTurn",
+                     *                 "entityId": "88888888-8888-4888-8888-888888888888",
+                     *                 "itemId": null,
+                     *                 "fieldPath": "/answer",
                      *                 "quote": "将批处理耗时从 30 分钟降至 12 分钟",
                      *                 "range": null
                      *               }
@@ -4342,10 +4342,10 @@ export interface operations {
                      *             "insufficientInformation": false,
                      *             "evidenceRefs": [
                      *               {
-                     *                 "entityType": "resume",
-                     *                 "entityId": "22222222-2222-4222-8222-222222222222",
-                     *                 "itemId": "33333333-3333-4333-8333-333333333333",
-                     *                 "fieldPath": "/work/0/bullets/0",
+                     *                 "entityType": "interviewTurn",
+                     *                 "entityId": "88888888-8888-4888-8888-888888888888",
+                     *                 "itemId": null,
+                     *                 "fieldPath": "/answer",
                      *                 "quote": "将批处理耗时从 30 分钟降至 12 分钟",
                      *                 "range": null
                      *               }
@@ -4363,10 +4363,10 @@ export interface operations {
                      *                 "insufficientInformation": false,
                      *                 "evidenceRefs": [
                      *                   {
-                     *                     "entityType": "resume",
-                     *                     "entityId": "22222222-2222-4222-8222-222222222222",
-                     *                     "itemId": "33333333-3333-4333-8333-333333333333",
-                     *                     "fieldPath": "/work/0/bullets/0",
+                     *                     "entityType": "interviewTurn",
+                     *                     "entityId": "88888888-8888-4888-8888-888888888888",
+                     *                     "itemId": null,
+                     *                     "fieldPath": "/answer",
                      *                     "quote": "将批处理耗时从 30 分钟降至 12 分钟",
                      *                     "range": null
                      *                   }
@@ -4379,10 +4379,10 @@ export interface operations {
                      *                 "insufficientInformation": false,
                      *                 "evidenceRefs": [
                      *                   {
-                     *                     "entityType": "resume",
-                     *                     "entityId": "22222222-2222-4222-8222-222222222222",
-                     *                     "itemId": "33333333-3333-4333-8333-333333333333",
-                     *                     "fieldPath": "/work/0/bullets/0",
+                     *                     "entityType": "interviewTurn",
+                     *                     "entityId": "88888888-8888-4888-8888-888888888888",
+                     *                     "itemId": null,
+                     *                     "fieldPath": "/answer",
                      *                     "quote": "将批处理耗时从 30 分钟降至 12 分钟",
                      *                     "range": null
                      *                   }
@@ -4395,10 +4395,10 @@ export interface operations {
                      *                 "insufficientInformation": false,
                      *                 "evidenceRefs": [
                      *                   {
-                     *                     "entityType": "resume",
-                     *                     "entityId": "22222222-2222-4222-8222-222222222222",
-                     *                     "itemId": "33333333-3333-4333-8333-333333333333",
-                     *                     "fieldPath": "/work/0/bullets/0",
+                     *                     "entityType": "interviewTurn",
+                     *                     "entityId": "88888888-8888-4888-8888-888888888888",
+                     *                     "itemId": null,
+                     *                     "fieldPath": "/answer",
                      *                     "quote": "将批处理耗时从 30 分钟降至 12 分钟",
                      *                     "range": null
                      *                   }
@@ -4411,10 +4411,10 @@ export interface operations {
                      *                 "insufficientInformation": false,
                      *                 "evidenceRefs": [
                      *                   {
-                     *                     "entityType": "resume",
-                     *                     "entityId": "22222222-2222-4222-8222-222222222222",
-                     *                     "itemId": "33333333-3333-4333-8333-333333333333",
-                     *                     "fieldPath": "/work/0/bullets/0",
+                     *                     "entityType": "interviewTurn",
+                     *                     "entityId": "88888888-8888-4888-8888-888888888888",
+                     *                     "itemId": null,
+                     *                     "fieldPath": "/answer",
                      *                     "quote": "将批处理耗时从 30 分钟降至 12 分钟",
                      *                     "range": null
                      *                   }
@@ -4427,10 +4427,10 @@ export interface operations {
                      *                 "insufficientInformation": false,
                      *                 "evidenceRefs": [
                      *                   {
-                     *                     "entityType": "resume",
-                     *                     "entityId": "22222222-2222-4222-8222-222222222222",
-                     *                     "itemId": "33333333-3333-4333-8333-333333333333",
-                     *                     "fieldPath": "/work/0/bullets/0",
+                     *                     "entityType": "interviewTurn",
+                     *                     "entityId": "88888888-8888-4888-8888-888888888888",
+                     *                     "itemId": null,
+                     *                     "fieldPath": "/answer",
                      *                     "quote": "将批处理耗时从 30 分钟降至 12 分钟",
                      *                     "range": null
                      *                   }
@@ -4443,10 +4443,10 @@ export interface operations {
                      *                 "insufficientInformation": false,
                      *                 "evidenceRefs": [
                      *                   {
-                     *                     "entityType": "resume",
-                     *                     "entityId": "22222222-2222-4222-8222-222222222222",
-                     *                     "itemId": "33333333-3333-4333-8333-333333333333",
-                     *                     "fieldPath": "/work/0/bullets/0",
+                     *                     "entityType": "interviewTurn",
+                     *                     "entityId": "88888888-8888-4888-8888-888888888888",
+                     *                     "itemId": null,
+                     *                     "fieldPath": "/answer",
                      *                     "quote": "将批处理耗时从 30 分钟降至 12 分钟",
                      *                     "range": null
                      *                   }

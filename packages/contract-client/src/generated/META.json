@@ -1,7 +1,7 @@
 {
   "contractVersion": "2.0.0",
   "sources": {
-    "openapi/jdlens-api.v2.yaml": "8028604147af3b4d5aa8e8f213ec94f72cf552636783e79d636ac3f0aabbe809",
+    "openapi/jdlens-api.v2.yaml": "0b04c63da350010cf8806d33c54872c29f31f4d5cd6659c70dd3b0341f06b8ac",
     "schemas/v2/AIProviderConfigPublic.schema.json": "e8923221b8be4e0bf8c8c599d4846c3db76050a4537edb6f581cd99deca25348",
     "schemas/v2/API01SuccessResponse.schema.json": "db92157a815ad677b68ca04d3c33e57cb965d1ff65058ceb130c42d99c09258a",
     "schemas/v2/API02PartialData.schema.json": "b20b650f1e277d9eaa553d60f73f7ad46f50f1553e9814b5f365099d4811ec8b",
