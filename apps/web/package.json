@@ -18,6 +18,8 @@
     "@jdlens/domain": "workspace:*",
     "@jdlens/local-data": "workspace:*",
     "@jdlens/ui": "workspace:*",
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1",
     "next": "^16.2.4",
     "react": "^19.2.5",
     "react-dom": "^19.2.5"

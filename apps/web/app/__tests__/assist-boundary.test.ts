@@ -55,6 +55,7 @@ function candidate(overrides: Partial<AssistCandidate>): AssistCandidate {
 
 const CONTEXT: FactualContextEntry[] = [
   {
+    entityType: "resume",
     entityId: "r1",
     itemId: null,
     fieldPath: "/work/0",
@@ -138,6 +139,28 @@ describe("F-R2-B02 空证据矩阵：契约合法但不可用的引用一律无�
     expect(
       candidateAdoptability(candidate({ evidenceLevel: "E1", evidenceRefs: ref({ fieldPath: "/work/1" }) }), CONTEXT),
     ).toBe("blocked");
+  });
+
+  // F-R3-B04: entityType 必须匹配本次 factualContext 条目的 entityType；
+  // 其余字段与 quote 完全一致也不足以让证据可解析。
+  it.each([
+    ["jd"],
+    ["sourceText"],
+    ["unknown"],
+    ["resumeVariant"],
+    ["application"],
+    ["question"],
+    ["selfIntro"],
+    ["interviewTurn"],
+  ] as const)("entityType 不匹配（%s）时 quote 完全命中也禁止写入", (entityType) => {
+    const refs = ref({ entityType, quote: "原文出自这里：主导订单系统重构，P99 延迟降低。" });
+    expect(candidateAdoptability(candidate({ evidenceLevel: "E1", evidenceRefs: refs }), CONTEXT)).toBe("blocked");
+    expect(candidateAdoptability(candidate({ evidenceLevel: "E2", evidenceRefs: refs }), CONTEXT)).toBe("blocked");
+  });
+
+  it("entityType 匹配（resume）且 quote 命中 → 可采用（正例）", () => {
+    const refs = ref({ entityType: "resume", quote: "原文出自这里：主导订单系统重构，P99 延迟降低。" });
+    expect(candidateAdoptability(candidate({ evidenceLevel: "E1", evidenceRefs: refs }), CONTEXT)).toBe("adoptable");
   });
 
   it("多个引用中只要有一个可解析 → 可采用；全部不可解析 → 禁止", () => {

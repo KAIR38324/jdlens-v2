@@ -5,6 +5,15 @@
  * parse, schema validation, zip packing). When Web Workers are unavailable
  * (jsdom tests, very old browsers) the same pure functions run in-process as
  * a fallback — behavior is identical, only scheduling differs.
+ *
+ * Failure taxonomy (F-R3 quality item):
+ * - BackupWorkerOperationalError: the worker INFRASTRUCTURE broke (global
+ *   onerror crash, constructor failure, postMessage throwing). The task
+ *   itself never ran (or its result was lost), so falling back to in-process
+ *   re-execution is safe;
+ * - BackupWorkerTaskError: the worker ran the task and reported failure
+ *   ({ ok: false }). Re-running the SAME pure function on the SAME bytes
+ *   in-process would produce the same failure — fallback is forbidden here.
  */
 import {
   inspectBackupPackage,
@@ -13,6 +22,22 @@ import {
 import type { BackupPackageInspection, ExportedBackup } from "@jdlens/local-data";
 import type { EntityCollection } from "@jdlens/domain";
 import type { BackupWorkerRequest, BackupWorkerResponse } from "./backup.worker";
+
+/** Worker infrastructure failure — main-thread fallback IS allowed. */
+export class BackupWorkerOperationalError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "BackupWorkerOperationalError";
+  }
+}
+
+/** Task-level failure reported by the worker ({ ok: false }) — NO fallback. */
+export class BackupWorkerTaskError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "BackupWorkerTaskError";
+  }
+}
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
@@ -31,12 +56,14 @@ function getWorker(): Worker | null {
       if (!entry) return;
       pending.delete(response.id);
       if (response.ok) entry.resolve(response.result);
-      else entry.reject(new Error(response.error));
+      // The task ran and failed — classified so callers never fall back and
+      // silently re-run an identical failure (or double-apply side effects).
+      else entry.reject(new BackupWorkerTaskError(response.error));
     };
     worker.onerror = (event) => {
-      // A broken worker must not hang the UI: reject everything pending and
-      // fall back to in-process execution for subsequent calls.
-      const error = new Error(event.message || "备份 Worker 执行失败");
+      // A broken worker must not hang the UI: reject everything pending as
+      // OPERATIONAL (fallback allowed) and run in-process for later calls.
+      const error = new BackupWorkerOperationalError(event.message || "备份 Worker 执行失败");
       for (const entry of pending.values()) entry.reject(error);
       pending.clear();
       worker?.terminate();
@@ -50,11 +77,21 @@ function getWorker(): Worker | null {
 
 function callInWorker<T>(request: DistributiveOmit<BackupWorkerRequest, "id">, transfer: Transferable[] = []): Promise<T> {
   const instance = getWorker();
-  if (!instance) return Promise.reject(new Error("worker unavailable"));
+  if (!instance) return Promise.reject(new BackupWorkerOperationalError("worker unavailable"));
   const id = nextId++;
   return new Promise<T>((resolve, reject) => {
     pending.set(id, { resolve: resolve as (value: unknown) => void, reject });
-    instance.postMessage({ ...request, id }, transfer);
+    try {
+      instance.postMessage({ ...request, id }, transfer);
+    } catch (error) {
+      // The task never reached the worker — operational, fallback allowed.
+      pending.delete(id);
+      reject(
+        new BackupWorkerOperationalError(
+          error instanceof Error ? error.message : "备份 Worker 通信失败",
+        ),
+      );
+    }
   });
 }
 
@@ -88,8 +125,20 @@ export async function inspectBackupInWorker(bytes: Uint8Array): Promise<BackupPa
     );
     markBackupExecutionMode("worker");
     return result;
-  } catch {
-    // Worker failed mid-task: fall back in-process so the user is never stuck.
+  } catch (error) {
+    if (error instanceof BackupWorkerTaskError) {
+      // Task-level failure: re-running in-process would fail identically.
+      // Report a bounded invalid inspection instead of falling back — the
+      // "worker" mode marker stays, since the worker DID run the task.
+      markBackupExecutionMode("worker");
+      return {
+        valid: false,
+        issues: [`备份检查失败：${error.message}`],
+        manifest: null,
+      };
+    }
+    // Operational failure (crash / transport): the task never completed, so
+    // fall back in-process and the user is never stuck.
     markBackupExecutionMode("fallback");
     return inspectBackupPackage(bytes);
   }
@@ -109,7 +158,13 @@ export async function packBackupInWorker(
     const result = await callInWorker<ExportedBackup>({ kind: "pack", entities, appVersion });
     markBackupExecutionMode("worker");
     return result;
-  } catch {
+  } catch (error) {
+    if (error instanceof BackupWorkerTaskError) {
+      // Task-level failure: no fallback — the same pack would fail the same
+      // way, and silently re-running could mask a real data problem.
+      markBackupExecutionMode("worker");
+      throw error;
+    }
     markBackupExecutionMode("fallback");
     return packBackupPackage(entities, { appVersion });
   }

@@ -27,6 +27,17 @@ vi.mock("../app/_lib/runtime", () => ({
     getResumableTaskStates: async (kind: string) =>
       [...stubs.taskStates.values()].filter((row) => row.kind === kind),
     deleteTaskState: async (id: string) => stubs.taskStates.delete(id),
+    // CAS 语义与真实 BusinessGateway.deleteTaskStateCAS 一致
+    deleteTaskStateCAS: async (id: string, expected: string | null) => {
+      const existing = stubs.taskStates.get(id) as { updatedAt?: string } | undefined;
+      if ((existing?.updatedAt ?? null) !== expected) {
+        const { TaskStateConflictError } = await import("@jdlens/local-data");
+        throw new TaskStateConflictError(id, expected, existing?.updatedAt ?? null);
+      }
+      if (!existing) return false;
+      stubs.taskStates.delete(id);
+      return true;
+    },
     list: async () => [...stubs.resumes.values()],
   }),
   getSecretsGateway: () => ({ listMasked: async () => [] }),

@@ -13,6 +13,7 @@ import {
   runFieldAssist,
   type AssistCandidate,
   type AssistState,
+  type FactualContextEntry,
 } from "../_lib/assist";
 import type { AssistRequest } from "./step-props";
 
@@ -40,7 +41,7 @@ export function AiAssistPanel({
   client: ContractClient;
   gateway: BusinessGateway;
   outputLanguage: "zh-CN" | "en-US";
-  factualContext: { entityId: string; itemId: string | null; fieldPath: string; text: string }[];
+  factualContext: FactualContextEntry[];
   onClose: () => void;
 }) {
   const [instruction, setInstruction] = useState("");
@@ -238,6 +239,7 @@ export function AiAssistPanel({
       <p className="text-xs leading-relaxed text-ink-soft">
         候选只是建议：只有带事实证据的候选（证据等级 E1/E2）可以点击「采用」或「应用编辑」写入草稿；
         E3 推断只会转为追问，证据不明的候选一律禁止写入。
+        引用只能定位到原文位置，候选内容仍需你核对后再采用。
       </p>
     </section>
   );
@@ -254,7 +256,7 @@ function CandidateCard({
   onEditCancel,
 }: {
   candidate: AssistCandidate;
-  factualContext: { entityId: string; itemId: string | null; fieldPath: string; text: string }[];
+  factualContext: FactualContextEntry[];
   editing: { candidateId: string; text: string } | null;
   onAccept: (text: string) => void;
   onEdit: () => void;

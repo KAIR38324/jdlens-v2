@@ -1,39 +1,45 @@
 /**
- * Wizard draft persistence (F02-AC02/AC03).
+ * Wizard draft persistence (F02-AC02/AC03, F-R3-B02).
  *
  * Drafts live in the local taskStates store (kind "wizardDraft") through the
  * BusinessGateway — components never touch Dexie (TRD §5.4). Payloads are
- * validated against the frozen WizardDraft schema on read; corrupt payloads
- * are skipped rather than crashing the wizard.
+ * versioned form-state envelopes validated against a RELAXED local copy of
+ * the frozen WizardDraft schema on read (half-filled drafts persist; see
+ * wizard-form-state.ts); corrupt payloads are surfaced via `corruptIds`
+ * rather than crashing the wizard.
  */
 import type { WizardDraft } from "@jdlens/contract-client/generated";
-import { validateSchema } from "@jdlens/contract-client";
 import type { BusinessGateway } from "@jdlens/local-data";
+import { decodeWizardFormState, encodeWizardFormState } from "./wizard-form-state";
+
+/**
+ * One resumable draft, atomically paired with the updatedAt stamp of the row
+ * it was decoded from. The pair comes from a single row read, so the CAS
+ * stamp can never drift from the payload it belongs to (chooser TOCTOU).
+ */
+export interface ResumableDraft {
+  draft: WizardDraft;
+  rowUpdatedAt: string;
+}
+
+export interface LoadResumableResult {
+  items: ResumableDraft[];
+  /** Ids of rows whose payload failed to decode (never loaded as drafts). */
+  corruptIds: string[];
+}
 
 export async function loadResumableDrafts(
   gateway: BusinessGateway,
-): Promise<WizardDraft[]> {
+): Promise<LoadResumableResult> {
   const rows = await gateway.getResumableTaskStates("wizardDraft");
-  const drafts: WizardDraft[] = [];
+  const items: ResumableDraft[] = [];
+  const corruptIds: string[] = [];
   for (const row of rows) {
-    const check = validateSchema("WizardDraft", row.payload);
-    if (check.valid) drafts.push(row.payload as unknown as WizardDraft);
+    const decoded = decodeWizardFormState(row.payload);
+    if (decoded.ok) items.push({ draft: decoded.draft, rowUpdatedAt: row.updatedAt });
+    else corruptIds.push(row.id);
   }
-  return drafts;
-}
-
-/** Upserts the draft snapshot; stamps updatedAt on the row. */
-export async function saveDraft(
-  gateway: BusinessGateway,
-  draft: WizardDraft,
-): Promise<void> {
-  await gateway.saveTaskState({
-    id: draft.taskId,
-    kind: "wizardDraft",
-    status: "in-progress",
-    expiresAt: draft.expiresAt,
-    payload: draft as unknown as Record<string, unknown>,
-  });
+  return { items, corruptIds };
 }
 
 /**
@@ -53,27 +59,22 @@ export async function saveDraftCAS(
       kind: "wizardDraft",
       status: "in-progress",
       expiresAt: draft.expiresAt,
-      payload: draft as unknown as Record<string, unknown>,
+      payload: encodeWizardFormState(draft) as Record<string, unknown>,
     },
     expectedUpdatedAt,
   );
   return stamped.updatedAt;
 }
 
-/** Terminal state after the completion transaction created the resume. */
-export async function markDraftCommitted(
-  gateway: BusinessGateway,
-  taskId: string,
-): Promise<void> {
-  const row = await gateway.getTaskState(taskId);
-  if (!row) return;
-  await gateway.saveTaskState({ ...row, status: "committed" });
-}
-
-/** User explicitly discarded the draft (F02: 用户可明确继续或丢弃). */
+/**
+ * CAS discard of a draft row (F-R3-B02): the delete commits only when the
+ * stored row's updatedAt still equals the stamp the chooser paired with the
+ * draft; a mismatch throws TaskStateConflictError and the row stays.
+ */
 export async function discardDraft(
   gateway: BusinessGateway,
   taskId: string,
+  expectedUpdatedAt: string | null,
 ): Promise<void> {
-  await gateway.deleteTaskState(taskId);
+  await gateway.deleteTaskStateCAS(taskId, expectedUpdatedAt);
 }

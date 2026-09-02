@@ -10,6 +10,7 @@
 import type {
   API02StreamEvent,
   AiTaskState,
+  EvidenceRef,
   ResumeFieldAssistResult,
 } from "@jdlens/contract-client/generated";
 import { ContractError, type ContractClient } from "@jdlens/contract-client";
@@ -31,30 +32,24 @@ export interface AssistCandidate {
 }
 
 /**
- * Full generated EvidenceRef shape (F-R2-B02): the previous view type dropped
- * `range` and `itemId`, making empty-shell references indistinguishable from
- * usable evidence. Keep every contract field.
+ * Evidence reference view projected from the FROZEN generated EvidenceRef
+ * (F-R3-B04): no hand-written entityType enum — the frozen union is the only
+ * source of truth, so a fabricated entityType can never type-check at the
+ * consumer boundary.
  */
-export interface AssistEvidenceRef {
-  entityType:
-    | "resume"
-    | "resumeVariant"
-    | "jd"
-    | "application"
-    | "question"
-    | "selfIntro"
-    | "interviewTurn"
-    | "sourceText"
-    | "unknown";
-  entityId: string;
-  itemId?: string | null;
-  fieldPath: string;
-  quote?: string | null;
-  range?: { start: number; end: number; unit: "unicodeCodePoint" } | null;
-}
+export type AssistEvidenceRef = Pick<
+  EvidenceRef,
+  "entityType" | "entityId" | "itemId" | "fieldPath" | "quote" | "range"
+>;
 
-/** One entry of the request's factual context (what evidence must resolve to). */
+/**
+ * One entry of the request's factual context (what evidence must resolve to).
+ * `entityType` is consumer-side only: evidence must match it to resolve
+ * (F-R3-B04), and it is stripped before the request hits the wire — the
+ * frozen ResumeFieldAssistRequest allows only entityId/itemId/fieldPath/text.
+ */
 export interface FactualContextEntry {
+  entityType: AssistEvidenceRef["entityType"];
   entityId: string;
   itemId: string | null;
   fieldPath: string;
@@ -107,9 +102,9 @@ export type CandidateAdoptability = "adoptable" | "question" | "blocked";
  * Verifiable evidence semantics (F-R2-B02, consumer-side — the frozen schema
  * is untouched). A reference is usable only when ALL of the following hold:
  *
- * 1. it resolves to an entry of THIS request's factual context: entityId,
- *    itemId (null-safe) and fieldPath must all match — a wrong entity/item/
- *    path is treated as absent evidence;
+ * 1. it resolves to an entry of THIS request's factual context: entityType,
+ *    entityId, itemId (null-safe) and fieldPath must all match — a wrong
+ *    entity type/entity/item/path is treated as absent evidence (F-R3-B04);
  * 2. it carries either a non-empty `quote` that hits the context text
  *    verbatim, or a unicode code-point `range` with end > start, in bounds,
  *    whose slice is non-empty.
@@ -123,6 +118,7 @@ export function evidenceRefResolves(
 ): boolean {
   const entry = factualContext.find(
     (candidate) =>
+      candidate.entityType === ref.entityType &&
       candidate.entityId === ref.entityId &&
       (candidate.itemId ?? null) === (ref.itemId ?? null) &&
       candidate.fieldPath === ref.fieldPath,
@@ -229,12 +225,7 @@ export interface RunAssistOptions {
   fieldPath: string;
   currentValue: string;
   instruction: string;
-  factualContext: {
-    entityId: string;
-    itemId: string | null;
-    fieldPath: string;
-    text: string;
-  }[];
+  factualContext: FactualContextEntry[];
   /** Caller-owned abort signal (取消 button). */
   signal: AbortSignal;
   onUpdate: (state: AssistState) => void;
@@ -354,7 +345,10 @@ export async function runFieldAssist(options: RunAssistOptions): Promise<AssistR
         input: {
           fieldPath: options.fieldPath,
           currentValue: options.currentValue,
-          factualContext: options.factualContext,
+          // entityType is a consumer-side matching key (F-R3-B04); the frozen
+          // ResumeFieldAssistRequest is additionalProperties:false with only
+          // entityId/itemId/fieldPath/text, so strip it before the wire.
+          factualContext: options.factualContext.map(({ entityType: _drop, ...rest }) => rest),
           // Frozen schema requires instruction minLength 1 — a blank input in
           // the panel means "use your judgement", mapped to a neutral default.
           instruction: options.instruction.trim() || "基于给定事实生成候选，不要虚构经历或数据。",

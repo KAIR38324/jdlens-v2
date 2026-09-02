@@ -107,8 +107,8 @@ test.describe("M1 核心闭环", () => {
 
   test("2e. 两个标签页编辑同一草稿：后写者冲突转为只读，绝不静默覆盖（F-R2-B04）", async ({ context, page }) => {
     // 标签页 A：创建草稿并等待自动保存
-    // （姓名必填非空——冻结 WizardDraft schema 的 ResumeContent 引用要求
-    // fullName minLength 1，否则草稿行在恢复时按 schema 校验被跳过）
+    // （姓名仅作为两端写入内容的区分标记——B03 起半填草稿即可持久化，
+    // 草稿恢复走本地放松校验，不再要求 fullName 非空）
     await page.goto("/app/resumes/new");
     await dismissDraftDialog(page);
     await page.getByLabel("母版名称").fill("双标签母版");
@@ -160,6 +160,149 @@ test.describe("M1 核心闭环", () => {
     await dialogA.getByRole("button", { name: "继续上次草稿" }).click();
     await expect(page.getByLabel("母版名称")).toHaveValue("双标签母版");
     await expect(page.getByLabel("姓名")).toHaveValue("标签页B");
+    await tabB.close();
+  });
+
+  test("2f-1. 半填草稿：只填母版名称，立即刷新与关闭重开均可恢复（F-R3-B03）", async ({ context, page }) => {
+    await page.goto("/app/resumes/new");
+    await dismissDraftDialog(page);
+    await page.getByLabel("母版名称").fill("半填-仅母版名");
+    // 零等待立即刷新：输入即入持久化队列，pagehide flush 兜底（同 2b）
+    await page.reload();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "继续上次草稿" }).click();
+    await expect(page.getByLabel("母版名称")).toHaveValue("半填-仅母版名");
+    // 放松校验只放松完成期约束，其余字段仍是空初值，步骤停在第 1 步
+    await expect(page.getByLabel("姓名")).toHaveValue("");
+    await expect(page.getByText(/第 1 \/ 7 步/)).toBeVisible();
+
+    // 变体：关闭标签页后重开恢复，证明不依赖内存状态
+    await page.close();
+    const reopened = await context.newPage();
+    await reopened.goto("/app/resumes/new");
+    const reopenedDialog = reopened.getByRole("dialog");
+    await expect(reopenedDialog).toBeVisible();
+    await reopenedDialog.getByRole("button", { name: "继续上次草稿" }).click();
+    await expect(reopened.getByLabel("母版名称")).toHaveValue("半填-仅母版名");
+    await expect(reopened.getByLabel("姓名")).toHaveValue("");
+    await reopened.close();
+  });
+
+  test("2f-2. 半填草稿：只填个人总结，立即刷新可恢复", async ({ page }) => {
+    await page.goto("/app/resumes/new");
+    await dismissDraftDialog(page);
+    await page.getByLabel("个人总结").fill("半填-仅总结：关注可观测性。");
+    await page.reload();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "继续上次草稿" }).click();
+    await expect(page.getByLabel("个人总结")).toHaveValue("半填-仅总结：关注可观测性。");
+    await expect(page.getByLabel("姓名")).toHaveValue("");
+    await expect(page.getByText(/第 1 \/ 7 步/)).toBeVisible();
+  });
+
+  test("2f-3. 半填草稿：只填邮箱，立即刷新与关闭重开均可恢复", async ({ context, page }) => {
+    await page.goto("/app/resumes/new");
+    await dismissDraftDialog(page);
+    await page.getByLabel("邮箱").fill("e2e@example.com");
+    await page.reload();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "继续上次草稿" }).click();
+    await expect(page.getByLabel("邮箱")).toHaveValue("e2e@example.com");
+    await expect(page.getByLabel("姓名")).toHaveValue("");
+    await expect(page.getByText(/第 1 \/ 7 步/)).toBeVisible();
+
+    // 变体：关闭标签页后重开恢复，证明不依赖内存状态
+    await page.close();
+    const reopened = await context.newPage();
+    await reopened.goto("/app/resumes/new");
+    const reopenedDialog = reopened.getByRole("dialog");
+    await expect(reopenedDialog).toBeVisible();
+    await reopenedDialog.getByRole("button", { name: "继续上次草稿" }).click();
+    await expect(reopened.getByLabel("邮箱")).toHaveValue("e2e@example.com");
+    await reopened.close();
+  });
+
+  test("2f-4. 半填草稿：姓名留空、填母版名与邮箱，立即刷新可恢复", async ({ page }) => {
+    await page.goto("/app/resumes/new");
+    await dismissDraftDialog(page);
+    await page.getByLabel("母版名称").fill("半填-姓名留空");
+    await page.getByLabel("邮箱").fill("e2e@example.com");
+    await page.reload();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "继续上次草稿" }).click();
+    await expect(page.getByLabel("母版名称")).toHaveValue("半填-姓名留空");
+    await expect(page.getByLabel("邮箱")).toHaveValue("e2e@example.com");
+    await expect(page.getByLabel("姓名")).toHaveValue("");
+    await expect(page.getByText(/第 1 \/ 7 步/)).toBeVisible();
+  });
+
+  test("2g. 双标签完成竞态：无广播降级下 CAS 冲突方只读，后写者完成且全库恰好一条（F-R3-B02）", async ({ context, page }) => {
+    // 标签页 A 完全收不到对端广播：BroadcastChannel 置为 undefined 后退化为
+    // storage 事件订阅，但对端 B 走 BroadcastChannel、从不写 localStorage，
+    // 因此 A 实际收不到任何 taskstate-revision（等效完全无广播降级）。
+    // localStorage 本身保持可用，避免影响页面其他功能。
+    await page.addInitScript(() => {
+      (window as unknown as { BroadcastChannel: unknown }).BroadcastChannel = undefined;
+    });
+    await page.goto("/app/resumes/new");
+    await dismissDraftDialog(page);
+    // 完整草稿（可通过完成闸门的冻结严格校验）：名称+姓名+一条教育+一条技能
+    await page.getByLabel("母版名称").fill("竞态母版");
+    await page.getByLabel("姓名").fill("竞态A");
+    // Step 2 工作经历、Step 3 项目经历均可留空（同 createMasterViaWizard）
+    await page.getByRole("button", { name: "下一步" }).click();
+    await page.getByRole("button", { name: "下一步" }).click();
+    await page.getByRole("button", { name: "下一步" }).click();
+    // Step 4 教育经历（至少一条）
+    await page.getByRole("button", { name: "添加教育经历" }).click();
+    await page.getByLabel(/学校/).fill("示例大学");
+    await page.getByRole("button", { name: "下一步" }).click();
+    await page.getByRole("button", { name: "添加技能" }).click();
+    await page.getByLabel(/技能或技能组/).fill("TypeScript");
+    await page.getByRole("button", { name: "下一步" }).click();
+    await page.getByRole("button", { name: "下一步" }).click();
+    await expect(page.getByText(/第 7 \/ 7 步/)).toBeVisible();
+    // A 停在第 7 步并等最后一次自动保存提交（拿到最新 CAS stamp）
+    await expect(page.getByText(/草稿已保存/)).toBeVisible({ timeout: 15000 });
+
+    // 标签页 B：恢复同一草稿（落在第 7 步），回第 1 步改姓名并等保存
+    const tabB = await context.newPage();
+    await tabB.goto("/app/resumes/new");
+    const dialogB = tabB.getByRole("dialog");
+    await expect(dialogB).toBeVisible({ timeout: 15000 });
+    await dialogB.getByRole("button", { name: "继续上次草稿" }).click();
+    await tabB.getByRole("button", { name: "1. 目标与基本信息" }).click();
+    await expect(tabB.getByLabel("姓名")).toHaveValue("竞态A");
+    await tabB.getByLabel("姓名").fill("竞态B");
+    await expect(tabB.getByText(/草稿已保存/)).toBeVisible({ timeout: 15000 });
+
+    // 标签页 A：收不到广播、仍停留在旧 stamp 的第 7 步，点「创建」
+    // → 完成事务 CAS 冲突 → 只读 + 冲突提示，绝不写入
+    await page.getByRole("button", { name: "创建母版并进入编辑器" }).click();
+    // 冲突产生两处 role=alert（内联只读横幅 + “创建已取消”瞬态 toast）；
+    // 锁定内联横幅——它携带「重新载入最新草稿」入口
+    const conflictAlert = page.getByRole("alert").filter({ hasText: "本页已转为只读" });
+    await expect(conflictAlert).toBeVisible({ timeout: 15000 });
+    await expect(conflictAlert.getByRole("button", { name: "重新载入最新草稿" })).toBeVisible();
+    await expect(page.locator("div[inert]").first()).toBeAttached();
+    // 冲突方没有创建任何母版
+    await page.goto("/app/resumes");
+    await expect(page.getByText("还没有简历")).toBeVisible();
+
+    // 标签页 B：正常完成创建，全库恰好一条母版且为 B 的版本
+    await tabB.getByRole("button", { name: "7. 完成" }).click();
+    await tabB.getByRole("button", { name: "创建母版并进入编辑器" }).click();
+    await tabB.waitForURL(/\/app\/resumes\/[^/]+\/edit/);
+    await expect(
+      tabB.getByRole("group", { name: "简历内容编辑" }).getByLabel("姓名"),
+    ).toHaveValue("竞态B");
+    await tabB.goto("/app/resumes");
+    await expect(tabB.getByRole("list", { name: "简历列表" }).getByRole("listitem")).toHaveCount(1);
+    await expect(tabB.getByText("竞态母版")).toBeVisible();
     await tabB.close();
   });
 
@@ -413,7 +556,7 @@ test.describe("API-02 Mock 与 AI 候选审核", () => {
           candidates: [
             {
               candidateId: "66666666-6666-4666-8666-666666666669",
-              text: "五年全栈经验，主导订单系统重构，P99 延迟降低 42%。",
+              text: "主导订单系统重构，负责核心链路稳定性治理。",
               evidenceRefs: [
                 { entityType: "resume", entityId: taskId, itemId: null, fieldPath: "/basics/summary", quote: "订单系统重构", range: null },
               ],
@@ -455,7 +598,7 @@ test.describe("API-02 Mock 与 AI 候选审核", () => {
     // 证据可解析 → 采用是显式动作，采用后写入
     await reviewRegion.getByRole("button", { name: "采用", exact: true }).click();
     await expect(page.getByRole("textbox", { name: "个人总结" })).toHaveValue(
-      "五年全栈经验，主导订单系统重构，P99 延迟降低 42%。",
+      "主导订单系统重构，负责核心链路稳定性治理。",
     );
   });
 
@@ -538,7 +681,7 @@ test.describe("API-02 Mock 与 AI 候选审核", () => {
             },
             {
               candidateId: "66666666-6666-4666-8666-666666666663",
-              text: "五年全栈经验，主导订单系统重构。",
+              text: "主导订单系统重构，负责核心链路稳定性治理。",
               evidenceRefs: [
                 { entityType: "resume", entityId: wizardTaskId, itemId: null, fieldPath: "/basics/summary", quote: "订单系统重构", range: null },
               ],
@@ -591,9 +734,9 @@ test.describe("API-02 Mock 与 AI 候选审核", () => {
     await expect(unknownCard.getByRole("button", { name: "编辑后采用" })).toHaveCount(0);
 
     // E2 带证据：可采用，且写入是显式动作
-    const e2Card = page.locator("li", { hasText: "五年全栈经验，主导订单系统重构。" });
+    const e2Card = page.locator("li", { hasText: "主导订单系统重构，负责核心链路稳定性治理。" });
     await e2Card.getByRole("button", { name: "采用", exact: true }).click();
-    await expect(page.getByRole("textbox", { name: "个人总结" })).toHaveValue("五年全栈经验，主导订单系统重构。");
+    await expect(page.getByRole("textbox", { name: "个人总结" })).toHaveValue("主导订单系统重构，负责核心链路稳定性治理。");
   });
 
   test("10. IndexedDB 不可用时给出真实限制而非假界面", async ({ context, page }) => {

@@ -22,10 +22,10 @@ import { useToast } from "../../../_components/Toast";
 import {
   discardDraft,
   loadResumableDrafts,
-  markDraftCommitted,
-  saveDraft,
   saveDraftCAS,
+  type ResumableDraft,
 } from "../_lib/draft-storage";
+import { encodeWizardFormState, validateWizardDraftStrict } from "../_lib/wizard-form-state";
 import { AiAssistPanel } from "./AiAssistPanel";
 import { StepBasics } from "./StepBasics";
 import { StepEducation, StepProjects, StepSkills, StepWork } from "./StepSections";
@@ -62,7 +62,8 @@ export function WizardClient() {
   const router = useRouter();
   const toast = useToast();
   const [phase, setPhase] = useState<"loading" | "choosing" | "editing">("loading");
-  const [resumable, setResumable] = useState<WizardDraft[]>([]);
+  const [resumable, setResumable] = useState<ResumableDraft[]>([]);
+  const [corruptIds, setCorruptIds] = useState<string[]>([]);
   const [draft, setDraft] = useState<WizardDraft | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [creating, setCreating] = useState(false);
@@ -76,10 +77,11 @@ export function WizardClient() {
     let cancelled = false;
     void (async () => {
       await gateway.purgeExpiredTaskStates();
-      const drafts = await loadResumableDrafts(gateway);
+      const { items, corruptIds: corrupt } = await loadResumableDrafts(gateway);
       if (cancelled) return;
-      if (drafts.length > 0) {
-        setResumable(drafts);
+      if (items.length > 0) {
+        setResumable(items);
+        setCorruptIds(corrupt);
         setPhase("choosing");
       } else {
         startNew();
@@ -130,7 +132,12 @@ export function WizardClient() {
   // ---------------------------------------------------------------------
   const latestDraftRef = useRef<WizardDraft | null>(null);
   const dirtyRef = useRef(false);
-  const inFlightRef = useRef(false);
+  /**
+   * Shared promise for the in-flight flush loop. Replaces a boolean guard so
+   * completion (create()) can AWAIT the real end of the current flush instead
+   * of skipping over a still-running write (F-R3-B02).
+   */
+  const flushPromiseRef = useRef<Promise<void> | null>(null);
   /** updatedAt stamp this tab last persisted/read; null = no row yet. */
   const lastPersistedStampRef = useRef<string | null>(null);
   const conflictedRef = useRef(false);
@@ -141,10 +148,10 @@ export function WizardClient() {
     setConflicted(true);
   }, []);
 
-  const flushDraft = useCallback(async () => {
-    if (inFlightRef.current || conflictedRef.current) return;
-    inFlightRef.current = true;
-    try {
+  const flushDraft = useCallback((): Promise<void> => {
+    if (flushPromiseRef.current) return flushPromiseRef.current;
+    const promise = (async () => {
+      if (conflictedRef.current) return;
       while (dirtyRef.current && latestDraftRef.current) {
         if (conflictedRef.current) break;
         const snapshot = latestDraftRef.current;
@@ -165,9 +172,11 @@ export function WizardClient() {
           break;
         }
       }
-    } finally {
-      inFlightRef.current = false;
-    }
+    })().finally(() => {
+      flushPromiseRef.current = null;
+    });
+    flushPromiseRef.current = promise;
+    return promise;
   }, [gateway, markConflicted]);
 
   // Another tab writing THIS draft switches this page to read-only, even if
@@ -240,27 +249,118 @@ export function WizardClient() {
   };
 
   const create = async () => {
-    if (!draft || creating || conflictedRef.current) return;
+    if (!draft || creating) return;
     setCreating(true);
     try {
-      // Flush the pending auto-save first so the committed draft row is fresh.
-      await saveDraft(gateway, draft);
-      const resume = wizardDraftToResume({ draft, now: new Date().toISOString() });
-      const result = await gateway.create("resumes", resume);
-      if (result.status !== "created") {
-        throw new Error("母版创建被拒绝（id 冲突），请重试");
+      // 1. Flush the pending auto-save first so the committed draft row is
+      //    fresh; await the SHARED flush promise, then flush once more to
+      //    catch snapshots queued while we were awaiting (F-R3-B02).
+      await flushDraft();
+      await flushDraft();
+      // 2. A cross-tab conflict during the flush switched us to read-only.
+      if (conflictedRef.current) {
+        toast({
+          message: "草稿已在其他标签页被修改，本页已转为只读；请重新载入最新草稿后再创建",
+          tone: "danger",
+        });
+        return;
       }
-      await markDraftCommitted(gateway, draft.taskId);
+      // 3. Draft failed to persist — do not commit a stale row as the draft.
+      if (dirtyRef.current) {
+        toast({ message: "草稿尚未保存成功，请稍后重试", tone: "danger" });
+        return;
+      }
+      // 4. Frozen STRICT validation at the completion gate: a half-filled
+      //    draft passes relaxed local persistence but can never become a
+      //    Resume (F-R3-B03).
+      const strict = validateWizardDraftStrict(draft);
+      if (!strict.valid) {
+        const missing = strict.errors
+          .slice(0, 5)
+          .map((issue) => `${issue.path || "/"} ${issue.message}`)
+          .join("；");
+        toast({ message: `草稿内容不完整，无法创建：${missing}`, tone: "danger" });
+        return;
+      }
+      // 5. Atomic "create entity + commit draft task" in ONE transaction,
+      //    guarded by CAS on the draft row's stamp (F-R3-B02).
+      const resume = wizardDraftToResume({ draft, now: new Date().toISOString() });
+      const result = await gateway.createEntityAndCommitTask(
+        "resumes",
+        resume,
+        {
+          id: draft.taskId,
+          kind: "wizardDraft",
+          payload: encodeWizardFormState(draft) as Record<string, unknown>,
+          expiresAt: draft.expiresAt,
+        },
+        lastPersistedStampRef.current,
+      );
+      if (result.status === "exists") {
+        toast({ message: "母版创建被拒绝（id 冲突），请重试", tone: "danger" });
+        return;
+      }
       toast({ message: "母版已创建", tone: "success" });
-      router.push(`/app/resumes/${result.entity.meta.id}/edit`);
+      router.push(`/app/resumes/${result.entityId}/edit`);
     } catch (error) {
-      toast({
-        message: error instanceof Error ? error.message : "创建失败，请重试",
-        tone: "danger",
-      });
+      if (error instanceof TaskStateConflictError) {
+        // Another tab touched the draft row between the last save and the
+        // completion transaction — go read-only, write nothing.
+        markConflicted();
+        toast({
+          message: "草稿已在其他标签页被修改，创建已取消；请重新载入最新草稿",
+          tone: "danger",
+        });
+      } else {
+        toast({
+          message: error instanceof Error ? error.message : "创建失败，请重试",
+          tone: "danger",
+        });
+      }
+    } finally {
       setCreating(false);
     }
   };
+
+  // Re-read the resumable list (chooser TOCTOU: a CAS failure on discard
+  // means another tab changed the rows we were about to touch).
+  const reloadResumable = useCallback(async () => {
+    const { items, corruptIds: corrupt } = await loadResumableDrafts(gateway);
+    setResumable(items);
+    setCorruptIds(corrupt);
+    if (items.length === 0) startNew();
+  }, [gateway, startNew]);
+
+  const discardLatest = useCallback(async () => {
+    const latest = resumable[0];
+    if (!latest) return;
+    try {
+      // CAS delete paired with the stamp the draft was loaded with: another
+      // tab writing in between aborts the delete instead of losing its work.
+      await discardDraft(gateway, latest.draft.taskId, latest.rowUpdatedAt);
+      startNew();
+    } catch (error) {
+      if (error instanceof TaskStateConflictError) {
+        toast({ message: "草稿已被其他标签页修改，已为你刷新草稿列表", tone: "danger" });
+        await reloadResumable();
+      } else {
+        toast({ message: "丢弃草稿失败，请重试", tone: "danger" });
+      }
+    }
+  }, [gateway, resumable, reloadResumable, startNew, toast]);
+
+  const purgeCorrupt = useCallback(async () => {
+    // Best-effort cleanup of rows that failed to decode; these are never
+    // loaded as drafts, so a plain (non-CAS) delete is sufficient.
+    for (const id of corruptIds) {
+      try {
+        await gateway.deleteTaskState(id);
+      } catch {
+        // keep going — a row that vanished or is locked must not block others
+      }
+    }
+    setCorruptIds([]);
+  }, [gateway, corruptIds]);
 
   if (phase === "loading") {
     return (
@@ -275,6 +375,7 @@ export function WizardClient() {
   }
 
   if (phase === "choosing") {
+    const latest = resumable[0];
     return (
       <Dialog
         open
@@ -286,11 +387,7 @@ export function WizardClient() {
             <button
               type="button"
               className="jd-btn jd-btn--secondary"
-              onClick={() => {
-                const latest = resumable[0];
-                if (latest) void discardDraft(gateway, latest.taskId);
-                startNew();
-              }}
+              onClick={() => void discardLatest()}
             >
               丢弃草稿，重新开始
             </button>
@@ -298,18 +395,15 @@ export function WizardClient() {
               type="button"
               className="jd-btn jd-btn--primary"
               onClick={() => {
-                const latest = resumable[0];
                 if (!latest) return;
-                // Seed the CAS stamp from the stored row so this tab's first
-                // save conflicts if another tab writes in between (F-R2-B04).
-                void (async () => {
-                  const row = await gateway.getTaskState(latest.taskId);
-                  lastPersistedStampRef.current = row?.updatedAt ?? null;
-                  conflictedRef.current = false;
-                  setConflicted(false);
-                  setDraft(latest);
-                  setPhase("editing");
-                })();
+                // Seed the CAS stamp from the SAME row read the draft was
+                // decoded from (atomic pair): this tab's first save conflicts
+                // if another tab writes in between (F-R2-B04 / F-R3-B02).
+                lastPersistedStampRef.current = latest.rowUpdatedAt;
+                conflictedRef.current = false;
+                setConflicted(false);
+                setDraft(latest.draft);
+                setPhase("editing");
               }}
             >
               继续上次草稿
@@ -319,13 +413,28 @@ export function WizardClient() {
       >
         <p>
           检测到一份未完成的母版向导草稿（
-          {resumable[0]?.masterResumeName || "未命名"}，更新于{" "}
-          {resumable[0] ? new Date(resumable[0].updatedAt).toLocaleString("zh-CN") : "—"}
-          ，停在第 {resumable[0] ? resumable[0].currentStep + 1 : 1} 步）。
+          {latest?.draft.masterResumeName || "未命名"}，更新于{" "}
+          {latest ? new Date(latest.draft.updatedAt).toLocaleString("zh-CN") : "—"}
+          ，停在第 {latest ? latest.draft.currentStep + 1 : 1} 步）。
         </p>
         <p className="mt-2 text-ink-soft">
           只有在你主动选择后才会继续；丢弃会删除草稿且不可恢复。
         </p>
+        {corruptIds.length > 0 ? (
+          <div className="jd-alert mt-4" data-tone="warning" role="status">
+            <span className="jd-alert__label">发现 {corruptIds.length} 份无法恢复的损坏草稿</span>
+            <p className="mt-1 text-sm">
+              这些草稿的内容已损坏，无法载入编辑；可以清除它们。
+            </p>
+            <button
+              type="button"
+              className="jd-btn jd-btn--secondary mt-3"
+              onClick={() => void purgeCorrupt()}
+            >
+              清除无法恢复的损坏草稿
+            </button>
+          </div>
+        ) : null}
       </Dialog>
     );
   }
@@ -410,6 +519,7 @@ export function WizardClient() {
               assistRequest.currentValue.trim()
                 ? [
                     {
+                      entityType: "resume" as const,
                       entityId: draft.taskId,
                       itemId: assistRequest.itemId,
                       fieldPath: assistRequest.fieldPath,

@@ -2,10 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import type { WizardDraft } from "@jdlens/contract-client/generated";
 import type { Resume } from "@jdlens/contract-client/generated";
+import { TaskStateConflictError } from "@jdlens/local-data";
 import { getBusinessGateway } from "../app/_lib/runtime";
-import { discardDraft, loadResumableDrafts } from "../app/resumes/new/_lib/draft-storage";
+import {
+  discardDraft,
+  loadResumableDrafts,
+  type ResumableDraft,
+} from "../app/resumes/new/_lib/draft-storage";
 
 /**
  * Returning-user panel (F01-AC03): shows a resumable wizard draft and/or the
@@ -15,7 +19,7 @@ import { discardDraft, loadResumableDrafts } from "../app/resumes/new/_lib/draft
  */
 export function ContinuePanel() {
   const [state, setState] = useState<{
-    drafts: WizardDraft[];
+    drafts: ResumableDraft[];
     recent: Resume | null;
   } | null>(null);
 
@@ -23,12 +27,12 @@ export function ContinuePanel() {
     let cancelled = false;
     const gateway = getBusinessGateway();
     void Promise.all([loadResumableDrafts(gateway), gateway.list("resumes")])
-      .then(([drafts, resumes]) => {
+      .then(([{ items }, resumes]) => {
         if (cancelled) return;
         const active = (resumes as unknown as Resume[])
           .filter((r) => r.status === "active" && !r.meta.archivedAt)
           .sort((a, b) => b.meta.updatedAt.localeCompare(a.meta.updatedAt));
-        setState({ drafts, recent: active[0] ?? null });
+        setState({ drafts: items, recent: active[0] ?? null });
       })
       .catch(() => {
         if (!cancelled) setState({ drafts: [], recent: null });
@@ -53,8 +57,8 @@ export function ContinuePanel() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p>
               你有一份未完成的母版向导（进行到第{" "}
-              <span className="font-mono">{Math.min(draft.currentStep + 1, 7)}</span> / 7 步，
-              更新于 {new Date(draft.updatedAt).toLocaleString("zh-CN")}）。
+              <span className="font-mono">{Math.min(draft.draft.currentStep + 1, 7)}</span> / 7 步，
+              更新于 {new Date(draft.draft.updatedAt).toLocaleString("zh-CN")}）。
             </p>
             <div className="flex gap-2">
               <Link href="/app/resumes/new" className="jd-btn jd-btn--primary px-3 py-1.5 text-xs">
@@ -65,11 +69,22 @@ export function ContinuePanel() {
                 className="jd-btn jd-btn--secondary px-3 py-1.5 text-xs"
                 onClick={() => {
                   const gateway = getBusinessGateway();
-                  void discardDraft(gateway, draft.taskId).then(() =>
-                    setState((prev) =>
-                      prev ? { ...prev, drafts: prev.drafts.filter((d) => d.taskId !== draft.taskId) } : prev,
-                    ),
-                  );
+                  // CAS discard paired with the load-time stamp (F-R3-B02):
+                  // if another tab moved the row, keep it and drop the card.
+                  void discardDraft(gateway, draft.draft.taskId, draft.rowUpdatedAt)
+                    .catch((error: unknown) => {
+                      if (!(error instanceof TaskStateConflictError)) throw error;
+                    })
+                    .then(() =>
+                      setState((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              drafts: prev.drafts.filter((d) => d.draft.taskId !== draft.draft.taskId),
+                            }
+                          : prev,
+                      ),
+                    );
                 }}
               >
                 丢弃草稿

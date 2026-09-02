@@ -15,7 +15,7 @@ import type { Resume } from "@jdlens/contract-client/generated";
 import { computeCompleteness, emptyResumeContent, ENTITY_COLLECTION_KEYS } from "@jdlens/domain";
 import type { EntityCollection, EntityCollectionKey } from "@jdlens/domain";
 import { DEFAULT_BACKUP_BUDGETS, exportBackupZip } from "@jdlens/local-data";
-import type { MergeResolution } from "@jdlens/local-data";
+import type { ApprovedConflict } from "@jdlens/local-data";
 
 type Row = Record<string, unknown> & { meta: { id: string; revision: number } };
 
@@ -39,10 +39,12 @@ const stubs = vi.hoisted(() => {
     stores,
     meta,
     restoreCalls: 0,
+    getCalls: 0,
     reset() {
       stores.clear();
       meta.clear();
       state.restoreCalls = 0;
+      state.getCalls = 0;
       for (const key of KEYS) stores.set(key, new Map());
     },
   };
@@ -60,7 +62,10 @@ const gatewayStub = {
     for (const key of ENTITY_COLLECTION_KEYS) out[key] = [...stubs.stores.get(key)!.values()];
     return out as unknown as EntityCollection;
   },
-  get: async (collection: string, id: string) => stubs.stores.get(collection)?.get(id),
+  get: async (collection: string, id: string) => {
+    stubs.getCalls += 1;
+    return stubs.stores.get(collection)?.get(id);
+  },
   setMeta: async (key: string, value: unknown) => void stubs.meta.set(key, value),
   getMeta: async (key: string) => stubs.meta.get(key),
   rebuildSearchIndex: async () => 0,
@@ -69,7 +74,7 @@ const gatewayStub = {
   },
   restoreEntities: async (
     entities: EntityCollection,
-    plan: { mode: "merge" | "replace"; resolutions?: Partial<Record<EntityCollectionKey, MergeResolution>> },
+    plan: { mode: "merge" | "replace"; approvedConflicts?: ApprovedConflict[] },
   ) => {
     stubs.restoreCalls += 1;
     let inserted = 0;
@@ -79,6 +84,10 @@ const gatewayStub = {
     if (cleared) {
       for (const key of ENTITY_COLLECTION_KEYS) stubs.stores.get(key)!.clear();
     }
+    // 决议按 collection+entityId 逐条查找（与真实 ApprovedConflict 语义一致）
+    const approved = new Map(
+      (plan.approvedConflicts ?? []).map((a) => [`${a.collection}${a.entityId}`, a.resolution]),
+    );
     for (const key of ENTITY_COLLECTION_KEYS) {
       const store = stubs.stores.get(key)!;
       for (const entity of collectionOf(entities, key)) {
@@ -88,7 +97,7 @@ const gatewayStub = {
           inserted += 1;
         } else if (JSON.stringify(existing) === JSON.stringify(entity)) {
           skipped += 1;
-        } else if (plan.mode === "replace" || plan.resolutions?.[key] === "use-incoming") {
+        } else if (plan.mode === "replace" || approved.get(`${key}${entity.meta.id}`) === "use-incoming") {
           store.set(entity.meta.id, entity);
           overwritten += 1;
         } else {
@@ -220,6 +229,9 @@ describe("本地备份与恢复（F13）", () => {
     await chooseFile(zipSync(files), "tampered.zip");
     expect(await screen.findByText("检查未通过")).toBeTruthy();
     expect(screen.getByText(/文件哈希不匹配/)).toBeTruthy();
+    // WR-03：schema 合法但哈希被篡改的包（manifest 非 null、valid false）
+    // 不得进入冲突计划——gateway.get 必须零调用
+    expect(stubs.getCalls).toBe(0);
     expect(stubs.restoreCalls).toBe(0);
   });
 
@@ -253,6 +265,45 @@ describe("本地备份与恢复（F13）", () => {
     // 保留现有：本地内容未被备份覆盖
     const stored = stubs.stores.get("resumes")!.get(resume.meta.id)!;
     expect((stored as unknown as Resume).content.basics.summary).toBe("本地改过的总结");
+  });
+
+  it("确认前本地新增冲突 → 计划过期：零写入 + 自动重新检查出最新冲突（F-R3-B01）", async () => {
+    const resumeA = makeResume("母版A", "备份里的A");
+    const resumeB = makeResume("母版B", "备份里的B");
+    stubs.stores.get("resumes")!.set(resumeA.meta.id, resumeA as unknown as Row);
+    stubs.stores.get("resumes")!.set(resumeB.meta.id, resumeB as unknown as Row);
+    const { bytes } = await exportBackupZip(gatewayStub as never, { appVersion: "2.0.0" });
+    // 本地只有 A 与备份不同 → 检查时只有 1 条冲突
+    const localA = structuredClone(resumeA);
+    localA.content.basics.summary = "本地改过的A";
+    localA.meta.revision = 2;
+    stubs.stores.get("resumes")!.set(resumeA.meta.id, localA as unknown as Row);
+
+    renderPanel();
+    await chooseFile(bytes);
+    expect(await screen.findByText("检查通过")).toBeTruthy();
+    expect(screen.getByText(/冲突 1 条/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "保留现有" }));
+
+    // 用户确认前，本地 B 被改动（其他标签页/流程）→ 成为新的冲突
+    const localB = structuredClone(resumeB);
+    localB.content.basics.summary = "确认前本地改过的B";
+    localB.meta.revision = 2;
+    stubs.stores.get("resumes")!.set(resumeB.meta.id, localB as unknown as Row);
+
+    fireEvent.click(screen.getByRole("button", { name: "确认恢复" }));
+    fireEvent.click(await screen.findByRole("button", { name: "开始恢复" }));
+
+    // 计划过期：toast 提示 + 零写入
+    expect(await screen.findByText(/冲突计划已过期/)).toBeTruthy();
+    expect(stubs.restoreCalls).toBe(0);
+    // 自动用已持有的字节重新检查：列表显示最新的 2 条冲突，决议已清空
+    expect(await screen.findByText(/冲突 2 条/)).toBeTruthy();
+    expect((screen.getByRole("button", { name: "确认恢复" }) as HTMLButtonElement).disabled).toBe(true);
+    // 本地数据未被任何写入触碰
+    expect(
+      (stubs.stores.get("resumes")!.get(resumeB.meta.id)! as unknown as Resume).content.basics.summary,
+    ).toBe("确认前本地改过的B");
   });
 
   it("替换模式：验证通过后整体替换，恢复报告与完整性复核可见", async () => {

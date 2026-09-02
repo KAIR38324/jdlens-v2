@@ -5,8 +5,9 @@ import {
   DEFAULT_BACKUP_BUDGETS,
   planBackupConflicts,
   restoreBackupZip,
-  RestoreNeedsDecisionError,
+  RestorePlanExpiredError,
   sha256Hex,
+  type ApprovedConflict,
   type BackupInspection,
   type RestoreResult,
 } from "@jdlens/local-data";
@@ -167,7 +168,9 @@ export function BackupPanel() {
       // Budgeted unzip/hash/schema validation runs in the Web Worker; only
       // the async conflict plan runs on the main thread (B-04).
       const base = await inspectBackupInWorker(bytes);
-      const plan = base.manifest
+      // Only a VALID package with a manifest gets a conflict plan: planning
+      // against an invalid package would let junk reach the restore gate.
+      const plan = base.valid && base.manifest
         ? await planBackupConflicts(getBusinessGateway(), base.manifest)
         : { conflicts: [], additions: 0 };
       if (selectionGenerationRef.current !== generation) return; // stale
@@ -206,13 +209,26 @@ export function BackupPanel() {
     }
     setRestoring(true);
     try {
+      // Bind every merge decision to the EXACT conflict seen at inspection
+      // time (collection + entityId + both revisions); if the world moved
+      // after confirmation, restore aborts with RestorePlanExpiredError
+      // before any write (F-R3-B01).
+      const approvedConflicts: ApprovedConflict[] = current.inspection.conflicts.map((conflict) => ({
+        collection: conflict.collection,
+        entityId: conflict.entityId,
+        existingRevision: conflict.existingRevision,
+        incomingRevision: conflict.incomingRevision,
+        resolution: resolutions[conflict.collection]!,
+      }));
       const result = await restoreBackupZip(getBusinessGateway(), current.bytes, {
         mode,
-        resolutions,
+        approvedConflicts,
         // Pre-write re-inspection also runs through the Worker (B-04).
         inspector: async (bytes, { gateway }) => {
           const base = await inspectBackupInWorker(bytes);
-          const plan = gateway && base.manifest
+          // No conflict plan for an invalid package (garbage in must not
+          // produce a plausible-looking plan).
+          const plan = gateway && base.valid && base.manifest
             ? await planBackupConflicts(gateway, base.manifest)
             : { conflicts: [], additions: 0 };
           return { ...base, ...plan };
@@ -222,8 +238,32 @@ export function BackupPanel() {
       setSelection(null);
       toast({ message: "恢复完成，搜索索引已重建并通过完整性复核", tone: "success" });
     } catch (error) {
-      if (error instanceof RestoreNeedsDecisionError) {
-        toast({ message: "还有冲突集合未做选择，恢复未写入任何数据", tone: "danger" });
+      if (error instanceof RestorePlanExpiredError) {
+        // The conflict set changed after the user confirmed (e.g. another
+        // tab/window edited local data): zero writes happened. Re-check with
+        // the bytes already in hand so the user sees the CURRENT conflicts.
+        toast({
+          message: "冲突计划已过期：本地数据在你确认后发生变化。已重新检查，请确认最新冲突后再次恢复。",
+          tone: "danger",
+        });
+        const generation = current.selectionId;
+        try {
+          const base = await inspectBackupInWorker(current.bytes);
+          const plan = base.valid && base.manifest
+            ? await planBackupConflicts(getBusinessGateway(), base.manifest)
+            : { conflicts: [], additions: 0 };
+          if (selectionGenerationRef.current === generation) {
+            setSelection((prev) =>
+              prev && prev.selectionId === generation
+                ? { ...prev, inspection: { ...base, ...plan } }
+                : prev,
+            );
+            setResolutions({});
+          }
+        } catch {
+          // Re-inspection failure only delays the refresh; the toast above
+          // already told the user the plan expired and nothing was written.
+        }
       } else {
         toast({
           message: mode === "replace" ? "恢复失败，原有数据未改动" : "恢复失败",

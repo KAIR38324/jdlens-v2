@@ -146,7 +146,7 @@ export function StepBasics({ draft, issues, patchContent, patchDraft, requestAss
                 type="email"
                 className={inputClassName}
                 value={basics.email ?? ""}
-                onChange={(event) => patchBasics({ email: event.target.value })}
+                onChange={(event) => patchBasics({ email: event.target.value || null })}
               />
             )}
           </Field>

@@ -69,12 +69,44 @@ vi.mock("../app/_lib/runtime", () => {
     subscribeBroadcast: () => () => {},
     getTaskState: async (id: string) => stubs.taskStates.get(id),
     deleteTaskState: async (id: string) => stubs.taskStates.delete(id),
+    // CAS 语义与真实 BusinessGateway.deleteTaskStateCAS 一致
+    deleteTaskStateCAS: async (id: string, expected: string | null) => {
+      const existing = stubs.taskStates.get(id);
+      const current = existing?.updatedAt ?? null;
+      if (current !== expected) {
+        throw new TaskStateConflictError(id, expected, current);
+      }
+      if (!existing) return false;
+      stubs.taskStates.delete(id);
+      return true;
+    },
     listTaskStates: async (kind?: string) =>
       [...stubs.taskStates.values()].filter((row) => !kind || row.kind === kind),
-    create: async (_collection: string, entity: Resume) => {
-      if (stubs.resumes.has(entity.meta.id)) return { status: "exists", entityId: entity.meta.id };
+    // CAS 语义与真实 BusinessGateway.createEntityAndCommitTask 一致：
+    // task 行 stamp 不匹配抛 TaskStateConflictError（零写入）；实体 id 已存在
+    // 返回 exists（零写入）；否则写实体 + task 行置 committed（单事务语义）。
+    createEntityAndCommitTask: async (
+      _collection: string,
+      entity: Resume,
+      task: { id: string; kind: string; payload: Record<string, unknown>; expiresAt: string | null },
+      expected: string | null,
+    ) => {
+      const existingTask = stubs.taskStates.get(task.id);
+      const current = existingTask?.updatedAt ?? null;
+      if (current !== expected) {
+        throw new TaskStateConflictError(task.id, expected, current);
+      }
+      if (stubs.resumes.has(entity.meta.id)) {
+        return { status: "exists" as const, entityId: entity.meta.id };
+      }
       stubs.resumes.set(entity.meta.id, entity);
-      return { status: "created", entity };
+      stubs.taskStates.set(task.id, {
+        ...task,
+        kind: task.kind as TaskStateRow["kind"],
+        status: "committed",
+        updatedAt: new Date().toISOString(),
+      });
+      return { status: "created" as const, entityId: entity.meta.id };
     },
   };
   return {
@@ -99,6 +131,8 @@ function seedResumableDraft(overrides: Partial<WizardDraft> = {}): WizardDraft {
   draft.currentStep = 2;
   draft.content.basics.fullName = "张三";
   Object.assign(draft, overrides);
+  // 注意：此处刻意写入**裸 payload**（非 envelope），顺带覆盖 B03 的旧版
+  // 草稿迁移接受路径；新写入一律是 envelope（见 encodeWizardFormState）。
   stubs.taskStates.set(draft.taskId, {
     id: draft.taskId,
     kind: "wizardDraft",
@@ -108,6 +142,11 @@ function seedResumableDraft(overrides: Partial<WizardDraft> = {}): WizardDraft {
     payload: draft as unknown as Record<string, unknown>,
   });
   return draft;
+}
+
+/** 读取 envelope 形态 payload 中的草稿（B03 起 saveDraftCAS 只写 envelope）。 */
+function envelopeDraft(row: TaskStateRow): WizardDraft {
+  return (row.payload as unknown as { draft: WizardDraft }).draft;
 }
 
 beforeEach(() => stubs.reset());
@@ -123,7 +162,7 @@ describe("七步向导（F02）", () => {
       () => {
         const rows = [...stubs.taskStates.values()].filter((row) => row.kind === "wizardDraft");
         expect(rows.length).toBe(1);
-        expect((rows[0]!.payload as unknown as WizardDraft).masterResumeName).toBe("2026 校招母版");
+        expect(envelopeDraft(rows[0]!).masterResumeName).toBe("2026 校招母版");
       },
       { timeout: 3000 },
     );
@@ -181,7 +220,7 @@ describe("七步向导（F02）", () => {
     await waitFor(() => {
       const rows = [...stubs.taskStates.values()].filter((row) => row.kind === "wizardDraft");
       expect(rows.length).toBe(1);
-      expect((rows[0]!.payload as unknown as WizardDraft).masterResumeName).toBe("复审-即时离开");
+      expect(envelopeDraft(rows[0]!).masterResumeName).toBe("复审-即时离开");
     });
   });
 
@@ -210,6 +249,62 @@ describe("七步向导（F02）", () => {
     await waitFor(() => {
       expect(stubs.taskStates.has(draft.taskId)).toBe(false);
     });
+  });
+
+  it("选择器 TOCTOU：载入列表后他标签改写该行，继续后首次保存即冲突转只读", async () => {
+    const draft = seedResumableDraft();
+    render(<WizardClient />);
+    await screen.findByRole("dialog");
+    // 草稿列表载入后、用户点击前，其他标签页改写了同一行（stamp 前进）。
+    // 注：stub 的 subscribeBroadcast 为 noop，天然覆盖「无 BroadcastChannel
+    // 可用」的降级场景——本页只能靠下一次保存的 CAS 冲突发现他标签写入。
+    const otherTab = createWizardDraft("2026-08-01T00:00:00.000Z", {
+      masterResumeName: "他标签的版本",
+      templateId: "template-ats",
+    });
+    stubs.taskStates.set(draft.taskId, {
+      id: draft.taskId,
+      kind: "wizardDraft",
+      status: "in-progress",
+      updatedAt: "2099-01-01T00:00:00.000Z",
+      expiresAt: otherTab.expiresAt,
+      payload: otherTab as unknown as Record<string, unknown>,
+    });
+    // 「继续」使用载入时的原子配对（draft + rowUpdatedAt），不再重新读库。
+    // 恢复后停在第 3 步；切步骤即是一次编辑，触发首次保存 → CAS 冲突。
+    fireEvent.click(screen.getByRole("button", { name: "继续上次草稿" }));
+    fireEvent.click(await screen.findByRole("button", { name: /1\. 目标与基本信息/ }));
+    expect(await screen.findByText(/草稿已在其他标签页被修改/)).toBeTruthy();
+    const stored = stubs.taskStates.get(draft.taskId)!;
+    expect(stored.updatedAt).toBe("2099-01-01T00:00:00.000Z");
+    expect((stored.payload as unknown as WizardDraft).masterResumeName).toBe("他标签的版本");
+  });
+
+  it("丢弃竞态：他标签在点击前改写该行 → CAS 拒绝删除，刷新列表留在选择界面", async () => {
+    const draft = seedResumableDraft();
+    render(<WizardClient />);
+    await screen.findByRole("dialog");
+    const otherTab = createWizardDraft("2026-08-01T00:00:00.000Z", {
+      masterResumeName: "他标签的新版本",
+      templateId: "template-ats",
+    });
+    stubs.taskStates.set(draft.taskId, {
+      id: draft.taskId,
+      kind: "wizardDraft",
+      status: "in-progress",
+      updatedAt: "2099-01-01T00:00:00.000Z",
+      expiresAt: otherTab.expiresAt,
+      payload: otherTab as unknown as Record<string, unknown>,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "丢弃草稿，重新开始" }));
+    // CAS 冲突：行不被删除；重新加载后留在 choosing 界面并显示他标签的新版本。
+    // （本测试未挂 ToastProvider，toast 是不可见 noop——以行未删除 + 列表
+    // 刷新为行为断言。）
+    await waitFor(() => {
+      expect(screen.getByText(/他标签的新版本/)).toBeTruthy();
+    });
+    expect(stubs.taskStates.has(draft.taskId)).toBe(true);
+    expect(screen.getByRole("dialog")).toBeTruthy();
   });
 
   it("完成步列出阻塞问题：姓名、教育与技能缺失时禁止创建", async () => {
@@ -251,12 +346,54 @@ describe("七步向导（F02）", () => {
     expect(resume.name).toBe("完整母版");
     expect(resume.presentation.templateId).toBe("template-ats");
   });
+
+  it("完成竞态：创建前他标签更新草稿行 → 原子完成事务 CAS 拒绝，零创建转只读", async () => {
+    render(<WizardClient />);
+    fireEvent.change(await screen.findByLabelText(/母版名称/), { target: { value: "竞态母版" } });
+    fireEvent.change(screen.getByLabelText(/姓名/), { target: { value: "王五" } });
+    fireEvent.click(screen.getByRole("button", { name: /4\. 教育经历/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "添加教育经历" }));
+    fireEvent.change(await screen.findByLabelText(/学校/), { target: { value: "某大学" } });
+    fireEvent.click(screen.getByRole("button", { name: /5\. 技能/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "添加技能" }));
+    fireEvent.change(await screen.findByLabelText(/技能或技能组/), { target: { value: "TypeScript" } });
+    fireEvent.click(screen.getByRole("button", { name: /7\. 完成/ }));
+    const createButton = (await screen.findByRole("button", { name: /创建母版/ })) as HTMLButtonElement;
+    await waitFor(() => expect(createButton.disabled).toBe(false));
+    // 等最后一次自动保存真正完成（此时本页持有的 CAS stamp 已刷新）
+    await screen.findByText("草稿已保存");
+
+    // 完成前，其他标签页更新了同一草稿行（stamp 前进）
+    const rowId = [...stubs.taskStates.values()].find((row) => row.kind === "wizardDraft")!.id;
+    const otherTab = createWizardDraft("2026-08-01T00:00:00.000Z", {
+      masterResumeName: "他标签的竞态版本",
+      templateId: "template-ats",
+    });
+    stubs.taskStates.set(rowId, {
+      id: rowId,
+      kind: "wizardDraft",
+      status: "in-progress",
+      updatedAt: "2099-01-01T00:00:00.000Z",
+      expiresAt: otherTab.expiresAt,
+      payload: otherTab as unknown as Record<string, unknown>,
+    });
+
+    fireEvent.click(createButton);
+    // createEntityAndCommitTask 的 CAS 在事务内拒绝 → 零创建、零提交、转只读
+    expect(await screen.findByText(/草稿已在其他标签页被修改/)).toBeTruthy();
+    expect(stubs.resumes.size).toBe(0);
+    expect(stubs.pushCalls.length).toBe(0);
+    const stored = stubs.taskStates.get(rowId)!;
+    expect(stored.status).toBe("in-progress");
+    expect(stored.updatedAt).toBe("2099-01-01T00:00:00.000Z");
+  });
 });
 
 describe("AI 候选审核区（F02-AC05）", () => {
   const candidate: AssistCandidate = {
     candidateId: "cand-1",
-    text: "主导订单系统重构，P99 延迟降低 42%。",
+    // 纯重组 context 已有事实的表达，不引入任何新事实（事实安全正例）
+    text: "主导订单系统重构，并负责核心链路稳定性治理。",
     evidenceRefs: [{ entityType: "resume", entityId: "r1", fieldPath: "/work/0", quote: "订单系统" }],
     evidenceLevel: "E1",
     rationale: "基于你填写的工作事实提炼量化表达。",
