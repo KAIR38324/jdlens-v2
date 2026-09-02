@@ -157,7 +157,7 @@ E2E 环境：`@playwright/test` 1.59.0（精确锁定）复用本机已安装 ch
 | PDF 程序化生成 | 否 | M1 走浏览器打印路径；E2E 中的 `window.print` 桩**只能证明打印入口被调用**，不构成真实 PDF 产物的程序化验证；文本可选择/搜索与灰度可读为人工核查结论 |
 | 屏幕阅读器人工验证 | 否 | 自动化 axe 全绿；NVDA/JAWS 人工验证待排期，未伪造 |
 | 文件导入、其余四类模板 | 否 | 明确属 M2，入口如实标记阶段状态 |
-| 半填必填字段的向导草稿恢复（DR 候选，R2 发现） | 否（R2 不阻塞） | 冻结 WizardDraft schema 经 ResumeContent 引用要求 `fullName` 等 minLength 1；姓名仍为空的进行中草稿在恢复时被 schema 校验跳过（安全设计）。所有恢复测试与 E2E 均填写必填字段故不触发。真正支持"半填必填字段也可恢复"需契约层决策（草稿专用宽松 content 或落库规范化），按 Decision Request 流程提交，不在返修中擅改冻结契约 |
+| 半填必填字段的向导草稿恢复（R2 发现，R3 已修复） | 否（R3 已关闭） | 本行原结论（"schema 校验跳过属安全设计，需契约层 DR 决策"）已被 R3 证伪：恢复时按最终态冻结 schema 校验会把半填草稿**静默丢弃**（如 `fullName` 空串违反 minLength 1），是用户可见的草稿丢失而非安全降级。已通过本地 envelope `jdlens.wizard-form-state` v1 + 放松校验修复（不改冻结契约），见第 16 节 F-R3-B03 |
 
 ## 13. 原子提交清单（`82b9d54..HEAD`）
 
@@ -281,7 +281,7 @@ E2E 环境：`@playwright/test` 1.59.0（精确锁定）复用本机已安装 ch
 - 根因：`saveTaskState` 是裸 put，两个标签页编辑同一 taskId 会静默互相覆盖。
 - 修复：`BusinessGateway.saveTaskStateCAS(row, expectedUpdatedAt)` 在 Dexie 事务内读现有行，updatedAt 不匹配即抛 `TaskStateConflictError`（绝不静默覆盖）；成功时新时间戳严格递增（毫秒碰撞 +1ms）并广播 `taskstate-revision`；新增 `subscribeBroadcast` 网关方法。`WizardClient` 自动保存带 expectedUpdatedAt（继续草稿时从存储行播种初始戳）；CAS 冲突或收到本草稿的广播 → 页面只读（编辑区 inert、patchDraft no-op、创建被禁），显示"草稿已在其他标签页被修改"与"重新载入最新草稿"。
 - 测试：网关 CAS 单测 5 例（创建/匹配/过期/重复创建/广播纪律）；组件用例证明冲突后存储行保持其他标签页版本且只读态零写入；真实双页面 Playwright E2E 2e——A、B 两标签页恢复同一草稿，B 写入后 A 转只读，A 重新载入看到 B 的版本，双方修改均未丢失。
-- 附带发现（非 R2 清单项，已记录为已知风险）：冻结 WizardDraft schema 经 ResumeContent 引用要求 `fullName` minLength 1，因此只填了母版名称、姓名仍为空的草稿在恢复时会被 schema 校验跳过（`loadResumableDrafts` 的安全设计）。全部既有恢复路径测试均填写必填字段所以不触发；真正支持"半填必填字段也可恢复"需要契约层决策（草稿专用宽松 content 或规范化落库），已在第 12 节列为 DR 候选，不在 R2 范围擅自改契约。
+- 附带发现（非 R2 清单项，R3 已证伪并修复）：本段原将该行为记为 `loadResumableDrafts` 的"安全设计"并列为 DR 候选。R3 证实该结论不准确：恢复时按最终态冻结 schema 校验会**静默丢弃**半填草稿（如 `fullName` 空串违反 minLength 1），构成用户可见的草稿丢失，而非可接受的安全降级。已在 R3 返修 F-R3-B03 修复（本地 envelope `jdlens.wizard-form-state` v1 + 放松校验，不改冻结契约），见第 16 节；第 12 节对应行已同步更新。
 
 ### IN-02 心跳测试确定性语料 → 已修复（`5ea019a`）
 
@@ -309,3 +309,60 @@ E2E 环境：`@playwright/test` 1.59.0（精确锁定）复用本机已安装 ch
 6. `5ea019a` test(web): IN-02 心跳测试确定性语料与预算断言
 7. `5ab5797` test(web): API-02 E2E 与可验证证据采用对齐（9/9a/9d）
 8. 本报告更新提交（docs）
+
+## 16. 集成三审返修 R3（R3 返修 HEAD）
+
+集成三审结论为 CHANGES_REQUIRED。以下逐项对照 F-R3-B01 至 F-R3-B04 与同轮四项质量要求的返修结果；所有新增回归测试均针对修复前实现会先失败。
+
+### F-R3-B01 备份恢复审批绑定 → 已修复
+
+- 根因：恢复授权只按 collection 级决议，确认时刻之后新增/变化的冲突被旧决议覆盖——用户批准的内容与最终写入的内容可能不一致。
+- 修复：`ApprovedConflict`（collection/entityId/existingRevision/incomingRevision/resolution）逐实体逐 revision 绑定；`restoreBackupZip` recheck 后对审批集合做四字段精确双向比较；`restoreEntities` 事务内复核，发现不匹配或未消费条目即抛 `RestorePlanExpiredError` 整体 abort、零写入；删除 `RestoreNeedsDecisionError`。
+- 回归测试：local-data `backup.test.ts` 新增 4 例——确认后新增冲突、revision 变化、实体消失、recheck 后事务前突变，均先在修复前实现复现误恢复/误覆盖，再转为抛错 + 零写入断言。
+- 门禁：local-data 108/108 通过。
+
+### F-R3-B02 向导完成竞态 → 已修复
+
+- 根因：「继续上次草稿」的 re-read 取新 stamp 配旧 payload（TOCTOU）；完成创建用非 CAS 保存 + 单独标记，建实体与提交 task 行之间无原子性。
+- 修复：`loadResumableDrafts` 返回 draft 与行 stamp 的原子配对；gateway 新增 `createEntityAndCommitTask`（单事务：CAS 校验 → id 冲突返回 exists → 事务内 validate → 建实体 + 提交 task 行 → 双广播）与 `deleteTaskStateCAS`；`create()` 先 flush 两次再走原子事务，冲突转只读。
+- 回归测试：local-data `task-states.test.ts` 新增 6 例（成功、冲突 abort、已存在、validator 回滚、CAS 删除三态）；web `wizard.test.tsx` 新增选择器 TOCTOU、丢弃竞态、完成竞态用例。
+- 门禁：local-data 108/108、web 126/126 通过。
+
+### F-R3-B03 半填草稿恢复 → 已修复
+
+- 根因：恢复时按最终态冻结 schema 校验，半填草稿（如 `fullName` 空串违反 minLength 1）被静默跳过丢弃；R2 附带发现与第 12 节中"安全设计"的旧结论不成立（两处已同步更新）。
+- 修复：本地 envelope `jdlens.wizard-form-state` v1 + 放松校验（本地 Ajv2020 仅放松 minLength 与 format email/uri，结构约束全部保留）；裸旧 payload 自动迁移；损坏草稿进入 corruptIds 可一键清除；完成提交前仍走冻结严格校验；不改冻结契约。
+- 回归测试：web `wizard-form-state.test.ts` 21 例（4 组半填 round-trip、6 组结构强制拒绝、迁移/损坏分流、完成门槛拦截）；Playwright 2f-1～2f-4（含关闭重开变体）连续两轮通过。
+- 先失败后通过：半填 round-trip 在修复前实现上草稿被静默丢弃，新测试先失败；修复后全部恢复。
+
+### F-R3-B04 EvidenceRef 校验 → 已修复
+
+- 根因：证据引用不按 entityType 匹配，跨实体类型同 quote 可误通过；`AssistEvidenceRef` 手写枚举与生成类型漂移。
+- 修复：`AssistEvidenceRef` 改为从生成的 `EvidenceRef` Pick；`evidenceRefResolves` 增加 entityType 匹配；factualContext 携带 entityType 但在请求体中剥离（冻结契约不变）；AiAssistPanel 文案补充核对提示。
+- 回归测试：`assist-boundary.test.ts` 新增 8 类 entityType 负向矩阵（quote 完全命中也 blocked）+ resume 正例。
+- 后端拒绝新增事实的证据：既有冻结 API-08 E4 fixture 与契约测试已覆盖，未改 apps/api。
+
+### 同轮质量要求 → 已完成
+
+1. ZIP closed-set：中央目录与 EOCD 布局相邻校验（含 ZIP64 三段平铺）、entryCount 预算前置、包内文件集合 closed-set（多余文件判 invalid 且 manifest:null）——`backup-archive.test.ts` / `backup.test.ts` 新增用例。
+2. Worker 错误分型：`BackupWorkerOperationalError`（可降级回退主线程）与 `BackupWorkerTaskError`（不降级不重跑）——`backup-worker-client.test.ts` 6 例。
+3. BackupPanel 仅对 `valid && manifest` 的包做冲突计划；计划过期自动重检并清除决议——`data-backup.test.tsx` 新增组件用例（断言 restoreCalls===0 零写入）。
+4. 事实安全正例：9a/9d 与 wizard 单测的候选文本改为纯重组已有事实（「主导订单系统重构，负责核心链路稳定性治理。」）。
+
+### R3 返修门禁汇总
+
+| 命令 | 结果 |
+|---|---|
+| `pnpm --filter @jdlens/contracts run check` | 通过 |
+| local-data 单测 | 108/108 |
+| web 单测 | 126/126 |
+| Playwright 完整套件（连续两轮） | 31/31 × 2（含 2f、2g、9a、9d）；每轮后 `git status --short` 无计划外产物 |
+| `TURBO_FORCE=true pnpm run check` | 通过 |
+| `git diff --check` | 无输出 |
+| `git diff 82b9d54 -- packages/contracts apps/api` | 无输出（零 diff） |
+
+### R3 返修新增提交
+
+1. `5399741` fix(local-data): bind restore approval to per-revision conflict plan, atomic createEntityAndCommitTask, ZIP closed-set checks (F-R3-B01, F-R3-B02)
+2. `fa9c5fc` fix(web,contract-client): atomic wizard draft pairing, resumable partial drafts, entityType-matched EvidenceRef, hardened backup panel/worker (F-R3-B02, F-R3-B03, F-R3-B04)
+3. 本报告更新提交（docs）
