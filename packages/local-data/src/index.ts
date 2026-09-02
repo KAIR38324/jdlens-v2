@@ -76,6 +76,7 @@ export type { EntityValidationIssue, EntityValidator } from "./validation.js";
 
 export { META_MIRROR_KEYS } from "./types.js";
 export type {
+  ApprovedConflict,
   CollectionEntityMap,
   CreateExists,
   CreateOk,
@@ -98,7 +99,8 @@ export type {
   UpdateResult,
 } from "./types.js";
 
-export { RestoreNeedsDecisionError, RestoreIntegrityError, TaskStateConflictError } from "./gateways/business.js";
+export { RestorePlanExpiredError, RestoreIntegrityError, TaskStateConflictError } from "./gateways/business.js";
+export type { EntityCommitResult } from "./gateways/business.js";
 
 export {
   DEFAULT_BACKUP_BUDGETS,

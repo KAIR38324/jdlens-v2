@@ -221,6 +221,32 @@ describe("readBackupArchive mutation matrix (F-R2-B01)", () => {
     expect(() => readBackupArchive(poisoned)).toThrow(BackupArchiveError);
   });
 
+  it("rejects undeclared bytes between the central directory and the EOCD", () => {
+    const good = zipSync(SMALL);
+    // Splice 4 undeclared bytes in front of the EOCD record; the EOCD still
+    // ends exactly at EOF, so only the adjacency check can catch this.
+    const poisoned = new Uint8Array(good.length + 4);
+    poisoned.set(good.subarray(0, good.length - 22), 0);
+    poisoned.set([1, 2, 3, 4], good.length - 22);
+    poisoned.set(good.subarray(good.length - 22), good.length - 18);
+    expect(() => readBackupArchive(poisoned)).toThrow(/未声明的字节/);
+  });
+
+  it("enforces the maxEntries budget from the EOCD BEFORE parsing central records", () => {
+    const bytes = zipSync(SMALL).slice();
+    const view = viewOf(bytes);
+    const eocd = bytes.length - 22;
+    // Inflate the declared entry count far beyond the real single entry.
+    // (65535 is the ZIP64 sentinel and would take the ZIP64 path instead, so
+    // the inflated count stays one below it.)
+    view.setUint16(eocd + 8, 65534, true); // entriesOnDisk
+    view.setUint16(eocd + 10, 65534, true); // entryCount
+    // The budget error must fire BEFORE the entry loop — a post-loop check
+    // would instead hit "中央目录第 2 条记录损坏或越界" (BackupArchiveError).
+    expect(() => readBackupArchive(bytes)).toThrow(BackupBudgetError);
+    expect(() => readBackupArchive(bytes)).toThrow(/65534 个条目/);
+  });
+
   it("rejects corrupted entry data (CRC-32 mismatch)", () => {
     const bytes = zipSync({ "a.json": strToU8("z".repeat(2048)) }, { level: 9 });
     const view = viewOf(bytes);

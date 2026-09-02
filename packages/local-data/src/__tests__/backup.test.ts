@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { strToU8, unzipSync, zipSync } from "fflate";
 import type { Resume } from "@jdlens/domain";
 import { canonicalStringify } from "@jdlens/domain";
-import { BusinessGateway, RestoreNeedsDecisionError } from "../gateways/business.js";
+import { BusinessGateway, RestorePlanExpiredError } from "../gateways/business.js";
+import type { LocalDataBroadcastMessage, RevisionBroadcaster } from "../broadcast.js";
+import type { ApprovedConflict, MergeResolution } from "../types.js";
 import {
   BackupInspectionError,
   backupEntityPath,
@@ -20,6 +22,26 @@ function makeGateway(): BusinessGateway {
   const gateway = new BusinessGateway({ name: uniqueDbName("backup"), now: () => FIXED_NOW });
   gateways.push(gateway);
   return gateway;
+}
+
+function spyBroadcaster(messages: LocalDataBroadcastMessage[]): RevisionBroadcaster {
+  return {
+    publish: (message) => {
+      messages.push(message);
+    },
+    subscribe: () => () => {},
+    close: () => {},
+  };
+}
+
+/** Approves every conflict the CURRENT inspection reports, verbatim. */
+async function approveAllConflicts(
+  gateway: BusinessGateway,
+  bytes: Uint8Array,
+  resolution: MergeResolution,
+): Promise<ApprovedConflict[]> {
+  const inspection = await inspectBackupZip(bytes, { gateway });
+  return inspection.conflicts.map((c) => ({ ...c, resolution }));
 }
 
 afterEach(() => {
@@ -188,6 +210,36 @@ describe("inspectBackupZip (zero writes)", () => {
     const inspection = await inspectBackupZip(strToU8("not a zip"));
     expect(inspection.valid).toBe(false);
   });
+
+  it("rejects undeclared bytes between the central directory and the EOCD", async () => {
+    const source = makeGateway();
+    const { bytes } = await exportFrom(source);
+    // Splice 4 undeclared bytes in front of the EOCD record (the EOCD itself
+    // still ends exactly at EOF, so only the adjacency check can catch this).
+    const poisoned = new Uint8Array(bytes.length + 4);
+    poisoned.set(bytes.subarray(0, bytes.length - 22), 0);
+    poisoned.set([0xde, 0xad, 0xbe, 0xef], bytes.length - 22);
+    poisoned.set(bytes.subarray(bytes.length - 22), bytes.length - 18);
+
+    const inspection = await inspectBackupZip(poisoned);
+    expect(inspection.valid).toBe(false);
+    expect(inspection.manifest).toBeNull();
+    expect(inspection.issues.some((i) => i.includes("未声明的字节"))).toBe(true);
+  });
+
+  it("rejects packages carrying undeclared files (closed-set, e.g. apiKeys.txt)", async () => {
+    const source = makeGateway();
+    const { bytes } = await exportFrom(source);
+    const files = unzipSync(bytes);
+    files["apiKeys.txt"] = strToU8("sk-secret");
+
+    const inspection = await inspectBackupZip(zipSync(files));
+    expect(inspection.valid).toBe(false);
+    expect(inspection.manifest).toBeNull();
+    expect(
+      inspection.issues.some((i) => i.includes("未声明的文件") && i.includes("apiKeys.txt")),
+    ).toBe(true);
+  });
 });
 
 describe("restoreBackupZip", () => {
@@ -205,7 +257,7 @@ describe("restoreBackupZip", () => {
     expect((await target.search("备份")).length).toBe(1);
   });
 
-  it("merge with an undecided conflict refuses to write (conflict cancel)", async () => {
+  it("merge with an unapproved conflict refuses to write (conflict cancel)", async () => {
     const source = makeGateway();
     const created = await source.create("resumes", makeResume());
     if (created.status !== "created") throw new Error("expected created");
@@ -217,14 +269,14 @@ describe("restoreBackupZip", () => {
     await target.create("resumes", diverged);
 
     await expect(restoreBackupZip(target, bytes, { mode: "merge" })).rejects.toThrow(
-      RestoreNeedsDecisionError,
+      RestorePlanExpiredError,
     );
     // zero writes: local diverged entity is untouched
     const still = await target.get("resumes", created.entity.meta.id);
     expect(still?.name).toBe("本地已修改");
   });
 
-  it("merge honors per-collection decisions (keep-existing / use-incoming)", async () => {
+  it("merge honors per-entity approved decisions (keep-existing / use-incoming)", async () => {
     const source = makeGateway();
     const created = await source.create("resumes", makeResume({ name: "备份版本" }));
     if (created.status !== "created") throw new Error("expected created");
@@ -235,14 +287,14 @@ describe("restoreBackupZip", () => {
 
     const keep = await restoreBackupZip(target, bytes, {
       mode: "merge",
-      resolutions: { resumes: "keep-existing" },
+      approvedConflicts: await approveAllConflicts(target, bytes, "keep-existing"),
     });
     expect(keep.report.skipped).toBe(1);
     expect((await target.get("resumes", created.entity.meta.id))?.name).toBe("本地版本");
 
     const overwrite = await restoreBackupZip(target, bytes, {
       mode: "merge",
-      resolutions: { resumes: "use-incoming" },
+      approvedConflicts: await approveAllConflicts(target, bytes, "use-incoming"),
     });
     expect(overwrite.report.overwritten).toBe(1);
     expect((await target.get("resumes", created.entity.meta.id))?.name).toBe("备份版本");
@@ -312,5 +364,128 @@ describe("restoreBackupZip", () => {
       BackupInspectionError,
     );
     expect(await target.count("resumes")).toBe(0);
+  });
+});
+
+describe("restoreBackupZip 逐实体逐 revision 审批（F-R3-B01）", () => {
+  it("确认后新增冲突：恢复中止且零写入", async () => {
+    const source = makeGateway();
+    const createdA = await source.create("resumes", makeResume({ name: "备份A" }));
+    const createdB = await source.create("resumes", makeResume({ name: "备份B" }));
+    if (createdA.status !== "created" || createdB.status !== "created") {
+      throw new Error("expected created");
+    }
+    const { bytes } = await exportFrom(source);
+
+    const target = makeGateway();
+    await target.create("resumes", { ...createdA.entity, name: "本地A" } as Resume);
+    // Approve while only A conflicts.
+    const inspection = await inspectBackupZip(bytes, { gateway: target });
+    expect(inspection.conflicts).toHaveLength(1);
+    const approvedConflicts: ApprovedConflict[] = inspection.conflicts.map((c) => ({
+      ...c,
+      resolution: "use-incoming",
+    }));
+
+    // After approval, B becomes a conflict too.
+    await target.create("resumes", { ...createdB.entity, name: "本地B" } as Resume);
+    const before = await target.exportEntities();
+
+    await expect(
+      restoreBackupZip(target, bytes, { mode: "merge", approvedConflicts }),
+    ).rejects.toThrow(RestorePlanExpiredError);
+    // Zero writes: every collection stays byte-identical.
+    expect(await target.exportEntities()).toEqual(before);
+    expect((await target.get("resumes", createdA.entity.meta.id))?.name).toBe("本地A");
+    expect((await target.get("resumes", createdB.entity.meta.id))?.name).toBe("本地B");
+  });
+
+  it("确认后本地 revision 变化：恢复中止且零写入", async () => {
+    const source = makeGateway();
+    const created = await source.create("resumes", makeResume({ name: "备份版本" }));
+    if (created.status !== "created") throw new Error("expected created");
+    const { bytes } = await exportFrom(source);
+
+    const target = makeGateway();
+    await target.create("resumes", { ...created.entity, name: "本地版本" } as Resume);
+    const approvedConflicts = await approveAllConflicts(target, bytes, "use-incoming");
+
+    // The local row moves after approval (revision 1 -> 2).
+    const current = await target.get("resumes", created.entity.meta.id);
+    await target.update(
+      "resumes",
+      { ...current!, name: "确认后又改了" } as Resume,
+      current!.meta.revision,
+    );
+    const before = await target.exportEntities();
+
+    await expect(
+      restoreBackupZip(target, bytes, { mode: "merge", approvedConflicts }),
+    ).rejects.toThrow(RestorePlanExpiredError);
+    expect(await target.exportEntities()).toEqual(before);
+    expect((await target.get("resumes", created.entity.meta.id))?.name).toBe("确认后又改了");
+  });
+
+  it("确认后冲突实体从本地消失：恢复中止", async () => {
+    const source = makeGateway();
+    const created = await source.create("resumes", makeResume({ name: "备份版本" }));
+    if (created.status !== "created") throw new Error("expected created");
+    const { bytes } = await exportFrom(source);
+
+    const target = makeGateway();
+    await target.create("resumes", { ...created.entity, name: "本地版本" } as Resume);
+    const approvedConflicts = await approveAllConflicts(target, bytes, "keep-existing");
+
+    // The conflicting entity disappears after approval.
+    await target.remove("resumes", created.entity.meta.id);
+
+    await expect(
+      restoreBackupZip(target, bytes, { mode: "merge", approvedConflicts }),
+    ).rejects.toThrow(RestorePlanExpiredError);
+    expect(await target.count("resumes")).toBe(0);
+  });
+
+  it("重检与写入事务之间的竞态：事务内复核 abort，零写入、零成功广播", async () => {
+    const source = makeGateway();
+    const created = await source.create("resumes", makeResume({ name: "备份版本" }));
+    if (created.status !== "created") throw new Error("expected created");
+    const { bytes } = await exportFrom(source);
+
+    const messages: LocalDataBroadcastMessage[] = [];
+    const target = new BusinessGateway({
+      name: uniqueDbName("backup"),
+      now: () => FIXED_NOW,
+      broadcaster: spyBroadcaster(messages),
+    });
+    gateways.push(target);
+    await target.create("resumes", { ...created.entity, name: "本地版本" } as Resume);
+    const approvedConflicts = await approveAllConflicts(target, bytes, "use-incoming");
+
+    // Inspector delegate: returns a VALID recheck, then moves the local row
+    // before restoreEntities opens its transaction (recheck-to-write race).
+    const inspector = async (b: Uint8Array, opts: { gateway?: BusinessGateway }) => {
+      const result = await inspectBackupZip(b, opts);
+      const current = await target.get("resumes", created.entity.meta.id);
+      await target.update(
+        "resumes",
+        { ...current!, name: "竞态修改" } as Resume,
+        current!.meta.revision,
+      );
+      return result;
+    };
+    messages.length = 0;
+
+    await expect(
+      restoreBackupZip(target, bytes, { mode: "merge", approvedConflicts, inspector }),
+    ).rejects.toThrow(RestorePlanExpiredError);
+
+    // Zero writes: the row is exactly what the racing mutation left behind.
+    const stored = await target.get("resumes", created.entity.meta.id);
+    expect(stored?.name).toBe("竞态修改");
+    expect(stored?.meta.revision).toBe(2);
+    // No success-style broadcast from the aborted restore (the single
+    // entity-revision message is the test's own racing mutation).
+    expect(messages.filter((m) => m.kind === "data-cleared")).toEqual([]);
+    expect(messages.filter((m) => m.kind === "entity-revision")).toHaveLength(1);
   });
 });

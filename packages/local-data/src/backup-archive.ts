@@ -155,6 +155,10 @@ interface Eocd {
   entryCount: number;
   centralSize: number;
   centralOffset: number;
+  /** Absolute offset of the EOCD record itself. */
+  eocdOffset: number;
+  /** ZIP64 layout anchors, when the archive uses ZIP64 EOCD + locator. */
+  zip64: { eocdOffset: number; locatorOffset: number } | null;
 }
 
 function findEocd(bytes: Uint8Array, view: DataView): Eocd {
@@ -174,6 +178,7 @@ function findEocd(bytes: Uint8Array, view: DataView): Eocd {
     let entryCount = u16(view, offset + 10);
     let centralSize = u32(view, offset + 12);
     let centralOffset = u32(view, offset + 16);
+    let zip64: Eocd["zip64"] = null;
 
     if (
       entryCount === 0xffff ||
@@ -193,12 +198,16 @@ function findEocd(bytes: Uint8Array, view: DataView): Eocd {
       if (zip64Offset + 56 > bytes.length || u32(view, zip64Offset) !== SIG_ZIP64_EOCD) {
         throw new BackupArchiveError("ZIP64 EOCD 记录缺失或越界");
       }
+      if (u64(view, zip64Offset + 4) !== 44) {
+        throw new BackupArchiveError("ZIP64 EOCD 记录大小不合法");
+      }
       if (u32(view, zip64Offset + 16) !== 0 || u32(view, zip64Offset + 20) !== 0) {
         throw new BackupArchiveError("不支持多磁盘 ZIP64 归档");
       }
       entryCount = u64(view, zip64Offset + 32);
       centralSize = u64(view, zip64Offset + 40);
       centralOffset = u64(view, zip64Offset + 48);
+      zip64 = { eocdOffset: zip64Offset, locatorOffset };
     } else if (diskNumber !== 0 || centralDisk !== 0 || entriesOnDisk !== entryCount) {
       throw new BackupArchiveError("不支持多磁盘 ZIP 归档");
     }
@@ -206,7 +215,7 @@ function findEocd(bytes: Uint8Array, view: DataView): Eocd {
     if (centralOffset + centralSize > bytes.length) {
       throw new BackupArchiveError("中央目录越界");
     }
-    return { entryCount, centralSize, centralOffset };
+    return { entryCount, centralSize, centralOffset, eocdOffset: offset, zip64 };
   }
   throw new BackupArchiveError("找不到 EOCD 记录，不是合法的 ZIP 文件");
 }
@@ -252,11 +261,20 @@ function parseZip64Extra(
 
 /**
  * Parses the EOCD/ZIP64 central directory into authoritative entry metadata.
- * Throws BackupArchiveError on any structural problem.
+ * Throws BackupArchiveError on any structural problem. When `maxEntries` is
+ * given, an EOCD-declared entry count above the budget throws
+ * BackupBudgetError BEFORE a single central record is parsed.
  */
-export function parseZipCentralDirectory(bytes: Uint8Array): ParsedZip {
+export function parseZipCentralDirectory(bytes: Uint8Array, maxEntries?: number): ParsedZip {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const eocd = findEocd(bytes, view);
+
+  if (maxEntries !== undefined && eocd.entryCount > maxEntries) {
+    throw new BackupBudgetError(
+      "maxEntries",
+      `备份声明 ${eocd.entryCount} 个条目，超过预算 ${maxEntries}`,
+    );
+  }
 
   const entries: CentralDirectoryEntry[] = [];
   const seenNames = new Set<string>();
@@ -314,6 +332,23 @@ export function parseZipCentralDirectory(bytes: Uint8Array): ParsedZip {
 
   if (offset !== eocd.centralOffset + eocd.centralSize) {
     throw new BackupArchiveError("中央目录记录数与目录大小不一致");
+  }
+
+  // Layout adjacency (F-R3 quality item): nothing undeclared may sit between
+  // the central directory and the EOCD — in ZIP64 layout the ZIP64 EOCD and
+  // locator must tile the gap exactly (56 + 20 bytes), otherwise the EOCD
+  // must start the byte after the central directory ends.
+  const centralEnd = eocd.centralOffset + eocd.centralSize;
+  if (eocd.zip64) {
+    if (
+      eocd.zip64.eocdOffset !== centralEnd ||
+      eocd.zip64.locatorOffset !== centralEnd + 56 ||
+      eocd.eocdOffset !== centralEnd + 76
+    ) {
+      throw new BackupArchiveError("中央目录与 EOCD 之间存在未声明的字节");
+    }
+  } else if (eocd.eocdOffset !== centralEnd) {
+    throw new BackupArchiveError("中央目录与 EOCD 之间存在未声明的字节");
   }
   return { entries, centralDirectoryOffset: eocd.centralOffset };
 }
@@ -525,8 +560,9 @@ export function readBackupArchive(
     );
   }
 
-  // Authoritative metadata: EOCD/ZIP64 central directory only.
-  const parsed = parseZipCentralDirectory(bytes);
+  // Authoritative metadata: EOCD/ZIP64 central directory only. The declared
+  // entry count is budget-checked before a single central record is parsed.
+  const parsed = parseZipCentralDirectory(bytes, budgets.maxEntries);
   const { entries } = parsed;
 
   if (entries.length > budgets.maxEntries) {

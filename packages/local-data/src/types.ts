@@ -139,13 +139,35 @@ export interface SearchHit {
 
 export type RestoreMode = "merge" | "replace";
 
-/** Per-collection conflict decision for merge mode (按实体类别决策). */
+/** Conflict decision for one entity in merge mode. */
 export type MergeResolution = "keep-existing" | "use-incoming";
+
+/**
+ * Per-entity, per-revision approval for a merge conflict (F-R3-B01). The
+ * decision is bound to the EXACT conflict the user saw at inspection time:
+ * collection + entityId + the local and incoming revisions. If either side
+ * moved after the decision was confirmed, the approval no longer matches and
+ * the restore aborts instead of silently applying a stale decision.
+ */
+export interface ApprovedConflict {
+  collection: EntityCollectionKey;
+  entityId: string;
+  /** Revision of the local row at decision time. */
+  existingRevision: number | null;
+  /** Revision of the incoming (backup) entity at decision time. */
+  incomingRevision: number;
+  resolution: MergeResolution;
+}
 
 export interface RestorePlan {
   mode: RestoreMode;
-  /** Required in merge mode for every collection that has id conflicts. */
-  resolutions?: Partial<Record<EntityCollectionKey, MergeResolution>>;
+  /**
+   * Merge mode: one approval per conflicting entity, bound to the exact
+   * revision pair seen at inspection time. Missing, stale or leftover
+   * approvals abort the restore with RestorePlanExpiredError before any
+   * write persists.
+   */
+  approvedConflicts?: ApprovedConflict[];
   /**
    * Test-only fault injection: invoked INSIDE the restore transaction after
    * all writes and the integrity verification. Throwing aborts the

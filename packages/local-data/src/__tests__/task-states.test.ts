@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { BusinessGateway } from "../gateways/business.js";
-import { FIXED_NOW, uniqueDbName } from "./helpers.js";
+import type { LocalDataBroadcastMessage } from "../broadcast.js";
+import { FIXED_NOW, makeResume, uniqueDbName } from "./helpers.js";
 
 const gateways: BusinessGateway[] = [];
 
@@ -156,5 +157,173 @@ describe("saveTaskStateCAS（F-R2-B04 跨标签草稿冲突）", () => {
     expect(messages).toEqual([{ kind: "taskstate-revision", taskKind: "wizardDraft", taskId: id, updatedAt: FIXED_NOW }]);
     await expect(gateway.saveTaskStateCAS(makeRow(id, 1), null)).rejects.toThrow();
     expect(messages).toHaveLength(1);
+  });
+});
+
+describe("createEntityAndCommitTask / deleteTaskStateCAS（F-R3-B02 向导原子提交）", () => {
+  function makeTask(id: string) {
+    return { id, kind: "wizardDraft" as const, status: "in-progress", expiresAt: null, payload: { step: 3 } };
+  }
+
+  function spyGateway(): { gateway: BusinessGateway; messages: LocalDataBroadcastMessage[] } {
+    const messages: LocalDataBroadcastMessage[] = [];
+    const gateway = new BusinessGateway({
+      name: uniqueDbName("task-commit"),
+      now: () => FIXED_NOW,
+      broadcaster: {
+        publish: (message) => {
+          messages.push(message);
+        },
+        subscribe: () => () => {},
+        close: () => {},
+      },
+    });
+    gateways.push(gateway);
+    return { gateway, messages };
+  }
+
+  it("原子创建实体并提交草稿：task 行 committed、updatedAt 严格递增、双广播", async () => {
+    const { gateway, messages } = spyGateway();
+    const taskId = crypto.randomUUID();
+    const draft = await gateway.saveTaskStateCAS(makeTask(taskId), null);
+    const resume = makeResume({ name: "向导完成的简历" });
+    messages.length = 0;
+
+    const result = await gateway.createEntityAndCommitTask(
+      "resumes",
+      resume,
+      makeTask(taskId),
+      draft.updatedAt,
+    );
+    expect(result).toEqual({ status: "created", entityId: resume.meta.id });
+
+    const stored = await gateway.get("resumes", resume.meta.id);
+    expect(stored?.meta.revision).toBe(1);
+    expect(stored?.name).toBe("向导完成的简历");
+    expect((await gateway.search("向导完成")).length).toBe(1);
+
+    const row = await gateway.getTaskState(taskId);
+    expect(row?.status).toBe("committed");
+    expect(row!.updatedAt > draft.updatedAt).toBe(true);
+    // committed is terminal: the draft is no longer resumable
+    expect(await gateway.getResumableTaskStates("wizardDraft")).toEqual([]);
+
+    expect(messages).toEqual([
+      {
+        kind: "entity-revision",
+        collection: "resumes",
+        entityId: resume.meta.id,
+        revision: 1,
+        updatedAt: FIXED_NOW,
+      },
+      { kind: "taskstate-revision", taskKind: "wizardDraft", taskId, updatedAt: row!.updatedAt },
+    ]);
+  });
+
+  it("stamp 不匹配抛 TaskStateConflictError：整体 abort，无实体、行原样、零广播", async () => {
+    const { gateway, messages } = spyGateway();
+    const taskId = crypto.randomUUID();
+    const draft = await gateway.saveTaskStateCAS(makeTask(taskId), null);
+    messages.length = 0;
+    const resume = makeResume();
+
+    await expect(
+      gateway.createEntityAndCommitTask("resumes", resume, makeTask(taskId), "2000-01-01T00:00:00.000Z"),
+    ).rejects.toMatchObject({ name: "TaskStateConflictError", taskId });
+
+    expect(await gateway.get("resumes", resume.meta.id)).toBeUndefined();
+    const row = await gateway.getTaskState(taskId);
+    expect(row?.status).toBe("in-progress");
+    expect(row?.updatedAt).toBe(draft.updatedAt);
+    expect(messages).toEqual([]);
+  });
+
+  it("实体 id 已存在时返回 exists：不写任何东西，task 行不变 committed", async () => {
+    const { gateway, messages } = spyGateway();
+    const resume = makeResume();
+    await gateway.create("resumes", resume); // pre-existing entity
+    const taskId = crypto.randomUUID();
+    const draft = await gateway.saveTaskStateCAS(makeTask(taskId), null);
+    messages.length = 0;
+
+    const result = await gateway.createEntityAndCommitTask(
+      "resumes",
+      resume,
+      makeTask(taskId),
+      draft.updatedAt,
+    );
+    expect(result).toEqual({ status: "exists", entityId: resume.meta.id });
+
+    const row = await gateway.getTaskState(taskId);
+    expect(row?.status).toBe("in-progress");
+    expect(row?.updatedAt).toBe(draft.updatedAt);
+    expect(messages).toEqual([]);
+  });
+
+  it("注入 validator 失败时整体回滚：实体不存在、行仍 in-progress、零广播", async () => {
+    const messages: LocalDataBroadcastMessage[] = [];
+    const gateway = new BusinessGateway({
+      name: uniqueDbName("task-commit"),
+      now: () => FIXED_NOW,
+      broadcaster: {
+        publish: (message) => {
+          messages.push(message);
+        },
+        subscribe: () => () => {},
+        close: () => {},
+      },
+      validator: () => [{ path: "/name", keyword: "injected", message: "injected write failure" }],
+    });
+    gateways.push(gateway);
+    const taskId = crypto.randomUUID();
+    const draft = await gateway.saveTaskStateCAS(makeTask(taskId), null);
+    messages.length = 0;
+    const resume = makeResume();
+
+    await expect(
+      gateway.createEntityAndCommitTask("resumes", resume, makeTask(taskId), draft.updatedAt),
+    ).rejects.toMatchObject({ name: "EntityValidationError" });
+
+    expect(await gateway.get("resumes", resume.meta.id)).toBeUndefined();
+    const row = await gateway.getTaskState(taskId);
+    expect(row?.status).toBe("in-progress");
+    expect(row?.updatedAt).toBe(draft.updatedAt);
+    expect(messages).toEqual([]);
+  });
+
+  it("deleteTaskStateCAS：stamp 匹配删除成功返回 true 并广播 taskstate-revision", async () => {
+    const { gateway, messages } = spyGateway();
+    const taskId = crypto.randomUUID();
+    const draft = await gateway.saveTaskStateCAS(makeTask(taskId), null);
+    messages.length = 0;
+
+    expect(await gateway.deleteTaskStateCAS(taskId, draft.updatedAt)).toBe(true);
+    expect(await gateway.getTaskState(taskId)).toBeUndefined();
+    expect(messages).toEqual([
+      { kind: "taskstate-revision", taskKind: "wizardDraft", taskId, updatedAt: FIXED_NOW },
+    ]);
+  });
+
+  it("deleteTaskStateCAS：stamp 不匹配抛 TaskStateConflictError，行保留", async () => {
+    const { gateway, messages } = spyGateway();
+    const taskId = crypto.randomUUID();
+    const draft = await gateway.saveTaskStateCAS(makeTask(taskId), null);
+    messages.length = 0;
+
+    await expect(
+      gateway.deleteTaskStateCAS(taskId, "2000-01-01T00:00:00.000Z"),
+    ).rejects.toMatchObject({
+      name: "TaskStateConflictError",
+      taskId,
+      actualUpdatedAt: draft.updatedAt,
+    });
+    expect((await gateway.getTaskState(taskId))?.updatedAt).toBe(draft.updatedAt);
+    expect(messages).toEqual([]);
+  });
+
+  it("deleteTaskStateCAS：行不存在且 expected 为 null 时返回 false，不抛错不广播", async () => {
+    const { gateway, messages } = spyGateway();
+    expect(await gateway.deleteTaskStateCAS(crypto.randomUUID(), null)).toBe(false);
+    expect(messages).toEqual([]);
   });
 });

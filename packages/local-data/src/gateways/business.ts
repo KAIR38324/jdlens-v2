@@ -37,6 +37,7 @@ import {
   type EntityValidator,
 } from "../validation.js";
 import type {
+  ApprovedConflict,
   CollectionEntityMap,
   CreateResult,
   EntityRow,
@@ -50,17 +51,20 @@ import type {
 } from "../types.js";
 
 /**
- * Thrown when a merge restore meets an id conflict that has no per-collection
- * resolution yet. Thrown BEFORE any write, so the database stays untouched
- * (F13-AC04: 合并冲突不以最后写入静默覆盖).
+ * Thrown when a merge restore's approved conflict plan no longer matches the
+ * current database/backup state — a conflict appeared, vanished or changed
+ * revision after the user confirmed the decisions (F-R3-B01). Thrown either
+ * before any write (plan comparison) or INSIDE the restore transaction
+ * (in-transaction recheck), so the throw aborts the transaction and nothing
+ * persists.
  */
-export class RestoreNeedsDecisionError extends Error {
-  constructor(
-    readonly collection: EntityCollectionKey,
-    readonly entityId: string,
-  ) {
-    super(`Merge restore needs a conflict decision for ${collection}/${entityId}`);
-    this.name = "RestoreNeedsDecisionError";
+export class RestorePlanExpiredError extends Error {
+  readonly differences: string[];
+
+  constructor(differences: string[]) {
+    super(`恢复计划已过期：${differences.join("；")}`);
+    this.name = "RestorePlanExpiredError";
+    this.differences = differences;
   }
 }
 
@@ -94,6 +98,11 @@ export class TaskStateConflictError extends Error {
     this.name = "TaskStateConflictError";
   }
 }
+
+/** Result of createEntityAndCommitTask (F-R3-B02). */
+export type EntityCommitResult =
+  | { status: "created"; entityId: string }
+  | { status: "exists"; entityId: string };
 
 export interface BusinessGatewayOptions extends BusinessDatabaseOptions {
   /**
@@ -423,6 +432,107 @@ export class BusinessGateway {
   }
 
   /**
+   * CAS delete of a task state row (F-R3-B02). The delete commits only when
+   * the row's current updatedAt equals `expectedUpdatedAt` (null = the caller
+   * expects the row to not exist); a mismatch throws TaskStateConflictError
+   * and the row stays untouched. Returns true when a row was deleted, false
+   * when the row was already gone (expected null). A successful delete
+   * broadcasts taskstate-revision so other tabs drop the draft.
+   */
+  async deleteTaskStateCAS(id: string, expectedUpdatedAt: string | null): Promise<boolean> {
+    const deleted = await this.#db.transaction("rw", this.#db.taskStates, async () => {
+      const existing = await this.#db.taskStates.get(id);
+      const currentStamp = existing?.updatedAt ?? null;
+      if (currentStamp !== expectedUpdatedAt) {
+        throw new TaskStateConflictError(id, expectedUpdatedAt, currentStamp);
+      }
+      if (!existing) return null;
+      await this.#db.taskStates.delete(id);
+      return existing;
+    });
+    if (!deleted) return false;
+    this.broadcaster.publish({
+      kind: "taskstate-revision",
+      taskKind: deleted.kind,
+      taskId: id,
+      updatedAt: this.now(),
+    });
+    return true;
+  }
+
+  /**
+   * Atomic "create entity + commit draft task" for the wizard finish flow
+   * (F-R3-B02): the entity insert, its search document and the task row's
+   * transition to `committed` commit in ONE Dexie transaction, guarded by a
+   * CAS check on the task row's updatedAt (`expectedUpdatedAt`, same
+   * semantics as saveTaskStateCAS — null means the row must not exist).
+   *
+   * - stamp mismatch: throws TaskStateConflictError, nothing is written;
+   * - entity id already exists: returns `{ status: "exists" }` and writes
+   *   NOTHING (the task row keeps its draft status);
+   * - otherwise the entity is stamped (revision 1, fresh timestamps),
+   *   validated INSIDE the transaction (a validation failure rolls back both
+   *   writes), inserted, indexed, and the task row is put as `committed` with
+   *   a strictly increasing updatedAt (millisecond collisions bumped by 1ms).
+   * Only a committed transaction broadcasts (entity-revision +
+   * taskstate-revision).
+   */
+  async createEntityAndCommitTask<K extends EntityCollectionKey>(
+    collection: K,
+    input: CollectionEntityMap[K],
+    task: Pick<TaskStateRow, "id" | "kind" | "payload" | "expiresAt">,
+    expectedUpdatedAt: string | null,
+  ): Promise<EntityCommitResult> {
+    const stamped: AnyEntity = {
+      ...input,
+      meta: {
+        ...input.meta,
+        revision: 1,
+        createdAt: this.now(),
+        updatedAt: this.now(),
+      },
+    };
+    const table = this.table(collection);
+    const result = await this.#db.transaction(
+      "rw",
+      [table, this.#db.taskStates, this.#db.searchDocuments],
+      async () => {
+        const existingTask = await this.#db.taskStates.get(task.id);
+        const currentStamp = existingTask?.updatedAt ?? null;
+        if (currentStamp !== expectedUpdatedAt) {
+          throw new TaskStateConflictError(task.id, expectedUpdatedAt, currentStamp);
+        }
+        const existing = await table.get(stamped.meta.id);
+        if (existing) {
+          return { status: "exists", entityId: stamped.meta.id, committed: null } as const;
+        }
+        this.validate(collection, stamped);
+        const nowStamp = this.now();
+        const nextStamp =
+          currentStamp !== null && nowStamp <= currentStamp
+            ? new Date(Date.parse(currentStamp) + 1).toISOString()
+            : nowStamp;
+        const committed: TaskStateRow = { ...task, status: "committed", updatedAt: nextStamp };
+        await table.add(toRow(stamped));
+        await this.syncSearchDocument(collection, stamped);
+        await this.#db.taskStates.put(committed);
+        return { status: "created", entityId: stamped.meta.id, committed } as const;
+      },
+    );
+    if (result.status === "created" && result.committed) {
+      this.publishRevision({ collection, entity: stamped });
+      this.broadcaster.publish({
+        kind: "taskstate-revision",
+        taskKind: result.committed.kind,
+        taskId: result.committed.id,
+        updatedAt: result.committed.updatedAt,
+      });
+      return { status: "created", entityId: result.entityId };
+    }
+    return { status: "exists", entityId: result.entityId };
+  }
+
+  /**
    * Subscribes to cross-tab broadcasts (entity/taskState revisions,
    * data-cleared). Returns an unsubscribe function.
    */
@@ -581,8 +691,11 @@ export class BusinessGateway {
    * ids, revisions and timestamps verbatim (backup identity must survive a
    * round trip, F13-AC01). Guarantees:
    * - every incoming entity passes contract validation BEFORE any write;
-   * - merge conflicts without a resolution throw RestoreNeedsDecisionError
-   *   before any write;
+   * - merge conflicts are applied only via per-entity, per-revision approvals
+   *   (RestorePlan.approvedConflicts); a missing, stale or leftover approval
+   *   throws RestorePlanExpiredError INSIDE the transaction, so a plan that
+   *   went out of date after the user confirmed it never persists a write
+   *   (F-R3-B01);
    * - replace mode clears previous business data and writes the package in
    *   ONE transaction — a failure aborts and leaves old data intact
    *   (F13-AC05);
@@ -611,6 +724,8 @@ export class BusinessGateway {
       skipped: 0,
       cleared: plan.mode === "replace",
     };
+    const approved = plan.approvedConflicts ?? [];
+    const consumed = new Set<ApprovedConflict>();
 
     await this.#db.transaction("rw", tables, async () => {
       if (plan.mode === "replace") {
@@ -625,16 +740,32 @@ export class BusinessGateway {
           if (plan.mode === "merge") {
             const existing = await table.get(entity.meta.id);
             if (existing) {
-              // Identical content is not a conflict: skip without a decision.
+              const approval = approved.find(
+                (a) => a.collection === key && a.entityId === entity.meta.id,
+              );
+              // Identical content is not a conflict: skip. A matching
+              // approval still counts as consumed so it does not trip the
+              // plan-expiry check below.
               if (canonicalStringify(fromRow(existing as AnyRow)) === canonicalStringify(entity)) {
+                if (approval) consumed.add(approval);
                 report.skipped += 1;
                 continue;
               }
-              const resolution = plan.resolutions?.[key];
-              if (!resolution) {
-                throw new RestoreNeedsDecisionError(key, entity.meta.id);
+              // Real conflict: the approval must exist and name the EXACT
+              // revision pair the user confirmed. Anything else means the
+              // world moved after confirmation — abort the transaction.
+              if (
+                !approval ||
+                consumed.has(approval) ||
+                approval.existingRevision !== (existing as AnyRow).revision ||
+                approval.incomingRevision !== entity.meta.revision
+              ) {
+                throw new RestorePlanExpiredError([
+                  `${key}/${entity.meta.id}：冲突已变化（本地 revision ${(existing as AnyRow).revision}，备份 revision ${entity.meta.revision}），无匹配的恢复决议`,
+                ]);
               }
-              if (resolution === "keep-existing") {
+              consumed.add(approval);
+              if (approval.resolution === "keep-existing") {
                 report.skipped += 1;
                 continue;
               }
@@ -647,6 +778,20 @@ export class BusinessGateway {
           }
           await table.put(toRow(entity as AnyEntity));
           await this.syncSearchDocument(key, entity as AnyEntity);
+        }
+      }
+
+      // In-transaction plan recheck: approvals never consumed correspond to
+      // conflicts that vanished (or whose entity disappeared) after the user
+      // confirmed — the plan is stale, abort everything.
+      if (plan.mode === "merge") {
+        const stale = approved.filter((a) => !consumed.has(a));
+        if (stale.length > 0) {
+          throw new RestorePlanExpiredError(
+            stale.map(
+              (a) => `${a.collection}/${a.entityId}：决议对应的冲突已不存在，恢复计划与当前状态不一致`,
+            ),
+          );
         }
       }
 

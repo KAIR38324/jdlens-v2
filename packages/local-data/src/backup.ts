@@ -31,8 +31,8 @@ import {
   readBackupArchive,
   type BackupBudgets,
 } from "./backup-archive.js";
-import { RestoreNeedsDecisionError, type BusinessGateway } from "./gateways/business.js";
-import type { MergeResolution, RestoreWriteReport } from "./types.js";
+import { RestorePlanExpiredError, type BusinessGateway } from "./gateways/business.js";
+import type { ApprovedConflict, RestoreWriteReport } from "./types.js";
 
 export const BACKUP_MANIFEST_PATH = "manifest.json";
 
@@ -180,10 +180,28 @@ export async function inspectBackupPackage(
     return { valid: false, issues: ["不是合法的 ZIP 文件"], manifest: null };
   }
 
+  // Closed-set file validation (F-R3 quality item): the package may contain
+  // EXACTLY manifest.json plus one entities/{collection}.json per declared
+  // collection. Anything else — smuggled files like apiKeys.txt, directory
+  // entries, extras — makes the package invalid.
+  const allowedPaths = new Set<string>([
+    BACKUP_MANIFEST_PATH,
+    ...ENTITY_COLLECTION_KEYS.map((key) => backupEntityPath(key)),
+  ]);
+  const undeclared = Object.keys(files).filter((path) => !allowedPaths.has(path));
+  if (undeclared.length > 0) {
+    return {
+      valid: false,
+      issues: [`备份包含未声明的文件：${undeclared.join(", ")}`],
+      manifest: null,
+    };
+  }
+
   const manifestBytes = files[BACKUP_MANIFEST_PATH];
   if (!manifestBytes) {
     return { valid: false, issues: ["缺少 manifest.json"], manifest: null };
   }
+
 
   let parsed: unknown;
   try {
@@ -309,8 +327,13 @@ export class BackupInspectionError extends Error {
 
 export interface RestoreOptions {
   mode: "merge" | "replace";
-  /** Merge mode: one decision per conflicting collection (按实体类别). */
-  resolutions?: Partial<Record<EntityCollectionKey, MergeResolution>>;
+  /**
+   * Merge mode: the exact per-entity, per-revision conflict decisions the
+   * user confirmed from the inspection report (F-R3-B01). The recheck below
+   * requires an exact four-field set match against the CURRENT conflicts;
+   * any drift throws RestorePlanExpiredError before any write.
+   */
+  approvedConflicts?: ApprovedConflict[];
   /**
    * Inspection delegate. Defaults to in-process inspectBackupZip; the UI
    * passes a Worker-backed inspector so unzip/hash/validate stay off the
@@ -347,22 +370,39 @@ export async function restoreBackupZip(
   const manifest = inspection.manifest;
 
   if (options.mode === "merge") {
-    const undecided = new Set(
-      inspection.conflicts
-        .map((c) => c.collection)
-        .filter((collection) => !options.resolutions?.[collection]),
-    );
-    if (undecided.size > 0) {
-      const first = [...undecided][0] as EntityCollectionKey;
-      const conflict = inspection.conflicts.find((c) => c.collection === first);
-      // Zero writes so far; the caller cancels or supplies decisions.
-      throw new RestoreNeedsDecisionError(first, conflict?.entityId ?? "");
+    // Exact plan recheck (F-R3-B01): the approved decisions must match the
+    // CURRENT conflicts one-for-one on collection/entityId/existingRevision/
+    // incomingRevision — no missing approval, no leftover approval. Any
+    // difference means the world moved after the user confirmed; abort
+    // before any write.
+    const approved = options.approvedConflicts ?? [];
+    const differences: string[] = [];
+    const conflictKey = (collection: EntityCollectionKey, entityId: string, existingRevision: number | null, incomingRevision: number) =>
+      `${collection}${entityId}${existingRevision ?? "null"}${incomingRevision}`;
+    const approvedByKey = new Map(approved.map((a) => [conflictKey(a.collection, a.entityId, a.existingRevision, a.incomingRevision), a]));
+    const currentKeys = new Set<string>();
+    for (const conflict of inspection.conflicts) {
+      const key = conflictKey(conflict.collection, conflict.entityId, conflict.existingRevision, conflict.incomingRevision);
+      currentKeys.add(key);
+      if (!approvedByKey.has(key)) {
+        differences.push(
+          `${conflict.collection}/${conflict.entityId}：当前冲突（本地 revision ${conflict.existingRevision}，备份 revision ${conflict.incomingRevision}）没有对应的恢复决议`,
+        );
+      }
+    }
+    for (const a of approved) {
+      if (!currentKeys.has(conflictKey(a.collection, a.entityId, a.existingRevision, a.incomingRevision))) {
+        differences.push(`${a.collection}/${a.entityId}：恢复决议对应的冲突已不存在或已变化`);
+      }
+    }
+    if (differences.length > 0) {
+      throw new RestorePlanExpiredError(differences);
     }
   }
 
   const report = await gateway.restoreEntities(manifest.entities, {
     mode: options.mode,
-    resolutions: options.resolutions,
+    approvedConflicts: options.approvedConflicts,
   });
 
   // Reaching this line means the transaction committed WITH a passing
@@ -373,6 +413,3 @@ export async function restoreBackupZip(
     integrity: { valid: true, issues: [] },
   };
 }
-
-/** Needed because gateways/business.ts throws it; re-exported for callers. */
-export { RestoreNeedsDecisionError } from "./gateways/business.js";
