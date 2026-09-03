@@ -7,10 +7,12 @@ import { AiM2Service, type AiM2Output } from "./ai-m2.js";
 import { AiM3Service, type AiM3Output } from "./ai-m3.js";
 import { AiM4Service, type AiM4Output } from "./ai-m4.js";
 import { ContractValidationError, ContractValidator } from "./contracts.js";
+import { RequestAdmission, RateLimitedError } from "./admission.js";
 import { ApiError, contractHeaders, errorResponse } from "./errors.js";
 import { MAX_FILE_BYTES, parseResumeFile, readLimited, type ResumeFileInput } from "./file-parser.js";
-import { noOpAuditSink, type AuditEvent, type AuditSink } from "./observability.js";
+import { noOpAuditSink, noOpMetricsSink, type AuditEvent, type AuditSink, type MetricsSink } from "./observability.js";
 import { OpenAiCompatibleProvider, type Provider } from "./provider.js";
+import { defaultRuntimeConfig, type RuntimeConfig } from "./runtime.js";
 import { SafeWebFetcher } from "./web-fetcher.js";
 
 const requestIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
@@ -23,9 +25,12 @@ export type AppOptions = Readonly<{
   auditSink?: AuditSink;
   timeoutMs?: number;
   nonAiTimeoutMs?: number;
+  runtime?: RuntimeConfig;
+  metricsSink?: MetricsSink;
   fileParser?: FileParserPort;
   webFetcher?: WebFetcherPort;
 }>;
+export type JdlensApp = FastifyInstance & Readonly<{ beginShutdown: () => void; abortInFlight: () => void }>;
 
 function requestId(header: string | string[] | undefined): string {
   const candidate = Array.isArray(header) ? header[0] : header;
@@ -46,15 +51,26 @@ function jsonMediaType(request: FastifyRequest): void {
 }
 
 function safeAudit(audit: AuditSink, event: AuditEvent): void {
-  audit.write(event);
+  const token = (value: string | undefined): string | undefined => value ? value.replace(/[^a-zA-Z0-9._:/-]/gu, "_").slice(0, 120) : undefined;
+  const { providerId, model, promptVersion, ...rest } = event;
+  const safeProviderId = token(providerId);
+  const safeModel = token(model);
+  const safePromptVersion = token(promptVersion);
+  audit.write({
+    ...rest,
+    ...(safeProviderId ? { providerId: safeProviderId } : {}),
+    ...(safeModel ? { model: safeModel } : {}),
+    ...(safePromptVersion ? { promptVersion: safePromptVersion } : {}),
+  });
 }
 
-function abortContext(request: FastifyRequest, reply: FastifyReply, timeoutMs: number): {
+function abortContext(request: FastifyRequest, reply: FastifyReply, timeoutMs: number, activeControllers?: Set<AbortController>): {
   controller: AbortController;
   reason: () => "client" | "deadline" | undefined;
   cleanup: () => void;
 } {
   const controller = new AbortController();
+  activeControllers?.add(controller);
   let abortReason: "client" | "deadline" | undefined;
   const timeout = setTimeout(() => { abortReason = "deadline"; controller.abort(); }, timeoutMs);
   const onAbort = () => { abortReason ??= "client"; controller.abort(); };
@@ -66,6 +82,7 @@ function abortContext(request: FastifyRequest, reply: FastifyReply, timeoutMs: n
     reason: () => abortReason,
     cleanup: () => {
       clearTimeout(timeout);
+      activeControllers?.delete(controller);
       request.raw.off("aborted", onAbort);
       reply.raw.off("close", onClose);
     },
@@ -79,10 +96,12 @@ function ingressDetails(error: ContractValidationError): unknown[] {
 function sendError(validator: ContractValidator, id: string, reply: FastifyReply, error: unknown, deadline = false): FastifyReply {
   const apiError = deadline ? new ApiError("TIMEOUT") : error instanceof ApiError ? error : new ApiError("INTERNAL_ERROR");
   const response = errorResponse(validator, id, apiError);
+  if (error instanceof RateLimitedError) reply.header("retry-after", String(error.retryAfterSeconds));
   return reply.code(response.statusCode).headers(contractHeaders(id)).send(response.body);
 }
 
-function buildAppInternal(options: AppOptions): FastifyInstance {
+function buildAppInternal(options: AppOptions): JdlensApp {
+  const runtime = options.runtime ?? defaultRuntimeConfig;
   const validator = new ContractValidator();
   const provider = options.provider ?? new OpenAiCompatibleProvider();
   const api01 = new Api01Service(validator, provider);
@@ -90,15 +109,51 @@ function buildAppInternal(options: AppOptions): FastifyInstance {
   const aiM2 = new AiM2Service(validator, provider);
   const aiM3 = new AiM3Service(validator, provider);
   const aiM4 = new AiM4Service(validator, provider);
-  const audit = options.auditSink ?? noOpAuditSink;
+  const metrics = options.metricsSink ?? noOpMetricsSink;
+  const configuredAudit = options.auditSink ?? noOpAuditSink;
+  const audit: AuditSink = { write: (event) => { configuredAudit.write(event); metrics.observe({ capability: event.capability, status: event.status, durationMs: event.durationMs, ...(event.errorCode ? { errorCode: event.errorCode } : {}) }); } };
   const fileParser = options.fileParser ?? { parse: parseResumeFile };
   const webFetcher = options.webFetcher ?? new SafeWebFetcher();
-  const app = Fastify({ logger: false, bodyLimit: 2 * 1024 * 1024 });
+  const admission = new RequestAdmission({ windowMs: runtime.rateLimitWindowMs, maxRequests: runtime.rateLimitMax, aiConcurrency: runtime.aiConcurrency });
+  const permits = new WeakMap<FastifyRequest, () => void>();
+  const activeControllers = new Set<AbortController>();
+  let stopping = false;
+  const app = Fastify({ logger: false, bodyLimit: 2 * 1024 * 1024, trustProxy: runtime.trustProxy });
   void app.register(multipart, { limits: { files: 1, fields: 1, parts: 2, fileSize: MAX_FILE_BYTES + 1, fieldNameSize: 100, fieldSize: 16 * 1024 } });
+
+  const corsHeaders = (request: FastifyRequest, reply: FastifyReply): boolean => {
+    const origin = request.headers.origin;
+    if (typeof origin !== "string" || !runtime.corsOrigins.includes(origin)) return false;
+    reply.header("access-control-allow-origin", origin).header("vary", "origin");
+    reply.header("access-control-allow-methods", "GET, POST, OPTIONS");
+    reply.header("access-control-allow-headers", "Accept, Authorization, Content-Type, X-Contract-Version, X-Request-Id");
+    reply.header("access-control-max-age", "600");
+    return true;
+  };
+  const release = (request: FastifyRequest): void => { const permit = permits.get(request); if (permit) { permits.delete(request); permit(); } };
+  app.addHook("onRequest", async (request, reply) => {
+    corsHeaders(request, reply);
+    if (stopping && request.url !== "/health/live") return sendError(validator, requestId(request.headers["x-request-id"]), reply, new ApiError("PROVIDER_UNAVAILABLE"));
+    if (request.method === "OPTIONS") {
+      if (typeof request.headers.origin === "string" && !runtime.corsOrigins.includes(request.headers.origin)) return reply.code(403).send();
+      return reply.code(204).send();
+    }
+  });
+  app.addHook("preHandler", async (request) => {
+    const ai = request.url.startsWith("/api/v2/ai/");
+    const permit = admission.admit(request.ip, ai);
+    if (permit) {
+      permits.set(request, permit);
+      request.raw.once("close", () => release(request));
+    }
+  });
+  app.addHook("onResponse", async (request) => { release(request); });
+  app.addHook("onClose", async () => { for (const controller of activeControllers) controller.abort(); });
 
   app.setErrorHandler((error, request, reply) => {
     const id = requestId(request.headers["x-request-id"]);
     const errorCode = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "";
+    if (error instanceof ApiError) return sendError(validator, requestId(request.headers["x-request-id"]), reply, error);
     const code = errorCode === "FST_ERR_CTP_BODY_TOO_LARGE" || errorCode === "FST_REQ_FILE_TOO_LARGE"
       ? "VALIDATION_PAYLOAD_TOO_LARGE"
       : errorCode === "FST_ERR_CTP_INVALID_MEDIA_TYPE"
@@ -120,7 +175,7 @@ function buildAppInternal(options: AppOptions): FastifyInstance {
   app.post("/api/v2/ai/connections:test", async (request, reply) => {
     const id = requestId(request.headers["x-request-id"]);
     const startedAt = Date.now();
-    const abort = abortContext(request, reply, options.timeoutMs ?? 120_000);
+    const abort = abortContext(request, reply, options.timeoutMs ?? runtime.aiTimeoutMs, activeControllers);
     let status = 500;
     let errorCode: string | undefined;
     let providerId: string | undefined;
@@ -155,7 +210,7 @@ function buildAppInternal(options: AppOptions): FastifyInstance {
     let promptVersion: string | undefined;
     let status = 500;
     let errorCode: string | undefined;
-    const abort = abortContext(request, reply, options.timeoutMs ?? 120_000);
+    const abort = abortContext(request, reply, options.timeoutMs ?? runtime.aiTimeoutMs, activeControllers);
     try {
       jsonMediaType(request);
       const body = api02.validateRequest(request.body);
@@ -194,7 +249,7 @@ function buildAppInternal(options: AppOptions): FastifyInstance {
   app.post("/api/v2/files/resumes:parse", async (request, reply) => {
     const id = requestId(request.headers["x-request-id"]);
     const startedAt = Date.now();
-    const abort = abortContext(request, reply, options.nonAiTimeoutMs ?? 30_000);
+    const abort = abortContext(request, reply, options.nonAiTimeoutMs ?? runtime.nonAiTimeoutMs, activeControllers);
     let status = 500;
     let errorCode: string | undefined;
     let requestBytes = 0;
@@ -242,7 +297,7 @@ function buildAppInternal(options: AppOptions): FastifyInstance {
       const id = requestId(request.headers["x-request-id"]);
       const startedAt = Date.now();
       const accept = request.headers.accept ?? "application/json";
-      const abort = abortContext(request, reply, options.timeoutMs ?? 120_000);
+      const abort = abortContext(request, reply, options.timeoutMs ?? runtime.aiTimeoutMs, activeControllers);
       let status = 500;
       let errorCode: string | undefined;
       let providerId: string | undefined;
@@ -291,7 +346,7 @@ function buildAppInternal(options: AppOptions): FastifyInstance {
       const id = requestId(request.headers["x-request-id"]);
       const startedAt = Date.now();
       const accept = request.headers.accept ?? "application/json";
-      const abort = abortContext(request, reply, options.timeoutMs ?? 120_000);
+      const abort = abortContext(request, reply, options.timeoutMs ?? runtime.aiTimeoutMs, activeControllers);
       let status = 500;
       let errorCode: string | undefined;
       let providerId: string | undefined;
@@ -342,7 +397,7 @@ function buildAppInternal(options: AppOptions): FastifyInstance {
   const registerM4Ai = (capability: "API-09" | "API-10" | "API-11" | "API-12", path: string, progressStage: "plan" | "select-evidence" | "context" | "aggregate") => {
     app.post(path, async (request, reply) => {
       const id = requestId(request.headers["x-request-id"]); const startedAt = Date.now(); const accept = request.headers.accept ?? "application/json";
-      const abort = abortContext(request, reply, options.timeoutMs ?? 120_000); let status = 500; let errorCode: string | undefined; let providerId: string | undefined; let model: string | undefined; let promptVersion: string | undefined; let streamEventCount = 0;
+      const abort = abortContext(request, reply, options.timeoutMs ?? runtime.aiTimeoutMs, activeControllers); let status = 500; let errorCode: string | undefined; let providerId: string | undefined; let model: string | undefined; let promptVersion: string | undefined; let streamEventCount = 0;
       try {
         jsonMediaType(request); const body = aiM4.validateRequest(capability, request.body); const invocation = body.provider as { providerId: string; model: string };
         providerId = invocation.providerId; model = invocation.model; const prompt = aiM4.resolvePrompt(capability, body); promptVersion = prompt.version;
@@ -371,7 +426,7 @@ function buildAppInternal(options: AppOptions): FastifyInstance {
   app.post("/api/v2/web/jds:fetch", async (request, reply) => {
     const id = requestId(request.headers["x-request-id"]);
     const startedAt = Date.now();
-    const abort = abortContext(request, reply, options.nonAiTimeoutMs ?? 30_000);
+    const abort = abortContext(request, reply, options.nonAiTimeoutMs ?? runtime.nonAiTimeoutMs, activeControllers);
     let status = 500;
     let errorCode: string | undefined;
     try {
@@ -394,11 +449,14 @@ function buildAppInternal(options: AppOptions): FastifyInstance {
     }
   });
 
-  return app;
+  return Object.assign(app, {
+    beginShutdown: () => { stopping = true; },
+    abortInFlight: () => { for (const controller of activeControllers) controller.abort(); },
+  });
 }
 
 /** Production factory: M3 safety guards cannot be disabled through public configuration. */
-export function buildApp(options: AppOptions = {}): FastifyInstance { return buildAppInternal(options); }
+export function buildApp(options: AppOptions = {}): JdlensApp { return buildAppInternal(options); }
 
 function usageField(output: AiM2Output): JsonRecord {
   const usage = (output.body as { usage?: unknown }).usage;
