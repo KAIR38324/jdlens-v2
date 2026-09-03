@@ -54,7 +54,7 @@
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
 | `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `42d3206` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 候选 `ce63bf5` 三审未通过；等待原分支第四轮返修 | 前端工作域、必要前端包、M1 前端报告 | `packages/contracts/**`、`apps/api/**`、M2+ |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 候选 `437cd03` 四审未通过；只剩损坏草稿清理 CAS 与创建期间写入冻结两项 A 类竞态，等待最后一次定向返修 | 前端工作域、必要前端包、M1 前端报告 | `packages/contracts/**`、`apps/api/**`、M2+ |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 已以 merge commit `42d3206` 合入 `main`；工作树保留为只读历史，待后续统一清理 | 无新任务 | 禁止继续开发或启动 M4+ |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4` | `codex/backend-m4` | `b98ca26` | GPT 5.6 Terra | Backend M4 实施中；API-09～11 已形成未提交 WIP，API-12 EvidenceRef 缺口已由主持人批准 CCR-12，等待 WIP 检查点提交后合入裁决 | `apps/api/**`、M4 后端报告/ADR、必要依赖锁 | 冻结契约、前端、共享包、M5 |
 
@@ -72,7 +72,7 @@
 | Contract M0 | **PASS / FROZEN + CCR-12 ERRATUM** | `2.0.0`；12 APIs、107 Schemas、118 fixtures；API-09/11/12 EvidenceRef fixture 来源绑定已作非破坏性勘误，见 `M4-Contract-Decision-CCR12-Evidence.md` |
 | Frontend M0 | **PASS / MERGED** | `codex/frontend-m0` 已快进合入 `main`；收口 HEAD `e58b488`；见 `M0-Frontend-Delivery-Report.md` |
 | Backend M1 | **PASS / MERGED** | API-02、Provider/Prompt、SSE/取消、安全与隐私基线已进入 `main`；报告在 `82b9d54` 关闭为 PASS |
-| Frontend M1 | **CHANGES_REQUIRED (R3)** | 候选 `ce63bf5` 已关闭 R2 的 ZIP 主预算、空壳证据、selection generation 与基础 CAS，但备份审批 TOCTOU、旧 payload+新 stamp、完成路径绕过 CAS、半填草稿静默过滤和 entityType 漏验仍阻塞；见 `M1-Frontend-Integration-Review-R3.md` |
+| Frontend M1 | **CHANGES_REQUIRED (R4 / FINAL TARGETED REWORK)** | 候选 `437cd03` 已关闭 R3 原四项与质量清单；四审仅剩损坏草稿无条件删除、创建等待期仍可编辑两项数据丢失竞态。下一次只做定向复审，关闭即进入合并；见 `M1-Frontend-Integration-Review-R4.md` |
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
 | Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
 | Backend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 候选 `076b853` 已关闭三项登记 A 类事实安全阻塞，并以 merge commit `42d3206` 合入 `main`；合并后冻结契约与强制无缓存根门禁再次全绿。见 `M3-Backend-Integration-Review-R5.md` |
@@ -446,8 +446,9 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] 对 Frontend M1 返修执行二审；裁决仍为 `CHANGES_REQUIRED`。
 - [x] Kimi 修复 R2 主清单并重新交付候选 `ce63bf5`。
 - [x] 对 Frontend M1 执行三审；裁决仍为 `CHANGES_REQUIRED`。
-- [ ] Kimi 只以 A 类门槛修复备份审批 TOCTOU、向导恢复/完成 CAS、半填草稿恢复和 EvidenceRef entityType 后重新交付；其余质量项进入 M5 backlog。
-- [ ] 对 Frontend M1 执行四审；通过前不得合并或启动 Frontend M2。
+- [x] Kimi 修复备份审批 TOCTOU、向导恢复/完成 CAS、半填草稿恢复和 EvidenceRef entityType，交付候选 `437cd03`。
+- [x] 对 Frontend M1 执行四审；主体修复与全部门禁通过，但复现损坏草稿 stale delete 和创建等待期写入两项 A 类竞态。
+- [ ] Kimi 只修复 F-R4-B01/B02 并重新交付；随后只做一次定向复审，关闭即合并，不再开放式深审。
 - [x] 固化 Backend M3 API-07/08 执行提示词与责任边界。
 - [x] 创建并验证 `codex/backend-m3` 独立工作树，将提示词交付 Terra。
 - [x] 只读记录 Backend M3 候选 `eb85366` 与两份报告，确认工作树干净和责任范围表面无漂移。
@@ -498,6 +499,8 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - Frontend M1 返修三审：`docs/prd-v2/M1-Frontend-Integration-Review-R3.md`
 - Frontend M1 三审独立深度代码审查：`docs/prd-v2/M1-Frontend-Code-Review-R3.md`
 - Frontend M1 四审前返修提示词：`docs/prd-v2/M1-Frontend-Rework-Prompt-R3.md`
+- Frontend M1 返修四审：`docs/prd-v2/M1-Frontend-Integration-Review-R4.md`
+- Frontend M1 最后一次定向返修提示词：`docs/prd-v2/M1-Frontend-Rework-Prompt-R4.md`
 - Backend M1：`docs/prd-v2/M1-Backend-Delivery-Report.md`
 - Backend M3 首轮集成复审：`docs/prd-v2/M3-Backend-Integration-Review.md`
 - Backend M3 返修二审：`docs/prd-v2/M3-Backend-Integration-Review-R2.md`
@@ -610,3 +613,11 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - Terra 对 API-12 fail-closed 并提交 Decision Request：冻结 fixture 的 Resume EvidenceRef 无法由仅含 `resumeFacts` 文本的请求验证。
 - 主持人独立复核确认 API-09 与 API-11 fixture 也有同类来源错配；批准 CCR-12，以请求内 JD 修正 API-09，以请求内 interviewTurn 修正 API-11/12，API-10 保持 Resume 证据。
 - CCR-12 不改变 Schema、OpenAPI 结构、生成类型、错误码、SSE 或 P0 边界；重新生成 118 fixtures、显式刷新 `2.0.0` baseline，并加入 entityId/fieldPath/quote 来源绑定阴性对照。契约 lint、strict validation 与 breaking check 全部通过。
+
+### 2026-09-03
+
+- 接收 Kimi Frontend M1 R3 候选 `437cd03`；确认三个提交、29 个返修文件、禁区零改动和候选工作区干净。
+- 独立复跑 contracts、local-data 108/108、web 126/126、Playwright 2f/2g 5/5 与 `TURBO_FORCE=true pnpm run check`；全部通过且 0 cached。
+- 确认备份逐 revision 审批、向导原子完成、半填恢复、EvidenceRef entityType、ZIP closed-set、Worker 分型等 R3 主体均已关闭。
+- 真实复现损坏草稿列表读取后同 id 被有效更新、旧页面无条件清除仍删除新版本；静态调用链确认创建等待期间向导仍可导航/编辑，晚到输入可能不进入已创建 Resume。
+- 四审裁决 `CHANGES_REQUIRED`，但审核范围已收口：只返修上述两项 A 类竞态，envelope 顶层严格校验与 Schema 可变引用进入 M5；下一次不再开放式深审。
