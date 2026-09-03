@@ -86,13 +86,19 @@ export function OverviewPanel() {
         <Link href="/app/resumes" className="jd-btn jd-btn--secondary">
           简历资产库
         </Link>
+        <Link href="/app/jds" className="jd-btn jd-btn--secondary">
+          JD 库
+        </Link>
+        <Link href="/app/jds/new" className="jd-btn jd-btn--secondary">
+          新建 JD
+        </Link>
         <Link href="/app/data" className="jd-btn jd-btn--secondary">
           本地数据与备份
         </Link>
       </div>
 
       <p className="mt-10 text-xs text-ink-soft">
-        JD 管理、投递追踪与面试准备属于后续里程碑（M2+），入口到时会出现在这里；现有数据始终留在本设备。
+        投递追踪与面试准备属于后续里程碑（M3+），入口到时会出现在这里；现有数据始终留在本设备。
       </p>
     </div>
   );
