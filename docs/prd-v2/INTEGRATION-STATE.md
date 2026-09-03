@@ -56,7 +56,7 @@
 | `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `42d3206` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 候选 `437cd03` 四审未通过；只剩损坏草稿清理 CAS 与创建期间写入冻结两项 A 类竞态，等待最后一次定向返修 | 前端工作域、必要前端包、M1 前端报告 | `packages/contracts/**`、`apps/api/**`、M2+ |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 已以 merge commit `42d3206` 合入 `main`；工作树保留为只读历史，待后续统一清理 | 无新任务 | 禁止继续开发或启动 M4+ |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4` | `codex/backend-m4` | `b98ca26` | GPT 5.6 Terra | Backend M4 实施中；API-09～11 已形成未提交 WIP，API-12 EvidenceRef 缺口已由主持人批准 CCR-12，等待 WIP 检查点提交后合入裁决 | `apps/api/**`、M4 后端报告/ADR、必要依赖锁 | 冻结契约、前端、共享包、M5 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4` | `codex/backend-m4` | `b98ca26` | GPT 5.6 Terra | Backend M4 候选 `8a9a3e2` 首审未通过；等待一次定向返修关闭 API-10 虚构事实、API-12 跨题证据、API-11 本轮反馈/代答/招聘结论和并发测试失败 | `apps/api/**`、M4 后端报告/ADR | 冻结契约、fixtures、前端、共享包、锁文件、M5 |
 
 所有权规则：
 
@@ -76,7 +76,7 @@
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
 | Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
 | Backend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 候选 `076b853` 已关闭三项登记 A 类事实安全阻塞，并以 merge commit `42d3206` 合入 `main`；合并后冻结契约与强制无缓存根门禁再次全绿。见 `M3-Backend-Integration-Review-R5.md` |
-| Backend M4 | **IN PROGRESS / CCR-12 APPROVED** | API-09～11 路由、Prompt、JSON/SSE 校验与安全测试已形成未提交候选；API-12 的不可验证 Resume fixture 缺口已裁决为 JD/interviewTurn 来源绑定勘误，待 Terra 检查点提交并同步主分支后继续 |
+| Backend M4 | **CHANGES_REQUIRED (R1 TARGETED REWORK)** | 候选 `8a9a3e2` 已接入 CCR-12，但首审真实路由接受 API-10 虚构履历、API-12 跨题评分证据、API-11 历史事实冒充本轮反馈及代答/招聘结论；API 全量测试实跑 77/78。只做一次定向返修，见 `M4-Backend-Integration-Review.md` |
 | Backend M5 | **NOT STARTED** | 不得由 Backend M4 自动延伸 |
 | Frontend M3+ | **NOT STARTED** | 不得由 Frontend M1 自动延伸 |
 
@@ -350,7 +350,7 @@ Terra 在 `codex/backend-m3@076b853` 交付单提交 R4 返修。集成负责人
 
 预期报告：`docs/prd-v2/M2-Backend-Delivery-Report.md`
 
-### 6.3 Terra：Backend M4（已准备，等待外部窗口启动）
+### 6.3 Terra：Backend M4（首审未通过，等待定向返修）
 
 范围：
 
@@ -359,6 +359,7 @@ Terra 在 `codex/backend-m3@076b853` 交付单提交 R4 返修。集成负责人
 - API-11 无服务端 session 的文字模拟面试下一轮
 - API-12 有证据的完整/部分面试报告
 - 四项能力的版本化 Prompt、EvidenceRef/事实/评分验证、SSE、取消、超时和确定性 `eval:m4`
+- 当前返修范围已冻结为 `M4-Backend-Integration-Review.md` 的 M4-A01～A04；下一次仅做定向复审，不再开放式扩展。
 
 允许写入：`apps/api/**`、M4 后端报告/ADR，以及确有新增 API 依赖时所需的 `pnpm-lock.yaml`。
 
@@ -426,6 +427,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 
 - Backend M3：合法英文 E2 的低影响误杀；更多实现词表之外的扩展语料。R4 已完成独立 Schema 统计并移除生产测试 factory/安全关闭导出，二者不再属于积压。
 - Frontend M1：ZIP closed-set 的非攻击性额外条目处理；Worker 错误细分；invalid package 冲突规划精度；真实 PDF 产物的跨浏览器人工验证；屏幕阅读器人工验证和非阻断视觉细节。
+- Backend M4：API-09 question/rationale 与 JD 引用之间的更细粒度语义支撑验证；首审未证明为核心路径故障，留到 M5 纵深加固。
 - Contract/M0 观察项：`ExperienceYearsRange` 反区间补强、流程类本地 Schema fixture 完整性、`AiTaskState` unknown 值兼容策略，以及其他已记录但未形成生产故障的观察项。
 - 积压由集成负责人在每次合并后去重、补证据和标注 owner；M5 发布验收前逐项关闭、接受明确风险或提交 Decision Request，不得静默遗忘。
 
@@ -480,8 +482,9 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] 从已验证 `main@b98ca26` 创建 `codex/backend-m4` / `JDLENS-V2-backend-m4`，安装冻结依赖并固化执行提示词。
 - [x] 用户在新的 Terra 窗口粘贴 `M4-Backend-Execution-Prompt.md`，Terra 已在指定工作树开始 Backend M4。
 - [x] 主持人复核 API-12 Decision Request，并发现 API-09/11 同类 fixture 来源问题；批准非破坏性 CCR-12，修正 API-09 为 JD 证据、API-11/12 为 interviewTurn 证据。
-- [ ] Terra 先提交当前 M4 WIP 检查点，再把包含 CCR-12 的最新 `main` 合入 `codex/backend-m4`，重跑契约/API 门禁后继续 API-12 与 `eval:m4`。
-- [ ] 接收 Backend M4 候选后按 A/B 分级执行一次完整深审和至多一次定向返修复审；通过前不合并、不启动 Backend M5。
+- [x] Terra 提交 M4 候选 `8a9a3e2`，已合入 CCR-12 并完成 API-09～12 与 `eval:m4`。
+- [x] 对 Backend M4 候选执行一次完整深审；裁决 `CHANGES_REQUIRED`，登记 M4-A01～A04。
+- [ ] Terra 在原分支完成一次定向返修；主持人只重放已登记 A 类与直接回归。通过前不合并、不启动 Backend M5。
 
 ## 11. 关键文件索引
 
@@ -514,6 +517,8 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - Backend M3 返修五审（收口）：`docs/prd-v2/M3-Backend-Integration-Review-R5.md`
 - Backend M4 执行提示词：`docs/prd-v2/M4-Backend-Execution-Prompt.md`
 - Backend M4 契约裁决：`docs/prd-v2/M4-Contract-Decision-CCR12-Evidence.md`
+- Backend M4 首轮集成复审：`docs/prd-v2/M4-Backend-Integration-Review.md`
+- Backend M4 定向返修提示词：`docs/prd-v2/M4-Backend-Rework-Prompt-R1.md`
 - 冻结契约：`packages/contracts/`
 
 ## 12. 状态变更日志
@@ -621,3 +626,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 确认备份逐 revision 审批、向导原子完成、半填恢复、EvidenceRef entityType、ZIP closed-set、Worker 分型等 R3 主体均已关闭。
 - 真实复现损坏草稿列表读取后同 id 被有效更新、旧页面无条件清除仍删除新版本；静态调用链确认创建等待期间向导仍可导航/编辑，晚到输入可能不进入已创建 Resume。
 - 四审裁决 `CHANGES_REQUIRED`，但审核范围已收口：只返修上述两项 A 类竞态，envelope 顶层严格校验与 Schema 可变引用进入 M5；下一次不再开放式深审。
+- 接收 Backend M4 候选 `8a9a3e2`；确认 CCR-12 已接入，提交范围、冻结契约零漂移和工作区清洁符合要求。
+- 独立真实 Fastify 路由复现 API-10 虚构公司/职位/年限/团队/营收仍返回 200，API-12 第二题评分可引用第一题答案，API-11 历史答案可冒充本轮反馈，明确代答与招聘结果同义表达仍进入成功响应。
+- 按交付顺序复跑 contracts、API lint/typecheck/test；前三项通过，但 API test 实际 77/78，新增并发隔离测试因读取错误 Prompt 路径返回 500，后续门禁按 fail-fast 停止。
+- Backend M4 首审裁决 `CHANGES_REQUIRED`；登记 M4-A01～A04，生成一次性定向返修提示词。下一次只验证登记项和直接回归，不再开放新的低影响措辞攻击面。
