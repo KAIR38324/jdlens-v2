@@ -1,6 +1,6 @@
 # JDLens V2 集成状态与恢复记录
 
-> 最后更新：2026-09-02（Asia/Shanghai）
+> 最后更新：2026-09-03（Asia/Shanghai）
 > 维护者：JDLens V2 集成负责人  
 > 用途：这是会话压缩、窗口切换或模型更换后的**单一项目恢复入口**。它记录事实状态，但不覆盖 PRD、批准的决策日志或冻结契约。
 
@@ -58,6 +58,7 @@
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 已以 merge commit `9d06892` 合入 `main`；工作树保留为只读历史，待统一清理 | 无新任务 | 禁止继续开发或启动 M2+ |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 已以 merge commit `42d3206` 合入 `main`；工作树保留为只读历史，待后续统一清理 | 无新任务 | 禁止继续开发或启动 M4+ |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4` | `codex/backend-m4` | `b98ca26` | GPT 5.6 Terra | R1 候选 `1496747` 已关闭 A01/A02/A04 与 A03 的代答/招聘结论，但 API-11 同一历史冒充本轮反例可用 `evidenceRefs=[]` 直接绕过；等待最终最小收口返修 | `apps/api/**`、M4 后端报告/ADR | 冻结契约、fixtures、前端、共享包、锁文件、M5 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m2` | `codex/frontend-m2` | `7d181fb` | Kimi K3 | **PREPARED / ASSIGNED**；Frontend M2 工作树和执行提示词已就绪，等待用户交付 Kimi 开始 | `apps/web/**`、前端 domain/local-data/ui/mock/client 必要改动、M2 前端报告/ADR | 冻结契约、后端、F08/F09/F10/F11、Frontend M3+ |
 
 所有权规则：
 
@@ -75,7 +76,7 @@
 | Backend M1 | **PASS / MERGED** | API-02、Provider/Prompt、SSE/取消、安全与隐私基线已进入 `main`；报告在 `82b9d54` 关闭为 PASS |
 | Frontend M1 | **PASS / MERGED / FEATURE-COMPLETE** | R4 候选 `6e52db1` 关闭最后两项数据丢失竞态，并以 merge commit `9d06892` 合入 `main`；合并后冻结契约、强制无缓存根门禁和定向 Playwright 全绿。见 `M1-Frontend-Integration-Review-R5.md` |
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
-| Frontend M2 | **NOT STARTED / UNBLOCKED** | Frontend M1 已集成通过；须从最新 `main@9d06892` 另建工作树并单独下达范围 |
+| Frontend M2 | **PREPARED / ASSIGNED** | 已从干净且验证通过的 `main@7d181fb` 创建 `codex/frontend-m2` 独立工作树；执行提示词为 `M2-Frontend-Execution-Prompt.md`，等待 Kimi 开始，尚无功能提交 |
 | Backend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 候选 `076b853` 已关闭三项登记 A 类事实安全阻塞，并以 merge commit `42d3206` 合入 `main`；合并后冻结契约与强制无缓存根门禁再次全绿。见 `M3-Backend-Integration-Review-R5.md` |
 | Backend M4 | **CHANGES_REQUIRED (R2 MINIMAL CLOSEOUT)** | R1 候选 `1496747` 的 81/81 API tests、48/48 contract tests 与 20/20 eval 可复现，A01/A02/A04 已关闭；但 API-11 同一登记的历史事实反馈在 `evidenceRefs=[]` 时仍返回 200。只修 M4-A03-E1 后作最终验证，见 `M4-Backend-Integration-Review-R2.md` |
 | Backend M5 | **NOT STARTED** | 不得由 Backend M4 自动延伸 |
@@ -368,6 +369,22 @@ Terra 在 `codex/backend-m3@076b853` 交付单提交 R4 返修。集成负责人
 
 预期报告：`docs/prd-v2/M4-Backend-Delivery-Report.md`、`docs/prd-v2/M4-Backend-Interview-Safety-Report.md`
 
+### 6.4 Kimi：Frontend M2（已准备，等待开始）
+
+范围：
+
+- F03 PDF/DOCX 导入、API-03/04、校对、未归类片段、取消和建档
+- F06 在 M1 两模板基础上完成六类模板及质量矩阵
+- F07 JD 粘贴/URL/手工、API-05/06、证据、重复处理、关联管理
+- F12 五 Provider 设置、API-01 最小连接测试、Key 本地隔离与诊断
+- M1 回归、Mock/契约、E2E、三视口视觉、PDF/a11y 诚实证据
+
+允许写入：`apps/web/**`、本阶段必要的 `packages/domain/**`、`packages/local-data/**`、`packages/ui/**`、`packages/mock-server/**`、受冻结契约约束的 `packages/contract-client/**`，以及 M2 前端报告/ADR；新增依赖必须有明确理由。
+
+禁止：`packages/contracts/**`、`apps/api/**`、浏览器扩展、匹配/定向改写、投递、面试、Frontend M3+、账号/云同步/服务端业务状态，以及任何旧 `JDLENS` 代码参考。
+
+预期报告：`docs/prd-v2/M2-Frontend-Delivery-Report.md`
+
 ## 7. 冻结契约不变量
 
 - `packages/contracts/**` 只有获得批准的 CCR 才能修改。
@@ -480,7 +497,8 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] 用户授权集成负责人决定 Backend M2 收尾方式；选择本地合并。
 - [x] Backend M2 已合入 `main@2569d04`，并在真实主分支重跑冻结契约与强制无缓存全仓检查。
 - [x] Frontend M1 已合入 `main@9d06892`；组合锁文件重新生成，合并后冻结契约、强制无缓存根门禁和定向 Playwright 通过。
-- [ ] 从最新已验证 `main` 创建 Frontend M2 独立工作树并下达执行提示词。
+- [x] 从已验证 `main@7d181fb` 创建 `codex/frontend-m2` / `JDLENS-V2-frontend-m2`，安装冻结依赖、验证起点并生成 `M2-Frontend-Execution-Prompt.md`。
+- [ ] 用户把 `M2-Frontend-Execution-Prompt.md` 交给 Kimi K3；Kimi 只在指定工作树完成 Frontend M2，提交候选后停止，不启动 Frontend M3。
 - [x] 从已验证 `main@b98ca26` 创建 `codex/backend-m4` / `JDLENS-V2-backend-m4`，安装冻结依赖并固化执行提示词。
 - [x] 用户在新的 Terra 窗口粘贴 `M4-Backend-Execution-Prompt.md`，Terra 已在指定工作树开始 Backend M4。
 - [x] 主持人复核 API-12 Decision Request，并发现 API-09/11 同类 fixture 来源问题；批准非破坏性 CCR-12，修正 API-09 为 JD 证据、API-11/12 为 interviewTurn 证据。
@@ -527,6 +545,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - Backend M4 定向返修提示词：`docs/prd-v2/M4-Backend-Rework-Prompt-R1.md`
 - Backend M4 R1 定向复审：`docs/prd-v2/M4-Backend-Integration-Review-R2.md`
 - Backend M4 最小收口返修提示词：`docs/prd-v2/M4-Backend-Rework-Prompt-R2.md`
+- Frontend M2 执行提示词：`docs/prd-v2/M2-Frontend-Execution-Prompt.md`
 - 冻结契约：`packages/contracts/`
 
 ## 12. 状态变更日志
@@ -646,3 +665,6 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 定向复核确认 M4-A01、A02、A04 已关闭，A03 的代答与招聘结论已关闭；但同一“历史批处理 30→12 分钟冒充本轮沟通回答”反馈在 `evidenceRefs=[]` 时经真实 API-11 JSON 路由返回 200。
 - 该问题是已登记 A03 的直接分支绕过，维持 `CHANGES_REQUIRED`；范围收口为 M4-A03-E1 的一个最小逻辑修正、JSON/SSE 回归和 eval 场景，完成后只作最终验证，不再扩展措辞或攻击面。
 - 建立 `AI-PROJECT-HOST-HANDBOOK.md` 作为模型更换、窗口切换和上下文压缩后的稳定主持人接管手册；`AGENTS.md` 已将其加入集成恢复必读清单。动态 HEAD 与下一动作仍只由本文维护，避免双重状态源。
+- 用户授权启动 Frontend M2。主持人在 `main@7d181fb` 先执行只读起点验证：冻结契约、contract-client 25/25、local-data 108/108、web 132/132、既有 Playwright 31/31 及 `TURBO_FORCE=true pnpm run check` 均通过，工作区保持干净。
+- 创建 `codex/frontend-m2` / `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m2`，起点固定为 `7d181fb`；`pnpm install --frozen-lockfile` 成功，工作树包级基线 contracts、contract-client 25/25、domain 74/74、local-data 108/108、ui 43/43、web 132/132、lint/typecheck/build 全部通过且工作区干净。
+- 新增 `M2-Frontend-Execution-Prompt.md`，范围仅 F03 文件导入、F06 六类模板完成、F07 JD、F12 AI 设置；明确禁止冻结契约、后端、F08/F09/F10/F11 和 Frontend M3+。工作树与提示词已准备，等待用户交给 Kimi K3 开始。
