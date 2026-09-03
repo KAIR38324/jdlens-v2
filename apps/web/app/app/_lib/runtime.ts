@@ -23,6 +23,41 @@ let businessGateway: BusinessGateway | null = null;
 let secretsGateway: SecretsGateway | null = null;
 let contractClient: ContractClient | null = null;
 
+// ---------------------------------------------------------------------------
+// Active AI provider selection + request-time key channel (F12)
+//
+// AI features activate the provider config they are about to use (default or
+// a per-task override) via setActiveAiConfigId. The contract client then
+// resolves the raw key from the secrets vault at request time through
+// getAuthToken. The key exists only inside that resolution and the outgoing
+// Authorization header — never in UI state, logs, backups, or error details.
+// ---------------------------------------------------------------------------
+
+let activeAiConfigId: string | null = null;
+
+/** Selects the provider config whose key authenticates subsequent AI requests. */
+export function setActiveAiConfigId(configId: string | null): void {
+  activeAiConfigId = configId;
+}
+
+export function getActiveAiConfigId(): string | null {
+  return activeAiConfigId;
+}
+
+async function resolveRequestApiKey(): Promise<string | undefined> {
+  const secrets = getSecretsGateway();
+  if (activeAiConfigId) {
+    const key = await secrets.getApiKey(activeAiConfigId);
+    if (key) return key;
+  }
+  // No explicit activation (or its config lost its key): fall back to the
+  // default config with a key, then any config with a key.
+  const configs = await secrets.listMasked();
+  const fallback = configs.find((c) => c.isDefault && c.hasApiKey) ?? configs.find((c) => c.hasApiKey);
+  if (!fallback) return undefined;
+  return (await secrets.getApiKey(fallback.id)) ?? undefined;
+}
+
 export function getBusinessGateway(): BusinessGateway {
   businessGateway ??= createBusinessGateway();
   return businessGateway;
@@ -40,11 +75,9 @@ export function getApiBaseUrl(): string {
 export function getContractClient(): ContractClient {
   contractClient ??= createContractClient({
     baseUrl: getApiBaseUrl(),
-    // The raw AI key never leaves the secrets vault unmasked (M0 复审 §5.1);
-    // until the key-injection channel ships (F12/M2), requests against the
-    // real backend authenticate as anonymous and may be rejected — the UI
-    // surfaces that as a normal AI error state. The mock server ignores auth.
-    getAuthToken: () => undefined,
+    // Request-time key channel (F12): the raw AI key is read from the secrets
+    // vault for the activated/default provider config at request time only.
+    getAuthToken: resolveRequestApiKey,
     extraHeaders: (): Record<string, string> => {
       // Mock-server scenario selection for development and E2E runs only.
       try {

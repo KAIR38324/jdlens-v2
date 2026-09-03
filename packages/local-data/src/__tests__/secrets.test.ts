@@ -66,6 +66,19 @@ describe("secretsGateway", () => {
     expect(await gateway.deleteProviderConfig(saved.id)).toBe(false);
   });
 
+  it("exposes the raw key only through the explicit request-time channel", async () => {
+    const gateway = makeGateway();
+    const saved = await gateway.putProviderConfig(config());
+    expect(await gateway.getApiKey(saved.id)).toBe(FULL_KEY);
+    expect(await gateway.getApiKey(crypto.randomUUID())).toBeNull();
+  });
+
+  it("request-time channel returns null for configs without a key", async () => {
+    const gateway = makeGateway();
+    const saved = await gateway.putProviderConfig(config({ apiKey: "" }));
+    expect(await gateway.getApiKey(saved.id)).toBeNull();
+  });
+
   it("keeps only one default config per provider", async () => {
     const gateway = makeGateway();
     const first = await gateway.putProviderConfig(config({ isDefault: true }));

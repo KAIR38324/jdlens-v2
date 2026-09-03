@@ -2,9 +2,12 @@
  * Secrets gateway — the ONLY access path to `jdlens-secrets-v2`
  * (TRD §5.1, M0-Frontend-Contract-Review §5.1/§5.3).
  *
- * Exposes exactly three capabilities: write provider configs, read them back
- * MASKED (the full API key never leaves this module), and delete them. The
- * secrets database is excluded from backups, diagnostics and logs.
+ * Exposes exactly four capabilities: write provider configs, read them back
+ * MASKED, delete them, and a single deliberate request-time key channel
+ * (`getApiKey`) that exists so an outgoing AI request can carry the user's
+ * BYO key (PRD D-004/F12). Outside that channel the full API key never
+ * leaves this module. The secrets database is excluded from backups,
+ * diagnostics and logs.
  *
  * Security honesty (TRD §5.1): a browser cannot isolate secrets from other
  * code running under the same site profile. Records are plaintext IndexedDB
@@ -113,6 +116,19 @@ export class SecretsGateway {
       ? await this.#db.providerConfigs.where("providerId").equals(providerId).toArray()
       : await this.#db.providerConfigs.toArray();
     return records.map(toMasked);
+  }
+
+  /**
+   * Request-time key channel (F12): returns the raw key so the current
+   * outgoing AI request can authenticate. Callers may use the result ONLY as
+   * the Authorization bearer of that request — never persist it, log it,
+   * mirror it into UI state, or include it in backups or error details
+   * (PRD F12, TRD §0.2.4). Masked reads remain the default; this is the
+   * single deliberate exception that makes BYO-key requests possible.
+   */
+  async getApiKey(id: string): Promise<string | null> {
+    const record = await this.#db.providerConfigs.get(id);
+    return record && record.apiKey.length > 0 ? record.apiKey : null;
   }
 
   /** Deletes a provider config; returns whether a row was removed. */
