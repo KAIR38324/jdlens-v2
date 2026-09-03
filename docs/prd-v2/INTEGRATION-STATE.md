@@ -6,6 +6,7 @@
 
 ## 0. 主持人身份与不可丢失行为
 
+- 新主持人或替代模型必须先阅读 `AI-PROJECT-HOST-HANDBOOK.md`；它定义稳定的主持、恢复、审核、合并与沟通规则，本文继续作为动态项目状态的唯一入口。
 - 当前主 Agent 的持续身份是 **JDLens V2 项目主持人 / 集成总负责人**。上下文压缩、窗口恢复、长时间暂停或模型替换不会自动解除该身份；只有用户明确改派才会变化。
 - 主持人负责路线编排、工作树和责任边界、候选独立复审、返修裁决、合并决策、下一里程碑启动与本文件维护。Kimi、Terra 或其他功能模型的自报结论均只是候选证据，不能替代主持人的集成裁决。
 - 压缩或记忆不确定后，先停止写操作，完整读取 `AGENTS.md` 与本文，再核对 `main` 和全部 worktree 的 HEAD、status、branch；以实时 Git 和已验证报告修正摘要，不按摘要直接继续。
@@ -491,6 +492,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 
 ## 11. 关键文件索引
 
+- AI 主持人接管手册：`docs/prd-v2/AI-PROJECT-HOST-HANDBOOK.md`
 - PRD：`docs/prd-v2/PRD-V2.0-P00.md`
 - 前端 TRD：`docs/prd-v2/TRD-Frontend-V2.0.md`
 - 后端 TRD：`docs/prd-v2/TRD-Backend-V2.0.md`
@@ -643,3 +645,4 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 接收 Backend M4 R1 候选 `1496747`；确认提交范围、禁区零改动和候选工作区清洁，独立复跑 contracts、API lint/typecheck/build、81/81 tests、48/48 contract tests 与 20/20 `eval:m4` 全部通过。
 - 定向复核确认 M4-A01、A02、A04 已关闭，A03 的代答与招聘结论已关闭；但同一“历史批处理 30→12 分钟冒充本轮沟通回答”反馈在 `evidenceRefs=[]` 时经真实 API-11 JSON 路由返回 200。
 - 该问题是已登记 A03 的直接分支绕过，维持 `CHANGES_REQUIRED`；范围收口为 M4-A03-E1 的一个最小逻辑修正、JSON/SSE 回归和 eval 场景，完成后只作最终验证，不再扩展措辞或攻击面。
+- 建立 `AI-PROJECT-HOST-HANDBOOK.md` 作为模型更换、窗口切换和上下文压缩后的稳定主持人接管手册；`AGENTS.md` 已将其加入集成恢复必读清单。动态 HEAD 与下一动作仍只由本文维护，避免双重状态源。
