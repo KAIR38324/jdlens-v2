@@ -378,7 +378,10 @@ export function EditorClient() {
           >
             重做
           </button>
-          <label className="flex items-center gap-1 text-xs">
+          {/* 不用 <label> 包裹：Playwright 对 label 内 option 的状态断言会
+              retarget 到 label.control（select 本身），单 option 的 disabled
+              语义必须可被独立断言（F06 不支持纸张禁用态）。aria-label 提供可访问名。 */}
+          <span className="flex items-center gap-1 text-xs">
             模板
             <select
               aria-label="模板"
@@ -392,8 +395,8 @@ export function EditorClient() {
                 </option>
               ))}
             </select>
-          </label>
-          <label className="flex items-center gap-1 text-xs">
+          </span>
+          <span className="flex items-center gap-1 text-xs">
             纸张
             <select
               aria-label="纸张"
@@ -414,7 +417,7 @@ export function EditorClient() {
                 </option>
               ))}
             </select>
-          </label>
+          </span>
           <Link
             href={`/app/resumes/${id}/preview`}
             className="jd-btn jd-btn--primary px-3 py-1.5 text-xs"

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ProviderConfigMasked } from "@jdlens/local-data";
 import {
+  emitAiConfigChanged,
   getActiveAiConfigId,
   getSecretsGateway,
   setActiveAiConfigId,
@@ -47,6 +48,8 @@ export function SettingsClient() {
 
   const reload = useCallback(async () => {
     setConfigs(await getSecretsGateway().listMasked());
+    // Sidebar AiStatusBadge lives in the persistent layout — tell it to re-read.
+    emitAiConfigChanged();
   }, []);
 
   useEffect(() => {

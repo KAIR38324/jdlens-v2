@@ -44,6 +44,18 @@ export function getActiveAiConfigId(): string | null {
   return activeAiConfigId;
 }
 
+/**
+ * Cross-component invalidation for AI provider configs (F12): the settings
+ * page mutates the secrets vault while the sidebar AiStatusBadge lives in the
+ * persistent workbench layout, so mutations broadcast this event and
+ * subscribers re-read the masked list. Client-only; no payload.
+ */
+export const AI_CONFIG_CHANGED_EVENT = "jdlens:ai-config-changed";
+
+export function emitAiConfigChanged(): void {
+  window.dispatchEvent(new Event(AI_CONFIG_CHANGED_EVENT));
+}
+
 async function resolveRequestApiKey(): Promise<string | undefined> {
   const secrets = getSecretsGateway();
   if (activeAiConfigId) {

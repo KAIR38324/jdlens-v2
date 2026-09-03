@@ -31,8 +31,9 @@ type Busy = "save" | "test" | null;
  *   in the placeholder/description;
  * - leaving the Key field blank while editing keeps the stored key
  *   (secrets gateway key-preserving update);
- * - the typed key lives only in this dialog's local state — it is never
- *   copied into URLs, toasts, error details, or persistence snapshots.
+ * - the Key field is UNCONTROLLED: the typed key lives only inside the DOM
+ *   input's runtime value — never in React state, serialized HTML, URLs,
+ *   toasts, error details, or persistence snapshots.
  */
 export function ProviderConfigDialog({
   preset,
@@ -52,7 +53,9 @@ export function ProviderConfigDialog({
   const [displayName, setDisplayName] = useState(config?.displayName ?? preset.label);
   const [baseUrl, setBaseUrl] = useState(config?.baseUrl ?? preset.defaultBaseUrl ?? "");
   const [model, setModel] = useState(config?.model ?? "");
-  const [apiKey, setApiKey] = useState("");
+  // Uncontrolled on purpose: React reflects controlled input values into the
+  // serialized DOM (page HTML), which would leak the key into any DOM dump.
+  const apiKeyRef = useRef<HTMLInputElement>(null);
   const [isDefault, setIsDefault] = useState(config?.isDefault ?? false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<Busy>(null);
@@ -80,6 +83,7 @@ export function ProviderConfigDialog({
     const errors = validate();
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return null;
+    const apiKey = apiKeyRef.current?.value ?? "";
     const secrets = getSecretsGateway();
     const effectiveBaseUrl = baseUrl.trim() || preset.defaultBaseUrl || null;
     if (current) {
@@ -103,8 +107,8 @@ export function ProviderConfigDialog({
       isDefault,
     });
     setCurrent(saved);
-    // The key now lives only in the secrets vault; drop the local copy.
-    setApiKey("");
+    // The key now lives only in the secrets vault; drop the in-DOM copy.
+    if (apiKeyRef.current) apiKeyRef.current.value = "";
     return saved;
   }
 
@@ -263,12 +267,12 @@ export function ProviderConfigDialog({
           {(props) => (
             <input
               {...props}
+              ref={apiKeyRef}
               type="password"
               autoComplete="new-password"
               className={inputClassName}
-              value={apiKey}
+              defaultValue=""
               placeholder={current?.hasApiKey ? "留空保留原 Key" : "输入 API Key"}
-              onChange={(event) => setApiKey(event.target.value)}
             />
           )}
         </Field>

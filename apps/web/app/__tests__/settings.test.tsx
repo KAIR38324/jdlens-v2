@@ -122,6 +122,7 @@ vi.mock("../app/_lib/runtime", () => {
       stubs.activeId = id;
     },
     getActiveAiConfigId: () => stubs.activeId,
+    emitAiConfigChanged: () => {},
   };
 });
 
