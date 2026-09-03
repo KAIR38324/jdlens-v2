@@ -1,0 +1,50 @@
+{
+  "runner": "m5-local-controlled-provider",
+  "node": "v25.6.1",
+  "platform": "win32",
+  "requestsPerLevel": 32,
+  "concurrencyLevels": [
+    1,
+    4,
+    16
+  ],
+  "warmupRequests": 1,
+  "provider": "in-process synthetic (not an external-provider SLA)",
+  "thresholds": {
+    "errors": 0,
+    "p95Ms": 1000,
+    "peakRssBytes": 536870912
+  },
+  "measurements": [
+    {
+      "concurrency": 1,
+      "requests": 32,
+      "errors": 0,
+      "elapsedMs": 19,
+      "throughputPerSecond": 1649.54,
+      "p50Ms": 0.47,
+      "p95Ms": 1.01,
+      "peakRssBytes": 197857280
+    },
+    {
+      "concurrency": 4,
+      "requests": 32,
+      "errors": 0,
+      "elapsedMs": 12,
+      "throughputPerSecond": 2612.31,
+      "p50Ms": 1.03,
+      "p95Ms": 1.66,
+      "peakRssBytes": 198402048
+    },
+    {
+      "concurrency": 16,
+      "requests": 32,
+      "errors": 0,
+      "elapsedMs": 10,
+      "throughputPerSecond": 3110.96,
+      "p50Ms": 3.41,
+      "p95Ms": 5.6,
+      "peakRssBytes": 199503872
+    }
+  ]
+}
