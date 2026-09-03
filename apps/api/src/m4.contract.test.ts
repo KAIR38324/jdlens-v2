@@ -121,3 +121,20 @@ test("R1 API-11 rejects historical feedback, answer demonstrations, and hiring c
   ];
   for (const mutate of variants) { const value = read<any>("api-11", "success.response.json").data; mutate(value); const app = buildApp({ provider: { generateJson: async () => ({ value }) } }); try { const response = await app.inject({ method: "POST", url: "/api/v2/ai/interview/turns:next", headers, payload: request }); assert.equal(response.statusCode, 502); } finally { await app.close(); } }
 });
+
+test("R2 API-11 validates current-answer facts without a duplicated current turn and permits generic empty-reference feedback", async () => {
+  const request = read<any>("api-11", "success.request.json"); request.input.currentQuestion = "请介绍沟通案例。"; request.input.currentAnswer = "我组织了每周同步会议。";
+  const invalid = read<any>("api-11", "success.response.json").data; invalid.feedback = "你本轮清楚说明了批处理从 30 分钟降至 12 分钟。"; invalid.evidenceRefs = [];
+  const invalidApp = buildApp({ provider: { generateJson: async () => ({ value: invalid }) } });
+  try {
+    for (const accept of ["application/json", "text/event-stream"]) {
+      const response = await invalidApp.inject({ method: "POST", url: "/api/v2/ai/interview/turns:next", headers: { ...headers, accept }, payload: request });
+      if (accept === "application/json") { assert.equal(response.statusCode, 502); assert.equal(response.json().error.code, "PARSE_AI_OUTPUT_INVALID"); }
+      else { const terminal = events(response.body).at(-1) as any; assert.equal(terminal.type, "failed"); assert.equal(terminal.error.code, "PARSE_AI_OUTPUT_INVALID"); }
+    }
+  } finally { await invalidApp.close(); }
+  const generic = structuredClone(invalid); generic.feedback = "你的回答结构清晰，建议结合岗位要求补充细节。";
+  const genericApp = buildApp({ provider: { generateJson: async () => ({ value: generic }) } });
+  try { const response = await genericApp.inject({ method: "POST", url: "/api/v2/ai/interview/turns:next", headers, payload: request }); assert.equal(response.statusCode, 200); assert.deepEqual(response.json().data.evidenceRefs, []); }
+  finally { await genericApp.close(); }
+});

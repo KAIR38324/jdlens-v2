@@ -88,7 +88,7 @@ function validateSelfIntro(value: unknown, request: JsonRecord): JsonRecord {
 function validateNextTurn(value: unknown, request: JsonRecord): JsonRecord {
   const result = record(value); const input = record(request.input); if (!result || !input || containsOutcome(result) || containsGhostwriting(result)) throw new ApiError("PARSE_AI_OUTPUT_INVALID");
   const current = (Array.isArray(input.recentTurns) ? input.recentTurns : []).map(record).find((turn) => turn?.question === input.currentQuestion && turn?.answer === input.currentAnswer);
-  if (current && !feedbackFactsSupported(String(result.feedback ?? ""), String(input.currentAnswer ?? ""))) throw new ApiError("PARSE_AI_OUTPUT_INVALID");
+  if (!feedbackFactsSupported(String(result.feedback ?? ""), String(input.currentAnswer ?? ""))) throw new ApiError("PARSE_AI_OUTPUT_INVALID");
   const suppliedRefs = Array.isArray(result.evidenceRefs) ? result.evidenceRefs : [];
   if (!suppliedRefs.every((ref) => jdEvidence(ref, input) || !!current && record(ref)?.entityId === current.turnId && interviewEvidence(ref, input))) throw new ApiError("PARSE_AI_OUTPUT_INVALID");
   const refs = suppliedRefs; const contextTruncated = prepareNextTurnInput(input).truncated;
