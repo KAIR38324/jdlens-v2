@@ -366,3 +366,46 @@ E2E 环境：`@playwright/test` 1.59.0（精确锁定）复用本机已安装 ch
 1. `5399741` fix(local-data): bind restore approval to per-revision conflict plan, atomic createEntityAndCommitTask, ZIP closed-set checks (F-R3-B01, F-R3-B02)
 2. `fa9c5fc` fix(web,contract-client): atomic wizard draft pairing, resumable partial drafts, entityType-matched EvidenceRef, hardened backup panel/worker (F-R3-B02, F-R3-B03, F-R3-B04)
 3. 本报告更新提交（docs）
+
+
+## 17. 集成四审返修 R4（R4 返修 HEAD）
+
+集成四审结论为 CHANGES_REQUIRED（最后一次定向返修，只关闭两个 A 类竞态）。以下逐项对照 F-R4-B01、F-R4-B02 与同轮顺手安全修正的返修结果；所有新增回归测试均针对修复前实现会先失败。
+
+### F-R4-B01 损坏草稿清理 CAS → 已修复
+
+- 根因：损坏项只返回 task id，`purgeCorrupt()` 用无条件 `deleteTaskState`；列表读取后另一标签页把同一 id 修复为有效新版本时，旧页面会把它删掉。
+- 修复：`loadResumableDrafts` 损坏项改返回同一次行读取的 `{ id, rowUpdatedAt }`（`corrupt: CorruptDraftRow[]`）；清除改走 `deleteTaskStateCAS(id, rowUpdatedAt)`；`TaskStateConflictError` → 不删除、toast「草稿已在其他标签页变化，列表已刷新」并重新加载列表。
+- 回归测试：`apps/web/app/__tests__/wizard.test.tsx` 新增「清除竞态 TOCTOU：他标签把损坏行修复为有效草稿 → CAS 拒绝删除并刷新列表」；守护性新增「有效/损坏混合列表只删损坏行，有效草稿保留」。
+- 先失败后通过：TOCTOU 用例在修复前实现上无条件 delete 删掉他标签修复的有效草稿，先失败；修复后 CAS 拒绝删除并刷新列表，通过。
+
+### F-R4-B02 创建进行中冻结写入口 → 已修复
+
+- 根因：点击创建仅禁用提交按钮，内容容器 `inert` 只绑 conflicted，前后步骤按钮不看 creating，`patchDraft` 无同步门闩；完成事务等待期的新输入晚于点击时捕获的 draft 快照，实体按旧快照创建，随后草稿保存因 committed stamp 冲突，用户刚输入的内容丢失。
+- 修复：新增 `creatingRef` 在点击事件内同步置位（先于任何 await）、finally 复位；`patchDraft` 在 creating 时短路 no-op（步骤导航与 AI 候选采用均路由经此，连带冻结），`requestAssist` 同步冻结；内容容器 `inert={creating || conflicted}`；上一步/下一步按钮显式 disabled。
+- 回归测试：`wizard.test.tsx` 新增「创建进行中冻结写入口：pending 期间导航与编辑全部 no-op」——用手工门闩延迟的 `createEntityAndCommitTask`，pending 期间点「上一步」为 no-op；断言最终实体等于点击前最后成功保存的快照、`saveCASCalls` 计数证明零晚到写入。注：第 7 步本身无输入框，"输入被阻止"以导航冻结 + saveCAS 零写入的等价形式覆盖（测试内有注释）。
+- 先失败后通过：修复前 pending 期间点「上一步」真的退回第 6 步并产生新 saveCAS 写入，用例失败；修复后导航与写入全部 no-op，通过。
+
+### 顺手安全修正（四审 M5 非阻塞项）→ 已完成
+
+1. `decodeWizardFormState` 增加 envelope 顶层严格形状校验：`kind` 精确匹配、`version === 1`、`savedAt` 为可解析日期字符串、顶层恰好 4 个键；裸旧 payload 迁移路径不变。3 个新用例（missingSavedAt / invalidSavedAt / extraEnvelopeField）修复前均被接受、修复后拒绝。
+2. `getFrozenSchema` 改为返回 `structuredClone` 深拷贝，防止调用方意外修改 validator registry；新用例证明篡改返回对象不污染后续获取（修复前该用例的篡改恰好污染了同文件后续 PartialDate 用例，本身即是 bug 演示）。
+
+### R4 返修门禁汇总
+
+| 命令 | 结果 |
+|---|---|
+| `pnpm --filter @jdlens/contracts run check` | 通过 |
+| local-data 单测 | 108/108 |
+| web 单测 | 132/132（wizard.test.tsx 23、wizard-form-state.test.ts 24） |
+| contract-client 单测 | 25/25 |
+| Playwright 定向重放 2f-1～2f-4 + 2g | 5/5 |
+| `TURBO_FORCE=true pnpm run check` | 通过 |
+| `git diff --check` | 无输出 |
+| `git diff 82b9d54 -- packages/contracts apps/api` | 无输出（零 diff） |
+| 工作区清洁 | 提交后 `git status --short` 无输出 |
+
+### R4 返修新增提交
+
+1. `1417aa8` fix(web,contract-client): CAS-guarded corrupt draft purge + creation-time write freeze (F-R4-B01, F-R4-B02)
+2. 本报告更新提交（docs，hash 提交后方存在，沿用 R2/R3 惯例不列）
