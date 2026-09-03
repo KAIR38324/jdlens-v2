@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+evals/reports
+.env
+.env.*
+*.log
