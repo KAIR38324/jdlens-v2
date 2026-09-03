@@ -57,7 +57,7 @@
 | `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `9d06892` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 已以 merge commit `9d06892` 合入 `main`；工作树保留为只读历史，待统一清理 | 无新任务 | 禁止继续开发或启动 M2+ |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 已以 merge commit `42d3206` 合入 `main`；工作树保留为只读历史，待后续统一清理 | 无新任务 | 禁止继续开发或启动 M4+ |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4` | `codex/backend-m4` | `b98ca26` | GPT 5.6 Terra | R2 候选 `4b8aa77` 已提交且工作树干净；含 `daff6b6` 最小修复与 `4b8aa77` 证据更新，等待主持人最终定向复审，尚未裁决 PASS | `apps/api/**`、M4 后端报告/ADR | 冻结契约、fixtures、前端、共享包、锁文件、M5 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4` | `codex/backend-m4` | `b98ca26` | GPT 5.6 Terra | R2 候选 `4b8aa77` 已通过最终定向复审，状态 **PASS / FEATURE-COMPLETE / REVIEWED**；等待主持人在最新 `main` 本地合并 | 无新功能写入 | 禁止继续返修、M5、冻结契约、前端、共享包、锁文件 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m2` | `codex/frontend-m2` | `7d181fb` | Kimi K3 | **PREPARED / ASSIGNED**；Frontend M2 工作树和执行提示词已就绪，等待用户交付 Kimi 开始 | `apps/web/**`、前端 domain/local-data/ui/mock/client 必要改动、M2 前端报告/ADR | 冻结契约、后端、F08/F09/F10/F11、Frontend M3+ |
 
 所有权规则：
@@ -78,7 +78,7 @@
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
 | Frontend M2 | **PREPARED / ASSIGNED** | 已从干净且验证通过的 `main@7d181fb` 创建 `codex/frontend-m2` 独立工作树；执行提示词为 `M2-Frontend-Execution-Prompt.md`，等待 Kimi 开始，尚无功能提交 |
 | Backend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 候选 `076b853` 已关闭三项登记 A 类事实安全阻塞，并以 merge commit `42d3206` 合入 `main`；合并后冻结契约与强制无缓存根门禁再次全绿。见 `M3-Backend-Integration-Review-R5.md` |
-| Backend M4 | **CANDIDATE / R2 FINAL REVIEW PENDING** | Terra 已提交干净候选 `4b8aa77`，声称关闭 M4-A03-E1；主持人尚未重放 JSON/SSE 空引用反例、正常正例、eval 防线与全门禁，因此不得提前视为 PASS 或合并 |
+| Backend M4 | **PASS / FEATURE-COMPLETE / REVIEWED — MERGE PENDING** | 候选 `4b8aa77` 已关闭最后的 M4-A03-E1；JSON/SSE 空引用历史事实 fail closed，正常通用空引用反馈成功，A01/A02/A04/代答/招聘结论/并发隔离无回归，完整门禁通过。见 `M4-Backend-Integration-Review-R3.md` |
 | Backend M5 | **NOT STARTED** | 不得由 Backend M4 自动延伸 |
 | Frontend M3+ | **NOT STARTED** | 不得由 Frontend M1 自动延伸 |
 
@@ -507,7 +507,8 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] Terra 在原分支提交 R1 候选 `1496747`；A01/A02/A04 与 A03 的代答/招聘结论通过定向复核。
 - [x] 主持人复现 A03 同一历史事实反馈在 `evidenceRefs=[]` 时仍返回 200，裁决只剩 M4-A03-E1。
 - [x] Terra 按 `M4-Backend-Rework-Prompt-R2.md` 提交 R2 候选 `4b8aa77`；工作树干净，提交范围表面集中于 `apps/api/**` 与 M4 报告/证据。
-- [ ] 主持人对 `4b8aa77` 只执行 M4-A03-E1 最终定向复审和完整门禁；通过即裁决、合并并在真实 `main` 复验。通过前不启动 Backend M5。
+- [x] 主持人对 `4b8aa77` 完成 M4-A03-E1 最终定向复审和完整门禁；裁决 `PASS / FEATURE-COMPLETE / REVIEWED`，不再扩审。
+- [ ] 在最新干净 `main` 以 `--no-ff` 合并 Backend M4，并重跑冻结契约、M4 定向行为、强制无缓存根门禁和禁区检查；完成前不启动 Backend M5。
 
 ## 11. 关键文件索引
 
@@ -546,6 +547,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - Backend M4 定向返修提示词：`docs/prd-v2/M4-Backend-Rework-Prompt-R1.md`
 - Backend M4 R1 定向复审：`docs/prd-v2/M4-Backend-Integration-Review-R2.md`
 - Backend M4 最小收口返修提示词：`docs/prd-v2/M4-Backend-Rework-Prompt-R2.md`
+- Backend M4 最终定向复审收口：`docs/prd-v2/M4-Backend-Integration-Review-R3.md`
 - Frontend M2 执行提示词：`docs/prd-v2/M2-Frontend-Execution-Prompt.md`
 - 冻结契约：`packages/contracts/`
 
@@ -670,3 +672,5 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 创建 `codex/frontend-m2` / `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m2`，起点固定为 `7d181fb`；`pnpm install --frozen-lockfile` 成功，工作树包级基线 contracts、contract-client 25/25、domain 74/74、local-data 108/108、ui 43/43、web 132/132、lint/typecheck/build 全部通过且工作区干净。
 - 新增 `M2-Frontend-Execution-Prompt.md`，范围仅 F03 文件导入、F06 六类模板完成、F07 JD、F12 AI 设置；明确禁止冻结契约、后端、F08/F09/F10/F11 和 Frontend M3+。工作树与提示词已准备，等待用户交给 Kimi K3 开始。
 - Frontend M2 启动收尾核对时发现 Terra 已将 Backend M4 推进至干净 R2 候选 `4b8aa77`，包含 `daff6b6` 最小修复和 `4b8aa77` 报告/评测证据提交；仅登记为待最终复审候选，未采信交付结论、未修改功能工作树、未合并或启动 M5。
+- 主持人按锁定边界完成 Backend M4 R2 最终定向复审：空 EvidenceRef 历史事实在 JSON/SSE 均 fail closed，通用空引用反馈仍成功；A01/A02/A04、代答、招聘结论与并发隔离无回归。
+- 独立复跑 contracts、API 82/82、contract 49/49、双次 `eval:m4` 21/21（哈希均为 `9c6cd99c7f1ff16b283a349b855b9b7a08750c4d947f2930628572c8d9deb514`）和强制无缓存根门禁，全部通过；禁区零改动、候选工作树干净。Backend M4 裁决为 `PASS / FEATURE-COMPLETE / REVIEWED`，等待本地合并。
