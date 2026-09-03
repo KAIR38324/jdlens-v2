@@ -166,17 +166,20 @@ test.describe("F07 JD 创建与分析", () => {
   test("6. 删除前提示关联依赖；无关联可直接删除并撤销（F07-AC06）", async ({ page }) => {
     await createJdViaPaste(page, { rawText: "一份将被删除的岗位正文。", title: "待删除岗位" });
     await page.goto("/app/jds");
-    await expect(page.getByText("待删除岗位")).toBeVisible();
+    // 列表项是链接；删除确认 Dialog 的标题也含岗位名，断言须限定到链接角色。
+    const listItem = page.getByRole("link", { name: "待删除岗位" });
+    await expect(listItem).toBeVisible();
     await page.getByRole("button", { name: "删除" }).click();
 
     // 无关联实体：直接确认删除。
     const dialog = page.getByRole("dialog", { name: /删除「待删除岗位」/ });
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: "确认删除" }).click();
-    await expect(page.getByText("待删除岗位")).toBeHidden();
+    await expect(dialog).toBeHidden();
+    await expect(listItem).toBeHidden();
 
     // 会话内撤销。
     await page.getByRole("button", { name: "撤销" }).click();
-    await expect(page.getByText("待删除岗位")).toBeVisible();
+    await expect(listItem).toBeVisible();
   });
 });
