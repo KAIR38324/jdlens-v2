@@ -35,7 +35,11 @@ export {
   createSecretsGateway,
   maskApiKey,
 } from "./gateways/secrets.js";
-export type { ProviderConfigInput, SecretsGatewayOptions } from "./gateways/secrets.js";
+export type {
+  ProviderConfigInput,
+  ProviderConfigUpdate,
+  SecretsGatewayOptions,
+} from "./gateways/secrets.js";
 
 export {
   META_SCHEMA_VERSION_KEY,
@@ -83,8 +87,10 @@ export type {
   CreateResult,
   EntityCollectionKey,
   EntityRow,
+  JdEntityRow,
   MergeResolution,
   MetaRow,
+  ProviderCapability,
   ProviderConfigMasked,
   RestoreMode,
   RestorePlan,

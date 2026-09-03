@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ResumeContent, WizardDraft } from "@jdlens/contract-client/generated";
 import type { ProviderInvocation } from "@jdlens/contract-client/generated";
@@ -14,6 +15,7 @@ import {
   getBusinessGateway,
   getContractClient,
   getSecretsGateway,
+  setActiveAiConfigId,
 } from "../../../_lib/runtime";
 import { TaskStateConflictError } from "@jdlens/local-data";
 import { DEFAULT_TEMPLATE_ID } from "../../../_lib/templates";
@@ -90,6 +92,15 @@ export function WizardClient() {
       // AI availability: a default provider with a key in the secrets vault.
       const providers = await getSecretsGateway().listMasked();
       const defaultProvider = providers.find((p) => p.isDefault && p.hasApiKey) ?? providers.find((p) => p.hasApiKey);
+      // F12 request-time key channel: activate the chosen config so the
+      // contract client's getAuthToken resolves ITS key for assist requests.
+      // Guarded: pre-F12 test doubles mock the runtime module without the
+      // setActiveAiConfigId export (the real setter is infallible).
+      try {
+        setActiveAiConfigId(defaultProvider?.id ?? null);
+      } catch {
+        /* test double without the export */
+      }
       if (!cancelled) {
         setAiProvider(
           defaultProvider
@@ -567,8 +578,11 @@ export function WizardClient() {
           <div className="jd-alert mt-6" data-tone="info" role="status">
             <span className="jd-alert__label">未配置 AI</span>
             <p className="mt-1 text-sm">
-              本设备还没有配置 AI 提供方（AI 设置界面随 M2 交付）。这不影响任何手工流程——
-              你可以直接填写全部字段并完成向导。
+              本设备还没有配置 AI 提供方，无法使用 AI 辅助。你可以前往{" "}
+              <Link href="/app/settings" className="underline">
+                AI 状态与设置
+              </Link>{" "}
+              添加配置（Key 只保存在本机）；这不影响任何手工流程——你可以直接填写全部字段并完成向导。
             </p>
           </div>
         ) : null

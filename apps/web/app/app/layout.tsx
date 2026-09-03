@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AiStatusBadge } from "./_components/AiStatusBadge";
 import { NavLink } from "./_components/NavLink";
 import { StorageGate } from "./_components/StorageGate";
 import { ToastProvider } from "./_components/Toast";
@@ -69,8 +70,9 @@ export default function AppLayout({
           </ul>
         </nav>
 
-        {/* 状态区：本地优先承诺与版本，常驻侧栏底部 */}
+        {/* 状态区：AI 状态指示（F12）、本地优先承诺与版本，常驻侧栏底部 */}
         <div className="hidden border-t border-hairline px-4 py-3 md:block">
+          <AiStatusBadge />
           <p className="text-xs leading-normal text-ink-soft">
             本地优先 · 数据保存在本设备
           </p>
