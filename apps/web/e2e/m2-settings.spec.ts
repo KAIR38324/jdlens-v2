@@ -35,7 +35,8 @@ test.describe("M2 F12 AI 设置与运行诊断", () => {
     await page.goto("/app");
     await expect(page.getByRole("link", { name: /AI：未配置/ })).toBeVisible();
     await page.goto("/app/settings");
-    await expect(page.getByText("未配置 AI")).toBeVisible();
+    // 页首说明文案同样含「未配置 AI」子串，此处精确匹配空态提示条标签
+    await expect(page.getByText("未配置 AI", { exact: true })).toBeVisible();
     await expect(page.getByText(/不影响任何手工流程/)).toBeVisible();
   });
 
@@ -56,7 +57,10 @@ test.describe("M2 F12 AI 设置与运行诊断", () => {
     await dialog.getByRole("button", { name: "保存" }).click();
 
     // 列表只显示掩码与更新时间，完整 Key 不出现在任何位置
-    await expect(page.getByText(/••••/)).toBeVisible();
+    // （对话框关闭前其「已保存 Key」说明同样含掩码 —— 掩码断言限定在列表卡片内，
+    //  消除开关对话框的时序竞态；零泄漏断言仍是全页面范围）
+    const kimiListItem = page.getByRole("listitem").filter({ hasText: "kimi-k2-0711-preview" });
+    await expect(kimiListItem.getByText(/••••/)).toBeVisible();
     await expectKeyZeroLeak(page, KIMI_KEY);
     // 侧栏 AI 状态指示显示默认配置名
     await expect(page.getByRole("link", { name: /AI：Kimi/ })).toBeVisible();
@@ -83,7 +87,9 @@ test.describe("M2 F12 AI 设置与运行诊断", () => {
     const kimiCard = page.getByRole("listitem").filter({ hasText: "kimi-k2-0711-preview" });
     await kimiCard.getByRole("button", { name: "设为默认" }).click();
     await expect(kimiCard.getByText("默认")).toBeVisible();
-    await expect(page.getByText("默认")).toHaveCount(1);
+    // getByText 为子串匹配：「设为默认」按钮与 toast 也含「默认」，
+    // 全局唯一默认的判定目标是徽章本身，故精确匹配
+    await expect(page.getByText("默认", { exact: true })).toHaveCount(1);
 
     // 删除默认（Kimi）：必须选择替代或明确进入未配置
     await kimiCard.getByRole("button", { name: "删除" }).click();
@@ -98,7 +104,7 @@ test.describe("M2 F12 AI 设置与运行诊断", () => {
 
     // Mock Provider 重新成为默认，Kimi 消失，Key 零泄漏
     await expect(page.getByText("kimi-k2-0711-preview")).toHaveCount(0);
-    await expect(page.getByText("默认")).toHaveCount(1);
+    await expect(page.getByText("默认", { exact: true })).toHaveCount(1);
     await expectKeyZeroLeak(page, KIMI_KEY);
   });
 
@@ -110,7 +116,9 @@ test.describe("M2 F12 AI 设置与运行诊断", () => {
 
     await page.getByRole("button", { name: "连接测试" }).click();
     // 503 → PROVIDER_UNAVAILABLE 或等价 retryable 诊断，且含下一步动作
-    const alert = page.getByRole("alert");
+    // Next App Router 的路由播报器也是 role="alert"（shadow DOM），
+    // 按 M1 惯例用内容过滤定位到诊断条
+    const alert = page.getByRole("alert").filter({ hasText: /下一步/ });
     await expect(alert).toBeVisible();
     await expect(alert).toContainText(/下一步/);
     // Key 不出现在错误详情

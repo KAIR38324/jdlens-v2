@@ -93,6 +93,10 @@ test.describe("F06 M2 六模板体系", () => {
 
     const templateSelect = page.getByRole("combobox", { name: "模板", exact: true });
     const preview = page.getByRole("region", { name: "实时预览滚动区" });
+    // 新母版初始模板即列表首项 template-ats：先切到另一模板，
+    // 保证循环第一步的「撤销后不等于当前值」断言有可回退的不同值
+    await templateSelect.selectOption("template-engineering");
+    await expect(templateSelect).toHaveValue("template-engineering");
     // 关键正文字段：任何模板下都必须完整呈现（正文不变的可观察证据）
     const fragments = ["模板测试用户", "示例大学", "TypeScript"];
 
