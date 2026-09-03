@@ -30,6 +30,7 @@ The reviewed `2.0.0-draft.1` candidate passed the frontend consumer delta review
 | CCR-11f | CCR-11f | accepted | TemplateDescriptor 保留 supportedLanguages/scenarios 作为 TRD languages/scene 的语义等价字段，并新增 supportedPaper、rendererVersion、designRationale 及六场景 fixtures。 |
 | CCR-11g | CCR-11g | accepted | 保留 immutable-fact-detection，并增加 normalization-only 与数字实际变化却伪标 normalizedOnly 的阴性对照；领域校验拒绝后者。 |
 | CCR-11h | CCR-11h | accepted | 移除非标准 discriminator；Ajv 2020-12 strict 模式只显式注册 x-jdlens-* 注解；增强 SSE、baseline 和 breaking 检查，并新增审批式 baseline 冻结命令。 |
+| CCR-12 | CCR-12 | accepted | 修正 API-09/11/12 成功 fixtures 的 EvidenceRef 来源绑定：API-09 引用请求内 JD，API-11/12 引用请求内 interviewTurn；API-10 保持 Resume 引用。Schema、OpenAPI、类型与 P0 范围均不变。 |
 
 ## Freeze decision
 

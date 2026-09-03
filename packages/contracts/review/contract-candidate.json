@@ -130,15 +130,21 @@
       "ccr": "CCR-11h",
       "decision": "accepted",
       "rationale": "移除非标准 discriminator；Ajv 2020-12 strict 模式只显式注册 x-jdlens-* 注解；增强 SSE、baseline 和 breaking 检查，并新增审批式 baseline 冻结命令。"
+    },
+    {
+      "reviewItem": "CCR-12",
+      "ccr": "CCR-12",
+      "decision": "accepted",
+      "rationale": "修正 API-09/11/12 成功 fixtures 的 EvidenceRef 来源绑定：API-09 引用请求内 JD，API-11/12 引用请求内 interviewTurn；API-10 保持 Resume 引用。Schema、OpenAPI、类型与 P0 范围均不变。"
     }
   ],
   "artifacts": {
-    "openapi/jdlens-api.v2.yaml": "8028604147af3b4d5aa8e8f213ec94f72cf552636783e79d636ac3f0aabbe809",
+    "openapi/jdlens-api.v2.yaml": "0b04c63da350010cf8806d33c54872c29f31f4d5cd6659c70dd3b0341f06b8ac",
     "errors/error-codes.v2.json": "2d12f86c9bb07756165301c3435fbdd47ac2ead09f77ea159666214be8b18ac7",
     "errors/error-actions.zh-CN.v2.json": "c01417171b235c6721ac5b54ae346c1ed3329ea80439d698d633c0a5d202126b",
     "warnings/warning-codes.v2.json": "ee2a37103be9300c206e779a8a3794850c32a6414caf897fcb832f4d16ad5cd1",
     "warnings/warning-actions.zh-CN.v2.json": "7a6a568bb352156ab0455c6de0eea8d21ae9a3f329da4ef08661fad65951f1ee",
-    "fixtures/v2/manifest.json": "4c88b6eb130e1ccc32dd1f750b71f20bfc70c3b029c981533cc3a61c49f291fd",
+    "fixtures/v2/manifest.json": "de30a1898ef8047885d060a3ea1a9405a54af9e1513fc99b685c2c0fe9aca168",
     "schemas/v2/AIProviderConfigPublic.schema.json": "e8923221b8be4e0bf8c8c599d4846c3db76050a4537edb6f581cd99deca25348",
     "schemas/v2/API01SuccessResponse.schema.json": "db92157a815ad677b68ca04d3c33e57cb965d1ff65058ceb130c42d99c09258a",
     "schemas/v2/API02PartialData.schema.json": "b20b650f1e277d9eaa553d60f73f7ad46f50f1553e9814b5f365099d4811ec8b",

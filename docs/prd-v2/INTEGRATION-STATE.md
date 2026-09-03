@@ -1,6 +1,6 @@
 # JDLens V2 集成状态与恢复记录
 
-> 最后更新：2026-09-01（Asia/Shanghai）
+> 最后更新：2026-09-02（Asia/Shanghai）
 > 维护者：JDLens V2 集成负责人  
 > 用途：这是会话压缩、窗口切换或模型更换后的**单一项目恢复入口**。它记录事实状态，但不覆盖 PRD、批准的决策日志或冻结契约。
 
@@ -56,6 +56,7 @@
 | `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `42d3206` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 候选 `ce63bf5` 三审未通过；等待原分支第四轮返修 | 前端工作域、必要前端包、M1 前端报告 | `packages/contracts/**`、`apps/api/**`、M2+ |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 已以 merge commit `42d3206` 合入 `main`；工作树保留为只读历史，待后续统一清理 | 无新任务 | 禁止继续开发或启动 M4+ |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4` | `codex/backend-m4` | `b98ca26` | GPT 5.6 Terra | Backend M4 实施中；API-09～11 已形成未提交 WIP，API-12 EvidenceRef 缺口已由主持人批准 CCR-12，等待 WIP 检查点提交后合入裁决 | `apps/api/**`、M4 后端报告/ADR、必要依赖锁 | 冻结契约、前端、共享包、M5 |
 
 所有权规则：
 
@@ -68,14 +69,15 @@
 
 | 工作项 | 状态 | 集成结论与证据 |
 |---|---|---|
-| Contract M0 | **PASS / FROZEN** | `2.0.0`；12 APIs、107 Schemas、118 fixtures；见 `M0-Contract-Freeze-Report.md` |
+| Contract M0 | **PASS / FROZEN + CCR-12 ERRATUM** | `2.0.0`；12 APIs、107 Schemas、118 fixtures；API-09/11/12 EvidenceRef fixture 来源绑定已作非破坏性勘误，见 `M4-Contract-Decision-CCR12-Evidence.md` |
 | Frontend M0 | **PASS / MERGED** | `codex/frontend-m0` 已快进合入 `main`；收口 HEAD `e58b488`；见 `M0-Frontend-Delivery-Report.md` |
 | Backend M1 | **PASS / MERGED** | API-02、Provider/Prompt、SSE/取消、安全与隐私基线已进入 `main`；报告在 `82b9d54` 关闭为 PASS |
 | Frontend M1 | **CHANGES_REQUIRED (R3)** | 候选 `ce63bf5` 已关闭 R2 的 ZIP 主预算、空壳证据、selection generation 与基础 CAS，但备份审批 TOCTOU、旧 payload+新 stamp、完成路径绕过 CAS、半填草稿静默过滤和 entityType 漏验仍阻塞；见 `M1-Frontend-Integration-Review-R3.md` |
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
 | Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
 | Backend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 候选 `076b853` 已关闭三项登记 A 类事实安全阻塞，并以 merge commit `42d3206` 合入 `main`；合并后冻结契约与强制无缓存根门禁再次全绿。见 `M3-Backend-Integration-Review-R5.md` |
-| Backend M4+ | **NOT STARTED** | 不得由 Backend M3 自动延伸 |
+| Backend M4 | **IN PROGRESS / CCR-12 APPROVED** | API-09～11 路由、Prompt、JSON/SSE 校验与安全测试已形成未提交候选；API-12 的不可验证 Resume fixture 缺口已裁决为 JD/interviewTurn 来源绑定勘误，待 Terra 检查点提交并同步主分支后继续 |
+| Backend M5 | **NOT STARTED** | 不得由 Backend M4 自动延伸 |
 | Frontend M3+ | **NOT STARTED** | 不得由 Frontend M1 自动延伸 |
 
 `PREPARED / ASSIGNED` 只表示工作树和提示词已就绪，不代表外部模型已经开始运行或已有交付。
@@ -348,6 +350,22 @@ Terra 在 `codex/backend-m3@076b853` 交付单提交 R4 返修。集成负责人
 
 预期报告：`docs/prd-v2/M2-Backend-Delivery-Report.md`
 
+### 6.3 Terra：Backend M4（已准备，等待外部窗口启动）
+
+范围：
+
+- API-09 面试题候选生成
+- API-10 事实安全自我介绍
+- API-11 无服务端 session 的文字模拟面试下一轮
+- API-12 有证据的完整/部分面试报告
+- 四项能力的版本化 Prompt、EvidenceRef/事实/评分验证、SSE、取消、超时和确定性 `eval:m4`
+
+允许写入：`apps/api/**`、M4 后端报告/ADR，以及确有新增 API 依赖时所需的 `pnpm-lock.yaml`。
+
+禁止：Backend M5、冻结契约、前端、共享包、账号、数据库、服务端 session、回答历史、队列、对象存储、Key 池或公共 Key。
+
+预期报告：`docs/prd-v2/M4-Backend-Delivery-Report.md`、`docs/prd-v2/M4-Backend-Interview-Safety-Report.md`
+
 ## 7. 冻结契约不变量
 
 - `packages/contracts/**` 只有获得批准的 CCR 才能修改。
@@ -457,8 +475,12 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] 对 Backend M2 架构返修执行五审；结论 `PASS / REVIEWED`。
 - [x] 用户授权集成负责人决定 Backend M2 收尾方式；选择本地合并。
 - [x] Backend M2 已合入 `main@2569d04`，并在真实主分支重跑冻结契约与强制无缓存全仓检查。
-- [ ] 集成第二个分支并重新生成/验证锁文件。
-- [ ] Frontend M1 与 Backend M3 都通过并集成后更新路线状态，再决定 Frontend M2 / Backend M4 的启动顺序。
+- [ ] Frontend M1 通过四审后合入最新 `main`，重新生成/验证锁文件，再启动 Frontend M2。
+- [x] 从已验证 `main@b98ca26` 创建 `codex/backend-m4` / `JDLENS-V2-backend-m4`，安装冻结依赖并固化执行提示词。
+- [x] 用户在新的 Terra 窗口粘贴 `M4-Backend-Execution-Prompt.md`，Terra 已在指定工作树开始 Backend M4。
+- [x] 主持人复核 API-12 Decision Request，并发现 API-09/11 同类 fixture 来源问题；批准非破坏性 CCR-12，修正 API-09 为 JD 证据、API-11/12 为 interviewTurn 证据。
+- [ ] Terra 先提交当前 M4 WIP 检查点，再把包含 CCR-12 的最新 `main` 合入 `codex/backend-m4`，重跑契约/API 门禁后继续 API-12 与 `eval:m4`。
+- [ ] 接收 Backend M4 候选后按 A/B 分级执行一次完整深审和至多一次定向返修复审；通过前不合并、不启动 Backend M5。
 
 ## 11. 关键文件索引
 
@@ -487,6 +509,8 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - Backend M3 四审独立深度代码审查：`docs/prd-v2/M3-Backend-Code-Review-R4.md`
 - Backend M3 五审前返修提示词：`docs/prd-v2/M3-Backend-Rework-Prompt-R4.md`
 - Backend M3 返修五审（收口）：`docs/prd-v2/M3-Backend-Integration-Review-R5.md`
+- Backend M4 执行提示词：`docs/prd-v2/M4-Backend-Execution-Prompt.md`
+- Backend M4 契约裁决：`docs/prd-v2/M4-Contract-Decision-CCR12-Evidence.md`
 - 冻结契约：`packages/contracts/`
 
 ## 12. 状态变更日志
@@ -575,3 +599,14 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - Backend M3 五审正式裁决为 `PASS / FEATURE-COMPLETE / REVIEWED`；不再要求返修，等待本地合并，M4 未启动。
 - 用户授权本地合并；`codex/backend-m3@076b853` 无冲突合入 `main`，merge commit 为 `42d3206`。
 - 合并后的真实 `main` 再次通过冻结契约与 `TURBO_FORCE=true pnpm run check`（lint 8/8、typecheck 14/14、test 14/14、test:contract 8/8、build 7/7，全部 0 cached）；Backend M3 更新为 `PASS / MERGED / FEATURE-COMPLETE`，M4 未启动。
+
+### 2026-09-02
+
+- 用户授权并行启动 Backend M4；确认 Backend M3 已合并且最新 `main@b98ca26` 干净，Frontend M1 仍在独立工作树返修，两者写域可隔离。
+- 创建 `codex/backend-m4` / `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4`，起点固定为 `b98ca26`，冻结依赖安装成功。
+- 新增 `M4-Backend-Execution-Prompt.md`，范围仅 API-09 至 API-12、无服务端会话文字面试、事实/评分安全、SSE 和确定性 `eval:m4`；明确禁止 M5、契约、前端和共享包改动。
+- 在新工作树按正常串行方式验证起始基线：冻结契约、API lint/typecheck/build、API test 71/71、test:contract 39/39 全部通过，工作区干净。
+- Terra 开始 Backend M4，并完成 API-09～11 的初步路由、独立 Prompt、JSON/SSE 契约与安全测试；当前改动尚未提交。
+- Terra 对 API-12 fail-closed 并提交 Decision Request：冻结 fixture 的 Resume EvidenceRef 无法由仅含 `resumeFacts` 文本的请求验证。
+- 主持人独立复核确认 API-09 与 API-11 fixture 也有同类来源错配；批准 CCR-12，以请求内 JD 修正 API-09，以请求内 interviewTurn 修正 API-11/12，API-10 保持 Resume 证据。
+- CCR-12 不改变 Schema、OpenAPI 结构、生成类型、错误码、SSE 或 P0 边界；重新生成 118 fixtures、显式刷新 `2.0.0` baseline，并加入 entityId/fieldPath/quote 来源绑定阴性对照。契约 lint、strict validation 与 breaking check 全部通过。
