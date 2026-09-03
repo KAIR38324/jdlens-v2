@@ -103,7 +103,8 @@ export function encodeWizardFormState(draft: WizardDraft): unknown {
 
 /**
  * Decodes a stored payload back into a draft:
- * - envelope v1 -> relaxed-validate `draft`;
+ * - envelope v1 -> strict top-level shape (exact kind, version 1, valid ISO
+ *   savedAt, no extra top-level fields), then relaxed-validate `draft`;
  * - bare payload (legacy rows written before the envelope existed, no `kind`
  *   field) -> relaxed-validate directly, accepting it as a migration path;
  * - unknown version or failed relaxed validation -> `{ ok: false }`.
@@ -114,11 +115,26 @@ export function decodeWizardFormState(
   if (payload === null || typeof payload !== "object" || Array.isArray(payload)) {
     return { ok: false };
   }
-  const candidate =
-    "kind" in payload && payload.kind === ENVELOPE_KIND
-      ? (payload as { version?: unknown; draft?: unknown })
-      : { version: 1, draft: payload };
-  if (candidate.version !== 1) return { ok: false };
+  let candidate: { version?: unknown; draft?: unknown };
+  if ("kind" in payload) {
+    const envelope = payload as Record<string, unknown>;
+    if (envelope["kind"] !== ENVELOPE_KIND) return { ok: false };
+    if (envelope["version"] !== 1) return { ok: false };
+    const savedAt = envelope["savedAt"];
+    if (typeof savedAt !== "string" || Number.isNaN(Date.parse(savedAt))) {
+      return { ok: false };
+    }
+    const keys = Object.keys(envelope);
+    if (
+      keys.length !== 4 ||
+      !keys.every((key) => key === "kind" || key === "version" || key === "savedAt" || key === "draft")
+    ) {
+      return { ok: false };
+    }
+    candidate = envelope;
+  } else {
+    candidate = { version: 1, draft: payload };
+  }
   const validate = getRelaxedValidator();
   if (validate(candidate.draft) !== true) return { ok: false };
   return { ok: true, draft: candidate.draft as WizardDraft };

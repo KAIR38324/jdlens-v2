@@ -119,8 +119,28 @@ describe("wizard-form-state：旧版裸 payload 迁移与垃圾输入", () => {
   );
 });
 
+describe("wizard-form-state：envelope 顶层严格形状校验（F-R4 顺手项）", () => {
+  it("缺失 savedAt → 拒绝", () => {
+    const envelope = envelopeOf(halfDraft()) as unknown as Record<string, unknown>;
+    delete envelope["savedAt"];
+    expect(decodeWizardFormState(envelope)).toEqual({ ok: false });
+  });
+
+  it("savedAt 非合法日期字符串 → 拒绝", () => {
+    expect(
+      decodeWizardFormState({ ...envelopeOf(halfDraft()), savedAt: "not-a-date" }),
+    ).toEqual({ ok: false });
+  });
+
+  it("envelope 顶层额外字段 → 拒绝", () => {
+    expect(
+      decodeWizardFormState({ ...envelopeOf(halfDraft()), hacker: true }),
+    ).toEqual({ ok: false });
+  });
+});
+
 describe("loadResumableDrafts：draft 与 rowUpdatedAt 原子配对 + 损坏分流", () => {
-  it("配对来自同一行读取，损坏行进入 corruptIds", async () => {
+  it("配对来自同一行读取，损坏行携带同行 stamp 进入 corrupt", async () => {
     const good = halfDraft((d) => {
       d.masterResumeName = "好草稿";
     });
@@ -158,8 +178,8 @@ describe("loadResumableDrafts：draft 与 rowUpdatedAt 原子配对 + 损坏分�
         rows.filter((row) => row.kind === kind && row.status === "in-progress"),
     } as unknown as BusinessGateway;
 
-    const { items, corruptIds } = await loadResumableDrafts(gateway);
-    expect(corruptIds).toEqual(["corrupt-row"]);
+    const { items, corrupt } = await loadResumableDrafts(gateway);
+    expect(corrupt).toEqual([{ id: "corrupt-row", rowUpdatedAt: "2026-08-01T03:00:00.000Z" }]);
     expect(items).toHaveLength(2);
     // 每对的 draft 与 rowUpdatedAt 必须来自同一行（不可错位）
     expect(items[0]).toEqual({ draft: good, rowUpdatedAt: "2026-08-01T01:00:00.000Z" });

@@ -24,6 +24,10 @@ const stubs = vi.hoisted(() => {
     providers: [] as { providerId: string; model: string; baseUrl: string | null; hasApiKey: boolean; isDefault: boolean }[],
     assistResult: null as null | { candidates: AssistCandidate[]; missingQuestions?: string[] },
     assistError: null as null | Error,
+    /** saveTaskStateCAS 调用计数（F-R4-B02：创建 pending 期间不得有晚到写入）。 */
+    saveCASCalls: 0,
+    /** 非空时 createEntityAndCommitTask 先等待该门闩（F-R4-B02：手工控制 pending）。 */
+    createGate: null as null | (() => Promise<void>),
     reset() {
       taskStates.clear();
       resumes.clear();
@@ -31,6 +35,8 @@ const stubs = vi.hoisted(() => {
       state.providers = [];
       state.assistResult = null;
       state.assistError = null;
+      state.saveCASCalls = 0;
+      state.createGate = null;
     },
   };
   return state;
@@ -50,13 +56,17 @@ vi.mock("../app/_lib/runtime", () => {
   const gateway = {
     purgeExpiredTaskStates: async () => 0,
     getResumableTaskStates: async (kind: string) =>
-      [...stubs.taskStates.values()].filter((row) => row.kind === kind && row.status === "in-progress"),
+      [...stubs.taskStates.values()]
+        .filter((row) => row.kind === kind && row.status === "in-progress")
+        // 与真实 BusinessGateway 一致：按 updatedAt 倒序（最新在前）
+        .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1)),
     saveTaskState: async (row: TaskStateRow) => {
       stubs.taskStates.set(row.id, { ...row, updatedAt: new Date().toISOString() });
       return row;
     },
     // CAS 语义与真实 BusinessGateway.saveTaskStateCAS 一致：expected 不匹配即拒绝
     saveTaskStateCAS: async (row: Omit<TaskStateRow, "updatedAt">, expected: string | null) => {
+      stubs.saveCASCalls += 1;
       const existing = stubs.taskStates.get(row.id);
       const current = existing?.updatedAt ?? null;
       if (current !== expected) {
@@ -91,6 +101,7 @@ vi.mock("../app/_lib/runtime", () => {
       task: { id: string; kind: string; payload: Record<string, unknown>; expiresAt: string | null },
       expected: string | null,
     ) => {
+      if (stubs.createGate) await stubs.createGate();
       const existingTask = stubs.taskStates.get(task.id);
       const current = existingTask?.updatedAt ?? null;
       if (current !== expected) {
@@ -345,6 +356,113 @@ describe("七步向导（F02）", () => {
     const resume = [...stubs.resumes.values()][0]!;
     expect(resume.name).toBe("完整母版");
     expect(resume.presentation.templateId).toBe("template-ats");
+  });
+
+  it("损坏草稿清除：有效/损坏混合列表只删损坏行，有效草稿保留（F-R4-B01）", async () => {
+    const draft = seedResumableDraft();
+    stubs.taskStates.set("corrupt-row", {
+      id: "corrupt-row",
+      kind: "wizardDraft",
+      status: "in-progress",
+      updatedAt: "2026-08-01T03:00:00.000Z",
+      expiresAt: null,
+      payload: { garbage: true },
+    });
+    render(<WizardClient />);
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.textContent).toContain("未完成的母版");
+    expect(dialog.textContent).toContain("1 份无法恢复的损坏草稿");
+    fireEvent.click(screen.getByRole("button", { name: "清除无法恢复的损坏草稿" }));
+    await waitFor(() => expect(stubs.taskStates.has("corrupt-row")).toBe(false));
+    expect(stubs.taskStates.has(draft.taskId)).toBe(true);
+    expect(screen.getByRole("dialog").textContent).toContain("未完成的母版");
+  });
+
+  it("清除竞态 TOCTOU：他标签把损坏行修复为有效草稿 → CAS 拒绝删除并刷新列表（F-R4-B01）", async () => {
+    // 修复前失败模式：purgeCorrupt 用无条件 deleteTaskState，把他标签刚修复
+    // 好的有效草稿一并删掉，刷新后该行彻底消失。
+    seedResumableDraft();
+    stubs.taskStates.set("corrupt-row", {
+      id: "corrupt-row",
+      kind: "wizardDraft",
+      status: "in-progress",
+      updatedAt: "2026-08-01T03:00:00.000Z",
+      expiresAt: null,
+      payload: { garbage: true },
+    });
+    render(<WizardClient />);
+    await screen.findByRole("dialog");
+    // 列表读取后、点击清除前，另一标签页用 CAS 把同一行改写为有效草稿
+    // （stamp 前进；此处写裸 payload，覆盖旧版迁移接受路径）。
+    const revived = createWizardDraft("2026-08-01T00:00:00.000Z", {
+      masterResumeName: "他标签修复的草稿",
+      templateId: "template-ats",
+    });
+    stubs.taskStates.set("corrupt-row", {
+      id: "corrupt-row",
+      kind: "wizardDraft",
+      status: "in-progress",
+      updatedAt: "2099-01-01T00:00:00.000Z",
+      expiresAt: revived.expiresAt,
+      payload: revived as unknown as Record<string, unknown>,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "清除无法恢复的损坏草稿" }));
+    // CAS 冲突：行不被删除；列表刷新后该行作为最新有效草稿显示在选择器里。
+    await waitFor(() => {
+      expect(screen.getByRole("dialog").textContent).toContain("他标签修复的草稿");
+    });
+    const row = stubs.taskStates.get("corrupt-row")!;
+    expect(row.updatedAt).toBe("2099-01-01T00:00:00.000Z");
+    expect((row.payload as unknown as WizardDraft).masterResumeName).toBe("他标签修复的草稿");
+    // 损坏草稿警示已消失（刷新后没有损坏行）
+    expect(screen.queryByText(/无法恢复的损坏草稿/)).toBeNull();
+  });
+
+  it("创建进行中冻结写入口：pending 期间导航与编辑全部 no-op（F-R4-B02）", async () => {
+    // 修复前失败模式：pending 期间点「上一步」会真的退回第 6 步并触发新的
+    // saveTaskStateCAS 写入（晚到的自动保存可能盖过完成事务读到的快照）。
+    let release!: () => void;
+    stubs.createGate = () =>
+      new Promise<void>((resolve) => {
+        release = resolve;
+      });
+    render(<WizardClient />);
+    fireEvent.change(await screen.findByLabelText(/母版名称/), { target: { value: "冻结母版" } });
+    fireEvent.change(screen.getByLabelText(/姓名/), { target: { value: "赵六" } });
+    fireEvent.click(screen.getByRole("button", { name: /4\. 教育经历/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "添加教育经历" }));
+    fireEvent.change(await screen.findByLabelText(/学校/), { target: { value: "某大学" } });
+    fireEvent.click(screen.getByRole("button", { name: /5\. 技能/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "添加技能" }));
+    fireEvent.change(await screen.findByLabelText(/技能或技能组/), { target: { value: "TypeScript" } });
+    fireEvent.click(screen.getByRole("button", { name: /7\. 完成/ }));
+    const createButton = (await screen.findByRole("button", { name: /创建母版/ })) as HTMLButtonElement;
+    await waitFor(() => expect(createButton.disabled).toBe(false));
+    // 等最后一次自动保存完成，记录写入计数基线
+    await screen.findByText("草稿已保存");
+    const savesBefore = stubs.saveCASCalls;
+
+    fireEvent.click(createButton);
+    await waitFor(() => expect(createButton.textContent).toBe("正在创建…"));
+
+    // pending 期间：上一步/步骤跳转必须是 no-op（按钮已禁用；即使事件到达
+    // 处理器也被 creatingRef 拦下），仍停留在第 7 步。
+    fireEvent.click(screen.getByRole("button", { name: "上一步" }));
+    fireEvent.click(screen.getByRole("button", { name: /1\. 目标与基本信息/ }));
+    expect(screen.getByText("第 7 / 7 步")).toBeTruthy();
+    // 第 7 步没有输入框可触达（导航已冻结）；等价断言：pending 期间及之后
+    // 没有任何晚到的 saveDraftCAS 写入。
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(stubs.saveCASCalls).toBe(savesBefore);
+
+    // 放行创建事务：创建的母版内容等于点击前最后成功保存的快照。
+    release();
+    await waitFor(() => expect(stubs.resumes.size).toBe(1));
+    const resume = [...stubs.resumes.values()][0]!;
+    expect(resume.name).toBe("冻结母版");
+    expect(resume.content.basics.fullName).toBe("赵六");
+    expect(stubs.pushCalls[0]).toMatch(/^\/app\/resumes\/.+\/edit$/);
+    expect(stubs.saveCASCalls).toBe(savesBefore);
   });
 
   it("完成竞态：创建前他标签更新草稿行 → 原子完成事务 CAS 拒绝，零创建转只读", async () => {

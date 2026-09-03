@@ -23,6 +23,7 @@ import {
   discardDraft,
   loadResumableDrafts,
   saveDraftCAS,
+  type CorruptDraftRow,
   type ResumableDraft,
 } from "../_lib/draft-storage";
 import { encodeWizardFormState, validateWizardDraftStrict } from "../_lib/wizard-form-state";
@@ -63,7 +64,7 @@ export function WizardClient() {
   const toast = useToast();
   const [phase, setPhase] = useState<"loading" | "choosing" | "editing">("loading");
   const [resumable, setResumable] = useState<ResumableDraft[]>([]);
-  const [corruptIds, setCorruptIds] = useState<string[]>([]);
+  const [corrupt, setCorrupt] = useState<CorruptDraftRow[]>([]);
   const [draft, setDraft] = useState<WizardDraft | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [creating, setCreating] = useState(false);
@@ -77,11 +78,11 @@ export function WizardClient() {
     let cancelled = false;
     void (async () => {
       await gateway.purgeExpiredTaskStates();
-      const { items, corruptIds: corrupt } = await loadResumableDrafts(gateway);
+      const { items, corrupt: corruptRows } = await loadResumableDrafts(gateway);
       if (cancelled) return;
       if (items.length > 0) {
         setResumable(items);
-        setCorruptIds(corrupt);
+        setCorrupt(corruptRows);
         setPhase("choosing");
       } else {
         startNew();
@@ -142,6 +143,14 @@ export function WizardClient() {
   const lastPersistedStampRef = useRef<string | null>(null);
   const conflictedRef = useRef(false);
   const [conflicted, setConflicted] = useState(false);
+  /**
+   * Re-entrancy + write freeze while the creation transaction is in flight
+   * (F-R4-B02). Set SYNCHRONOUSLY on the create click (before any await) and
+   * checked by every write entry point (patchDraft, step navigation, AI
+   * assist), so no edit can land between the final flush and the commit.
+   * `creating` state remains the render-layer signal.
+   */
+  const creatingRef = useRef(false);
 
   const markConflicted = useCallback(() => {
     conflictedRef.current = true;
@@ -214,8 +223,9 @@ export function WizardClient() {
   const patchDraft = useCallback(
     (fn: (d: WizardDraft) => WizardDraft) => {
       // Read-only after a cross-tab conflict: edits stay blocked until the
-      // user explicitly reloads the latest draft (F-R2-B04).
-      if (conflictedRef.current) return;
+      // user explicitly reloads the latest draft (F-R2-B04). Also frozen
+      // while the creation transaction is in flight (F-R4-B02).
+      if (conflictedRef.current || creatingRef.current) return;
       setDraft((prev) => {
         if (!prev) return prev;
         const next = { ...fn(prev), updatedAt: new Date().toISOString() };
@@ -249,7 +259,11 @@ export function WizardClient() {
   };
 
   const create = async () => {
-    if (!draft || creating) return;
+    if (!draft || creatingRef.current) return;
+    // First statement, before ANY await: freeze every write entry point in
+    // the same event turn so a double-click or a pending edit handler cannot
+    // interleave with the flush → commit sequence (F-R4-B02).
+    creatingRef.current = true;
     setCreating(true);
     try {
       // 1. Flush the pending auto-save first so the committed draft row is
@@ -318,6 +332,7 @@ export function WizardClient() {
         });
       }
     } finally {
+      creatingRef.current = false;
       setCreating(false);
     }
   };
@@ -325,9 +340,9 @@ export function WizardClient() {
   // Re-read the resumable list (chooser TOCTOU: a CAS failure on discard
   // means another tab changed the rows we were about to touch).
   const reloadResumable = useCallback(async () => {
-    const { items, corruptIds: corrupt } = await loadResumableDrafts(gateway);
+    const { items, corrupt: corruptRows } = await loadResumableDrafts(gateway);
     setResumable(items);
-    setCorruptIds(corrupt);
+    setCorrupt(corruptRows);
     if (items.length === 0) startNew();
   }, [gateway, startNew]);
 
@@ -350,17 +365,24 @@ export function WizardClient() {
   }, [gateway, resumable, reloadResumable, startNew, toast]);
 
   const purgeCorrupt = useCallback(async () => {
-    // Best-effort cleanup of rows that failed to decode; these are never
-    // loaded as drafts, so a plain (non-CAS) delete is sufficient.
-    for (const id of corruptIds) {
+    // CAS delete paired with the stamp from the SAME row read that flagged the
+    // payload as corrupt: if another tab rewrote the row in between (e.g.
+    // repaired it into a valid draft), the delete is refused and the list is
+    // reloaded instead of destroying that tab's work (F-R4-B01).
+    for (const row of corrupt) {
       try {
-        await gateway.deleteTaskState(id);
-      } catch {
+        await discardDraft(gateway, row.id, row.rowUpdatedAt);
+      } catch (error) {
+        if (error instanceof TaskStateConflictError) {
+          toast({ message: "草稿已在其他标签页变化，列表已刷新", tone: "danger" });
+          await reloadResumable();
+          return;
+        }
         // keep going — a row that vanished or is locked must not block others
       }
     }
-    setCorruptIds([]);
-  }, [gateway, corruptIds]);
+    setCorrupt([]);
+  }, [gateway, corrupt, reloadResumable, toast]);
 
   if (phase === "loading") {
     return (
@@ -420,9 +442,9 @@ export function WizardClient() {
         <p className="mt-2 text-ink-soft">
           只有在你主动选择后才会继续；丢弃会删除草稿且不可恢复。
         </p>
-        {corruptIds.length > 0 ? (
+        {corrupt.length > 0 ? (
           <div className="jd-alert mt-4" data-tone="warning" role="status">
-            <span className="jd-alert__label">发现 {corruptIds.length} 份无法恢复的损坏草稿</span>
+            <span className="jd-alert__label">发现 {corrupt.length} 份无法恢复的损坏草稿</span>
             <p className="mt-1 text-sm">
               这些草稿的内容已损坏，无法载入编辑；可以清除它们。
             </p>
@@ -442,7 +464,18 @@ export function WizardClient() {
   if (!draft) return null;
 
   const stepIndex = draft.currentStep;
-  const stepProps = { draft, issues, patchContent, patchDraft, requestAssist: setAssistRequest };
+  const stepProps = {
+    draft,
+    issues,
+    patchContent,
+    patchDraft,
+    // AI assist open path is a write entry too: frozen while creating (the
+    // adoption handler lands on patchDraft, which is guarded the same way).
+    requestAssist: (request: AssistRequest) => {
+      if (creatingRef.current) return;
+      setAssistRequest(request);
+    },
+  };
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-10">
@@ -472,7 +505,7 @@ export function WizardClient() {
         </div>
       ) : null}
 
-      <div inert={conflicted || undefined}>
+      <div inert={creating || conflicted || undefined}>
 
       <nav aria-label="向导步骤" className="mt-6">
         <ol className="flex flex-wrap gap-1">
@@ -545,7 +578,7 @@ export function WizardClient() {
         <button
           type="button"
           className="jd-btn jd-btn--secondary"
-          disabled={stepIndex === 0}
+          disabled={creating || conflicted || stepIndex === 0}
           onClick={() => goToStep(stepIndex - 1)}
         >
           上一步
@@ -556,7 +589,7 @@ export function WizardClient() {
         <button
           type="button"
           className="jd-btn jd-btn--secondary"
-          disabled={stepIndex === WIZARD_STEPS.length - 1}
+          disabled={creating || conflicted || stepIndex === WIZARD_STEPS.length - 1}
           onClick={() => goToStep(stepIndex + 1)}
         >
           下一步

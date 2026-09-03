@@ -60,13 +60,14 @@ export function getValidator(title: string): ValidateFunction | undefined {
 }
 
 /**
- * Returns the raw frozen schema object for a schema title, or undefined when
- * unknown. Callers get a reference to the shared registry entry — deep-copy
- * before mutating (the wizard's relaxed local-validation copy does exactly
- * that; the frozen registry itself stays read-only).
+ * Returns a DEEP COPY of the raw frozen schema object for a schema title, or
+ * undefined when unknown. Callers may mutate the result freely (the wizard's
+ * relaxed local-validation copy does exactly that); the shared frozen
+ * registry entry can never be altered through this accessor.
  */
 export function getFrozenSchema(title: string): Record<string, unknown> | undefined {
-  return SCHEMAS[title];
+  const schema = SCHEMAS[title];
+  return schema ? structuredClone(schema) : undefined;
 }
 
 export interface SchemaValidationResult {

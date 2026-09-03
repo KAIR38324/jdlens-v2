@@ -5,7 +5,7 @@
  * BusinessGateway — components never touch Dexie (TRD §5.4). Payloads are
  * versioned form-state envelopes validated against a RELAXED local copy of
  * the frozen WizardDraft schema on read (half-filled drafts persist; see
- * wizard-form-state.ts); corrupt payloads are surfaced via `corruptIds`
+ * wizard-form-state.ts); corrupt payloads are surfaced via `corrupt`
  * rather than crashing the wizard.
  */
 import type { WizardDraft } from "@jdlens/contract-client/generated";
@@ -22,10 +22,22 @@ export interface ResumableDraft {
   rowUpdatedAt: string;
 }
 
+/**
+ * One corrupt row, atomically paired with the updatedAt stamp of the same row
+ * read that flagged it. The stamp lets the purge path delete by CAS: if
+ * another tab rewrote the row in between (e.g. repaired it into a valid
+ * draft), the delete is refused instead of destroying that tab's work
+ * (F-R4-B01).
+ */
+export interface CorruptDraftRow {
+  id: string;
+  rowUpdatedAt: string;
+}
+
 export interface LoadResumableResult {
   items: ResumableDraft[];
-  /** Ids of rows whose payload failed to decode (never loaded as drafts). */
-  corruptIds: string[];
+  /** Rows whose payload failed to decode (never loaded as drafts). */
+  corrupt: CorruptDraftRow[];
 }
 
 export async function loadResumableDrafts(
@@ -33,13 +45,13 @@ export async function loadResumableDrafts(
 ): Promise<LoadResumableResult> {
   const rows = await gateway.getResumableTaskStates("wizardDraft");
   const items: ResumableDraft[] = [];
-  const corruptIds: string[] = [];
+  const corrupt: CorruptDraftRow[] = [];
   for (const row of rows) {
     const decoded = decodeWizardFormState(row.payload);
     if (decoded.ok) items.push({ draft: decoded.draft, rowUpdatedAt: row.updatedAt });
-    else corruptIds.push(row.id);
+    else corrupt.push({ id: row.id, rowUpdatedAt: row.updatedAt });
   }
-  return { items, corruptIds };
+  return { items, corrupt };
 }
 
 /**
