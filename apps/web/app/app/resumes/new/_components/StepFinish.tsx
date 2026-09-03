@@ -7,7 +7,7 @@ import {
   validateWizardContent,
   WIZARD_STEPS,
 } from "@jdlens/domain";
-import { getM1Template } from "../../../_lib/templates";
+import { getTemplate } from "../../../_lib/templates";
 import type { WizardStepProps } from "./step-props";
 
 /**
@@ -29,7 +29,7 @@ export function StepFinish({
   const issues = validateWizardContent(content);
   const blocking = blockingWizardIssues(content);
   const nonBlocking = issues.filter((issue) => !blocking.includes(issue));
-  const template = getM1Template(draft.templateId);
+  const template = getTemplate(draft.templateId);
   const missingName = draft.masterResumeName.trim().length === 0;
   const ready = blocking.length === 0 && !missingName;
 

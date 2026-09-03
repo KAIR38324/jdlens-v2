@@ -6,7 +6,12 @@ import { useParams } from "next/navigation";
 import type { Resume } from "@jdlens/contract-client/generated";
 import { analyzeLayout, buildLayoutFlow } from "@jdlens/domain";
 import { getBusinessGateway } from "../../../../_lib/runtime";
-import { M1_TEMPLATES, getM1Template } from "../../../../_lib/templates";
+import {
+  TEMPLATES,
+  atsRiskNotice,
+  getTemplate,
+  templateMetaLine,
+} from "../../../../_lib/templates";
 import { buildRenderModel } from "../../../../_lib/render/model";
 import { ResumePaper } from "../../../../_components/ResumePaper";
 
@@ -57,7 +62,7 @@ export function PreviewClient() {
   const presentation = useMemo(() => {
     if (!resume) return null;
     const templateId = previewTemplateId ?? resume.presentation.templateId;
-    const template = getM1Template(templateId);
+    const template = getTemplate(templateId);
     const requestedPaper = previewPaper ?? resume.presentation.paper;
     const paper = template && !template.supportedPaper.includes(requestedPaper as "A4" | "Letter")
       ? template.supportedPaper[0]
@@ -86,7 +91,8 @@ export function PreviewClient() {
     [resume, presentation],
   );
 
-  const template = presentation ? getM1Template(presentation.templateId) : undefined;
+  const template = presentation ? getTemplate(presentation.templateId) : undefined;
+  const templateNotice = template ? atsRiskNotice(template) : null;
   const requestedPaperUnsupported =
     resume && presentation && (previewPaper ?? resume.presentation.paper) !== presentation.paper;
 
@@ -156,11 +162,12 @@ export function PreviewClient() {
           <label className="flex items-center gap-1">
             模板预览
             <select
+              aria-label="模板预览"
               className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
               value={presentation.templateId}
               onChange={(event) => setPreviewTemplateId(event.target.value)}
             >
-              {M1_TEMPLATES.map((t) => (
+              {TEMPLATES.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}
                 </option>
@@ -174,8 +181,16 @@ export function PreviewClient() {
               value={previewPaper ?? resume.presentation.paper}
               onChange={(event) => setPreviewPaper(event.target.value as "A4" | "Letter")}
             >
-              <option value="A4">A4</option>
-              <option value="Letter">Letter</option>
+              {(["A4", "Letter"] as const).map((paper) => (
+                <option
+                  key={paper}
+                  value={paper}
+                  disabled={template ? !template.supportedPaper.includes(paper) : false}
+                >
+                  {paper}
+                  {template && !template.supportedPaper.includes(paper) ? "（不支持）" : ""}
+                </option>
+              ))}
             </select>
           </label>
           <div role="group" aria-label="缩放" className="flex gap-1">
@@ -237,6 +252,16 @@ export function PreviewClient() {
       {requestedPaperUnsupported && template ? (
         <p className="no-print border-b border-hairline px-6 py-2 text-xs text-[var(--warning)]">
           {template.name} 仅支持 {template.supportedPaper.join("/")}，已按 {presentation.paper} 渲染。
+        </p>
+      ) : null}
+      {template ? (
+        <p className="no-print border-b border-hairline px-6 py-2 text-xs text-ink-soft" data-testid="template-meta">
+          {templateMetaLine(template)} — {template.fitNote}
+        </p>
+      ) : null}
+      {templateNotice ? (
+        <p className="no-print border-b border-hairline px-6 py-2 text-xs text-[var(--warning)]" role="status">
+          ATS 提示：{templateNotice}
         </p>
       ) : null}
 

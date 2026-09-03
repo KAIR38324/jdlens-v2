@@ -13,7 +13,12 @@ import {
 } from "@jdlens/domain";
 import type { RevisionConflict } from "@jdlens/local-data";
 import { getBusinessGateway } from "../../../../_lib/runtime";
-import { M1_TEMPLATES, getM1Template } from "../../../../_lib/templates";
+import {
+  TEMPLATES,
+  atsRiskNotice,
+  getTemplate,
+  templateMetaLine,
+} from "../../../../_lib/templates";
 import { buildRenderModel } from "../../../../_lib/render/model";
 import { Dialog } from "../../../../_components/Dialog";
 import { ResumePaper } from "../../../../_components/ResumePaper";
@@ -300,9 +305,10 @@ export function EditorClient() {
 
   if (!draft) return null;
 
-  const template = getM1Template(draft.presentation.templateId);
+  const template = getTemplate(draft.presentation.templateId);
   const paperUnsupported =
     template && !template.supportedPaper.includes(draft.presentation.paper as "A4" | "Letter");
+  const templateNotice = template ? atsRiskNotice(template) : null;
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-6">
@@ -380,7 +386,7 @@ export function EditorClient() {
               value={draft.presentation.templateId}
               onChange={(event) => runCommand(createTemplateCommand(event.target.value))}
             >
-              {M1_TEMPLATES.map((t) => (
+              {TEMPLATES.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}
                 </option>
@@ -397,8 +403,16 @@ export function EditorClient() {
                 runCommand(createPaperCommand(event.target.value as "A4" | "Letter"))
               }
             >
-              <option value="A4">A4</option>
-              <option value="Letter">Letter</option>
+              {(["A4", "Letter"] as const).map((paper) => (
+                <option
+                  key={paper}
+                  value={paper}
+                  disabled={template ? !template.supportedPaper.includes(paper) : false}
+                >
+                  {paper}
+                  {template && !template.supportedPaper.includes(paper) ? "（当前模板不支持）" : ""}
+                </option>
+              ))}
             </select>
           </label>
           <Link
@@ -410,6 +424,12 @@ export function EditorClient() {
         </div>
       </header>
 
+      {template ? (
+        <p className="mt-4 text-xs leading-relaxed text-ink-soft" data-testid="template-meta">
+          {templateMetaLine(template)} — {template.fitNote}
+        </p>
+      ) : null}
+
       {paperUnsupported ? (
         <p className="jd-alert mt-4" data-tone="warning" role="status">
           <span className="jd-alert__label">纸张说明</span>
@@ -417,6 +437,13 @@ export function EditorClient() {
             {template.name} 仅支持 {template.supportedPaper.join("/")}；预览与导出将使用{" "}
             {template.supportedPaper[0]}。
           </span>
+        </p>
+      ) : null}
+
+      {templateNotice ? (
+        <p className="jd-alert mt-4" data-tone="warning" role="status">
+          <span className="jd-alert__label">ATS 提示</span>
+          <span className="ml-2 text-sm">{templateNotice}</span>
         </p>
       ) : null}
 
