@@ -5,6 +5,7 @@ import { Api01Service } from "./api01.js";
 import { Api02Service } from "./api02.js";
 import { AiM2Service, type AiM2Output } from "./ai-m2.js";
 import { AiM3Service, type AiM3Output } from "./ai-m3.js";
+import { AiM4Service, type AiM4Output } from "./ai-m4.js";
 import { ContractValidationError, ContractValidator } from "./contracts.js";
 import { ApiError, contractHeaders, errorResponse } from "./errors.js";
 import { MAX_FILE_BYTES, parseResumeFile, readLimited, type ResumeFileInput } from "./file-parser.js";
@@ -88,6 +89,7 @@ function buildAppInternal(options: AppOptions): FastifyInstance {
   const api02 = new Api02Service(validator, provider);
   const aiM2 = new AiM2Service(validator, provider);
   const aiM3 = new AiM3Service(validator, provider);
+  const aiM4 = new AiM4Service(validator, provider);
   const audit = options.auditSink ?? noOpAuditSink;
   const fileParser = options.fileParser ?? { parse: parseResumeFile };
   const webFetcher = options.webFetcher ?? new SafeWebFetcher();
@@ -337,6 +339,35 @@ function buildAppInternal(options: AppOptions): FastifyInstance {
   // Fastify reserves ':' for route parameters; '::' registers the literal contract colon.
   registerM3Ai("API-08", "/api/v2/ai/resumes::rewrite", "analyze");
 
+  const registerM4Ai = (capability: "API-09" | "API-10" | "API-11" | "API-12", path: string, progressStage: "plan" | "select-evidence" | "context" | "aggregate") => {
+    app.post(path, async (request, reply) => {
+      const id = requestId(request.headers["x-request-id"]); const startedAt = Date.now(); const accept = request.headers.accept ?? "application/json";
+      const abort = abortContext(request, reply, options.timeoutMs ?? 120_000); let status = 500; let errorCode: string | undefined; let providerId: string | undefined; let model: string | undefined; let promptVersion: string | undefined; let streamEventCount = 0;
+      try {
+        jsonMediaType(request); const body = aiM4.validateRequest(capability, request.body); const invocation = body.provider as { providerId: string; model: string };
+        providerId = invocation.providerId; model = invocation.model; const prompt = aiM4.resolvePrompt(capability, body); promptVersion = prompt.version;
+        const apiKey = bearerKey(request.headers.authorization); if (!apiKey) throw new ApiError("AI_KEY_MISSING");
+        if (accept.includes("text/event-stream")) {
+          reply.hijack(); reply.raw.writeHead(200, { ...contractHeaders(id), "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache", connection: "keep-alive" });
+          writeSse(reply, aiM4.event(capability, id, streamEventCount++, "started")); writeSse(reply, aiM4.event(capability, id, streamEventCount++, "progress", { progress: { stage: progressStage, completed: 0, total: 1 } }));
+          const output = await aiM4.run(capability, body, apiKey, abort.controller.signal, prompt);
+          if (Object.keys(output.partial).length > 0) writeSse(reply, aiM4.event(capability, id, streamEventCount++, "partial", { data: output.partial }));
+          writeSse(reply, aiM4.event(capability, id, streamEventCount++, "completed", { data: output.result, provider: providerId, model, promptVersion, ...m4UsageField(output) })); reply.raw.end(); status = 200; return;
+        }
+        const output = await aiM4.run(capability, body, apiKey, abort.controller.signal, prompt); status = 200; return reply.code(200).headers(contractHeaders(id)).send({ ...output.body, requestId: id });
+      } catch (error) {
+        if (abort.reason() === "client" && accept.includes("text/event-stream") && reply.sent) return;
+        const mapped = abort.reason() === "deadline" ? new ApiError("TIMEOUT") : error instanceof ApiError ? error : new ApiError("INTERNAL_ERROR"); errorCode = mapped.code; status = mapped.definition.httpStatus;
+        const response = errorResponse(validator, id, mapped); if (accept.includes("text/event-stream") && reply.sent) { writeSse(reply, aiM4.event(capability, id, streamEventCount++, "failed", { error: (response.body as { error: unknown }).error })); reply.raw.end(); return; }
+        return reply.code(response.statusCode).headers(contractHeaders(id)).send(response.body);
+      } finally { abort.cleanup(); safeAudit(audit, { requestId: id, capability, status, durationMs: Date.now() - startedAt, ...(errorCode ? { errorCode } : {}), ...(providerId ? { providerId } : {}), ...(model ? { model: model.slice(0, 200) } : {}), ...(promptVersion ? { promptVersion } : {}), ...(streamEventCount ? { streamEventCount } : {}) }); }
+    });
+  };
+  registerM4Ai("API-09", "/api/v2/ai/interview/questions::generate", "plan");
+  registerM4Ai("API-10", "/api/v2/ai/interview/self-intros::generate", "select-evidence");
+  registerM4Ai("API-11", "/api/v2/ai/interview/turns::next", "context");
+  registerM4Ai("API-12", "/api/v2/ai/interview/reports::generate", "aggregate");
+
   app.post("/api/v2/web/jds:fetch", async (request, reply) => {
     const id = requestId(request.headers["x-request-id"]);
     const startedAt = Date.now();
@@ -375,6 +406,11 @@ function usageField(output: AiM2Output): JsonRecord {
 }
 
 function m3UsageField(output: AiM3Output): JsonRecord {
+  const usage = output.body.usage;
+  return typeof usage === "object" && usage !== null ? { usage } : {};
+}
+
+function m4UsageField(output: AiM4Output): JsonRecord {
   const usage = output.body.usage;
   return typeof usage === "object" && usage !== null ? { usage } : {};
 }
