@@ -4,7 +4,7 @@ export type RuntimeConfig = Readonly<{
   host: string;
   port: number;
   corsOrigins: readonly string[];
-  trustProxy: false | "loopback";
+  trustProxy: false | "172.30.0.10";
   rateLimitWindowMs: number;
   rateLimitMax: number;
   aiConcurrency: number;
@@ -41,14 +41,17 @@ function origins(value: string | undefined): readonly string[] {
 
 export function runtimeConfig(environment: NodeJS.ProcessEnv = process.env): RuntimeConfig {
   const trust = environment.API_TRUST_PROXY;
-  if (trust !== undefined && trust !== "disabled" && trust !== "loopback") throw new Error("API_TRUST_PROXY must be disabled or loopback");
+  if (trust !== undefined && trust !== "disabled" && trust !== "compose") throw new Error("API_TRUST_PROXY must be disabled or compose");
   const host = environment.HOST ?? defaults.host;
   if (!/^[a-zA-Z0-9.:_-]+$/u.test(host)) throw new Error("HOST contains unsupported characters");
   return Object.freeze({
     host,
     port: integer(environment.PORT, "PORT", defaults.port, 1, 65_535),
     corsOrigins: origins(environment.API_CORS_ORIGINS),
-    trustProxy: trust === "loopback" ? "loopback" : false,
+    // The Compose profile assigns this address only to the Nginx service. An
+    // exact source match avoids trusting arbitrary forwarding chains or direct
+    // clients while still preserving the real client identity behind Nginx.
+    trustProxy: trust === "compose" ? "172.30.0.10" : false,
     rateLimitWindowMs: integer(environment.API_RATE_LIMIT_WINDOW_MS, "API_RATE_LIMIT_WINDOW_MS", defaults.rateLimitWindowMs, 1_000, 3_600_000),
     rateLimitMax: integer(environment.API_RATE_LIMIT_MAX, "API_RATE_LIMIT_MAX", defaults.rateLimitMax, 1, 10_000),
     aiConcurrency: integer(environment.API_AI_CONCURRENCY, "API_AI_CONCURRENCY", defaults.aiConcurrency, 1, 128),

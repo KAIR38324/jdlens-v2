@@ -51,15 +51,14 @@ function jsonMediaType(request: FastifyRequest): void {
 }
 
 function safeAudit(audit: AuditSink, event: AuditEvent): void {
-  const token = (value: string | undefined): string | undefined => value ? value.replace(/[^a-zA-Z0-9._:/-]/gu, "_").slice(0, 120) : undefined;
-  const { providerId, model, promptVersion, ...rest } = event;
-  const safeProviderId = token(providerId);
-  const safeModel = token(model);
-  const safePromptVersion = token(promptVersion);
+  const providerIds = new Set(["kimi", "deepseek", "qwen", "glm", "custom"]);
+  const promptVersions = new Set(["2.0.0-prompt.1"]);
+  const { providerId, promptVersion, ...rest } = event;
+  const safeProviderId = providerId && providerIds.has(providerId) ? providerId : undefined;
+  const safePromptVersion = promptVersion && promptVersions.has(promptVersion) ? promptVersion : undefined;
   audit.write({
     ...rest,
     ...(safeProviderId ? { providerId: safeProviderId } : {}),
-    ...(safeModel ? { model: safeModel } : {}),
     ...(safePromptVersion ? { promptVersion: safePromptVersion } : {}),
   });
 }
@@ -179,12 +178,11 @@ function buildAppInternal(options: AppOptions): JdlensApp {
     let status = 500;
     let errorCode: string | undefined;
     let providerId: string | undefined;
-    let model: string | undefined;
     try {
       jsonMediaType(request);
       const body = api01.validateRequest(request.body);
       const invocation = body.provider as { providerId: string; model: string };
-      providerId = invocation.providerId; model = invocation.model;
+      providerId = invocation.providerId;
       const apiKey = bearerKey(request.headers.authorization);
       if (!apiKey) throw new ApiError("AI_KEY_MISSING");
       const response = await api01.test(body, apiKey, abort.controller.signal) as JsonRecord;
@@ -196,7 +194,7 @@ function buildAppInternal(options: AppOptions): JdlensApp {
       return sendError(validator, id, reply, mapped);
     } finally {
       abort.cleanup();
-      safeAudit(audit, { requestId: id, capability: "API-01", status, durationMs: Date.now() - startedAt, ...(errorCode ? { errorCode } : {}), ...(providerId ? { providerId } : {}), ...(model ? { model: model.slice(0, 200) } : {}), promptVersion: "2.0.0-prompt.1" });
+      safeAudit(audit, { requestId: id, capability: "API-01", status, durationMs: Date.now() - startedAt, ...(errorCode ? { errorCode } : {}), ...(providerId ? { providerId } : {}), promptVersion: "2.0.0-prompt.1" });
     }
   });
 
@@ -242,7 +240,7 @@ function buildAppInternal(options: AppOptions): JdlensApp {
       return reply.code(response.statusCode).headers(contractHeaders(id)).send(response.body);
     } finally {
       abort.cleanup();
-      safeAudit(audit, { requestId: id, capability: "API-02", status, durationMs: Date.now() - startedAt, ...(errorCode ? { errorCode } : {}), ...(providerId ? { providerId } : {}), ...(model ? { model: model.slice(0, 200) } : {}), ...(promptVersion ? { promptVersion } : {}), ...(streamEventCount ? { streamEventCount } : {}) });
+      safeAudit(audit, { requestId: id, capability: "API-02", status, durationMs: Date.now() - startedAt, ...(errorCode ? { errorCode } : {}), ...(providerId ? { providerId } : {}), ...(promptVersion ? { promptVersion } : {}), ...(streamEventCount ? { streamEventCount } : {}) });
     }
   });
 
@@ -334,7 +332,7 @@ function buildAppInternal(options: AppOptions): JdlensApp {
         return reply.code(response.statusCode).headers(contractHeaders(id)).send(response.body);
       } finally {
         abort.cleanup();
-        safeAudit(audit, { requestId: id, capability, status, durationMs: Date.now() - startedAt, ...(errorCode ? { errorCode } : {}), ...(providerId ? { providerId } : {}), ...(model ? { model: model.slice(0, 200) } : {}), ...(promptVersion ? { promptVersion } : {}), ...(streamEventCount ? { streamEventCount } : {}) });
+        safeAudit(audit, { requestId: id, capability, status, durationMs: Date.now() - startedAt, ...(errorCode ? { errorCode } : {}), ...(providerId ? { providerId } : {}), ...(promptVersion ? { promptVersion } : {}), ...(streamEventCount ? { streamEventCount } : {}) });
       }
     });
   };
@@ -386,7 +384,7 @@ function buildAppInternal(options: AppOptions): JdlensApp {
         return reply.code(response.statusCode).headers(contractHeaders(id)).send(response.body);
       } finally {
         abort.cleanup();
-        safeAudit(audit, { requestId: id, capability, status, durationMs: Date.now() - startedAt, ...(errorCode ? { errorCode } : {}), ...(providerId ? { providerId } : {}), ...(model ? { model: model.slice(0, 200) } : {}), ...(promptVersion ? { promptVersion } : {}), ...(streamEventCount ? { streamEventCount } : {}) });
+        safeAudit(audit, { requestId: id, capability, status, durationMs: Date.now() - startedAt, ...(errorCode ? { errorCode } : {}), ...(providerId ? { providerId } : {}), ...(promptVersion ? { promptVersion } : {}), ...(streamEventCount ? { streamEventCount } : {}) });
       }
     });
   };
@@ -415,7 +413,7 @@ function buildAppInternal(options: AppOptions): JdlensApp {
         const mapped = abort.reason() === "deadline" ? new ApiError("TIMEOUT") : error instanceof ApiError ? error : new ApiError("INTERNAL_ERROR"); errorCode = mapped.code; status = mapped.definition.httpStatus;
         const response = errorResponse(validator, id, mapped); if (accept.includes("text/event-stream") && reply.sent) { writeSse(reply, aiM4.event(capability, id, streamEventCount++, "failed", { error: (response.body as { error: unknown }).error })); reply.raw.end(); return; }
         return reply.code(response.statusCode).headers(contractHeaders(id)).send(response.body);
-      } finally { abort.cleanup(); safeAudit(audit, { requestId: id, capability, status, durationMs: Date.now() - startedAt, ...(errorCode ? { errorCode } : {}), ...(providerId ? { providerId } : {}), ...(model ? { model: model.slice(0, 200) } : {}), ...(promptVersion ? { promptVersion } : {}), ...(streamEventCount ? { streamEventCount } : {}) }); }
+      } finally { abort.cleanup(); safeAudit(audit, { requestId: id, capability, status, durationMs: Date.now() - startedAt, ...(errorCode ? { errorCode } : {}), ...(providerId ? { providerId } : {}), ...(promptVersion ? { promptVersion } : {}), ...(streamEventCount ? { streamEventCount } : {}) }); }
     });
   };
   registerM4Ai("API-09", "/api/v2/ai/interview/questions::generate", "plan");

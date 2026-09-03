@@ -5,7 +5,6 @@ export type AuditEvent = Readonly<{
   durationMs: number;
   errorCode?: string;
   providerId?: string;
-  model?: string;
   promptVersion?: string;
   streamEventCount?: number;
   requestBytes?: number;
@@ -33,7 +32,6 @@ export class JsonAuditSink implements AuditSink {
       durationMs: event.durationMs,
       ...(event.errorCode ? { errorCode: event.errorCode } : {}),
       ...(event.providerId ? { providerId: event.providerId } : {}),
-      ...(event.model ? { model: event.model } : {}),
       ...(event.promptVersion ? { promptVersion: event.promptVersion } : {}),
       ...(event.streamEventCount !== undefined ? { streamEventCount: event.streamEventCount } : {}),
       ...(event.requestBytes !== undefined ? { requestBytes: event.requestBytes } : {}),

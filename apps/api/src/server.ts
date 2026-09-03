@@ -1,8 +1,11 @@
 import { buildApp } from "./app.js";
+import { InMemoryMetrics, JsonAuditSink } from "./observability.js";
 import { runtimeConfig } from "./runtime.js";
 
 const runtime = runtimeConfig();
-const app = buildApp({ runtime });
+const auditSink = new JsonAuditSink();
+const metricsSink = new InMemoryMetrics();
+const app = buildApp({ runtime, auditSink, metricsSink });
 let shuttingDown = false;
 
 async function shutdown(): Promise<void> {

@@ -9,7 +9,7 @@ services:
     environment:
       HOST: 0.0.0.0
       PORT: "3001"
-      API_TRUST_PROXY: loopback
+      API_TRUST_PROXY: compose
       # Empty by default: the proxy presents a same-origin API.
       API_CORS_ORIGINS: ${API_CORS_ORIGINS:-}
     healthcheck:
@@ -24,6 +24,9 @@ services:
     stop_grace_period: 20s
     security_opt:
       - no-new-privileges:true
+    networks:
+      jdlens_internal:
+        ipv4_address: 172.30.0.20
 
   # The frontend image is intentionally supplied by the frontend/integration
   # release; Backend M5 does not alter apps/web.
@@ -37,6 +40,9 @@ services:
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
+    networks:
+      jdlens_internal:
+        ipv4_address: 172.30.0.30
 
   proxy:
     image: nginx:1.27.4-alpine
@@ -60,3 +66,12 @@ services:
     stop_grace_period: 20s
     security_opt:
       - no-new-privileges:true
+    networks:
+      jdlens_internal:
+        ipv4_address: 172.30.0.10
+
+networks:
+  jdlens_internal:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
