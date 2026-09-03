@@ -35,5 +35,5 @@ export { ContractError, ContractValidationError } from "./errors.js";
 export type { SchemaValidationIssue } from "./errors.js";
 export { SseParser, consumeEventStream } from "./sse.js";
 export type { ConsumeEventStreamOptions, StreamCallbacks, StreamEventWire } from "./sse.js";
-export { SCHEMA_TITLES, assertValid, getValidator, validateSchema } from "./validator.js";
+export { SCHEMA_TITLES, assertValid, getFrozenSchema, getValidator, validateSchema } from "./validator.js";
 export type { SchemaValidationResult } from "./validator.js";

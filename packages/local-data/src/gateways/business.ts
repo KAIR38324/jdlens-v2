@@ -20,12 +20,15 @@
  * typed on BaseEntity, with casts confined to the generic boundary.
  */
 import type { Table } from "dexie";
-import type { BaseEntity } from "@jdlens/domain";
-import { ENTITY_COLLECTION_KEYS } from "@jdlens/domain";
+import type { BaseEntity, EntityCollection } from "@jdlens/domain";
+import { ENTITY_COLLECTION_KEYS, canonicalStringify, emptyEntityCollection } from "@jdlens/domain";
+import { findDanglingReferences } from "@jdlens/domain";
 import type { EntityCollectionKey } from "@jdlens/domain";
+import { SEARCH_INDEX_VERSION, buildSearchTokens, queryTokens } from "@jdlens/domain";
 import { BusinessDatabase, type BusinessDatabaseOptions } from "../db/business.js";
 import {
   createRevisionBroadcaster,
+  type BroadcastHandler,
   type RevisionBroadcaster,
 } from "../broadcast.js";
 import {
@@ -34,12 +37,72 @@ import {
   type EntityValidator,
 } from "../validation.js";
 import type {
+  ApprovedConflict,
   CollectionEntityMap,
   CreateResult,
   EntityRow,
+  RestorePlan,
+  RestoreWriteReport,
   RevisionConflict,
+  SearchDocumentRow,
+  SearchHit,
+  TaskStateRow,
   UpdateResult,
 } from "../types.js";
+
+/**
+ * Thrown when a merge restore's approved conflict plan no longer matches the
+ * current database/backup state — a conflict appeared, vanished or changed
+ * revision after the user confirmed the decisions (F-R3-B01). Thrown either
+ * before any write (plan comparison) or INSIDE the restore transaction
+ * (in-transaction recheck), so the throw aborts the transaction and nothing
+ * persists.
+ */
+export class RestorePlanExpiredError extends Error {
+  readonly differences: string[];
+
+  constructor(differences: string[]) {
+    super(`恢复计划已过期：${differences.join("；")}`);
+    this.name = "RestorePlanExpiredError";
+    this.differences = differences;
+  }
+}
+
+/**
+ * Thrown INSIDE the restore transaction when the post-write verification
+ * (dependency graph, replace-mode counts) fails. The throw aborts the Dexie
+ * transaction, so data, search documents, taskStates and meta all roll back
+ * to the pre-restore world (integration review B-05; F13-AC05).
+ */
+export class RestoreIntegrityError extends Error {
+  constructor(readonly issues: readonly string[]) {
+    super(`Restore verification failed: ${issues.slice(0, 3).join("; ")}`);
+    this.name = "RestoreIntegrityError";
+  }
+}
+
+/**
+ * Thrown by saveTaskStateCAS when the row's current updatedAt does not match
+ * the caller's expectation — another tab/session wrote first. The write is
+ * refused; nothing is overwritten silently (F-R2-B04).
+ */
+export class TaskStateConflictError extends Error {
+  constructor(
+    readonly taskId: string,
+    readonly expectedUpdatedAt: string | null,
+    readonly actualUpdatedAt: string | null,
+  ) {
+    super(
+      `TaskState conflict for ${taskId}: expected updatedAt ${expectedUpdatedAt ?? "(none)"}, found ${actualUpdatedAt ?? "(none)"}`,
+    );
+    this.name = "TaskStateConflictError";
+  }
+}
+
+/** Result of createEntityAndCommitTask (F-R3-B02). */
+export type EntityCommitResult =
+  | { status: "created"; entityId: string }
+  | { status: "exists"; entityId: string };
 
 export interface BusinessGatewayOptions extends BusinessDatabaseOptions {
   /**
@@ -109,6 +172,30 @@ export class BusinessGateway {
     }
   }
 
+  /**
+   * Search-document sync (TRD §5.3): entity writes and their search tokens
+   * commit in the SAME transaction, so the index can never drift from the
+   * authoritative entities. Must be called inside the write transaction.
+   */
+  private async syncSearchDocument(
+    collection: EntityCollectionKey,
+    entity: AnyEntity | null,
+    id?: string,
+  ): Promise<void> {
+    const entityKey = `${collection}:${entity ? entity.meta.id : id}`;
+    if (entity === null) {
+      await this.#db.searchDocuments.delete(entityKey);
+      return;
+    }
+    const tokens = buildSearchTokens(collection, entity);
+    if (tokens.length === 0) {
+      await this.#db.searchDocuments.delete(entityKey);
+      return;
+    }
+    const row: SearchDocumentRow = { entityKey, tokens, updatedAt: this.now() };
+    await this.#db.searchDocuments.put(row);
+  }
+
   /** Broadcasts after the transaction has committed, never inside it. */
   private publishRevision(notice: PendingNotice): void {
     this.broadcaster.publish({
@@ -135,12 +222,13 @@ export class BusinessGateway {
     };
     this.validate(collection, stamped);
     const table = this.table(collection);
-    const result = await this.#db.transaction("rw", table, async () => {
+    const result = await this.#db.transaction("rw", [table, this.#db.searchDocuments], async () => {
       const existing = await table.get(stamped.meta.id);
       if (existing) {
         return { status: "exists", entityId: stamped.meta.id } as const;
       }
       await table.add(toRow(stamped));
+      await this.syncSearchDocument(collection, stamped);
       return { status: "created", entity: stamped } as const;
     });
     if (result.status === "created") {
@@ -155,7 +243,7 @@ export class BusinessGateway {
     baseRevision: number,
   ): Promise<UpdateResult<AnyEntity>> {
     const table = this.table(collection);
-    const result = await this.#db.transaction("rw", table, async (): Promise<UpdateResult<AnyEntity>> => {
+    const result = await this.#db.transaction("rw", [table, this.#db.searchDocuments], async (): Promise<UpdateResult<AnyEntity>> => {
       const stored = await table.get(input.meta.id);
       if (!stored) {
         return { status: "not-found", entityId: input.meta.id };
@@ -183,6 +271,7 @@ export class BusinessGateway {
       };
       this.validate(collection, stamped);
       await table.put(toRow(stamped));
+      await this.syncSearchDocument(collection, stamped);
       return { status: "ok", entity: stamped, revision: stamped.meta.revision };
     });
     if (result.status === "ok") {
@@ -229,10 +318,11 @@ export class BusinessGateway {
   /** Removes an entity by id; returns whether a row was deleted. */
   async remove(collection: EntityCollectionKey, id: string): Promise<boolean> {
     const table = this.table(collection);
-    const removed = await this.#db.transaction("rw", table, async () => {
+    const removed = await this.#db.transaction("rw", [table, this.#db.searchDocuments], async () => {
       const existing = await table.get(id);
       if (!existing) return false;
       await table.delete(id);
+      await this.syncSearchDocument(collection, null, id);
       return true;
     });
     if (removed) {
@@ -289,6 +379,457 @@ export class BusinessGateway {
 
   async setMeta(key: string, value: unknown): Promise<void> {
     await this.#db.meta.put({ key, value });
+  }
+
+  // ---------------------------------------------------------------------
+  // taskStates (TRD §7.1: 表单草稿/长任务, persistent until done/discarded/expired)
+  // ---------------------------------------------------------------------
+
+  /** Upserts a task state row; stamps updatedAt. Payload stays opaque. */
+  async saveTaskState(
+    row: Omit<TaskStateRow, "updatedAt"> & { updatedAt?: string },
+  ): Promise<TaskStateRow> {
+    const stamped: TaskStateRow = { ...row, updatedAt: row.updatedAt ?? this.now() };
+    await this.#db.taskStates.put(stamped);
+    return stamped;
+  }
+
+  /**
+   * Compare-and-swap variant for shared, long-lived task rows (F-R2-B04).
+   * The write commits only when the row's current updatedAt equals
+   * `expectedUpdatedAt` (null = the caller expects the row to not exist).
+   * A mismatch throws TaskStateConflictError — concurrent tabs never
+   * silently overwrite each other. On success the new stamp is strictly
+   * greater than the previous one (millisecond collisions are bumped) and a
+   * taskstate-revision broadcast tells other tabs to go read-only.
+   */
+  async saveTaskStateCAS(
+    row: Omit<TaskStateRow, "updatedAt">,
+    expectedUpdatedAt: string | null,
+  ): Promise<TaskStateRow> {
+    const stamped = await this.#db.transaction("rw", this.#db.taskStates, async () => {
+      const existing = await this.#db.taskStates.get(row.id);
+      const currentStamp = existing?.updatedAt ?? null;
+      if (currentStamp !== expectedUpdatedAt) {
+        throw new TaskStateConflictError(row.id, expectedUpdatedAt, currentStamp);
+      }
+      const nowStamp = this.now();
+      const nextStamp =
+        currentStamp !== null && nowStamp <= currentStamp
+          ? new Date(Date.parse(currentStamp) + 1).toISOString()
+          : nowStamp;
+      const next: TaskStateRow = { ...row, updatedAt: nextStamp };
+      await this.#db.taskStates.put(next);
+      return next;
+    });
+    this.broadcaster.publish({
+      kind: "taskstate-revision",
+      taskKind: stamped.kind,
+      taskId: stamped.id,
+      updatedAt: stamped.updatedAt,
+    });
+    return stamped;
+  }
+
+  /**
+   * CAS delete of a task state row (F-R3-B02). The delete commits only when
+   * the row's current updatedAt equals `expectedUpdatedAt` (null = the caller
+   * expects the row to not exist); a mismatch throws TaskStateConflictError
+   * and the row stays untouched. Returns true when a row was deleted, false
+   * when the row was already gone (expected null). A successful delete
+   * broadcasts taskstate-revision so other tabs drop the draft.
+   */
+  async deleteTaskStateCAS(id: string, expectedUpdatedAt: string | null): Promise<boolean> {
+    const deleted = await this.#db.transaction("rw", this.#db.taskStates, async () => {
+      const existing = await this.#db.taskStates.get(id);
+      const currentStamp = existing?.updatedAt ?? null;
+      if (currentStamp !== expectedUpdatedAt) {
+        throw new TaskStateConflictError(id, expectedUpdatedAt, currentStamp);
+      }
+      if (!existing) return null;
+      await this.#db.taskStates.delete(id);
+      return existing;
+    });
+    if (!deleted) return false;
+    this.broadcaster.publish({
+      kind: "taskstate-revision",
+      taskKind: deleted.kind,
+      taskId: id,
+      updatedAt: this.now(),
+    });
+    return true;
+  }
+
+  /**
+   * Atomic "create entity + commit draft task" for the wizard finish flow
+   * (F-R3-B02): the entity insert, its search document and the task row's
+   * transition to `committed` commit in ONE Dexie transaction, guarded by a
+   * CAS check on the task row's updatedAt (`expectedUpdatedAt`, same
+   * semantics as saveTaskStateCAS — null means the row must not exist).
+   *
+   * - stamp mismatch: throws TaskStateConflictError, nothing is written;
+   * - entity id already exists: returns `{ status: "exists" }` and writes
+   *   NOTHING (the task row keeps its draft status);
+   * - otherwise the entity is stamped (revision 1, fresh timestamps),
+   *   validated INSIDE the transaction (a validation failure rolls back both
+   *   writes), inserted, indexed, and the task row is put as `committed` with
+   *   a strictly increasing updatedAt (millisecond collisions bumped by 1ms).
+   * Only a committed transaction broadcasts (entity-revision +
+   * taskstate-revision).
+   */
+  async createEntityAndCommitTask<K extends EntityCollectionKey>(
+    collection: K,
+    input: CollectionEntityMap[K],
+    task: Pick<TaskStateRow, "id" | "kind" | "payload" | "expiresAt">,
+    expectedUpdatedAt: string | null,
+  ): Promise<EntityCommitResult> {
+    const stamped: AnyEntity = {
+      ...input,
+      meta: {
+        ...input.meta,
+        revision: 1,
+        createdAt: this.now(),
+        updatedAt: this.now(),
+      },
+    };
+    const table = this.table(collection);
+    const result = await this.#db.transaction(
+      "rw",
+      [table, this.#db.taskStates, this.#db.searchDocuments],
+      async () => {
+        const existingTask = await this.#db.taskStates.get(task.id);
+        const currentStamp = existingTask?.updatedAt ?? null;
+        if (currentStamp !== expectedUpdatedAt) {
+          throw new TaskStateConflictError(task.id, expectedUpdatedAt, currentStamp);
+        }
+        const existing = await table.get(stamped.meta.id);
+        if (existing) {
+          return { status: "exists", entityId: stamped.meta.id, committed: null } as const;
+        }
+        this.validate(collection, stamped);
+        const nowStamp = this.now();
+        const nextStamp =
+          currentStamp !== null && nowStamp <= currentStamp
+            ? new Date(Date.parse(currentStamp) + 1).toISOString()
+            : nowStamp;
+        const committed: TaskStateRow = { ...task, status: "committed", updatedAt: nextStamp };
+        await table.add(toRow(stamped));
+        await this.syncSearchDocument(collection, stamped);
+        await this.#db.taskStates.put(committed);
+        return { status: "created", entityId: stamped.meta.id, committed } as const;
+      },
+    );
+    if (result.status === "created" && result.committed) {
+      this.publishRevision({ collection, entity: stamped });
+      this.broadcaster.publish({
+        kind: "taskstate-revision",
+        taskKind: result.committed.kind,
+        taskId: result.committed.id,
+        updatedAt: result.committed.updatedAt,
+      });
+      return { status: "created", entityId: result.entityId };
+    }
+    return { status: "exists", entityId: result.entityId };
+  }
+
+  /**
+   * Subscribes to cross-tab broadcasts (entity/taskState revisions,
+   * data-cleared). Returns an unsubscribe function.
+   */
+  subscribeBroadcast(handler: BroadcastHandler): () => void {
+    return this.broadcaster.subscribe(handler);
+  }
+
+  async getTaskState(id: string): Promise<TaskStateRow | undefined> {
+    return this.#db.taskStates.get(id);
+  }
+
+  async listTaskStates(kind?: TaskStateRow["kind"]): Promise<TaskStateRow[]> {
+    if (kind) {
+      return this.#db.taskStates.where("kind").equals(kind).toArray();
+    }
+    return this.#db.taskStates.toArray();
+  }
+
+  async deleteTaskState(id: string): Promise<boolean> {
+    const existing = await this.#db.taskStates.get(id);
+    if (!existing) return false;
+    await this.#db.taskStates.delete(id);
+    return true;
+  }
+
+  /** Deletes expired rows; returns how many were purged. */
+  async purgeExpiredTaskStates(now: string = this.now()): Promise<number> {
+    const all = await this.#db.taskStates.toArray();
+    const expired = all.filter((row) => row.expiresAt !== null && row.expiresAt < now);
+    if (expired.length === 0) return 0;
+    await this.#db.taskStates.bulkDelete(expired.map((row) => row.id));
+    return expired.length;
+  }
+
+  /**
+   * Resumable tasks of a kind: not expired and not in a terminal status,
+   * most recently updated first (TRD §7.2: refresh restores local state).
+   */
+  async getResumableTaskStates(kind: TaskStateRow["kind"], now: string = this.now()): Promise<TaskStateRow[]> {
+    const TERMINAL = new Set(["committed", "cancelled", "failed", "expired", "completed"]);
+    const rows = await this.listTaskStates(kind);
+    return rows
+      .filter((row) => !TERMINAL.has(row.status))
+      .filter((row) => row.expiresAt === null || row.expiresAt > now)
+      .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+  }
+
+  // ---------------------------------------------------------------------
+  // Local full-text search (searchDocuments store, TRD §5.2/§5.3)
+  // ---------------------------------------------------------------------
+
+  /**
+   * Rebuilds the whole search index from the authoritative entities in one
+   * transaction, then records SEARCH_INDEX_VERSION in meta. This is the
+   * repair path for a corrupted or stale index.
+   */
+  async rebuildSearchIndex(): Promise<number> {
+    const entityTables = ENTITY_COLLECTION_KEYS.map((key) => this.#db.table(key));
+    const tables = [...entityTables, this.#db.searchDocuments, this.#db.meta];
+    let documents = 0;
+    await this.#db.transaction("rw", tables, async () => {
+      await this.#db.searchDocuments.clear();
+      for (const collection of ENTITY_COLLECTION_KEYS) {
+        const rows = (await this.#db.table(collection).toArray()) as AnyRow[];
+        for (const row of rows) {
+          const entity = fromRow(row);
+          const tokens = buildSearchTokens(collection, entity);
+          if (tokens.length === 0) continue;
+          await this.#db.searchDocuments.put({
+            entityKey: `${collection}:${entity.meta.id}`,
+            tokens,
+            updatedAt: this.now(),
+          });
+          documents += 1;
+        }
+      }
+      await this.#db.meta.put({ key: "searchIndexVersion", value: SEARCH_INDEX_VERSION });
+    });
+    return documents;
+  }
+
+  /**
+   * Ensures the index matches the current tokenizer version; rebuilds when
+   * meta.searchIndexVersion is missing or stale. Called lazily by search().
+   */
+  async ensureSearchIndex(): Promise<void> {
+    const version = await this.getMeta("searchIndexVersion");
+    if (version !== SEARCH_INDEX_VERSION) {
+      await this.rebuildSearchIndex();
+    }
+  }
+
+  /** One search hit: the entity plus the collection it lives in. */
+  // (kept as a method result type, see SearchHit in types.ts)
+
+  /**
+   * Local full-text search over name/company/position/body tokens
+   * (TRD §6.4). Every query token must prefix-match a document token.
+   * Archived entities are excluded unless includeArchived is set.
+   */
+  async search(
+    query: string,
+    options: {
+      collections?: readonly EntityCollectionKey[];
+      includeArchived?: boolean;
+      limit?: number;
+    } = {},
+  ): Promise<SearchHit[]> {
+    const needles = queryTokens(query);
+    if (needles.length === 0) return [];
+    await this.ensureSearchIndex();
+
+    // Intersect per-token prefix matches on the *tokens multi-value index.
+    let candidateKeys: Set<string> | undefined;
+    for (const needle of needles) {
+      const rows = await this.#db.searchDocuments.where("tokens").startsWith(needle).toArray();
+      const keys = new Set(rows.map((row) => row.entityKey));
+      candidateKeys =
+        candidateKeys === undefined
+          ? keys
+          : new Set([...candidateKeys].filter((key) => keys.has(key)));
+      if (candidateKeys.size === 0) return [];
+    }
+
+    const allowed = options.collections ? new Set(options.collections) : undefined;
+    const limit = options.limit ?? 100;
+    const hits: SearchHit[] = [];
+    for (const entityKey of candidateKeys ?? []) {
+      const [collection, id] = entityKey.split(":") as [EntityCollectionKey, string];
+      if (allowed && !allowed.has(collection)) continue;
+      if (!ENTITY_COLLECTION_KEYS.includes(collection)) continue;
+      const entity = await this.get(collection, id);
+      if (!entity) continue;
+      if (!options.includeArchived && entity.meta.archivedAt !== null) continue;
+      hits.push({ collection, entity });
+      if (hits.length >= limit) break;
+    }
+    return hits;
+  }
+
+  // ---------------------------------------------------------------------
+  // Backup export/restore write path (TRD §5.5; F13)
+  // ---------------------------------------------------------------------
+
+  /** Reads all ten business collections verbatim for backup export. */
+  async exportEntities(): Promise<EntityCollection> {
+    const result = emptyEntityCollection();
+    for (const key of ENTITY_COLLECTION_KEYS) {
+      (result[key] as BaseEntity[]) = (await this.list(key)) as BaseEntity[];
+    }
+    return result;
+  }
+
+  /**
+   * System-level restore write. Unlike user CRUD this preserves the incoming
+   * ids, revisions and timestamps verbatim (backup identity must survive a
+   * round trip, F13-AC01). Guarantees:
+   * - every incoming entity passes contract validation BEFORE any write;
+   * - merge conflicts are applied only via per-entity, per-revision approvals
+   *   (RestorePlan.approvedConflicts); a missing, stale or leftover approval
+   *   throws RestorePlanExpiredError INSIDE the transaction, so a plan that
+   *   went out of date after the user confirmed it never persists a write
+   *   (F-R3-B01);
+   * - replace mode clears previous business data and writes the package in
+   *   ONE transaction — a failure aborts and leaves old data intact
+   *   (F13-AC05);
+   * - search documents are rebuilt in the same transaction;
+   * - the integrity verification (dependency graph + replace-mode counts)
+   *   also runs INSIDE that transaction: any failure throws
+   *   RestoreIntegrityError, aborting the transaction so entities, search
+   *   index, taskStates and meta all keep their pre-restore state, and no
+   *   success-style broadcast is emitted (integration review B-05).
+   */
+  async restoreEntities(
+    entities: EntityCollection,
+    plan: RestorePlan,
+  ): Promise<RestoreWriteReport> {
+    for (const key of ENTITY_COLLECTION_KEYS) {
+      for (const entity of entities[key]) {
+        this.validate(key, entity as BaseEntity);
+      }
+    }
+
+    const entityTables = ENTITY_COLLECTION_KEYS.map((key) => this.#db.table(key));
+    const tables = [...entityTables, this.#db.searchDocuments, this.#db.taskStates, this.#db.meta];
+    const report: RestoreWriteReport = {
+      inserted: 0,
+      overwritten: 0,
+      skipped: 0,
+      cleared: plan.mode === "replace",
+    };
+    const approved = plan.approvedConflicts ?? [];
+    const consumed = new Set<ApprovedConflict>();
+
+    await this.#db.transaction("rw", tables, async () => {
+      if (plan.mode === "replace") {
+        for (const table of entityTables) await table.clear();
+        await this.#db.searchDocuments.clear();
+        // Stale task states would reference a deleted world; drop them.
+        await this.#db.taskStates.clear();
+      }
+      for (const key of ENTITY_COLLECTION_KEYS) {
+        const table = this.#db.table(key);
+        for (const entity of entities[key]) {
+          if (plan.mode === "merge") {
+            const existing = await table.get(entity.meta.id);
+            if (existing) {
+              const approval = approved.find(
+                (a) => a.collection === key && a.entityId === entity.meta.id,
+              );
+              // Identical content is not a conflict: skip. A matching
+              // approval still counts as consumed so it does not trip the
+              // plan-expiry check below.
+              if (canonicalStringify(fromRow(existing as AnyRow)) === canonicalStringify(entity)) {
+                if (approval) consumed.add(approval);
+                report.skipped += 1;
+                continue;
+              }
+              // Real conflict: the approval must exist and name the EXACT
+              // revision pair the user confirmed. Anything else means the
+              // world moved after confirmation — abort the transaction.
+              if (
+                !approval ||
+                consumed.has(approval) ||
+                approval.existingRevision !== (existing as AnyRow).revision ||
+                approval.incomingRevision !== entity.meta.revision
+              ) {
+                throw new RestorePlanExpiredError([
+                  `${key}/${entity.meta.id}：冲突已变化（本地 revision ${(existing as AnyRow).revision}，备份 revision ${entity.meta.revision}），无匹配的恢复决议`,
+                ]);
+              }
+              consumed.add(approval);
+              if (approval.resolution === "keep-existing") {
+                report.skipped += 1;
+                continue;
+              }
+              report.overwritten += 1;
+            } else {
+              report.inserted += 1;
+            }
+          } else {
+            report.inserted += 1;
+          }
+          await table.put(toRow(entity as AnyEntity));
+          await this.syncSearchDocument(key, entity as AnyEntity);
+        }
+      }
+
+      // In-transaction plan recheck: approvals never consumed correspond to
+      // conflicts that vanished (or whose entity disappeared) after the user
+      // confirmed — the plan is stale, abort everything.
+      if (plan.mode === "merge") {
+        const stale = approved.filter((a) => !consumed.has(a));
+        if (stale.length > 0) {
+          throw new RestorePlanExpiredError(
+            stale.map(
+              (a) => `${a.collection}/${a.entityId}：决议对应的冲突已不存在，恢复计划与当前状态不一致`,
+            ),
+          );
+        }
+      }
+
+      // In-transaction integrity verification: read back the just-written
+      // world and check the dependency graph (and replace-mode counts).
+      // Throwing here aborts the transaction — nothing above persists.
+      const after = emptyEntityCollection();
+      for (const key of ENTITY_COLLECTION_KEYS) {
+        const rows = (await this.#db.table(key).toArray()) as AnyRow[];
+        (after[key] as BaseEntity[]) = rows.map((row) => fromRow(row));
+      }
+      const integrityIssues: string[] = findDanglingReferences(after).map((d) => `dependency: ${d}`);
+      if (plan.mode === "replace") {
+        for (const key of ENTITY_COLLECTION_KEYS) {
+          const expected = (entities[key] ?? []).length;
+          if (after[key].length !== expected) {
+            integrityIssues.push(
+              `counts: ${key} expected ${expected} after replace, got ${after[key].length}`,
+            );
+          }
+        }
+      }
+      if (integrityIssues.length > 0) {
+        throw new RestoreIntegrityError(integrityIssues);
+      }
+
+      // Test-only fault injection point (index/quota/commit failures share
+      // this exact abort path). Runs before the version marker so a throw
+      // rolls back EVERYTHING including search documents and meta.
+      await plan.hooks?.beforeCommit?.(report);
+
+      await this.#db.meta.put({ key: "searchIndexVersion", value: SEARCH_INDEX_VERSION });
+    });
+
+    // Mass change: other tabs must drop in-memory state and reload. Only
+    // reached after a successful commit — a rollback never broadcasts.
+    this.broadcaster.publish({ kind: "data-cleared", scope: "business" });
+    return report;
   }
 
   /** Closes the underlying database and broadcaster. */

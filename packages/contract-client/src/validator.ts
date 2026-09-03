@@ -59,6 +59,17 @@ export function getValidator(title: string): ValidateFunction | undefined {
   return getAjv().getSchema(id);
 }
 
+/**
+ * Returns a DEEP COPY of the raw frozen schema object for a schema title, or
+ * undefined when unknown. Callers may mutate the result freely (the wizard's
+ * relaxed local-validation copy does exactly that); the shared frozen
+ * registry entry can never be altered through this accessor.
+ */
+export function getFrozenSchema(title: string): Record<string, unknown> | undefined {
+  const schema = SCHEMAS[title];
+  return schema ? structuredClone(schema) : undefined;
+}
+
 export interface SchemaValidationResult {
   valid: boolean;
   errors: SchemaValidationIssue[];

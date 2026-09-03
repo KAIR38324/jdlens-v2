@@ -31,6 +31,21 @@ body {
   top: var(--space-2);
 }
 
+/* 减少动效（WCAG 2.3.3）：用户偏好优先，过渡与动画全部降级 */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* 编辑室版式的通用小件 */
 .jd-eyebrow {
   font-family: var(--font-mono);
@@ -50,4 +65,34 @@ body {
   font-size: 11px;
   letter-spacing: 0.08em;
   color: var(--ink-soft);
+}
+
+/* ---- 打印 / PDF 导出（F05）：只输出简历正文，浏览器完成分页 ---- */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  /* 预览页缩放仅是屏幕效果，打印恢复 1:1 */
+  .resume-zoom {
+    transform: none !important;
+    position: static !important;
+  }
+
+  .resume-zoom-outer {
+    width: auto !important;
+    height: auto !important;
+  }
+
+  /* 滚动容器在打印时必须展开全部内容 */
+  .print-area {
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .resume-page {
+    box-shadow: none !important;
+  }
 }

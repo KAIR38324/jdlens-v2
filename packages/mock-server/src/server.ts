@@ -107,6 +107,14 @@ function baseHeaders(req: IncomingMessage): Record<string, string> {
   return {
     "X-Contract-Version": CONTRACT_VERSION,
     "X-Request-Id": echo && echo.length > 0 ? echo : requestIdFor(req),
+    // The mock exists so a browser frontend on another loopback port can call
+    // it during development and E2E; permissive CORS is intentional here.
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers":
+      "Content-Type, Authorization, X-Mock-Scenario, X-Request-Id",
+    // Without this, browser JS cannot read the contract headers from responses.
+    "Access-Control-Expose-Headers": "X-Contract-Version, X-Request-Id",
   };
 }
 
@@ -130,6 +138,13 @@ async function handleRequest(
   const url = new URL(req.url ?? "/", "http://localhost");
   const pathname = url.pathname;
   const method = req.method ?? "GET";
+
+  // Browser preflight for cross-origin dev/E2E calls.
+  if (method === "OPTIONS") {
+    res.writeHead(204, baseHeaders(req));
+    res.end();
+    return;
+  }
 
   if (method === "GET" && (HEALTH_ROUTES as readonly string[]).includes(pathname)) {
     sendJson(

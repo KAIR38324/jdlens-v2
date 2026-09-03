@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NavLink } from "./_components/NavLink";
+import { StorageGate } from "./_components/StorageGate";
+import { ToastProvider } from "./_components/Toast";
 
 export const metadata: Metadata = {
   title: "工作台",
@@ -27,7 +29,7 @@ export default function AppLayout({
   return (
     <div className="min-h-screen bg-paper text-ink md:flex">
       {/* 左侧导航壳（移动端收为底部栏） */}
-      <aside className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-surface md:static md:flex md:min-h-screen md:w-60 md:shrink-0 md:flex-col md:border-t-0 md:border-r">
+      <aside className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-surface md:static md:flex md:min-h-screen md:w-60 md:shrink-0 md:flex-col md:border-t-0 md:border-r">
         <div className="hidden items-baseline justify-between border-b border-hairline px-4 py-4 md:flex">
           <Link
             href="/"
@@ -73,14 +75,16 @@ export default function AppLayout({
             本地优先 · 数据保存在本设备
           </p>
           <p className="mt-1 font-mono text-[10px] tracking-widest text-ink-soft">
-            v2.0.0 · M0
+            v2.0.0 · M1
           </p>
         </div>
       </aside>
 
       {/* 移动端为底部导航栏留出空间 */}
       <main id="main" className="flex-1 pb-16 md:pb-0">
-        {children}
+        <ToastProvider>
+          <StorageGate>{children}</StorageGate>
+        </ToastProvider>
       </main>
     </div>
   );

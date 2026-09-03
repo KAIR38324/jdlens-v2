@@ -9,7 +9,8 @@
  * only expose masked reads, writes and lifecycle operations
  * (M0-Frontend-Contract-Review §5.1/§5.3). Tests may reach the low-level DB
  * classes via intra-package relative imports only.
- * Out of scope for M0: backup ZIP I/O, search tokenization worker, UI logic.
+ * M1 adds: taskStates persistence/recovery, searchDocuments token sync with
+ * rebuild, storage-event broadcast fallback and the backup ZIP flow.
  */
 export {
   BUSINESS_DB_NAME,
@@ -54,12 +55,16 @@ export type {
 
 export {
   LOCAL_DATA_CHANNEL,
+  StorageFallbackBroadcaster,
   createRevisionBroadcaster,
 } from "./broadcast.js";
 export type {
   BroadcastHandler,
   LocalDataBroadcastMessage,
   RevisionBroadcaster,
+  StorageEventLike,
+  StorageEventTargetLike,
+  StorageLike,
 } from "./broadcast.js";
 
 export {
@@ -71,19 +76,60 @@ export type { EntityValidationIssue, EntityValidator } from "./validation.js";
 
 export { META_MIRROR_KEYS } from "./types.js";
 export type {
+  ApprovedConflict,
   CollectionEntityMap,
   CreateExists,
   CreateOk,
   CreateResult,
   EntityCollectionKey,
   EntityRow,
+  MergeResolution,
   MetaRow,
   ProviderConfigMasked,
+  RestoreMode,
+  RestorePlan,
+  RestoreWriteReport,
   RevisionConflict,
   SearchDocumentRow,
+  SearchHit,
   TaskStateRow,
   UpdateConflict,
   UpdateNotFound,
   UpdateOk,
   UpdateResult,
 } from "./types.js";
+
+export { RestorePlanExpiredError, RestoreIntegrityError, TaskStateConflictError } from "./gateways/business.js";
+export type { EntityCommitResult } from "./gateways/business.js";
+
+export {
+  DEFAULT_BACKUP_BUDGETS,
+  BackupArchiveError,
+  BackupBudgetError,
+  parseZipCentralDirectory,
+  readBackupArchive,
+} from "./backup-archive.js";
+export type { BackupBudgets, CentralDirectoryEntry, ParsedZip } from "./backup-archive.js";
+
+export {
+  BACKUP_MANIFEST_PATH,
+  BackupInspectionError,
+  backupEntityPath,
+  backupFileHashKey,
+  exportBackupZip,
+  inspectBackupPackage,
+  inspectBackupZip,
+  packBackupPackage,
+  planBackupConflicts,
+  restoreBackupZip,
+  sha256Hex,
+} from "./backup.js";
+export type {
+  BackupConflict,
+  BackupInspection,
+  BackupPackageInspection,
+  ExportBackupOptions,
+  ExportedBackup,
+  RestoreOptions,
+  RestoreResult,
+} from "./backup.js";

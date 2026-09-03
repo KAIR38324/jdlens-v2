@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { ContractValidationError } from "../errors.js";
-import { SCHEMA_TITLES, assertValid, getValidator, validateSchema } from "../validator.js";
+import { SCHEMA_TITLES, assertValid, getFrozenSchema, getValidator, validateSchema } from "../validator.js";
 
 const FIXTURES_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -28,6 +28,17 @@ describe("schema registry", () => {
     expect(getValidator("API02StreamEvent")).toBeTypeOf("function");
     expect(getValidator("NoSuchSchema")).toBeUndefined();
     expect(() => validateSchema("NoSuchSchema", {})).toThrow(ContractValidationError);
+  });
+
+  it("getFrozenSchema returns a deep copy: mutating it never touches the registry", () => {
+    const first = getFrozenSchema("PartialDate");
+    expect(first).toBeDefined();
+    first!["minLength"] = 999;
+    (first!["properties"] as Record<string, unknown>)["hacked"] = true;
+    const second = getFrozenSchema("PartialDate")!;
+    expect(second).not.toBe(first);
+    expect(second["minLength"]).toBeUndefined();
+    expect((second["properties"] as Record<string, unknown>)["hacked"]).toBeUndefined();
   });
 });
 

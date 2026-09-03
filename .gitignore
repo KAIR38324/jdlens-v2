@@ -29,6 +29,8 @@ pnpm-debug.log*
 public/generated/
 .playwright-cli/
 .playwright-mcp/
+test-results/
+**/test-results/
 
 # Editor and OS files
 .DS_Store
