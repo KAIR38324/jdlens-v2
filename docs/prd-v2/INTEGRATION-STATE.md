@@ -58,8 +58,8 @@
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 已以 merge commit `9d06892` 合入 `main`；工作树保留为只读历史，待统一清理 | 无新任务 | 禁止继续开发或启动 M2+ |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 已以 merge commit `42d3206` 合入 `main`；工作树保留为只读历史，待后续统一清理 | 无新任务 | 禁止继续开发或启动 M4+ |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4` | `codex/backend-m4` | `b98ca26` | GPT 5.6 Terra | Backend M4 已以 merge commit `0faed6f` 合入 `main`；工作树保留为只读历史，待统一清理 | 无新任务 | 禁止继续开发或启动 M5 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m2` | `codex/frontend-m2` | `7d181fb` | Kimi K3 | **IN PROGRESS / UNREVIEWED**；只读观测到干净 HEAD `acfab74` 和 9 个功能提交，尚未收到正式交付、未复审 | `apps/web/**`、前端 domain/local-data/ui/mock/client 必要改动、M2 前端报告/ADR | 冻结契约、后端、F08/F09/F10/F11、Frontend M3+ |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m5` | `codex/backend-m5` | `df59ac2` | GPT 5.6 Terra | **PREPARED / ASSIGNED**；M5 独立工作树、冻结依赖、后端起点门禁和执行提示词已就绪，等待用户交付 Terra 开始 | `apps/api/**`、后端部署/容器/运维材料、M5 报告、必要 manifest/lock | 冻结契约、前端及共享包、其他工作树、跨栈发布结论 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m2` | `codex/frontend-m2` | `7d181fb` | Kimi K3 | **CANDIDATE / UNREVIEWED**；只读观测到干净 HEAD `802765c` 和已提交交付报告，尚未进行独立复审 | `apps/web/**`、前端 domain/local-data/ui/mock/client 必要改动、M2 前端报告/ADR | 冻结契约、后端、F08/F09/F10/F11、Frontend M3+ |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m5` | `codex/backend-m5` | `df59ac2` | GPT 5.6 Terra | **CHANGES_REQUIRED**；候选 `361a5df` 工程门禁全绿，但首审登记 M5-A01～A04：日志/Key、代理限流身份、bucket 无硬上限、代理误伤 10 MiB 文件 | `apps/api/**`、后端部署/容器/运维材料、M5 报告；R1 只修登记项 | 冻结契约、前端及共享包、其他工作树、跨栈发布结论 |
 
 所有权规则：
 
@@ -77,10 +77,10 @@
 | Backend M1 | **PASS / MERGED** | API-02、Provider/Prompt、SSE/取消、安全与隐私基线已进入 `main`；报告在 `82b9d54` 关闭为 PASS |
 | Frontend M1 | **PASS / MERGED / FEATURE-COMPLETE** | R4 候选 `6e52db1` 关闭最后两项数据丢失竞态，并以 merge commit `9d06892` 合入 `main`；合并后冻结契约、强制无缓存根门禁和定向 Playwright 全绿。见 `M1-Frontend-Integration-Review-R5.md` |
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
-| Frontend M2 | **IN PROGRESS / UNREVIEWED** | Kimi 已在 `codex/frontend-m2` 推进至干净 HEAD `acfab74`，当前可见 9 个功能提交；尚未收到正式交付，功能声明与门禁均未复审，不得合并或启动 Frontend M3 |
+| Frontend M2 | **CANDIDATE / UNREVIEWED** | Kimi 已推进至干净 HEAD `802765c` 并提交 `M2-Frontend-Delivery-Report.md`；尚未进行独立复审，不得采信 PASS、合并或启动 Frontend M3 |
 | Backend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 候选 `076b853` 已关闭三项登记 A 类事实安全阻塞，并以 merge commit `42d3206` 合入 `main`；合并后冻结契约与强制无缓存根门禁再次全绿。见 `M3-Backend-Integration-Review-R5.md` |
 | Backend M4 | **PASS / MERGED / FEATURE-COMPLETE** | 候选 `4b8aa77` 已关闭最后的 M4-A03-E1，并以 merge commit `0faed6f` 合入 `main`；合并后定向测试、eval、冻结契约及强制无缓存根门禁全部通过。见 `M4-Backend-Integration-Review-R3.md` |
-| Backend M5 | **PREPARED / ASSIGNED** | 用户已授权；从干净且验证通过的 `main@df59ac2` 创建 `codex/backend-m5`，冻结依赖安装成功，contracts、API lint/typecheck、82/82 tests、49/49 contract tests、build 与清洁检查通过；执行提示词为 `M5-Backend-Execution-Prompt.md`，等待 Terra 开始 |
+| Backend M5 | **CHANGES_REQUIRED** | 首轮候选 `361a5df` 的 contracts、API 87/87、contract 49/49、三组 eval 和强制无缓存根门禁通过；但真实复现可选审计链记录跨字段 Key、Compose 把所有客户端折叠为代理 IP、限流表可越过 20,000 无限增长、Nginx 2 MiB 阻断合法 10 MiB 文件。见 `M5-Backend-Integration-Review.md` |
 | Frontend M3+ | **NOT STARTED** | 不得由 Frontend M1 自动延伸 |
 
 `PREPARED / ASSIGNED` 只表示工作树和提示词已就绪，不代表外部模型已经开始运行或已有交付。
@@ -386,7 +386,7 @@ Terra 在 `codex/backend-m3@076b853` 交付单提交 R4 返修。集成负责人
 
 预期报告：`docs/prd-v2/M2-Frontend-Delivery-Report.md`
 
-### 6.5 Terra：Backend M5（已准备，等待开始）
+### 6.5 Terra：Backend M5（首审阻塞，等待一次性定向返修）
 
 范围：
 
@@ -401,6 +401,8 @@ Terra 在 `codex/backend-m3@076b853` 交付单提交 R4 返修。集成负责人
 禁止：`packages/contracts/**`、`apps/web/**`、所有前端/共享包、其他工作树、账号/数据库/session/持久队列/Key 池/公共 Key、默认外部遥测、跨栈 UAT 或发布通过声明。
 
 预期报告：`docs/prd-v2/M5-Backend-Delivery-Report.md`、`docs/prd-v2/M5-Backend-Hardening-Report.md`
+
+首审裁决：`CHANGES_REQUIRED`。返修范围锁定为 M5-A01～A04：隐私安全且真实接通的日志/指标、Compose 代理后的正确客户端限流身份、当前窗口 bucket 的真实硬上限、API-03 10 MiB 文件与 JSON 2 MiB 的代理分路上限。Docker 本机不可用继续作为明确待验项，不另行扩大审查。详见 `M5-Backend-Integration-Review.md` 与 `M5-Backend-Rework-Prompt-R1.md`。
 
 ## 7. 冻结契约不变量
 
@@ -527,7 +529,10 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] 主持人对 `4b8aa77` 完成 M4-A03-E1 最终定向复审和完整门禁；裁决 `PASS / FEATURE-COMPLETE / REVIEWED`，不再扩审。
 - [x] 在最新干净 `main` 以 `--no-ff` 合并 Backend M4，merge commit `0faed6f`；合并后冻结契约、M4 定向行为、eval、强制无缓存根门禁和禁区检查全部通过。
 - [x] 用户授权启动 Backend M5；从 `main@df59ac2` 创建 `codex/backend-m5` / `JDLENS-V2-backend-m5`，安装冻结依赖并验证后端起点。
-- [ ] 用户把 `M5-Backend-Execution-Prompt.md` 交给 GPT 5.6 Terra；Terra 只在指定工作树完成 Backend M5，提交候选后停止，不修改 main、不合并、不 push、不部署。
+- [x] 用户把 `M5-Backend-Execution-Prompt.md` 交给 GPT 5.6 Terra；Terra 在指定工作树交付候选 `361a5df`，工作树干净。
+- [x] 主持人完成 Backend M5 首轮独立深审；工程门禁全绿，但登记 M5-A01～A04，裁决 `CHANGES_REQUIRED`。
+- [ ] 用户把 `M5-Backend-Rework-Prompt-R1.md` 交给原 GPT 5.6 Terra；Terra 只修四项登记 A 类，提交新候选后停止。
+- [ ] 对 Kimi 的 Frontend M2 候选 `802765c` 进行独立复审；在主持人裁决前不得合并或启动 Frontend M3。
 
 ## 11. 关键文件索引
 
@@ -569,6 +574,8 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - Backend M4 最终定向复审收口：`docs/prd-v2/M4-Backend-Integration-Review-R3.md`
 - Frontend M2 执行提示词：`docs/prd-v2/M2-Frontend-Execution-Prompt.md`
 - Backend M5 执行提示词：`docs/prd-v2/M5-Backend-Execution-Prompt.md`
+- Backend M5 首轮集成复审：`docs/prd-v2/M5-Backend-Integration-Review.md`
+- Backend M5 一次性定向返修提示词：`docs/prd-v2/M5-Backend-Rework-Prompt-R1.md`
 - 冻结契约：`packages/contracts/`
 
 ## 12. 状态变更日志
@@ -700,3 +707,9 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - M5 新工作树完成 `pnpm install --frozen-lockfile`；起点 contracts 12 API / 107 Schema / 118 fixture、API lint/typecheck、82/82 tests、49/49 contract tests、build、`git diff --check` 与工作区清洁全部通过。
 - 新增 `M5-Backend-Execution-Prompt.md`，锁定资源治理、限流/并发、CORS/健康/可观测性、Docker/Compose、依赖安全、容量证据和后端积压处置；明确禁止冻结契约、前端/共享包、服务端业务状态和跨栈发布冒领。工作树与提示词已准备，等待用户交给 GPT 5.6 Terra 开始。
 - 同轮只读核对确认 Kimi 的 Frontend M2 已推进到干净 HEAD `acfab74`，包含 9 个可见功能提交；尚未收到正式交付，故只登记为 `IN PROGRESS / UNREVIEWED`，未复审、未合并、未启动 Frontend M3。
+- 接收 Terra Backend M5 候选 `361a5df` 与两份报告；确认四个提交、禁止目录零改动和候选工作区干净。Docker 在本机不可用，候选诚实标记容器 smoke 未执行。
+- 独立复跑 contracts、API lint/typecheck/build、87/87 tests、49/49 contract tests、`eval:m2` 33/33、`eval:m3` 56/56、`eval:m4` 21/21 和 `TURBO_FORCE=true pnpm run check`；全部工程门禁通过且 0 cached。
+- 真实路由证明把同一合成 Key 放入 Authorization 与 model 后，审计事件仍包含完整 Key；生产 `server.ts` 又未接入交付的日志/指标适配器。用 Docker bridge 对端和不同 XFF 重放时，两名客户端共享一个限流桶。
+- 直接调用生产 admission 证明同一窗口 25,050 个地址留下 25,050 个 bucket，没有硬上限；静态部署检查确认 Nginx server 级 2 MiB 限制会阻断 API-03 的合法 10 MiB 文件预算。
+- Backend M5 首审裁决 `CHANGES_REQUIRED`，登记 M5-A01～A04 并生成一次性定向返修提示词；下一轮只验证四项及直接回归，不重新打开 M1–M4 或无限词表审查。
+- 并行只读核对发现 Kimi Frontend M2 已提交至干净 `802765c`，包含交付报告；状态提升为 `CANDIDATE / UNREVIEWED`，尚未采信、复审或合并。
