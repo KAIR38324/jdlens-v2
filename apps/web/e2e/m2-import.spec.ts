@@ -113,7 +113,10 @@ test.describe("F03 文件导入", () => {
     await expect(page.getByText(/AI 提供方暂时不可用/)).toBeVisible({ timeout: 15000 });
     await page.getByRole("button", { name: "进入人工归类（保留原文）" }).click();
     await expect(page.getByText(/解析原文（1 块/)).toBeVisible();
-    await expect(page.getByText("林示例 后端工程师 TypeScript")).toBeVisible();
+    // 人工归类路径下同一文本同时出现在原文块与待归类片段中：限定到原文区。
+    await expect(
+      page.getByLabel("解析原文", { exact: true }).getByText("林示例 后端工程师 TypeScript"),
+    ).toBeVisible();
     // 全部原文块进入待归类片段，不静默丢失
     await expect(page.getByText(/待归类片段（1，待处理 1）/)).toBeVisible();
   });
@@ -199,7 +202,10 @@ test.describe("F03 文件导入", () => {
     await page.getByRole("button", { name: "继续上次导入" }).click();
     // 不再请求解析，直接从 parseResult/reviewDraft 恢复
     await expect(page.getByText(/解析原文（1 块/)).toBeVisible();
-    await expect(page.getByText("林示例 后端工程师 TypeScript")).toBeVisible();
+    // 人工归类路径下同一文本同时出现在原文块与待归类片段中：限定到原文区。
+    await expect(
+      page.getByLabel("解析原文", { exact: true }).getByText("林示例 后端工程师 TypeScript"),
+    ).toBeVisible();
     await expect(page.getByLabel(/母版名称/)).toHaveValue("resume");
   });
 });

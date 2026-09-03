@@ -15,7 +15,6 @@ import type {
   Resume,
   ResumeContent,
   ResumeStructureResult,
-  TextBlock,
 } from "@jdlens/contract-client/generated";
 import { ContractError } from "@jdlens/contract-client";
 import { createImportTask, emptyResumeContent, transitionImportTask } from "@jdlens/domain";

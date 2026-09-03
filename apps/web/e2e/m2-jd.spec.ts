@@ -33,7 +33,8 @@ async function createJdViaPaste(
   if (input.title) await page.getByLabel("岗位标题").fill(input.title);
   if (input.company) await page.getByLabel("公司").fill(input.company);
   await page.getByRole("button", { name: "保存 JD" }).click();
-  await page.waitForURL(/\/app\/jds\/[^/]+$/);
+  // 详情页 id 是 UUID；/[^/]+/ 会误匹配创建页 /app/jds/new 本身，导致等待提前返回。
+  await page.waitForURL(/\/app\/jds\/(?!new)[^/?]+$/);
   const match = page.url().match(/\/app\/jds\/([^/?]+)/);
   expect(match).toBeTruthy();
   return match![1]!;
@@ -48,6 +49,12 @@ test.describe("F07 JD 创建与分析", () => {
       company: "合成招聘公司",
     });
 
+    // AI 通道：预置 provider + 流式 fixture 场景（保存已在无 AI 状态下完成）。
+    // 未配置 AI 时详情页展示设置引导而非分析按钮，因此先 seed 再断言按钮。
+    await setScenario(page, "api-06-stream-complete");
+    await seedAiProvider(page);
+    await page.reload();
+
     // 详情页：原文/画像/关联三 tab 可经 URL 恢复。
     await expect(page.getByRole("tab", { name: "原文" })).toBeVisible();
     await page.getByRole("tab", { name: "画像" }).click();
@@ -55,16 +62,13 @@ test.describe("F07 JD 创建与分析", () => {
     // 粘贴保存后 parseStatus=raw：分析按钮存在。
     await expect(page.getByRole("button", { name: "开始分析" })).toBeVisible();
 
-    // AI 通道：预置 provider + 流式 fixture 场景。
-    await setScenario(page, "api-06-stream-complete");
-    await seedAiProvider(page);
-    await page.reload();
-
     await page.getByRole("button", { name: "开始分析" }).click();
     // 差异审核视图（F07-AC05：结果不直接写入 JD）。
     const review = page.getByRole("dialog", { name: "分析结果差异审核" });
     await expect(review).toBeVisible({ timeout: 20000 });
     // 本次粘贴的标题/公司是 source=user：受保护提示出现。
+    // 粘贴值与 fixture 候选相同 → 行默认被「仅显示变化」过滤，先展开未变化字段。
+    await review.getByLabel("显示未变化的字段").check();
     await expect(review.getByText(/已保留我的修改/).first()).toBeVisible();
 
     await page.getByRole("button", { name: /全部采纳/ }).click();
@@ -90,7 +94,7 @@ test.describe("F07 JD 创建与分析", () => {
     await expect(page.getByLabel(/岗位标题/)).toHaveValue("后端工程师");
     await page.getByLabel(/公司/, { exact: true }).fill("合成招聘公司");
     await page.getByRole("button", { name: "确认并保存" }).click();
-    await page.waitForURL(/\/app\/jds\/[^/]+$/);
+    await page.waitForURL(/\/app\/jds\/(?!new)[^/?]+$/);
     await expect(page.getByRole("heading", { name: "后端工程师" })).toBeVisible();
   });
 
@@ -116,7 +120,7 @@ test.describe("F07 JD 创建与分析", () => {
     await expect(page.getByText("确认抓取结果")).toBeVisible({ timeout: 15000 });
     await page.getByLabel(/公司/, { exact: true }).fill("合成招聘公司");
     await page.getByRole("button", { name: "确认并保存" }).click();
-    await page.waitForURL(/\/app\/jds\/[^/]+$/);
+    await page.waitForURL(/\/app\/jds\/(?!new)[^/?]+$/);
     const firstUrl = page.url();
 
     // 同 URL（带追踪参数与大小写差异）再次创建 → 重复提示。
@@ -139,12 +143,14 @@ test.describe("F07 JD 创建与分析", () => {
 
   test("5. source=user 字段在重新分析差异中默认保留", async ({ page }) => {
     await setScenario(page, "api-06-stream-complete");
-    await seedAiProvider(page);
+    // seedAiProvider 需要页面已加载（about:blank 上 IndexedDB 不可用）；
+    // 先走无 AI 的粘贴保存，再 seed 并刷新让详情页检测到 AI 配置。
     await createJdViaPaste(page, {
       rawText: "后端工程师 合成招聘公司 负责 Node.js 服务开发。",
       title: "我的自定义标题",
       company: "合成招聘公司",
     });
+    await seedAiProvider(page);
     await page.reload();
 
     await page.getByRole("button", { name: "开始分析" }).click();
