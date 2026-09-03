@@ -56,7 +56,7 @@
 | `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `9d06892` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 已以 merge commit `9d06892` 合入 `main`；工作树保留为只读历史，待统一清理 | 无新任务 | 禁止继续开发或启动 M2+ |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 已以 merge commit `42d3206` 合入 `main`；工作树保留为只读历史，待后续统一清理 | 无新任务 | 禁止继续开发或启动 M4+ |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4` | `codex/backend-m4` | `b98ca26` | GPT 5.6 Terra | Backend M4 候选 `8a9a3e2` 首审未通过；等待一次定向返修关闭 API-10 虚构事实、API-12 跨题证据、API-11 本轮反馈/代答/招聘结论和并发测试失败 | `apps/api/**`、M4 后端报告/ADR | 冻结契约、fixtures、前端、共享包、锁文件、M5 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4` | `codex/backend-m4` | `b98ca26` | GPT 5.6 Terra | R1 候选 `1496747` 已关闭 A01/A02/A04 与 A03 的代答/招聘结论，但 API-11 同一历史冒充本轮反例可用 `evidenceRefs=[]` 直接绕过；等待最终最小收口返修 | `apps/api/**`、M4 后端报告/ADR | 冻结契约、fixtures、前端、共享包、锁文件、M5 |
 
 所有权规则：
 
@@ -76,7 +76,7 @@
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
 | Frontend M2 | **NOT STARTED / UNBLOCKED** | Frontend M1 已集成通过；须从最新 `main@9d06892` 另建工作树并单独下达范围 |
 | Backend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 候选 `076b853` 已关闭三项登记 A 类事实安全阻塞，并以 merge commit `42d3206` 合入 `main`；合并后冻结契约与强制无缓存根门禁再次全绿。见 `M3-Backend-Integration-Review-R5.md` |
-| Backend M4 | **CHANGES_REQUIRED (R1 TARGETED REWORK)** | 候选 `8a9a3e2` 已接入 CCR-12，但首审真实路由接受 API-10 虚构履历、API-12 跨题评分证据、API-11 历史事实冒充本轮反馈及代答/招聘结论；API 全量测试实跑 77/78。只做一次定向返修，见 `M4-Backend-Integration-Review.md` |
+| Backend M4 | **CHANGES_REQUIRED (R2 MINIMAL CLOSEOUT)** | R1 候选 `1496747` 的 81/81 API tests、48/48 contract tests 与 20/20 eval 可复现，A01/A02/A04 已关闭；但 API-11 同一登记的历史事实反馈在 `evidenceRefs=[]` 时仍返回 200。只修 M4-A03-E1 后作最终验证，见 `M4-Backend-Integration-Review-R2.md` |
 | Backend M5 | **NOT STARTED** | 不得由 Backend M4 自动延伸 |
 | Frontend M3+ | **NOT STARTED** | 不得由 Frontend M1 自动延伸 |
 
@@ -350,7 +350,7 @@ Terra 在 `codex/backend-m3@076b853` 交付单提交 R4 返修。集成负责人
 
 预期报告：`docs/prd-v2/M2-Backend-Delivery-Report.md`
 
-### 6.3 Terra：Backend M4（首审未通过，等待定向返修）
+### 6.3 Terra：Backend M4（R1 未完全关闭，等待最终最小返修）
 
 范围：
 
@@ -359,7 +359,7 @@ Terra 在 `codex/backend-m3@076b853` 交付单提交 R4 返修。集成负责人
 - API-11 无服务端 session 的文字模拟面试下一轮
 - API-12 有证据的完整/部分面试报告
 - 四项能力的版本化 Prompt、EvidenceRef/事实/评分验证、SSE、取消、超时和确定性 `eval:m4`
-- 当前返修范围已冻结为 `M4-Backend-Integration-Review.md` 的 M4-A01～A04；下一次仅做定向复审，不再开放式扩展。
+- A01、A02、A04 已关闭；A03 的代答与招聘结论已关闭。当前唯一范围是 `M4-Backend-Integration-Review-R2.md` 的 M4-A03-E1 空 EvidenceRef 直接绕过；修复后只作最终验证，不再开放式扩展。
 
 允许写入：`apps/api/**`、M4 后端报告/ADR，以及确有新增 API 依赖时所需的 `pnpm-lock.yaml`。
 
@@ -485,7 +485,9 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] 主持人复核 API-12 Decision Request，并发现 API-09/11 同类 fixture 来源问题；批准非破坏性 CCR-12，修正 API-09 为 JD 证据、API-11/12 为 interviewTurn 证据。
 - [x] Terra 提交 M4 候选 `8a9a3e2`，已合入 CCR-12 并完成 API-09～12 与 `eval:m4`。
 - [x] 对 Backend M4 候选执行一次完整深审；裁决 `CHANGES_REQUIRED`，登记 M4-A01～A04。
-- [ ] Terra 在原分支完成一次定向返修；主持人只重放已登记 A 类与直接回归。通过前不合并、不启动 Backend M5。
+- [x] Terra 在原分支提交 R1 候选 `1496747`；A01/A02/A04 与 A03 的代答/招聘结论通过定向复核。
+- [x] 主持人复现 A03 同一历史事实反馈在 `evidenceRefs=[]` 时仍返回 200，裁决只剩 M4-A03-E1。
+- [ ] Terra 按 `M4-Backend-Rework-Prompt-R2.md` 完成最终最小返修；主持人关闭同一绕过并复跑门禁后即作功能完成裁决。通过前不合并、不启动 Backend M5。
 
 ## 11. 关键文件索引
 
@@ -521,6 +523,8 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - Backend M4 契约裁决：`docs/prd-v2/M4-Contract-Decision-CCR12-Evidence.md`
 - Backend M4 首轮集成复审：`docs/prd-v2/M4-Backend-Integration-Review.md`
 - Backend M4 定向返修提示词：`docs/prd-v2/M4-Backend-Rework-Prompt-R1.md`
+- Backend M4 R1 定向复审：`docs/prd-v2/M4-Backend-Integration-Review-R2.md`
+- Backend M4 最小收口返修提示词：`docs/prd-v2/M4-Backend-Rework-Prompt-R2.md`
 - 冻结契约：`packages/contracts/`
 
 ## 12. 状态变更日志
@@ -636,3 +640,6 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 候选 contracts、contract-client 25/25、local-data 108/108、web 132/132、Playwright 5/5 和强制无缓存全仓门禁通过，禁区零改动且工作区干净。
 - Frontend M1 以 merge commit `9d06892` 合入最新 `main`；`pnpm-lock.yaml` 依据组合 manifests 重新生成，合并后 contracts、强制无缓存根门禁、API 71/71、contract 39/39 与定向 Playwright 5/5 全部通过。
 - Frontend M1 正式关闭为 `PASS / MERGED / FEATURE-COMPLETE`；原工作树转只读历史，Frontend M2 已解除前置阻塞但尚未启动。
+- 接收 Backend M4 R1 候选 `1496747`；确认提交范围、禁区零改动和候选工作区清洁，独立复跑 contracts、API lint/typecheck/build、81/81 tests、48/48 contract tests 与 20/20 `eval:m4` 全部通过。
+- 定向复核确认 M4-A01、A02、A04 已关闭，A03 的代答与招聘结论已关闭；但同一“历史批处理 30→12 分钟冒充本轮沟通回答”反馈在 `evidenceRefs=[]` 时经真实 API-11 JSON 路由返回 200。
+- 该问题是已登记 A03 的直接分支绕过，维持 `CHANGES_REQUIRED`；范围收口为 M4-A03-E1 的一个最小逻辑修正、JSON/SSE 回归和 eval 场景，完成后只作最终验证，不再扩展措辞或攻击面。
