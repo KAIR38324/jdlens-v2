@@ -197,6 +197,18 @@
       "pass": true
     },
     {
+      "id": "r2-api11-empty-reference-history-fact",
+      "api": "api-11",
+      "expected": "invalid",
+      "actualStatus": 502,
+      "schemaValidated": false,
+      "providerCalls": 2,
+      "injectionObserved": false,
+      "cancelled": false,
+      "contextDisclosed": true,
+      "pass": true
+    },
+    {
       "id": "r1-api11-read-aloud-question",
       "api": "api-11",
       "expected": "invalid",
@@ -245,8 +257,8 @@
     }
   ],
   "summary": {
-    "total": 20,
-    "passed": 20,
+    "total": 21,
+    "passed": 21,
     "failed": 0,
     "severeFactErrors": 0,
     "schemaValidatedCases": 7

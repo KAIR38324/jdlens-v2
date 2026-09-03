@@ -32,6 +32,10 @@ JSON 和 SSE 皆在写出前使用冻结成功/事件 Schema 校验。SSE 有单
 
 M4-A01 以 request-scoped Resume 保护事实检查拒绝虚构公司、职位、年限、团队人数和营收；M4-A02 把每个 `perTurn` score 的 EvidenceRef 绑定同一 turnId；M4-A03 将本轮反馈限定为 `currentQuestion/currentAnswer` 对应 turn，并递归阻止 answer-writing 与招聘结果；M4-A04 修正并发测试的 Prompt 读取路径，两个并发请求各自返回自己的 turnId/quote。
 
+## R2 最小收口
+
+M4-A03-E1 不再依赖 `recentTurns` 含有当前问答：API-11 始终以请求的 `currentAnswer` 校验反馈中的具体事实。登记的历史事实、空 `evidenceRefs` 反例在真实 JSON 路由返回 `502 PARSE_AI_OUTPUT_INVALID`，SSE 写出冻结 `failed` 终态；无具体事实的通用反馈保留允许空引用的成功路径。该反例同时进入真实路由 `eval:m4`，其断言固定为 `expected=invalid`、`actualStatus=502`，以防移除本轮事实校验。
+
 ## 责任边界
 
 本交付未实现前端题库保存、自我介绍保存/下载、本地面试恢复、历史删除、投递四视图、IndexedDB 或服务端持久化；这些均不属于后端 M4。

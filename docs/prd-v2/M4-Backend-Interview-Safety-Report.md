@@ -17,3 +17,5 @@
 结构修复最多一次，修复输入限长且包含结构化错误摘要；成功结果会重新经过 Schema、EvidenceRef、事实/评分、引用和招聘结论验证。离线评测不代表真实 Provider 的线上质量。
 
 R1 复现并关闭首审登记 M4-A01～A04：虚构履历、跨题评分、历史回答冒充本轮反馈、明确代答、招聘机会结论和并发 Prompt 读取错误均有真实 Fastify 回归。
+
+R2 关闭 M4-A03-E1 的空引用绕过：本轮反馈事实检查无条件以 `currentAnswer` 为源，`recentTurns` 仅是历史上下文。历史数字事实配合空 `evidenceRefs` 在 JSON 和 SSE 路由均 fail-closed；不含具体事实的通用反馈仍允许空引用。
