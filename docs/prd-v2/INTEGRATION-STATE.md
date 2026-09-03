@@ -34,7 +34,7 @@
 
 - 路径：`C:\Users\KAIR\Desktop\JDLENS-V2`
 - 分支：`main`
-- 最近验证的代码基线：`42d3206`（`merge: integrate backend M3`）
+- 最近验证的代码基线：`9d06892`（`merge: integrate frontend M1`）
 - 当前 HEAD：以 `git rev-parse HEAD` 为准；状态记录提交会位于上述代码基线之后
 - 远端：**未配置**
 - 当前状态：干净
@@ -53,8 +53,8 @@
 
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
-| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `42d3206` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 候选 `437cd03` 四审未通过；只剩损坏草稿清理 CAS 与创建期间写入冻结两项 A 类竞态，等待最后一次定向返修 | 前端工作域、必要前端包、M1 前端报告 | `packages/contracts/**`、`apps/api/**`、M2+ |
+| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `9d06892` | 集成负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 已以 merge commit `9d06892` 合入 `main`；工作树保留为只读历史，待统一清理 | 无新任务 | 禁止继续开发或启动 M2+ |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 已以 merge commit `42d3206` 合入 `main`；工作树保留为只读历史，待后续统一清理 | 无新任务 | 禁止继续开发或启动 M4+ |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4` | `codex/backend-m4` | `b98ca26` | GPT 5.6 Terra | Backend M4 候选 `8a9a3e2` 首审未通过；等待一次定向返修关闭 API-10 虚构事实、API-12 跨题证据、API-11 本轮反馈/代答/招聘结论和并发测试失败 | `apps/api/**`、M4 后端报告/ADR | 冻结契约、fixtures、前端、共享包、锁文件、M5 |
 
@@ -72,9 +72,9 @@
 | Contract M0 | **PASS / FROZEN + CCR-12 ERRATUM** | `2.0.0`；12 APIs、107 Schemas、118 fixtures；API-09/11/12 EvidenceRef fixture 来源绑定已作非破坏性勘误，见 `M4-Contract-Decision-CCR12-Evidence.md` |
 | Frontend M0 | **PASS / MERGED** | `codex/frontend-m0` 已快进合入 `main`；收口 HEAD `e58b488`；见 `M0-Frontend-Delivery-Report.md` |
 | Backend M1 | **PASS / MERGED** | API-02、Provider/Prompt、SSE/取消、安全与隐私基线已进入 `main`；报告在 `82b9d54` 关闭为 PASS |
-| Frontend M1 | **CHANGES_REQUIRED (R4 / FINAL TARGETED REWORK)** | 候选 `437cd03` 已关闭 R3 原四项与质量清单；四审仅剩损坏草稿无条件删除、创建等待期仍可编辑两项数据丢失竞态。下一次只做定向复审，关闭即进入合并；见 `M1-Frontend-Integration-Review-R4.md` |
+| Frontend M1 | **PASS / MERGED / FEATURE-COMPLETE** | R4 候选 `6e52db1` 关闭最后两项数据丢失竞态，并以 merge commit `9d06892` 合入 `main`；合并后冻结契约、强制无缓存根门禁和定向 Playwright 全绿。见 `M1-Frontend-Integration-Review-R5.md` |
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
-| Frontend M2 | **NOT STARTED** | 必须等待 Frontend M1 集成通过后另行下达范围 |
+| Frontend M2 | **NOT STARTED / UNBLOCKED** | Frontend M1 已集成通过；须从最新 `main@9d06892` 另建工作树并单独下达范围 |
 | Backend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 候选 `076b853` 已关闭三项登记 A 类事实安全阻塞，并以 merge commit `42d3206` 合入 `main`；合并后冻结契约与强制无缓存根门禁再次全绿。见 `M3-Backend-Integration-Review-R5.md` |
 | Backend M4 | **CHANGES_REQUIRED (R1 TARGETED REWORK)** | 候选 `8a9a3e2` 已接入 CCR-12，但首审真实路由接受 API-10 虚构履历、API-12 跨题评分证据、API-11 历史事实冒充本轮反馈及代答/招聘结论；API 全量测试实跑 77/78。只做一次定向返修，见 `M4-Backend-Integration-Review.md` |
 | Backend M5 | **NOT STARTED** | 不得由 Backend M4 自动延伸 |
@@ -317,7 +317,7 @@ Terra 在 `codex/backend-m3@076b853` 交付单提交 R4 返修。集成负责人
 
 ## 6. 当前并行任务的硬边界
 
-### 6.1 Kimi：Frontend M1
+### 6.1 Kimi：Frontend M1（已完成并合并）
 
 范围：
 
@@ -435,9 +435,9 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 
 - V2 仓库目前没有 Git remote；任何“已 push”声明都必须视为不真实，除非先由用户授权并配置远端。
 - `C:\Users\KAIR\Desktop\JDLENS-V2-frontend`、`C:\Users\KAIR\Desktop\JDLENS-V2-backend` 和 `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m2` 已不在 `git worktree list`，只是 Windows 删除失败后的非 Git 残余目录，可由用户通过资源管理器删除。
-- 不得删除或误用活跃功能目录 `JDLENS-V2-frontend-m1` 与 `JDLENS-V2-backend-m3`。
+- 不得误用已关闭的历史工作树 `JDLENS-V2-frontend-m1`、`JDLENS-V2-backend-m3`；清理前保持只读。
 - 旧救援仓库 `JDLENS` 有 GitHub remote，但不能因此把它当作 V2 发布仓库。
-- Backend M2 与 Backend M3 已先行合并；Frontend M1 集成时必须针对最新 `main@42d3206` 重新生成并验证锁文件，不能采用旧基线版本。
+- Backend M2、Backend M3 与 Frontend M1 均已合并；Frontend M1 合并时已根据组合后的 package manifests 重新生成锁文件并验证，不是选择任一侧旧锁文件。
 - API-03 文件解析和 API-05 SSRF 的独立专项复审已在 Backend M2 五审中完成并通过。
 
 ## 10. 下一步队列
@@ -450,7 +450,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] 对 Frontend M1 执行三审；裁决仍为 `CHANGES_REQUIRED`。
 - [x] Kimi 修复备份审批 TOCTOU、向导恢复/完成 CAS、半填草稿恢复和 EvidenceRef entityType，交付候选 `437cd03`。
 - [x] 对 Frontend M1 执行四审；主体修复与全部门禁通过，但复现损坏草稿 stale delete 和创建等待期写入两项 A 类竞态。
-- [ ] Kimi 只修复 F-R4-B01/B02 并重新交付；随后只做一次定向复审，关闭即合并，不再开放式深审。
+- [x] Kimi 只修复 F-R4-B01/B02 并交付候选 `6e52db1`；定向复审结论为 `PASS / FEATURE-COMPLETE`。
 - [x] 固化 Backend M3 API-07/08 执行提示词与责任边界。
 - [x] 创建并验证 `codex/backend-m3` 独立工作树，将提示词交付 Terra。
 - [x] 只读记录 Backend M3 候选 `eb85366` 与两份报告，确认工作树干净和责任范围表面无漂移。
@@ -478,7 +478,8 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] 对 Backend M2 架构返修执行五审；结论 `PASS / REVIEWED`。
 - [x] 用户授权集成负责人决定 Backend M2 收尾方式；选择本地合并。
 - [x] Backend M2 已合入 `main@2569d04`，并在真实主分支重跑冻结契约与强制无缓存全仓检查。
-- [ ] Frontend M1 通过四审后合入最新 `main`，重新生成/验证锁文件，再启动 Frontend M2。
+- [x] Frontend M1 已合入 `main@9d06892`；组合锁文件重新生成，合并后冻结契约、强制无缓存根门禁和定向 Playwright 通过。
+- [ ] 从最新已验证 `main` 创建 Frontend M2 独立工作树并下达执行提示词。
 - [x] 从已验证 `main@b98ca26` 创建 `codex/backend-m4` / `JDLENS-V2-backend-m4`，安装冻结依赖并固化执行提示词。
 - [x] 用户在新的 Terra 窗口粘贴 `M4-Backend-Execution-Prompt.md`，Terra 已在指定工作树开始 Backend M4。
 - [x] 主持人复核 API-12 Decision Request，并发现 API-09/11 同类 fixture 来源问题；批准非破坏性 CCR-12，修正 API-09 为 JD 证据、API-11/12 为 interviewTurn 证据。
@@ -494,7 +495,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 契约冻结：`docs/prd-v2/M0-Contract-Freeze-Report.md`
 - 决策日志：`docs/prd-v2/M0-Contract-Decision-Log.md`
 - Frontend M0：`docs/prd-v2/M0-Frontend-Delivery-Report.md`
-- Frontend M1 交付：`docs/prd-v2/M1-Frontend-Delivery-Report.md`（当前仅在功能分支）
+- Frontend M1 交付：`docs/prd-v2/M1-Frontend-Delivery-Report.md`
 - Frontend M1 集成复审：`docs/prd-v2/M1-Frontend-Integration-Review.md`
 - Frontend M1 返修二审：`docs/prd-v2/M1-Frontend-Integration-Review-R2.md`
 - Frontend M1 独立深度代码审查：`docs/prd-v2/M1-Frontend-Code-Review-R2.md`
@@ -504,6 +505,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - Frontend M1 四审前返修提示词：`docs/prd-v2/M1-Frontend-Rework-Prompt-R3.md`
 - Frontend M1 返修四审：`docs/prd-v2/M1-Frontend-Integration-Review-R4.md`
 - Frontend M1 最后一次定向返修提示词：`docs/prd-v2/M1-Frontend-Rework-Prompt-R4.md`
+- Frontend M1 定向复审收口：`docs/prd-v2/M1-Frontend-Integration-Review-R5.md`
 - Backend M1：`docs/prd-v2/M1-Backend-Delivery-Report.md`
 - Backend M3 首轮集成复审：`docs/prd-v2/M3-Backend-Integration-Review.md`
 - Backend M3 返修二审：`docs/prd-v2/M3-Backend-Integration-Review-R2.md`
@@ -630,3 +632,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 独立真实 Fastify 路由复现 API-10 虚构公司/职位/年限/团队/营收仍返回 200，API-12 第二题评分可引用第一题答案，API-11 历史答案可冒充本轮反馈，明确代答与招聘结果同义表达仍进入成功响应。
 - 按交付顺序复跑 contracts、API lint/typecheck/test；前三项通过，但 API test 实际 77/78，新增并发隔离测试因读取错误 Prompt 路径返回 500，后续门禁按 fail-fast 停止。
 - Backend M4 首审裁决 `CHANGES_REQUIRED`；登记 M4-A01～A04，生成一次性定向返修提示词。下一次只验证登记项和直接回归，不再开放新的低影响措辞攻击面。
+- 接收 Frontend M1 R4 候选 `6e52db1`；按四审锁定边界只验证损坏草稿 CAS 清理与创建期写冻结，两项行为测试和直接回归全部通过。
+- 候选 contracts、contract-client 25/25、local-data 108/108、web 132/132、Playwright 5/5 和强制无缓存全仓门禁通过，禁区零改动且工作区干净。
+- Frontend M1 以 merge commit `9d06892` 合入最新 `main`；`pnpm-lock.yaml` 依据组合 manifests 重新生成，合并后 contracts、强制无缓存根门禁、API 71/71、contract 39/39 与定向 Playwright 5/5 全部通过。
+- Frontend M1 正式关闭为 `PASS / MERGED / FEATURE-COMPLETE`；原工作树转只读历史，Frontend M2 已解除前置阻塞但尚未启动。
