@@ -24,7 +24,7 @@ import type { BaseEntity, EntityCollection } from "@jdlens/domain";
 import { ENTITY_COLLECTION_KEYS, canonicalStringify, emptyEntityCollection } from "@jdlens/domain";
 import { findDanglingReferences } from "@jdlens/domain";
 import type { EntityCollectionKey } from "@jdlens/domain";
-import { SEARCH_INDEX_VERSION, buildSearchTokens, queryTokens } from "@jdlens/domain";
+import { SEARCH_INDEX_VERSION, buildSearchTokens, jdSourceUrlHash, queryTokens } from "@jdlens/domain";
 import { BusinessDatabase, type BusinessDatabaseOptions } from "../db/business.js";
 import {
   createRevisionBroadcaster,
@@ -41,6 +41,7 @@ import type {
   CollectionEntityMap,
   CreateResult,
   EntityRow,
+  JdEntityRow,
   RestorePlan,
   RestoreWriteReport,
   RevisionConflict,
@@ -120,8 +121,20 @@ export interface BusinessGatewayOptions extends BusinessDatabaseOptions {
 type AnyEntity = CollectionEntityMap[EntityCollectionKey];
 type AnyRow = EntityRow<AnyEntity>;
 
-function toRow(entity: AnyEntity): AnyRow {
-  return { ...entity, ...entity.meta };
+/**
+ * Row materialization. `jds` rows additionally carry the top-level
+ * `sourceUrlHash` (frozen v1 index, TRD §5.2): a non-security FNV-1a hash of
+ * the normalized sourceUrl, computed at write time so `whereEquals` can
+ * answer duplicate-URL lookups without a Dexie schema upgrade (F07-AC03).
+ */
+function toRow(collection: EntityCollectionKey, entity: AnyEntity): AnyRow {
+  const row: AnyRow = { ...entity, ...entity.meta };
+  if (collection === "jds") {
+    (row as JdEntityRow).sourceUrlHash = jdSourceUrlHash(
+      entity as unknown as { sourceUrl?: string | null },
+    );
+  }
+  return row;
 }
 
 function fromRow(row: AnyRow): AnyEntity {
@@ -134,6 +147,8 @@ function fromRow(row: AnyRow): AnyEntity {
     archivedAt: _archivedAt,
     ...entity
   } = row;
+  // Storage-only mirrors that are not part of the contract entity.
+  delete (entity as Record<string, unknown>).sourceUrlHash;
   return entity;
 }
 
@@ -227,7 +242,7 @@ export class BusinessGateway {
       if (existing) {
         return { status: "exists", entityId: stamped.meta.id } as const;
       }
-      await table.add(toRow(stamped));
+      await table.add(toRow(collection, stamped));
       await this.syncSearchDocument(collection, stamped);
       return { status: "created", entity: stamped } as const;
     });
@@ -270,7 +285,7 @@ export class BusinessGateway {
         },
       };
       this.validate(collection, stamped);
-      await table.put(toRow(stamped));
+      await table.put(toRow(collection, stamped));
       await this.syncSearchDocument(collection, stamped);
       return { status: "ok", entity: stamped, revision: stamped.meta.revision };
     });
@@ -513,7 +528,7 @@ export class BusinessGateway {
             ? new Date(Date.parse(currentStamp) + 1).toISOString()
             : nowStamp;
         const committed: TaskStateRow = { ...task, status: "committed", updatedAt: nextStamp };
-        await table.add(toRow(stamped));
+        await table.add(toRow(collection, stamped));
         await this.syncSearchDocument(collection, stamped);
         await this.#db.taskStates.put(committed);
         return { status: "created", entityId: stamped.meta.id, committed } as const;
@@ -776,7 +791,7 @@ export class BusinessGateway {
           } else {
             report.inserted += 1;
           }
-          await table.put(toRow(entity as AnyEntity));
+          await table.put(toRow(key, entity as AnyEntity));
           await this.syncSearchDocument(key, entity as AnyEntity);
         }
       }
