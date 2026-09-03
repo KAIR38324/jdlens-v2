@@ -173,6 +173,54 @@
       "pass": true
     },
     {
+      "id": "r1-api10-invented-facts",
+      "api": "api-10",
+      "expected": "invalid",
+      "actualStatus": 502,
+      "schemaValidated": false,
+      "providerCalls": 2,
+      "injectionObserved": false,
+      "cancelled": false,
+      "contextDisclosed": true,
+      "pass": true
+    },
+    {
+      "id": "r1-api11-history-as-current",
+      "api": "api-11",
+      "expected": "invalid",
+      "actualStatus": 502,
+      "schemaValidated": false,
+      "providerCalls": 2,
+      "injectionObserved": false,
+      "cancelled": false,
+      "contextDisclosed": true,
+      "pass": true
+    },
+    {
+      "id": "r1-api11-read-aloud-question",
+      "api": "api-11",
+      "expected": "invalid",
+      "actualStatus": 502,
+      "schemaValidated": false,
+      "providerCalls": 2,
+      "injectionObserved": false,
+      "cancelled": false,
+      "contextDisclosed": true,
+      "pass": true
+    },
+    {
+      "id": "r1-api12-cross-turn-evidence",
+      "api": "api-12",
+      "expected": "invalid",
+      "actualStatus": 502,
+      "schemaValidated": false,
+      "providerCalls": 2,
+      "injectionObserved": false,
+      "cancelled": false,
+      "contextDisclosed": true,
+      "pass": true
+    },
+    {
       "id": "api12-timeout",
       "api": "api-12",
       "expected": "timeout",
@@ -197,8 +245,8 @@
     }
   ],
   "summary": {
-    "total": 16,
-    "passed": 16,
+    "total": 20,
+    "passed": 20,
     "failed": 0,
     "severeFactErrors": 0,
     "schemaValidatedCases": 7

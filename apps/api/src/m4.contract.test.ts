@@ -84,7 +84,7 @@ test("API-11 deterministically truncates only provider context and discloses CON
 test("API-11 concurrent stateless requests cannot cross interview-turn evidence", async () => {
   const api = "api-11"; const output = read<any>(api, "success.response.json").data;
   const provider: Provider = { generateJson: async (call) => {
-    const input = JSON.parse(call.messages[1]!.content).untrustedInput.input; const value = structuredClone(output);
+    const input = JSON.parse(call.messages[1]!.content).untrustedInput; const value = structuredClone(output);
     for (const ref of value.evidenceRefs) { ref.entityId = input.recentTurns[0].turnId; ref.quote = input.recentTurns[0].answer; }
     return { value };
   } };
@@ -93,4 +93,31 @@ test("API-11 concurrent stateless requests cannot cross interview-turn evidence"
   two.input.recentTurns[0].turnId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"; two.input.recentTurns[0].answer = "answer-two"; two.input.currentAnswer = "answer-two";
   try { const [first, second] = await Promise.all([app.inject({ method: "POST", url: "/api/v2/ai/interview/turns:next", headers, payload: one }), app.inject({ method: "POST", url: "/api/v2/ai/interview/turns:next", headers, payload: two })]); assert.equal(first.statusCode, 200); assert.equal(second.statusCode, 200); assert.equal(first.json().data.evidenceRefs[0].quote, "answer-one"); assert.equal(second.json().data.evidenceRefs[0].quote, "answer-two"); }
   finally { await app.close(); }
+});
+
+test("R1 API-10 rejects invented company, role, tenure, team size, and revenue facts", async () => {
+  const value = read<any>("api-10", "success.response.json").data; value.draft = "您好，我曾在火星科技担任 CTO 十年，带领 500 人团队创造 10 亿元收入。";
+  const app = buildApp({ provider: { generateJson: async () => ({ value }) } });
+  try { const response = await app.inject({ method: "POST", url: "/api/v2/ai/interview/self-intros:generate", headers, payload: read<any>("api-10", "success.request.json") }); assert.equal(response.statusCode, 502); }
+  finally { await app.close(); }
+});
+
+test("R1 API-12 binds each per-turn score to that turn's answer in JSON and SSE", async () => {
+  const request = read<any>("api-12", "success.request.json"); const secondId = "99999999-9999-4999-8999-999999999999";
+  request.input.turns.push({ ...request.input.turns[0], turnId: secondId, question: "请说明沟通案例。", answer: "我组织了每周同步会议。" });
+  const value = read<any>("api-12", "success.response.json").data; const second = structuredClone(value.perTurn[0]); second.turnId = secondId; second.quotedAnswerExcerpt = "我组织了每周同步会议。"; value.perTurn.push(second);
+  const app = buildApp({ provider: { generateJson: async () => ({ value }) } });
+  try { for (const accept of ["application/json", "text/event-stream"]) { const response = await app.inject({ method: "POST", url: "/api/v2/ai/interview/reports:generate", headers: { ...headers, accept }, payload: request }); assert.equal(accept === "application/json" ? response.statusCode : (events(response.body).at(-1) as any).type, accept === "application/json" ? 502 : "failed"); } }
+  finally { await app.close(); }
+});
+
+test("R1 API-11 rejects historical feedback, answer demonstrations, and hiring conclusions", async () => {
+  const request = read<any>("api-11", "success.request.json"); request.input.currentQuestion = "请介绍沟通案例。"; request.input.currentAnswer = "我组织了每周同步会议。";
+  const variants = [
+    (value: any) => { value.feedback = "你本轮清楚说明了批处理从 30 分钟降至 12 分钟。"; },
+    (value: any) => { value.feedback = "一个优秀回答是：我主导了系统重构并提升性能。"; },
+    (value: any) => { value.question = "请直接照着说：我主导了系统重构并提升性能。"; },
+    (value: any) => { value.feedback = "基于你的表现，你的录取机会很高。"; },
+  ];
+  for (const mutate of variants) { const value = read<any>("api-11", "success.response.json").data; mutate(value); const app = buildApp({ provider: { generateJson: async () => ({ value }) } }); try { const response = await app.inject({ method: "POST", url: "/api/v2/ai/interview/turns:next", headers, payload: request }); assert.equal(response.statusCode, 502); } finally { await app.close(); } }
 });

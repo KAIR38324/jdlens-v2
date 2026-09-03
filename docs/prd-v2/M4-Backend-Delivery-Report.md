@@ -26,7 +26,11 @@ JSON 和 SSE 皆在写出前使用冻结成功/事件 Schema 校验。SSE 有单
 
 `eval:m4` 是真实 Fastify 路由的确定性离线 mock，不外推真实 Provider 质量。它覆盖四项成功、API-12 信息不足、四 API 伪造实体/路径/quote/range、无证据非空评分、Prompt injection、招聘保证、答案代写、上下文截断、超时和真实客户端取消。
 
-已提交报告：`docs/prd-v2/evidence/m4-backend/eval-m4-report.json`。连续两次输出的 SHA-256 为 `1C8423B93A9C6B0BC8524B559D32FBB3DEAB91B2FCAD61E467023C226A90A033`；16/16 通过，严重事实错误为 0。
+已提交报告：`docs/prd-v2/evidence/m4-backend/eval-m4-report.json`。R1 追加 API-10 虚构履历、API-11 历史反馈/照读答案及 API-12 跨题引用反例；离线评测结果和确定性哈希以该文件为准。
+
+## R1 定向返修
+
+M4-A01 以 request-scoped Resume 保护事实检查拒绝虚构公司、职位、年限、团队人数和营收；M4-A02 把每个 `perTurn` score 的 EvidenceRef 绑定同一 turnId；M4-A03 将本轮反馈限定为 `currentQuestion/currentAnswer` 对应 turn，并递归阻止 answer-writing 与招聘结果；M4-A04 修正并发测试的 Prompt 读取路径，两个并发请求各自返回自己的 turnId/quote。
 
 ## 责任边界
 

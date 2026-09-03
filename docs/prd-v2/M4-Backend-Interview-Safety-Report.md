@@ -15,3 +15,5 @@
 | 上下文丢失 | API-11 截断只影响发送给 Provider 的请求副本，保留当前问题/答案并回传 `CONTEXT_TRUNCATED` | 20,000 字符 sessionSummary case 通过并披露 warning |
 
 结构修复最多一次，修复输入限长且包含结构化错误摘要；成功结果会重新经过 Schema、EvidenceRef、事实/评分、引用和招聘结论验证。离线评测不代表真实 Provider 的线上质量。
+
+R1 复现并关闭首审登记 M4-A01～A04：虚构履历、跨题评分、历史回答冒充本轮反馈、明确代答、招聘机会结论和并发 Prompt 读取错误均有真实 Fastify 回归。
