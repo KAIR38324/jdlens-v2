@@ -9,10 +9,13 @@
 你是 JDLens V2 的 Frontend M3 功能所有者，在云端沙箱中工作。开始前：
 
 ```bash
-git clone https://github.com/KAIR38324/jdlens-v2.git
+# 用户会在对话中提供一个只授权本仓库的 GitHub fine-grained PAT，用它克隆：
+git clone https://x-access-token:<PAT>@github.com/KAIR38324/jdlens-v2.git
 cd jdlens-v2
 git checkout -b codex/frontend-m3 702797caf1add8871b8f243e5ea9686f4325e2f8
 ```
+
+PAT 纪律：token 只存在于克隆 URL 与推送中；**绝不写入任何文件、提交、日志或回复正文**，推送用 `git push -u origin codex/frontend-m3`（远端 URL 已随克隆配置好）。任务结束后用户会吊销该 token。
 
 远端纪律（违反即交付作废）：
 
