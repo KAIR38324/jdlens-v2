@@ -40,7 +40,7 @@
 - 分支：`main`
 - 最近验证的代码基线：`c667793`（`merge: integrate frontend M2`）
 - 当前 HEAD：以 `git rev-parse HEAD` 为准；状态记录提交会位于上述代码基线之后
-- 远端：**未配置**
+- 远端：`origin -> https://github.com/KAIR38324/jdlens-v2.git`（**私有**，2026-09-04 经用户授权由主持人用 gh 创建；仅推送 `main`，用于网页端 Kimi 远端 agent 开发 Frontend M3+；禁止推送功能分支以外的内容前须经授权，旧仓库 `jd_lens` 与 V2 无关且禁止参考）
 - 当前状态：干净
 - 冻结契约版本：`2.0.0`
 - 冻结规模：12 APIs、107 Schemas、118 fixtures
@@ -483,7 +483,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 
 ## 9. 已知运维事实与风险
 
-- V2 仓库目前没有 Git remote；任何“已 push”声明都必须视为不真实，除非先由用户授权并配置远端。
+- V2 仓库远端 `origin`（私有仓库 `KAIR38324/jdlens-v2`）于 2026-09-04 经用户授权建立，仅推送 `main`（`702797c`），用途是网页端 Kimi 远端 agent 开发 Frontend M3+。远端开发协议：远端 agent 只在其功能分支上工作并推送该分支，永不直推 `main`；交付后由主持人在本地 fetch、建只读复审工作树、重跑全部门禁；合并只发生在本地 `main`，合并后的 `main` 推送需用户授权。
 - `C:\Users\KAIR\Desktop\JDLENS-V2-frontend`、`C:\Users\KAIR\Desktop\JDLENS-V2-backend` 和 `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m2` 已不在 `git worktree list`，只是 Windows 删除失败后的非 Git 残余目录，可由用户通过资源管理器删除。
 - 不得误用已关闭的历史工作树 `JDLENS-V2-frontend-m1`、`JDLENS-V2-backend-m3`；清理前保持只读。
 - 旧救援仓库 `JDLENS` 有 GitHub remote，但不能因此把它当作 V2 发布仓库。
@@ -758,3 +758,4 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 接收原 Kimi K3 会话的 Frontend M2 R1 候选 `af522e2`（`6ae495b` 代码返修 + `af522e2` 报告证据）；确认 2 个提交、允许写域内变更、禁区零改动和候选工作区干净。
 - 临时主持人会话完成 Frontend M2 R1 定向复审：A01 片段决策改纯意图、commit 唯一归并（双份/幽灵残留/往返重复均不复现）；A02 非 AI 路由 Authorization 键不存在且 Key 通道零调用；A03 标量确认真实路由 200、字符串化数组对抗仍 502（后端防线完好）、source=user 数组字段本地保护保留；A04 图级删除冲突/中途故障全回滚零广播、成功 undo 覆盖全图。独立复跑门禁：domain 127/127、contract-client 28/28、local-data 127/127、mock-server 58/58、web 229/229、Playwright 59/59、根门禁全部 0 cached 通过。裁决 `PASS / FEATURE-COMPLETE / REVIEWED`，报告写入 `M2-Frontend-Integration-Review-R2.md`；等待用户授权本地合并，合并前不启动 Frontend M3。
 - 用户授权本地合并；`codex/frontend-m2@af522e2` 无冲突合入最新 `main`，merge commit 为 `c667793`（两侧均未改锁文件）。合并后真实 `main` 通过冻结契约、强制无缓存根门禁（五阶段全部 0 cached）与全量 Playwright 59/59；首次 E2E 因 shell 代理变量（含 ALL_PROXY）劫持 loopback 探测误报端口占用，清除后通过，该环境事实已记入第 9 节。Frontend M2 正式关闭为 `PASS / MERGED / FEATURE-COMPLETE`；Frontend M3 前置解除，待用户授权与开发方式决定后启动。
+- 用户决定 Frontend M3/M4/M5 由网页端 Kimi K3 远端 agent 开发、交付后拉回本地由主持人独立复审。经用户授权，主持人用 gh 创建私有仓库 `KAIR38324/jdlens-v2` 并仅推送 `main`（`702797c`）作为 `origin`；远端交付协议记入第 9 节。
