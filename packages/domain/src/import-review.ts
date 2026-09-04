@@ -343,6 +343,11 @@ function appendToCustomSections(draft: ResumeContent, text: string): ResumeConte
  *   on the ImportTask, so the fragment is accounted for either way).
  * An unmapped targetField is rejected with a typed error — a fragment is
  * never silently dropped by an unknown pointer.
+ *
+ * SINGLE AUTHORITY (M2-FE-A01): this merge runs ONLY inside
+ * {@link finalizeImportReview} at commit time. Recording/changing a decision
+ * never mutates the draft, so re-decisions (include→exclude, remap A→B) can
+ * never leave residue and the final merge can never double-apply.
  */
 export function applyFragmentDecision(
   draft: ResumeContent,
@@ -384,6 +389,23 @@ export function decisionForFragment(
   return decisions.find((decision) => decision.fragmentId === fragmentId);
 }
 
+/**
+ * Records (or replaces) the decision for one fragment — the ONLY state change
+ * a decide/re-decide action performs (M2-FE-A01). Decisions are pure INTENT:
+ * the draft is untouched here; the content merge happens exactly once, at
+ * commit, inside {@link finalizeImportReview}. Returns a NEW list with the
+ * fragment's previous decision (if any) replaced in place, so the order of
+ * first decision is preserved.
+ */
+export function recordFragmentDecision(
+  decisions: readonly FragmentDecision[],
+  next: FragmentDecision,
+): FragmentDecision[] {
+  const existing = decisionForFragment(decisions, next.fragmentId);
+  if (!existing) return [...decisions, next];
+  return decisions.map((d) => (d.fragmentId === next.fragmentId ? next : d));
+}
+
 export interface FinalizedImportReview {
   draft: ResumeContent;
   /** One FINAL decision per fragment — pending becomes included (visible in
@@ -392,10 +414,14 @@ export interface FinalizedImportReview {
 }
 
 /**
- * Commit-time materialization: applies every fragment decision to the review
- * draft and returns the final decisions list covering ALL fragments. A
- * fragment with no recorded decision is included into 导入附加信息 (never
- * dropped silently, F03-AC04).
+ * Commit-time materialization — the SINGLE authoritative merge point for
+ * fragment decisions (M2-FE-A01): applies every fragment's FINAL decision to
+ * the review draft exactly once and returns the final decisions list covering
+ * ALL fragments. A fragment with no recorded decision (still pending) is
+ * included into 导入附加信息 (never dropped silently, F03-AC04); an excluded
+ * fragment contributes nothing. Because decide-time only records intent via
+ * {@link recordFragmentDecision}, re-decisions and refresh/restore cannot
+ * produce duplicates or ghost content here.
  */
 export function finalizeImportReview(
   reviewDraft: ResumeContent,

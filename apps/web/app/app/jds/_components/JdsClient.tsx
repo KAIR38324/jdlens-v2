@@ -7,8 +7,13 @@ import {
   buildDependencyGraph,
   planDeletion,
   type DeletionPlan,
+  type DependentImpact,
 } from "@jdlens/domain";
-import type { BusinessGateway, EntityCollectionKey } from "@jdlens/local-data";
+import type {
+  BusinessGateway,
+  EntityCollectionKey,
+  GraphDeleteDependentSpec,
+} from "@jdlens/local-data";
 import { getBusinessGateway } from "../../_lib/runtime";
 import { Dialog } from "../../_components/Dialog";
 import { Field, inputClassName } from "../../_components/Field";
@@ -62,7 +67,12 @@ export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } =
   const [jds, setJds] = useState<JD[]>([]);
   const [query, setQuery] = useState("");
   const [searchHits, setSearchHits] = useState<Set<string> | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<{ jd: JD; plan: DeletionPlan } | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    jd: JD;
+    plan: DeletionPlan;
+    /** Revisions observed when the plan was built (CAS expectations). */
+    revisions: Map<string, number>;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const undoRef = useRef<DeleteUndoEntry[]>([]);
 
@@ -122,55 +132,56 @@ export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } =
     const entities = await gateway.exportEntities();
     const graph = buildDependencyGraph(entities);
     const plan = planDeletion("jds", jd.meta.id, graph);
-    setDeleteTarget({ jd, plan });
+    // Capture the observed revisions as CAS expectations for the atomic op.
+    const revisions = new Map<string, number>();
+    for (const collection of Object.values(entities)) {
+      for (const entity of collection) {
+        revisions.set(`${entity.meta.id}`, entity.meta.revision);
+      }
+    }
+    setDeleteTarget({ jd, plan, revisions });
   };
 
+  /**
+   * M2-FE-A04：删除/解绑是一个图级原子操作（gateway.deleteEntityGraph）。
+   * 任一 dependent 的 revision 冲突或中途失败都整体回滚 —— 绝不留下
+   * 半完成的解绑/删除，也不会出现虚假成功提示；undo payload 由 gateway
+   * 在成功提交后一次性返回，覆盖完整图操作。
+   */
   const confirmDelete = async (mode: "detach" | "delete-with-children" | "plain") => {
     if (!deleteTarget) return;
-    const { jd, plan } = deleteTarget;
+    const { jd, plan, revisions } = deleteTarget;
     setBusy(true);
     try {
-      const undo: DeleteUndoEntry[] = [];
-
-      if (mode === "detach") {
-        // Null the FK on every detachable direct dependent (applications,
-        // questions, selfIntroDrafts per the frozen RELATIONS table).
-        for (const dependent of plan.dependents) {
-          if (!dependent.detachable || !dependent.via) continue;
-          const entity = (await gateway.get(
-            dependent.entityType,
-            dependent.entityId,
-          )) as (DeleteUndoEntry["entity"] & { meta: { revision: number } }) | undefined;
-          if (!entity) continue;
-          undo.push({ collection: dependent.entityType, entity });
-          const detached = { ...entity, [dependent.via]: null };
-          const result = await gateway.update(
-            dependent.entityType,
-            detached as never,
-            entity.meta.revision,
-          );
-          if (result.status === "conflict") {
-            toast({ message: "解除关联时发生冲突：相关实体已在别处被修改，请刷新后重试", tone: "danger" });
-            return;
-          }
-        }
+      const specOf = (dependent: DependentImpact): GraphDeleteDependentSpec => ({
+        collection: dependent.entityType,
+        entityId: dependent.entityId,
+        expectedRevision: revisions.get(dependent.entityId) ?? 0,
+        via: dependent.via,
+      });
+      const orderedTransitive = [...plan.transitiveDependents].sort((a, b) => b.depth - a.depth);
+      const result = await gateway.deleteEntityGraph({
+        target: { collection: "jds", entityId: jd.meta.id, expectedRevision: jd.meta.revision },
+        mode: mode === "detach" ? "detach" : "delete",
+        dependents: plan.dependents
+          .filter((dependent) => mode !== "detach" || (dependent.detachable && dependent.via))
+          .map(specOf),
+        transitiveDependents: orderedTransitive.map(specOf),
+      });
+      if (result.status === "conflict") {
+        // 全有或全无：冲突时数据库未做任何变更。
+        toast({
+          message: "删除未执行：相关实体已在别处被修改，所有数据保持不变；请刷新后重试",
+          tone: "danger",
+        });
+        setDeleteTarget(null);
+        await reload();
+        return;
       }
-
-      if (mode === "delete-with-children") {
-        const ordered = [...plan.transitiveDependents].sort((a, b) => b.depth - a.depth);
-        for (const dependent of [...ordered, ...plan.dependents]) {
-          const entity = await gateway.get(dependent.entityType, dependent.entityId);
-          if (!entity) continue;
-          await gateway.remove(dependent.entityType, dependent.entityId);
-          undo.push({
-            collection: dependent.entityType,
-            entity: entity as unknown as DeleteUndoEntry["entity"],
-          });
-        }
-      }
-
-      await gateway.remove("jds", jd.meta.id);
-      undo.push({ collection: "jds", entity: jd as unknown as DeleteUndoEntry["entity"] });
+      const undo: DeleteUndoEntry[] = result.undo.map((entry) => ({
+        collection: entry.collection,
+        entity: entry.entity as unknown as DeleteUndoEntry["entity"],
+      }));
       undoRef.current = undo;
       setDeleteTarget(null);
       toast({
@@ -213,6 +224,14 @@ export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } =
           },
         },
       });
+      await reload();
+    } catch (error) {
+      // 写入中途失败同样整体回滚（gateway 事务语义），如实提示且不伪装成功。
+      toast({
+        message: `删除失败，所有数据保持不变：${error instanceof Error ? error.message : "未知错误"}`,
+        tone: "danger",
+      });
+      setDeleteTarget(null);
       await reload();
     } finally {
       setBusy(false);

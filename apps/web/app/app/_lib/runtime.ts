@@ -27,10 +27,13 @@ let contractClient: ContractClient | null = null;
 // Active AI provider selection + request-time key channel (F12)
 //
 // AI features activate the provider config they are about to use (default or
-// a per-task override) via setActiveAiConfigId. The contract client then
-// resolves the raw key from the secrets vault at request time through
-// getAuthToken. The key exists only inside that resolution and the outgoing
-// Authorization header — never in UI state, logs, backups, or error details.
+// a per-task override) via setActiveAiConfigId. The contract client resolves
+// the raw key from the secrets vault at request time through getAuthToken —
+// and only for routes that require provider authentication (API-01 and the
+// streaming AI operations); API-03/API-05/health never touch the key channel
+// (minimal disclosure, M2-FE-A02). The key exists only inside that resolution
+// and the outgoing Authorization header — never in UI state, logs, backups,
+// or error details.
 // ---------------------------------------------------------------------------
 
 let activeAiConfigId: string | null = null;

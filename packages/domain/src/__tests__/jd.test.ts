@@ -339,19 +339,44 @@ describe("user edit evidence helpers", () => {
   });
 });
 
-describe("buildConfirmedFields", () => {
-  it("collects source=user fields; arrays are JSON-serialized per the frozen map", () => {
+describe("buildConfirmedFields（M2-FE-A03：冻结契约只表达标量）", () => {
+  it("只发送标量 source=user 字段；数组/对象绝不 JSON 序列化伪装成标量", () => {
     const jd = buildJdFromManual({
       ...META,
       title: "前端工程师",
       company: "合成公司",
       rawText: "正文",
       hardSkills: ["React", "TypeScript"],
+      responsibilities: ["负责前端架构"],
+      experienceYears: { minimumYears: 3, maximumYears: 5, rawText: "3-5 年" },
     });
     const confirmed = buildConfirmedFields(jd);
+    // 标量字段正常发送
     expect(confirmed.title).toBe("前端工程师");
     expect(confirmed.company).toBe("合成公司");
-    expect(confirmed.hardSkills).toBe(JSON.stringify(["React", "TypeScript"]));
+    // 数组/对象字段一律不发送（修复前：被 JSON.stringify 后触发后端 502）
+    expect(confirmed.hardSkills).toBeUndefined();
     expect(confirmed.responsibilities).toBeUndefined();
+    expect(confirmed.experienceYears).toBeUndefined();
+    // 发送值全部是契约允许的 primitive
+    for (const value of Object.values(confirmed)) {
+      expect(["string", "number", "boolean"].includes(typeof value) || value === null).toBe(true);
+    }
+  });
+
+  it("混合编辑：标量进入 confirmedFields，数组/对象由 source=user 保护兜底", () => {
+    const jd = buildJdFromManual({
+      ...META,
+      title: "我的确认标题",
+      company: "合成公司",
+      rawText: "正文",
+      hardSkills: ["用户确认的技能"],
+      experienceYears: { minimumYears: 8, maximumYears: null, rawText: "8 年以上" },
+    });
+    const confirmed = buildConfirmedFields(jd);
+    expect(confirmed).toEqual({ title: "我的确认标题", company: "合成公司" });
+    // 数组/对象字段虽未发送，但 source=user 证据仍在，差异审核默认保护。
+    expect(isUserEditedField(jd.evidence, "hardSkills")).toBe(true);
+    expect(isUserEditedField(jd.evidence, "experienceYears")).toBe(true);
   });
 });

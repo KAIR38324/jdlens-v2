@@ -8,7 +8,8 @@
  * 3. URL 抓取失败兜底（api-05-login-wall → 改为粘贴正文）；
  * 4. 重复 URL 提示（合并/另存/取消三选）；
  * 5. source=user 字段在重新分析差异中受保护；
- * 6. 删除前依赖提示（F07-AC06）。
+ * 6. 删除前依赖提示（F07-AC06）；
+ * 7. 编辑标量/数组/对象字段后的真实 API-06 重分析（M2-FE-A03）。
  *
  * 运行方式：pnpm --filter @jdlens/web run build && pnpm --filter @jdlens/web run test:e2e
  * （本 spec 由集成方在 M2 集成期运行；交付时不单独执行。）
@@ -156,11 +157,83 @@ test.describe("F07 JD 创建与分析", () => {
     await page.getByRole("button", { name: "开始分析" }).click();
     const review = page.getByRole("dialog", { name: "分析结果差异审核" });
     await expect(review).toBeVisible({ timeout: 20000 });
-    // 用户字段受保护：保留提示存在，且 fixture 的候选标题不会直接覆盖。
-    await expect(review.getByText(/已保留我的修改/).first()).toBeVisible();
-    // 放弃分析 → JD 标题不变。
-    await review.getByRole("button", { name: "放弃本次分析" }).click();
+    // M2-FE-A03 后 confirmedFields 只含标量，守规矩 provider 将用户标题代回候选：
+    // 差异审核不再对 title 提出覆盖；即使「全部采纳 + 应用所选」，source=user 标题也不被覆盖。
+    await review.getByRole("button", { name: "全部采纳（非我的修改）" }).click();
+    await review.getByRole("button", { name: /应用所选/ }).click();
+    await expect(review).toBeHidden();
     await expect(page.getByRole("heading", { name: "我的自定义标题" })).toBeVisible();
+  });
+
+  /** 打开画像字段的编辑弹窗（标签 span 的父行内即「编辑」按钮）。 */
+  async function openFieldEditor(page: Page, label: string) {
+    await page
+      .getByText(label, { exact: true })
+      .locator("xpath=..")
+      .getByRole("button", { name: "编辑" })
+      .click();
+    return page.getByRole("dialog", { name: `编辑${label}` });
+  }
+
+  test("7. 编辑标量/数组/对象字段后重新分析成功：confirmedFields 仅含标量（M2-FE-A03）", async ({ page }) => {
+    await createJdViaPaste(page, {
+      rawText: "后端工程师 合成招聘公司 负责 Node.js 服务开发，要求 TypeScript 与 API 设计经验。",
+      title: "后端工程师",
+      company: "合成招聘公司",
+    });
+    await setScenario(page, "api-06-stream-complete");
+    await seedAiProvider(page);
+    await page.reload();
+    await page.getByRole("tab", { name: "画像" }).click();
+
+    // 混合编辑：数组（硬技能）、数组（岗位职责）、对象（经验要求）、标量（岗位标题）。
+    let dialog = await openFieldEditor(page, "硬技能");
+    await dialog.getByLabel("每行一条").fill("TypeScript\nNode.js\n用户补充技能");
+    await dialog.getByRole("button", { name: "保存" }).click();
+    await expect(dialog).toBeHidden();
+
+    dialog = await openFieldEditor(page, "岗位职责");
+    await dialog.getByLabel("每行一条").fill("负责核心业务系统开发\n带领 5 人团队");
+    await dialog.getByRole("button", { name: "保存" }).click();
+    await expect(dialog).toBeHidden();
+
+    dialog = await openFieldEditor(page, "经验要求");
+    await dialog.getByLabel("最低年限").fill("5");
+    await dialog.getByRole("button", { name: "保存" }).click();
+    await expect(dialog).toBeHidden();
+
+    dialog = await openFieldEditor(page, "岗位标题");
+    await dialog.getByLabel("岗位标题").fill("高级后端工程师（用户确认）");
+    await dialog.getByRole("button", { name: "保存" }).click();
+    await expect(dialog).toBeHidden();
+
+    // 捕获真实 API-06 请求体：confirmedFields 只能是契约可表达的标量，
+    // 数组/对象字段绝不 JSON 序列化后发送（修复前此处触发 502）。
+    const analyzeRequest = page.waitForRequest(
+      (req) => req.url().includes("/api/v2/ai/jds:analyze") && req.method() === "POST",
+    );
+    await page.getByRole("button", { name: "开始分析" }).click();
+    const request = await analyzeRequest;
+    const body = request.postDataJSON() as {
+      input: { confirmedFields?: Record<string, unknown> };
+    };
+    const confirmed = body.input.confirmedFields ?? {};
+    expect(Object.keys(confirmed).sort()).toEqual(["company", "title"]);
+    expect(confirmed["title"]).toBe("高级后端工程师（用户确认）");
+    for (const value of Object.values(confirmed)) {
+      expect(value === null || ["string", "number", "boolean"].includes(typeof value)).toBe(true);
+    }
+
+    // 真实路由（mock-server 事实校验模拟后端）：重分析成功进入差异审核，而非 502。
+    const review = page.getByRole("dialog", { name: "分析结果差异审核" });
+    await expect(review).toBeVisible({ timeout: 20000 });
+    // 用户编辑的数组字段受保护：候选 TypeScript 不会静默覆盖用户值。
+    await expect(review.getByText(/已保留我的修改/).first()).toBeVisible();
+    await expect(review.getByText(/用户补充技能/)).toBeVisible();
+
+    // 放弃分析 → 用户编辑保持不变。
+    await review.getByRole("button", { name: "放弃本次分析" }).click();
+    await expect(page.getByRole("heading", { name: "高级后端工程师（用户确认）" })).toBeVisible();
   });
 
   test("6. 删除前提示关联依赖；无关联可直接删除并撤销（F07-AC06）", async ({ page }) => {

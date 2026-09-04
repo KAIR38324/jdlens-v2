@@ -360,8 +360,28 @@ describe("ImportTask 阶段机与持久化（F03-AC01）", () => {
   });
 });
 
-describe("片段决策（F03-AC04，不静默丢失）", () => {
-  it("mapped：片段文本并入目标字段并完整持久化决策", async () => {
+describe("片段决策（F03-AC04 不静默丢失；M2-FE-A01 决策只记录意图）", () => {
+  /** 填满必填项并提交，返回创建的母版。 */
+  async function fillRequiredAndCommit(): Promise<Resume> {
+    fireEvent.change(screen.getByLabelText(/姓名/), { target: { value: "林示例" } });
+    fireEvent.click(screen.getByRole("button", { name: "添加教育经历" }));
+    fireEvent.change(await screen.findByLabelText("教育经历 1 学校"), {
+      target: { value: "示例大学" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "添加技能" }));
+    fireEvent.change(await screen.findByLabelText("技能 1 技能或技能组"), {
+      target: { value: "TypeScript" },
+    });
+    const commitButton = (await screen.findByRole("button", {
+      name: "确认并创建母版",
+    })) as HTMLButtonElement;
+    await waitFor(() => expect(commitButton.disabled).toBe(false));
+    fireEvent.click(commitButton);
+    await waitFor(() => expect(stubs.resumes.size).toBe(1));
+    return [...stubs.resumes.values()][0]!;
+  }
+
+  it("mapped：决策只记录意图、不改写草稿；提交时恰好归并一次", async () => {
     await reachReviewing();
     fireEvent.change(screen.getByLabelText("片段 2 归类到字段"), {
       target: { value: "/basics/summary" },
@@ -372,32 +392,64 @@ describe("片段决策（F03-AC04，不静默丢失）", () => {
         (d) => d.fragmentId === BLOCK_ID_2,
       );
       expect(decision).toMatchObject({ disposition: "mapped", targetField: "/basics/summary" });
-      expect(task.reviewDraft?.basics.summary).toContain("将批处理耗时从 30 分钟降至 12 分钟");
+      // M2-FE-A01：决策不落入草稿，归并只发生在提交时的 finalizeImportReview。
+      expect(task.reviewDraft?.basics.summary ?? "").not.toContain("将批处理耗时");
     });
     expect(await screen.findByText("已归类")).toBeTruthy();
+
+    const resume = await fillRequiredAndCommit();
+    // 恰好归并一次（修复前此处为重复两遍）。
+    expect(resume.content.basics.summary ?? "").toBe("将批处理耗时从 30 分钟降至 12 分钟");
+    // 未决策片段并入附加信息（不静默丢失）
+    const extra = resume.content.customSections?.find((s) => s.title === "导入附加信息");
+    expect(extra?.items.map((item) => item.bullets[0])).toEqual(["林示例 后端工程师"]);
   });
 
-  it("excluded：标记排除；included：并入附加信息小节", async () => {
+  it("改选与排除：先包含后排除最终不存在；先排除后包含恰好一份", async () => {
     await reachReviewing();
-    const excludeButtons = screen.getAllByRole("button", { name: "排除" });
-    fireEvent.click(excludeButtons[1]!);
+    // 片段 1：先包含、再改为排除 → 最终不得出现在母版中（无幽灵保留）。
+    fireEvent.click(screen.getAllByRole("button", { name: "并入附加信息" })[0]!);
+    await waitFor(() => {
+      expect(
+        storedImportTask().unclassifiedFragmentDecisions.find((d) => d.fragmentId === BLOCK_ID_1)
+          ?.disposition,
+      ).toBe("included");
+    });
+    fireEvent.click(screen.getAllByRole("button", { name: "排除" })[0]!);
+    await waitFor(() => {
+      expect(
+        storedImportTask().unclassifiedFragmentDecisions.find((d) => d.fragmentId === BLOCK_ID_1)
+          ?.disposition,
+      ).toBe("excluded");
+    });
+    // 片段 2：先排除、再改为并入附加信息 → 最终恰好一份。
+    fireEvent.click(screen.getAllByRole("button", { name: "排除" })[1]!);
+    await waitFor(() => {
+      expect(
+        storedImportTask().unclassifiedFragmentDecisions.find((d) => d.fragmentId === BLOCK_ID_2)
+          ?.disposition,
+      ).toBe("excluded");
+    });
+    fireEvent.click(screen.getAllByRole("button", { name: "并入附加信息" })[1]!);
     await waitFor(() => {
       const task = storedImportTask();
       expect(
         task.unclassifiedFragmentDecisions.find((d) => d.fragmentId === BLOCK_ID_2)?.disposition,
-      ).toBe("excluded");
-    });
-    const includeButtons = screen.getAllByRole("button", { name: "并入附加信息" });
-    fireEvent.click(includeButtons[0]!);
-    await waitFor(() => {
-      const task = storedImportTask();
-      expect(
-        task.unclassifiedFragmentDecisions.find((d) => d.fragmentId === BLOCK_ID_1)?.disposition,
       ).toBe("included");
+      // 决策期间草稿不产生附加信息小节（不归并）。
       expect(
-        task.reviewDraft?.customSections?.some((s) => s.title === "导入附加信息"),
-      ).toBe(true);
+        task.reviewDraft?.customSections?.some((s) => s.title === "导入附加信息") ?? false,
+      ).toBe(false);
     });
+
+    const resume = await fillRequiredAndCommit();
+    const extra = resume.content.customSections?.find((s) => s.title === "导入附加信息");
+    expect(extra?.items.map((item) => item.bullets[0])).toEqual([
+      "将批处理耗时从 30 分钟降至 12 分钟",
+    ]);
+    // 被排除的片段文本不出现在任何归并结果中。
+    expect(resume.content.basics.summary ?? "").not.toContain("林示例 后端工程师");
+    expect(resume.content.basics.headline ?? "").not.toContain("林示例 后端工程师");
   });
 });
 

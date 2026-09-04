@@ -352,6 +352,143 @@ describe("streaming operations (API-02)", () => {
   });
 });
 
+describe("BYO Key 按路由最小披露（M2-FE-A02）", () => {
+  const SYNTHETIC_KEY = "SYNTHETIC_KEY";
+  const health = () => ({
+    status: "ok",
+    contractVersion: CONTRACT_VERSION,
+    checkedAt: new Date().toISOString(),
+  });
+
+  type Client = ReturnType<typeof createContractClient>;
+
+  /** Every AI route that requires provider authentication, exercised with its frozen fixtures. */
+  const AI_STREAM_CALLS = (
+    [
+      ["api-02", "assistResumeFields"],
+      ["api-04", "structureResume"],
+      ["api-06", "analyzeJd"],
+      ["api-07", "reportMatch"],
+      ["api-08", "rewriteResume"],
+      ["api-09", "generateQuestions"],
+      ["api-10", "generateSelfIntro"],
+      ["api-11", "nextInterviewTurn"],
+      ["api-12", "generateInterviewReport"],
+    ] as const
+  ).map(([dir, method]) => ({
+    name: `${dir} ${method}`,
+    events: readNdjsonFixture(`${dir}/stream-complete.ndjson`),
+    run: (client: Client) =>
+      (client[method] as (body: unknown) => Promise<unknown>).call(
+        client,
+        readJsonFixture(`${dir}/stream-complete.request.json`),
+      ),
+  }));
+
+  function matrixClient(fetchImpl: FetchLike) {
+    return createContractClient({
+      baseUrl: "http://127.0.0.1:4010",
+      getAuthToken: () => SYNTHETIC_KEY,
+      fetchImpl,
+    });
+  }
+
+  it("每个需要 Provider 鉴权的 AI 路由都携带 Authorization", async () => {
+    // API-01 (non-streaming)
+    {
+      const { fetchImpl, calls } = stubFetch(
+        () =>
+          new Response(JSON.stringify(API01_RESPONSE), { status: 200, headers: contractHeaders() }),
+      );
+      await matrixClient(fetchImpl).testConnection(API01_REQUEST);
+      const headers = calls[0]?.init?.headers as Record<string, string>;
+      expect(headers["Authorization"], "API-01 must carry the BYO key").toBe(
+        `Bearer ${SYNTHETIC_KEY}`,
+      );
+    }
+    // API-02/04/06/07/08/09/10/11/12 (streaming)
+    for (const ai of AI_STREAM_CALLS) {
+      const { fetchImpl, calls } = stubFetch(
+        () =>
+          new Response(sseBody(ai.events), {
+            status: 200,
+            headers: contractHeaders({ "Content-Type": "text/event-stream" }),
+          }),
+      );
+      await ai.run(matrixClient(fetchImpl));
+      const headers = calls[0]?.init?.headers as Record<string, string>;
+      expect(headers["Authorization"], `${ai.name} must carry the BYO key`).toBe(
+        `Bearer ${SYNTHETIC_KEY}`,
+      );
+    }
+  });
+
+  it("API-03、API-05、health 及常规非 AI 路由绝不携带 Authorization", async () => {
+    const calls: CapturedCall[] = [];
+    const fetchImpl: FetchLike = (input, init) => {
+      calls.push({ url: input, init });
+      const url = input;
+      if (url.includes("/health/")) {
+        return Promise.resolve(
+          new Response(JSON.stringify(health()), { status: 200, headers: contractHeaders() }),
+        );
+      }
+      if (url.includes("/api/v2/web/jds:fetch")) {
+        return Promise.resolve(
+          new Response(JSON.stringify(readJsonFixture("api-05/success.response.json")), {
+            status: 200,
+            headers: contractHeaders(),
+          }),
+        );
+      }
+      // API-03 multipart
+      return Promise.resolve(
+        new Response(JSON.stringify(readJsonFixture("api-03/success.response.json")), {
+          status: 200,
+          headers: contractHeaders(),
+        }),
+      );
+    };
+    const client = matrixClient(fetchImpl);
+    await client.parseResumeFile({
+      file: new Blob([new Uint8Array([0x25, 0x50, 0x44, 0x46])], { type: "application/pdf" }),
+      fileName: "resume.pdf",
+    });
+    await client.fetchJd(readJsonFixture("api-05/success.request.json") as never);
+    await client.healthLive();
+    await client.healthReady();
+
+    expect(calls.map((c) => c.url)).toEqual([
+      "http://127.0.0.1:4010/api/v2/files/resumes:parse",
+      "http://127.0.0.1:4010/api/v2/web/jds:fetch",
+      "http://127.0.0.1:4010/health/live",
+      "http://127.0.0.1:4010/health/ready",
+    ]);
+    for (const call of calls) {
+      const headers = call.init?.headers as Record<string, string>;
+      expect(
+        "Authorization" in headers,
+        `${call.url} must NOT receive the BYO key`,
+      ).toBe(false);
+    }
+  });
+
+  it("Provider 未激活/Key 缺失：AI 路由也不伪造凭证（fail closed）", async () => {
+    const { fetchImpl, calls } = stubFetch(
+      () =>
+        new Response(JSON.stringify(API01_RESPONSE), { status: 200, headers: contractHeaders() }),
+    );
+    const client = createContractClient({
+      baseUrl: "http://127.0.0.1:4010",
+      getAuthToken: () => undefined,
+      fetchImpl,
+    });
+    await client.testConnection(API01_REQUEST);
+    const headers = calls[0]?.init?.headers as Record<string, string>;
+    expect("Authorization" in headers).toBe(false);
+  });
+});
+
 describe("type-level wiring", () => {
   it("exposes stream event/partial/result generics on the public interface", () => {
     // Compile-time only: ensure the public method signature keeps its types.

@@ -567,8 +567,15 @@ export function replaceFieldEvidence(
 
 /**
  * Builds the frozen `confirmedFields` map for JdAnalyzeRequest from the
- * JD's source=user evidence: scalars pass through, arrays/objects are
- * JSON-serialized (the frozen map allows string|number|boolean|null).
+ * JD's source=user evidence. The frozen map only expresses primitives
+ * (string|number|boolean|null), so ONLY scalar-valued fields are sent
+ * (M2-FE-A03): array/object fields (hardSkills, responsibilities,
+ * experienceYears, …) are NEVER JSON-stringified into fake primitives —
+ * the backend fact guard compares them against the real array/object
+ * result and would reject the run with PARSE_AI_OUTPUT_INVALID. Those
+ * fields stay protected on the frontend instead: source=user evidence
+ * marks them, diffJdAnalysis flags them as protectedUserEdit, and the
+ * user explicitly reviews candidate diffs before any adoption.
  * Keys are top-level field names (matching the propertyNames pattern).
  */
 export function buildConfirmedFields(
@@ -585,9 +592,8 @@ export function buildConfirmedFields(
     const value = (jd as unknown as Record<string, unknown>)[field];
     if (value === null || ["string", "number", "boolean"].includes(typeof value)) {
       confirmed[field] = value as string | number | boolean | null;
-    } else if (value !== undefined) {
-      confirmed[field] = JSON.stringify(value);
     }
+    // Arrays/objects are intentionally omitted (see docstring).
   }
   return confirmed;
 }

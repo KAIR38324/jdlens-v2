@@ -173,6 +173,8 @@ async function handleRequest(
   }
 
   // --- Request validation -------------------------------------------------
+  // The parsed JSON body is kept for route-specific guards below (API-06).
+  let jsonBody: unknown;
   if (route.multipart) {
     const parsed = await parseMultipart(contracts, req);
     if ("error" in parsed) {
@@ -181,9 +183,8 @@ async function handleRequest(
     }
   } else {
     const raw = await readBody(req);
-    let body: unknown;
     try {
-      body = JSON.parse(raw.length > 0 ? raw : "null");
+      jsonBody = JSON.parse(raw.length > 0 ? raw : "null");
     } catch {
       sendError(
         res,
@@ -195,7 +196,7 @@ async function handleRequest(
       return;
     }
     const validate = contracts.validator(route.requestSchema);
-    if (!validate(body)) {
+    if (!validate(jsonBody)) {
       sendError(
         res,
         req,
@@ -238,9 +239,29 @@ async function handleRequest(
     return;
   }
 
+  // --- API-06 confirmed-fields fact guard ---------------------------------
+  // Mirrors the merged backend's fact protection (apps/api validateJdResult):
+  // every confirmedField must equal the corresponding result value. The mock
+  // emulates a well-behaved provider for SCALAR confirmations (the provider
+  // honors the confirmed value, so it is substituted into the replayed result
+  // before the equality check). A confirmed value that can never match — e.g.
+  // a JSON-stringified array masquerading as a primitive — is rejected with
+  // 502 PARSE_AI_OUTPUT_INVALID, exactly like the real backend.
+  let api06StreamLines: string[] | undefined;
+  let api06ResponseBody: string | undefined;
+  if (route.capability === "API-06") {
+    const prepared = prepareApi06ConfirmedFields(contracts, fixture, jsonBody, requestIdFor(req));
+    if ("error" in prepared) {
+      sendError(res, req, prepared.error);
+      return;
+    }
+    api06StreamLines = prepared.streamLines;
+    api06ResponseBody = prepared.responseBody;
+  }
+
   // --- Response replay ------------------------------------------------------
   if (fixture.streamFile) {
-    await replayStream(contracts, req, res, fixture);
+    await replayStream(contracts, req, res, fixture, api06StreamLines);
     return;
   }
   if (!fixture.responseFile) {
@@ -251,7 +272,12 @@ async function handleRequest(
     );
     return;
   }
-  sendJson(res, req, fixture.expectedStatus, readFileSync(contracts.fixturePath(fixture.responseFile), "utf8"));
+  sendJson(
+    res,
+    req,
+    fixture.expectedStatus,
+    api06ResponseBody ?? readFileSync(contracts.fixturePath(fixture.responseFile), "utf8"),
+  );
 }
 
 function readBody(req: IncomingMessage): Promise<string> {
@@ -261,6 +287,88 @@ function readBody(req: IncomingMessage): Promise<string> {
     req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
     req.on("error", reject);
   });
+}
+
+type JsonRecord = Record<string, unknown>;
+
+function asRecord(value: unknown): JsonRecord | undefined {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as JsonRecord)
+    : undefined;
+}
+
+function isScalar(value: unknown): value is string | number | boolean | null {
+  return value === null || ["string", "number", "boolean"].includes(typeof value);
+}
+
+/**
+ * API-06 confirmed-fields fact guard (see the call site in handleRequest).
+ * Returns transformed replay payloads with honored scalar confirmations
+ * substituted, `{}` when there is nothing to guard, or a 502 error when a
+ * confirmed value can never equal the result (the backend's behavior for
+ * confirmed-field tampering / type-mismatched primitives).
+ */
+function prepareApi06ConfirmedFields(
+  contracts: Contracts,
+  fixture: ManifestFixture,
+  body: unknown,
+  requestId: string,
+): { streamLines?: string[]; responseBody?: string } | { error: ContractError } {
+  const confirmed = asRecord(asRecord(body)?.input)?.confirmedFields;
+  const confirmedRecord = asRecord(confirmed);
+  if (!confirmedRecord || Object.keys(confirmedRecord).length === 0) return {};
+
+  // Locate the result object inside the fixture payload: the completed
+  // event's data for streams, the envelope's data for plain responses.
+  let streamEvents: JsonRecord[] | undefined;
+  let responseJson: JsonRecord | undefined;
+  let result: JsonRecord | undefined;
+  if (fixture.streamFile) {
+    streamEvents = readFileSync(contracts.fixturePath(fixture.streamFile), "utf8")
+      .split(/\r?\n/)
+      .filter((line) => line.trim().length > 0)
+      .map((line) => JSON.parse(line) as JsonRecord);
+    result = asRecord(streamEvents.find((event) => event.type === "completed")?.data);
+  } else if (fixture.responseFile) {
+    responseJson = JSON.parse(
+      readFileSync(contracts.fixturePath(fixture.responseFile), "utf8"),
+    ) as JsonRecord;
+    result = asRecord(responseJson.data);
+  }
+  if (!result) return {}; // error fixtures carry no result to guard
+
+  for (const [name, confirmedValue] of Object.entries(confirmedRecord)) {
+    const candidate = result[name];
+    const resultValue = Array.isArray(candidate)
+      ? candidate.map((item) => asRecord(item)?.value)
+      : asRecord(candidate)?.value;
+    if (JSON.stringify(resultValue) === JSON.stringify(confirmedValue)) continue;
+    // Well-behaved provider emulation: scalar confirmations on scalar result
+    // fields are honored — substitute, after which equality holds.
+    const candidateRecord = asRecord(candidate);
+    if (
+      !Array.isArray(candidate) &&
+      candidateRecord &&
+      isScalar(confirmedValue) &&
+      isScalar(candidateRecord.value)
+    ) {
+      candidateRecord.value = confirmedValue;
+      continue;
+    }
+    return {
+      error: makeError(contracts, requestId, "PARSE_AI_OUTPUT_INVALID", undefined, [
+        {
+          path: `/input/confirmedFields/${name}`,
+          reason: `confirmed ${JSON.stringify(confirmedValue)} != candidate ${JSON.stringify(resultValue)}`,
+          stage: "upstream",
+        },
+      ]),
+    };
+  }
+
+  if (streamEvents) return { streamLines: streamEvents.map((event) => JSON.stringify(event)) };
+  if (responseJson) return { responseBody: JSON.stringify(responseJson) };
+  return {};
 }
 
 /**
@@ -274,10 +382,13 @@ async function replayStream(
   req: IncomingMessage,
   res: ServerResponse,
   fixture: ManifestFixture,
+  linesOverride?: string[],
 ): Promise<void> {
-  const lines = readFileSync(contracts.fixturePath(fixture.streamFile ?? ""), "utf8")
-    .split(/\r?\n/)
-    .filter((line) => line.trim().length > 0);
+  const lines =
+    linesOverride ??
+    readFileSync(contracts.fixturePath(fixture.streamFile ?? ""), "utf8")
+      .split(/\r?\n/)
+      .filter((line) => line.trim().length > 0);
 
   res.writeHead(200, {
     ...baseHeaders(req),

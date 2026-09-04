@@ -105,6 +105,50 @@ export type EntityCommitResult =
   | { status: "created"; entityId: string }
   | { status: "exists"; entityId: string };
 
+// ---------------------------------------------------------------------------
+// Graph-level atomic delete (M2-FE-A04; F07-AC06)
+// ---------------------------------------------------------------------------
+
+/** One dependent participating in a graph delete, with its CAS expectation. */
+export interface GraphDeleteDependentSpec {
+  collection: EntityCollectionKey;
+  entityId: string;
+  /** Revision the caller observed when planning; mismatch aborts everything. */
+  expectedRevision: number;
+  /** FK field nulled in detach mode; must currently reference the target. */
+  via: string | null;
+}
+
+/** Pre-change entity snapshot covering the FULL graph operation (undo). */
+export interface GraphDeleteUndoEntry {
+  collection: EntityCollectionKey;
+  entity: BaseEntity;
+}
+
+export type DeleteEntityGraphResult =
+  | { status: "ok"; undo: GraphDeleteUndoEntry[] }
+  | { status: "conflict"; conflict: RevisionConflict };
+
+export interface DeleteEntityGraphInput {
+  target: { collection: EntityCollectionKey; entityId: string; expectedRevision: number };
+  /** detach: null the FK on direct dependents; delete: remove them. */
+  mode: "detach" | "delete";
+  /** Direct dependents (depth 1). */
+  dependents?: GraphDeleteDependentSpec[];
+  /** Transitive dependents (depth > 1, delete mode only; removed first). */
+  transitiveDependents?: GraphDeleteDependentSpec[];
+  /** Test-only fault injection: throw inside the transaction to abort it. */
+  hooks?: { beforeCommit?: () => void | Promise<void> };
+}
+
+/** Internal abort signal: carries the conflict out of the Dexie transaction. */
+class GraphDeleteAbort extends Error {
+  constructor(readonly conflict: RevisionConflict) {
+    super(`graph delete conflict on ${conflict.entityType}/${conflict.entityId}`);
+    this.name = "GraphDeleteAbort";
+  }
+}
+
 export interface BusinessGatewayOptions extends BusinessDatabaseOptions {
   /**
    * Contract validation hook. `undefined` (default) validates every write
@@ -344,6 +388,149 @@ export class BusinessGateway {
       this.broadcaster.publish({ kind: "entity-removed", collection, entityId: id });
     }
     return removed;
+  }
+
+  /**
+   * Graph-level atomic delete (M2-FE-A04; F07-AC06): JD detach / cascade
+   * delete as ONE all-or-nothing Dexie transaction.
+   *
+   * - BEFORE any write, the target and every dependent are re-read inside the
+   *   transaction and checked: existence, exact revision (CAS), and — in
+   *   detach mode — that the FK still references the target. Any mismatch
+   *   aborts the transaction and returns `{ status: "conflict" }`; no row and
+   *   no search document is touched.
+   * - All entity writes and their search-document syncs commit together;
+   *   a validation failure or an injected/IO error mid-flight rolls the whole
+   *   graph back (no partial detach, no half-deleted subtree).
+   * - On success the undo payload covers the COMPLETE graph operation:
+   *   every pre-change dependent plus the target, so a session undo can
+   *   restore the exact prior world.
+   * - Broadcasts (entity-revision / entity-removed) are emitted only after a
+   *   successful commit, never for a rolled-back attempt.
+   */
+  async deleteEntityGraph(input: DeleteEntityGraphInput): Promise<DeleteEntityGraphResult> {
+    const direct = input.dependents ?? [];
+    const transitive = input.mode === "delete" ? (input.transitiveDependents ?? []) : [];
+    const involved = new Set<EntityCollectionKey>([input.target.collection]);
+    for (const spec of [...direct, ...transitive]) involved.add(spec.collection);
+    const tables = [
+      ...[...involved].map((key) => this.#db.table(key)),
+      this.#db.searchDocuments,
+    ];
+    const updates: PendingNotice[] = [];
+    const removals: { collection: EntityCollectionKey; entityId: string }[] = [];
+
+    try {
+      const undo = await this.#db.transaction(
+        "rw",
+        tables,
+        async (): Promise<GraphDeleteUndoEntry[]> => {
+          const nowStamp = this.now();
+          const abort = (
+            collection: EntityCollectionKey,
+            entityId: string,
+            expectedRevision: number,
+            stored: AnyRow | undefined,
+          ): never => {
+            throw new GraphDeleteAbort({
+              entityType: collection,
+              entityId,
+              expectedRevision,
+              actualRevision: stored?.revision ?? 0,
+              localUpdatedAt: stored?.updatedAt ?? "",
+              incomingUpdatedAt: "",
+              resolution: "pending",
+            });
+          };
+
+          // Phase 1 — verify everything BEFORE any write.
+          const targetRow = await this.table(input.target.collection).get(input.target.entityId);
+          if (!targetRow || targetRow.revision !== input.target.expectedRevision) {
+            abort(
+              input.target.collection,
+              input.target.entityId,
+              input.target.expectedRevision,
+              targetRow,
+            );
+          }
+          const rows = new Map<string, AnyRow>([
+            [`${input.target.collection}:${input.target.entityId}`, targetRow!],
+          ]);
+          for (const spec of [...direct, ...transitive]) {
+            const row = await this.table(spec.collection).get(spec.entityId);
+            if (!row || row.revision !== spec.expectedRevision) {
+              abort(spec.collection, spec.entityId, spec.expectedRevision, row);
+            }
+            if (input.mode === "detach") {
+              // Detach requires a known FK field that still references the target.
+              if (!spec.via || (row as unknown as Record<string, unknown>)[spec.via] !== input.target.entityId) {
+                abort(spec.collection, spec.entityId, spec.expectedRevision, row);
+              }
+            }
+            rows.set(`${spec.collection}:${spec.entityId}`, row!);
+          }
+
+          // Phase 2 — writes (all inside this same transaction).
+          const undo: GraphDeleteUndoEntry[] = [];
+          const rowOf = (spec: { collection: EntityCollectionKey; entityId: string }): AnyRow =>
+            rows.get(`${spec.collection}:${spec.entityId}`)!;
+
+          if (input.mode === "detach") {
+            for (const spec of direct) {
+              const entity = fromRow(rowOf(spec));
+              undo.push({ collection: spec.collection, entity });
+              const stamped: AnyEntity = {
+                ...entity,
+                [spec.via!]: null,
+                meta: {
+                  ...entity.meta,
+                  revision: spec.expectedRevision + 1,
+                  updatedAt: nowStamp,
+                },
+              } as AnyEntity;
+              this.validate(spec.collection, stamped);
+              await this.table(spec.collection).put(toRow(spec.collection, stamped));
+              await this.syncSearchDocument(spec.collection, stamped);
+              updates.push({ collection: spec.collection, entity: stamped });
+            }
+          } else {
+            // Deepest first: transitive dependents, then direct, then target.
+            for (const spec of [...transitive, ...direct]) {
+              const entity = fromRow(rowOf(spec));
+              undo.push({ collection: spec.collection, entity });
+              await this.table(spec.collection).delete(spec.entityId);
+              await this.syncSearchDocument(spec.collection, null, spec.entityId);
+              removals.push({ collection: spec.collection, entityId: spec.entityId });
+            }
+          }
+
+          const targetEntity = fromRow(targetRow!);
+          undo.push({ collection: input.target.collection, entity: targetEntity });
+          await this.table(input.target.collection).delete(input.target.entityId);
+          await this.syncSearchDocument(input.target.collection, null, input.target.entityId);
+          removals.push({ collection: input.target.collection, entityId: input.target.entityId });
+
+          // Test-only fault injection: a throw here aborts the transaction,
+          // rolling back every write above (same semantics as restoreEntities).
+          await input.hooks?.beforeCommit?.();
+          return undo;
+        },
+      );
+      for (const notice of updates) this.publishRevision(notice);
+      for (const removal of removals) {
+        this.broadcaster.publish({
+          kind: "entity-removed",
+          collection: removal.collection,
+          entityId: removal.entityId,
+        });
+      }
+      return { status: "ok", undo };
+    } catch (error) {
+      if (error instanceof GraphDeleteAbort) {
+        return { status: "conflict", conflict: error.conflict };
+      }
+      throw error;
+    }
   }
 
   async list<K extends EntityCollectionKey>(

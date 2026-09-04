@@ -106,7 +106,13 @@ export type {
 } from "./types.js";
 
 export { RestorePlanExpiredError, RestoreIntegrityError, TaskStateConflictError } from "./gateways/business.js";
-export type { EntityCommitResult } from "./gateways/business.js";
+export type {
+  DeleteEntityGraphInput,
+  DeleteEntityGraphResult,
+  EntityCommitResult,
+  GraphDeleteDependentSpec,
+  GraphDeleteUndoEntry,
+} from "./gateways/business.js";
 
 export {
   DEFAULT_BACKUP_BUDGETS,

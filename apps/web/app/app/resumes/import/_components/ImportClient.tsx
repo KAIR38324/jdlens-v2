@@ -12,14 +12,13 @@ import type {
   ResumeStructureResult,
 } from "@jdlens/contract-client/generated";
 import {
-  applyFragmentDecision,
   buildReviewModel,
   canTransitionImportStage,
   createImportTask,
-  decisionForFragment,
   finalizeImportReview,
   IMPORT_PIPELINE_STAGES,
   importReviewToResume,
+  recordFragmentDecision,
   transitionImportTask,
   validateImportCommit,
   type FragmentDecision,
@@ -454,24 +453,16 @@ export function ImportClient() {
       if (conflictedRef.current || committingRef.current) return;
       const current = taskRef.current;
       if (!current || current.stage !== "reviewing") return;
-      const existing = decisionForFragment(current.unclassifiedFragmentDecisions, fragment.fragmentId);
-      const nextDecision: FragmentDecision = { fragmentId: fragment.fragmentId, disposition, targetField };
-      const decisions = existing
-        ? current.unclassifiedFragmentDecisions.map((d) =>
-            d.fragmentId === fragment.fragmentId ? nextDecision : d,
-          )
-        : [...current.unclassifiedFragmentDecisions, nextDecision];
-      // Content merge happens exactly once — the FIRST transition out of
-      // pending into included/mapped. Later re-decisions only update the
-      // record; merged content stays under direct user edit in the draft.
-      let reviewDraft = current.reviewDraft;
-      const wasPending = !existing || existing.disposition === "pending";
-      if (reviewDraft && wasPending && (disposition === "included" || disposition === "mapped")) {
-        reviewDraft = applyFragmentDecision(reviewDraft, fragment, nextDecision);
-      }
+      // M2-FE-A01: deciding records INTENT only. The content merge happens
+      // exactly once — inside finalizeImportReview at commit — so re-deciding
+      // (include→exclude, remap A→B) can never duplicate or strand content.
+      const decisions = recordFragmentDecision(current.unclassifiedFragmentDecisions, {
+        fragmentId: fragment.fragmentId,
+        disposition,
+        targetField,
+      });
       patchTask((t) => ({
         ...t,
-        reviewDraft: reviewDraft ?? t.reviewDraft,
         unclassifiedFragmentDecisions: decisions,
       }));
     },

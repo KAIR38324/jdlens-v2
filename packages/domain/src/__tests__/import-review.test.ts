@@ -23,6 +23,7 @@ import {
   IllegalImportStageTransitionError,
   importReviewToResume,
   preflightImportFileMeta,
+  recordFragmentDecision,
   resolveImportEvidence,
   transitionImportTask,
   validateImportCommit,
@@ -269,6 +270,127 @@ describe("applyFragmentDecision / finalizeImportReview（F03-AC04 不静默丢�
     expect(decisionForFragment(final, c.fragmentId)?.disposition).toBe("included");
     const extra = draft.customSections?.find((s) => s.title === IMPORT_EXTRA_SECTION_TITLE);
     expect(extra?.items.map((item) => item.bullets[0])).toEqual(["B 片段", "C 片段"]);
+  });
+});
+
+/**
+ * M2-FE-A01 回归：决策只记录意图（recordFragmentDecision），内容归并只在
+ * commit 的 finalizeImportReview 发生一次。下面的每个用例都走与 UI commit
+ * 相同的组合调用链（decide/re-decide → finalize），而不是分别单测两个函数。
+ */
+describe("片段归并单一权威点（M2-FE-A01，UI commit 组合链）", () => {
+  type Decision = Parameters<typeof finalizeImportReview>[2][number];
+
+  /** 与 ImportClient 的 onDecide → commit 完全相同的调用组合。 */
+  function decideThenCommit(
+    draft: ResumeContent,
+    fragments: ReviewFragment[],
+    actions: { fragmentId: string; disposition: Decision["disposition"]; targetField: string | null }[],
+  ) {
+    let decisions: Decision[] = [];
+    for (const action of actions) {
+      decisions = recordFragmentDecision(decisions, {
+        fragmentId: action.fragmentId,
+        disposition: action.disposition,
+        targetField: action.targetField,
+      });
+    }
+    return finalizeImportReview(draft, fragments, decisions);
+  }
+
+  function extraSectionTexts(draft: ResumeContent): string[] {
+    const extra = draft.customSections?.find((s) => s.title === IMPORT_EXTRA_SECTION_TITLE);
+    return extra?.items.map((item) => item.bullets[0]!) ?? [];
+  }
+
+  it("单片段包含不重复（恰好出现一次）", () => {
+    const frag = fragment({ text: "唯一片段" });
+    const { draft } = decideThenCommit(emptyResumeContent(), [frag], [
+      { fragmentId: frag.fragmentId, disposition: "included", targetField: null },
+    ]);
+    expect(extraSectionTexts(draft)).toEqual(["唯一片段"]);
+  });
+
+  it("先包含后排除：最终不存在（无幽灵保留）", () => {
+    const frag = fragment({ text: "先包含后排除" });
+    const { draft, decisions } = decideThenCommit(emptyResumeContent(), [frag], [
+      { fragmentId: frag.fragmentId, disposition: "included", targetField: null },
+      { fragmentId: frag.fragmentId, disposition: "excluded", targetField: null },
+    ]);
+    expect(extraSectionTexts(draft)).toEqual([]);
+    expect(decisionForFragment(decisions, frag.fragmentId)?.disposition).toBe("excluded");
+  });
+
+  it("从字段 A 改映射到字段 B：A 无残留，B 恰好一份", () => {
+    const frag = fragment({ text: "可映射的片段文本" });
+    const { draft } = decideThenCommit(emptyResumeContent(), [frag], [
+      { fragmentId: frag.fragmentId, disposition: "mapped", targetField: "/basics/summary" },
+      { fragmentId: frag.fragmentId, disposition: "mapped", targetField: "/basics/headline" },
+    ]);
+    expect(draft.basics.summary ?? "").not.toContain("可映射的片段文本");
+    expect(draft.basics.headline).toBe("可映射的片段文本");
+  });
+
+  it("多个片段：按片段顺序稳定归并", () => {
+    const a = fragment({ text: "片段甲" });
+    const b = fragment({ text: "片段乙" });
+    const c = fragment({ text: "片段丙" });
+    // 决策顺序与片段顺序不同：归并顺序仍以 fragments 为准。
+    const { draft } = decideThenCommit(emptyResumeContent(), [a, b, c], [
+      { fragmentId: c.fragmentId, disposition: "included", targetField: null },
+      { fragmentId: a.fragmentId, disposition: "included", targetField: null },
+      { fragmentId: b.fragmentId, disposition: "included", targetField: null },
+    ]);
+    expect(extraSectionTexts(draft)).toEqual(["片段甲", "片段乙", "片段丙"]);
+  });
+
+  it("刷新/恢复后提交结果一致（持久化 JSON 往返）", () => {
+    const fragA = fragment({ text: "恢复片段一" });
+    const fragB = fragment({ text: "恢复片段二" });
+    const baseDraft: ResumeContent = {
+      ...emptyResumeContent(),
+      basics: { fullName: "张三", summary: "用户已校对内容" },
+    };
+    let decisions: Decision[] = [];
+    decisions = recordFragmentDecision(decisions, {
+      fragmentId: fragA.fragmentId,
+      disposition: "mapped",
+      targetField: "/basics/summary",
+    });
+    decisions = recordFragmentDecision(decisions, {
+      fragmentId: fragB.fragmentId,
+      disposition: "included",
+      targetField: null,
+    });
+    // 模拟刷新：decisions 与 draft 经 taskStates 持久化后 JSON 往返恢复。
+    const restoredDecisions = JSON.parse(JSON.stringify(decisions)) as Decision[];
+    const restoredDraft = JSON.parse(JSON.stringify(baseDraft)) as ResumeContent;
+    const restoredFragments = JSON.parse(JSON.stringify([fragA, fragB])) as ReviewFragment[];
+
+    const beforeRefresh = finalizeImportReview(baseDraft, [fragA, fragB], decisions);
+    const afterRefresh = finalizeImportReview(restoredDraft, restoredFragments, restoredDecisions);
+
+    expect(afterRefresh.decisions).toEqual(beforeRefresh.decisions);
+    // 归并恰好一次：summary 是用户内容 + 片段一；附加信息只有片段二。
+    expect(afterRefresh.draft.basics.summary).toBe("用户已校对内容\n恢复片段一");
+    expect(extraSectionTexts(afterRefresh.draft)).toEqual(["恢复片段二"]);
+  });
+
+  it("recordFragmentDecision：同片段改选在原位替换，不新增记录", () => {
+    const frag = fragment();
+    let decisions: Decision[] = [];
+    decisions = recordFragmentDecision(decisions, {
+      fragmentId: frag.fragmentId,
+      disposition: "included",
+      targetField: null,
+    });
+    decisions = recordFragmentDecision(decisions, {
+      fragmentId: frag.fragmentId,
+      disposition: "excluded",
+      targetField: null,
+    });
+    expect(decisions).toHaveLength(1);
+    expect(decisions[0]).toMatchObject({ disposition: "excluded" });
   });
 });
 

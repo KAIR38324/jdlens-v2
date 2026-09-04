@@ -157,6 +157,7 @@ export {
   importReviewToResume,
   isFragmentTargetField,
   preflightImportFileMeta,
+  recordFragmentDecision,
   resolveImportEvidence,
   transitionImportTask,
   validateImportCommit,
