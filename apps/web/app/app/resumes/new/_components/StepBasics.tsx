@@ -1,7 +1,7 @@
 "use client";
 
 import { Field, inputClassName } from "../../../_components/Field";
-import { M1_TEMPLATES } from "../../../_lib/templates";
+import { TEMPLATES, atsRiskNotice, templateMetaLine } from "../../../_lib/templates";
 import { issueAt, type WizardStepProps } from "./step-props";
 
 /**
@@ -88,7 +88,7 @@ export function StepBasics({ draft, issues, patchContent, patchDraft, requestAss
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">初始模板（创建后可随时更换，不影响正文）</legend>
           <div className="grid gap-3 md:grid-cols-2">
-            {M1_TEMPLATES.map((template) => (
+            {TEMPLATES.map((template) => (
               <label
                 key={template.id}
                 className="flex cursor-pointer items-start gap-3 rounded-[var(--radius)] border border-hairline bg-surface p-4 has-checked:border-accent"
@@ -107,8 +107,13 @@ export function StepBasics({ draft, issues, patchContent, patchDraft, requestAss
                     {template.fitNote}
                   </span>
                   <span className="mt-1 block font-mono text-[10px] tracking-wider text-ink-soft">
-                    场景 {template.scenarios.join("/")} · {template.supportedPaper.join("/")}
+                    {templateMetaLine(template)}
                   </span>
+                  {atsRiskNotice(template) ? (
+                    <span className="mt-1 block text-[11px] leading-relaxed text-[var(--warning)]">
+                      {atsRiskNotice(template)}
+                    </span>
+                  ) : null}
                 </span>
               </label>
             ))}

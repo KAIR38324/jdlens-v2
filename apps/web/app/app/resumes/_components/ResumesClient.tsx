@@ -15,7 +15,7 @@ import {
 } from "@jdlens/domain";
 import type { BusinessGateway, EntityCollectionKey } from "@jdlens/local-data";
 import { getBusinessGateway } from "../../_lib/runtime";
-import { getM1Template } from "../../_lib/templates";
+import { getTemplate } from "../../_lib/templates";
 import { Dialog } from "../../_components/Dialog";
 import { Field, inputClassName } from "../../_components/Field";
 import { ResumeThumbnail } from "../../_components/ResumeThumbnail";
@@ -293,15 +293,9 @@ export function ResumesClient() {
       <div className="mt-2 flex flex-wrap items-baseline justify-between gap-4">
         <h1 className="font-display text-3xl font-semibold tracking-tight">简历资产库</h1>
         <div className="flex gap-3">
-          <button
-            type="button"
-            className="jd-btn jd-btn--secondary"
-            disabled
-            aria-disabled="true"
-            title="文件导入（PDF/DOCX）属于 M2 范围，当前版本不可用"
-          >
-            导入文件 <span className="jd-m1-badge ml-1">M2</span>
-          </button>
+          <Link href="/app/resumes/import" className="jd-btn jd-btn--secondary">
+            导入文件
+          </Link>
           <Link href="/app/resumes/new" className="jd-btn jd-btn--primary">
             新建母版
           </Link>
@@ -546,7 +540,7 @@ function ResumeCard({
   const archived = entity.meta.archivedAt !== null;
   const completeness =
     item.kind === "master" ? item.resume.completeness : computeCompleteness(item.variant.content);
-  const template = getM1Template(entity.presentation.templateId);
+  const template = getTemplate(entity.presentation.templateId);
 
   return (
     <li className="rounded-[var(--radius)] border border-hairline bg-surface p-4">

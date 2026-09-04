@@ -245,6 +245,65 @@ describe("streaming scenarios", () => {
   });
 });
 
+describe("API-06 confirmed-fields fact guard (M2-FE-A03)", () => {
+  const f = () => fixture("api-06-stream-complete");
+
+  function requestWithConfirmed(confirmedFields: Record<string, unknown>): unknown {
+    const base = requestBodyOf(f()) as { input: Record<string, unknown> };
+    return { ...base, input: { ...base.input, confirmedFields } };
+  }
+
+  it("无 confirmedFields 或全部匹配：流式结果原样回放", async () => {
+    const { status, events } = await readSse(
+      routeOf("API-06").path,
+      requestWithConfirmed({ title: "后端工程师" }),
+      f().id,
+    );
+    expect(status).toBe(200);
+    const completed = events.at(-1) as { type: string; data: { title: { value: unknown } } };
+    expect(completed.type).toBe("completed");
+    expect(completed.data.title.value).toBe("后端工程师");
+  });
+
+  it("标量确认值不同：模拟守规矩的 provider 尊重确认（结果代回确认值）", async () => {
+    const { status, events } = await readSse(
+      routeOf("API-06").path,
+      requestWithConfirmed({ title: "我的自定义标题" }),
+      f().id,
+    );
+    expect(status).toBe(200);
+    const completed = events.at(-1) as { type: string; data: { title: { value: unknown } } };
+    expect(completed.data.title.value).toBe("我的自定义标题");
+  });
+
+  it("数组字段被 JSON 序列化伪装成标量：502 PARSE_AI_OUTPUT_INVALID（后端事实校验）", async () => {
+    const res = await fetch(`${baseUrl}${routeOf("API-06").path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-mock-scenario": f().id },
+      body: JSON.stringify(requestWithConfirmed({ hardSkills: JSON.stringify(["TypeScript"]) })),
+    });
+    expect(res.status).toBe(502);
+    const envelope = (await res.json()) as { error: { code: string; details: { reason: string }[] } };
+    expect(envelope.error.code).toBe("PARSE_AI_OUTPUT_INVALID");
+    expect(envelope.error.details[0]?.reason).toContain('confirmed "[\\"TypeScript\\"]"');
+  });
+
+  it("对象字段伪装成标量同样拒绝（experienceYears）", async () => {
+    const res = await fetch(`${baseUrl}${routeOf("API-06").path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-mock-scenario": f().id },
+      body: JSON.stringify(
+        requestWithConfirmed({
+          experienceYears: JSON.stringify({ minimumYears: 3, maximumYears: null, rawText: "3 年以上" }),
+        }),
+      ),
+    });
+    expect(res.status).toBe(502);
+    const envelope = (await res.json()) as { error: { code: string } };
+    expect(envelope.error.code).toBe("PARSE_AI_OUTPUT_INVALID");
+  });
+});
+
 describe("request validation", () => {
   it("rejects a schema-invalid JSON body with 400 VALIDATION_SCHEMA", async () => {
     const { status, headers, json } = await postJson("/api/v2/ai/connections:test", {});

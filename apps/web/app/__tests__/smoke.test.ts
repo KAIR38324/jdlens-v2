@@ -104,7 +104,6 @@ describe("工作台壳", () => {
 
 describe("工作台占位页", () => {
   it.each([
-    "app/app/jds/page.tsx",
     "app/app/match/page.tsx",
     "app/app/applications/page.tsx",
     "app/app/interview/page.tsx",
@@ -117,9 +116,14 @@ describe("工作台占位页", () => {
     expect(readSource("app/app/data/page.tsx")).toContain("BackupPanel");
   });
 
-  it("空态组件默认带「M2 交付」阶段标注", () => {
+  it("JD 库与设置页已在 M2 实现为真实功能页", () => {
+    expect(readSource("app/app/jds/page.tsx")).toContain("JdsClient");
+    expect(readSource("app/app/settings/page.tsx")).toContain("SettingsClient");
+  });
+
+  it("空态组件默认带「后续里程碑交付」阶段标注", () => {
     expect(readSource("app/app/_components/EmptyState.tsx")).toContain(
-      "M2 交付",
+      "后续里程碑交付",
     );
   });
 });

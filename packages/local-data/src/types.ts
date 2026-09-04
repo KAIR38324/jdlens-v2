@@ -195,6 +195,13 @@ export interface MetaRow {
 }
 
 /**
+ * Runtime-detected provider capabilities (F12). Mirrors the frozen
+ * AIProviderConfigPublic/ConnectionTestResult capability enum; written back
+ * after a successful API-01 connection test.
+ */
+export type ProviderCapability = "json" | "streaming" | "long-context" | "unknown";
+
+/**
  * providerConfigs row. The API key lives ONLY in the secrets database; this
  * record never leaves `secretsGateway` unmasked (TRD §5.1).
  */
@@ -207,6 +214,13 @@ export interface ProviderConfigRecord {
   /** Raw provider API key — secrets DB only. */
   apiKey: string;
   isDefault: boolean;
+  /**
+   * Non-indexed F12 additions (optional so pre-F12 rows stay readable without
+   * a Dexie schema upgrade): capabilities detected by the last successful
+   * connection test, and when that test ran (null = never tested).
+   */
+  capabilities?: ProviderCapability[];
+  lastTestedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -222,6 +236,25 @@ export interface ProviderConfigMasked {
   /** Masked preview, e.g. "sk-…wxyz". Never the full key. */
   apiKeyPreview: string;
   isDefault: boolean;
+  /** Capabilities from the last successful connection test ([] = none/never). */
+  capabilities: ProviderCapability[];
+  /** When the last successful connection test ran; null = never tested. */
+  lastTestedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
+
+// ---------------------------------------------------------------------------
+// JD rows (F07)
+// ---------------------------------------------------------------------------
+
+/**
+ * Stored `jds` Dexie row: the contract entity plus the EntityMeta mirrors AND
+ * the top-level `sourceUrlHash` declared by the frozen v1 index table
+ * (TRD §5.2). The hash is storage-only — computed from the normalized
+ * sourceUrl at write time by the gateway (domain hashJdUrl, FNV-1a,
+ * non-security dedup key) and stripped again on read, so callers only ever
+ * see the pure contract-shaped JD (which is additionalProperties:false).
+ * "" is the sentinel for rows without a sourceUrl.
+ */
+export type JdEntityRow = EntityRow<JD> & { sourceUrlHash: string };

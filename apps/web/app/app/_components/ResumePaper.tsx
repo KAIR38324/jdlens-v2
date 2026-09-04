@@ -1,6 +1,43 @@
 import { AtsTemplate } from "./templates/AtsTemplate";
 import { EngineeringTemplate } from "./templates/EngineeringTemplate";
+import { ConsultingTemplate } from "./templates/ConsultingTemplate";
+import { CampusAcademicTemplate } from "./templates/CampusAcademicTemplate";
+import { CreativeProductTemplate } from "./templates/CreativeProductTemplate";
+import { InternationalBilingualTemplate } from "./templates/InternationalBilingualTemplate";
 import type { RenderModel } from "../_lib/render/model";
+
+/** Warn once per unknown id instead of on every render. */
+const warnedUnknownTemplates = new Set<string>();
+
+function warnUnknownTemplate(id: string) {
+  if (warnedUnknownTemplates.has(id)) return;
+  warnedUnknownTemplates.add(id);
+  console.warn(`[ResumePaper] 未知模板 "${id}"，已回退到 template-ats 渲染。`);
+}
+
+/**
+ * Renders the template body for a known templateId. Unknown ids fall back to
+ * the ATS single-column template with a console warning — never a crash.
+ */
+function TemplateBody({ model }: { model: RenderModel }) {
+  switch (model.templateId) {
+    case "template-ats":
+      return <AtsTemplate model={model} />;
+    case "template-engineering":
+      return <EngineeringTemplate model={model} />;
+    case "template-consulting":
+      return <ConsultingTemplate model={model} />;
+    case "template-campus-academic":
+      return <CampusAcademicTemplate model={model} />;
+    case "template-creative-product":
+      return <CreativeProductTemplate model={model} />;
+    case "template-international-bilingual":
+      return <InternationalBilingualTemplate model={model} />;
+    default:
+      warnUnknownTemplate(model.templateId);
+      return <AtsTemplate model={model} />;
+  }
+}
 
 /** A4 / Letter dimensions in mm (CSS-native units, exact for print). */
 const PAPER_MM = {
@@ -42,11 +79,7 @@ export function ResumePaper({
         boxSizing: "border-box",
       }}
     >
-      {model.templateId === "template-engineering" ? (
-        <EngineeringTemplate model={model} />
-      ) : (
-        <AtsTemplate model={model} />
-      )}
+      <TemplateBody model={model} />
     </div>
   );
 

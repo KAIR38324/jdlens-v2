@@ -2,21 +2,21 @@ import Link from "next/link";
 
 /**
  * 占位空态：标题 + 一句说明 + 阶段标注 + 下一步行动引导。
- * M1 起仅用于 M2 范围页面（JD/匹配/投递/面试等）；保持 Proof Desk 版式。
+ * M2 起仅用于 M3+ 范围页面（匹配/投递/面试）；保持 Proof Desk 版式。
  * 页面状态文案遵循「发生了什么 / 数据是否安全 / 下一步」。
  */
 export function EmptyState({
   eyebrow,
   title,
   description,
-  badge = "M2 交付",
+  badge = "后续里程碑交付",
   action,
   children,
 }: {
   eyebrow: string;
   title: string;
   description: string;
-  /** 阶段标注，默认 M2 交付 */
+  /** 阶段标注，默认「后续里程碑交付」 */
   badge?: string;
   /** 下一步行动引导：指向已存在的真实页面或文档锚点 */
   action?: { href: string; label: string };

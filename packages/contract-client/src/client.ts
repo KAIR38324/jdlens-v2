@@ -4,10 +4,12 @@
  *  - Request and response bodies are validated at runtime with Ajv against
  *    the frozen schemas (the generated TS types alone cannot express the
  *    contract's conditional constraints).
- *  - The AI key is only injected per call via `Authorization: Bearer`
- *    (from `getAuthToken()`); it is never stored by this package. Operations
- *    that do not need a key (API-03, API-05, /health/*) simply omit the
- *    header when `getAuthToken` returns undefined.
+ *  - The AI key is injected as `Authorization: Bearer` ONLY on routes that
+ *    require provider authentication (API-01 and the streaming AI operations
+ *    API-02/04/06..12), resolved per call via `getAuthToken()`; it is never
+ *    stored by this package. Non-AI routes (API-03 file parse, API-05 JD URL
+ *    fetch, /health/*) never resolve the token at all, so the raw key cannot
+ *    leak to endpoints that have no use for it (minimal disclosure).
  *  - Every request carries a generated `X-Request-Id` (UUID v4); every
  *    response must carry `X-Contract-Version: 2.0.0`.
  *  - Non-2xx responses are parsed as ErrorEnvelope and thrown as
@@ -88,7 +90,7 @@ export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
 export interface ContractClientOptions {
   /** e.g. "http://127.0.0.1:4010" — trailing slash is stripped. */
   baseUrl: string;
-  /** Called per request; return the AI key to inject as Bearer, or undefined to omit. */
+  /** Called per AI request; return the AI key to inject as Bearer, or undefined to omit. */
   getAuthToken?: () => string | undefined | Promise<string | undefined>;
   /**
    * Extra headers merged into every request (after Authorization). Intended
@@ -247,13 +249,23 @@ export function createContractClient(options: ContractClientOptions): ContractCl
   const fetchImpl: FetchLike =
     options.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
 
-  async function buildHeaders(extra?: Record<string, string>): Promise<Record<string, string>> {
+  /**
+   * Builds request headers. `auth: true` is reserved for routes that require
+   * provider authentication; only then is `getAuthToken` resolved, so non-AI
+   * routes (API-03, API-05, /health/*) never touch the key channel at all.
+   */
+  async function buildHeaders(
+    auth: boolean,
+    extra?: Record<string, string>,
+  ): Promise<Record<string, string>> {
     const headers: Record<string, string> = {
       "X-Request-Id": randomRequestId(),
       ...extra,
     };
-    const token = await options.getAuthToken?.();
-    if (token) headers["Authorization"] = `Bearer ${token}`;
+    if (auth) {
+      const token = await options.getAuthToken?.();
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+    }
     Object.assign(headers, options.extraHeaders?.() ?? {});
     return headers;
   }
@@ -312,6 +324,8 @@ export function createContractClient(options: ContractClientOptions): ContractCl
     body?: Req;
     requestSchemaTitle?: string;
     responseSchemaTitle: string;
+    /** true only for routes that require provider authentication. */
+    auth: boolean;
     signal?: AbortSignal;
   }): Promise<Res> {
     if (init.body !== undefined && init.requestSchemaTitle) {
@@ -320,6 +334,7 @@ export function createContractClient(options: ContractClientOptions): ContractCl
     const response = await fetchImpl(`${baseUrl}${init.path}`, {
       method: init.method,
       headers: await buildHeaders(
+        init.auth,
         init.body !== undefined ? { "Content-Type": "application/json" } : undefined,
       ),
       body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
@@ -340,7 +355,8 @@ export function createContractClient(options: ContractClientOptions): ContractCl
     assertValid(op.requestSchemaTitle, body);
     const response = await fetchImpl(`${baseUrl}${op.path}`, {
       method: "POST",
-      headers: await buildHeaders({
+      // Every streaming operation is an AI route that requires the BYO key.
+      headers: await buildHeaders(true, {
         "Content-Type": "application/json",
         Accept: "text/event-stream",
       }),
@@ -375,6 +391,7 @@ export function createContractClient(options: ContractClientOptions): ContractCl
         body,
         requestSchemaTitle: "ConnectionTestRequest",
         responseSchemaTitle: "API01SuccessResponse",
+        auth: true,
         ...(requestOptions?.signal ? { signal: requestOptions.signal } : {}),
       }),
 
@@ -438,7 +455,8 @@ export function createContractClient(options: ContractClientOptions): ContractCl
       }
       const response = await fetchImpl(`${baseUrl}/api/v2/files/resumes:parse`, {
         method: "POST",
-        headers: await buildHeaders(), // no Content-Type: fetch sets the multipart boundary
+        // API-03 is not an AI route: the BYO key is never resolved for it.
+        headers: await buildHeaders(false), // no Content-Type: fetch sets the multipart boundary
         body: form,
         signal: requestOptions?.signal ?? null,
       });
@@ -456,6 +474,7 @@ export function createContractClient(options: ContractClientOptions): ContractCl
         body,
         requestSchemaTitle: "JdFetchRequest",
         responseSchemaTitle: "API05SuccessResponse",
+        auth: false,
         ...(requestOptions?.signal ? { signal: requestOptions.signal } : {}),
       }),
 
@@ -464,6 +483,7 @@ export function createContractClient(options: ContractClientOptions): ContractCl
         method: "GET",
         path: "/health/live",
         responseSchemaTitle: "HealthStatus",
+        auth: false,
         ...(requestOptions?.signal ? { signal: requestOptions.signal } : {}),
       }),
 
@@ -472,6 +492,7 @@ export function createContractClient(options: ContractClientOptions): ContractCl
         method: "GET",
         path: "/health/ready",
         responseSchemaTitle: "HealthStatus",
+        auth: false,
         ...(requestOptions?.signal ? { signal: requestOptions.signal } : {}),
       }),
   };

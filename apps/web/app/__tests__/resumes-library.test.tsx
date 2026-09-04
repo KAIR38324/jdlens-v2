@@ -286,10 +286,9 @@ describe("简历资产库（F04）", () => {
     });
   });
 
-  it("导出入口如实标注 M2 且不可用", async () => {
+  it("导出入口在 M2 落地为真实链接", async () => {
     renderWithProviders(<ResumesClient />);
-    const importButton = (await screen.findByRole("button", { name: /导入文件/ })) as HTMLButtonElement;
-    expect(importButton.disabled).toBe(true);
-    expect(importButton.textContent).toContain("M2");
+    const importLink = await screen.findByRole("link", { name: /导入文件/ });
+    expect(importLink.getAttribute("href")).toBe("/app/resumes/import");
   });
 });
