@@ -9,7 +9,7 @@
 - 新主持人或替代模型必须先阅读 `AI-PROJECT-HOST-HANDBOOK.md`；它定义稳定的主持、恢复、审核、合并与沟通规则，本文继续作为动态项目状态的唯一入口。
 - 当前主 Agent 的持续身份是 **JDLens V2 项目主持人 / 集成总负责人**。上下文压缩、窗口恢复、长时间暂停或模型替换不会自动解除该身份；只有用户明确改派才会变化。
 - **当前临时任命（2026-09-04 起生效）**：用户已将项目主持人 / 集成总负责人临时改派给 **Kimi K3**，预计持续数天，以用户后续明确收回或再次改派为终止条件。该任命只改变当前角色持有人，不改变本文、`AI-PROJECT-HOST-HANDBOOK.md`、权威顺序、审核门槛或 Git 纪律；原 GPT 主持人自此不再拥有并行裁决权。
-- **利益冲突隔离**：Kimi K3 是 Frontend M2 候选 `802765c` 的功能作者。临时主持期间，`JDLENS-V2-frontend-m2` 必须冻结为只读；Kimi 不得返修、自审、自批或合并 Frontend M2。Frontend M2 只有在用户另行指定独立功能所有者和独立复审者，或主持权再次改派后，才能继续推进。
+- **利益冲突隔离（2026-09-04 已由用户正式解除）**：Kimi K3 是 Frontend M2 候选 `802765c` 的功能作者。用户已于 2026-09-04 明确指定：Frontend M2 的 R1 返修由**原 Kimi K3 会话**（M2 作者会话）作为功能所有者执行，**临时主持人 Kimi 会话**（本会话）作为独立复审者裁决。两个会话角色分离，交付与复审不由同一会话完成，冻结自此解除。原 GPT 主持人自此不再拥有并行裁决权。
 - Kimi K3 可以按已锁定范围独立复审并裁决 Terra 的 Backend M5 R1 候选 `f658f80`；若通过，必须在干净 `main` 本地 `merge --no-ff`、执行合并后验证并更新本文。不得借临时任命扩大到 push、部署、发布、删除工作树或读取旧 `JDLENS`。
 - 主持人负责路线编排、工作树和责任边界、候选独立复审、返修裁决、合并决策、下一里程碑启动与本文件维护。Kimi、Terra 或其他功能模型的自报结论均只是候选证据，不能替代主持人的集成裁决。
 - 压缩或记忆不确定后，先停止写操作，完整读取 `AGENTS.md` 与本文，再核对 `main` 和全部 worktree 的 HEAD、status、branch；以实时 Git 和已验证报告修正摘要，不按摘要直接继续。
@@ -57,11 +57,11 @@
 
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
-| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `0faed6f` | 临时集成负责人 Kimi K3 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能、自审 Frontend M2 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `0faed6f` | 临时集成负责人 Kimi K3 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能、代替功能会话返修 Frontend M2 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 已以 merge commit `9d06892` 合入 `main`；工作树保留为只读历史，待统一清理 | 无新任务 | 禁止继续开发或启动 M2+ |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 已以 merge commit `42d3206` 合入 `main`；工作树保留为只读历史，待后续统一清理 | 无新任务 | 禁止继续开发或启动 M4+ |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4` | `codex/backend-m4` | `b98ca26` | GPT 5.6 Terra | Backend M4 已以 merge commit `0faed6f` 合入 `main`；工作树保留为只读历史，待统一清理 | 无新任务 | 禁止继续开发或启动 M5 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m2` | `codex/frontend-m2` | `7d181fb` | Kimi K3（作者；临时主持期间冻结） | **CHANGES_REQUIRED / PAUSED FOR INDEPENDENCE**；候选 `802765c` 首审登记 M2-FE-A01～A04；Kimi 临时主持期间不得返修、自审、自批或合并 | 无；工作树临时只读 | 任何写入、冻结契约、后端、Frontend M3+、自行处理 CCR、自审或合并 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m2` | `codex/frontend-m2` | `7d181fb` | 原 Kimi K3 会话（作者会话，经用户 2026-09-04 任命为返修功能所有者） | **REWORK AUTHORIZED / R1 IN PROGRESS**；候选 `802765c` 首审登记 M2-FE-A01～A04；按 `M2-Frontend-Rework-Prompt-R1.md` 锁定范围返修，复审由临时主持人会话独立执行 | 仅限返修提示词锁定范围 | 冻结契约、后端、Frontend M3+、自行处理 CCR、merge/push、超出 A01～A04 的扩展改动 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m5` | `codex/backend-m5` | `df59ac2` | GPT 5.6 Terra | **R1 CANDIDATE / UNREVIEWED**；干净候选 `f658f80` 含代码返修 `c781660` 与报告证据 `f658f80`；首审 M5-A01～A04 在主持人定向复审前仍维持阻塞 | 无；候选等待只读复审 | 冻结契约、前端及共享包、其他工作树、继续开发、跨栈发布结论 |
 
 所有权规则：
@@ -80,7 +80,7 @@
 | Backend M1 | **PASS / MERGED** | API-02、Provider/Prompt、SSE/取消、安全与隐私基线已进入 `main`；报告在 `82b9d54` 关闭为 PASS |
 | Frontend M1 | **PASS / MERGED / FEATURE-COMPLETE** | R4 候选 `6e52db1` 关闭最后两项数据丢失竞态，并以 merge commit `9d06892` 合入 `main`；合并后冻结契约、强制无缓存根门禁和定向 Playwright 全绿。见 `M1-Frontend-Integration-Review-R5.md` |
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
-| Frontend M2 | **CHANGES_REQUIRED / PAUSED FOR INDEPENDENCE** | 候选 `802765c` 的 contracts、domain/local-data/web、58/58 Playwright、build 和强制无缓存根门禁通过，但仍有 M2-FE-A01～A04。因作者 Kimi K3 临时接任主持人，本阶段冻结，禁止自返修、自审、自批或合并。见 `M2-Frontend-Integration-Review.md` |
+| Frontend M2 | **CHANGES_REQUIRED / R1 REWORK AUTHORIZED** | 候选 `802765c` 的 contracts、domain/local-data/web、58/58 Playwright、build 和强制无缓存根门禁通过，但仍有 M2-FE-A01～A04。用户已于 2026-09-04 指定原 Kimi K3 会话执行锁定返修、临时主持人会话独立复审，冻结解除。见 `M2-Frontend-Integration-Review.md` |
 | Backend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 候选 `076b853` 已关闭三项登记 A 类事实安全阻塞，并以 merge commit `42d3206` 合入 `main`；合并后冻结契约与强制无缓存根门禁再次全绿。见 `M3-Backend-Integration-Review-R5.md` |
 | Backend M4 | **PASS / MERGED / FEATURE-COMPLETE** | 候选 `4b8aa77` 已关闭最后的 M4-A03-E1，并以 merge commit `0faed6f` 合入 `main`；合并后定向测试、eval、冻结契约及强制无缓存根门禁全部通过。见 `M4-Backend-Integration-Review-R3.md` |
 | Backend M5 | **R1 CANDIDATE / UNREVIEWED** | 首轮裁决仍为 `CHANGES_REQUIRED`；Terra 已提交干净 R1 候选 `f658f80`。主持人下一轮只复核 M5-A01～A04 和直接回归，通过前不得合并。见 `M5-Backend-Integration-Review.md` |
@@ -391,7 +391,7 @@ Terra 在 `codex/backend-m3@076b853` 交付单提交 R4 返修。集成负责人
 
 首审裁决：`CHANGES_REQUIRED`。返修范围锁定为 M2-FE-A01～A04：导入片段单一归并、BYO Key 按路由最小披露、数组/对象编辑后的 API-06 重分析、JD 关联解绑/删除图级原子性。五个未进入冻结 API-06 的字段只作为后续 Decision Request 候选，不阻塞当前收口。详见 `M2-Frontend-Integration-Review.md` 与 `M2-Frontend-Rework-Prompt-R1.md`。
 
-临时主持隔离：Kimi K3 是该候选作者，现不得执行上述返修提示词，也不得对自己的候选作 PASS 或 merge 裁决。该提示词保留为后续无冲突功能执行输入，不因角色转移失效。
+临时主持隔离：用户已于 2026-09-04 正式解除。原 Kimi K3 会话作为功能所有者执行上述返修提示词；临时主持人会话作为独立复审者，只验证 M2-FE-A01～A04 及直接回归，通过前不得合并或启动 Frontend M3。返修范围仍以锁定的提示词为准，不因角色变化扩大或缩小。
 
 ### 6.5 Terra：Backend M5（R1 候选待定向复审）
 
@@ -544,9 +544,10 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] 原 GPT 5.6 Terra 已提交 Backend M5 R1 代码 `c781660` 和证据 `f658f80`；候选工作区干净、禁止目录零改动，现停止等待定向复审。
 - [x] 对 Kimi 的 Frontend M2 候选 `802765c` 完成一次完整独立深审；工程与 58/58 E2E 门禁通过，但登记 M2-FE-A01～A04，裁决 `CHANGES_REQUIRED`。
 - [x] 用户自 2026-09-04 起将项目主持人 / 集成总负责人临时改派给 Kimi K3；上帝文档继续按角色而非固定模型生效，直到用户明确收回或再次改派。
-- [ ] Frontend M2 因 Kimi 同时是候选作者而暂停；在用户指定无冲突的功能所有者和独立复审者，或再次改派主持权前，不发送/执行 `M2-Frontend-Rework-Prompt-R1.md`。
+- [x] 用户于 2026-09-04 解除 Frontend M2 冻结：指定原 Kimi K3 会话（M2 作者会话）作为功能所有者执行 `M2-Frontend-Rework-Prompt-R1.md` 锁定返修，临时主持人会话作为独立复审者；交付与复审由不同会话完成。
+- [ ] 原 Kimi K3 会话在 `JDLENS-V2-frontend-m2` 完成 M2-FE-A01～A04 返修并提交干净 R1 候选后停止，不 merge、不 push、不启动 Frontend M3。
 - [ ] 对 Backend M5 R1 候选 `f658f80` 只执行 M5-A01～A04 和直接回归的定向复审。
-- [ ] 无冲突的功能所有者清洁交付 Frontend M2 R1 后，由独立复审者只验证 M2-FE-A01～A04 及直接回归；通过前不得合并或启动 Frontend M3。
+- [ ] 原 Kimi K3 会话清洁交付 Frontend M2 R1 后，由临时主持人会话只验证 M2-FE-A01～A04 及直接回归；通过前不得合并或启动 Frontend M3。
 
 ## 11. 关键文件索引
 
@@ -740,3 +741,4 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 恢复核对先发现 Backend M5 分支推进至 `c781660` 且两份报告未提交，随后 Terra 完成 `f658f80` 证据提交；最终工作区干净、禁止目录零改动，记为 `R1 CANDIDATE / UNREVIEWED`，本轮不采信、不复审、不合并。
 - 用户将项目主持人 / 集成总负责人临时改派给 Kimi K3，预计数天，以用户明确收回或再次改派为终止条件；稳定手册和权威顺序保持模型无关。
 - 因 Kimi K3 是 Frontend M2 作者，建立强制利益冲突隔离：该工作树临时只读，Kimi 不得返修、自审、自批或合并自己的候选；可独立处理 Terra 的 Backend M5 R1 定向复审。
+- 用户正式解除 Frontend M2 冻结：指定原 Kimi K3 会话（M2 作者会话）作为功能所有者执行 `M2-Frontend-Rework-Prompt-R1.md` 锁定返修，临时主持人会话作为独立复审者裁决；两个会话角色分离。Backend M5 R1 定向复审已启动，工程门禁与 A01～A04 独立探针由主持人并行委派执行助手复核。
