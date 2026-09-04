@@ -38,7 +38,7 @@
 
 - 路径：`C:\Users\KAIR\Desktop\JDLENS-V2`
 - 分支：`main`
-- 最近验证的代码基线：`cb564cf`（`merge: integrate backend M5`）
+- 最近验证的代码基线：`c667793`（`merge: integrate frontend M2`）
 - 当前 HEAD：以 `git rev-parse HEAD` 为准；状态记录提交会位于上述代码基线之后
 - 远端：**未配置**
 - 当前状态：干净
@@ -61,7 +61,7 @@
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `82b9d54` | Kimi K3 | Frontend M1 已以 merge commit `9d06892` 合入 `main`；工作树保留为只读历史，待统一清理 | 无新任务 | 禁止继续开发或启动 M2+ |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `a830b0c` | GPT 5.6 Terra | Backend M3 已以 merge commit `42d3206` 合入 `main`；工作树保留为只读历史，待后续统一清理 | 无新任务 | 禁止继续开发或启动 M4+ |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4` | `codex/backend-m4` | `b98ca26` | GPT 5.6 Terra | Backend M4 已以 merge commit `0faed6f` 合入 `main`；工作树保留为只读历史，待统一清理 | 无新任务 | 禁止继续开发或启动 M5 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m2` | `codex/frontend-m2` | `7d181fb` | 原 Kimi K3 会话（作者会话，经用户 2026-09-04 任命为返修功能所有者） | **PASS / FEATURE-COMPLETE / REVIEWED**；R1 候选 `af522e2` 已关闭 M2-FE-A01～A04 并通过定向复审，等待用户授权合并 | 无；候选等待合并 | 冻结契约、后端、Frontend M3+、继续开发、merge/push |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m2` | `codex/frontend-m2` | `7d181fb` | 原 Kimi K3 会话（作者会话） | Frontend M2 已以 merge commit `c667793` 合入 `main`；工作树保留为只读历史，待统一清理 | 无新任务 | 禁止继续开发或启动 M3 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m5` | `codex/backend-m5` | `df59ac2` | GPT 5.6 Terra | Backend M5 已以 merge commit `cb564cf` 合入 `main`；工作树保留为只读历史，待统一清理 | 无新任务 | 禁止继续开发 |
 
 所有权规则：
@@ -80,11 +80,11 @@
 | Backend M1 | **PASS / MERGED** | API-02、Provider/Prompt、SSE/取消、安全与隐私基线已进入 `main`；报告在 `82b9d54` 关闭为 PASS |
 | Frontend M1 | **PASS / MERGED / FEATURE-COMPLETE** | R4 候选 `6e52db1` 关闭最后两项数据丢失竞态，并以 merge commit `9d06892` 合入 `main`；合并后冻结契约、强制无缓存根门禁和定向 Playwright 全绿。见 `M1-Frontend-Integration-Review-R5.md` |
 | Backend M2 | **PASS / MERGED** | 候选 `60bc63b` 已通过五审并以 merge commit `2569d04` 合入 `main`；合并后冻结契约检查与强制无缓存根门禁再次全绿 |
-| Frontend M2 | **PASS / FEATURE-COMPLETE / REVIEWED（待合并授权）** | R1 候选 `af522e2` 定向复审确认 M2-FE-A01～A04 全部关闭（主持人设计的独立探针 + 对抗变体实测）；domain 127/127、contract-client 28/28、local-data 127/127、mock-server 58/58、web 229/229、Playwright 59/59、强制无缓存根门禁全部通过；禁区零改动。等待用户授权本地合并。见 `M2-Frontend-Integration-Review-R2.md` |
+| Frontend M2 | **PASS / MERGED / FEATURE-COMPLETE** | R1 候选 `af522e2` 定向复审确认 M2-FE-A01～A04 全部关闭，以 merge commit `c667793` 合入 `main`；合并后冻结契约、强制无缓存根门禁（全部 0 cached）与全量 Playwright 59/59 通过，工作区干净。见 `M2-Frontend-Integration-Review-R2.md` |
 | Backend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 候选 `076b853` 已关闭三项登记 A 类事实安全阻塞，并以 merge commit `42d3206` 合入 `main`；合并后冻结契约与强制无缓存根门禁再次全绿。见 `M3-Backend-Integration-Review-R5.md` |
 | Backend M4 | **PASS / MERGED / FEATURE-COMPLETE** | 候选 `4b8aa77` 已关闭最后的 M4-A03-E1，并以 merge commit `0faed6f` 合入 `main`；合并后定向测试、eval、冻结契约及强制无缓存根门禁全部通过。见 `M4-Backend-Integration-Review-R3.md` |
 | Backend M5 | **PASS / MERGED / FEATURE-COMPLETE** | R1 候选 `f658f80` 定向复审确认 M5-A01～A04 全部关闭（独立探针实测），以 merge commit `cb564cf` 合入 `main`；合并后冻结契约、91/91 tests、49/49 contract tests 与强制无缓存根门禁全部通过。Docker 容器 smoke 因本机无 Docker 未执行，保留为 `RELEASE-READY` 发布门槛。见 `M5-Backend-Integration-Review-R2.md` |
-| Frontend M3+ | **NOT STARTED** | 不得由 Frontend M1 自动延伸 |
+| Frontend M3+ | **NOT STARTED** | Frontend M2 已合并，M3 前置解除；需用户授权后从最新 `main` 新建工作树启动（开发方式：本地新会话或远端方案待用户决定） |
 
 `PREPARED / ASSIGNED` 只表示工作树和提示词已就绪，不代表外部模型已经开始运行或已有交付。
 
@@ -391,7 +391,9 @@ Terra 在 `codex/backend-m3@076b853` 交付单提交 R4 返修。集成负责人
 
 首审裁决：`CHANGES_REQUIRED`。返修范围锁定为 M2-FE-A01～A04：导入片段单一归并、BYO Key 按路由最小披露、数组/对象编辑后的 API-06 重分析、JD 关联解绑/删除图级原子性。五个未进入冻结 API-06 的字段只作为后续 Decision Request 候选，不阻塞当前收口。详见 `M2-Frontend-Integration-Review.md` 与 `M2-Frontend-Rework-Prompt-R1.md`。
 
-R1 定向复审（2026-09-04，临时主持人会话独立复审）：原 Kimi K3 会话交付干净 R1 候选 `af522e2`（`6ae495b` 代码返修 + `af522e2` 报告证据），主持人设计的独立探针与对抗变体确认 M2-FE-A01～A04 全部关闭，工程门禁与 59/59 Playwright 无回归，裁决 `PASS / FEATURE-COMPLETE / REVIEWED`。详见 `M2-Frontend-Integration-Review-R2.md`。等待用户授权本地合并；合并前不得启动 Frontend M3。
+R1 定向复审（2026-09-04，临时主持人会话独立复审）：原 Kimi K3 会话交付干净 R1 候选 `af522e2`（`6ae495b` 代码返修 + `af522e2` 报告证据），主持人设计的独立探针与对抗变体确认 M2-FE-A01～A04 全部关闭，工程门禁与 59/59 Playwright 无回归，裁决 `PASS / FEATURE-COMPLETE / REVIEWED`。详见 `M2-Frontend-Integration-Review-R2.md`。
+
+用户授权本地合并后，候选以 merge commit `c667793` 无冲突合入最新 `main`；两侧均未改 `pnpm-lock.yaml`，无需重新生成。合并后的真实 `main` 通过冻结契约检查、`TURBO_FORCE=true pnpm run check`（lint 8/8、typecheck 14/14、test 14/14、test:contract 8/8、build 7/7，全部 0 cached）与全量 Playwright 59/59；E2E 结束后已跟踪文件零改动（截图隔离生效）。Frontend M2 正式关闭为 `PASS / MERGED / FEATURE-COMPLETE`，Frontend M3 前置解除但未启动。
 
 ### 6.5 Terra：Backend M5（R1 候选待定向复审）
 
@@ -486,6 +488,8 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 不得误用已关闭的历史工作树 `JDLENS-V2-frontend-m1`、`JDLENS-V2-backend-m3`；清理前保持只读。
 - 旧救援仓库 `JDLENS` 有 GitHub remote，但不能因此把它当作 V2 发布仓库。
 - Backend M2、Backend M3 与 Frontend M1 均已合并；Frontend M1 合并时已根据组合后的 package manifests 重新生成锁文件并验证，不是选择任一侧旧锁文件。
+- Backend M5 与 Frontend M2 已于 2026-09-04 合并（`cb564cf`、`c667793`）；两分支均未改 `pnpm-lock.yaml`，合并无冲突。`frontend-m1`、`backend-m3/m4/m5`、`frontend-m2` 五个工作树均为只读历史，待用户授权统一清理。
+- 本机 shell 默认携带 `HTTP_PROXY/HTTPS_PROXY/ALL_PROXY=127.0.0.1:7897`，会劫持 Playwright webServer 的 loopback 就绪探测（报 "3100 is already used" 假象）；跑 E2E 前必须清除全部代理环境变量（含 ALL_PROXY）。playwright.config.ts 内的 NO_PROXY 只覆盖被启动的服务进程，不覆盖 Playwright 自身的探测请求。
 - API-03 文件解析和 API-05 SSRF 的独立专项复审已在 Backend M2 五审中完成并通过。
 
 ## 10. 下一步队列
@@ -550,7 +554,8 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] Backend M5 已以 merge commit `cb564cf` 合入 `main`；合并后冻结契约、91/91 tests、49/49 contract tests 与强制无缓存根门禁全部通过，禁区零改动。
 - [x] 原 Kimi K3 会话在 `JDLENS-V2-frontend-m2` 完成 M2-FE-A01～A04 返修，交付干净 R1 候选 `af522e2` 后停止。
 - [x] 临时主持人会话对 Frontend M2 R1 候选 `af522e2` 完成 M2-FE-A01～A04 与直接回归的定向复审：四项独立探针（含对抗变体）全部通过，裁决 `PASS / FEATURE-COMPLETE / REVIEWED`。
-- [ ] 用户授权后将 `codex/frontend-m2@af522e2` 本地合并到最新 `main`（锁文件如有冲突按组合 manifests 重新生成），合并后重跑冻结契约、根门禁与定向 Playwright。
+- [x] 用户授权后将 `codex/frontend-m2@af522e2` 本地合并到最新 `main`（锁文件如有冲突按组合 manifests 重新生成），合并后重跑冻结契约、根门禁与定向 Playwright。
+- [ ] 用户授权并确定开发方式（本地新会话或远端 Kimi 方案）后，从最新已验证 `main` 创建 Frontend M3 工作树并生成执行提示词。
 - [ ] `RELEASE-READY` 前置：在有 Docker 的环境执行 Backend M5 容器 smoke（镜像构建、Compose、只读 rootfs、tmpfs、SSE、SIGTERM）。
 
 ## 11. 关键文件索引
@@ -752,3 +757,4 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 将 `codex/backend-m5@f658f80` 无冲突合入 `main`，merge commit 为 `cb564cf`；first-parent diff 仅含 `apps/api/**`、Docker/Compose/Nginx 材料和 M5 报告。合并后的真实 `main` 再次通过冻结契约检查、API 91/91、contract 49/49 与 `TURBO_FORCE=true pnpm run check`（lint 8/8、typecheck 14/14、test 14/14、test:contract 8/8、build 7/7，全部 0 cached），工作区干净。Backend M5 正式关闭为 `PASS / MERGED / FEATURE-COMPLETE`；后端全部里程碑完成，Docker 容器 smoke 保留为 `RELEASE-READY` 发布门槛。
 - 接收原 Kimi K3 会话的 Frontend M2 R1 候选 `af522e2`（`6ae495b` 代码返修 + `af522e2` 报告证据）；确认 2 个提交、允许写域内变更、禁区零改动和候选工作区干净。
 - 临时主持人会话完成 Frontend M2 R1 定向复审：A01 片段决策改纯意图、commit 唯一归并（双份/幽灵残留/往返重复均不复现）；A02 非 AI 路由 Authorization 键不存在且 Key 通道零调用；A03 标量确认真实路由 200、字符串化数组对抗仍 502（后端防线完好）、source=user 数组字段本地保护保留；A04 图级删除冲突/中途故障全回滚零广播、成功 undo 覆盖全图。独立复跑门禁：domain 127/127、contract-client 28/28、local-data 127/127、mock-server 58/58、web 229/229、Playwright 59/59、根门禁全部 0 cached 通过。裁决 `PASS / FEATURE-COMPLETE / REVIEWED`，报告写入 `M2-Frontend-Integration-Review-R2.md`；等待用户授权本地合并，合并前不启动 Frontend M3。
+- 用户授权本地合并；`codex/frontend-m2@af522e2` 无冲突合入最新 `main`，merge commit 为 `c667793`（两侧均未改锁文件）。合并后真实 `main` 通过冻结契约、强制无缓存根门禁（五阶段全部 0 cached）与全量 Playwright 59/59；首次 E2E 因 shell 代理变量（含 ALL_PROXY）劫持 loopback 探测误报端口占用，清除后通过，该环境事实已记入第 9 节。Frontend M2 正式关闭为 `PASS / MERGED / FEATURE-COMPLETE`；Frontend M3 前置解除，待用户授权与开发方式决定后启动。
