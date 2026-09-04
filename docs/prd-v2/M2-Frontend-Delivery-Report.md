@@ -1,11 +1,11 @@
 # JDLens V2.0 M2 前端交付报告
 
 - 结论：**候选（待集成负责人独立复审）**
-- 日期：2026-09-03
+- 日期：2026-09-03（R1 返修同日）
 - contractVersion：`2.0.0`
 - 分支：`codex/frontend-m2`
-- 起始提交：`7d181fb8ae58f301a303872ce0ed1b14f7dc61ff`
-- 阶段范围：Frontend M2（F03 文件导入校对、F06 六类模板完成、F07 JD 获取/解析/管理、F12 AI 设置与运行诊断），保持 Frontend M1 全部能力无回归
+- 起始提交：`7d181fb8ae58f301a303872ce0ed1b14f7dc61ff`（R1 返修起点 `802765c`）
+- 阶段范围：Frontend M2（F03 文件导入校对、F06 六类模板完成、F07 JD 获取/解析/管理、F12 AI 设置与运行诊断），保持 Frontend M1 全部能力无回归；含 R1 返修（M2-FE-A01～A04 关闭证据见第 10 节）
 
 > 本报告为功能交付候选，不构成 PASS 结论；最终裁决归项目主持人/集成负责人。
 
@@ -169,3 +169,39 @@
 | F12 对话框内「连接测试」先保存后测试 | 设计说明 | Key 只能从密钥库经请求时通道取出，测试前必须先落库 |
 | F07 删除的「保留历史快照」选项未实现 | 范围说明 | 快照语义归 F10；当前 取消/解除关联/一并删除 已满足 AC06 |
 | 真实 PDF 与屏幕阅读器人工验证 | 人工证据待排 | 见第 7 节，未伪造 |
+
+## 10. R1 返修：M2-FE-A01～A04 关闭证据
+
+依据 `M2-Frontend-Rework-Prompt-R1.md` 对首审四项裁定做一次性定向返修，起点 `802765c`。四项均先抓修复前反例、再做最小修复、再以同链路测试证明关闭。
+
+### M2-FE-A01 导入片段归并单一权威点
+
+- **修复前反例**（tsx scratch 复现旧组合链，与复审一致）：单片段包含后 commit 重复归并 `{"afterClick":["唯一片段"],"afterCommit":["唯一片段","唯一片段"]}`；包含后排除仍有残留 `{"includeThenExclude":["唯一片段"]}`。
+- **修复**：decision 改为纯意图——`recordFragmentDecision()` 只做 upsert，`finalizeImportReview()` 是唯一归并点（commit 时一次性应用）；UI `onDecide` 不再改写 reviewDraft（删除 `applyFragmentDecision`/`decisionForFragment` 导入）。无可变基线叠加式重放。
+- **关闭测试**：domain `import-review.test.ts` 新增组合链 describe（单次包含不重复 / 包含后排除无残留 / 改映射 A→B 无残留 / 多片段顺序稳定 / JSON 往返恢复一致 / 原位替换，6 例）；web `import.test.tsx` 两例重写为意图模型并断言 commit 后恰好归并一次。domain 29/29、web 16/16（该文件）。
+
+### M2-FE-A02 BYO Key 按路由最小披露
+
+- **修复前反例**：header 矩阵测试在旧代码上失败——API-03 文件解析请求携带了 `Authorization: Bearer`。
+- **修复**：`buildHeaders(auth: boolean, extra?)` 按路由声明——仅 `auth=true` 才解析 `getAuthToken`；`streamRequest`（全部 AI 路由）与 `testConnection` 为 true，`parseResumeFile`/`fetchJd`/`healthLive`/`healthReady` 恒 false。Key 本地加密存储、请求时解密、不入 URL/日志/错误的既有边界不变。
+- **关闭测试**：client.test.ts 捕获真实 fetch headers 的矩阵用例——10 个 AI 路由带 Bearer；API-03/API-05/health×2 无 Authorization；无 Key 时继续 fail closed。contract-client 28/28。
+
+### M2-FE-A03 API-06 confirmedFields 数组/对象修复
+
+- **修复前反例**（真实 API-06 路由经 mock-server 事实校验）：`{"status":502,"code":"PARSE_AI_OUTPUT_INVALID","confirmed":"[\"TypeScript\"]","candidate":["TypeScript"]}`——JSON-stringify 的数组与真实数组比较触发后端 502。
+- **修复**：domain `buildConfirmedFields()` 只发标量（删除 JSON.stringify 分支）；数组/对象字段继续由 source=`user` 证据 + 差异审核 + CAS 落盘守卫保护。mock-server 新增 `prepareApi06ConfirmedFields()`：镜像后端 `validateJdResult` 的 confirmedFields 等值比较（`apps/api/src/ai-m2.ts:180-193`），对标量确认值模拟守规矩 provider 代回，形状不匹配返回 502 PARSE_AI_OUTPUT_INVALID。契约、后端零修改。
+- **关闭测试**：domain jd.test.ts 该 describe 重写（标量发送 / 数组对象省略 / 混合编辑 + isUserEditedField 兜底）24/24；mock-server 事实校验 4 例（58/58）；E2E m2-jd 测试 7 真实路由捕获 analyze 请求体断言 confirmedFields 仅 company+title 两标量、重分析进差异审核而非 502、候选不静默覆盖用户数组编辑。既有测试 5 同步对齐代回语义（全部采纳后 source=user 标题仍不被覆盖）。
+
+### M2-FE-A04 JD 图级原子 detach/delete
+
+- **修复前反例**（tsx scratch + 真实 BusinessGateway 复现旧 UI 逐个解绑循环）：第二个 dependent revision 冲突时旧代码静默 return——`{"silentReturned":true,"app1JdId":null,"app2JdId":"<jdId>","jdStillExists":true,"undoAvailable":false}`，即 app1 已解绑、app2 仍挂着、JD 未删、无 undo 入口的部分变更。
+- **修复**：local-data 新增 `deleteEntityGraph()`——一个 Dexie 事务内先验证目标与全部 dependent 的存在性/revision/FK 关系，再做全部实体与 search document 写入；任一检查失败或中途抛错整体回滚（`{status:"conflict"}` 如实返回）；undo payload 覆盖完整图（全部 dependent 前置快照 + 目标）。JdsClient `confirmDelete` 改为单次图级调用，冲突时 danger toast 如实告知「所有数据保持不变」并 reload，异常如实报错（无静默 return）。
+- **关闭测试**：local-data `graph-delete.test.ts` 5/5——detach 两个以上 dependent、第二个 revision 冲突整体回滚（实体+搜索索引快照逐项对比）、beforeCommit 中途抛错回滚、JD 自身冲突、级联删除+undo 重建完整图。web `jd-delete.test.tsx` 3/3——图级调用断言、无关联删除+撤销、**冲突时不删任何东西且无撤销入口**。
+
+### R1 门禁
+
+- 包级：domain 127、contract-client 28、local-data 127、mock-server 58、web 229（17 文件）lint/typecheck/test 全过；web production build 通过。
+- Playwright **59/59** 通过（58 项回归 + m2-jd 新增测试 7；去代理环境运行）。
+- `TURBO_FORCE=true pnpm run check`：7/7 tasks、0 cached。
+- `git diff --check` 干净；`git diff 802765c -- packages/contracts apps/api package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json tsconfig.base.json eslint.config.mjs` 无输出（禁区零 diff，无新依赖）。
+- mock-server 本轮获准修改仅用于事实校验模拟（prepareApi06ConfirmedFields），不改冻结契约与 fixture 语义。
