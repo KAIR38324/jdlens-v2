@@ -4,6 +4,7 @@ import {
   analyzeLayout,
   contrastRatio,
   estimateLines,
+  summarizeLayoutIssues,
   textUnits,
 } from "../layout.js";
 import { emptyResumeContent } from "../wizard.js";
@@ -165,5 +166,28 @@ describe("analyzeLayout", () => {
 describe("contrastRatio", () => {
   it("black on white is 21", () => {
     expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 0);
+  });
+});
+
+describe("summarizeLayoutIssues（统计口径）", () => {
+  it("按 severity 与 type 计数；hasBlocking 仅在存在阻断项时为真", () => {
+    const issues = [
+      { issueId: "1", type: "missing-contact", severity: "warning", fieldPath: "/basics", message: "a" },
+      { issueId: "2", type: "long-link", severity: "warning", fieldPath: "/basics/links/0/url", message: "b" },
+      { issueId: "3", type: "overflow", severity: "blocking", fieldPath: "/work/0", message: "c" },
+    ] as LayoutIssue[];
+    const summary = summarizeLayoutIssues(issues);
+    expect(summary.total).toBe(3);
+    expect(summary.blocking).toBe(1);
+    expect(summary.warnings).toBe(2);
+    expect(summary.byType).toEqual({ "missing-contact": 1, "long-link": 1, overflow: 1 });
+    expect(summary.hasBlocking).toBe(true);
+    expect(summarizeLayoutIssues([])).toEqual({
+      total: 0,
+      blocking: 0,
+      warnings: 0,
+      byType: {},
+      hasBlocking: false,
+    });
   });
 });

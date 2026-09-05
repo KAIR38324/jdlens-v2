@@ -176,6 +176,8 @@ export type {
   ImportTransitionPatch,
   ReviewFragment,
 } from "./import-review.js";
+export { summarizeLayoutIssues } from "./layout.js";
+export type { LayoutIssueSummary } from "./layout.js";
 export {
   IllegalMatchTaskTransitionError,
   buildResumeVariant,

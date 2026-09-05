@@ -132,6 +132,32 @@ export function buildLayoutFlow(
   return nodes;
 }
 
+/** Aggregate counts for the export gate and reports (F05 收尾统计口径). */
+export interface LayoutIssueSummary {
+  total: number;
+  blocking: number;
+  warnings: number;
+  byType: Record<string, number>;
+  hasBlocking: boolean;
+}
+
+/** Deterministic counting rules: one issue counts once, by its severity and type. */
+export function summarizeLayoutIssues(issues: readonly LayoutIssue[]): LayoutIssueSummary {
+  const byType: Record<string, number> = {};
+  let blocking = 0;
+  for (const issue of issues) {
+    byType[issue.type] = (byType[issue.type] ?? 0) + 1;
+    if (issue.severity === "blocking") blocking += 1;
+  }
+  return {
+    total: issues.length,
+    blocking,
+    warnings: issues.length - blocking,
+    byType,
+    hasBlocking: blocking > 0,
+  };
+}
+
 /** sRGB relative luminance contrast ratio of two #rrggbb colours. */
 export function contrastRatio(hexA: string, hexB: string): number {
   const channel = (hex: string, i: number) => {
