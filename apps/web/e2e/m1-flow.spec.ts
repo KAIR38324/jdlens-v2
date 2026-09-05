@@ -354,12 +354,6 @@ test.describe("M1 核心闭环", () => {
     const id = await createMasterViaWizard(page, {
       summary: "可搜索的中文与 English mixed summary，用于预览与打印验证。".repeat(3),
     });
-    await page.addInitScript(() => {
-      (window as unknown as { __printCalled: number }).__printCalled = 0;
-      window.print = () => {
-        (window as unknown as { __printCalled: number }).__printCalled += 1;
-      };
-    });
     await page.goto(`/app/resumes/${id}/preview`);
     // 纸张切换（ATS 模板同时支持 A4/Letter）
     await page.getByLabel("纸张").selectOption("Letter");
@@ -369,12 +363,13 @@ test.describe("M1 核心闭环", () => {
     await page.getByRole("button", { name: "适宽" }).click();
     // LayoutIssue 面板存在且可操作
     await expect(page.getByText(/布局检查/).first()).toBeVisible();
-    // PDF 导出触发打印（headless 下用桩验证调用，而非真弹打印对话框）
+    // M3 起 PDF 为浏览器端真实生成：入口打开导出对话框（文件名可编辑），
+    // 完整导出与文本可选择断言见 e2e/m3-export.spec.ts。
     await page.getByRole("button", { name: "导出 PDF" }).click();
-    const printCalled = await page.evaluate(
-      () => (window as unknown as { __printCalled: number }).__printCalled,
-    );
-    expect(printCalled).toBe(1);
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByLabel("导出文件名")).toHaveValue(/^测试用户-/);
+    await dialog.getByRole("button", { name: "取消" }).click();
     await expectNoHorizontalOverflow(page);
   });
 
