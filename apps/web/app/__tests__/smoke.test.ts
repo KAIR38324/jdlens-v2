@@ -104,11 +104,14 @@ describe("工作台壳", () => {
 
 describe("工作台占位页", () => {
   it.each([
-    "app/app/match/page.tsx",
     "app/app/applications/page.tsx",
     "app/app/interview/page.tsx",
   ])("%s 使用统一空态组件", (rel) => {
     expect(readSource(rel)).toContain("EmptyState");
+  });
+
+  it("匹配页已在 M3 实现为真实功能页（F09 工作区）", () => {
+    expect(readSource("app/app/match/page.tsx")).toContain("MatchHomeClient");
   });
 
   it("总览与本地数据页已在 M1 实现为真实功能页", () => {

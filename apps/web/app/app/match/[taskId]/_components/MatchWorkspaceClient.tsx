@@ -1,0 +1,1085 @@
+"use client";
+
+/**
+ * F09 匹配工作区（/app/match/[taskId]）。
+ *
+ * 阶段驱动的单一工作面：
+ * - report：自动生成/展示 API-07 匹配报告（五维 + 证据解析），随后进入改写；
+ * - rewrite：API-08 建议流式生成（partial 只是草稿，计数展示，可取消）；
+ * - review：提案审核队列 —— 采纳 / 编辑后采纳 / 拒绝 / 恢复原文；
+ *   E3 只转待补充问题；被事实防线拦截的提案无采纳操作；
+ * - completed：定向变体已落库，提供预览链接与母版比较；
+ * - failed/cancelled：诚实状态 + 已保留草稿 + 显式重试/转入审核。
+ *
+ * 恢复语义：刷新后从 taskStates 行恢复阶段与全部决定；进行中的流绝不
+ * 自动重放，只展示断点并给出显式重试入口。
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import type {
+  ChangeProposal,
+  EvidenceRef,
+  JD,
+  MatchReport,
+  MatchTask,
+  Resume,
+  ResumeContent,
+  Warning,
+} from "@jdlens/contract-client/generated";
+import type { BusinessGateway, TaskStateRow } from "@jdlens/local-data";
+import {
+  decisionFor,
+  diffResumeContents,
+  evidenceRefResolvesInResume,
+  proposalAdoptability,
+  type ContentDiff,
+  type ProposalAdoptability,
+} from "@jdlens/domain";
+import { getBusinessGateway, getContractClient, setActiveAiConfigId } from "../../../_lib/runtime";
+import { useToast } from "../../../_components/Toast";
+import {
+  applyMatchDecision,
+  commitMatchVariant,
+  createMatchAbort,
+  idleMatchProgress,
+  MATCH_PROMPT_VERSION,
+  previewVariantContent,
+  promoteDraftsToReview,
+  resolveMatchAiAvailability,
+  runMatchReport,
+  runMatchRewrite,
+  taskFromRow,
+  LOCAL_PERSIST_ERROR_CODE,
+  type MatchAiAvailability,
+  type MatchRunProgress,
+} from "../../_lib/match-run";
+import { MATCH_STAGE_LABEL } from "../../_components/MatchHomeClient";
+
+const STATUS_LABEL: Record<string, string> = {
+  met: "满足",
+  partial: "部分满足",
+  "not-met": "不满足",
+  unknown: "未知",
+  demonstrated: "已体现",
+  missing: "缺失",
+};
+
+const RISK_FLAG_LABEL: Record<string, string> = {
+  "number-change": "数字变化",
+  "date-change": "日期变化",
+  "company-change": "公司变化",
+  "school-change": "学校变化",
+  "title-change": "职位变化",
+  "proper-noun-change": "专名变化",
+  "insufficient-evidence": "证据不足",
+  unknown: "未知风险",
+};
+
+const DECISION_LABEL: Record<string, string> = {
+  pending: "待审核",
+  accepted: "已采纳",
+  "accepted-edited": "编辑后采纳",
+  rejected: "已拒绝",
+  restored: "已恢复原文",
+};
+
+export function MatchWorkspaceClient({ gateway: injected }: { gateway?: BusinessGateway } = {}) {
+  const params = useParams<{ taskId: string }>();
+  const taskId = params.taskId;
+  const toast = useToast();
+  const gatewayRef = useRef<BusinessGateway | null>(null);
+  const gateway = injected ?? (gatewayRef.current ??= getBusinessGateway());
+
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "not-found" | "error">("loading");
+  const [row, setRow] = useState<TaskStateRow | null>(null);
+  const [resume, setResume] = useState<Resume | null>(null);
+  const [jd, setJd] = useState<JD | null>(null);
+  const [ai, setAi] = useState<MatchAiAvailability | null>(null);
+  const [progress, setProgress] = useState<MatchRunProgress>(idleMatchProgress);
+  const [sessionMeta, setSessionMeta] = useState<{
+    provider: MatchAiAvailability["invocation"];
+    promptVersion: string;
+  } | null>(null);
+  const [sessionInfo, setSessionInfo] = useState<{ missingScopes: string[]; warnings: Warning[] } | null>(null);
+  const [committedVariantId, setCommittedVariantId] = useState<string | null>(null);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [committing, setCommitting] = useState(false);
+  const abortRef = useRef<{ signal: AbortSignal; cancel: () => void } | null>(null);
+  const autoStartedRef = useRef(false);
+
+  const task: MatchTask | null = row ? taskFromRow(row) : null;
+
+  // ------------------------------------------------------------------
+  // 加载与恢复
+  // ------------------------------------------------------------------
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const taskRow = await gateway.getTaskState(taskId);
+        if (!taskRow || taskRow.kind !== "matchTask") {
+          if (!cancelled) setLoadState("not-found");
+          return;
+        }
+        const t = taskFromRow(taskRow);
+        const [resumeEntity, jdEntity] = await Promise.all([
+          gateway.get("resumes", t.resumeId),
+          gateway.get("jds", t.jdId),
+        ]);
+        if (cancelled) return;
+        setRow(taskRow);
+        setResume((resumeEntity as unknown as Resume) ?? null);
+        setJd((jdEntity as unknown as JD) ?? null);
+        setLoadState("ready");
+      } catch {
+        if (!cancelled) setLoadState("error");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [gateway, taskId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void resolveMatchAiAvailability().then((availability) => {
+      if (!cancelled) setAi(availability);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // ------------------------------------------------------------------
+  // 流运行
+  // ------------------------------------------------------------------
+
+  const handleUpdate = useCallback((nextRow: TaskStateRow, nextProgress: MatchRunProgress) => {
+    setRow(nextRow);
+    setProgress(nextProgress);
+  }, []);
+
+  const startReport = useCallback(async () => {
+    if (!row || !resume || !jd || !ai) return;
+    setActiveAiConfigId(ai.configId);
+    const abort = createMatchAbort();
+    abortRef.current = abort;
+    const outcome = await runMatchReport({
+      client: getContractClient(),
+      gateway,
+      provider: ai.invocation,
+      resume,
+      jd,
+      row,
+      signal: abort.signal,
+      onUpdate: handleUpdate,
+    });
+    abortRef.current = null;
+    if (outcome.completedMeta) setSessionMeta(outcome.completedMeta);
+    if (outcome.progress.phase === "error") {
+      toast({ message: outcome.progress.error?.message ?? "报告生成失败", tone: "danger" });
+    }
+  }, [row, resume, jd, ai, gateway, handleUpdate, toast]);
+
+  const startRewrite = useCallback(async () => {
+    if (!row || !resume || !jd || !ai) return;
+    setActiveAiConfigId(ai.configId);
+    const abort = createMatchAbort();
+    abortRef.current = abort;
+    const outcome = await runMatchRewrite({
+      client: getContractClient(),
+      gateway,
+      provider: ai.invocation,
+      resume,
+      jd,
+      row,
+      signal: abort.signal,
+      onUpdate: handleUpdate,
+    });
+    abortRef.current = null;
+    if (outcome.completedMeta) setSessionMeta(outcome.completedMeta);
+    if (outcome.missingScopes !== null || outcome.warnings !== null) {
+      setSessionInfo({
+        missingScopes: outcome.missingScopes ?? [],
+        warnings: outcome.warnings ?? [],
+      });
+    }
+    if (outcome.progress.phase === "error") {
+      toast({ message: outcome.progress.error?.message ?? "建议生成失败", tone: "danger" });
+    }
+  }, [row, resume, jd, ai, gateway, handleUpdate, toast]);
+
+  // 首次进入：report 阶段且无任何产出时自动开始生成报告。
+  useEffect(() => {
+    if (autoStartedRef.current) return;
+    if (loadState !== "ready" || !row || !resume || !jd || !ai) return;
+    const t = taskFromRow(row);
+    if (t.stage === "report" && t.report === null && t.reportPartial === null) {
+      autoStartedRef.current = true;
+      void startReport();
+    }
+  }, [loadState, row, resume, jd, ai, startReport]);
+
+  // ------------------------------------------------------------------
+  // 审核决定 / 提交
+  // ------------------------------------------------------------------
+
+  const decide = async (
+    proposalId: string,
+    decision: "accepted" | "accepted-edited" | "rejected" | "restored",
+    editedText?: string,
+  ) => {
+    if (!row) return;
+    try {
+      const nextRow = await applyMatchDecision(gateway, row, proposalId, decision, editedText);
+      setRow(nextRow);
+    } catch (error) {
+      toast({
+        message: `决定保存失败：${error instanceof Error ? error.message : "未知错误"}`,
+        tone: "danger",
+      });
+    }
+  };
+
+  const promoteDrafts = async () => {
+    if (!row) return;
+    try {
+      const nextRow = await promoteDraftsToReview(gateway, row);
+      setRow(nextRow);
+      toast({ message: "已将保留的草稿建议转入审核队列", tone: "success" });
+    } catch (error) {
+      toast({
+        message: `转入审核失败：${error instanceof Error ? error.message : "未知错误"}`,
+        tone: "danger",
+      });
+    }
+  };
+
+  const commit = async () => {
+    if (!row || !resume || !jd) return;
+    setCommitting(true);
+    try {
+      const provider = sessionMeta?.provider ?? ai?.invocation;
+      if (!provider) {
+        toast({ message: "缺少生成来源信息，无法提交：请重新生成建议", tone: "danger" });
+        return;
+      }
+      const result = await commitMatchVariant({
+        gateway,
+        row,
+        resume,
+        jd,
+        provider,
+        promptVersion: sessionMeta?.promptVersion ?? MATCH_PROMPT_VERSION,
+        strategySummary: `定向优化：${jd.title}@${jd.company}（默认事实保护已声明）`,
+      });
+      setCommittedVariantId(result.entityId);
+      const nextRow = await gateway.getTaskState(taskId);
+      if (nextRow) setRow(nextRow);
+      toast({
+        message: result.status === "created" ? "定向简历已生成" : "该变体已存在，未重复创建",
+        tone: "success",
+      });
+    } catch (error) {
+      toast({
+        message: `提交失败，未写入任何数据：${error instanceof Error ? error.message : "未知错误"}`,
+        tone: "danger",
+      });
+    } finally {
+      setCommitting(false);
+    }
+  };
+
+  // ------------------------------------------------------------------
+  // 渲染
+  // ------------------------------------------------------------------
+
+  if (loadState === "loading") {
+    return (
+      <div className="mx-auto max-w-6xl px-6 py-10" aria-busy="true">
+        <span className="jd-skeleton h-8 w-64" />
+        <span className="jd-skeleton mt-8 h-96 w-full" />
+      </div>
+    );
+  }
+
+  if (loadState !== "ready" || !row || !task) {
+    return (
+      <div className="mx-auto max-w-3xl px-6 py-16">
+        <div className="jd-alert" data-tone={loadState === "error" ? "danger" : "warning"} role="alert">
+          <span className="jd-alert__label">
+            {loadState === "error" ? "读取失败" : "未找到这个匹配任务"}
+          </span>
+          <p className="mt-1 text-sm">
+            {loadState === "error" ? "本地数据读取失败，请重试。" : "它可能已被删除。"}
+          </p>
+        </div>
+        <p className="mt-6">
+          <Link href="/app/match" className="jd-btn jd-btn--secondary">
+            返回匹配列表
+          </Link>
+        </p>
+      </div>
+    );
+  }
+
+  if (!resume || !jd) {
+    return (
+      <div className="mx-auto max-w-3xl px-6 py-16">
+        <div className="jd-alert" data-tone="danger" role="alert">
+          <span className="jd-alert__label">源实体缺失</span>
+          <p className="mt-1 text-sm">
+            该任务引用的{!resume ? "简历" : "JD"}已被删除，任务无法继续。任务记录仍保留在本地。
+          </p>
+        </div>
+        <p className="mt-6">
+          <Link href="/app/match" className="jd-btn jd-btn--secondary">
+            返回匹配列表
+          </Link>
+        </p>
+      </div>
+    );
+  }
+
+  const streaming = progress.phase === "streaming" || progress.phase === "partial";
+
+  return (
+    <div className="mx-auto max-w-6xl px-6 py-8">
+      {/* 头部 */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="jd-eyebrow">Match Workspace</p>
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight">
+            {resume.name} × {jd.title} @ {jd.company}
+          </h1>
+          <p className="mt-1 text-xs text-ink-soft">
+            阶段：{MATCH_STAGE_LABEL[task.stage]} · 基于简历 v{task.inputRevisions.resumeRevision} / JD v
+            {task.inputRevisions.jdRevision} 生成
+          </p>
+        </div>
+        <Link href="/app/match" className="jd-btn jd-btn--secondary px-2 py-1 text-xs">
+          返回列表
+        </Link>
+      </div>
+
+      {/* AI 不可用（缺 Key）：诚实状态，绝不静默 */}
+      {!ai ? (
+        <div className="jd-alert mt-6" data-tone="warning" role="status">
+          <span className="jd-alert__label">AI 未配置</span>
+          <p className="mt-1 text-sm">
+            匹配报告与定向建议需要可用的 AI 供应商 Key。
+            <Link href="/app/settings" className="ml-1 underline underline-offset-2">
+              到设置页配置
+            </Link>
+            。已生成的内容与审核决定不受影响。
+          </p>
+        </div>
+      ) : null}
+
+      {/* 进行中断点（刷新恢复）：绝不自动重放 */}
+      {task.stage === "report" && task.report === null && task.reportPartial !== null && !streaming ? (
+        <InterruptedBanner
+          text="报告生成曾被中断（草稿快照已保留）。"
+          actionLabel="重新生成报告"
+          disabled={!ai}
+          onAction={() => void startReport()}
+        />
+      ) : null}
+      {task.stage === "rewrite" && !streaming ? (
+        <InterruptedBanner
+          text={`建议生成曾被中断${task.rewritePartial ? `（已保留 ${task.rewritePartial.proposals.length} 条草稿）` : ""}。`}
+          actionLabel="重新生成建议"
+          disabled={!ai}
+          onAction={() => void startRewrite()}
+        />
+      ) : null}
+
+      {/* 阶段主体 */}
+      {task.stage === "report" ? (
+        <ReportStage
+          task={task}
+          resume={resume}
+          progress={progress}
+          streaming={streaming}
+          aiReady={ai !== null}
+          onCancel={() => abortRef.current?.cancel()}
+          onRewrite={() => void startRewrite()}
+          onRetryReport={() => void startReport()}
+        />
+      ) : null}
+
+      {task.stage === "rewrite" ? (
+        <section aria-label="生成建议" className="mt-6 rounded-[var(--radius)] border border-hairline bg-surface p-6">
+          <h2 className="font-display text-lg font-semibold">正在生成定向建议</h2>
+          <p className="mt-2 text-sm text-ink-soft">
+            已收到 {progress.eventCount} 个事件
+            {task.rewritePartial ? `，已完成 ${task.rewritePartial.proposals.length} 条草稿建议` : ""}
+            。草稿只是前缀快照，校验通过后才会进入审核队列。
+          </p>
+          <button
+            type="button"
+            className="jd-btn jd-btn--secondary mt-4"
+            onClick={() => abortRef.current?.cancel()}
+          >
+            取消
+          </button>
+        </section>
+      ) : null}
+
+      {task.stage === "review" ? (
+        <ReviewStage
+          task={task}
+          resume={resume}
+          sessionInfo={sessionInfo}
+          committing={committing}
+          onDecide={(id, decision, text) => void decide(id, decision, text)}
+          onCommit={() => void commit()}
+        />
+      ) : null}
+
+      {task.stage === "failed" || task.stage === "cancelled" ? (
+        <section aria-label="任务状态" className="mt-6 rounded-[var(--radius)] border border-hairline bg-surface p-6">
+          <div className="jd-alert" data-tone={task.stage === "failed" ? "danger" : "warning"} role="alert">
+            <span className="jd-alert__label">{task.stage === "failed" ? "任务失败" : "任务已取消"}</span>
+            <p className="mt-1 text-sm">
+              {progress.error
+                ? `${progress.error.code}：${progress.error.message}`
+                : task.stage === "failed"
+                  ? "生成过程中断。"
+                  : "你取消了本次生成。"}
+              {progress.error?.code === LOCAL_PERSIST_ERROR_CODE
+                ? ""
+                : `已收到的草稿快照已保留；任务在第 ${progress.eventCount} 个事件后${
+                    task.stage === "failed" ? "失败" : "被取消"
+                  }，后续内容的缺失范围无法确定。`}
+            </p>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {task.rewritePartial && task.rewritePartial.proposals.length > 0 ? (
+              <button type="button" className="jd-btn jd-btn--primary" onClick={() => void promoteDrafts()}>
+                将 {task.rewritePartial.proposals.length} 条已完成草稿转入审核
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="jd-btn jd-btn--secondary"
+              disabled={!ai}
+              onClick={() => void startReport()}
+            >
+              重新生成报告
+            </button>
+            {task.report !== null ? (
+              <button
+                type="button"
+                className="jd-btn jd-btn--secondary"
+                disabled={!ai}
+                onClick={() => void startRewrite()}
+              >
+                重新生成建议
+              </button>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {task.stage === "completed" ? (
+        <CompletedStage
+          task={task}
+          resume={resume}
+          variantId={committedVariantId}
+          compareOpen={compareOpen}
+          onToggleCompare={() => setCompareOpen((open) => !open)}
+        />
+      ) : null}
+
+      {/* 母版 / 变体比较（review 与 completed 都可用） */}
+      {compareOpen && resume ? (
+        <ComparePanel
+          diffs={diffResumeContents(resume.content, previewVariantContent(resume, row).content)}
+          onClose={() => setCompareOpen(false)}
+        />
+      ) : null}
+      {task.stage === "review" ? (
+        <div className="mt-4">
+          <button
+            type="button"
+            className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
+            onClick={() => setCompareOpen((open) => !open)}
+          >
+            {compareOpen ? "收起比较" : "预览与母版的差异"}
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 子组件
+// ---------------------------------------------------------------------------
+
+function InterruptedBanner({
+  text,
+  actionLabel,
+  disabled,
+  onAction,
+}: {
+  text: string;
+  actionLabel: string;
+  disabled: boolean;
+  onAction: () => void;
+}) {
+  return (
+    <div className="jd-alert mt-6" data-tone="warning" role="status">
+      <span className="jd-alert__label">进度已恢复</span>
+      <p className="mt-1 text-sm">{text}出于安全考虑不会自动续跑，请显式重试。</p>
+      <button
+        type="button"
+        className="jd-btn jd-btn--secondary mt-3 px-2 py-1 text-xs"
+        disabled={disabled}
+        onClick={onAction}
+      >
+        {actionLabel}
+      </button>
+    </div>
+  );
+}
+
+function EvidenceChips({
+  refs,
+  content,
+  resumeId,
+}: {
+  refs: EvidenceRef[];
+  content: ResumeContent;
+  resumeId: string;
+}) {
+  if (refs.length === 0) return <p className="mt-1 text-xs text-ink-soft">无证据引用</p>;
+  return (
+    <ul className="mt-1 flex flex-wrap gap-1.5">
+      {refs.map((ref, index) => {
+        const resolved = evidenceRefResolvesInResume(ref, content, resumeId);
+        return (
+          <li
+            key={index}
+            className={`rounded-[var(--radius-sm)] border px-1.5 py-0.5 font-mono text-[10px] ${
+              resolved ? "border-hairline text-ink-soft" : "border-[var(--warning)] text-[var(--warning)]"
+            }`}
+            title={ref.quote ?? undefined}
+          >
+            {resolved ? "✓" : "⚠ 无法定位"} {ref.fieldPath}
+            {ref.quote ? `：「${ref.quote.length > 24 ? `${ref.quote.slice(0, 24)}…` : ref.quote}」` : ""}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function ReportStage({
+  task,
+  resume,
+  progress,
+  streaming,
+  aiReady,
+  onCancel,
+  onRewrite,
+  onRetryReport,
+}: {
+  task: MatchTask;
+  resume: Resume;
+  progress: MatchRunProgress;
+  streaming: boolean;
+  aiReady: boolean;
+  onCancel: () => void;
+  onRewrite: () => void;
+  onRetryReport: () => void;
+}) {
+  if (task.report === null) {
+    return (
+      <section aria-label="生成报告" className="mt-6 rounded-[var(--radius)] border border-hairline bg-surface p-6">
+        <h2 className="font-display text-lg font-semibold">正在生成匹配报告</h2>
+        <p className="mt-2 text-sm text-ink-soft">
+          已收到 {progress.eventCount} 个事件
+          {task.reportPartial ? `，草稿中已覆盖 ${task.reportPartial.capabilities.length} 项能力` : ""}。
+        </p>
+        {streaming ? (
+          <button type="button" className="jd-btn jd-btn--secondary mt-4" onClick={onCancel}>
+            取消
+          </button>
+        ) : aiReady ? (
+          <button type="button" className="jd-btn jd-btn--primary mt-4" onClick={onRetryReport}>
+            生成报告
+          </button>
+        ) : null}
+      </section>
+    );
+  }
+  return (
+    <section aria-label="匹配报告" className="mt-6 space-y-6">
+      <ReportView report={task.report} content={resume.content} resumeId={resume.meta.id} />
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          className="jd-btn jd-btn--primary"
+          disabled={!aiReady}
+          onClick={onRewrite}
+        >
+          生成定向改写建议
+        </button>
+        {!aiReady ? <span className="text-xs text-ink-soft">配置 AI 后可用</span> : null}
+      </div>
+    </section>
+  );
+}
+
+function ReportView({
+  report,
+  content,
+  resumeId,
+}: {
+  report: MatchReport;
+  content: ResumeContent;
+  resumeId: string;
+}) {
+  return (
+    <>
+      <div className="rounded-[var(--radius)] border border-hairline bg-surface p-6">
+        <div className="flex flex-wrap items-baseline gap-4">
+          <p className="font-display text-4xl font-semibold tabular-nums" aria-label="匹配得分">
+            {report.score}
+          </p>
+          <p className="text-xs text-ink-soft">
+            评分仅为匹配度参考，不构成录用概率预测（reportVersion {report.reportVersion}）
+          </p>
+        </div>
+        <p className="mt-3 text-sm leading-relaxed">{report.scoring.explanation}</p>
+      </div>
+
+      <ReportSection title={`基本条件（${report.basicFit.length}）`}>
+        <ul className="space-y-3">
+          {report.basicFit.map((item, index) => (
+            <li key={index}>
+              <p className="text-sm">
+                <span className="jd-m1-badge mr-2">{STATUS_LABEL[item.status]}</span>
+                {item.criterion}
+              </p>
+              <EvidenceChips refs={item.evidenceRefs} content={content} resumeId={resumeId} />
+            </li>
+          ))}
+        </ul>
+      </ReportSection>
+
+      <ReportSection title="关键词覆盖">
+        <div className="space-y-2 text-sm">
+          <KeywordRow label="已覆盖" words={report.keywordCoverage.covered} tone="ok" />
+          <KeywordRow label="较弱" words={report.keywordCoverage.weak} tone="warn" />
+          <KeywordRow label="缺失" words={report.keywordCoverage.missing} tone="danger" />
+        </div>
+      </ReportSection>
+
+      <ReportSection title={`能力对照（${report.capabilities.length}）`}>
+        <ul className="space-y-3">
+          {report.capabilities.map((item, index) => (
+            <li key={index}>
+              <p className="text-sm">
+                <span className="jd-m1-badge mr-2">{STATUS_LABEL[item.status]}</span>
+                {item.capability}
+              </p>
+              <EvidenceChips refs={item.evidenceRefs} content={content} resumeId={resumeId} />
+            </li>
+          ))}
+        </ul>
+      </ReportSection>
+
+      <ReportSection title={`风险（${report.risks.length}）`}>
+        <ul className="list-disc space-y-1 pl-5 text-sm">
+          {report.risks.map((risk, index) => (
+            <li key={index}>{risk}</li>
+          ))}
+        </ul>
+      </ReportSection>
+
+      <ReportSection title={`策略建议（${report.strategies.length}）`}>
+        <ul className="list-disc space-y-1 pl-5 text-sm">
+          {report.strategies.map((strategy, index) => (
+            <li key={index}>{strategy}</li>
+          ))}
+        </ul>
+      </ReportSection>
+
+      <ReportSection title={`待澄清问题（${report.questions.length}）`}>
+        <ul className="list-disc space-y-1 pl-5 text-sm">
+          {report.questions.map((question, index) => (
+            <li key={index}>{question}</li>
+          ))}
+        </ul>
+      </ReportSection>
+    </>
+  );
+}
+
+function ReportSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-[var(--radius)] border border-hairline bg-surface p-4">
+      <h3 className="text-sm font-semibold">{title}</h3>
+      <div className="mt-3">{children}</div>
+    </section>
+  );
+}
+
+function KeywordRow({ label, words, tone }: { label: string; words: string[]; tone: "ok" | "warn" | "danger" }) {
+  return (
+    <p>
+      <span className="mr-2 text-ink-soft">{label}</span>
+      {words.length === 0 ? (
+        <span className="text-ink-soft">无</span>
+      ) : (
+        words.map((word) => (
+          <span
+            key={word}
+            className={`mr-1.5 inline-block rounded-[var(--radius-sm)] border px-1.5 py-0.5 text-xs ${
+              tone === "danger"
+                ? "border-[var(--danger)] text-[var(--danger)]"
+                : tone === "warn"
+                  ? "border-[var(--warning)] text-[var(--warning)]"
+                  : "border-hairline"
+            }`}
+          >
+            {word}
+          </span>
+        ))
+      )}
+    </p>
+  );
+}
+
+function ReviewStage({
+  task,
+  resume,
+  sessionInfo,
+  committing,
+  onDecide,
+  onCommit,
+}: {
+  task: MatchTask;
+  resume: Resume;
+  sessionInfo: { missingScopes: string[]; warnings: Warning[] } | null;
+  committing: boolean;
+  onDecide: (
+    proposalId: string,
+    decision: "accepted" | "accepted-edited" | "rejected" | "restored",
+    editedText?: string,
+  ) => void;
+  onCommit: () => void;
+}) {
+  const counts = useMemo(() => {
+    const result = { accepted: 0, rejected: 0, pending: 0 };
+    for (const proposal of task.proposals) {
+      const decision = decisionFor(task, proposal.proposalId)?.decision ?? "pending";
+      if (decision === "accepted" || decision === "accepted-edited") result.accepted += 1;
+      else if (decision === "rejected") result.rejected += 1;
+      else result.pending += 1;
+    }
+    return result;
+  }, [task]);
+
+  return (
+    <section aria-label="审核建议" className="mt-6">
+      {sessionInfo && (sessionInfo.missingScopes.length > 0 || sessionInfo.warnings.length > 0) ? (
+        <div className="jd-alert mb-4" data-tone="warning" role="status">
+          <span className="jd-alert__label">结果范围说明</span>
+          {sessionInfo.missingScopes.length > 0 ? (
+            <p className="mt-1 text-sm">以下范围未覆盖：{sessionInfo.missingScopes.join("；")}</p>
+          ) : null}
+          {sessionInfo.warnings.map((warning, index) => (
+            <p key={index} className="mt-1 text-sm">
+              [{warning.severity}] {warning.message}
+            </p>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-ink-soft">
+          共 {task.proposals.length} 条建议 · 已采纳 {counts.accepted} · 已拒绝 {counts.rejected} · 待审{" "}
+          {counts.pending}
+        </p>
+        <button
+          type="button"
+          className="jd-btn jd-btn--primary"
+          disabled={counts.accepted === 0 || committing}
+          data-loading={committing || undefined}
+          onClick={onCommit}
+        >
+          生成定向版本
+        </button>
+      </div>
+      {counts.accepted === 0 ? (
+        <p className="mt-2 text-xs text-ink-soft">至少采纳一条建议后才能生成定向版本。</p>
+      ) : null}
+
+      <ul className="mt-4 space-y-4">
+        {task.proposals.map((proposal) => (
+          <ProposalCard
+            key={proposal.proposalId}
+            task={task}
+            proposal={proposal}
+            content={resume.content}
+            resumeId={resume.meta.id}
+            onDecide={onDecide}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function ProposalCard({
+  task,
+  proposal,
+  content,
+  resumeId,
+  onDecide,
+}: {
+  task: MatchTask;
+  proposal: ChangeProposal;
+  content: ResumeContent;
+  resumeId: string;
+  onDecide: (
+    proposalId: string,
+    decision: "accepted" | "accepted-edited" | "rejected" | "restored",
+    editedText?: string,
+  ) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [editText, setEditText] = useState(proposal.suggestedText ?? "");
+  const decision = decisionFor(task, proposal.proposalId)?.decision ?? "pending";
+  const adoptability: ProposalAdoptability = proposalAdoptability(proposal, content, resumeId);
+
+  const blockedReason =
+    adoptability.kind === "blocked"
+      ? adoptability.reason === "no-evidence"
+        ? "证据无法在简历中定位"
+        : adoptability.reason === "fact-change"
+          ? "触及事实防线（数字/专名被改写）"
+          : "无可用建议文本"
+      : null;
+
+  return (
+    <li className="rounded-[var(--radius)] border border-hairline bg-surface p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-mono text-[10px] text-ink-soft">{proposal.targetField}</span>
+        <span className="jd-m1-badge">{proposal.evidenceLevel}</span>
+        {proposal.normalizedOnly ? <span className="jd-m1-badge">仅规范化</span> : null}
+        {proposal.riskFlags.map((flag) => (
+          <span
+            key={flag}
+            className="rounded-[var(--radius-sm)] border border-[var(--warning)] px-1 font-mono text-[10px] text-[var(--warning)]"
+          >
+            {RISK_FLAG_LABEL[flag] ?? flag}
+          </span>
+        ))}
+        <span className="ml-auto jd-m1-badge" data-decision={decision}>
+          {DECISION_LABEL[decision]}
+        </span>
+      </div>
+
+      {proposal.evidenceLevel === "E3" ? (
+        <div className="mt-3 text-sm">
+          <p className="text-ink-soft">E3 建议只能转为待补充问题，永远不会落入简历：</p>
+          <p className="mt-1 font-medium">{proposal.question ?? "（无问题文本）"}</p>
+        </div>
+      ) : (
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          <div>
+            <p className="text-xs text-ink-soft">原文</p>
+            <p className="mt-1 whitespace-pre-wrap rounded-[var(--radius-sm)] border border-hairline bg-[var(--paper)] p-2 text-sm">
+              {proposal.originalText}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-ink-soft">建议</p>
+            {editing ? (
+              <textarea
+                aria-label="编辑建议文本"
+                className="mt-1 w-full rounded-[var(--radius-sm)] border border-hairline bg-surface p-2 text-sm"
+                rows={4}
+                value={editText}
+                onChange={(event) => setEditText(event.target.value)}
+              />
+            ) : (
+              <p className="mt-1 whitespace-pre-wrap rounded-[var(--radius-sm)] border border-hairline bg-[var(--paper)] p-2 text-sm">
+                {proposal.suggestedText ?? "（无建议文本）"}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
+      <dl className="mt-3 space-y-1 text-xs text-ink-soft">
+        <div>
+          <dt className="inline font-medium text-ink">原因：</dt>
+          <dd className="inline">{proposal.reason}</dd>
+        </div>
+        <div>
+          <dt className="inline font-medium text-ink">JD 要求：</dt>
+          <dd className="inline">{proposal.jdRequirement}</dd>
+        </div>
+      </dl>
+
+      <EvidenceChips refs={proposal.evidenceRefs} content={content} resumeId={resumeId} />
+
+      {blockedReason ? (
+        <p className="mt-2 text-xs text-[var(--danger)]" role="status">
+          已被事实防线拦截：{blockedReason}。此建议不可采纳。
+        </p>
+      ) : null}
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        {adoptability.kind === "adoptable" && decision !== "accepted" ? (
+          <button
+            type="button"
+            className="jd-btn jd-btn--primary px-2 py-1 text-xs"
+            onClick={() => onDecide(proposal.proposalId, "accepted")}
+          >
+            采纳
+          </button>
+        ) : null}
+        {adoptability.kind === "adoptable" && !editing && decision !== "accepted-edited" ? (
+          <button
+            type="button"
+            className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
+            onClick={() => {
+              setEditText(proposal.suggestedText ?? "");
+              setEditing(true);
+            }}
+          >
+            编辑后采纳
+          </button>
+        ) : null}
+        {editing ? (
+          <>
+            <button
+              type="button"
+              className="jd-btn jd-btn--primary px-2 py-1 text-xs"
+              disabled={editText.trim() === ""}
+              onClick={() => {
+                onDecide(proposal.proposalId, "accepted-edited", editText);
+                setEditing(false);
+              }}
+            >
+              确认采纳编辑文本
+            </button>
+            <button
+              type="button"
+              className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
+              onClick={() => setEditing(false)}
+            >
+              取消编辑
+            </button>
+          </>
+        ) : null}
+        {decision !== "rejected" ? (
+          <button
+            type="button"
+            className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
+            onClick={() => onDecide(proposal.proposalId, "rejected")}
+          >
+            拒绝
+          </button>
+        ) : null}
+        {decision !== "pending" && decision !== "restored" ? (
+          <button
+            type="button"
+            className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
+            onClick={() => onDecide(proposal.proposalId, "restored")}
+          >
+            恢复原文
+          </button>
+        ) : null}
+      </div>
+    </li>
+  );
+}
+
+function CompletedStage({
+  task,
+  resume,
+  variantId,
+  compareOpen,
+  onToggleCompare,
+}: {
+  task: MatchTask;
+  resume: Resume;
+  variantId: string | null;
+  compareOpen: boolean;
+  onToggleCompare: () => void;
+}) {
+  const accepted = task.decisions.filter(
+    (entry) => entry.decision === "accepted" || entry.decision === "accepted-edited",
+  ).length;
+  return (
+    <section aria-label="已完成" className="mt-6 rounded-[var(--radius)] border border-hairline bg-surface p-6">
+      <h2 className="font-display text-lg font-semibold">定向版本已生成</h2>
+      <p className="mt-2 text-sm text-ink-soft">
+        已采纳 {accepted} 条建议并落入新变体；母版简历未被修改。
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {variantId ? (
+          <Link href={`/app/resumes/${variantId}/preview`} className="jd-btn jd-btn--primary">
+            预览 / 导出定向简历
+          </Link>
+        ) : (
+          <Link href="/app/resumes" className="jd-btn jd-btn--primary">
+            到资产库查看定向简历
+          </Link>
+        )}
+        <button type="button" className="jd-btn jd-btn--secondary" onClick={onToggleCompare}>
+          {compareOpen ? "收起比较" : "与母版比较"}
+        </button>
+      </div>
+      {/* compare 面板由父级渲染（需要 row） */}
+      <p className="sr-only">{resume.name}</p>
+    </section>
+  );
+}
+
+function ComparePanel({ diffs, onClose }: { diffs: ContentDiff[]; onClose: () => void }) {
+  return (
+    <section
+      aria-label="与母版比较"
+      className="mt-6 rounded-[var(--radius)] border border-hairline bg-surface p-4"
+    >
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-semibold">字段级差异（{diffs.length}）</h2>
+        <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onClose}>
+          收起
+        </button>
+      </div>
+      {diffs.length === 0 ? (
+        <p className="mt-3 text-sm text-ink-soft">当前决定下与母版无差异。</p>
+      ) : (
+        <ul className="mt-3 space-y-3">
+          {diffs.map((diff) => (
+            <li key={diff.fieldPath} className="rounded-[var(--radius-sm)] border border-hairline p-3">
+              <p className="font-mono text-[10px] text-ink-soft">{diff.fieldPath}</p>
+              <div className="mt-2 grid gap-2 md:grid-cols-2">
+                <p className="whitespace-pre-wrap rounded-[var(--radius-sm)] bg-[var(--paper)] p-2 text-sm">
+                  <span className="mr-1 text-xs text-ink-soft">母版</span>
+                  {diff.before || "（空）"}
+                </p>
+                <p className="whitespace-pre-wrap rounded-[var(--radius-sm)] bg-[var(--paper)] p-2 text-sm">
+                  <span className="mr-1 text-xs text-ink-soft">变体</span>
+                  {diff.after || "（空）"}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import type { Resume } from "@jdlens/contract-client/generated";
-import { analyzeLayout, buildLayoutFlow } from "@jdlens/domain";
+import { analyzeLayout, buildLayoutFlow, summarizeLayoutIssues } from "@jdlens/domain";
 import { getBusinessGateway } from "../../../../_lib/runtime";
 import {
   TEMPLATES,
@@ -13,7 +13,12 @@ import {
   templateMetaLine,
 } from "../../../../_lib/templates";
 import { buildRenderModel } from "../../../../_lib/render/model";
+import {
+  defaultExportFileName,
+  finalizeExportFileName,
+} from "../../../../_lib/pdf/filename";
 import { ResumePaper } from "../../../../_components/ResumePaper";
+import { Dialog } from "../../../../_components/Dialog";
 
 const MM_TO_PX = 96 / 25.4;
 const PAGE_HEIGHT_MM = { A4: 297, Letter: 279.4 } as const;
@@ -21,10 +26,12 @@ const PAGE_HEIGHT_MM = { A4: 297, Letter: 279.4 } as const;
 type Zoom = "fit" | "actual" | number;
 
 /**
- * Preview & PDF export (F05). Same render model as the editor and print
- * output. Zoom (适宽/实际大小/比例), estimated page boundaries, page
- * navigation, actionable LayoutIssue list, and print-based PDF export that
- * works with zero AI and zero network (browser print, system fonts only).
+ * Preview & PDF export (F05). Same render model as the editor drives both
+ * the DOM preview and the browser-side PDF generator (embedded local Noto
+ * Sans SC subsets, zero network). Export is gated by the layout checker:
+ * blocking issues disable export; warnings are listed with reasons and the
+ * user may continue explicitly. Filename defaults to 姓名-目标岗位-公司-日期
+ * and stays editable.
  */
 export function PreviewClient() {
   const params = useParams<{ id: string }>();
@@ -41,19 +48,30 @@ export function PreviewClient() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
 
+  // ---- export state ----
+  const [exportOpen, setExportOpen] = useState(false);
+  const [fileName, setFileName] = useState("");
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+
   useEffect(() => {
     let cancelled = false;
-    void gatewayRef.current
-      .get("resumes", id)
-      .then((entity) => {
+    // M3（F09）：预览同时服务母版与定向变体——两个集合共用同一渲染模型。
+    void (async () => {
+      try {
+        const entity =
+          (await gatewayRef.current.get("resumes", id)) ??
+          (await gatewayRef.current.get("resumeVariants", id));
         if (cancelled) return;
         if (!entity) setLoadState("not-found");
         else {
           setResume(entity as unknown as Resume);
           setLoadState("ready");
         }
-      })
-      .catch(() => !cancelled && setLoadState("error"));
+      } catch {
+        if (!cancelled) setLoadState("error");
+      }
+    })();
     return () => {
       cancelled = true;
     };
@@ -90,6 +108,7 @@ export function PreviewClient() {
     () => (resume && presentation ? analyzeLayout(resume.content, presentation) : []),
     [resume, presentation],
   );
+  const issueSummary = useMemo(() => summarizeLayoutIssues(issues), [issues]);
 
   const template = presentation ? getTemplate(presentation.templateId) : undefined;
   const templateNotice = template ? atsRiskNotice(template) : null;
@@ -109,12 +128,52 @@ export function PreviewClient() {
     });
   };
 
-  const exportPdf = () => {
+  // 打开导出对话框：预填安全默认文件名（定向变体尽力取 JD 公司名）。
+  const openExport = () => {
     if (!resume) return;
-    const previousTitle = document.title;
-    document.title = resume.name || "resume";
-    window.print();
-    document.title = previousTitle;
+    setExportError(null);
+    const base = {
+      fullName: resume.content.basics.fullName,
+      targetRole: (resume as { targetRoles?: string[] }).targetRoles?.[0],
+    };
+    setFileName(defaultExportFileName(base));
+    setExportOpen(true);
+    const targetJdId = (resume as { targetJdId?: string }).targetJdId;
+    if (targetJdId) {
+      void gatewayRef.current
+        .get("jds", targetJdId)
+        .then((jd) => {
+          const company = (jd as { company?: string } | null)?.company;
+          if (company) {
+            setFileName((current) =>
+              current === defaultExportFileName(base)
+                ? defaultExportFileName({ ...base, company })
+                : current,
+            );
+          }
+        })
+        .catch(() => {});
+    }
+  };
+
+  // 浏览器端生成真实 PDF：本地字体子集嵌入，导出失败不清空任何状态。
+  const runExport = async () => {
+    if (!resume || !model || !presentation) return;
+    setExporting(true);
+    setExportError(null);
+    try {
+      const { generateResumePdf, downloadPdf } = await import("../../../../_lib/pdf/export");
+      const accent = presentation.appearance["accentColor"];
+      const bytes = await generateResumePdf(model, {
+        accentColor: typeof accent === "string" ? accent : null,
+      });
+      downloadPdf(bytes, finalizeExportFileName(fileName, resume.name || "resume"));
+      setExportOpen(false);
+    } catch (cause) {
+      setExportError(cause instanceof Error ? cause.message : "PDF 生成失败，请重试。");
+    } finally {
+      setExporting(false);
+    }
   };
 
   if (loadState === "loading") {
@@ -236,9 +295,24 @@ export function PreviewClient() {
               下一页
             </button>
           </div>
-          <button type="button" className="jd-btn jd-btn--primary px-3 py-1.5" onClick={exportPdf}>
+          <button
+            type="button"
+            className="jd-btn jd-btn--primary px-3 py-1.5"
+            onClick={openExport}
+            disabled={issueSummary.hasBlocking}
+            title={
+              issueSummary.hasBlocking
+                ? `存在 ${issueSummary.blocking} 项阻断问题，请先在编辑器处理后再导出`
+                : "导出为 PDF（浏览器本地生成，文本可选择/可搜索）"
+            }
+          >
             导出 PDF
           </button>
+          {issueSummary.hasBlocking ? (
+            <span className="text-[var(--danger)]" role="status">
+              {issueSummary.blocking} 项阻断问题待处理，暂不可导出
+            </span>
+          ) : null}
         </div>
       </div>
 
@@ -313,6 +387,71 @@ export function PreviewClient() {
           )}
         </aside>
       </div>
+
+      <Dialog
+        open={exportOpen}
+        title="导出 PDF"
+        onClose={() => {
+          if (!exporting) setExportOpen(false);
+        }}
+        footer={
+          <>
+            <button
+              type="button"
+              className="jd-btn jd-btn--secondary"
+              onClick={() => setExportOpen(false)}
+              disabled={exporting}
+            >
+              取消
+            </button>
+            <button
+              type="button"
+              className="jd-btn jd-btn--primary"
+              onClick={() => void runExport()}
+              disabled={exporting}
+            >
+              {exporting ? "正在生成…" : issueSummary.warnings > 0 ? "已知晓，继续导出" : "开始导出"}
+            </button>
+          </>
+        }
+      >
+        <label className="block text-xs">
+          文件名（可编辑）
+          <input
+            aria-label="导出文件名"
+            className="mt-1 w-full rounded-[var(--radius-sm)] border border-hairline bg-surface px-2 py-1.5 text-sm"
+            value={fileName}
+            onChange={(event) => setFileName(event.target.value)}
+            disabled={exporting}
+          />
+        </label>
+        {issueSummary.warnings > 0 ? (
+          <div className="mt-3" role="alert">
+            <p className="text-xs font-semibold text-[var(--warning)]">
+              布局检查发现 {issueSummary.warnings} 项提示（不阻止导出）：
+            </p>
+            <ul className="mt-1 max-h-40 space-y-1 overflow-auto text-xs text-ink-soft">
+              {issues
+                .filter((issue) => issue.severity !== "blocking")
+                .map((issue) => (
+                  <li key={issue.issueId}>
+                    <span className="font-mono text-[10px]">{issue.type}</span> — {issue.message}
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ) : (
+          <p className="mt-3 text-xs text-ink-soft">布局检查未发现问题。</p>
+        )}
+        <p className="mt-3 text-xs text-ink-soft">
+          PDF 在浏览器本地生成：中文使用内嵌的本地字体子集，文本可选择、可搜索，不产生任何网络上传。
+        </p>
+        {exportError ? (
+          <p className="mt-3 text-xs text-[var(--danger)]" role="alert">
+            {exportError}
+          </p>
+        ) : null}
+      </Dialog>
     </div>
   );
 }

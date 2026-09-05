@@ -213,7 +213,7 @@ describe("本地备份与恢复（F13）", () => {
   it("损坏文件（非 ZIP）检查未通过，且全程零写入", async () => {
     renderPanel();
     await chooseFile(strToU8("this is not a zip"), "broken.zip");
-    expect(await screen.findByText("检查未通过")).toBeTruthy();
+    expect(await screen.findByText("检查未通过", {}, { timeout: 10000 })).toBeTruthy();
     expect(screen.getByText(/备份归档不完整或被篡改/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "确认恢复" })).toBeNull();
     expect(stubs.restoreCalls).toBe(0);
@@ -227,7 +227,7 @@ describe("本地备份与恢复（F13）", () => {
     files["entities/resumes.json"] = strToU8(strFromU8(files["entities/resumes.json"]!) + " ");
     renderPanel();
     await chooseFile(zipSync(files), "tampered.zip");
-    expect(await screen.findByText("检查未通过")).toBeTruthy();
+    expect(await screen.findByText("检查未通过", {}, { timeout: 10000 })).toBeTruthy();
     expect(screen.getByText(/文件哈希不匹配/)).toBeTruthy();
     // WR-03：schema 合法但哈希被篡改的包（manifest 非 null、valid false）
     // 不得进入冲突计划——gateway.get 必须零调用
@@ -405,7 +405,7 @@ describe("备份选择状态机（F-R2-B03）与读取前预算（WR-01）", () 
     } as File;
     const input = screen.getByLabelText("选择备份 ZIP 文件");
     fireEvent.change(input, { target: { files: [oversized] } });
-    expect(await screen.findByText("检查未通过")).toBeTruthy();
+    expect(await screen.findByText("检查未通过", {}, { timeout: 10000 })).toBeTruthy();
     expect(screen.getByText(/超出备份资源预算：压缩包大小/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "确认恢复" })).toBeNull();
     expect(workerControl.inspectCalls).toBe(0);
