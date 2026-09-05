@@ -153,10 +153,10 @@ function mediaBox(bytes: Buffer): number[] | null {
   return match ? [parseFloat(match[1]!), parseFloat(match[2]!)] : null;
 }
 
-/** 宿主存在 poppler 时用 pdftotext 交叉验证；缺失则返回 null（如实跳过）。 */
+/** 宿主存在 pdftotext 时交叉验证；缺失则返回 null（如实跳过）。必须显式 -enc UTF-8：Xpdf 等实现默认 Latin-1 输出，CJK 会乱码。 */
 function pdftotextOrNull(path: string): string | null {
   try {
-    return execFileSync("pdftotext", [path, "-"], { encoding: "utf8" });
+    return execFileSync("pdftotext", ["-enc", "UTF-8", path, "-"], { encoding: "utf8" });
   } catch {
     return null;
   }
