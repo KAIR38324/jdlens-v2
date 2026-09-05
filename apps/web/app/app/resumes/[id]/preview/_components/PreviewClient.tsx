@@ -43,17 +43,22 @@ export function PreviewClient() {
 
   useEffect(() => {
     let cancelled = false;
-    void gatewayRef.current
-      .get("resumes", id)
-      .then((entity) => {
+    // M3（F09）：预览同时服务母版与定向变体——两个集合共用同一渲染模型。
+    void (async () => {
+      try {
+        const entity =
+          (await gatewayRef.current.get("resumes", id)) ??
+          (await gatewayRef.current.get("resumeVariants", id));
         if (cancelled) return;
         if (!entity) setLoadState("not-found");
         else {
           setResume(entity as unknown as Resume);
           setLoadState("ready");
         }
-      })
-      .catch(() => !cancelled && setLoadState("error"));
+      } catch {
+        if (!cancelled) setLoadState("error");
+      }
+    })();
     return () => {
       cancelled = true;
     };

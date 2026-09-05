@@ -684,6 +684,11 @@ export class BusinessGateway {
     input: CollectionEntityMap[K],
     task: Pick<TaskStateRow, "id" | "kind" | "payload" | "expiresAt">,
     expectedUpdatedAt: string | null,
+    /**
+     * Terminal status stamped on the task row (M3: MatchTask commits as
+     * "completed"; wizard/AI drafts keep the historical "committed").
+     */
+    taskStatus: string = "committed",
   ): Promise<EntityCommitResult> {
     const stamped: AnyEntity = {
       ...input,
@@ -714,7 +719,7 @@ export class BusinessGateway {
           currentStamp !== null && nowStamp <= currentStamp
             ? new Date(Date.parse(currentStamp) + 1).toISOString()
             : nowStamp;
-        const committed: TaskStateRow = { ...task, status: "committed", updatedAt: nextStamp };
+        const committed: TaskStateRow = { ...task, status: taskStatus, updatedAt: nextStamp };
         await table.add(toRow(collection, stamped));
         await this.syncSearchDocument(collection, stamped);
         await this.#db.taskStates.put(committed);

@@ -176,3 +176,31 @@ export type {
   ImportTransitionPatch,
   ReviewFragment,
 } from "./import-review.js";
+export {
+  IllegalMatchTaskTransitionError,
+  buildResumeVariant,
+  buildVariantContent,
+  canApplyProposal,
+  canTransitionMatchTask,
+  createMatchTask,
+  decisionFor,
+  diffResumeContents,
+  evidenceRefResolvesInResume,
+  extractNumberTokens,
+  immutableFieldPathsForContent,
+  listAddressableTexts,
+  numbersPreserved,
+  promotePartialProposals,
+  proposalAdoptability,
+  recordMatchDecision,
+  transitionMatchTask,
+} from "./match.js";
+export type {
+  BuildResumeVariantInput,
+  ContentDiff,
+  CreateMatchTaskInput,
+  MatchDecisionValue,
+  MatchTaskStage,
+  ProposalAdoptability,
+  VariantContentResult,
+} from "./match.js";
