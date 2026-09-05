@@ -1,0 +1,10 @@
+{
+  "measuredAt": "2026-09-05T09:58:51.599Z",
+  "environment": "cloud sandbox, headless chromium, production build",
+  "domPreviewP95Ms": 31.300000000279397,
+  "pdfExportWarmP95Ms": 109,
+  "budgets": {
+    "domPreviewP95Ms": 100,
+    "complexTwoPagePdfMs": 250
+  }
+}

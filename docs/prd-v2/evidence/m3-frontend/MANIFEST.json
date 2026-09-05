@@ -1,0 +1,8 @@
+{
+  "generatedAt": "2026-09-05T10:03:55.097Z",
+  "notes": [
+    "灰度截图为 CSS filter grayscale(1) 模拟，真实打印机灰度光栅化列为人工走查项。",
+    "PDF 渲染页 PNG（pdf-*.png）由 pdftoppm 从真实导出 PDF 生成；PDF 本体可由 pdf-export 测试一键复现，未入库以控制仓库体积。",
+    "perf.json 为性能预算测量（同目录）。"
+  ]
+}
