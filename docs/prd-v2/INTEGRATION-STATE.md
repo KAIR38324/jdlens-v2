@@ -86,7 +86,8 @@
 | Backend M4 | **PASS / MERGED / FEATURE-COMPLETE** | 候选 `4b8aa77` 已关闭最后的 M4-A03-E1，并以 merge commit `0faed6f` 合入 `main`；合并后定向测试、eval、冻结契约及强制无缓存根门禁全部通过。见 `M4-Backend-Integration-Review-R3.md` |
 | Backend M5 | **PASS / MERGED / FEATURE-COMPLETE** | R1 候选 `f658f80` 定向复审确认 M5-A01～A04 全部关闭（独立探针实测），以 merge commit `cb564cf` 合入 `main`；合并后冻结契约、91/91 tests、49/49 contract tests 与强制无缓存根门禁全部通过。Docker 容器 smoke 因本机无 Docker 未执行，保留为 `RELEASE-READY` 发布门槛。见 `M5-Backend-Integration-Review-R2.md` |
 | Frontend M3 | **IN PROGRESS（远端开发中）** | 网页端 Kimi K3 远端 agent 已按 `M3-Frontend-Execution-Prompt.md` 开工（完整范围：F09 + F05 收尾）；经主持人补充指令，F09 完成后会先 push `codex/frontend-m3` 中间 checkpoint 再继续 F05；中断兜底为 M3-A/M3-B 拆分复审 |
-| Frontend M4+ | **NOT STARTED** | 依次等待前一前端阶段合并 |
+| Frontend M4 | **PREPARED（提示词就绪，待 M3 合并后派发）** | `M4-Frontend-Execution-Prompt.md` 已生成：F10 投递管理（纯本地）+ F11 面试准备（API-09~12 对 Mock）；分支起点以派发时点最新 origin/main 为准 |
+| Frontend M5 | **NOT STARTED** | 等待 Frontend M4 合并；范围：F08 扩展 + 加固 + 真实 API 切换 |
 
 `PREPARED / ASSIGNED` 只表示工作树和提示词已就绪，不代表外部模型已经开始运行或已有交付。
 
@@ -560,6 +561,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] 用户决定 Frontend M3+ 由网页端 Kimi 远端 agent 开发；主持人创建私有 origin（`KAIR38324/jdlens-v2`）、推送 main、生成 `M3-Frontend-Execution-Prompt.md`（F09 匹配工作区 + F05 版式检查/PDF）。
 - [ ] 用户把 M3 执行提示词粘贴给网页端 Kimi agent（需已在该环境授权其访问并推送私有仓库 `jdlens-v2`）；远端完成并推送 `codex/frontend-m3` 后停止。
 - [ ] 主持人本地 fetch `codex/frontend-m3`，建只读复审工作树，完成一次完整独立深审（含 F09/F05 高风险行为实证）后裁决；通过前不得合并或启动 Frontend M4。
+- [x] 预生成 `M4-Frontend-Execution-Prompt.md`（F10 投递管理纯本地 + F11 面试准备 API-09~12 对 Mock），登记索引；待 M3 合并、main 前进后派发给远端 agent。
 - [ ] `RELEASE-READY` 前置：在有 Docker 的环境执行 Backend M5 容器 smoke（镜像构建、Compose、只读 rootfs、tmpfs、SSE、SIGTERM）。
 
 ## 11. 关键文件索引
@@ -605,6 +607,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - Frontend M2 一次性定向返修提示词：`docs/prd-v2/M2-Frontend-Rework-Prompt-R1.md`
 - Frontend M2 R1 定向复审（收口）：`docs/prd-v2/M2-Frontend-Integration-Review-R2.md`
 - Frontend M3 执行提示词（远端开发）：`docs/prd-v2/M3-Frontend-Execution-Prompt.md`
+- Frontend M4 执行提示词（远端开发，待 M3 合并后派发）：`docs/prd-v2/M4-Frontend-Execution-Prompt.md`
 - Backend M5 执行提示词：`docs/prd-v2/M5-Backend-Execution-Prompt.md`
 - Backend M5 首轮集成复审：`docs/prd-v2/M5-Backend-Integration-Review.md`
 - Backend M5 一次性定向返修提示词：`docs/prd-v2/M5-Backend-Rework-Prompt-R1.md`
@@ -766,3 +769,4 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 用户决定 Frontend M3/M4/M5 由网页端 Kimi K3 远端 agent 开发、交付后拉回本地由主持人独立复审。经用户授权，主持人用 gh 创建私有仓库 `KAIR38324/jdlens-v2` 并仅推送 `main`（`702797c`）作为 `origin`；远端交付协议记入第 9 节。
 - 依据 PRD §8/§15、TRD §6.5/§6.9/§9/§10 与冻结契约现状生成 `M3-Frontend-Execution-Prompt.md`：范围锁定 F09 匹配工作区（API-07/08 流式 Mock）+ F05 版式检查与真实 PDF 导出，含环境引导验证、远端分支纪律、写域/禁区、验收命令与停止点；预告 API-06 五字段缺口的 Decision Request 流程。Frontend M3 状态转为 `PREPARED / ASSIGNED`，等待用户把提示词粘贴给网页端 Kimi agent。
 - 用户已将 M3 完整提示词发给网页端 Kimi agent 并开工（M3 转为 IN PROGRESS）。因完整范围对单次云端会话偏重，主持人追加"F09 完成后先 push 中间 checkpoint 再继续 F05"的交付节奏调整（经用户转发）。兜底预案：若云端会话在 F09 checkpoint 后中断，已推送部分按 M3-A 规模复审，剩余 F05 另写 M3-B 提示词交接；若环境根本不可用则切回本地会话开发。
+- 主持人预生成 `M4-Frontend-Execution-Prompt.md`：范围按 TRD §10 锁定 F10 投递管理（纯本地：四视图共享查询、看板拖拽键盘等价+事件可撤销、自定义字段影响报告、1000 条 ≤200ms）+ F11 面试准备（API-09~12 对 Mock：勾选入库 mastery 三态、证据+双语四时长、禁代答、部分报告+评分附证据禁通过率）；沿用 M3 远端纪律骨架，分支起点留为派发时点最新 origin/main。Frontend M4 状态转为 `PREPARED`，不提前派发。
