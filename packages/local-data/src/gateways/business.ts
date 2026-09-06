@@ -740,6 +740,128 @@ export class BusinessGateway {
   }
 
   /**
+   * Atomic "create application + its created event" for F10 (投递创建即留痕):
+   * the application row, the applicationEvents row and the search document
+   * commit in ONE Dexie transaction. Both entities are stamped (revision 1,
+   * fresh timestamps) and validated INSIDE the transaction — a validation
+   * failure rolls back both rows. An existing application id returns
+   * `{ status: "exists" }` and writes nothing. Only a committed transaction
+   * broadcasts.
+   */
+  async createApplicationWithEvent(
+    application: CollectionEntityMap["applications"],
+    event: CollectionEntityMap["applicationEvents"],
+  ): Promise<EntityCommitResult> {
+    const nowStamp = this.now();
+    const stampedApp = {
+      ...application,
+      meta: { ...application.meta, revision: 1, createdAt: nowStamp, updatedAt: nowStamp },
+    } as AnyEntity;
+    const stampedEvent = {
+      ...event,
+      meta: { ...event.meta, revision: 1, createdAt: nowStamp, updatedAt: nowStamp },
+    } as AnyEntity;
+    const appsTable = this.table("applications");
+    const eventsTable = this.table("applicationEvents");
+    const result = await this.#db.transaction(
+      "rw",
+      [appsTable, eventsTable, this.#db.searchDocuments],
+      async () => {
+        const existing = await appsTable.get(stampedApp.meta.id);
+        if (existing) {
+          return { status: "exists", entityId: stampedApp.meta.id } as const;
+        }
+        this.validate("applications", stampedApp);
+        this.validate("applicationEvents", stampedEvent);
+        await appsTable.add(toRow("applications", stampedApp));
+        await eventsTable.add(toRow("applicationEvents", stampedEvent));
+        await this.syncSearchDocument("applications", stampedApp);
+        return { status: "created", entityId: stampedApp.meta.id } as const;
+      },
+    );
+    if (result.status === "created") {
+      this.publishRevision({ collection: "applications", entity: stampedApp });
+      this.publishRevision({ collection: "applicationEvents", entity: stampedEvent });
+    }
+    return result;
+  }
+
+  /**
+   * Atomic "CAS update application + append timeline event" for F10 status
+   * changes and event appends: the application CAS, the event insert and the
+   * search-document sync commit in ONE Dexie transaction.
+   *
+   * - baseRevision mismatch returns the same conflict shape as `update` and
+   *   writes NOTHING — the event row is not inserted either;
+   * - a missing application returns `{ status: "not-found" }`, zero writes;
+   * - on success the application is stamped revision+1, the event (when
+   *   provided) is stamped revision 1, both validated inside the transaction.
+   * Only a committed transaction broadcasts.
+   */
+  async updateApplicationWithEvent(
+    application: CollectionEntityMap["applications"],
+    baseRevision: number,
+    event: CollectionEntityMap["applicationEvents"] | null,
+  ): Promise<UpdateResult<CollectionEntityMap["applications"]>> {
+    const appsTable = this.table("applications");
+    const eventsTable = this.table("applicationEvents");
+    const nowStamp = this.now();
+    const stampedEvent =
+      event === null
+        ? null
+        : ({
+            ...event,
+            meta: { ...event.meta, revision: 1, createdAt: nowStamp, updatedAt: nowStamp },
+          } as AnyEntity);
+    const result = await this.#db.transaction(
+      "rw",
+      [appsTable, eventsTable, this.#db.searchDocuments],
+      async (): Promise<UpdateResult<AnyEntity>> => {
+        const stored = await appsTable.get(application.meta.id);
+        if (!stored) {
+          return { status: "not-found", entityId: application.meta.id };
+        }
+        if (stored.revision !== baseRevision) {
+          const conflict: RevisionConflict = {
+            entityType: "applications",
+            entityId: application.meta.id,
+            expectedRevision: baseRevision,
+            actualRevision: stored.revision,
+            localUpdatedAt: stored.updatedAt,
+            incomingUpdatedAt: application.meta.updatedAt,
+            resolution: "pending",
+          };
+          return { status: "conflict", conflict };
+        }
+        const stamped: AnyEntity = {
+          ...(application as AnyEntity),
+          meta: {
+            ...(application as AnyEntity).meta,
+            createdAt: stored.createdAt,
+            revision: baseRevision + 1,
+            updatedAt: nowStamp,
+          },
+        };
+        this.validate("applications", stamped);
+        if (stampedEvent) this.validate("applicationEvents", stampedEvent);
+        await appsTable.put(toRow("applications", stamped));
+        if (stampedEvent) {
+          await eventsTable.add(toRow("applicationEvents", stampedEvent));
+        }
+        await this.syncSearchDocument("applications", stamped);
+        return { status: "ok", entity: stamped, revision: stamped.meta.revision };
+      },
+    );
+    if (result.status === "ok") {
+      this.publishRevision({ collection: "applications", entity: result.entity });
+      if (stampedEvent) {
+        this.publishRevision({ collection: "applicationEvents", entity: stampedEvent });
+      }
+    }
+    return result as UpdateResult<CollectionEntityMap["applications"]>;
+  }
+
+  /**
    * Subscribes to cross-tab broadcasts (entity/taskState revisions,
    * data-cleared). Returns an unsubscribe function.
    */
