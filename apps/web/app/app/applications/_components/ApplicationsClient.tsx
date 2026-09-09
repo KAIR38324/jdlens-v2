@@ -124,6 +124,15 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   const knownRowsRef = useRef<Set<string>>(new Set());
   const dirtyRowsRef = useRef<Set<string>>(new Set());
   const saveTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      for (const timer of Object.values(saveTimersRef.current)) clearTimeout(timer);
+      saveTimersRef.current = {};
+    };
+  }, []);
   const deleteUndoRef = useRef<{ application: Application; events: ApplicationEvent[] } | null>(null);
 
   const navigate = useCallback(
@@ -260,6 +269,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
         if (knownRowsRef.current.has(key)) {
           const result = await gateway.update("viewConfigs", row as never, row.meta.revision);
           if (result.status === "conflict") {
+            if (!mountedRef.current) return;
             toast({
               message: "视图配置已在别处被修改，本地改动未保存",
               tone: "danger",
@@ -282,6 +292,8 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
           }
         }
       } catch (error) {
+        // 卸载后（含测试环境拆除）不再弹 toast，避免拆除后 setState。
+        if (!mountedRef.current) return;
         toast({
           message: `视图配置保存失败：${error instanceof Error ? error.message : "未知错误"}`,
           tone: "danger",

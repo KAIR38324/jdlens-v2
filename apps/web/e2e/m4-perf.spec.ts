@@ -26,10 +26,6 @@ function percentile95(values: number[]): number {
   return sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * 0.95) - 1)]!;
 }
 
-function perfAppId(index: number): string {
-  return `c0000000-0000-4000-8000-${String(index).padStart(12, "0")}`;
-}
-
 /** 1000 条合法 Application + 1000 条 created 事件，单事务批量写入。 */
 async function seedThousandApplications(page: Page) {
   await page.goto("/app");
