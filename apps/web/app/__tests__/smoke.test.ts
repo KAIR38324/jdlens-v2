@@ -103,8 +103,8 @@ describe("工作台壳", () => {
 });
 
 describe("工作台占位页", () => {
-  it("面试页使用统一空态组件（F11 随后续提交落地）", () => {
-    expect(readSource("app/app/interview/page.tsx")).toContain("EmptyState");
+  it("面试页已在 M4 实现为真实功能页（F11 题库/自我介绍/模拟面试）", () => {
+    expect(readSource("app/app/interview/page.tsx")).toContain("InterviewClient");
   });
 
   it("投递页已在 M4 实现为真实功能页（F10 四视图）", () => {
