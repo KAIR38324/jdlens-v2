@@ -290,10 +290,12 @@ export {
   computePrepOverview,
   createManualQuestion,
   createMockInterviewSession,
+  isOpenTurn,
   isSessionResumable,
   questionCandidateToQuestion,
   recommendedQuestionsToBank,
   setQuestionMastery,
+  skipSessionTurn,
 } from "./interview.js";
 export type {
   BuildSelfIntroDraftParams,

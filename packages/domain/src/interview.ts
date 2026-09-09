@@ -258,6 +258,23 @@ export function answerSessionTurn(
   return updateTurn(session, turnId, { answer, answeredAt: now }, now);
 }
 
+/**
+ * 跳过一轮：answer 保持 null 但 answeredAt 落时间戳作为「已跳过」标记，
+ * 使该轮不再被 openTurn 谓词选中（否则跳过轮会被后续作答串写）。
+ */
+export function skipSessionTurn(
+  session: MockInterviewSession,
+  turnId: string,
+  now: string,
+): MockInterviewSession {
+  return updateTurn(session, turnId, { answeredAt: now }, now);
+}
+
+/** 打开中的轮次 = 未作答且未跳过。 */
+export function isOpenTurn(turn: MockInterviewTurn): boolean {
+  return turn.answer === null && turn.answeredAt === null;
+}
+
 export function appendTurnFeedback(
   session: MockInterviewSession,
   turnId: string,
@@ -289,7 +306,7 @@ export function buildNextTurnInput(
     ctx.jdTitle && ctx.jdCompany
       ? `${ctx.jdCompany}·${ctx.jdTitle}`
       : (ctx.jdTitle ?? session.jdId);
-  const openTurn = [...session.turns].reverse().find((turn) => turn.answer === null);
+  const openTurn = [...session.turns].reverse().find(isOpenTurn);
   return {
     sessionSummary: `${jdLabel} 模拟面试：已进行 ${session.turns.length}/${session.plannedQuestionCount} 题`,
     interviewPlan: [...interviewPlan],

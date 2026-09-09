@@ -463,8 +463,10 @@ export interface CommitQuestionsResult {
 
 /**
  * 用户勾选确认后逐题入库（F11-AC：AI 候选必须显式确认才进题库）。
- * 全部成功 -> 任务 committed；有失败 -> 保持 reviewable，draft 只保留
- * 未入库的候选（刷新后仍可继续，绝不静默丢弃）。
+ * 接受 reviewable，以及 partial-failed 后停留在 failed 但保有草稿快照的
+ * 任务（审核区文案承诺「可以只入库认可的部分」，必须兑现）。
+ * reviewable 全部成功 -> 任务 committed；failed 任务打捞后保持 failed
+ * （终态不可逆），draft 只保留未入库的候选，绝不静默丢弃。
  */
 export async function commitQuestionCandidates(
   gateway: BusinessGateway,
@@ -473,8 +475,9 @@ export async function commitQuestionCandidates(
 ): Promise<CommitQuestionsResult> {
   let payload = taskPayloadFromRow(row);
   const draft = payload.draft?.questions;
-  if (payload.task.status !== "reviewable" || !draft) {
-    throw new Error("只有 reviewable 状态的题库生成任务可以入库");
+  const salvageable = payload.task.status === "reviewable" || payload.task.status === "failed";
+  if (!salvageable || !draft || draft.candidates.length === 0) {
+    throw new Error("只有 reviewable 状态或部分失败但保留候选的题库生成任务可以入库");
   }
   const selected = draft.candidates.filter((c) => selectedCandidateIds.includes(c.candidateId));
   const createdIds: string[] = [];
@@ -496,7 +499,7 @@ export async function commitQuestionCandidates(
       questions: { ...draft, candidates: remaining },
     },
   };
-  if (failedCandidates.length === 0) {
+  if (failedCandidates.length === 0 && payload.task.status === "reviewable") {
     payload = { ...payload, task: transitionAiTask(payload.task, "committed", { now: now() }) };
   }
   const nextRow = await persistInterviewTask(gateway, payload, row.updatedAt);

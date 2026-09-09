@@ -143,6 +143,8 @@ export function MockSessionRunner({
         interviewPlan: plan,
         currentAnswer:
           mode.kind === "answer" ? mode.text : mode.kind === "clarify" ? mode.text : null,
+        intent:
+          mode.kind === "answer" ? "answer" : mode.kind === "clarify" ? "clarify" : "skip",
         opening: mode.kind === "opening",
         jd,
         resumeFacts,
@@ -170,8 +172,8 @@ export function MockSessionRunner({
             setClarifyText("");
           }
         }
-      } else if (outcome.session && outcome.session !== session && mode.kind === "answer") {
-        // AI 失败但作答已纯计算应用：把作答落库，AI 错误单独提示。
+      } else if (outcome.session && outcome.session !== session && (mode.kind === "answer" || mode.kind === "skip")) {
+        // AI 失败但作答/跳过已纯计算应用：把进度落库，AI 错误单独提示。
         await persistSession(outcome.session);
       }
       if (outcome.progress.phase === "error") {

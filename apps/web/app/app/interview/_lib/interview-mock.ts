@@ -22,6 +22,8 @@ import {
   buildNextTurnInput,
   buildReportInput,
   createAiTaskState,
+  isOpenTurn,
+  skipSessionTurn,
   transitionAiTask,
 } from "@jdlens/domain";
 import type { BusinessGateway, TaskStateRow } from "@jdlens/local-data";
@@ -89,6 +91,12 @@ export interface NextTurnOptions {
    * currentQuestion 传 "面试开始"。
    */
   currentAnswer: string | null;
+  /**
+   * 本轮意图：answer 消耗当前打开轮（写入作答）；skip 标记当前轮已跳过
+   * （answeredAt 落戳、answer 保持 null）；clarify 不消耗当前轮，澄清文本
+   * 仅随请求发送，当前问题保持打开。缺省按 currentAnswer 是否为 null 推断。
+   */
+  intent?: "answer" | "skip" | "clarify";
   /** 首轮开场覆盖（会话尚无轮次时 buildNextTurnInput 无 open turn）。 */
   opening?: boolean;
   jd: JD;
@@ -107,9 +115,9 @@ export interface NextTurnOutcome {
   provenance: { providerId: string; model: string; promptVersion: string } | null;
 }
 
-/** 当前未作答的轮次（打开中的问题）。 */
+/** 当前打开中的轮次（未作答且未跳过）。 */
 export function openTurnOf(session: MockInterviewSession): MockInterviewTurn | null {
-  return [...session.turns].reverse().find((turn) => turn.answer === null) ?? null;
+  return [...session.turns].reverse().find(isOpenTurn) ?? null;
 }
 
 /**
@@ -152,22 +160,50 @@ export async function requestNextTurn(options: NextTurnOptions): Promise<NextTur
   const { client, gateway, provider, jd, resumeFacts, signal, onUpdate } = options;
   let working = options.session;
   const open = openTurnOf(working);
+  const intent =
+    options.intent ?? (options.currentAnswer === null ? "skip" : "answer");
 
-  // 作答先落会话实体（纯计算；持久化由调用方在本函数返回前统一 CAS）。
-  if (!options.opening && open && options.currentAnswer !== null) {
-    working = answerSessionTurn(working, open.turnId, options.currentAnswer, now());
+  // 作答/跳过先落会话实体（纯计算；持久化由调用方在本函数返回前统一 CAS）。
+  // 澄清不消耗当前轮；跳过用 answeredAt 落戳标记，answer 保持 null。
+  let answeredQuestion: string | null = null;
+  if (!options.opening && open) {
+    if (intent === "answer" && options.currentAnswer !== null) {
+      answeredQuestion = open.question;
+      working = answerSessionTurn(working, open.turnId, options.currentAnswer, now());
+    } else if (intent === "skip") {
+      answeredQuestion = open.question;
+      working = skipSessionTurn(working, open.turnId, now());
+    }
   }
 
   const baseInput = buildNextTurnInput(working, options.interviewPlan, options.currentAnswer, {
     jdTitle: jd.title,
     jdCompany: jd.company,
   });
+  if (!options.opening && !open) {
+    // 无打开中的轮次却请求下一轮（如 finishSuggested 后继续作答）：
+    // 诚实拒绝，绝不发空 currentQuestion 的非法请求。
+    const progress: InterviewRunProgress = {
+      phase: "error",
+      eventCount: 0,
+      stage: null,
+      error: {
+        code: "NO_OPEN_TURN",
+        message: "当前没有待回答的问题，无法继续作答；可以结束并生成报告。",
+        retryable: false,
+      },
+    };
+    onUpdate?.(progress);
+    return { taskRow: null, progress, session: working, result: null, provenance: null };
+  }
   const requestInput = {
     sessionSummary: baseInput.sessionSummary,
     interviewPlan: baseInput.interviewPlan as [string, ...string[]],
     recentTurns: baseInput.recentTurns,
-    // 契约必填 string：首轮开场/跳过时为 ""。
-    currentQuestion: baseInput.currentQuestion ?? (options.opening ? "面试开始" : ""),
+    // 契约必填 string(minLength 1)：刚作答/跳过的轮次回传其问题；
+    // 首轮开场为 "面试开始"。
+    currentQuestion:
+      baseInput.currentQuestion ?? answeredQuestion ?? (options.opening ? "面试开始" : ""),
     currentAnswer: baseInput.currentAnswer ?? "",
     jd: jdRequestInput(jd),
     resumeFacts,

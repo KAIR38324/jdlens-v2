@@ -192,6 +192,89 @@ describe("requestNextTurn（API-11）", () => {
     const skipped = outcome.session?.turns.find((turn) => turn.turnId === "t1");
     expect(skipped?.answer).toBeNull();
   });
+
+  it("作答后推进：currentQuestion 回传刚作答的问题（回归：契约 minLength 1）", async () => {
+    const session = appendSessionTurn(makeSession(), { question: "第一问", turnId: "t1" }, NOW);
+    const capture: { body?: { input: { currentQuestion: string; currentAnswer: string } } } = {};
+    const { gateway } = makeGatewayStub();
+    const outcome = await requestNextTurn({
+      client: makeTurnClient(NEXT_QUESTION, capture as { body?: unknown }) as never,
+      gateway,
+      provider,
+      session,
+      interviewPlan: buildInterviewPlan("综合", 5),
+      currentAnswer: "我的回答",
+      jd: makeJd(),
+      resumeFacts: "合成简历事实",
+      signal: new AbortController().signal,
+    });
+    expect(capture.body?.input.currentQuestion).toBe("第一问");
+    expect(capture.body?.input.currentAnswer).toBe("我的回答");
+    expect(outcome.result).not.toBeNull();
+  });
+
+  it("澄清不消耗当前轮：问题保持打开，后续作答落在原轮", async () => {
+    const session = appendSessionTurn(makeSession(), { question: "第一问", turnId: "t1" }, NOW);
+    const clarifyCapture: { body?: { input: { currentQuestion: string; currentAnswer: string } } } = {};
+    const { gateway } = makeGatewayStub();
+    const clarifyOutcome = await requestNextTurn({
+      client: makeTurnClient(
+        { action: "clarification", question: "澄清后的问题表述", feedback: "澄清说明", evidenceRefs: [], contextTruncated: false, warnings: [] },
+        clarifyCapture as { body?: unknown },
+      ) as never,
+      gateway,
+      provider,
+      session,
+      interviewPlan: buildInterviewPlan("综合", 5),
+      currentAnswer: "这里指哪个项目？",
+      intent: "clarify",
+      jd: makeJd(),
+      resumeFacts: "合成简历事实",
+      signal: new AbortController().signal,
+    });
+    expect(clarifyCapture.body?.input.currentQuestion).toBe("第一问");
+    const turn = clarifyOutcome.session?.turns.find((t) => t.turnId === "t1");
+    expect(turn?.answer).toBeNull();
+    expect(turn?.answeredAt).toBeNull();
+    expect(openTurnOf(clarifyOutcome.session!)?.turnId).toBe("t1");
+  });
+
+  it("跳过后再作答新题：不串写回已跳过轮", async () => {
+    let session = appendSessionTurn(makeSession(), { question: "第一问", turnId: "t1" }, NOW);
+    const { gateway } = makeGatewayStub();
+    const skipOutcome = await requestNextTurn({
+      client: makeTurnClient(NEXT_QUESTION, {}) as never,
+      gateway,
+      provider,
+      session,
+      interviewPlan: buildInterviewPlan("综合", 5),
+      currentAnswer: null,
+      intent: "skip",
+      jd: makeJd(),
+      resumeFacts: "合成简历事实",
+      signal: new AbortController().signal,
+    });
+    session = skipOutcome.session!;
+    // 跳过的 t1 已落戳，新追问是唯一的打开轮。
+    expect(session.turns.find((t) => t.turnId === "t1")?.answeredAt).not.toBeNull();
+    expect(openTurnOf(session)?.question).toBe("合成追问");
+    const answerOutcome = await requestNextTurn({
+      client: makeTurnClient({ ...NEXT_QUESTION, question: "第三问" }, {}) as never,
+      gateway,
+      provider,
+      session,
+      interviewPlan: buildInterviewPlan("综合", 5),
+      currentAnswer: "第二题的回答",
+      intent: "answer",
+      jd: makeJd(),
+      resumeFacts: "合成简历事实",
+      signal: new AbortController().signal,
+    });
+    const t1 = answerOutcome.session?.turns.find((t) => t.turnId === "t1");
+    expect(t1?.answer).toBeNull();
+    const answered = answerOutcome.session?.turns.find((t) => t.answer === "第二题的回答");
+    expect(answered?.question).toBe("合成追问");
+  });
 });
 
 describe("applyNextTurnResult", () => {

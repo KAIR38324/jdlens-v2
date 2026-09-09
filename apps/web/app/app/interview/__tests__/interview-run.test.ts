@@ -364,6 +364,28 @@ describe("commitQuestionCandidates（勾选入库）", () => {
     expect(payload.task.status).toBe("reviewable");
     expect(payload.draft?.questions?.candidates.map((c) => c.candidateId)).toEqual(["cand-1"]);
   });
+
+  it("partial-failed 打捞：failed 任务的已收到候选可勾选入库，任务保持 failed", async () => {
+    const { gateway, created } = makeGatewayStub();
+    const outcome = await runQuestionGeneration({
+      client: makeQuestionClient("partial-fail") as never,
+      gateway,
+      provider,
+      jd: makeJd(),
+      resumeSummary: null,
+      params: genParams,
+      signal: new AbortController().signal,
+      onUpdate: () => undefined,
+    });
+    expect(taskPayloadFromRow(outcome.row).task.status).toBe("failed");
+    const result = await commitQuestionCandidates(gateway, outcome.row, ["cand-0", "cand-1"]);
+    expect(result.createdIds).toEqual(["cand-0", "cand-1"]);
+    expect(result.failedCandidates).toHaveLength(0);
+    expect(created).toHaveLength(2);
+    const payload = taskPayloadFromRow(result.row);
+    expect(payload.task.status).toBe("failed");
+    expect(payload.draft?.questions?.candidates).toHaveLength(0);
+  });
 });
 
 describe("runSelfIntroGeneration + commitSelfIntroDraft（API-10）", () => {

@@ -15,10 +15,12 @@ import {
   computePrepOverview,
   createManualQuestion,
   createMockInterviewSession,
+  isOpenTurn,
   isSessionResumable,
   questionCandidateToQuestion,
   recommendedQuestionsToBank,
   setQuestionMastery,
+  skipSessionTurn,
 } from "../interview.js";
 
 const NOW = "2026-03-16T12:00:00.000Z";
@@ -252,5 +254,24 @@ describe("recommendedQuestionsToBank", () => {
       expect(draft.mockInterviewSessionId).toBe(sessionId);
       expect(draft.jdId).toBe(jdId);
     }
+  });
+});
+
+describe("skipSessionTurn / isOpenTurn", () => {
+  it("marks a turn skipped (answer null + answeredAt stamped) and excludes it from open turns", () => {
+    let session = createMockInterviewSession(
+      { jdId: nextId(), resumeId: nextId(), interviewType: "综合", difficulty: "medium", plannedQuestionCount: 3 },
+      NOW,
+    );
+    session = appendSessionTurn(session, { question: "Q1" }, NOW);
+    session = skipSessionTurn(session, session.turns[0]!.turnId, NOW);
+    session = appendSessionTurn(session, { question: "Q2" }, NOW);
+    const [skipped, current] = session.turns;
+    expect(skipped!.answer).toBeNull();
+    expect(skipped!.answeredAt).toBe(NOW);
+    expect(isOpenTurn(skipped!)).toBe(false);
+    expect(isOpenTurn(current!)).toBe(true);
+    const input = buildNextTurnInput(session, ["p"], "回答", {});
+    expect(input.currentQuestion).toBe("Q2");
   });
 });
