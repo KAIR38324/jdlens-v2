@@ -77,7 +77,7 @@ export default function AppLayout({
             本地优先 · 数据保存在本设备
           </p>
           <p className="mt-1 font-mono text-[10px] tracking-widest text-ink-soft">
-            v2.0.0 · M1
+            v2.0.0 · M4
           </p>
         </div>
       </aside>

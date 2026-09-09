@@ -103,11 +103,12 @@ describe("工作台壳", () => {
 });
 
 describe("工作台占位页", () => {
-  it.each([
-    "app/app/applications/page.tsx",
-    "app/app/interview/page.tsx",
-  ])("%s 使用统一空态组件", (rel) => {
-    expect(readSource(rel)).toContain("EmptyState");
+  it("面试页使用统一空态组件（F11 随后续提交落地）", () => {
+    expect(readSource("app/app/interview/page.tsx")).toContain("EmptyState");
+  });
+
+  it("投递页已在 M4 实现为真实功能页（F10 四视图）", () => {
+    expect(readSource("app/app/applications/page.tsx")).toContain("ApplicationsClient");
   });
 
   it("匹配页已在 M3 实现为真实功能页（F09 工作区）", () => {
