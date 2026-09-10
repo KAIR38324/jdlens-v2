@@ -8,7 +8,7 @@
 
 - 新主持人或替代模型必须先阅读 `AI-PROJECT-HOST-HANDBOOK.md`；它定义稳定的主持、恢复、审核、合并与沟通规则，本文继续作为动态项目状态的唯一入口。
 - 当前主 Agent 的持续身份是 **JDLens V2 项目主持人 / 集成总负责人**。上下文压缩、窗口恢复、长时间暂停或模型替换不会自动解除该身份；只有用户明确改派才会变化。
-- **当前临时任命（2026-09-04 起生效）**：用户已将项目主持人 / 集成总负责人临时改派给 **Kimi K3**，预计持续数天，以用户后续明确收回或再次改派为终止条件。该任命只改变当前角色持有人，不改变本文、`AI-PROJECT-HOST-HANDBOOK.md`、权威顺序、审核门槛或 Git 纪律；原 GPT 主持人自此不再拥有并行裁决权。
+- **临时任命已结束（2026-09-10）**：用户于 2026-09-04 将项目主持人 / 集成总负责人临时改派给 Kimi K3，2026-09-10 明确收回并交还 **GPT** 主持。Kimi K3 任期内完成 Backend M5 R1 复审与合并、Frontend M2 R1 复审与合并、Frontend M3/M4 远端+本地开发通道与两轮首轮深审及合并（详见 §12）。交接快照见 `docs/prd-v2/HANDOVER-2026-09-10-KimiK3-to-GPT.md`。该变动只改变角色持有人，不改变本文、`AI-PROJECT-HOST-HANDBOOK.md`、权威顺序、审核门槛或 Git 纪律。
 - **利益冲突隔离（2026-09-04 已由用户正式解除）**：Kimi K3 是 Frontend M2 候选 `802765c` 的功能作者。用户已于 2026-09-04 明确指定：Frontend M2 的 R1 返修由**原 Kimi K3 会话**（M2 作者会话）作为功能所有者执行，**临时主持人 Kimi 会话**（本会话）作为独立复审者裁决。两个会话角色分离，交付与复审不由同一会话完成，冻结自此解除。原 GPT 主持人自此不再拥有并行裁决权。
 - Kimi K3 可以按已锁定范围独立复审并裁决 Terra 的 Backend M5 R1 候选 `f658f80`；若通过，必须在干净 `main` 本地 `merge --no-ff`、执行合并后验证并更新本文。不得借临时任命扩大到 push、部署、发布、删除工作树或读取旧 `JDLENS`。
 - 主持人负责路线编排、工作树和责任边界、候选独立复审、返修裁决、合并决策、下一里程碑启动与本文件维护。Kimi、Terra 或其他功能模型的自报结论均只是候选证据，不能替代主持人的集成裁决。
@@ -86,7 +86,7 @@
 | Backend M4 | **PASS / MERGED / FEATURE-COMPLETE** | 候选 `4b8aa77` 已关闭最后的 M4-A03-E1，并以 merge commit `0faed6f` 合入 `main`；合并后定向测试、eval、冻结契约及强制无缓存根门禁全部通过。见 `M4-Backend-Integration-Review-R3.md` |
 | Backend M5 | **PASS / MERGED / FEATURE-COMPLETE** | R1 候选 `f658f80` 定向复审确认 M5-A01～A04 全部关闭（独立探针实测），以 merge commit `cb564cf` 合入 `main`；合并后冻结契约、91/91 tests、49/49 contract tests 与强制无缓存根门禁全部通过。Docker 容器 smoke 因本机无 Docker 未执行，保留为 `RELEASE-READY` 发布门槛。见 `M5-Backend-Integration-Review-R2.md` |
 | Frontend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 远端候选 `a82080d` 首轮深审零 A 类（见 `M3-Frontend-Integration-Review.md`），以 merge commit `6d3503b` 合入 `main`；主持人顺手以集成修复 `149dc0c` 关闭 M3-FE-B2（pdftotext `-enc UTF-8`），合并后真实 main 冻结契约 PASS、强制无缓存根门禁全绿（0 cached）、全量 Playwright **75/75**。剩余 B1/B3/B4 + C1～C7 留 §8.3 |
-| Frontend M4 | **PASS / FEATURE-COMPLETE / REVIEWED（待授权合并）** | 本地候选 `6a3af07` 首轮深审零 A 类：门禁复跑全绿（E2E 94/94 实跑）；F10 四视图单查询源/看板补偿事件撤销/字段影响报告/原子写/性能硬断言全验，F11 三个自述修复经独立探针复核属实、四链路状态机/Key/CAS/防代答/无通过率全过。状态枚举"10+6"系提示词笔误，交付方按契约 8 枚举实现正确。M4-FE-B1 + C1～C7 登记 §8.3。见 `M4-Frontend-Integration-Review.md` |
+| Frontend M4 | **PASS / MERGED / FEATURE-COMPLETE** | 本地候选 `6a3af07` 首轮深审零 A 类（见 `M4-Frontend-Integration-Review.md`），以 merge commit `677eb18` 合入 `main`；集成修复 `b53066d` 对齐报告性能数字。合并后真实 main 冻结契约 PASS、强制无缓存根门禁五段全绿（0 cached）、全量 Playwright **94/94**。M4-FE-B1 + C1～C7 + 三条 DR 候选留 §8.3 |
 | Frontend M5 | **NOT STARTED** | 等待 Frontend M4 合并；范围：F08 扩展 + 加固 + 真实 API 切换 |
 
 `PREPARED / ASSIGNED` 只表示工作树和提示词已就绪，不代表外部模型已经开始运行或已有交付。
@@ -568,7 +568,9 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] 用户改定 Frontend M4 为本地开发；主持人从已验证 `main@d227f56` 创建 `codex/frontend-m4` / `JDLENS-V2-frontend-m4`，安装冻结依赖并验证起点基线，生成本地版执行提示词 `M4-Frontend-Execution-Prompt-Local.md`（远端版作废留存）。
 - [ ] 用户把本地版 M4 提示词粘贴给本地功能会话开工；交付候选后主持人建只读复审工作树深审。**（已完成前半：本地功能会话已交付；复审已完成，见下行）**
 - [x] 本地功能会话交付 Frontend M4 候选 `6a3af07`（6 提交、46 文件、工作树干净）；主持人建只读复审工作树 `JDLENS-V2-review-m4`，四路并行深审零 A 类，裁决 `PASS / FEATURE-COMPLETE / REVIEWED`，报告写入 `M4-Frontend-Integration-Review.md`，B/C 类与三条 DR 候选登记 §8.3。等待用户授权本地合并。
-- [ ] 用户授权后：合并 `codex/frontend-m4` 到 main（顺手集成修复对齐报告性能数字），真实 main 重跑冻结契约 + 强制无缓存根门禁 + 全量 Playwright（预期 94/94）。
+- [x] 用户授权合并；`codex/frontend-m4@6a3af07` 无冲突合入 `main`，merge commit `677eb18`；集成修复 `b53066d` 对齐报告性能数字（C1）。真实 main 冻结契约 PASS、根门禁五段 0 cached 全绿、全量 Playwright 94/94。Frontend M4 正式关闭为 `PASS / MERGED / FEATURE-COMPLETE`。
+- [ ] **（移交 GPT）** 启动 Frontend M5（最后一期：F08 扩展 + §8.3 积压清零 + 真实 API 切换）；提示词生成前与用户确认开发方式（本地/远端）。
+- [ ] **（移交 GPT）** 提醒用户处置远端 PAT（Revoke 或留待 M5 远端开发）；五个历史只读工作树清理授权。
 - [x] 预生成 `M4-Frontend-Execution-Prompt.md`（F10 投递管理纯本地 + F11 面试准备 API-09~12 对 Mock），登记索引；待 M3 合并、main 前进后派发给远端 agent。
 - [ ] `RELEASE-READY` 前置：在有 Docker 的环境执行 Backend M5 容器 smoke（镜像构建、Compose、只读 rootfs、tmpfs、SSE、SIGTERM）。
 
@@ -619,6 +621,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - Frontend M4 执行提示词（远端开发，**已作废**：M4 改本地开发）：`docs/prd-v2/M4-Frontend-Execution-Prompt.md`
 - Frontend M4 执行提示词（本地开发，当前有效）：`docs/prd-v2/M4-Frontend-Execution-Prompt-Local.md`
 - Frontend M4 首轮集成复审（PASS）：`docs/prd-v2/M4-Frontend-Integration-Review.md`
+- 主持人交接文档（Kimi K3 → GPT，2026-09-10）：`docs/prd-v2/HANDOVER-2026-09-10-KimiK3-to-GPT.md`
 - Backend M5 执行提示词：`docs/prd-v2/M5-Backend-Execution-Prompt.md`
 - Backend M5 首轮集成复审：`docs/prd-v2/M5-Backend-Integration-Review.md`
 - Backend M5 一次性定向返修提示词：`docs/prd-v2/M5-Backend-Rework-Prompt-R1.md`
@@ -789,3 +792,5 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 ### 2026-09-10
 
 - 本地功能会话交付 Frontend M4 候选 `codex/frontend-m4@6a3af07`（6 提交、46 文件 +15230/-20、工作树干净、已停止）。主持人完成首轮完整深审：表面核对禁区/依赖零改动；四路子代理并行深审。门禁复跑全绿（contracts check PASS；单测 domain 194/local-data 132/web 294；lint 8/8、typecheck 14/14、test 14/14、test:contract 8/8、build 7/7 全部 0 cached；Playwright 全量 **94/94** 实跑 2.8m）。F10：四视图单一查询源、看板三入口补偿事件撤销（审计事件永不删除）、自定义字段影响报告 domain 层单口径、deleteEntityGraph 图级原子、纯本地零网络、性能为硬预算断言（P95 34.4ms ≤200ms，M3-B4 教训已吸收）。F11：三个自述修复经独立探针复核全部属实（NO_OPEN_TURN 守卫 0 次非法 API 调用、partial 打捞真实可用且终态诚实 failed、跳过/澄清轮次语义正确）；状态机/刷新恢复/未勾选不入库/双语四档/recentTurns≤6/禁代答/六维附证据/契约漂移守卫全过。零 A 类；登记 M4-FE-B1（JD/Resume 删除对话框缺 snapshot 选项）+ C1～C7 入 §8.3；三条 DR 候选（状态枚举 10+6、作弊告警字段、API-12 非流式 fixture）并入。状态枚举争议裁决：提示词"10+6"系主持人笔误，冻结契约即 8 枚举+archivedAt，交付方按权威顺序实现正确。裁决 `PASS / FEATURE-COMPLETE / REVIEWED`，报告 `M4-Frontend-Integration-Review.md`；等待用户授权本地合并。复审过程完整性说明：复审工作树证据文件曾被并行子代理重写（主持人自身调度撞车），交付分支未受影响，已复原；后续复审应为门禁路与深审路分配不同工作树。
+- 用户授权合并 Frontend M4 并宣布主持人交还 GPT。`codex/frontend-m4@6a3af07` 无冲突合入 `main`，merge commit `677eb18`；集成修复 `b53066d` 对齐交付报告性能数字与预告 SHA（C1）。合并后真实 main：冻结契约 breaking-change PASS、强制无缓存根门禁五段全绿（lint 8/8、typecheck 14/14、test 14/14、test:contract 8/8、build 7/7，全部 0 cached）、全量 Playwright **94/94**（2.8m）、工作区干净。Frontend M4 正式关闭为 `PASS / MERGED / FEATURE-COMPLETE`。
+- 主持人交接：Kimi K3 临时任命结束，GPT 恢复主持职责。交接快照写入 `HANDOVER-2026-09-10-KimiK3-to-GPT.md`（任期结论、未结事项：M5 启动/PAT 处置/工作树清理/Docker smoke/三条 DR 候选、运维坑与治理口径）。状态文件 §0 已更新。**至此后端 M1–M5、前端 M0–M4 全部 MERGED，仅剩 Frontend M5 未启动。**
