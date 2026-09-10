@@ -143,6 +143,8 @@ export interface BackupInspection {
   conflicts: BackupConflict[];
   /** Incoming entities whose id is not present locally. */
   additions: number;
+  /** Benign OS archive members ignored by the closed-set check (never imported). */
+  ignoredEntries: string[];
 }
 
 /** Pure package inspection result (no database access — Worker-safe). */
@@ -150,6 +152,24 @@ export interface BackupPackageInspection {
   valid: boolean;
   issues: string[];
   manifest: BackupPackage | null;
+  /**
+   * Benign OS-created archive members (see isBenignExtraEntry) that the
+   * closed-set check ignored — disclosed, never imported (F-R3 quality item).
+   */
+  ignoredEntries: string[];
+}
+
+/**
+ * Benign archive members that desktop operating systems / archive tools add
+ * without user intent: macOS `__MACOSX/` resource forks and `.DS_Store`,
+ * Windows `Thumbs.db`. These are IGNORED (never imported) instead of failing
+ * the closed-set check; every other undeclared entry still makes the package
+ * invalid (fail closed).
+ */
+function isBenignExtraEntry(path: string): boolean {
+  if (path === "__MACOSX" || path.startsWith("__MACOSX/")) return true;
+  const base = path.slice(path.lastIndexOf("/") + 1);
+  return base === ".DS_Store" || base === "Thumbs.db";
 }
 
 /**
@@ -172,34 +192,39 @@ export async function inspectBackupPackage(
     files = readBackupArchive(bytes, options.budgets);
   } catch (error) {
     if (error instanceof BackupBudgetError) {
-      return { valid: false, issues: [`超出备份资源预算：${error.message}`], manifest: null };
+      return { valid: false, issues: [`超出备份资源预算：${error.message}`], manifest: null, ignoredEntries: [] };
     }
     if (error instanceof BackupArchiveError) {
-      return { valid: false, issues: [`备份归档不完整或被篡改：${error.message}`], manifest: null };
+      return { valid: false, issues: [`备份归档不完整或被篡改：${error.message}`], manifest: null, ignoredEntries: [] };
     }
-    return { valid: false, issues: ["不是合法的 ZIP 文件"], manifest: null };
+    return { valid: false, issues: ["不是合法的 ZIP 文件"], manifest: null, ignoredEntries: [] };
   }
 
   // Closed-set file validation (F-R3 quality item): the package may contain
   // EXACTLY manifest.json plus one entities/{collection}.json per declared
-  // collection. Anything else — smuggled files like apiKeys.txt, directory
-  // entries, extras — makes the package invalid.
+  // collection, plus benign OS-created extras (see isBenignExtraEntry) which
+  // are ignored and disclosed via ignoredEntries. Anything else — smuggled
+  // files like apiKeys.txt, directory entries, extras — makes the package
+  // invalid.
   const allowedPaths = new Set<string>([
     BACKUP_MANIFEST_PATH,
     ...ENTITY_COLLECTION_KEYS.map((key) => backupEntityPath(key)),
   ]);
-  const undeclared = Object.keys(files).filter((path) => !allowedPaths.has(path));
+  const extras = Object.keys(files).filter((path) => !allowedPaths.has(path));
+  const ignoredEntries = extras.filter(isBenignExtraEntry);
+  const undeclared = extras.filter((path) => !isBenignExtraEntry(path));
   if (undeclared.length > 0) {
     return {
       valid: false,
       issues: [`备份包含未声明的文件：${undeclared.join(", ")}`],
       manifest: null,
+      ignoredEntries,
     };
   }
 
   const manifestBytes = files[BACKUP_MANIFEST_PATH];
   if (!manifestBytes) {
-    return { valid: false, issues: ["缺少 manifest.json"], manifest: null };
+    return { valid: false, issues: ["缺少 manifest.json"], manifest: null, ignoredEntries };
   }
 
 
@@ -207,7 +232,7 @@ export async function inspectBackupPackage(
   try {
     parsed = JSON.parse(strFromU8(manifestBytes));
   } catch {
-    return { valid: false, issues: ["manifest.json 不是合法 JSON"], manifest: null };
+    return { valid: false, issues: ["manifest.json 不是合法 JSON"], manifest: null, ignoredEntries };
   }
 
   // BackupPackage schema validation (frozen contract). Keep the parsed value
@@ -219,6 +244,7 @@ export async function inspectBackupPackage(
       valid: false,
       issues: schemaResult.errors.map((e) => `manifest schema: ${e.path || "/"} ${e.message}`),
       manifest: null,
+      ignoredEntries,
     };
   }
   const manifest = parsed as BackupPackage;
@@ -252,7 +278,7 @@ export async function inspectBackupPackage(
   });
   issues.push(...verify.issues);
 
-  return { valid: issues.length === 0, issues, manifest };
+  return { valid: issues.length === 0, issues, manifest, ignoredEntries };
 }
 
 /**
@@ -311,6 +337,7 @@ export async function inspectBackupZip(
     manifest: base.manifest,
     conflicts: plan.conflicts,
     additions: plan.additions,
+    ignoredEntries: base.ignoredEntries,
   };
 }
 

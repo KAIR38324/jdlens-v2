@@ -40,11 +40,13 @@ const stubs = vi.hoisted(() => {
     meta,
     restoreCalls: 0,
     getCalls: 0,
+    restoreError: null as unknown,
     reset() {
       stores.clear();
       meta.clear();
       state.restoreCalls = 0;
       state.getCalls = 0;
+      state.restoreError = null;
       for (const key of KEYS) stores.set(key, new Map());
     },
   };
@@ -77,6 +79,7 @@ const gatewayStub = {
     plan: { mode: "merge" | "replace"; approvedConflicts?: ApprovedConflict[] },
   ) => {
     stubs.restoreCalls += 1;
+    if (stubs.restoreError) throw stubs.restoreError;
     let inserted = 0;
     let overwritten = 0;
     let skipped = 0;
@@ -141,6 +144,7 @@ vi.mock("../app/data/_lib/backup-worker-client", async (importOriginal) => {
 });
 
 import { BackupPanel } from "../app/data/_components/BackupPanel";
+import { BackupWorkerTaskError } from "../app/data/_lib/backup-worker-client";
 import { ToastProvider } from "../app/_components/Toast";
 
 function makeResume(name: string, summary: string): Resume {
@@ -346,16 +350,21 @@ describe("备份选择状态机（F-R2-B03）与读取前预算（WR-01）", () 
     const { bytes: bytesA } = await exportBackupZip(gatewayStub as never, { appVersion: "2.0.0" });
     stubs.reset();
 
-    // 挂起 worker 检查，直到测试放行
-    let releaseA!: (value: unknown) => void;
-    workerControl.hook = (_bytes, callIndex) => {
-      if (callIndex === 1) return new Promise((resolve) => { releaseA = resolve; });
-      return undefined;
+    // 挂起 worker 检查，直到测试放行。按字节内容匹配 a.zip 的那次
+    // inspect 调用（不依赖调用序号），任何时序/并发下 releaseA 都对
+    // 应正确的调用；waitFor 保证放行前 releaseA 一定已被赋值。
+    let releaseA: ((value: unknown) => void) | null = null;
+    const sameBytes = (a: Uint8Array, b: Uint8Array) =>
+      a.length === b.length && a.every((value, index) => value === b[index]);
+    workerControl.hook = (bytes) => {
+      if (!sameBytes(bytes, bytesA)) return undefined;
+      return new Promise((resolve) => { releaseA = resolve; });
     };
 
     renderPanel();
     await chooseFile(bytesA, "a.zip");
     expect(await screen.findByText(/正在检查 a\.zip/)).toBeTruthy();
+    await waitFor(() => expect(releaseA).not.toBeNull());
     // 检查期间禁止再选择文件（状态机第一道防线）
     expect((screen.getByLabelText("选择备份 ZIP 文件") as HTMLInputElement).disabled).toBe(true);
 
@@ -367,7 +376,7 @@ describe("备份选择状态机（F-R2-B03）与读取前预算（WR-01）", () 
     });
 
     // 放行过期的检查结果——必须被 generation 守卫丢弃
-    releaseA({ valid: true, issues: [], manifest: null, conflicts: [], additions: 0 });
+    releaseA!({ valid: true, issues: [], manifest: null, conflicts: [], additions: 0 });
     await waitFor(() => {
       expect(screen.queryByText("检查通过")).toBeNull();
     });
@@ -410,5 +419,103 @@ describe("备份选择状态机（F-R2-B03）与读取前预算（WR-01）", () 
     expect(screen.queryByRole("button", { name: "确认恢复" })).toBeNull();
     expect(workerControl.inspectCalls).toBe(0);
     expect(stubs.restoreCalls).toBe(0);
+  });
+});
+
+describe("无效备份包的冲突规划呈现（WR-02 精度）", () => {
+  it("invalid 时显示「无法规划合并冲突」警告与可展开的无效原因，不展示 0 冲突误导", async () => {
+    stubs.stores.get("resumes")!.set("r1", makeResume("母版A", "原始") as unknown as Row);
+    const { bytes } = await exportBackupZip(gatewayStub as never, { appVersion: "2.0.0" });
+    // 篡改实体文件 → schema 合法但哈希不匹配（manifest 非 null、valid false）
+    const files = unzipSync(bytes);
+    files["entities/resumes.json"] = strToU8(strFromU8(files["entities/resumes.json"]!) + " ");
+
+    renderPanel();
+    await chooseFile(zipSync(files), "tampered.zip");
+    expect(await screen.findByText("检查未通过", {}, { timeout: 10000 })).toBeTruthy();
+    // 明确警告取代「新增 0 条，冲突 0 条」的误导性呈现
+    expect(screen.getByText(/备份包无效，无法规划合并冲突/)).toBeTruthy();
+    expect(screen.queryByText(/新增 0 条/)).toBeNull();
+    expect(screen.queryByText(/冲突 0 条/)).toBeNull();
+    // 无效原因通过 <details> 展开可见
+    expect(screen.getByText("查看无效原因")).toBeTruthy();
+    expect(screen.getByText(/文件哈希不匹配/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "确认恢复" })).toBeNull();
+    expect(stubs.restoreCalls).toBe(0);
+  });
+
+  it("含系统杂项条目（__MACOSX/.DS_Store）的备份检查通过，并如实披露已忽略条目", async () => {
+    stubs.stores.get("resumes")!.set("r1", makeResume("母版A", "原始") as unknown as Row);
+    const { bytes } = await exportBackupZip(gatewayStub as never, { appVersion: "2.0.0" });
+    const files = unzipSync(bytes);
+    files["__MACOSX/._manifest.json"] = strToU8("resource fork");
+    files[".DS_Store"] = strToU8("finder");
+
+    renderPanel();
+    await chooseFile(zipSync(files), "from-mac.zip");
+    expect(await screen.findByText("检查通过", {}, { timeout: 10000 })).toBeTruthy();
+    expect(screen.getByText(/已忽略 2 个系统杂项条目/)).toBeTruthy();
+    expect(screen.getByText(/未导入/)).toBeTruthy();
+  });
+});
+
+describe("备份失败提示分类（Worker Operational/Task 错误二分）", () => {
+  it("文件不可读：提示读取失败、数据未改动与下一步", async () => {
+    renderPanel();
+    const unreadable = {
+      name: "bad.zip",
+      size: 10,
+      arrayBuffer: () => Promise.reject(new Error("read denied")),
+    } as unknown as File;
+    const input = screen.getByLabelText("选择备份 ZIP 文件");
+    fireEvent.change(input, { target: { files: [unreadable] } });
+    expect(await screen.findByText(/读取文件失败：浏览器无法读取所选文件/)).toBeTruthy();
+    expect(screen.getByText(/本地数据未改动，请重新选择文件/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "确认恢复" })).toBeNull();
+  });
+
+  it("Worker 任务级失败：提示校验失败，不静默回退重跑", async () => {
+    stubs.stores.get("resumes")!.set("r1", makeResume("母版A", "总结") as unknown as Row);
+    const { bytes } = await exportBackupZip(gatewayStub as never, { appVersion: "2.0.0" });
+    workerControl.hook = () => Promise.reject(new BackupWorkerTaskError("模拟任务失败"));
+
+    renderPanel();
+    await chooseFile(bytes, "taskfail.zip");
+    expect(await screen.findByText(/备份校验失败：模拟任务失败/)).toBeTruthy();
+    expect(screen.getByText(/本地数据未改动/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "确认恢复" })).toBeNull();
+    expect(stubs.restoreCalls).toBe(0);
+  });
+
+  it("恢复写入遇到配额不足：明确说明数据安全（已回滚）与下一步", async () => {
+    const resume = makeResume("母版A", "备份里的总结");
+    stubs.stores.get("resumes")!.set(resume.meta.id, resume as unknown as Row);
+    const { bytes } = await exportBackupZip(gatewayStub as never, { appVersion: "2.0.0" });
+
+    renderPanel();
+    await chooseFile(bytes);
+    await screen.findByText("检查通过");
+    stubs.restoreError = new DOMException("quota exceeded", "QuotaExceededError");
+    fireEvent.click(screen.getByRole("button", { name: "确认恢复" }));
+    fireEvent.click(await screen.findByRole("button", { name: "开始恢复" }));
+    expect(await screen.findByText(/本地存储空间不足（配额已满）/)).toBeTruthy();
+    expect(screen.getByText(/原有数据未改动（写入已整体回滚）/)).toBeTruthy();
+  });
+
+  it("恢复写入失败（非配额）：提示写入未完成、事务已回滚", async () => {
+    const resume = makeResume("母版A", "备份里的总结");
+    stubs.stores.get("resumes")!.set(resume.meta.id, resume as unknown as Row);
+    const { bytes } = await exportBackupZip(gatewayStub as never, { appVersion: "2.0.0" });
+
+    renderPanel();
+    await chooseFile(bytes);
+    await screen.findByText("检查通过");
+    stubs.restoreError = new Error("disk gone");
+    fireEvent.click(screen.getByRole("button", { name: "确认恢复" }));
+    fireEvent.click(await screen.findByRole("button", { name: "开始恢复" }));
+    expect(await screen.findByText(/恢复失败：写入未完成，事务已回滚/)).toBeTruthy();
+    // 数据未被部分修改
+    const stored = stubs.stores.get("resumes")!.get(resume.meta.id)!;
+    expect((stored as unknown as Resume).content.basics.summary).toBe("备份里的总结");
   });
 });

@@ -112,7 +112,7 @@ export function buildPdf(pages: PdfPageInput[], fonts: PdfFontInput[]): Uint8Arr
   for (const font of fonts) {
     const { weight, usedCodepoints } = font;
     const { metrics } = weight;
-    const baseName = `JDLens+${metrics.postScriptName ?? "NotoSansSC"}`;
+    const baseName = `JDLENS+${metrics.postScriptName ?? "NotoSansSC"}`;
 
     // The pre-deflated subset TTF is embedded verbatim: zlib == FlateDecode.
     const fontFileId = add(
