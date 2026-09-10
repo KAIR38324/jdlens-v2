@@ -57,11 +57,12 @@
 
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
-| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 已验证代码基线 `b53066d`；启动前 HEAD `0bf67f9` | GPT 项目主持人 / 集成总负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能、代替功能会话开发 M5 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 当前未合并功能代码基线 `b53066d`；M5 启动点 `0bf67f9`；复审前主持文档 HEAD `b82f739` | GPT 项目主持人 / 集成总负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能、代替功能会话开发 M5 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m4` | `codex/frontend-m4` | `d227f56` | 历史 Kimi K3 功能会话 | Frontend M4 已合并；Git 实况中保留的只读历史工作树，HEAD `6a3af07` | 无新任务 | 禁止继续开发或启动 M5 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `0bf67f9` | 本地 Kimi K3 功能会话 | **PREPARED / ASSIGNED**；等待用户粘贴本地执行提示词后开工 | M5 提示词列明的前端/扩展/发布写域 | `main`、冻结契约、后端、主持人状态/裁决文件、push/发布 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `0bf67f9` | 本地 Kimi K3 功能会话 | **CHANGES_REQUIRED**；首轮候选 `428008d` 已完成深审，等待按 R1 提示词关闭 A01～A05 | R1 提示词列明的定向前端/扩展/部署写域 | `main`、冻结契约、后端、主持人状态/裁决文件、push/发布 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `428008d` | GPT 项目主持人 / 独立复审 | 首轮深审证据树；等待 R1 候选后仅作定向复审 | 评审探针与评审报告 | 禁止作为功能开发树、禁止合并其业务改动 |
 
-实时 `git worktree list` 仅登记上述三个工作树。`codex/frontend-m1`、`codex/frontend-m2`、`codex/frontend-m3`、`codex/backend-m3`、`codex/backend-m4`、`codex/backend-m5` 等历史分支仍可存在，但其旧目录已不再是登记工作树；不得把历史分支误判为活跃任务。
+实时 `git worktree list` 登记上述四个工作树。`codex/frontend-m1`、`codex/frontend-m2`、`codex/frontend-m3`、`codex/backend-m3`、`codex/backend-m4`、`codex/backend-m5` 等历史分支仍可存在，但其旧目录已不再是登记工作树；不得把历史分支误判为活跃任务。
 
 所有权规则：
 
@@ -85,9 +86,9 @@
 | Backend M5 | **PASS / MERGED / FEATURE-COMPLETE** | R1 候选 `f658f80` 定向复审确认 M5-A01～A04 全部关闭（独立探针实测），以 merge commit `cb564cf` 合入 `main`；合并后冻结契约、91/91 tests、49/49 contract tests 与强制无缓存根门禁全部通过。Docker 容器 smoke 因本机无 Docker 未执行，保留为 `RELEASE-READY` 发布门槛。见 `M5-Backend-Integration-Review-R2.md` |
 | Frontend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 远端候选 `a82080d` 首轮深审零 A 类（见 `M3-Frontend-Integration-Review.md`），以 merge commit `6d3503b` 合入 `main`；主持人顺手以集成修复 `149dc0c` 关闭 M3-FE-B2（pdftotext `-enc UTF-8`），合并后真实 main 冻结契约 PASS、强制无缓存根门禁全绿（0 cached）、全量 Playwright **75/75**。剩余 B1/B3/B4 + C1～C7 留 §8.3 |
 | Frontend M4 | **PASS / MERGED / FEATURE-COMPLETE** | 本地候选 `6a3af07` 首轮深审零 A 类（见 `M4-Frontend-Integration-Review.md`），以 merge commit `677eb18` 合入 `main`；集成修复 `b53066d` 对齐报告性能数字。合并后真实 main 冻结契约 PASS、强制无缓存根门禁五段全绿（0 cached）、全量 Playwright **94/94**。M4-FE-B1 + C1～C7 + 三条 DR 候选留 §8.3 |
-| Frontend M5 | **PREPARED / ASSIGNED** | 用户选择本地开发；已从干净 `main@0bf67f9` 创建 `codex/frontend-m5` / `JDLENS-V2-frontend-m5`，安装冻结依赖并验证起点（contracts、强制无缓存根门禁、Playwright 94/94）。执行提示词已生成，等待用户交给本地 Kimi K3 后才转为 IN PROGRESS。范围：F08 扩展 + F14 离线 + §8.3 收口 + 真实 API 切换 + 发布加固 |
+| Frontend M5 | **CHANGES_REQUIRED / R1 PENDING** | Kimi 交付干净候选 `428008d`（16 提交）；主持人独立复跑常规门禁、真实 API smoke、Playwright 100/100 和强制无缓存根门禁均通过，但定向反例确认 5 个 A 类：F08 无原子单次消费/终局 ack、TTL 正文清理不可靠、JD hash 回填静默覆盖并发编辑、F14 monitor 替换切断订阅、Web Docker 构建产物缺失。见 `M5-Frontend-Integration-Review.md`；仅等待原 Kimi 按 `M5-Frontend-Rework-Prompt-R1.md` 定向返修 |
 
-`PREPARED / ASSIGNED` 只表示工作树和提示词已就绪，不代表外部模型已经开始运行或已有交付。
+`CHANGES_REQUIRED` 表示候选不可合并；常规门禁全绿不能替代 A 类阴性/并发验证。R1 后只复查已登记 A01～A05 及直接回归。
 
 ## 5. 已验证的基线
 
@@ -486,7 +487,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 
 ## 9. 已知运维事实与风险
 
-- V2 仓库远端 `origin`（私有仓库 `KAIR38324/jdlens-v2`）于 2026-09-04 经用户授权建立；2026-09-10 恢复核对时 `origin/main` 与本地 `main@0bf67f9` 一致。Frontend M5 已改为本地开发，未经用户再次授权不得 push 功能分支、main 或其他内容。
+- V2 仓库远端 `origin`（私有仓库 `KAIR38324/jdlens-v2`）于 2026-09-04 经用户授权建立；2026-09-11 复审恢复时远端仍停在 `origin/main@0bf67f9`，本地 main 含未 push 的主持文档提交。Frontend M5 为本地开发，未经用户再次授权不得 push 功能分支、main 或其他内容。
 - `C:\Users\KAIR\Desktop\JDLENS-V2-frontend`、`C:\Users\KAIR\Desktop\JDLENS-V2-backend` 和 `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m2` 已不在 `git worktree list`，只是 Windows 删除失败后的非 Git 残余目录，可由用户通过资源管理器删除。
 - 不得误用已关闭的历史分支或 `JDLENS-V2-frontend-m4` 只读工作树；清理前保持只读。
 - 旧救援仓库 `JDLENS` 有 GitHub remote，但不能因此把它当作 V2 发布仓库。
@@ -568,7 +569,9 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] 本地功能会话交付 Frontend M4 候选 `6a3af07`（6 提交、46 文件、工作树干净）；主持人建只读复审工作树 `JDLENS-V2-review-m4`，四路并行深审零 A 类，裁决 `PASS / FEATURE-COMPLETE / REVIEWED`，报告写入 `M4-Frontend-Integration-Review.md`，B/C 类与三条 DR 候选登记 §8.3。等待用户授权本地合并。
 - [x] 用户授权合并；`codex/frontend-m4@6a3af07` 无冲突合入 `main`，merge commit `677eb18`；集成修复 `b53066d` 对齐报告性能数字（C1）。真实 main 冻结契约 PASS、根门禁五段 0 cached 全绿、全量 Playwright 94/94。Frontend M4 正式关闭为 `PASS / MERGED / FEATURE-COMPLETE`。
 - [x] 用户确认 Frontend M5 采用本地开发；主持人从 `main@0bf67f9` 创建 `codex/frontend-m5` / `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5`，安装依赖并完成 contracts、强制无缓存根门禁和 Playwright 94/94 起点验证，生成本地执行提示词。
-- [ ] 用户把 `M5-Frontend-Execution-Prompt-Local.md` 粘贴给本地 Kimi K3 功能会话；Kimi 仅在指定工作树交付干净候选后停止，主持人再独立深审。
+- [x] 用户把 `M5-Frontend-Execution-Prompt-Local.md` 粘贴给本地 Kimi K3；Kimi 交付干净候选 `428008d` 后停止。
+- [x] 主持人完成 Frontend M5 首轮独立深审；常规门禁全绿，但 5 个 A 类反例成立，裁决 `CHANGES_REQUIRED`，生成一次性定向返修提示词 R1。
+- [ ] 用户把 `M5-Frontend-Rework-Prompt-R1.md` 发送给原 Kimi K3；Kimi 只在原工作树关闭 A01～A05，交付新干净候选后停止，主持人仅做定向复审。
 - [ ] 用户处置不再用于本地 M5 的远端 PAT（建议立即 Revoke）；`JDLENS-V2-frontend-m4` 历史只读工作树清理仍需用户授权。
 - [x] 预生成 `M4-Frontend-Execution-Prompt.md`（F10 投递管理纯本地 + F11 面试准备 API-09~12 对 Mock），登记索引；待 M3 合并、main 前进后派发给远端 agent。
 - [ ] `RELEASE-READY` 前置：在有 Docker 的环境执行 Backend M5 容器 smoke（镜像构建、Compose、只读 rootfs、tmpfs、SSE、SIGTERM）。
@@ -622,6 +625,8 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - Frontend M4 执行提示词（本地开发，当前有效）：`docs/prd-v2/M4-Frontend-Execution-Prompt-Local.md`
 - Frontend M4 首轮集成复审（PASS）：`docs/prd-v2/M4-Frontend-Integration-Review.md`
 - Frontend M5 执行提示词（本地开发，当前有效）：`docs/prd-v2/M5-Frontend-Execution-Prompt-Local.md`
+- Frontend M5 首轮集成复审（CHANGES_REQUIRED）：`docs/prd-v2/M5-Frontend-Integration-Review.md`
+- Frontend M5 一次性定向返修提示词：`docs/prd-v2/M5-Frontend-Rework-Prompt-R1.md`
 - 主持人交接文档（Kimi K3 → GPT，2026-09-10）：`docs/prd-v2/HANDOVER-2026-09-10-KimiK3-to-GPT.md`
 - Backend M5 执行提示词：`docs/prd-v2/M5-Backend-Execution-Prompt.md`
 - Backend M5 首轮集成复审：`docs/prd-v2/M5-Backend-Integration-Review.md`
@@ -798,3 +803,10 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - GPT 主持人按用户选择启动本地 Frontend M5：恢复核对确认 `main@0bf67f9` 与 `origin/main` 一致且干净，实时仅有 main 与 Frontend M4 两个原工作树；从该起点创建 `codex/frontend-m5` / `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5`。新工作树 `pnpm install --frozen-lockfile` 成功，冻结契约 12 API / 107 Schema / 118 fixtures、`TURBO_FORCE=true pnpm run check` 五段全部 0 cached、API 91/91、contract 49/49、Web 294/294、全量 Playwright 94/94 均通过；E2E 重写的两份 M4 旧证据已精确恢复，工作树重新干净。
 - 生成 `M5-Frontend-Execution-Prompt-Local.md`，范围锁定 F08 Chrome/Edge 扩展、F14 离线降级、真实 `apps/api` 切换、§8.3 前端积压处置和发布材料；明确外部 Provider/Docker/人工浏览器与读屏检查的诚实边界，禁止契约、后端、main、push 和发布。Frontend M5 转为 `PREPARED / ASSIGNED`，等待用户把提示词交给本地 Kimi K3。
 - 按用户的非技术产品经理背景新增 `JDLENS-V2-PRODUCT-MANAGER-GUIDE.md`：以当前 V2 代码和冻结契约解释 Web/本地数据/API/Provider/扩展/Docker 的关系、十二个 API、典型业务流、备份与 Key 的真实安全边界、部署形态和 FEATURE-COMPLETE 与 RELEASE-READY 的区别；不修改产品需求或功能工作树。
+
+### 2026-09-11
+
+- 接收本地 Kimi K3 的 Frontend M5 候选 `codex/frontend-m5@428008d`（起点 `0bf67f9`，16 个提交、135 个文件、工作树干净、未 push）；确认冻结契约、后端、主持人状态/手册零改动。
+- 主持人在隔离工作树 `JDLENS-V2-review-m5` 完成唯一一次完整深审。独立门禁通过：contracts 12 API / 107 Schema / 118 fixtures；extension 55；domain 196；local-data 152；contract-client 28；mock-server 58；ui 43；web 378；真实 API smoke 10 项；Playwright 100/100；`TURBO_FORCE=true pnpm run check` 五阶段全部 0 cached。
+- 定向并发/阴性复审确认 5 个 A 类：A01 同一 handoff 可双 deliver 且终局无 ack，deliver 后过期/取消仍可能建 JD；A02 alarm 丢失/启动不重建且 resolve 过期不物理清除正文；A03 `sourceUrlHash` 陈旧整行回填可覆盖另一标签已提交编辑；A04 probe 配置替换 monitor 导致已挂载订阅零通知；A05 缺 `apps/web/Dockerfile`/默认 Web 镜像生产者，干净 Compose 无法启动。
+- Frontend M5 裁决 `CHANGES_REQUIRED`；报告 `M5-Frontend-Integration-Review.md` 与一次性提示词 `M5-Frontend-Rework-Prompt-R1.md` 已生成。下一轮只验证 A01～A05 与直接回归，不扩大审核；B01/B02 与 C01/C02 登记但不阻塞。当前禁止合并、push、部署、发布或启动新功能阶段。
