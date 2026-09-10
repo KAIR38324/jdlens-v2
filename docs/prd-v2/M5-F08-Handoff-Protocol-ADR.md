@@ -32,11 +32,11 @@
 
 ## 4. 握手（CSW ↔ PAGE，`window.postMessage`）
 
-所有信封携带 `source: "jdlens-extension"` 与 `version: 1`，按扩展本地信封 Schema 严格校验（`additionalProperties: false`）。
+所有信封携带 `source: "jdlens-extension"` 与 `version: 1`，按键集合严格校验（等价 `additionalProperties: false`，未知字段即拒绝）。
 
 1. PAGE 挂载后生成 `challenge`（32 位 hex，一次性），广播 `{kind:"handoff-ready", handoffId, challenge}`（targetOrigin = 自身 origin）。
 2. CSW 校验：`event.origin === location.origin`、信封合法、`handoffId` 与 URL 一致；加载记录并检查：存在、`targetOrigin === location.origin`、`consumedAt === null`、未过期、未墓碑化。失败 → 回 `{kind:"handoff-unavailable", handoffId, challenge, reason: "not-found"|"consumed"|"cancelled"|"expired"|"origin-mismatch"}`（**不含 payload**）。
-3. 通过 → CSW 回 `{kind:"handoff-deliver", handoffId, challenge, nonce, payload}`（challenge 原样回显，绑定本次页面请求）。
+3. 通过 → CSW 回 `{kind:"handoff-deliver", handoffId, challenge, nonce, expiresAt, payload}`（challenge 原样回显，绑定本次页面请求；`expiresAt` 随信封携带，供 PAGE 做 TTL 校验）。
 4. PAGE 校验 deliver：origin/来源窗口、`challenge` 匹配未决值、`handoffId` 匹配、nonce 格式、`payload` 通过冻结 `CapturePayload` 校验、`expiresAt` 未过。全部通过才展示**第二次确认页**（完整正文可见，公司/岗位可改）。
 5. 用户在 PAGE 确认 → 经 BusinessGateway 创建 JD（`sourceType: "extension"`，走既有去重门）→ 成功后发 `{kind:"handoff-accept", handoffId, nonce}`；用户取消 → `{kind:"handoff-cancel", handoffId, nonce}`。
 6. CSW 将 accept/cancel 连同 challenge 转发 BG；BG 核对 `nonce === record.nonce`、`handoffId` 匹配、未消费、未过期 → 删除 payload 记录并写墓碑；校验失败一律忽略。
