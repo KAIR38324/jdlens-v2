@@ -23,7 +23,7 @@ import type {
   ResumeVariant,
   Warning,
 } from "@jdlens/contract-client/generated";
-import { ContractError, type ContractClient } from "@jdlens/contract-client";
+import { ContractError, validateSchema, type ContractClient } from "@jdlens/contract-client";
 import {
   buildResumeVariant,
   buildVariantContent,
@@ -33,8 +33,10 @@ import {
   recordMatchDecision,
   transitionMatchTask,
   type MatchDecisionValue,
+  type SkippedProposalEntry,
 } from "@jdlens/domain";
 import type { BusinessGateway, TaskStateRow } from "@jdlens/local-data";
+import { isNetworkFeatureAllowed } from "../../_lib/network-status";
 import { getSecretsGateway } from "../../_lib/runtime";
 import { jdOutputLanguage } from "../../jds/_lib/analysis";
 
@@ -93,12 +95,51 @@ function toRunError(error: unknown): MatchRunError {
   };
 }
 
+/** 离线前置检查（F14 三态网络）：离线/不可达时 AI 任务不发起请求。 */
+export const OFFLINE_ERROR: MatchRunError = {
+  code: "OFFLINE",
+  message: "离线期间无法运行 AI 任务",
+  retryable: true,
+};
+
+function offlineOutcome(
+  row: TaskStateRow,
+  onUpdate: MatchRunOptions["onUpdate"],
+): MatchRunOutcome {
+  const progress: MatchRunProgress = { phase: "error", eventCount: 0, error: OFFLINE_ERROR };
+  onUpdate(row, progress);
+  return { row, progress, completedMeta: null, missingScopes: null, warnings: null };
+}
+
 // ---------------------------------------------------------------------------
 // 任务行读写（payload 严格为契约 MatchTask；status 镜像 stage）
 // ---------------------------------------------------------------------------
 
+/**
+ * 任务行 payload 不符合契约 MatchTask（本地数据损坏/版本漂移）时抛出。
+ * 显式失败，绝不静默强转后继续运行。
+ */
+export class MatchTaskPayloadError extends Error {
+  constructor(
+    readonly taskId: string,
+    readonly issueCount: number,
+  ) {
+    super(`匹配任务数据损坏（${taskId}）：payload 有 ${issueCount} 处不符合契约 MatchTask`);
+    this.name = "MatchTaskPayloadError";
+  }
+}
+
 export function taskFromRow(row: TaskStateRow): MatchTask {
+  const result = validateSchema("MatchTask", row.payload);
+  if (!result.valid) {
+    throw new MatchTaskPayloadError(row.id, result.errors.length);
+  }
   return row.payload as unknown as MatchTask;
+}
+
+/** matchTask 行过期判定（与 interview 的 isTaskExpired 同口径：expiresAt <= at）。 */
+export function isMatchTaskRowExpired(row: TaskStateRow, at: string = now()): boolean {
+  return row.expiresAt !== null && row.expiresAt <= at;
 }
 
 /** CAS 持久化；返回盖章后的行（调用方必须改用返回值的 updatedAt）。 */
@@ -232,6 +273,11 @@ export async function runMatchReport(
   let row = options.row;
   let task = taskFromRow(row);
 
+  // 离线前置：不发起任何请求、不改阶段，如实进入 error 态。
+  if (!isNetworkFeatureAllowed()) {
+    return offlineOutcome(row, onUpdate);
+  }
+
   // 重试：failed/cancelled -> report（清掉旧报告与草稿，从头来）。
   if (task.stage === "failed" || task.stage === "cancelled") {
     task = transitionMatchTask(task, "report", now(), { report: null, reportPartial: null });
@@ -356,12 +402,21 @@ export async function runMatchRewrite(
   let row = options.row;
   let task = taskFromRow(row);
 
+  // 离线前置：不发起任何请求、不改阶段，如实进入 error 态。
+  if (!isNetworkFeatureAllowed()) {
+    return offlineOutcome(row, onUpdate);
+  }
+
   if (task.stage === "report") {
     if (task.report === null) {
       throw new Error("runMatchRewrite 要求已生成的匹配报告");
     }
     task = transitionMatchTask(task, "rewrite", now());
   } else if (task.stage === "failed" || task.stage === "cancelled") {
+    // 与 report 分支同口径：无已生成报告时直进 rewrite 是无效运行，显式拒绝。
+    if (task.report === null) {
+      throw new Error("runMatchRewrite 要求已生成的匹配报告");
+    }
     // 重试：保留既有 proposals/decisions（去重靠 promote/completed 覆盖），
     // 清空旧草稿以承接新流。
     task = transitionMatchTask(task, "rewrite", now(), { rewritePartial: null });
@@ -526,6 +581,8 @@ export async function promoteDraftsToReview(
  * 提交：buildVariantContent + buildResumeVariant 纯计算，然后
  * createEntityAndCommitTask 单事务落库（变体插入 + 任务 completed，
  * CAS 于任务 updatedAt）。冲突/校验失败整体回滚，绝不半提交。
+ * 被事实防线拦截的已采纳提案（skippedIds/skipped，含逐条原因）随返回值
+ * 如实透出，调用方必须如实展示，绝不伪装全部应用成功。
  */
 export async function commitMatchVariant(options: {
   gateway: BusinessGateway;
@@ -535,13 +592,19 @@ export async function commitMatchVariant(options: {
   provider: ProviderInvocation;
   promptVersion: string;
   strategySummary: string;
-}): Promise<{ status: "created" | "exists"; entityId: string; variant: ResumeVariant }> {
+}): Promise<{
+  status: "created" | "exists";
+  entityId: string;
+  variant: ResumeVariant;
+  skippedIds: string[];
+  skipped: SkippedProposalEntry[];
+}> {
   const { gateway, row, resume, jd } = options;
   const task = taskFromRow(row);
   if (task.stage !== "review") {
     throw new Error(`只有 review 阶段可提交变体，当前 stage=${task.stage}`);
   }
-  const variant = buildResumeVariant({
+  const { variant, skippedIds, skipped } = buildResumeVariant({
     now: now(),
     resume,
     jd,
@@ -563,7 +626,7 @@ export async function commitMatchVariant(options: {
     row.updatedAt,
     "completed",
   );
-  return { ...result, variant };
+  return { ...result, variant, skippedIds, skipped };
 }
 
 /** 预览用：当前决定下的变体内容（纯计算，不落库）。 */

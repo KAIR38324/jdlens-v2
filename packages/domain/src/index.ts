@@ -199,11 +199,14 @@ export {
 } from "./match.js";
 export type {
   BuildResumeVariantInput,
+  BuildResumeVariantResult,
   ContentDiff,
   CreateMatchTaskInput,
   MatchDecisionValue,
   MatchTaskStage,
   ProposalAdoptability,
+  ProposalSkipReason,
+  SkippedProposalEntry,
   VariantContentResult,
 } from "./match.js";
 export {

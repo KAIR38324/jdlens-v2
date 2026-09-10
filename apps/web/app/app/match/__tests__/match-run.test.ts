@@ -7,11 +7,12 @@
  * - LOCAL_PERSIST 独立错误边界，绝不伪装成 AI 成功；
  * - 提交经 createEntityAndCommitTask，任务行以 "completed" 终态落库。
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi, afterEach } from "vitest";
 import type {
   ChangeProposal,
   JD,
   MatchReport,
+  MatchTask,
   ProviderInvocation,
   Resume,
   ResumeRewriteResult,
@@ -19,11 +20,26 @@ import type {
 
 import type { TaskStateRow } from "@jdlens/local-data";
 import { ContractError } from "@jdlens/contract-client";
+import { createMatchTask, transitionMatchTask } from "@jdlens/domain";
+
+// 离线前置检查的可控开关（默认在线；离线测试显式置 false）。
+const networkFlags = vi.hoisted(() => ({ allowed: true }));
+vi.mock("../../_lib/network-status", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../_lib/network-status")>();
+  return {
+    ...actual,
+    isNetworkFeatureAllowed: () => networkFlags.allowed,
+  };
+});
+
 import {
   applyMatchDecision,
   commitMatchVariant,
   createMatchTaskRow,
+  isMatchTaskRowExpired,
   LOCAL_PERSIST_ERROR_CODE,
+  MatchTaskPayloadError,
+  OFFLINE_ERROR,
   promoteDraftsToReview,
   runMatchReport,
   runMatchRewrite,
@@ -472,6 +488,8 @@ describe("commitMatchVariant", () => {
     expect(result.variant.targetJdId).toBe(jd.meta.id);
     expect(result.variant.generationMeta.sourceResumeVersion).toBe("3");
     expect(result.variant.acceptedChangeIds).toEqual([task.proposals[0]!.proposalId]);
+    expect(result.skippedIds).toEqual([]);
+    expect(result.skipped).toEqual([]);
     // 母版零写入
     expect(JSON.stringify(resume.content)).toBe(before);
   });
@@ -490,5 +508,227 @@ describe("commitMatchVariant", () => {
         strategySummary: "x",
       }),
     ).rejects.toThrow();
+  });
+
+  it("被事实防线拦截的已采纳提案：skippedIds 与逐条原因透传，变体不落被拦文本", async () => {
+    const gateway = makeGatewayStub();
+    const resume = makeResume();
+    const jd = makeJd();
+    const adoptable = makeProposal();
+    const blocked = makeProposal({
+      proposalId: "99999999-9999-4999-8999-999999999999",
+      suggestedText: "将批处理耗时从 30 分钟降至 5 分钟",
+    });
+    let task = createMatchTask(NOW, {
+      taskId: "55555555-5555-4555-8555-555555555555",
+      resumeId: resume.meta.id,
+      jdId: jd.meta.id,
+      inputRevisions: { resumeRevision: 3, jdRevision: 2 },
+    });
+    task = transitionMatchTask(task, "rewrite", NOW);
+    task = transitionMatchTask(task, "review", NOW, { proposals: [adoptable, blocked] });
+    task = {
+      ...task,
+      decisions: [adoptable, blocked].map((p) => ({
+        proposalId: p.proposalId,
+        decision: "accepted" as const,
+        editedText: null,
+        decidedAt: NOW,
+      })),
+    };
+    const row: TaskStateRow = {
+      id: task.taskId,
+      kind: "matchTask",
+      status: task.stage,
+      updatedAt: NOW,
+      expiresAt: task.expiresAt,
+      payload: task as unknown as Record<string, unknown>,
+    };
+    const result = await commitMatchVariant({
+      gateway: gateway as unknown as Parameters<typeof createMatchTaskRow>[0],
+      row,
+      resume,
+      jd,
+      provider,
+      promptVersion: "2.0.0-prompt.1",
+      strategySummary: "合成策略",
+    });
+    expect(result.status).toBe("created");
+    expect(result.skippedIds).toEqual([blocked.proposalId]);
+    expect(result.skipped).toEqual([{ proposalId: blocked.proposalId, reason: "fact-change" }]);
+    // 只有通过防线的提案落入变体
+    expect(result.variant.acceptedChangeIds).toEqual([adoptable.proposalId]);
+    expect(result.variant.content.work[0]?.bullets[0]).toBe("优化批处理流程，将耗时从 30 分钟降至 12 分钟。");
+  });
+});
+
+describe("taskFromRow：payload 契约校验", () => {
+  it("损坏的 payload 显式报错，绝不静默强转", () => {
+    const row: TaskStateRow = {
+      id: "task-broken",
+      kind: "matchTask",
+      status: "review",
+      updatedAt: NOW,
+      expiresAt: null,
+      payload: { stage: "review", proposals: "not-an-array" },
+    };
+    expect(() => taskFromRow(row)).toThrow(MatchTaskPayloadError);
+    expect(() => taskFromRow(row)).toThrow(/数据损坏/);
+  });
+
+  it("isMatchTaskRowExpired：expiresAt <= at 为过期，null 永不过期", () => {
+    const base: TaskStateRow = {
+      id: "task-x",
+      kind: "matchTask",
+      status: "report",
+      updatedAt: NOW,
+      expiresAt: "2026-09-01T00:00:00.000Z",
+      payload: {},
+    };
+    expect(isMatchTaskRowExpired(base, NOW)).toBe(true);
+    expect(isMatchTaskRowExpired({ ...base, expiresAt: "2026-09-05T00:00:00.000Z" }, NOW)).toBe(false);
+    expect(isMatchTaskRowExpired({ ...base, expiresAt: null }, NOW)).toBe(false);
+  });
+});
+
+describe("runMatchRewrite 守卫（M3-C4）", () => {
+  function failedRowWithoutReport(): TaskStateRow {
+    let task = createMatchTask(NOW, {
+      resumeId: makeResume().meta.id,
+      jdId: makeJd().meta.id,
+      inputRevisions: { resumeRevision: 3, jdRevision: 2 },
+    });
+    task = transitionMatchTask(task, "failed", NOW);
+    return {
+      id: task.taskId,
+      kind: "matchTask",
+      status: task.stage,
+      updatedAt: NOW,
+      expiresAt: task.expiresAt,
+      payload: task as unknown as Record<string, unknown>,
+    };
+  }
+
+  it("failed/cancelled 重试但无已生成报告：显式抛错，与 report 分支同口径", async () => {
+    const gateway = makeGatewayStub();
+    const client = makeClientStub("success");
+    await expect(
+      runMatchRewrite({
+        client: client as unknown as Parameters<typeof runMatchReport>[0]["client"],
+        gateway: gateway as unknown as Parameters<typeof createMatchTaskRow>[0],
+        provider,
+        resume: makeResume(),
+        jd: makeJd(),
+        row: failedRowWithoutReport(),
+        signal,
+        onUpdate: () => {},
+      }),
+    ).rejects.toThrow("runMatchRewrite 要求已生成的匹配报告");
+    expect(client.requests).toHaveLength(0);
+  });
+
+  it("failed 重试且有报告：允许进入 rewrite 并成功入审核队列", async () => {
+    const gateway = makeGatewayStub();
+    const resume = makeResume();
+    const jd = makeJd();
+    let task = createMatchTask(NOW, {
+      resumeId: resume.meta.id,
+      jdId: jd.meta.id,
+      inputRevisions: { resumeRevision: 3, jdRevision: 2 },
+    });
+    task = transitionMatchTask(task, "failed", NOW, { report: makeReport() });
+    const row = await gateway.saveTaskStateCAS(
+      {
+        id: task.taskId,
+        kind: "matchTask",
+        status: task.stage,
+        expiresAt: task.expiresAt,
+        payload: task as unknown as Record<string, unknown>,
+      },
+      null,
+    );
+    const client = makeClientStub("success");
+    const outcome = await runMatchRewrite({
+      client: client as unknown as Parameters<typeof runMatchReport>[0]["client"],
+      gateway: gateway as unknown as Parameters<typeof createMatchTaskRow>[0],
+      provider,
+      resume,
+      jd,
+      row,
+      signal,
+      onUpdate: () => {},
+    });
+    expect(outcome.progress.phase).toBe("done");
+    expect(taskFromRow(outcome.row).stage).toBe("review");
+  });
+});
+
+describe("离线前置检查（F14 三态网络）", () => {
+  afterEach(() => {
+    networkFlags.allowed = true;
+  });
+
+  it("离线时 runMatchReport 不发起请求、不写库，进入 error 态", async () => {
+    networkFlags.allowed = false;
+    const gateway = makeGatewayStub();
+    const row0 = await createMatchTaskRow(gateway as unknown as Parameters<typeof createMatchTaskRow>[0], makeResume(), makeJd());
+    const client = makeClientStub("success");
+    let persistCalls = 0;
+    const originalSave = gateway.saveTaskStateCAS;
+    gateway.saveTaskStateCAS = async (...args: Parameters<typeof originalSave>) => {
+      persistCalls += 1;
+      return originalSave(...args);
+    };
+    const updates: string[] = [];
+    const outcome = await runMatchReport({
+      client: client as unknown as Parameters<typeof runMatchReport>[0]["client"],
+      gateway: gateway as unknown as Parameters<typeof createMatchTaskRow>[0],
+      provider,
+      resume: makeResume(),
+      jd: makeJd(),
+      row: row0,
+      signal,
+      onUpdate: (_row, progress) => updates.push(progress.phase),
+    });
+    expect(outcome.progress.phase).toBe("error");
+    expect(outcome.progress.error).toEqual(OFFLINE_ERROR);
+    expect(outcome.progress.error?.message).toBe("离线期间无法运行 AI 任务");
+    expect(client.requests).toHaveLength(0);
+    expect(persistCalls).toBe(0);
+    // 任务行未被改动
+    expect(taskFromRow(outcome.row).stage).toBe("report");
+    expect(updates).toEqual(["error"]);
+  });
+
+  it("离线时 runMatchRewrite 不发起请求、不改阶段", async () => {
+    networkFlags.allowed = false;
+    const gateway = makeGatewayStub();
+    const row0 = await createMatchTaskRow(gateway as unknown as Parameters<typeof createMatchTaskRow>[0], makeResume(), makeJd());
+    // 先在线跑出报告
+    const reportOutcome = await runMatchReport({
+      client: makeClientStub("success") as unknown as Parameters<typeof runMatchReport>[0]["client"],
+      gateway: gateway as unknown as Parameters<typeof createMatchTaskRow>[0],
+      provider,
+      resume: makeResume(),
+      jd: makeJd(),
+      row: row0,
+      signal,
+      onUpdate: () => {},
+    });
+    const client = makeClientStub("success");
+    const outcome = await runMatchRewrite({
+      client: client as unknown as Parameters<typeof runMatchReport>[0]["client"],
+      gateway: gateway as unknown as Parameters<typeof createMatchTaskRow>[0],
+      provider,
+      resume: makeResume(),
+      jd: makeJd(),
+      row: reportOutcome.row,
+      signal,
+      onUpdate: () => {},
+    });
+    expect(outcome.progress.phase).toBe("error");
+    expect(outcome.progress.error?.code).toBe("OFFLINE");
+    expect(client.requests).toHaveLength(0);
+    expect(taskFromRow(outcome.row).stage).toBe("report");
   });
 });

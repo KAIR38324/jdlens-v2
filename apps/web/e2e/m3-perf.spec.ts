@@ -186,7 +186,8 @@ test.describe("M3 F05：性能预算测量", () => {
 
     const p95 = percentile95(samples);
     console.log(`[perf] dom-preview samples(ms)=${samples.map((v) => v.toFixed(1)).join(",")} p95=${p95.toFixed(1)}`);
-    expect(p95).toBeLessThan(1000); // 宽松回归上限；预算数字记录在案
+    // 硬预算断言（TRD §8.1 常规编辑→预览 ≤100ms，M3-FE-B4 收口）
+    expect(p95).toBeLessThanOrEqual(100);
     (globalThis as unknown as { __perfDomP95: number }).__perfDomP95 = p95;
   });
 
@@ -196,7 +197,8 @@ test.describe("M3 F05：性能预算测量", () => {
     await expect(page.getByRole("heading", { name: /预览/ })).toBeVisible();
 
     const samples: number[] = [];
-    for (let i = 0; i < 5; i += 1) {
+    // 12 次迭代：去首次（字体资产加载）后 warm 样本量 11（M3-FE-B4 样本量收口）
+    for (let i = 0; i < 12; i += 1) {
       await page.getByRole("button", { name: "导出 PDF" }).click();
       const dialog = page.getByRole("dialog");
       const downloadPromise = page.waitForEvent("download", { timeout: 30000 });
@@ -211,7 +213,8 @@ test.describe("M3 F05：性能预算测量", () => {
     const warm = samples.slice(1);
     const p95 = percentile95(warm);
     console.log(`[perf] pdf-export samples(ms)=${samples.join(",")} warmP95=${p95.toFixed(1)}`);
-    expect(p95).toBeLessThan(5000); // 宽松回归上限；预算数字记录在案
+    // 硬预算断言（TRD §8.1 复杂导出 ≤250ms，M3-FE-B4 收口）
+    expect(p95).toBeLessThanOrEqual(250);
     (globalThis as unknown as { __perfPdfP95: number }).__perfPdfP95 = p95;
   });
 

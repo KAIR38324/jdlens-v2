@@ -357,8 +357,49 @@ describe("buildVariantContent：采纳事务的纯计算", () => {
     expect(result.content.basics.headline).toBe("后端工程师");
     expect(result.appliedIds.sort()).toEqual([accept.proposalId, edited.proposalId].sort());
     expect(result.skippedIds).toEqual([]);
+    expect(result.skipped).toEqual([]);
     // 来源内容零写入
     expect(content.basics.summary).toBe("专注服务端工程。");
+  });
+
+  it("被拦截的已采纳提案逐条带原因上报：数字改写/无证据/无建议文本/路径不可定位", () => {
+    const content = syntheticContent();
+    const numberChanged = makeProposal({
+      proposalId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      suggestedText: "将批处理耗时从 30 分钟降至 5 分钟",
+    });
+    const noEvidence = makeProposal({
+      proposalId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      evidenceRefs: [quoteRef("/work/0/bullets/0", "根本不存在的原文")],
+    });
+    const noSuggestion = makeProposal({
+      proposalId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      suggestedText: null,
+    });
+    const badPath = makeProposal({
+      proposalId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      targetField: "/work/99/bullets/0",
+    });
+    let task = makeTask({
+      stage: "review",
+      proposals: [numberChanged, noEvidence, noSuggestion, badPath],
+    });
+    for (const proposal of task.proposals) {
+      task = recordMatchDecision(task, proposal.proposalId, { decision: "accepted", now: NOW });
+    }
+
+    const result = buildVariantContent(content, task);
+    expect(result.appliedIds).toEqual([]);
+    expect(result.skippedIds.sort()).toEqual(
+      [numberChanged, noEvidence, noSuggestion, badPath].map((p) => p.proposalId).sort(),
+    );
+    const reasonOf = (id: string) => result.skipped.find((s) => s.proposalId === id)?.reason;
+    expect(reasonOf(numberChanged.proposalId)).toBe("fact-change");
+    expect(reasonOf(noEvidence.proposalId)).toBe("no-evidence");
+    expect(reasonOf(noSuggestion.proposalId)).toBe("no-suggestion");
+    expect(reasonOf(badPath.proposalId)).toBe("path-unresolvable");
+    // 全部被拦截：内容与母版完全一致
+    expect(result.content).toEqual(content);
   });
 });
 
@@ -381,7 +422,7 @@ describe("buildResumeVariant：新变体的完整契约形状", () => {
       },
     } as unknown as Resume;
 
-    const variant = buildResumeVariant({
+    const { variant, skippedIds, skipped } = buildResumeVariant({
       now: NOW,
       resume,
       jd: { meta: { id: JD_ID }, title: "高级后端工程师", company: "合成招聘方" } as never,
@@ -391,6 +432,8 @@ describe("buildResumeVariant：新变体的完整契约形状", () => {
       strategySummary: "强调性能优化证据",
     });
 
+    expect(skippedIds).toEqual([]);
+    expect(skipped).toEqual([]);
     expect(variant.parentResumeId).toBe(RESUME_ID);
     expect(variant.targetJdId).toBe(JD_ID);
     expect(variant.generationMeta.providerId).toBe("kimi");
@@ -407,6 +450,46 @@ describe("buildResumeVariant：新变体的完整契约形状", () => {
     expect(variant.content.work[0]?.bullets[0]).toContain("优化批处理流程");
     // 来源简历零写入
     expect(resume.content.work[0]?.bullets[0]).toBe("将批处理耗时从 30 分钟降至 12 分钟");
+  });
+
+  it("被防线拦截的已采纳提案：变体保持原文，skippedIds 与原因透出", () => {
+    const adoptable = makeProposal();
+    const blocked = makeProposal({
+      proposalId: "99999999-9999-4999-8999-999999999999",
+      suggestedText: "将批处理耗时从 30 分钟降至 5 分钟",
+    });
+    let task = makeTask({ stage: "review", proposals: [adoptable, blocked] });
+    task = recordMatchDecision(task, adoptable.proposalId, { decision: "accepted", now: NOW });
+    task = recordMatchDecision(task, blocked.proposalId, { decision: "accepted", now: NOW });
+
+    const resume = {
+      meta: { id: RESUME_ID, schemaVersion: "2.0.0", revision: 3, createdAt: NOW, updatedAt: NOW, archivedAt: null },
+      name: "合成母版",
+      content: syntheticContent(),
+      presentation: {
+        templateId: "template-ats",
+        paper: "A4",
+        appearance: {},
+        sectionOrder: ["work"],
+        hiddenSections: [],
+      },
+    } as unknown as Resume;
+
+    const result = buildResumeVariant({
+      now: NOW,
+      resume,
+      jd: { meta: { id: JD_ID }, title: "高级后端工程师", company: "合成招聘方" } as never,
+      task,
+      provider: { providerId: "kimi", model: "synthetic-model", parameters: {} },
+      promptVersion: "match-v1",
+      strategySummary: "强调性能优化证据",
+    });
+
+    expect(result.skippedIds).toEqual([blocked.proposalId]);
+    expect(result.skipped).toEqual([{ proposalId: blocked.proposalId, reason: "fact-change" }]);
+    // 只有通过防线的提案落入变体与 acceptedChangeIds
+    expect(result.appliedIds).toEqual([adoptable.proposalId]);
+    expect(result.variant.acceptedChangeIds).toEqual([adoptable.proposalId]);
   });
 });
 
