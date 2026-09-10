@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JDLens 职位抓取</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <h1>JDLens 职位抓取</h1>
+      <button id="open-options" type="button" class="link" title="打开设置">设置</button>
+    </header>
+
+    <main id="root">
+      <section id="view-loading" class="view">
+        <p>加载中…</p>
+      </section>
+
+      <section id="view-unconfigured" class="view" hidden>
+        <p>尚未配置 JDLens Web 地址。请先在设置页填写可信的工作台 origin（仅 https，或开发模式 localhost）。</p>
+        <button id="goto-options" type="button">打开设置</button>
+      </section>
+
+      <section id="view-extracting" class="view" hidden>
+        <p>正在从当前页面提取职位内容…</p>
+      </section>
+
+      <section id="view-preview" class="view" hidden>
+        <p class="meta">来源：<span id="pv-source-url" class="url"></span></p>
+        <p class="meta">提取方式：<span id="pv-via"></span></p>
+        <label>岗位名称（必填，≤300 字）
+          <input id="pv-title" type="text" maxlength="400" />
+        </label>
+        <label>公司（必填，≤300 字）
+          <input id="pv-company" type="text" maxlength="400" />
+        </label>
+        <label>地点（可选）
+          <input id="pv-location" type="text" maxlength="400" />
+        </label>
+        <div id="pv-summary-wrap">
+          <p class="meta">正文摘要（前 500 字 / 共 <span id="pv-total"></span> 字）：</p>
+          <pre id="pv-summary"></pre>
+        </div>
+        <label id="pv-raw-wrap" hidden>正文（手工补录 / 可编辑，≤200,000 字）
+          <textarea id="pv-raw" rows="10"></textarea>
+        </label>
+        <p id="pv-problems" class="error" hidden></p>
+        <div class="actions">
+          <button id="pv-confirm" type="button">确认并发送到 JDLens</button>
+          <button id="pv-cancel" type="button" class="secondary">取消</button>
+        </div>
+        <p class="hint">确认后会在 JDLens 工作台打开交接页，内容需在工作台再次确认才会入库；取消不写入任何数据。</p>
+      </section>
+
+      <section id="view-sending" class="view" hidden>
+        <p>正在创建交接并打开 JDLens 工作台…</p>
+      </section>
+
+      <section id="view-sent" class="view" hidden>
+        <p>已发送。请在 JDLens 工作台页面完成第二次确认。</p>
+      </section>
+
+      <section id="view-error" class="view" hidden>
+        <p class="error" id="err-text"></p>
+        <div class="actions">
+          <button id="err-retry" type="button">重试提取</button>
+          <button id="err-manual" type="button" class="secondary">手工补录</button>
+        </div>
+      </section>
+
+      <section id="view-pending" class="view" hidden>
+        <h2>待交接（<span id="pd-count"></span>）</h2>
+        <ul id="pd-list"></ul>
+      </section>
+    </main>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

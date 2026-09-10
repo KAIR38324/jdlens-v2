@@ -7,6 +7,8 @@ export default tseslint.config(
       "**/.next/**",
       "**/generated/**",
       "**/node_modules/**",
+      "**/.wxt/**",
+      "**/.output/**",
       "archive/**",
       ".m0-review/**",
     ],

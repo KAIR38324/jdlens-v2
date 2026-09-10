@@ -1,0 +1,70 @@
+body {
+  font-family: system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  margin: 0;
+  width: 360px;
+  color: #1f2329;
+}
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid #e5e6eb;
+}
+.bar h1 { font-size: 14px; margin: 0; }
+main { padding: 12px; }
+.view[hidden] { display: none; }
+label { display: block; margin: 8px 0; font-weight: 500; }
+input[type="text"], textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border: 1px solid #c9cdd4;
+  border-radius: 4px;
+  font: inherit;
+}
+textarea { resize: vertical; font-family: inherit; }
+.meta { color: #646a73; margin: 6px 0; }
+.url { word-break: break-all; }
+pre {
+  background: #f5f6f7;
+  border: 1px solid #e5e6eb;
+  border-radius: 4px;
+  padding: 8px;
+  max-height: 120px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.actions { display: flex; gap: 8px; margin-top: 10px; }
+button {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 4px;
+  background: #1456f0;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+button:disabled { background: #bacefd; cursor: not-allowed; }
+button.secondary { background: #fff; color: #1f2329; border: 1px solid #c9cdd4; }
+button.link { background: none; color: #1456f0; padding: 0; }
+.error { color: #d83931; }
+.hint { color: #8f959e; font-size: 12px; }
+#view-pending { border-top: 1px solid #e5e6eb; margin-top: 12px; padding-top: 8px; }
+#view-pending h2 { font-size: 13px; margin: 0 0 6px; }
+#pd-list { list-style: none; margin: 0; padding: 0; }
+#pd-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px dashed #e5e6eb;
+}
+#pd-list .pd-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#pd-list button { padding: 2px 8px; font-size: 12px; }
+.pd-expire { color: #8f959e; font-size: 12px; white-space: nowrap; }

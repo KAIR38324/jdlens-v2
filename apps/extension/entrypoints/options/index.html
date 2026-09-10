@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JDLens 扩展设置</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>JDLens 扩展设置</h1>
+
+      <section>
+        <h2>JDLens Web 地址（webOrigin）</h2>
+        <p>
+          扩展只向该 origin 打开交接页并注册交接脚本。仅支持
+          <code>https://主机[:端口]</code>；开发模式可使用
+          <code>http://localhost[:端口]</code> 或 <code>http://127.0.0.1[:端口]</code>。
+          不允许路径、查询或片段。
+        </p>
+        <label>
+          Web origin
+          <input id="opt-origin" type="text" placeholder="https://jdlens.example.com" />
+        </label>
+        <label id="opt-dev-wrap" class="checkbox" hidden>
+          <input id="opt-dev-ack" type="checkbox" />
+          我确认使用 http 开发模式（仅本机 localhost / 127.0.0.1）
+        </label>
+        <p id="opt-status" class="status" role="status"></p>
+        <div class="actions">
+          <button id="opt-save" type="button">保存并请求权限</button>
+          <button id="opt-check" type="button" class="secondary">检查可达性</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>隐私说明</h2>
+        <ul>
+          <li>本扩展不存储任何 AI API Key；模型配置只在 JDLens Web 本地数据中管理。</li>
+          <li>抓取的职位内容只保存在扩展本地存储的待交接记录中（10 分钟 TTL），经你在 Web 工作台二次确认后才入库。</li>
+          <li>交接 URL 只携带随机 handoffId，正文与 nonce 永不进 URL。</li>
+        </ul>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
