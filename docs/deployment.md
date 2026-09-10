@@ -48,6 +48,20 @@ docker compose up --build
 
 校验规则（`apps/api/src/runtime.ts`）：每个条目必须是合法的 `http:`/`https:` origin，不得带用户名/口令、路径或尾斜杠以外的成分，且不允许重复；非法配置会导致 API 启动即失败（fail-fast）。
 
+### 4.1 运行时本机覆盖（无需重新构建）
+
+设置页「API 服务」区允许在不重新构建的情况下覆盖 API 地址（存于浏览器 `localStorage` 的 `jdlens.apiBaseOverride`，优先级高于构建期变量）。校验规则（`apps/web/app/app/_lib/runtime.ts`）：
+
+- 仅允许 `https`，或 `http` + 本机回环地址（`127.0.0.1` / `localhost`）；HTTPS 页面拒绝一切 `http` 地址（绝不静默降级到浏览器会拦截的混合内容）；
+- 路径前缀保留（支持子路径反代），尾斜杠归一化；
+- 保存后立即可用「检查服务健康」按钮对生效地址做 `/health/live` + `/health/ready` 探测；「清除覆盖」回到默认同源反代。
+
+生效顺序：本机覆盖 > 构建期 `NEXT_PUBLIC_JDLENS_API_BASE` > 同源反代（空串）。**生产默认不再是任何 mock 端口。**
+
+### 4.2 Mock Server 与 X-Mock-Scenario 的边界
+
+`packages/mock-server`（127.0.0.1:4010）仅服务于开发与自动化测试。Web 只在两种构建下注入 `X-Mock-Scenario` 请求头：开发模式（`next dev`），或构建期显式设置 `NEXT_PUBLIC_JDLENS_MOCK_SCENARIO_ENABLED=1`（仅 `pnpm --filter @jdlens/web run build:e2e` 的 E2E 专用构建）。正式发布构建（`pnpm run build`）与真实 API 路径绝不携带该 header——由 `apps/web/scripts/real-api-smoke.mts` 在 `NODE_ENV=production` 下负向验证。
+
 ## 5. 环境变量
 
 ### 5.1 API（`apps/api`，运行时）
@@ -71,7 +85,8 @@ docker compose up --build
 
 | 变量 | 默认值 | 说明 | 安全级别 |
 |---|---|---|---|
-| `NEXT_PUBLIC_JDLENS_API_BASE` | 同源 | API 基础地址，构建期内联进客户端 bundle | **高**：值为公开可见内容，绝不要放任何密钥 |
+| `NEXT_PUBLIC_JDLENS_API_BASE` | 同源 | API 基础地址，构建期内联进客户端 bundle；运行期可被设置页本机覆盖（见 §4.1） | **高**：值为公开可见内容，绝不要放任何密钥 |
+| `NEXT_PUBLIC_JDLENS_MOCK_SCENARIO_ENABLED` | 未设置（禁止） | 仅 E2E 专用构建（`build:e2e`）置 `1`，允许注入 `X-Mock-Scenario`；发布构建绝不设置 | **高**：设置后客户端可向 API 发送 mock 场景头，仅限测试构建 |
 
 ### 5.3 Compose 层
 

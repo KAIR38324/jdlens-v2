@@ -1,11 +1,14 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * M1 E2E / visual / a11y runs against the production build (`next start`)
+ * M1 E2E / visual / a11y runs against the E2E production build (`next start`)
  * plus the fixture-driven mock server. Both are started by Playwright;
  * tests never hit a real backend or any external service.
  *
- * Run: pnpm --filter @jdlens/web run build && pnpm --filter @jdlens/web run test:e2e
+ * NEXT_PUBLIC_* 只在构建期内联，所以 E2E 必须用专用构建（注入 mock-server
+ * 地址并允许 X-Mock-Scenario）：
+ * Run: pnpm --filter @jdlens/web run build:e2e && pnpm --filter @jdlens/web run test:e2e
+ * 发布/交付构建使用 `pnpm run build`（不含 mock 开关，默认同源反代）。
  */
 export default defineConfig({
   testDir: "./e2e",

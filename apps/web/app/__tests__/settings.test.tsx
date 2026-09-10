@@ -123,6 +123,11 @@ vi.mock("../app/_lib/runtime", () => {
     },
     getActiveAiConfigId: () => stubs.activeId,
     emitAiConfigChanged: () => {},
+    // M5-C API 服务区的 runtime 依赖：设置测试不演练该区，给最小行为桩。
+    API_BASE_OVERRIDE_STORAGE_KEY: "jdlens.apiBaseOverride",
+    resetContractClient: () => {},
+    resolveApiBase: () => ({ baseUrl: "", source: "same-origin" }),
+    validateApiBaseOverride: (raw: string) => ({ ok: true, url: raw.trim() }),
   };
 });
 

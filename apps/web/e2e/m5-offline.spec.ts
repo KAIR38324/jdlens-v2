@@ -11,7 +11,7 @@
  * 4. AI 入口（/app/match）离线下仅断言全局指示器 —— 入口级门禁由对应
  *    feature 代理负责，不在本 spec 中断言。
  *
- * 运行方式：pnpm --filter @jdlens/web run build && pnpm --filter @jdlens/web run test:e2e
+ * 运行方式：pnpm --filter @jdlens/web run build:e2e && pnpm --filter @jdlens/web run test:e2e
  * （本 spec 由集成方在 M5 集成期运行；交付时不单独执行。）
  */
 import { expect, test, type Page } from "@playwright/test";
