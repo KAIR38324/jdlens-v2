@@ -12,8 +12,13 @@ import {
   computeCompleteness,
   planDeletion,
   type DeletionPlan,
+  type DependentImpact,
 } from "@jdlens/domain";
-import type { BusinessGateway, EntityCollectionKey } from "@jdlens/local-data";
+import type {
+  BusinessGateway,
+  EntityCollectionKey,
+  GraphDeleteDependentSpec,
+} from "@jdlens/local-data";
 import { getBusinessGateway } from "../../_lib/runtime";
 import { getTemplate } from "../../_lib/templates";
 import { Dialog } from "../../_components/Dialog";
@@ -28,6 +33,13 @@ type Item =
 interface DeletedEntry {
   collection: EntityCollectionKey;
   entity: Resume | ResumeVariant;
+}
+
+interface DeleteTargetState {
+  item: Item;
+  plan: DeletionPlan;
+  /** CAS expectations captured when the dialog opened. */
+  revisions: Map<string, number>;
 }
 
 const TYPE_LABEL: Record<Item["kind"], string> = { master: "母版", variant: "定向" };
@@ -45,7 +57,7 @@ export function ResumesClient() {
   const [searchHits, setSearchHits] = useState<Set<string> | null>(null);
   const [typeFilter, setTypeFilter] = useState<"all" | "master" | "variant">("all");
   const [showArchived, setShowArchived] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<{ item: Item; plan: DeletionPlan } | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<DeleteTargetState | null>(null);
   const [renameTarget, setRenameTarget] = useState<Item | null>(null);
   const [busy, setBusy] = useState(false);
   const undoRef = useRef<DeletedEntry[]>([]);
@@ -202,53 +214,117 @@ export function ResumesClient() {
 
   const requestDelete = async (item: Item) => {
     // F04: deletion with dependents goes through the dependency plan first —
-    // never a silent cascade.
+    // never a silent cascade. Revisions are captured as CAS expectations for
+    // the atomic graph operation.
     const entities = await gateway.exportEntities();
     const graph = buildDependencyGraph(entities);
     const collection = item.kind === "master" ? "resumes" : "resumeVariants";
     const plan = planDeletion(collection, item.id, graph);
-    setDeleteTarget({ item, plan });
+    const revisions = new Map<string, number>();
+    for (const collection_ of Object.values(entities)) {
+      for (const entity of collection_) {
+        revisions.set(entity.meta.id, entity.meta.revision);
+      }
+    }
+    setDeleteTarget({ item, plan, revisions });
   };
 
-  const confirmDelete = async (withChildren: boolean) => {
+  const itemEntity = (item: Item): Resume | ResumeVariant =>
+    item.kind === "master" ? item.resume : item.variant;
+
+  /**
+   * M4-FE-B1：删除/解绑是一个图级原子操作（gateway.deleteEntityGraph）。
+   * 任一 dependent 的 revision 冲突或中途失败都整体回滚；snapshot 模式在
+   * 解绑 applications←resumeVariants 边前把被删定向简历的关键快照写入
+   * Application.linkedAssetSnapshots（F10-AC07）。undo payload 由 gateway
+   * 在成功提交后一次性返回，覆盖完整图操作。
+   */
+  const confirmDelete = async (mode: "detach" | "snapshot" | "delete-with-children" | "plain") => {
     if (!deleteTarget) return;
-    const { item, plan } = deleteTarget;
+    const { item, plan, revisions } = deleteTarget;
     setBusy(true);
     try {
       const collection = item.kind === "master" ? "resumes" : "resumeVariants";
-      const deleted: DeletedEntry[] = [];
-      if (withChildren) {
-        // Transitive dependents first (deepest), then direct dependents.
-        const ordered = [...plan.transitiveDependents].sort((a, b) => b.depth - a.depth);
-        for (const dependent of [...ordered, ...plan.dependents]) {
-          const entity = await gateway.get(dependent.entityType, dependent.entityId);
-          if (!entity) continue;
-          await gateway.remove(dependent.entityType, dependent.entityId);
-          deleted.push({ collection: dependent.entityType, entity: entity as Resume | ResumeVariant });
-        }
+      const targetRevision = revisions.get(item.id) ?? itemEntity(item).meta.revision;
+      const specOf = (dependent: DependentImpact): GraphDeleteDependentSpec => ({
+        collection: dependent.entityType,
+        entityId: dependent.entityId,
+        expectedRevision: revisions.get(dependent.entityId) ?? 0,
+        via: dependent.via,
+      });
+      const orderedTransitive = [...plan.transitiveDependents].sort((a, b) => b.depth - a.depth);
+      const detachLike = mode === "detach" || mode === "snapshot";
+      const result = await gateway.deleteEntityGraph({
+        target: { collection, entityId: item.id, expectedRevision: targetRevision },
+        mode: mode === "delete-with-children" || mode === "plain" ? "delete" : mode,
+        dependents: plan.dependents
+          .filter((dependent) => !detachLike || (dependent.detachable && dependent.via))
+          .map(specOf),
+        transitiveDependents: orderedTransitive.map(specOf),
+      });
+      if (result.status === "conflict") {
+        // 全有或全无：冲突时数据库未做任何变更。
+        toast({
+          message: "删除未执行：相关实体已在别处被修改，所有数据保持不变；请刷新后重试",
+          tone: "danger",
+        });
+        setDeleteTarget(null);
+        await reload();
+        return;
       }
-      const entity = item.kind === "master" ? item.resume : item.variant;
-      await gateway.remove(collection, item.id);
-      deleted.push({ collection, entity });
-      undoRef.current = deleted;
+      undoRef.current = result.undo.map((entry) => ({
+        collection: entry.collection,
+        entity: entry.entity as unknown as Resume | ResumeVariant,
+      }));
       setDeleteTarget(null);
       toast({
-        message: withChildren ? `已删除 ${deleted.length} 个实体` : "已删除",
+        message:
+          mode === "detach"
+            ? "已解除关联并删除"
+            : mode === "snapshot"
+              ? "已保留资产快照、解除关联并删除"
+              : undoRef.current.length > 1
+                ? `已删除 ${undoRef.current.length} 个实体`
+                : "已删除",
         tone: "success",
         action: {
           label: "撤销",
           onClick: () => {
             void (async () => {
-              // Session undo: re-create the removed entities verbatim.
-              for (const entry of [...undoRef.current].reverse()) {
-                await gateway.create(entry.collection, entry.entity as never);
-              }
+              // Session undo: re-create the target first so restored FKs never
+              // dangle, then re-create deleted dependents / re-attach detached
+              // ones (CAS against the current revision).
+              const entries = [...undoRef.current];
               undoRef.current = [];
+              const targetEntry = entries.find((entry) => entry.collection === collection);
+              if (targetEntry) await gateway.create(targetEntry.collection, targetEntry.entity as never);
+              for (const entry of entries) {
+                if (entry.collection === collection) continue;
+                const current = (await gateway.get(entry.collection, entry.entity.meta.id)) as
+                  | { meta: { id: string; revision: number } }
+                  | undefined;
+                if (current) {
+                  await gateway.update(
+                    entry.collection,
+                    { ...entry.entity, meta: current.meta } as never,
+                    current.meta.revision,
+                  );
+                } else {
+                  await gateway.create(entry.collection, entry.entity as never);
+                }
+              }
               await reload();
             })();
           },
         },
       });
+      await reload();
+    } catch (error) {
+      toast({
+        message: `删除失败，所有数据保持不变：${error instanceof Error ? error.message : "未知错误"}`,
+        tone: "danger",
+      });
+      setDeleteTarget(null);
       await reload();
     } finally {
       setBusy(false);
@@ -256,6 +332,22 @@ export function ResumesClient() {
   };
 
   const filtersActive = query.trim().length > 0 || typeFilter !== "all" || showArchived;
+
+  const deleteDependentCount = deleteTarget
+    ? deleteTarget.plan.dependents.length + deleteTarget.plan.transitiveDependents.length
+    : 0;
+  const allDetachable =
+    deleteTarget !== null &&
+    deleteTarget.plan.dependents.length > 0 &&
+    deleteTarget.plan.dependents.every((dependent) => dependent.detachable);
+  // M4-FE-B1 / F10-AC07：snapshot 选项只对「定向简历被投递记录引用」的场景
+  // 有意义（snapshotSupported 边 applications←resumeVariants）。
+  const hasApplicationDependents =
+    deleteTarget !== null &&
+    deleteTarget.item.kind === "variant" &&
+    deleteTarget.plan.dependents.some(
+      (dependent) => dependent.entityType === "applications" && dependent.via === "resumeVariantId",
+    );
 
   // ------------------------------------------------------------------
   // Render
@@ -416,8 +508,29 @@ export function ResumesClient() {
               >
                 取消
               </button>
-              {deleteTarget.plan.options.includes("delete-with-children") ||
-              deleteTarget.plan.dependents.length + deleteTarget.plan.transitiveDependents.length === 0 ? (
+              {allDetachable ? (
+                <button
+                  type="button"
+                  className="jd-btn jd-btn--secondary"
+                  disabled={busy}
+                  data-loading={busy || undefined}
+                  onClick={() => void confirmDelete("detach")}
+                >
+                  解除关联后删除
+                </button>
+              ) : null}
+              {allDetachable && hasApplicationDependents ? (
+                <button
+                  type="button"
+                  className="jd-btn jd-btn--secondary"
+                  disabled={busy}
+                  data-loading={busy || undefined}
+                  onClick={() => void confirmDelete("snapshot")}
+                >
+                  保留资产快照后解除关联并删除
+                </button>
+              ) : null}
+              {deleteTarget.plan.options.includes("delete-with-children") || deleteDependentCount === 0 ? (
                 <button
                   type="button"
                   className="jd-btn jd-btn--primary"
@@ -425,11 +538,11 @@ export function ResumesClient() {
                   data-loading={busy || undefined}
                   disabled={busy}
                   onClick={() =>
-                    void confirmDelete(deleteTarget.plan.dependents.length > 0 || deleteTarget.plan.transitiveDependents.length > 0)
+                    void confirmDelete(deleteDependentCount > 0 ? "delete-with-children" : "plain")
                   }
                 >
-                  {deleteTarget.plan.dependents.length + deleteTarget.plan.transitiveDependents.length > 0
-                    ? `一并删除关联实体（共 ${deleteTarget.plan.dependents.length + deleteTarget.plan.transitiveDependents.length + 1} 个）`
+                  {deleteDependentCount > 0
+                    ? `一并删除关联实体（共 ${deleteDependentCount + 1} 个）`
                     : "确认删除"}
                 </button>
               ) : null}
@@ -453,9 +566,11 @@ export function ResumesClient() {
                 )}
               </ul>
               <p className="mt-2 text-ink-soft">
-                取消则不删除任何内容；一并删除在当前会话内可撤销。
-                {deleteTarget.plan.options.includes("detach")
-                  ? "解除关联（保留依赖实体、清空引用）随投递模块（M4）提供。"
+                取消则不删除任何内容；删除与解除关联在当前会话内都可撤销一次。
+                {allDetachable
+                  ? hasApplicationDependents
+                    ? "「解除关联后删除」清空引用并保留依赖实体；「保留资产快照」还会把这份定向简历的名称记入投递记录的资产快照后再解除关联。"
+                    : "「解除关联后删除」会清空这些实体的引用并保留它们本身。"
                   : ""}
               </p>
             </>

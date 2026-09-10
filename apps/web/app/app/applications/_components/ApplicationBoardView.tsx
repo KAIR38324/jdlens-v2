@@ -12,7 +12,7 @@
  * 列顺序/显隐持久化在 board ViewConfig 的 columns，分组在 grouping，
  * 折叠集合在 filters["board.folded"]。
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Application, ViewConfig } from "@jdlens/contract-client/generated";
 import {
   APPLICATION_STATUS_ORDER,
@@ -376,35 +376,19 @@ export function ApplicationBoardView({
                               {app.company}
                             </button>
                             <div className="relative shrink-0">
-                              <button
-                                type="button"
-                                aria-label={`移动 ${app.company} 到…`}
-                                aria-haspopup="menu"
-                                aria-expanded={menuFor === app.meta.id}
-                                className="rounded border border-hairline px-1 text-xs text-ink-soft"
-                                onClick={() => setMenuFor((current) => (current === app.meta.id ? null : app.meta.id))}
-                              >
-                                移动
-                              </button>
-                              {menuFor === app.meta.id ? (
-                                <ul role="menu" className="absolute right-0 z-20 mt-1 w-32 rounded-[var(--radius)] border border-hairline bg-surface py-1 shadow-[var(--shadow-popover)]">
-                                  {legalTargets(app).map((target) => (
-                                    <li key={target.key || "(unset)"}>
-                                      <button
-                                        type="button"
-                                        role="menuitem"
-                                        className="block w-full px-3 py-1 text-left text-xs hover:bg-[var(--accent-wash)]"
-                                        onClick={() => {
-                                          setMenuFor(null);
-                                          void moveTo(app, target.key);
-                                        }}
-                                      >
-                                        {target.label}
-                                      </button>
-                                    </li>
-                                  ))}
-                                </ul>
-                              ) : null}
+                              <CardMoveMenu
+                                company={app.company}
+                                open={menuFor === app.meta.id}
+                                targets={legalTargets(app)}
+                                onToggle={() =>
+                                  setMenuFor((current) => (current === app.meta.id ? null : app.meta.id))
+                                }
+                                onClose={() => setMenuFor(null)}
+                                onMove={(key) => {
+                                  setMenuFor(null);
+                                  void moveTo(app, key);
+                                }}
+                              />
                             </div>
                           </div>
                           <p className="truncate text-xs text-ink-soft">{app.position}</p>
@@ -497,5 +481,111 @@ export function ApplicationBoardView({
         </ul>
       </Dialog>
     </div>
+  );
+}
+
+/**
+ * 卡片「移动到…」菜单（M4-C5 键盘可达）：方向键循环导航、Home/End 跳首尾、
+ * Esc 关闭并焦点回到触发按钮、外点关闭；打开时焦点落到第一个菜单项。
+ */
+function CardMoveMenu({
+  company,
+  open,
+  targets,
+  onToggle,
+  onClose,
+  onMove,
+}: {
+  company: string;
+  open: boolean;
+  targets: { key: string; label: string }[];
+  onToggle: () => void;
+  onClose: () => void;
+  onMove: (key: string) => void;
+}) {
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const first = listRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]');
+    first?.focus();
+    const onDocMouseDown = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (!listRef.current?.contains(target) && !triggerRef.current?.contains(target)) {
+        onClose();
+      }
+    };
+    document.addEventListener("mousedown", onDocMouseDown);
+    return () => document.removeEventListener("mousedown", onDocMouseDown);
+  }, [open, onClose]);
+
+  const onMenuKeyDown = (event: React.KeyboardEvent) => {
+    const items = Array.from(
+      listRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [],
+    );
+    if (items.length === 0) return;
+    const index = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (event.key === "Escape") {
+      event.preventDefault();
+      onClose();
+      triggerRef.current?.focus();
+    } else if (event.key === "ArrowDown") {
+      event.preventDefault();
+      items[(index + 1) % items.length]?.focus();
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      items[(index - 1 + items.length) % items.length]?.focus();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      items[0]?.focus();
+    } else if (event.key === "End") {
+      event.preventDefault();
+      items[items.length - 1]?.focus();
+    }
+  };
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={`移动 ${company} 到…`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="rounded border border-hairline px-1 text-xs text-ink-soft"
+        onClick={onToggle}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && open) {
+            event.preventDefault();
+            onClose();
+          }
+        }}
+      >
+        移动
+      </button>
+      {open ? (
+        <ul
+          ref={listRef}
+          role="menu"
+          aria-label={`移动 ${company} 到目标列`}
+          className="absolute right-0 z-20 mt-1 w-32 rounded-[var(--radius)] border border-hairline bg-surface py-1 shadow-[var(--shadow-popover)]"
+          onKeyDown={onMenuKeyDown}
+        >
+          {targets.map((target) => (
+            <li key={target.key || "(unset)"}>
+              <button
+                type="button"
+                role="menuitem"
+                className="block w-full px-3 py-1 text-left text-xs hover:bg-[var(--accent-wash)] focus-visible:bg-[var(--accent-wash)] focus-visible:outline-none"
+                onClick={() => onMove(target.key)}
+              >
+                {target.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </>
   );
 }

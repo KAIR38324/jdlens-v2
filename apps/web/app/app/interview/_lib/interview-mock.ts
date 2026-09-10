@@ -36,6 +36,7 @@ import {
   type InterviewRunProgress,
   type InterviewTaskPayload,
 } from "./interview-run";
+import { jdOutputLanguage } from "../../jds/_lib/analysis";
 
 function now(): string {
   return new Date().toISOString();
@@ -101,6 +102,11 @@ export interface NextTurnOptions {
   opening?: boolean;
   jd: JD;
   resumeFacts: string;
+  /**
+   * M4-C4：输出语言 UI 选择优先；缺省用 jdOutputLanguage(jd.rawText)
+   * 启发式（与 JD 分析/简历匹配的口径一致），不再硬编码 zh-CN。
+   */
+  outputLanguage?: "zh-CN" | "en-US";
   signal: AbortSignal;
   onUpdate?: (progress: InterviewRunProgress) => void;
 }
@@ -260,7 +266,7 @@ export async function requestNextTurn(options: NextTurnOptions): Promise<NextTur
     const result = await client.nextInterviewTurn(
       {
         provider,
-        outputLanguage: "zh-CN",
+        outputLanguage: options.outputLanguage ?? jdOutputLanguage(jd.rawText),
         promptVersion: INTERVIEW_PROMPT_VERSION,
         input: requestInput,
       },
@@ -348,6 +354,8 @@ export interface RunReportOptions {
   session: MockInterviewSession;
   jd: JD;
   resumeFacts: string;
+  /** M4-C4：输出语言 UI 选择优先；缺省 jdOutputLanguage(jd.rawText) 启发式。 */
+  outputLanguage?: "zh-CN" | "en-US";
   signal: AbortSignal;
   onUpdate?: (progress: InterviewRunProgress) => void;
 }
@@ -432,7 +440,7 @@ export async function runInterviewReport(options: RunReportOptions): Promise<Rep
     const result = await client.generateInterviewReport(
       {
         provider,
-        outputLanguage: "zh-CN",
+        outputLanguage: options.outputLanguage ?? jdOutputLanguage(jd.rawText),
         promptVersion: INTERVIEW_PROMPT_VERSION,
         input: {
           sessionId: reportInput.sessionId,

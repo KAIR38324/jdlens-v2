@@ -119,19 +119,19 @@ export function startHandoffSession(options: HandoffSessionOptions): HandoffSess
       return;
     }
 
-    const { envelope } = parsed;
     // challenge 绑定本次未决广播；handoffId 绑定本页请求。不匹配的合法信封
     // 静默忽略（迟到应答或无关交接），不得据此失败。
-    if (envelope.handoffId !== handoffId) return;
-    if (envelope.challenge !== challenge) return;
+    if (parsed.envelope.handoffId !== handoffId) return;
+    if (parsed.envelope.challenge !== challenge) return;
 
     if (parsed.type === "unavailable") {
       settle();
-      handlers.onUnavailable(envelope.reason);
+      handlers.onUnavailable(parsed.envelope.reason);
       return;
     }
 
     // deliver：nonce 格式 → expiresAt 未过期 → payload 冻结 Schema 严格校验。
+    const envelope = parsed.envelope;
     if (!HEX_32_RE.test(envelope.nonce)) {
       settle();
       handlers.onViolation("交接 nonce 格式不合法");

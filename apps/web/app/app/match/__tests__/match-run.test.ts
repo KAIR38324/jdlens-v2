@@ -12,7 +12,6 @@ import type {
   ChangeProposal,
   JD,
   MatchReport,
-  MatchTask,
   ProviderInvocation,
   Resume,
   ResumeRewriteResult,

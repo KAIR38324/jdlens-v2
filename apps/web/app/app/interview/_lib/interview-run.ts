@@ -36,6 +36,7 @@ import {
 } from "@jdlens/domain";
 import type { BusinessGateway, TaskStateRow } from "@jdlens/local-data";
 import { getSecretsGateway } from "../../_lib/runtime";
+import { isNetworkFeatureAllowed } from "../../_lib/network-status";
 
 /** Stable code for local task-state persistence failures (WR-03 boundary). */
 export const LOCAL_PERSIST_ERROR_CODE = "LOCAL_PERSIST";
@@ -82,6 +83,17 @@ export const idleInterviewProgress: InterviewRunProgress = {
   stage: null,
   error: null,
 };
+
+/** 离线前置错误（F14）：不发起任何请求、不建任务行，如实进入 error 态。 */
+export const OFFLINE_RUN_ERROR: InterviewRunError = {
+  code: "OFFLINE",
+  message: "离线期间无法运行 AI 任务",
+  retryable: true,
+};
+
+function offlineSetupError(): InterviewRunSetupError {
+  return new InterviewRunSetupError({ phase: "error", eventCount: 0, stage: null, error: OFFLINE_RUN_ERROR });
+}
 
 function now(): string {
   return new Date().toISOString();
@@ -290,6 +302,8 @@ export async function runQuestionGeneration(
   options: RunQuestionGenerationOptions,
 ): Promise<QuestionRunOutcome> {
   const { client, gateway, provider, jd, resumeSummary, params, signal, onUpdate } = options;
+  // F14 离线前置：不建任务行、不发请求，调用方 toast 如实提示。
+  if (!isNetworkFeatureAllowed()) throw offlineSetupError();
   let payload: InterviewTaskPayload = {
     task: createAiTaskState(now(), {
       capability: "API-09",
@@ -462,48 +476,58 @@ export interface CommitQuestionsResult {
 }
 
 /**
- * 用户勾选确认后逐题入库（F11-AC：AI 候选必须显式确认才进题库）。
+ * 用户勾选确认后批量入库（F11-AC：AI 候选必须显式确认才进题库）。
  * 接受 reviewable，以及 partial-failed 后停留在 failed 但保有草稿快照的
  * 任务（审核区文案承诺「可以只入库认可的部分」，必须兑现）。
- * reviewable 全部成功 -> 任务 committed；failed 任务打捞后保持 failed
- * （终态不可逆），draft 只保留未入库的候选，绝不静默丢弃。
+ *
+ * M4-C3：所有勾选实体 + 任务推进（草稿剔除已入库候选 + 状态流转）在同一
+ * Dexie 事务提交，全有或全无 —— 任一候选校验失败或 CAS 冲突都不写入任何
+ * 内容，候选完整保留在审核区，调用方如实提示。reviewable 全部成功 ->
+ * 任务 committed；failed 任务打捞后保持 failed（终态不可逆）。
  */
 export async function commitQuestionCandidates(
   gateway: BusinessGateway,
   row: TaskStateRow,
   selectedCandidateIds: readonly string[],
 ): Promise<CommitQuestionsResult> {
-  let payload = taskPayloadFromRow(row);
+  const payload = taskPayloadFromRow(row);
   const draft = payload.draft?.questions;
   const salvageable = payload.task.status === "reviewable" || payload.task.status === "failed";
   if (!salvageable || !draft || draft.candidates.length === 0) {
     throw new Error("只有 reviewable 状态或部分失败但保留候选的题库生成任务可以入库");
   }
   const selected = draft.candidates.filter((c) => selectedCandidateIds.includes(c.candidateId));
-  const createdIds: string[] = [];
-  const failedCandidates: QuestionCandidate[] = [];
-  for (const candidate of selected) {
-    const entity = questionCandidateToQuestion(candidate, { jdId: payload.jdId }, now());
-    try {
-      await gateway.create("questions", entity);
-      createdIds.push(candidate.candidateId);
-    } catch {
-      failedCandidates.push(candidate);
-    }
+  if (selected.length === 0) {
+    return { row, createdIds: [], failedCandidates: [] };
   }
-  const remaining = draft.candidates.filter((c) => !createdIds.includes(c.candidateId));
-  payload = {
+  const entities = selected.map((candidate) =>
+    questionCandidateToQuestion(candidate, { jdId: payload.jdId }, now()),
+  );
+  const remaining = draft.candidates.filter((c) => !selectedCandidateIds.includes(c.candidateId));
+  const nextPayload = {
     ...payload,
+    // reviewable 全量入库 → 状态机流转 committed；failed 打捞保持 failed（终态不可逆）。
+    task:
+      payload.task.status === "reviewable"
+        ? transitionAiTask(payload.task, "committed", { now: now() })
+        : payload.task,
     draft: {
       ...payload.draft,
       questions: { ...draft, candidates: remaining },
     },
   };
-  if (failedCandidates.length === 0 && payload.task.status === "reviewable") {
-    payload = { ...payload, task: transitionAiTask(payload.task, "committed", { now: now() }) };
+  const result = await gateway.createEntitiesAndCommitTask(
+    "questions",
+    entities,
+    { id: row.id, kind: row.kind, payload: nextPayload, expiresAt: row.expiresAt },
+    row.updatedAt,
+    payload.task.status === "reviewable" ? "committed" : payload.task.status,
+  );
+  if (result.status === "exists") {
+    throw new Error("候选题目与题库已有条目冲突（疑似重复入库），本次未写入任何内容");
   }
-  const nextRow = await persistInterviewTask(gateway, payload, row.updatedAt);
-  return { row: nextRow, createdIds, failedCandidates };
+  const nextRow = (await gateway.getTaskState(row.id)) ?? row;
+  return { row: nextRow, createdIds: selected.map((c) => c.candidateId), failedCandidates: [] };
 }
 
 // ---------------------------------------------------------------------------
@@ -535,6 +559,8 @@ export async function runSelfIntroGeneration(
   options: RunSelfIntroOptions,
 ): Promise<SelfIntroRunOutcome> {
   const { client, gateway, provider, resume, jd, params, signal, onUpdate } = options;
+  // F14 离线前置：不建任务行、不发请求，调用方 toast 如实提示。
+  if (!isNetworkFeatureAllowed()) throw offlineSetupError();
   let payload: InterviewTaskPayload = {
     task: createAiTaskState(now(), {
       capability: "API-10",
