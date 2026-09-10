@@ -86,7 +86,7 @@
 | Backend M4 | **PASS / MERGED / FEATURE-COMPLETE** | 候选 `4b8aa77` 已关闭最后的 M4-A03-E1，并以 merge commit `0faed6f` 合入 `main`；合并后定向测试、eval、冻结契约及强制无缓存根门禁全部通过。见 `M4-Backend-Integration-Review-R3.md` |
 | Backend M5 | **PASS / MERGED / FEATURE-COMPLETE** | R1 候选 `f658f80` 定向复审确认 M5-A01～A04 全部关闭（独立探针实测），以 merge commit `cb564cf` 合入 `main`；合并后冻结契约、91/91 tests、49/49 contract tests 与强制无缓存根门禁全部通过。Docker 容器 smoke 因本机无 Docker 未执行，保留为 `RELEASE-READY` 发布门槛。见 `M5-Backend-Integration-Review-R2.md` |
 | Frontend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 远端候选 `a82080d` 首轮深审零 A 类（见 `M3-Frontend-Integration-Review.md`），以 merge commit `6d3503b` 合入 `main`；主持人顺手以集成修复 `149dc0c` 关闭 M3-FE-B2（pdftotext `-enc UTF-8`），合并后真实 main 冻结契约 PASS、强制无缓存根门禁全绿（0 cached）、全量 Playwright **75/75**。剩余 B1/B3/B4 + C1～C7 留 §8.3 |
-| Frontend M4 | **PREPARED / ASSIGNED（本地模式，待用户派发）** | 用户改定 M4 为本地开发：工作树 `JDLENS-V2-frontend-m4`、分支 `codex/frontend-m4`、起点 `d227f56`，依赖已装、起点基线验证中；执行提示词以本地版 `M4-Frontend-Execution-Prompt-Local.md` 为准（远端版 `M4-Frontend-Execution-Prompt.md` 作废留存）。范围不变：F10 投递管理（纯本地）+ F11 面试准备（API-09~12 对 Mock） |
+| Frontend M4 | **PASS / FEATURE-COMPLETE / REVIEWED（待授权合并）** | 本地候选 `6a3af07` 首轮深审零 A 类：门禁复跑全绿（E2E 94/94 实跑）；F10 四视图单查询源/看板补偿事件撤销/字段影响报告/原子写/性能硬断言全验，F11 三个自述修复经独立探针复核属实、四链路状态机/Key/CAS/防代答/无通过率全过。状态枚举"10+6"系提示词笔误，交付方按契约 8 枚举实现正确。M4-FE-B1 + C1～C7 登记 §8.3。见 `M4-Frontend-Integration-Review.md` |
 | Frontend M5 | **NOT STARTED** | 等待 Frontend M4 合并；范围：F08 扩展 + 加固 + 真实 API 切换 |
 
 `PREPARED / ASSIGNED` 只表示工作树和提示词已就绪，不代表外部模型已经开始运行或已有交付。
@@ -481,6 +481,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - Backend M4：API-09 question/rationale 与 JD 引用之间的更细粒度语义支撑验证；首审未证明为核心路径故障，留到 M5 纵深加固。
 - Frontend M2：冻结 API-06 未覆盖 location、employmentType、seniority、department、salaryRange 的 AI 生成能力，作为后续 Decision Request 候选；旧数据 `sourceUrlHash` 回填完整性、真实 PDF 跨浏览器人工打印、NVDA/VoiceOver 人工验证和非阻断视觉细节留到 Hardening/UAT。
 - Contract/M0 观察项：`ExperienceYearsRange` 反区间补强、流程类本地 Schema fixture 完整性、`AiTaskState` unknown 值兼容策略，以及其他已记录但未形成生产故障的观察项。
+- Frontend M4：M4-FE-B1 JD/Resume 删除对话框未暴露 snapshot 选项（"保留投递+快照兜底"UI 不可达；M2 既有代码，M4 使其用户可触，M5 前接线）。C 类：报告性能数字与 perf.json 不一致（合并时集成修复对齐）、failed 任务打捞草稿刷新后入口丢失（数据仍在 IndexedDB）、API-09 逐题入库非原子（重试可能重复草稿）、API-11/12 outputLanguage 硬编码 zh-CN、看板菜单 Escape/方向键 a11y、data-backup 时序 flake（releaseA）、local-data 并发加载 flake（观察）。DR 候选：状态枚举 10+6（提示词笔误，契约即 8 枚举，如需走 CCR）、API-11 作弊告警专用字段（现经契约内 warnings[] 透出）、API-12 非流式 fixture/客户端消费缺口。
 - Backend M5 发布门槛（非 B 类积压，属 `RELEASE-READY` 前置）：本机无 Docker，镜像构建、非 root、只读 rootfs、tmpfs、Compose 启动、SSE 与 SIGTERM 容器 smoke 均未执行；发布前必须在有 Docker 的环境实跑 `docker compose build api`、`docker compose up --wait` 及健康/限流/关停探针。
 - Frontend M3：M3-FE-B1 提交路径 skippedIds 不向用户透出（toast 无条件称成功，domain 注释自承"必须如实展示"）；~~M3-FE-B2~~ 已由集成修复 `149dc0c` 关闭（pdftotext 强制 `-enc UTF-8`，本机全量 E2E 75/75 复跑确认）；M3-FE-B3 视觉矩阵 en/mixed 维度因冻结 fixture 正文为中文而名不副实，需随 API-06/语料 DR 或如实降级说明；M3-FE-B4 性能预算（100/250ms）仅记录制、E2E 硬断言为宽松上限且 PDF warm P95 样本量 4。C 类卫生：filename.ts 字面 NUL 字节改 `\x00` 转义、writer.ts 子集标签惯例、match 过期任务 purge、runMatchRewrite lib 层守卫、CAS toast 措辞与 payload 校验、MANIFEST 逐文件条目。DR-M3-01 与 Frontend M2 的 API-06 五字段缺口 DR 候选去重合并（修正措辞：JD 实体 schema 已有五字段，缺口在 API-06 分析产出）。
 - 积压由集成负责人在每次合并后去重、补证据和标注 owner；M5 发布验收前逐项关闭、接受明确风险或提交 Decision Request，不得静默遗忘。
@@ -565,7 +566,9 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] 用户授权合并；`codex/frontend-m3@a82080d` 无冲突合入 `main`，merge commit `6d3503b`。主持人以独立集成修复提交 `149dc0c` 关闭 M3-FE-B2（pdftotext `-enc UTF-8`），真实 main 冻结契约 PASS、强制无缓存根门禁全绿（0 cached）、全量 Playwright 75/75，禁区零改动；复审工作树已删除。远端 PAT 待用户 Revoke。
 - [ ] 用户把 `M4-Frontend-Execution-Prompt.md` 派发给远端 agent 启动 Frontend M4（分支起点 = 最新 origin/main，即 `149dc0c`）。**（已作废：用户改定 M4 本地开发，见下条）**
 - [x] 用户改定 Frontend M4 为本地开发；主持人从已验证 `main@d227f56` 创建 `codex/frontend-m4` / `JDLENS-V2-frontend-m4`，安装冻结依赖并验证起点基线，生成本地版执行提示词 `M4-Frontend-Execution-Prompt-Local.md`（远端版作废留存）。
-- [ ] 用户把本地版 M4 提示词粘贴给本地功能会话开工；交付候选后主持人建只读复审工作树深审。
+- [ ] 用户把本地版 M4 提示词粘贴给本地功能会话开工；交付候选后主持人建只读复审工作树深审。**（已完成前半：本地功能会话已交付；复审已完成，见下行）**
+- [x] 本地功能会话交付 Frontend M4 候选 `6a3af07`（6 提交、46 文件、工作树干净）；主持人建只读复审工作树 `JDLENS-V2-review-m4`，四路并行深审零 A 类，裁决 `PASS / FEATURE-COMPLETE / REVIEWED`，报告写入 `M4-Frontend-Integration-Review.md`，B/C 类与三条 DR 候选登记 §8.3。等待用户授权本地合并。
+- [ ] 用户授权后：合并 `codex/frontend-m4` 到 main（顺手集成修复对齐报告性能数字），真实 main 重跑冻结契约 + 强制无缓存根门禁 + 全量 Playwright（预期 94/94）。
 - [x] 预生成 `M4-Frontend-Execution-Prompt.md`（F10 投递管理纯本地 + F11 面试准备 API-09~12 对 Mock），登记索引；待 M3 合并、main 前进后派发给远端 agent。
 - [ ] `RELEASE-READY` 前置：在有 Docker 的环境执行 Backend M5 容器 smoke（镜像构建、Compose、只读 rootfs、tmpfs、SSE、SIGTERM）。
 
@@ -615,6 +618,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - Frontend M3 首轮集成复审（PASS）：`docs/prd-v2/M3-Frontend-Integration-Review.md`
 - Frontend M4 执行提示词（远端开发，**已作废**：M4 改本地开发）：`docs/prd-v2/M4-Frontend-Execution-Prompt.md`
 - Frontend M4 执行提示词（本地开发，当前有效）：`docs/prd-v2/M4-Frontend-Execution-Prompt-Local.md`
+- Frontend M4 首轮集成复审（PASS）：`docs/prd-v2/M4-Frontend-Integration-Review.md`
 - Backend M5 执行提示词：`docs/prd-v2/M5-Backend-Execution-Prompt.md`
 - Backend M5 首轮集成复审：`docs/prd-v2/M5-Backend-Integration-Review.md`
 - Backend M5 一次性定向返修提示词：`docs/prd-v2/M5-Backend-Rework-Prompt-R1.md`
@@ -781,3 +785,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 远端 Kimi 交付 Frontend M3 完整候选 `codex/frontend-m3@a82080d`（5 提交、80 文件 +6399/-41、工作区干净、已停止）。主持人完成首轮完整深审：表面核对禁区/依赖零改动；四路子代理并行深审。门禁复跑全绿（contracts check PASS；单测 domain 154/local-data 127/contract-client 28/mock-server 58/ui 43/web 250；lint 8/8、typecheck 14/14；production build 0 警告；TURBO_FORCE 根门禁五段 0 cached；Playwright 本机 74/75——唯一失败为 m3-export 的 pdftotext 交叉验证在本机 Xpdf 4.00 上 CJK 乱码，根因是测试缺 `-enc UTF-8` 且按存在性探测，PDF 产物经 ToUnicode 提取与独立生成探针两路验证无缺陷）。F09：状态机/SSE 取消恢复/partial 只落草稿/原子落库/CAS/Key 仅 AI 路由/事实防线 7 条对抗探针全部在提交路径真实生效。F05：PDF 1.7 自写装配器 MediaBox 精确、字体子集 OFL 齐备 7693 字形×2、门禁 domain 层单一口径、文件名规则与可编辑、性能方法可信且数字达标、47 项视觉证据抽查真实互异。零 A 类；登记 M3-FE-B1（skippedIds 不透出）/B2（pdftotext 测试可移植性）/B3（en/mixed 视觉证据名不副实，根源在冻结 fixture）/B4（性能预算无硬门禁）+ C1～C7 入 §8.3；DR-M3-01 措辞修正后与 Frontend M2 既有 API-06 五字段 DR 候选去重合并。裁决 `PASS / FEATURE-COMPLETE / REVIEWED`，报告 `M3-Frontend-Integration-Review.md`；等待用户授权本地合并。
 - 用户授权合并；`codex/frontend-m3@a82080d` 无冲突合入 `main`，merge commit `6d3503b`。合并后真实 main 冻结契约 breaking-change PASS、强制无缓存根门禁全绿（build 7/7，0 cached）、禁区零改动。主持人顺手以独立集成修复 `149dc0c` 关闭 M3-FE-B2（pdftotext 强制 `-enc UTF-8`，Xpdf 宿主实测由乱码转为正确提取），全量 Playwright 复跑 **75/75**。复审工作树 `JDLENS-V2-review-m3` 已删除。Frontend M3 正式关闭为 `PASS / MERGED / FEATURE-COMPLETE`；剩余 B1/B3/B4 + C1～C7 留 §8.3，DR-M3-01 并入 API-06 五字段 DR 候选。Frontend M4 提示词已就绪，待用户派发；远端 PAT 待 Revoke。
 - 用户改定 Frontend M4 为本地开发（远端模式弃用）。主持人从已验证 `main@d227f56` 创建 `codex/frontend-m4` / 工作树 `JDLENS-V2-frontend-m4`，安装冻结依赖并跑起点基线验证；生成本地版执行提示词 `M4-Frontend-Execution-Prompt-Local.md`（沿用 M2 本地形式：固定工作树/分支/起点、禁区、F10+F11 范围、清代理跑 E2E 等本地环境事实、不 push 纪律），远端版 `M4-Frontend-Execution-Prompt.md` 作废留存。等待用户把本地提示词粘贴给本地功能会话开工。
+
+### 2026-09-10
+
+- 本地功能会话交付 Frontend M4 候选 `codex/frontend-m4@6a3af07`（6 提交、46 文件 +15230/-20、工作树干净、已停止）。主持人完成首轮完整深审：表面核对禁区/依赖零改动；四路子代理并行深审。门禁复跑全绿（contracts check PASS；单测 domain 194/local-data 132/web 294；lint 8/8、typecheck 14/14、test 14/14、test:contract 8/8、build 7/7 全部 0 cached；Playwright 全量 **94/94** 实跑 2.8m）。F10：四视图单一查询源、看板三入口补偿事件撤销（审计事件永不删除）、自定义字段影响报告 domain 层单口径、deleteEntityGraph 图级原子、纯本地零网络、性能为硬预算断言（P95 34.4ms ≤200ms，M3-B4 教训已吸收）。F11：三个自述修复经独立探针复核全部属实（NO_OPEN_TURN 守卫 0 次非法 API 调用、partial 打捞真实可用且终态诚实 failed、跳过/澄清轮次语义正确）；状态机/刷新恢复/未勾选不入库/双语四档/recentTurns≤6/禁代答/六维附证据/契约漂移守卫全过。零 A 类；登记 M4-FE-B1（JD/Resume 删除对话框缺 snapshot 选项）+ C1～C7 入 §8.3；三条 DR 候选（状态枚举 10+6、作弊告警字段、API-12 非流式 fixture）并入。状态枚举争议裁决：提示词"10+6"系主持人笔误，冻结契约即 8 枚举+archivedAt，交付方按权威顺序实现正确。裁决 `PASS / FEATURE-COMPLETE / REVIEWED`，报告 `M4-Frontend-Integration-Review.md`；等待用户授权本地合并。复审过程完整性说明：复审工作树证据文件曾被并行子代理重写（主持人自身调度撞车），交付分支未受影响，已复原；后续复审应为门禁路与深审路分配不同工作树。
