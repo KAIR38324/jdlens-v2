@@ -21,7 +21,12 @@
  */
 import type { Table } from "dexie";
 import type { BaseEntity, EntityCollection } from "@jdlens/domain";
-import { ENTITY_COLLECTION_KEYS, canonicalStringify, emptyEntityCollection } from "@jdlens/domain";
+import {
+  ENTITY_COLLECTION_KEYS,
+  RELATIONS,
+  canonicalStringify,
+  emptyEntityCollection,
+} from "@jdlens/domain";
 import { findDanglingReferences } from "@jdlens/domain";
 import type { EntityCollectionKey } from "@jdlens/domain";
 import { SEARCH_INDEX_VERSION, buildSearchTokens, jdSourceUrlHash, queryTokens } from "@jdlens/domain";
@@ -105,6 +110,11 @@ export type EntityCommitResult =
   | { status: "created"; entityId: string }
   | { status: "exists"; entityId: string };
 
+/** Result of createEntitiesAndCommitTask (M4-C3 多实体原子入库). */
+export type EntitiesCommitResult =
+  | { status: "created"; entityIds: string[] }
+  | { status: "exists"; entityId: string };
+
 // ---------------------------------------------------------------------------
 // Graph-level atomic delete (M2-FE-A04; F07-AC06)
 // ---------------------------------------------------------------------------
@@ -131,8 +141,14 @@ export type DeleteEntityGraphResult =
 
 export interface DeleteEntityGraphInput {
   target: { collection: EntityCollectionKey; entityId: string; expectedRevision: number };
-  /** detach: null the FK on direct dependents; delete: remove them. */
-  mode: "detach" | "delete";
+  /**
+   * detach: null the FK on direct dependents; delete: remove them;
+   * snapshot: like detach, plus — for dependents on a snapshotSupported edge
+   * (applications←jds, applications←resumeVariants) — append a `deleted: true`
+   * entry to Application.linkedAssetSnapshots capturing the removed entity's
+   * key facts before the FK is nulled (F10-AC07).
+   */
+  mode: "detach" | "delete" | "snapshot";
   /** Direct dependents (depth 1). */
   dependents?: GraphDeleteDependentSpec[];
   /** Transitive dependents (depth > 1, delete mode only; removed first). */
@@ -147,6 +163,65 @@ class GraphDeleteAbort extends Error {
     super(`graph delete conflict on ${conflict.entityType}/${conflict.entityId}`);
     this.name = "GraphDeleteAbort";
   }
+}
+
+/** Frozen Application.linkedAssetSnapshots item shape (see Application schema). */
+interface LinkedAssetSnapshotEntry {
+  assetType: "jd" | "resumeVariant" | "unknown";
+  assetId: string;
+  deleted: boolean;
+  title: string;
+  company: string | null;
+  capturedAt: string;
+}
+
+/**
+ * True when (dependent --field--> referenced) is one of the snapshotSupported
+ * edges of the frozen dependency graph (applications←jds via jdId,
+ * applications←resumeVariants via resumeVariantId).
+ */
+function isSnapshotEdge(
+  dependent: EntityCollectionKey,
+  referenced: EntityCollectionKey,
+  field: string,
+): boolean {
+  return RELATIONS.some(
+    (rel) =>
+      rel.dependent === dependent &&
+      rel.referenced === referenced &&
+      rel.field === field &&
+      rel.snapshotSupported,
+  );
+}
+
+/** Snapshot of the deleted target, keyed facts only (F10-AC07). */
+function buildLinkedAssetSnapshot(
+  targetCollection: EntityCollectionKey,
+  targetEntity: AnyEntity,
+  capturedAt: string,
+): LinkedAssetSnapshotEntry | null {
+  const record = targetEntity as unknown as Record<string, unknown>;
+  if (targetCollection === "jds") {
+    return {
+      assetType: "jd",
+      assetId: targetEntity.meta.id,
+      deleted: true,
+      title: typeof record.title === "string" ? record.title : "",
+      company: typeof record.company === "string" ? record.company : null,
+      capturedAt,
+    };
+  }
+  if (targetCollection === "resumeVariants") {
+    return {
+      assetType: "resumeVariant",
+      assetId: targetEntity.meta.id,
+      deleted: true,
+      title: typeof record.name === "string" ? record.name : "",
+      company: null,
+      capturedAt,
+    };
+  }
+  return null;
 }
 
 export interface BusinessGatewayOptions extends BusinessDatabaseOptions {
@@ -344,7 +419,27 @@ export class BusinessGateway {
     id: string,
   ): Promise<CollectionEntityMap[K] | undefined> {
     const row = await this.table(collection).get(id);
+    if (row && collection === "jds") await this.backfillJdSourceUrlHash(row);
     return row ? (fromRow(row) as CollectionEntityMap[K]) : undefined;
+  }
+
+  /**
+   * M2 legacy repair: rows written before the top-level `sourceUrlHash`
+   * mirror existed lack the field, so `whereEquals("jds", "sourceUrlHash")`
+   * duplicate-URL lookups can never hit them. On every jds read path we
+   * lazily compute the FNV-1a hash from the row's sourceUrl and persist it
+   * (content untouched — no revision bump, no validation, no broadcast; this
+   * is a storage-mirror repair, not a business edit). Rows without a
+   * sourceUrl keep the field missing, matching their write-time shape.
+   */
+  private async backfillJdSourceUrlHash(row: AnyRow): Promise<void> {
+    const record = row as JdEntityRow & { sourceUrl?: string | null };
+    if (typeof record.sourceUrlHash === "string") return;
+    const hash = jdSourceUrlHash({
+      sourceUrl: typeof record.sourceUrl === "string" ? record.sourceUrl : null,
+    });
+    if (hash === "") return;
+    await this.table("jds").put({ ...record, sourceUrlHash: hash } as AnyRow);
   }
 
   /**
@@ -391,24 +486,31 @@ export class BusinessGateway {
   }
 
   /**
-   * Graph-level atomic delete (M2-FE-A04; F07-AC06): JD detach / cascade
-   * delete as ONE all-or-nothing Dexie transaction.
+   * Graph-level atomic delete (M2-FE-A04; F07-AC06; M4-FE-B1 snapshot mode):
+   * JD/resume detach, snapshot-detach or cascade delete as ONE all-or-nothing
+   * Dexie transaction.
    *
    * - BEFORE any write, the target and every dependent are re-read inside the
    *   transaction and checked: existence, exact revision (CAS), and — in
-   *   detach mode — that the FK still references the target. Any mismatch
-   *   aborts the transaction and returns `{ status: "conflict" }`; no row and
-   *   no search document is touched.
+   *   detach/snapshot mode — that the FK still references the target. Any
+   *   mismatch aborts the transaction and returns `{ status: "conflict" }`;
+   *   no row and no search document is touched.
+   * - snapshot mode additionally writes a `deleted: true` entry into
+   *   Application.linkedAssetSnapshots for dependents on snapshotSupported
+   *   edges (F10-AC07), replacing any prior entry for the same asset, before
+   *   nulling the FK — all inside the same transaction.
    * - All entity writes and their search-document syncs commit together;
    *   a validation failure or an injected/IO error mid-flight rolls the whole
    *   graph back (no partial detach, no half-deleted subtree).
    * - On success the undo payload covers the COMPLETE graph operation:
    *   every pre-change dependent plus the target, so a session undo can
-   *   restore the exact prior world.
+   *   restore the exact prior world (including pre-snapshot
+   *   linkedAssetSnapshots).
    * - Broadcasts (entity-revision / entity-removed) are emitted only after a
    *   successful commit, never for a rolled-back attempt.
    */
   async deleteEntityGraph(input: DeleteEntityGraphInput): Promise<DeleteEntityGraphResult> {
+    const detachLike = input.mode === "detach" || input.mode === "snapshot";
     const direct = input.dependents ?? [];
     const transitive = input.mode === "delete" ? (input.transitiveDependents ?? []) : [];
     const involved = new Set<EntityCollectionKey>([input.target.collection]);
@@ -461,8 +563,8 @@ export class BusinessGateway {
             if (!row || row.revision !== spec.expectedRevision) {
               abort(spec.collection, spec.entityId, spec.expectedRevision, row);
             }
-            if (input.mode === "detach") {
-              // Detach requires a known FK field that still references the target.
+            if (detachLike) {
+              // Detach/snapshot requires a known FK field that still references the target.
               if (!spec.via || (row as unknown as Record<string, unknown>)[spec.via] !== input.target.entityId) {
                 abort(spec.collection, spec.entityId, spec.expectedRevision, row);
               }
@@ -474,14 +576,41 @@ export class BusinessGateway {
           const undo: GraphDeleteUndoEntry[] = [];
           const rowOf = (spec: { collection: EntityCollectionKey; entityId: string }): AnyRow =>
             rows.get(`${spec.collection}:${spec.entityId}`)!;
+          const targetEntity = fromRow(targetRow!);
 
-          if (input.mode === "detach") {
+          if (detachLike) {
             for (const spec of direct) {
               const entity = fromRow(rowOf(spec));
               undo.push({ collection: spec.collection, entity });
+              // Snapshot mode: on snapshotSupported edges, capture the deleted
+              // target's key facts into Application.linkedAssetSnapshots
+              // (deduped by assetId, contract cap 2) before nulling the FK.
+              let linkedAssetSnapshots: LinkedAssetSnapshotEntry[] | null = null;
+              if (
+                input.mode === "snapshot" &&
+                spec.via !== null &&
+                isSnapshotEdge(spec.collection, input.target.collection, spec.via)
+              ) {
+                const snapshot = buildLinkedAssetSnapshot(
+                  input.target.collection,
+                  targetEntity,
+                  nowStamp,
+                );
+                if (snapshot) {
+                  const existing = (
+                    (entity as unknown as Record<string, unknown>).linkedAssetSnapshots ?? []
+                  ) as LinkedAssetSnapshotEntry[];
+                  linkedAssetSnapshots = [
+                    ...existing.filter((entry) => entry.assetId !== snapshot.assetId),
+                    snapshot,
+                    // cap 2（冻结契约）：淘汰最旧条目，刚写入的快照必须保留。
+                  ].slice(-2);
+                }
+              }
               const stamped: AnyEntity = {
                 ...entity,
                 [spec.via!]: null,
+                ...(linkedAssetSnapshots ? { linkedAssetSnapshots } : {}),
                 meta: {
                   ...entity.meta,
                   revision: spec.expectedRevision + 1,
@@ -504,7 +633,6 @@ export class BusinessGateway {
             }
           }
 
-          const targetEntity = fromRow(targetRow!);
           undo.push({ collection: input.target.collection, entity: targetEntity });
           await this.table(input.target.collection).delete(input.target.entityId);
           await this.syncSearchDocument(input.target.collection, null, input.target.entityId);
@@ -537,6 +665,9 @@ export class BusinessGateway {
     collection: K,
   ): Promise<CollectionEntityMap[K][]> {
     const rows = await this.table(collection).toArray();
+    if (collection === "jds") {
+      for (const row of rows) await this.backfillJdSourceUrlHash(row);
+    }
     return rows.map((row) => fromRow(row) as CollectionEntityMap[K]);
   }
 
@@ -547,6 +678,9 @@ export class BusinessGateway {
     value: string,
   ): Promise<CollectionEntityMap[K][]> {
     const rows = await this.table(collection).where(index).equals(value).toArray();
+    if (collection === "jds") {
+      for (const row of rows) await this.backfillJdSourceUrlHash(row);
+    }
     return rows.map((row) => fromRow(row) as CollectionEntityMap[K]);
   }
 
@@ -735,6 +869,91 @@ export class BusinessGateway {
         updatedAt: result.committed.updatedAt,
       });
       return { status: "created", entityId: result.entityId };
+    }
+    return { status: "exists", entityId: result.entityId };
+  }
+
+  /**
+   * Atomic "create MANY entities of one collection + commit task" (M4-C3,
+   * API-09 question intake): all entity inserts, their search documents and
+   * the task row's status advance commit in ONE Dexie transaction, guarded by
+   * the same CAS check on the task row's updatedAt as createEntityAndCommitTask.
+   *
+   * All-or-nothing semantics:
+   * - stamp mismatch: throws TaskStateConflictError, nothing is written;
+   * - ANY entity id already exists: returns `{ status: "exists" }` naming the
+   *   first duplicate and writes NOTHING (no entities, no task advance);
+   * - every entity is stamped (revision 1, fresh timestamps) and validated
+   *   INSIDE the transaction — one invalid entity rolls the whole batch back,
+   *   so a crash or failure can never leave a half-imported set behind;
+   * - hooks.beforeCommit is a test-only fault-injection point: a throw there
+   *   aborts the transaction after all writes, proving zero persistence.
+   * Only a committed transaction broadcasts (one entity-revision per entity +
+   * taskstate-revision).
+   */
+  async createEntitiesAndCommitTask<K extends EntityCollectionKey>(
+    collection: K,
+    inputs: readonly CollectionEntityMap[K][],
+    task: Pick<TaskStateRow, "id" | "kind" | "payload" | "expiresAt">,
+    expectedUpdatedAt: string | null,
+    taskStatus: string = "committed",
+    hooks?: { beforeCommit?: () => void | Promise<void> },
+  ): Promise<EntitiesCommitResult> {
+    const nowStamp = this.now();
+    const stampedList = inputs.map(
+      (input) =>
+        ({
+          ...input,
+          meta: { ...input.meta, revision: 1, createdAt: nowStamp, updatedAt: nowStamp },
+        }) as AnyEntity,
+    );
+    const table = this.table(collection);
+    const result = await this.#db.transaction(
+      "rw",
+      [table, this.#db.taskStates, this.#db.searchDocuments],
+      async () => {
+        const existingTask = await this.#db.taskStates.get(task.id);
+        const currentStamp = existingTask?.updatedAt ?? null;
+        if (currentStamp !== expectedUpdatedAt) {
+          throw new TaskStateConflictError(task.id, expectedUpdatedAt, currentStamp);
+        }
+        // Duplicate check BEFORE any write: one existing id aborts the batch.
+        for (const stamped of stampedList) {
+          const existing = await table.get(stamped.meta.id);
+          if (existing) {
+            return { status: "exists", entityId: stamped.meta.id, committed: null } as const;
+          }
+        }
+        const nextStamp =
+          currentStamp !== null && nowStamp <= currentStamp
+            ? new Date(Date.parse(currentStamp) + 1).toISOString()
+            : nowStamp;
+        const committed: TaskStateRow = { ...task, status: taskStatus, updatedAt: nextStamp };
+        for (const stamped of stampedList) {
+          this.validate(collection, stamped);
+          await table.add(toRow(collection, stamped));
+          await this.syncSearchDocument(collection, stamped);
+        }
+        await hooks?.beforeCommit?.();
+        await this.#db.taskStates.put(committed);
+        return {
+          status: "created",
+          entityIds: stampedList.map((entity) => entity.meta.id),
+          committed,
+        } as const;
+      },
+    );
+    if (result.status === "created" && result.committed) {
+      for (const stamped of stampedList) {
+        this.publishRevision({ collection, entity: stamped });
+      }
+      this.broadcaster.publish({
+        kind: "taskstate-revision",
+        taskKind: result.committed.kind,
+        taskId: result.committed.id,
+        updatedAt: result.committed.updatedAt,
+      });
+      return { status: "created", entityIds: result.entityIds };
     }
     return { status: "exists", entityId: result.entityId };
   }
