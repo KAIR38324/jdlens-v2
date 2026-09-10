@@ -9,7 +9,7 @@
 
 ## 1. 最终结论
 
-F10 四视图（表格/看板/日历/统计）共享同一 `ApplicationQuery` 与 ViewConfig 持久化，看板拖拽/键盘等价/撤销补偿事件、自定义字段七类型与影响报告、本地提醒规则全部落地；F11 四链路（API-09 题库生成、API-10 自我介绍、API-11 逐轮模拟面试、API-12 报告）全部走 `AiTaskState` 全状态机 + CAS + 诚实透出，对 Mock Server 联调通过。全部质量门禁实测通过：根门禁 `TURBO_FORCE=true pnpm run check` 五段全绿 0 缓存；E2E 全量 94/94；性能预算 1000 条投递查询+渲染 P95 = 34.9ms（预算 ≤200ms）。真实打印机/屏幕阅读器人工走查不属于本阶段范围，未伪造。
+F10 四视图（表格/看板/日历/统计）共享同一 `ApplicationQuery` 与 ViewConfig 持久化，看板拖拽/键盘等价/撤销补偿事件、自定义字段七类型与影响报告、本地提醒规则全部落地；F11 四链路（API-09 题库生成、API-10 自我介绍、API-11 逐轮模拟面试、API-12 报告）全部走 `AiTaskState` 全状态机 + CAS + 诚实透出，对 Mock Server 联调通过。全部质量门禁实测通过：根门禁 `TURBO_FORCE=true pnpm run check` 五段全绿 0 缓存；E2E 全量 94/94；性能预算 1000 条投递查询+渲染 P95 = 34.4ms（预算 ≤200ms）。真实打印机/屏幕阅读器人工走查不属于本阶段范围，未伪造。
 
 ## 2. 提交信息
 
@@ -22,7 +22,7 @@ F10 四视图（表格/看板/日历/统计）共享同一 `ApplicationQuery` �
 | `60053ac` | feat(web): F11 interview prep against mock server (API-09..12) |
 | `9bd0213` | fix(web,domain): mock-interview turn progression and partial-failure salvage（含 M4 E2E 三 spec 与性能证据） |
 | `fe57a22` | fix(web): guard view-config persistence against post-unmount toast（含 m4-perf lint 修正） |
-| `1b79049` 起 | docs(m4): M4 frontend delivery report（本报告，docs-only） |
+| `6a3af07` | docs(m4): M4 frontend delivery report（本报告，docs-only） |
 
 ## 3. 实际完成范围
 
@@ -58,7 +58,7 @@ F10 四视图（表格/看板/日历/统计）共享同一 `ApplicationQuery` �
 | F10-AC03 自定义字段全链路+备份 | E2E 测试 6；defs 存 viewConfigs（在备份集合内） |
 | F10-AC04 删字段前影响报告 | 单测 `applications-custom-fields.test.tsx`；E2E 测试 6 |
 | F10-AC05 统计口径/样本量/空态 | 单测 `applications-stats-reminders.test.tsx`；E2E 测试 7 |
-| F10-AC06 1000 条性能 | `e2e/evidence/m4-frontend/perf.json`（P95 34.9ms）；`m4-perf.spec.ts` |
+| F10-AC06 1000 条性能 | `e2e/evidence/m4-frontend/perf.json`（P95 34.4ms）；`m4-perf.spec.ts` |
 | F10-AC07 已删除引用快照 | `ApplicationDetailPanel` LinkedAsset；domain `createApplication` 快照 |
 | F11-AC01 共享上下文 | `InterviewClient` 上下文栏 + URL 恢复；E2E `m4-interview.spec.ts` 各测试 |
 | F11-AC02 证据可回看、不补造 | 证据 chips「⚠ 无法定位」；pendingConfirmations 区；E2E 测试 1/3 |
@@ -90,7 +90,7 @@ E2E（清代理后 `npx playwright test`，chromium 147 headless，win32）：**
 - `apps/web/e2e/m4-interview.spec.ts`（9）：API-09 正路径勾选入库+三态；API-09 部分失败诚实呈现+打捞入库；API-10 编辑/复制/下载用编辑后内容；API-11 逐轮推进（作答→反馈→下一问）；API-12 六维+证据+行动+全页无「通过率/通过概率」扫描；部分报告明示；刷新恢复断点续答；AI 未配置 fail-closed；题库掌握度 CAS 冲突。
 - `apps/web/e2e/m4-perf.spec.ts`（2）：1000 条性能测量 + 四视图截图。
 - 证据文件：`apps/web/e2e/evidence/m4-frontend/perf.json`、`view-table.png`、`view-board.png`、`view-statistics.png`。
-- **性能方法**（perf.json 内有完整记录）：页面内测量，`performance.now()` 起始于受控 input 事件派发，终止于 MutationObserver 观测到「共 N 条」计数变化 + 2×requestAnimationFrame；20 次迭代交替筛选词（1000↔100 条结果）；P95 取排序后 `ceil(0.95n)-1`；种子写入不计入。结果：**P95 = 34.9ms，mean = 32.8ms，预算 ≤200ms，达标**；全量回归复跑 P95 = 33.9ms（稳定）。纯查询+排序单测实测 0.74ms。
+- **性能方法**（perf.json 内有完整记录）：页面内测量，`performance.now()` 起始于受控 input 事件派发，终止于 MutationObserver 观测到「共 N 条」计数变化 + 2×requestAnimationFrame；20 次迭代交替筛选词（1000↔100 条结果）；P95 取排序后 `ceil(0.95n)-1`；种子写入不计入。结果：**P95 = 34.4ms，mean = 32.6ms，预算 ≤200ms，达标**；全量回归复跑 P95 = 33.9ms（稳定）。纯查询+排序单测实测 0.74ms。
 - 证据存放偏差说明：执行提示词可写域仅含本报告一个 docs 路径，故机器证据按可写域放在 `apps/web/e2e/evidence/m4-frontend/`（未沿用 M3 的 `docs/prd-v2/evidence/` 位置）。
 
 ## 7. 边界证明
@@ -117,7 +117,7 @@ $ git diff --name-only d227f56..HEAD -- packages/contracts apps/api docs/prd-v2/
 8. **时间线事件读取**：gateway `whereEquals` 只接受字符串值，复合索引 `[applicationId+occurredAt]` 不可达；详情时间线经 `list("applicationEvents")` 客户端过滤（本地数据量级下可接受），每次变更后本地状态同步。
 9. **看板非状态分组拖拽**：按来源/公司/单选字段分组时拖拽只改分组字段、不产生事件（事件只属于状态变更），组件头注释已声明。
 10. **API-09 evidence 粒度为已知 B 类遗留（CCR12 已登记）**：如实展示 fixture 返回的 evidenceRefs，可解析则解析，不可解析显示「⚠ 无法定位」，未补造任何证据。
-11. **统计 Worker 未启用**：TRD 建议「图表聚合放 Worker」；1000 条规模实测聚合为亚毫秒级（P95 34.9ms 含渲染），同步计算已远超预算，故未引入 Worker 复杂度；如未来数据量级上升再评估。
+11. **统计 Worker 未启用**：TRD 建议「图表聚合放 Worker」；1000 条规模实测聚合为亚毫秒级（P95 34.4ms 含渲染），同步计算已远超预算，故未引入 Worker 复杂度；如未来数据量级上升再评估。
 12. **api Task payload 为本地非契约记录**（含 draft 快照），仿 MatchTask reportPartial 先例，已在 `interview-run.ts` 头注释说明。
 
 ## 9. 阅读过的 Next.js 文档（路由相关改动前）
