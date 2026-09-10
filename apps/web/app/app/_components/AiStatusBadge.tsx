@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AI_CONFIG_CHANGED_EVENT, getSecretsGateway } from "../_lib/runtime";
+import { useNetworkStatus } from "../_lib/use-network-status";
 
 type AiStatus =
   | { kind: "loading" }
@@ -18,6 +19,8 @@ type AiStatus =
  */
 export function AiStatusBadge() {
   const [status, setStatus] = useState<AiStatus>({ kind: "loading" });
+  // F14：离线/不可达时在 AI 状态后追加提示，配置读取逻辑不受影响。
+  const networkStatus = useNetworkStatus();
 
   useEffect(() => {
     let cancelled = false;
@@ -47,11 +50,18 @@ export function AiStatusBadge() {
       : status.kind === "unconfigured"
         ? "AI：未配置"
         : "AI：读取中…";
+  const networkSuffix =
+    networkStatus === "offline"
+      ? "（离线）"
+      : networkStatus === "unreachable"
+        ? "（API 不可达）"
+        : "";
 
   return (
     <p className="mb-1 text-xs leading-normal">
       <Link href="/app/settings" className="text-ink-soft underline-offset-2 hover:underline">
         {text}
+        {networkSuffix}
       </Link>
     </p>
   );
