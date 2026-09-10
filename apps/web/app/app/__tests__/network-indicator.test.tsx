@@ -19,11 +19,12 @@ afterEach(() => {
 });
 
 describe("NetworkIndicator", () => {
-  it("online：常驻 status 容器但不渲染提示文案", () => {
-    render(<NetworkIndicator />);
-    const region = screen.getByRole("status");
-    expect(region.getAttribute("aria-live")).toBe("polite");
-    expect(region.textContent).toBe("");
+  it("online：常驻 aria-live 容器但不渲染提示文案", () => {
+    const { container } = render(<NetworkIndicator />);
+    // 容器不带 role="status"（避免与真实 status 消息地标冲突），按 aria-live 查询。
+    const region = container.querySelector('[aria-live="polite"]');
+    expect(region).not.toBeNull();
+    expect(region!.textContent).toBe("");
     expect(screen.queryByText(/离线/)).toBeNull();
   });
 
@@ -54,7 +55,7 @@ describe("NetworkIndicator", () => {
     await waitFor(() => {
       expect(screen.queryByText(/无法连接 API/)).toBeNull();
     });
-    expect(screen.getByRole("status").textContent).toBe("");
+    expect(document.querySelector('[aria-live="polite"]')!.textContent).toBe("");
   });
 
   it("重试 pending 期间按钮禁用防连点，失败保持 unreachable", async () => {
