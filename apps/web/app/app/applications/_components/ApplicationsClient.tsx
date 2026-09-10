@@ -1,0 +1,933 @@
+"use client";
+
+/**
+ * F10 投递管理主控：一份共享 ApplicationQuery 驱动表格/看板/日历/统计四个
+ * 视图（F10-AC01：切换视图不改变记录集）；所有状态变更都经过领域命令
+ * changeApplicationStatus + 网关 updateApplicationWithEvent（单事务 CAS），
+ * 看板拖拽、表格行内编辑、详情页编辑共用同一条命令路径（F10-AC02）。
+ *
+ * 持久化：scope "applications" 的 ViewConfig 行 —— 每个视图一行（私有配置），
+ * 另加一行 name="shared-query" 承载共享查询与自定义字段定义；保存去抖
+ * 600ms，CAS 冲突时提示并可重新载入。活动视图与详情侧栏经 ?view= / ?id=
+ * 落入 URL，刷新与前进/后退可恢复。
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import type {
+  Application,
+  ApplicationEvent,
+  JD,
+  ResumeVariant,
+  ViewConfig,
+} from "@jdlens/contract-client/generated";
+import type { BusinessGateway } from "@jdlens/local-data";
+import {
+  APPLICATION_STATUS_LABELS,
+  appendApplicationEvent,
+  archiveApplication,
+  buildNextStep,
+  changeApplicationStatus,
+  clearNextStep,
+  computeApplicationReminders,
+  createApplication,
+  EMPTY_APPLICATION_QUERY,
+  filterApplications,
+  restoreApplication,
+  type ApplicationQuery,
+  type ApplicationStatus,
+  type ApplicationTimelineEventType,
+  type CreateApplicationInput,
+  type CustomFieldDef,
+  type NextStepType,
+} from "@jdlens/domain";
+import { getBusinessGateway } from "../../_lib/runtime";
+import { useToast } from "../../_components/Toast";
+import { ConfirmDialog } from "../../_components/ConfirmDialog";
+import {
+  APPLICATION_VIEW_TYPES,
+  defaultViewConfigRow,
+  findViewRow,
+  isApplicationViewType,
+  parseSharedQuery,
+  serializeSharedQuery,
+  SHARED_QUERY_ROW_NAME,
+  type ApplicationViewType,
+} from "../_lib/view-config";
+import { ApplicationsToolbar } from "./ApplicationsToolbar";
+import { ApplicationTableView } from "./ApplicationTableView";
+import { ApplicationBoardView } from "./ApplicationBoardView";
+import { ApplicationCalendarView } from "./ApplicationCalendarView";
+import { ApplicationStatsView } from "./ApplicationStatsView";
+import { ApplicationDetailPanel } from "./ApplicationDetailPanel";
+import { ApplicationCreateDialog } from "./ApplicationCreateDialog";
+import { CustomFieldsDialog } from "./CustomFieldsDialog";
+import { RemindersDialog } from "./RemindersDialog";
+import { NextStepDialog } from "./NextStepDialog";
+
+/** 四个视图共用的投递命令路径；所有写操作都经 CAS，冲突如实提示。 */
+export interface ApplicationCommandApi {
+  changeStatus(app: Application, toStatus: ApplicationStatus, opts?: { note?: string }): Promise<boolean>;
+  /** 非状态字段编辑（无事件）；status 一律走 changeStatus。 */
+  updateFields(app: Application, patch: Partial<Application>): Promise<boolean>;
+  addEvent(
+    app: Application,
+    input: { type: ApplicationTimelineEventType; title: string; note?: string; occurredAt?: string },
+  ): Promise<boolean>;
+  setNextStep(app: Application, nextStepAt: string, nextStepType: NextStepType, withEvent: boolean): Promise<boolean>;
+  clearNextStep(app: Application): Promise<boolean>;
+  setArchived(app: Application, archived: boolean): Promise<boolean>;
+  requestDelete(app: Application): void;
+  batchChangeStatus(apps: Application[], toStatus: ApplicationStatus): Promise<void>;
+  batchAddTag(apps: Application[], tag: string): Promise<void>;
+  batchSetArchived(apps: Application[], archived: boolean): Promise<void>;
+  requestBatchDelete(apps: Application[]): void;
+}
+
+const SAVE_DEBOUNCE_MS = 600;
+
+function rowKey(viewType: ApplicationViewType, name: string): string {
+  return `${viewType}:${name}`;
+}
+
+export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGateway } = {}) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const toast = useToast();
+  const gatewayRef = useRef<BusinessGateway | null>(null);
+  const gateway = injected ?? (gatewayRef.current ??= getBusinessGateway());
+
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [events, setEvents] = useState<ApplicationEvent[]>([]);
+  const [jds, setJds] = useState<JD[]>([]);
+  const [variants, setVariants] = useState<ResumeVariant[]>([]);
+  const [query, setQuery] = useState<ApplicationQuery>(EMPTY_APPLICATION_QUERY);
+  const [defs, setDefs] = useState<CustomFieldDef[]>([]);
+  const [rows, setRows] = useState<Record<string, ViewConfig>>({});
+  const [nowTick, setNowTick] = useState(() => new Date().toISOString());
+
+  const [createOpen, setCreateOpen] = useState(false);
+  const [customFieldsOpen, setCustomFieldsOpen] = useState(false);
+  const [remindersOpen, setRemindersOpen] = useState(false);
+  const [nextStepDraft, setNextStepDraft] = useState<{ date: string } | null>(null);
+  const [prefillJdId, setPrefillJdId] = useState<string | null>(null);
+  const [deleteTargets, setDeleteTargets] = useState<Application[] | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  // URL 是恢复入口；本地状态是渲染真相，变更时镜像回 URL（replace，不污染历史）。
+  const [activeView, setActiveView] = useState<ApplicationViewType>("table");
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const urlInitialized = useRef(false);
+
+  const rowsRef = useRef<Record<string, ViewConfig>>({});
+  const knownRowsRef = useRef<Set<string>>(new Set());
+  const dirtyRowsRef = useRef<Set<string>>(new Set());
+  const saveTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      for (const timer of Object.values(saveTimersRef.current)) clearTimeout(timer);
+      saveTimersRef.current = {};
+    };
+  }, []);
+  const deleteUndoRef = useRef<{ application: Application; events: ApplicationEvent[] } | null>(null);
+
+  const navigate = useCallback(
+    (view: ApplicationViewType, id: string | null) => {
+      const suffix = id ? `?view=${view}&id=${encodeURIComponent(id)}` : `?view=${view}`;
+      router.replace(`/app/applications${suffix}`, { scroll: false });
+    },
+    [router],
+  );
+
+  // 初始 URL 恢复（?view= / ?id= / ?fromJd=）。
+  useEffect(() => {
+    if (urlInitialized.current) return;
+    urlInitialized.current = true;
+    const viewParam = searchParams.get("view");
+    if (isApplicationViewType(viewParam)) setActiveView(viewParam);
+    const idParam = searchParams.get("id");
+    if (idParam) setDetailId(idParam);
+    const fromJd = searchParams.get("fromJd");
+    if (fromJd) {
+      setPrefillJdId(fromJd);
+      setCreateOpen(true);
+    }
+  }, []);
+
+  // 浏览器前进/后退：URL 变化同步回本地状态。
+  useEffect(() => {
+    if (!urlInitialized.current) return;
+    const viewParam = searchParams.get("view");
+    const nextView = isApplicationViewType(viewParam) ? viewParam : "table";
+    setActiveView((current) => (current === nextView ? current : nextView));
+    const idParam = searchParams.get("id");
+    setDetailId((current) => (current === idParam ? current : idParam));
+  }, [searchParams]);
+
+  const setView = useCallback(
+    (view: ApplicationViewType) => {
+      setActiveView(view);
+      navigate(view, detailId);
+    },
+    [navigate, detailId],
+  );
+
+  const openDetail = useCallback(
+    (id: string) => {
+      setDetailId(id);
+      navigate(activeView, id);
+    },
+    [navigate, activeView],
+  );
+
+  const closeDetail = useCallback(() => {
+    setDetailId(null);
+    navigate(activeView, null);
+  }, [navigate, activeView]);
+
+  // ------------------------------------------------------------------
+  // 加载
+  // ------------------------------------------------------------------
+
+  const reload = useCallback(async () => {
+    setLoadError(null);
+    try {
+      const [appList, eventList, jdList, variantList, configList] = await Promise.all([
+        gateway.list("applications"),
+        gateway.list("applicationEvents"),
+        gateway.list("jds"),
+        gateway.list("resumeVariants"),
+        gateway.list("viewConfigs"),
+      ]);
+      const now = new Date().toISOString();
+      setApplications(appList as unknown as Application[]);
+      setEvents(eventList as unknown as ApplicationEvent[]);
+      setJds(jdList as unknown as JD[]);
+      setVariants(variantList as unknown as ResumeVariant[]);
+      setNowTick(now);
+
+      const scoped = (configList as unknown as ViewConfig[]).filter((row) => row.scope === "applications");
+      const nextRows: Record<string, ViewConfig> = {};
+      for (const viewType of APPLICATION_VIEW_TYPES) {
+        const key = rowKey(viewType, viewType);
+        const found = findViewRow(scoped, viewType, viewType);
+        nextRows[key] = found ?? defaultViewConfigRow(viewType, viewType, now);
+        if (found) knownRowsRef.current.add(key);
+      }
+      const sharedKey = rowKey("table", SHARED_QUERY_ROW_NAME);
+      const sharedFound = findViewRow(scoped, "table", SHARED_QUERY_ROW_NAME);
+      nextRows[sharedKey] = sharedFound ?? defaultViewConfigRow("table", SHARED_QUERY_ROW_NAME, now);
+      if (sharedFound) knownRowsRef.current.add(sharedKey);
+
+      // 初次加载：共享查询与字段定义从 shared-query 行恢复；脏行（有待保存）不被覆盖。
+      const isInitial = Object.keys(rowsRef.current).length === 0;
+      const merged: Record<string, ViewConfig> = {};
+      for (const [key, row] of Object.entries(nextRows)) {
+        merged[key] = dirtyRowsRef.current.has(key) && rowsRef.current[key] ? rowsRef.current[key]! : row;
+      }
+      rowsRef.current = merged;
+      setRows(merged);
+      if (isInitial && sharedFound) {
+        const parsed = parseSharedQuery(sharedFound.filters);
+        setQuery(parsed.query);
+        setDefs(parsed.defs);
+      }
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : "读取本地数据失败");
+    } finally {
+      setLoading(false);
+    }
+  }, [gateway]);
+
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+
+  /** CAS 冲突后用户选择「重新载入」：丢弃本地未保存配置，以服务端为准。 */
+  const reloadConfigs = useCallback(async () => {
+    dirtyRowsRef.current.clear();
+    for (const timer of Object.values(saveTimersRef.current)) clearTimeout(timer);
+    saveTimersRef.current = {};
+    rowsRef.current = {};
+    await reload();
+  }, [reload]);
+
+  // ------------------------------------------------------------------
+  // ViewConfig 持久化（去抖 + CAS）
+  // ------------------------------------------------------------------
+
+  const persistRow = useCallback(
+    async (key: string) => {
+      const row = rowsRef.current[key];
+      if (!row) return;
+      dirtyRowsRef.current.delete(key);
+      try {
+        if (knownRowsRef.current.has(key)) {
+          const result = await gateway.update("viewConfigs", row as never, row.meta.revision);
+          if (result.status === "conflict") {
+            if (!mountedRef.current) return;
+            toast({
+              message: "视图配置已在别处被修改，本地改动未保存",
+              tone: "danger",
+              action: { label: "重新载入", onClick: () => void reloadConfigs() },
+            });
+            return;
+          }
+          if (result.status === "ok") {
+            const entity = result.entity as unknown as ViewConfig;
+            rowsRef.current[key] = entity;
+            setRows((current) => ({ ...current, [key]: entity }));
+          }
+        } else {
+          const result = await gateway.create("viewConfigs", row as never);
+          if (result.status === "created") {
+            knownRowsRef.current.add(key);
+            const entity = result.entity as unknown as ViewConfig;
+            rowsRef.current[key] = entity;
+            setRows((current) => ({ ...current, [key]: entity }));
+          }
+        }
+      } catch (error) {
+        // 卸载后（含测试环境拆除）不再弹 toast，避免拆除后 setState。
+        if (!mountedRef.current) return;
+        toast({
+          message: `视图配置保存失败：${error instanceof Error ? error.message : "未知错误"}`,
+          tone: "danger",
+          action: { label: "重新载入", onClick: () => void reloadConfigs() },
+        });
+      }
+    },
+    [gateway, toast, reloadConfigs],
+  );
+
+  const scheduleRowSave = useCallback(
+    (key: string, row: ViewConfig) => {
+      rowsRef.current[key] = row;
+      dirtyRowsRef.current.add(key);
+      const existing = saveTimersRef.current[key];
+      if (existing) clearTimeout(existing);
+      saveTimersRef.current[key] = setTimeout(() => {
+        void persistRow(key);
+      }, SAVE_DEBOUNCE_MS);
+    },
+    [persistRow],
+  );
+
+  const updateViewRow = useCallback(
+    (viewType: ApplicationViewType, updater: (row: ViewConfig) => ViewConfig) => {
+      const key = rowKey(viewType, viewType);
+      const base = rowsRef.current[key];
+      if (!base) return;
+      const next = updater(base);
+      setRows((current) => ({ ...current, [key]: next }));
+      scheduleRowSave(key, next);
+    },
+    [scheduleRowSave],
+  );
+
+  // 共享查询 / 字段定义变化 → 去抖写入 shared-query 行（内容未变则跳过）。
+  const sharedKey = rowKey("table", SHARED_QUERY_ROW_NAME);
+  const lastSavedSharedFilters = useRef<string>("");
+  useEffect(() => {
+    if (loading) return;
+    const base = rowsRef.current[sharedKey];
+    if (!base) return;
+    const filters = serializeSharedQuery(query, defs);
+    const signature = JSON.stringify(filters);
+    if (signature === lastSavedSharedFilters.current) return;
+    lastSavedSharedFilters.current = signature;
+    scheduleRowSave(sharedKey, { ...base, filters });
+  }, [query, defs, loading, sharedKey, scheduleRowSave]);
+
+  // ------------------------------------------------------------------
+  // 派生数据：过滤集合 / 提醒（打开后及每次变更都补算）
+  // ------------------------------------------------------------------
+
+  const filtered = useMemo(() => filterApplications(applications, query), [applications, query]);
+  const reminders = useMemo(
+    () => computeApplicationReminders(applications, nowTick),
+    [applications, nowTick],
+  );
+
+  const detailApp = detailId ? (applications.find((app) => app.meta.id === detailId) ?? null) : null;
+  const detailEvents = useMemo(
+    () =>
+      detailId
+        ? events
+            .filter((event) => event.applicationId === detailId)
+            .sort((a, b) => (a.occurredAt < b.occurredAt ? 1 : -1))
+        : [],
+    [events, detailId],
+  );
+
+  // ------------------------------------------------------------------
+  // 命令路径（AC02：所有状态变更共用 changeApplicationStatus + 单事务 CAS）
+  // ------------------------------------------------------------------
+
+  const bumpNow = () => setNowTick(new Date().toISOString());
+
+  /**
+   * 网关的 CollectionEntityMap 是 domain 结构子类型；边界处收窄回冻结生成类型
+   * （与 MatchHomeClient 的 `as unknown as` 约定一致）。
+   */
+  const saveWithEvent = useCallback(
+    async (application: Application, baseRevision: number, event: ApplicationEvent | null) => {
+      const saved = await gateway.updateApplicationWithEvent(application as never, baseRevision, event as never);
+      if (saved.status !== "ok") return saved;
+      return { ...saved, entity: saved.entity as unknown as Application };
+    },
+    [gateway],
+  );
+
+  const conflictToast = useCallback(() => {
+    toast({ message: "操作冲突：这条投递已在别处被修改，请刷新后重试", tone: "danger" });
+    void reload();
+  }, [toast, reload]);
+
+  const changeStatus = useCallback<ApplicationCommandApi["changeStatus"]>(
+    async (app, toStatus, opts) => {
+      const now = new Date().toISOString();
+      const result = changeApplicationStatus(app, toStatus, now, { source: "manual", note: opts?.note });
+      if ("error" in result) {
+        if (result.error === "invalid") {
+          toast({ message: "无法变更为该状态", tone: "danger" });
+        }
+        return false;
+      }
+      const saved = await saveWithEvent(result.application, app.meta.revision, result.event);
+      if (saved.status === "conflict" || saved.status === "not-found") {
+        conflictToast();
+        return false;
+      }
+      setApplications((current) => current.map((item) => (item.meta.id === app.meta.id ? saved.entity : item)));
+      setEvents((current) => [...current, result.event]);
+      bumpNow();
+      // 撤销 = 补偿状态变更（manual 来源、备注标明撤销；审计事件永不删除）。
+      toast({
+        message: `已更新状态：${APPLICATION_STATUS_LABELS[toStatus]}`,
+        tone: "success",
+        action: {
+          label: "撤销",
+          onClick: () => {
+            void (async () => {
+              const undoNow = new Date().toISOString();
+              const undo = changeApplicationStatus(saved.entity, app.status, undoNow, {
+                source: "manual",
+                note: `撤销：${APPLICATION_STATUS_LABELS[app.status]} → ${APPLICATION_STATUS_LABELS[toStatus]}`,
+              });
+              if ("error" in undo) return;
+              const undone = await saveWithEvent(
+                undo.application,
+                saved.entity.meta.revision,
+                undo.event,
+              );
+              if (undone.status === "conflict" || undone.status === "not-found") {
+                conflictToast();
+                return;
+              }
+              setApplications((current) =>
+                current.map((item) => (item.meta.id === app.meta.id ? undone.entity : item)),
+              );
+              setEvents((current) => [...current, undo.event]);
+              bumpNow();
+              toast({ message: "已撤销状态变更", tone: "info" });
+            })();
+          },
+        },
+      });
+      return true;
+    },
+    [gateway, toast, conflictToast],
+  );
+
+  const updateFields = useCallback<ApplicationCommandApi["updateFields"]>(
+    async (app, patch) => {
+      const now = new Date().toISOString();
+      const updated: Application = { ...app, ...patch, meta: { ...app.meta, updatedAt: now } };
+      const saved = await saveWithEvent(updated, app.meta.revision, null);
+      if (saved.status === "conflict" || saved.status === "not-found") {
+        conflictToast();
+        return false;
+      }
+      setApplications((current) => current.map((item) => (item.meta.id === app.meta.id ? saved.entity : item)));
+      bumpNow();
+      return true;
+    },
+    [gateway, conflictToast],
+  );
+
+  const addEvent = useCallback<ApplicationCommandApi["addEvent"]>(
+    async (app, input) => {
+      const now = new Date().toISOString();
+      const { application, event } = appendApplicationEvent(app, input, now);
+      const saved = await saveWithEvent(application, app.meta.revision, event);
+      if (saved.status === "conflict" || saved.status === "not-found") {
+        conflictToast();
+        return false;
+      }
+      setApplications((current) => current.map((item) => (item.meta.id === app.meta.id ? saved.entity : item)));
+      setEvents((current) => [...current, event]);
+      bumpNow();
+      toast({ message: "已记录事件", tone: "success" });
+      return true;
+    },
+    [gateway, toast, conflictToast],
+  );
+
+  const setNextStep = useCallback<ApplicationCommandApi["setNextStep"]>(
+    async (app, nextStepAt, nextStepType, withEvent) => {
+      const now = new Date().toISOString();
+      let next = buildNextStep(app, { nextStepAt, nextStepType }, now);
+      let event: ApplicationEvent | null = null;
+      if (withEvent) {
+        const appended = appendApplicationEvent(
+          next,
+          { type: "follow_up", title: `设定下一步：${nextStepType}`, occurredAt: nextStepAt },
+          now,
+        );
+        next = appended.application;
+        event = appended.event;
+      }
+      const saved = await saveWithEvent(next, app.meta.revision, event);
+      if (saved.status === "conflict" || saved.status === "not-found") {
+        conflictToast();
+        return false;
+      }
+      setApplications((current) => current.map((item) => (item.meta.id === app.meta.id ? saved.entity : item)));
+      if (event) setEvents((current) => [...current, event!]);
+      bumpNow();
+      toast({ message: "已设定下一步", tone: "success" });
+      return true;
+    },
+    [gateway, toast, conflictToast],
+  );
+
+  const clearNextStepAction = useCallback<ApplicationCommandApi["clearNextStep"]>(
+    async (app) => {
+      const now = new Date().toISOString();
+      const saved = await saveWithEvent(clearNextStep(app, now), app.meta.revision, null);
+      if (saved.status === "conflict" || saved.status === "not-found") {
+        conflictToast();
+        return false;
+      }
+      setApplications((current) => current.map((item) => (item.meta.id === app.meta.id ? saved.entity : item)));
+      bumpNow();
+      return true;
+    },
+    [gateway, conflictToast],
+  );
+
+  const setArchived = useCallback<ApplicationCommandApi["setArchived"]>(
+    async (app, archived) => {
+      const now = new Date().toISOString();
+      const next = archived ? archiveApplication(app, now) : restoreApplication(app, now);
+      const saved = await saveWithEvent(next, app.meta.revision, null);
+      if (saved.status === "conflict" || saved.status === "not-found") {
+        conflictToast();
+        return false;
+      }
+      setApplications((current) => current.map((item) => (item.meta.id === app.meta.id ? saved.entity : item)));
+      bumpNow();
+      toast({ message: archived ? "已归档" : "已恢复", tone: "success" });
+      return true;
+    },
+    [gateway, toast, conflictToast],
+  );
+
+  const batchChangeStatus = useCallback<ApplicationCommandApi["batchChangeStatus"]>(
+    async (apps, toStatus) => {
+      const now = new Date().toISOString();
+      let ok = 0;
+      for (const app of apps) {
+        const result = changeApplicationStatus(app, toStatus, now, { source: "manual" });
+        if ("error" in result) {
+          if (result.error === "noop") ok += 1; // 已在目标状态，视为达成
+          continue;
+        }
+        const saved = await saveWithEvent(result.application, app.meta.revision, result.event);
+        if (saved.status === "ok") {
+          ok += 1;
+          setApplications((current) => current.map((item) => (item.meta.id === app.meta.id ? saved.entity : item)));
+          setEvents((current) => [...current, result.event]);
+        }
+      }
+      bumpNow();
+      toast({
+        message:
+          ok === apps.length ? `已更新 ${ok}/${apps.length} 条投递状态` : `已更新 ${ok}/${apps.length} 条投递状态，其余发生冲突或未变`,
+        tone: ok === apps.length ? "success" : "danger",
+      });
+      if (ok !== apps.length) void reload();
+    },
+    [gateway, toast, reload],
+  );
+
+  const batchAddTag = useCallback<ApplicationCommandApi["batchAddTag"]>(
+    async (apps, tag) => {
+      const trimmed = tag.trim();
+      if (!trimmed) return;
+      let ok = 0;
+      for (const app of apps) {
+        if (app.tags.includes(trimmed)) {
+          ok += 1;
+          continue;
+        }
+        const done = await updateFields(app, { tags: [...app.tags, trimmed].slice(0, 100) });
+        if (done) ok += 1;
+      }
+      toast({ message: `已为 ${ok}/${apps.length} 条投递添加标签「${trimmed}」`, tone: ok === apps.length ? "success" : "danger" });
+    },
+    [updateFields, toast],
+  );
+
+  const batchSetArchived = useCallback<ApplicationCommandApi["batchSetArchived"]>(
+    async (apps, archived) => {
+      let ok = 0;
+      for (const app of apps) {
+        const done = await setArchived(app, archived);
+        if (done) ok += 1;
+      }
+      if (ok !== apps.length) {
+        toast({ message: `已${archived ? "归档" : "恢复"} ${ok}/${apps.length} 条投递`, tone: "danger" });
+      }
+    },
+    [setArchived, toast],
+  );
+
+  // ------------------------------------------------------------------
+  // 删除（图级原子 op：投递 + 其事件，全有或全无；成功后提供会话内撤销）
+  // ------------------------------------------------------------------
+
+  const requestDelete = useCallback((app: Application) => setDeleteTargets([app]), []);
+  const requestBatchDelete = useCallback((apps: Application[]) => setDeleteTargets(apps), []);
+
+  const confirmDelete = useCallback(async () => {
+    if (!deleteTargets || deleteTargets.length === 0) return;
+    setBusy(true);
+    let ok = 0;
+    let lastUndo: { application: Application; events: ApplicationEvent[] } | null = null;
+    try {
+      for (const app of deleteTargets) {
+        const appEvents = events.filter((event) => event.applicationId === app.meta.id);
+        const result = await gateway.deleteEntityGraph({
+          target: { collection: "applications", entityId: app.meta.id, expectedRevision: app.meta.revision },
+          mode: "delete",
+          dependents: appEvents.map((event) => ({
+            collection: "applicationEvents" as const,
+            entityId: event.meta.id,
+            expectedRevision: event.meta.revision,
+            via: null,
+          })),
+        });
+        if (result.status !== "ok") continue;
+        ok += 1;
+        lastUndo = { application: app, events: appEvents };
+        setApplications((current) => current.filter((item) => item.meta.id !== app.meta.id));
+        setEvents((current) => current.filter((item) => item.applicationId !== app.meta.id));
+      }
+      setDeleteTargets(null);
+      if (detailId && deleteTargets.some((app) => app.meta.id === detailId)) closeDetail();
+      bumpNow();
+      if (ok === 1 && deleteTargets.length === 1 && lastUndo) {
+        deleteUndoRef.current = lastUndo;
+        toast({
+          message: "已删除投递及其时间线",
+          tone: "success",
+          action: {
+            label: "撤销",
+            onClick: () => {
+              void (async () => {
+                const snapshot = deleteUndoRef.current;
+                deleteUndoRef.current = null;
+                if (!snapshot) return;
+                await gateway.create("applications", snapshot.application as never);
+                for (const event of snapshot.events) {
+                  await gateway.create("applicationEvents", event as never);
+                }
+                await reload();
+              })();
+            },
+          },
+        });
+      } else {
+        toast({
+          message: `已删除 ${ok}/${deleteTargets.length} 条投递`,
+          tone: ok === deleteTargets.length ? "success" : "danger",
+        });
+        if (ok !== deleteTargets.length) void reload();
+      }
+    } catch (error) {
+      toast({
+        message: `删除失败，所有数据保持不变：${error instanceof Error ? error.message : "未知错误"}`,
+        tone: "danger",
+      });
+      setDeleteTargets(null);
+      void reload();
+    } finally {
+      setBusy(false);
+    }
+  }, [deleteTargets, events, gateway, toast, reload, detailId, closeDetail]);
+
+  // ------------------------------------------------------------------
+  // 创建 / 自定义字段
+  // ------------------------------------------------------------------
+
+  const createApp = useCallback(
+    async (input: CreateApplicationInput): Promise<string | null> => {
+      const now = new Date().toISOString();
+      const { application, event } = createApplication(input, now);
+      const result = await gateway.createApplicationWithEvent(application as never, event as never);
+      if (result.status === "exists") {
+        toast({ message: "创建失败：记录已存在，请重试", tone: "danger" });
+        return null;
+      }
+      setApplications((current) => [...current, application]);
+      setEvents((current) => [...current, event]);
+      bumpNow();
+      toast({
+        message: "已创建投递",
+        tone: "success",
+        action: { label: "查看", onClick: () => openDetail(application.meta.id) },
+      });
+      return application.meta.id;
+    },
+    [gateway, toast, openDetail],
+  );
+
+  /** 删除自定义字段：先把该键从所有投递上剥离（逐条 CAS，诚实 X/Y），再移除定义。 */
+  const deleteCustomField = useCallback(
+    async (key: string): Promise<void> => {
+      const affected = applications.filter((app) => {
+        const raw = app.customFields[key];
+        return raw !== undefined && raw !== null && raw !== "";
+      });
+      let ok = 0;
+      for (const app of affected) {
+        const customFields = { ...app.customFields };
+        delete customFields[key];
+        const done = await updateFields(app, { customFields });
+        if (done) ok += 1;
+      }
+      setDefs((current) => current.filter((def) => def.key !== key));
+      setQuery((current) => ({
+        ...current,
+        customFieldFilters: current.customFieldFilters.filter((filter) => filter.key !== key),
+      }));
+      toast({
+        message:
+          ok === affected.length
+            ? `已删除字段并清理 ${ok} 条投递上的取值`
+            : `字段已删除；取值清理 ${ok}/${affected.length} 条，其余发生冲突请刷新后重试`,
+        tone: ok === affected.length ? "success" : "danger",
+      });
+    },
+    [applications, updateFields, toast],
+  );
+
+  const api = useMemo<ApplicationCommandApi>(
+    () => ({
+      changeStatus,
+      updateFields,
+      addEvent,
+      setNextStep,
+      clearNextStep: clearNextStepAction,
+      setArchived,
+      requestDelete,
+      batchChangeStatus,
+      batchAddTag,
+      batchSetArchived,
+      requestBatchDelete,
+    }),
+    [
+      changeStatus,
+      updateFields,
+      addEvent,
+      setNextStep,
+      clearNextStepAction,
+      setArchived,
+      requestDelete,
+      batchChangeStatus,
+      batchAddTag,
+      batchSetArchived,
+      requestBatchDelete,
+    ],
+  );
+
+  // ------------------------------------------------------------------
+  // 渲染
+  // ------------------------------------------------------------------
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-10 md:px-6" aria-busy="true">
+        <span className="jd-skeleton h-8 w-48" />
+        <div className="mt-6 flex gap-2">
+          <span className="jd-skeleton h-9 w-40" />
+          <span className="jd-skeleton h-9 w-24" />
+          <span className="jd-skeleton h-9 w-24" />
+        </div>
+        <div className="mt-6 grid gap-2">
+          <span className="jd-skeleton h-10 w-full" />
+          <span className="jd-skeleton h-10 w-full" />
+          <span className="jd-skeleton h-10 w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="mx-auto max-w-5xl px-6 py-10">
+        <div className="jd-alert" data-tone="danger" role="alert">
+          <span className="jd-alert__label">读取失败</span>
+          <p className="mt-1 text-sm">{loadError}。数据仍在本地，未丢失；请重试。</p>
+        </div>
+        <button type="button" className="jd-btn jd-btn--secondary mt-4" onClick={() => void reload()}>
+          重试
+        </button>
+      </div>
+    );
+  }
+
+  const tableRow = rows[rowKey("table", "table")] ?? defaultViewConfigRow("table", "table", nowTick);
+  const boardRow = rows[rowKey("board", "board")] ?? defaultViewConfigRow("board", "board", nowTick);
+  const calendarRow = rows[rowKey("calendar", "calendar")] ?? defaultViewConfigRow("calendar", "calendar", nowTick);
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 md:px-6">
+      <p className="jd-eyebrow">Applications</p>
+      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-4">
+        <h1 className="font-display text-3xl font-semibold tracking-tight">投递管理</h1>
+      </div>
+
+      <ApplicationsToolbar
+        query={query}
+        onQueryChange={setQuery}
+        applications={applications}
+        defs={defs}
+        activeView={activeView}
+        onViewChange={setView}
+        reminderCount={reminders.length}
+        onOpenCreate={() => setCreateOpen(true)}
+        onOpenCustomFields={() => setCustomFieldsOpen(true)}
+        onOpenReminders={() => setRemindersOpen(true)}
+      />
+
+      <div className="mt-4">
+        {activeView === "table" ? (
+          <ApplicationTableView
+            apps={filtered}
+            row={tableRow}
+            defs={defs}
+            onRowChange={(updater) => updateViewRow("table", updater)}
+            api={api}
+            onOpenDetail={openDetail}
+          />
+        ) : null}
+        {activeView === "board" ? (
+          <ApplicationBoardView
+            apps={filtered}
+            row={boardRow}
+            defs={defs}
+            onRowChange={(updater) => updateViewRow("board", updater)}
+            api={api}
+            onOpenDetail={openDetail}
+          />
+        ) : null}
+        {activeView === "calendar" ? (
+          <ApplicationCalendarView
+            apps={filtered}
+            row={calendarRow}
+            onRowChange={(updater) => updateViewRow("calendar", updater)}
+            onOpenDetail={openDetail}
+            onCreateNextStep={(date) => setNextStepDraft({ date })}
+          />
+        ) : null}
+        {activeView === "statistics" ? <ApplicationStatsView apps={filtered} now={nowTick} /> : null}
+      </div>
+
+      {detailApp ? (
+        <ApplicationDetailPanel
+          application={detailApp}
+          events={detailEvents}
+          reminders={reminders.filter((reminder) => reminder.applicationId === detailApp.meta.id)}
+          defs={defs}
+          jds={jds}
+          variants={variants}
+          api={api}
+          onClose={closeDetail}
+        />
+      ) : null}
+
+      <ApplicationCreateDialog
+        open={createOpen}
+        jds={jds}
+        variants={variants}
+        prefillJdId={prefillJdId}
+        onClose={() => {
+          setCreateOpen(false);
+          setPrefillJdId(null);
+        }}
+        onSubmit={createApp}
+      />
+
+      <CustomFieldsDialog
+        open={customFieldsOpen}
+        defs={defs}
+        applications={applications}
+        onChange={setDefs}
+        onDeleteDef={deleteCustomField}
+        onClose={() => setCustomFieldsOpen(false)}
+      />
+
+      <RemindersDialog
+        open={remindersOpen}
+        reminders={reminders}
+        applications={applications}
+        onOpenDetail={(id) => {
+          setRemindersOpen(false);
+          openDetail(id);
+        }}
+        onClose={() => setRemindersOpen(false)}
+      />
+
+      {nextStepDraft ? (
+        <NextStepDialog
+          date={nextStepDraft.date}
+          applications={applications}
+          onSubmit={async (app, type, withEvent) => {
+            const done = await api.setNextStep(app, `${nextStepDraft.date}T09:00:00.000Z`, type, withEvent);
+            if (done) setNextStepDraft(null);
+          }}
+          onClose={() => setNextStepDraft(null)}
+        />
+      ) : null}
+
+      <ConfirmDialog
+        open={deleteTargets !== null}
+        title={deleteTargets && deleteTargets.length > 1 ? `删除 ${deleteTargets.length} 条投递` : "删除投递"}
+        body={
+          <p>
+            将一并删除
+            {deleteTargets
+              ? ` ${deleteTargets.length} 条投递及其 ${deleteTargets.reduce(
+                  (sum, app) => sum + events.filter((event) => event.applicationId === app.meta.id).length,
+                  0,
+                )} 条时间线事件`
+              : ""}
+            。删除后不可直接恢复（本次会话内可撤销）；关联的 JD 与简历不受影响。
+          </p>
+        }
+        confirmLabel="确认删除"
+        destructive
+        busy={busy}
+        onConfirm={() => void confirmDelete()}
+        onCancel={() => setDeleteTargets(null)}
+      />
+    </div>
+  );
+}
