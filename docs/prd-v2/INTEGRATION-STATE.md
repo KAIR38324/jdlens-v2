@@ -575,6 +575,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 
 ## 11. 关键文件索引
 
+- 产品经理架构与原理读本：`docs/prd-v2/JDLENS-V2-PRODUCT-MANAGER-GUIDE.md`
 - AI 主持人接管手册：`docs/prd-v2/AI-PROJECT-HOST-HANDBOOK.md`
 - PRD：`docs/prd-v2/PRD-V2.0-P00.md`
 - 前端 TRD：`docs/prd-v2/TRD-Frontend-V2.0.md`
@@ -796,3 +797,4 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 主持人交接：Kimi K3 临时任命结束，GPT 恢复主持职责。交接快照写入 `HANDOVER-2026-09-10-KimiK3-to-GPT.md`（任期结论、未结事项：M5 启动/PAT 处置/工作树清理/Docker smoke/三条 DR 候选、运维坑与治理口径）。状态文件 §0 已更新。**至此后端 M1–M5、前端 M0–M4 全部 MERGED，仅剩 Frontend M5 未启动。**
 - GPT 主持人按用户选择启动本地 Frontend M5：恢复核对确认 `main@0bf67f9` 与 `origin/main` 一致且干净，实时仅有 main 与 Frontend M4 两个原工作树；从该起点创建 `codex/frontend-m5` / `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5`。新工作树 `pnpm install --frozen-lockfile` 成功，冻结契约 12 API / 107 Schema / 118 fixtures、`TURBO_FORCE=true pnpm run check` 五段全部 0 cached、API 91/91、contract 49/49、Web 294/294、全量 Playwright 94/94 均通过；E2E 重写的两份 M4 旧证据已精确恢复，工作树重新干净。
 - 生成 `M5-Frontend-Execution-Prompt-Local.md`，范围锁定 F08 Chrome/Edge 扩展、F14 离线降级、真实 `apps/api` 切换、§8.3 前端积压处置和发布材料；明确外部 Provider/Docker/人工浏览器与读屏检查的诚实边界，禁止契约、后端、main、push 和发布。Frontend M5 转为 `PREPARED / ASSIGNED`，等待用户把提示词交给本地 Kimi K3。
+- 按用户的非技术产品经理背景新增 `JDLENS-V2-PRODUCT-MANAGER-GUIDE.md`：以当前 V2 代码和冻结契约解释 Web/本地数据/API/Provider/扩展/Docker 的关系、十二个 API、典型业务流、备份与 Key 的真实安全边界、部署形态和 FEATURE-COMPLETE 与 RELEASE-READY 的区别；不修改产品需求或功能工作树。
