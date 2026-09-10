@@ -9,7 +9,8 @@ const matrix = [
   {
     data: "母版简历与定制简历",
     store: "浏览器 IndexedDB（本地）",
-    send: "仅在你主动发起 AI 请求时，作为请求内容发送给你自己配置的模型服务",
+    send: "仅在你主动发起 AI 请求时，作为请求内容发送",
+    thirdParty: "你自己配置的模型服务（BYO Key）；无其他接收者",
     backup: "进入备份",
     remove: "工作台内删除，或清除浏览器站点数据",
   },
@@ -17,6 +18,7 @@ const matrix = [
     data: "JD 文本与分析结果",
     store: "浏览器 IndexedDB（本地）",
     send: "同上：仅随你发起的 AI 请求发送",
+    thirdParty: "你自己配置的模型服务；JD URL 抓取仅由 JDLens 服务端即时抓取后返回，不保存",
     backup: "进入备份",
     remove: "工作台内删除，或清除浏览器站点数据",
   },
@@ -24,6 +26,7 @@ const matrix = [
     data: "投递记录 / 面试准备",
     store: "浏览器 IndexedDB（本地）",
     send: "不发送（除非你主动把相关内容放入 AI 请求）",
+    thirdParty: "无（主动放入 AI 请求时为你自己配置的模型服务）",
     backup: "进入备份",
     remove: "工作台内删除，或清除浏览器站点数据",
   },
@@ -31,13 +34,31 @@ const matrix = [
     data: "API Key（BYO Key）",
     store: "本机密钥库（与业务数据分离存储）",
     send: "仅作为请求凭证随你发起的 AI 请求发送，不作他用",
+    thirdParty: "你自己配置的模型服务；JDLens 服务端只在请求时透传，不落盘",
     backup: "不进入备份（排除项）",
     remove: "设置中一键删除",
+  },
+  {
+    data: "简历文件原件（PDF/DOCX 导入）",
+    store: "不存储",
+    send: "导入时发送至解析接口用于提取文本",
+    thirdParty: "无；JDLens 服务端解析后即弃，不保存原文件",
+    backup: "不进入备份",
+    remove: "无需删除（未保存）",
+  },
+  {
+    data: "扩展抓取暂存（handoff）",
+    store: "浏览器扩展本地存储（明文，10 分钟 TTL）",
+    send: "不发送；仅在工作台凭 handoffId 单次消费",
+    thirdParty: "无",
+    backup: "不进入备份",
+    remove: "消费后即销毁；超时自动失效；或清除扩展数据",
   },
   {
     data: "界面偏好（主题、布局）",
     store: "浏览器本地存储",
     send: "不发送",
+    thirdParty: "无",
     backup: "进入备份",
     remove: "清除浏览器站点数据",
   },
@@ -75,13 +96,13 @@ export default function PrivacyPage() {
         </h1>
         <p className="mt-4 max-w-2xl leading-relaxed text-ink-soft">
           JDLens 是本地优先应用：数据默认留在你的设备上。下表说明每类数据存在哪里、
-          何时会离开设备、是否进入备份、以及如何删除。M0 为占位版本，随功能交付逐项核实更新。
+          何时会离开设备、谁会收到、是否进入备份、以及如何删除。
         </p>
 
         <div className="mt-10 overflow-x-auto rounded-md border border-hairline">
           <table className="w-full min-w-3xl border-collapse bg-surface text-sm">
             <caption className="sr-only">
-              各类数据的存储位置、发送时机、备份策略与删除方式
+              各类数据的存储位置、发送时机、第三方接收者、备份策略与删除方式
             </caption>
             <thead>
               <tr className="border-b border-hairline text-left">
@@ -93,6 +114,9 @@ export default function PrivacyPage() {
                 </th>
                 <th scope="col" className="px-4 py-3 font-medium">
                   何时发送
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  第三方接收者
                 </th>
                 <th scope="col" className="px-4 py-3 font-medium">
                   备份策略
@@ -110,6 +134,7 @@ export default function PrivacyPage() {
                   </th>
                   <td className="px-4 py-3 text-ink-soft">{row.store}</td>
                   <td className="px-4 py-3 text-ink-soft">{row.send}</td>
+                  <td className="px-4 py-3 text-ink-soft">{row.thirdParty}</td>
                   <td className="px-4 py-3 text-ink-soft">{row.backup}</td>
                   <td className="px-4 py-3 text-ink-soft">{row.remove}</td>
                 </tr>
