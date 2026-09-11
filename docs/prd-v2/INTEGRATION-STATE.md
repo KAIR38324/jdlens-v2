@@ -1,6 +1,6 @@
 # JDLens V2 集成状态与恢复记录
 
-> 最后更新：2026-09-10（Asia/Shanghai）
+> 最后更新：2026-09-11（Asia/Shanghai）
 > 维护者：JDLens V2 集成负责人  
 > 用途：这是会话压缩、窗口切换或模型更换后的**单一项目恢复入口**。它记录事实状态，但不覆盖 PRD、批准的决策日志或冻结契约。
 
@@ -57,10 +57,10 @@
 
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
-| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 当前未合并功能代码基线 `b53066d`；M5 启动点 `0bf67f9`；复审前主持文档 HEAD `b82f739` | GPT 项目主持人 / 集成总负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能、代替功能会话开发 M5 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | 当前未合并功能代码基线 `b53066d`；M5 启动点 `0bf67f9`；R1 首审记录 HEAD `24c796c` | GPT 项目主持人 / 集成总负责人 | 集成、复审、状态记录 | 集成文档、经批准的合并/修复 | 未审业务功能、代替功能会话开发 M5 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m4` | `codex/frontend-m4` | `d227f56` | 历史 Kimi K3 功能会话 | Frontend M4 已合并；Git 实况中保留的只读历史工作树，HEAD `6a3af07` | 无新任务 | 禁止继续开发或启动 M5 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `0bf67f9` | 本地 Kimi K3 功能会话 | **CHANGES_REQUIRED**；首轮候选 `428008d` 已完成深审，等待按 R1 提示词关闭 A01～A05 | R1 提示词列明的定向前端/扩展/部署写域 | `main`、冻结契约、后端、主持人状态/裁决文件、push/发布 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `428008d` | GPT 项目主持人 / 独立复审 | 首轮深审证据树；等待 R1 候选后仅作定向复审 | 评审探针与评审报告 | 禁止作为功能开发树、禁止合并其业务改动 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `0bf67f9` | 本地 Kimi K3 功能会话 | **CHANGES_REQUIRED / R2 MINIMAL CLOSURE**；R1 候选 `439f10f` 已关闭 A01/A03/A04/A05，A02 仅余 E1 | `M5-Frontend-Rework-Prompt-R2.md` 列明的最小 Web handoff 写域 | `main`、冻结契约、后端、共享包/锁文件、主持人文档、push/发布 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `439f10f` | GPT 项目主持人 / 独立复审 | R1 定向复审证据树；等待 A02-E1 新候选后做最终单点复核 | 评审探针与评审报告 | 禁止作为功能开发树、禁止合并其业务改动 |
 
 实时 `git worktree list` 登记上述四个工作树。`codex/frontend-m1`、`codex/frontend-m2`、`codex/frontend-m3`、`codex/backend-m3`、`codex/backend-m4`、`codex/backend-m5` 等历史分支仍可存在，但其旧目录已不再是登记工作树；不得把历史分支误判为活跃任务。
 
@@ -86,7 +86,7 @@
 | Backend M5 | **PASS / MERGED / FEATURE-COMPLETE** | R1 候选 `f658f80` 定向复审确认 M5-A01～A04 全部关闭（独立探针实测），以 merge commit `cb564cf` 合入 `main`；合并后冻结契约、91/91 tests、49/49 contract tests 与强制无缓存根门禁全部通过。Docker 容器 smoke 因本机无 Docker 未执行，保留为 `RELEASE-READY` 发布门槛。见 `M5-Backend-Integration-Review-R2.md` |
 | Frontend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 远端候选 `a82080d` 首轮深审零 A 类（见 `M3-Frontend-Integration-Review.md`），以 merge commit `6d3503b` 合入 `main`；主持人顺手以集成修复 `149dc0c` 关闭 M3-FE-B2（pdftotext `-enc UTF-8`），合并后真实 main 冻结契约 PASS、强制无缓存根门禁全绿（0 cached）、全量 Playwright **75/75**。剩余 B1/B3/B4 + C1～C7 留 §8.3 |
 | Frontend M4 | **PASS / MERGED / FEATURE-COMPLETE** | 本地候选 `6a3af07` 首轮深审零 A 类（见 `M4-Frontend-Integration-Review.md`），以 merge commit `677eb18` 合入 `main`；集成修复 `b53066d` 对齐报告性能数字。合并后真实 main 冻结契约 PASS、强制无缓存根门禁五段全绿（0 cached）、全量 Playwright **94/94**。M4-FE-B1 + C1～C7 + 三条 DR 候选留 §8.3 |
-| Frontend M5 | **CHANGES_REQUIRED / R1 PENDING** | Kimi 交付干净候选 `428008d`（16 提交）；主持人独立复跑常规门禁、真实 API smoke、Playwright 100/100 和强制无缓存根门禁均通过，但定向反例确认 5 个 A 类：F08 无原子单次消费/终局 ack、TTL 正文清理不可靠、JD hash 回填静默覆盖并发编辑、F14 monitor 替换切断订阅、Web Docker 构建产物缺失。见 `M5-Frontend-Integration-Review.md`；仅等待原 Kimi 按 `M5-Frontend-Rework-Prompt-R1.md` 定向返修 |
+| Frontend M5 | **CHANGES_REQUIRED / R2 MINIMAL CLOSURE** | R1 候选 `439f10f` 已通过 A01～A05 定向复审中的 A01/A03/A04/A05，A02 的扩展侧清理主体也已通过；仅余 A02-E1：Web 本地判断 expired 后不发 cancel，却将本地结果当可信 ack 并声称扩展已清除。独立门禁：extension 71、web 398、local-data 154、Playwright 101/101、真实 API smoke 10 项、强制无缓存根门禁全部通过。见 `M5-Frontend-Integration-Review-R2.md`；等待原 Kimi 按 `M5-Frontend-Rework-Prompt-R2.md` 做最后单点收口 |
 
 `CHANGES_REQUIRED` 表示候选不可合并；常规门禁全绿不能替代 A 类阴性/并发验证。R1 后只复查已登记 A01～A05 及直接回归。
 
@@ -810,3 +810,6 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 主持人在隔离工作树 `JDLENS-V2-review-m5` 完成唯一一次完整深审。独立门禁通过：contracts 12 API / 107 Schema / 118 fixtures；extension 55；domain 196；local-data 152；contract-client 28；mock-server 58；ui 43；web 378；真实 API smoke 10 项；Playwright 100/100；`TURBO_FORCE=true pnpm run check` 五阶段全部 0 cached。
 - 定向并发/阴性复审确认 5 个 A 类：A01 同一 handoff 可双 deliver 且终局无 ack，deliver 后过期/取消仍可能建 JD；A02 alarm 丢失/启动不重建且 resolve 过期不物理清除正文；A03 `sourceUrlHash` 陈旧整行回填可覆盖另一标签已提交编辑；A04 probe 配置替换 monitor 导致已挂载订阅零通知；A05 缺 `apps/web/Dockerfile`/默认 Web 镜像生产者，干净 Compose 无法启动。
 - Frontend M5 裁决 `CHANGES_REQUIRED`；报告 `M5-Frontend-Integration-Review.md` 与一次性提示词 `M5-Frontend-Rework-Prompt-R1.md` 已生成。下一轮只验证 A01～A05 与直接回归，不扩大审核；B01/B02 与 C01/C02 登记但不阻塞。当前禁止合并、push、部署、发布或启动新功能阶段。
+- 接收 Frontend M5 R1 干净候选 `codex/frontend-m5@439f10f`（相对 `428008d` 5 个提交、35 个文件；冻结契约、后端、共享包、根清单/锁文件和主持人文档零改动）。主持人仅按登记边界复查 A01～A05：A01 原子预留/单次消费/终局 ack 与回滚关闭，A03 事务内重读+局部 hash patch 关闭，A04 monitor 单例动态 probe 关闭，A05 Web standalone Dockerfile/Compose producer 关闭；A02 的启动 alarm、立即 sweep、resolve/reopen/finalize 过期物理清除主体关闭。
+- 独立复跑 extension 71/71、web 398/398、local-data 154/154、domain 196/196、contract-client 28/28、mock-server 58/58、ui 43/43、真实 API smoke 10 项、Playwright 101/101 和 `TURBO_FORCE=true pnpm run check`；全部通过且 0 cached。Web standalone 本地启动后 `/`、`/privacy` 均 HTTP 200；宿主无 Docker CLI，容器 smoke 仍为 RELEASE-READY 门槛。
+- R1 定向复审仍发现同一 A02 的最小残留：`sendFinal()` 在本地 expired 时不发送 cancel，`cancelHandoff()` 却把该本地结果当 `ackConfirmed` 并显示扩展正文已清除。裁决继续 `CHANGES_REQUIRED`，登记 `M5-FE-A02-E1`；报告 `M5-Frontend-Integration-Review-R2.md` 与最小提示词 `M5-Frontend-Rework-Prompt-R2.md` 已生成。下一轮只复核这一条，不重开 A01/A03/A04/A05；禁止 merge/push/部署/发布。
