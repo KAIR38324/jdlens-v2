@@ -235,6 +235,14 @@ export interface BusinessGatewayOptions extends BusinessDatabaseOptions {
   broadcaster?: RevisionBroadcaster;
   /** Clock injection for deterministic timestamps. */
   now?: () => string;
+  /**
+   * Test-only concurrency barrier: awaited inside the jds sourceUrlHash
+   * backfill AFTER the stale read snapshot check and BEFORE the rw
+   * transaction re-reads the latest row. Lets tests interleave another
+   * gateway's CAS update into the exact window that previously allowed a
+   * stale whole-row put to overwrite it (M5-FE-A03).
+   */
+  backfillBarrier?: () => Promise<void>;
 }
 
 type AnyEntity = CollectionEntityMap[EntityCollectionKey];
@@ -287,12 +295,15 @@ export class BusinessGateway {
   private readonly now: () => string;
 
   constructor(options: BusinessGatewayOptions = {}) {
-    const { validator, broadcaster, now, ...dbOptions } = options;
+    const { validator, broadcaster, now, backfillBarrier, ...dbOptions } = options;
     this.#db = new BusinessDatabase(dbOptions);
     this.validator = resolveValidator(validator);
     this.broadcaster = broadcaster ?? createRevisionBroadcaster();
     this.now = now ?? (() => new Date().toISOString());
+    this.backfillBarrier = backfillBarrier;
   }
+
+  private readonly backfillBarrier?: () => Promise<void>;
 
   private table(collection: EntityCollectionKey): Table<AnyRow, string> {
     return this.#db.table(collection) as Table<AnyRow, string>;
@@ -427,19 +438,34 @@ export class BusinessGateway {
    * M2 legacy repair: rows written before the top-level `sourceUrlHash`
    * mirror existed lack the field, so `whereEquals("jds", "sourceUrlHash")`
    * duplicate-URL lookups can never hit them. On every jds read path we
-   * lazily compute the FNV-1a hash from the row's sourceUrl and persist it
-   * (content untouched — no revision bump, no validation, no broadcast; this
-   * is a storage-mirror repair, not a business edit). Rows without a
-   * sourceUrl keep the field missing, matching their write-time shape.
+   * lazily persist the FNV-1a hash (no revision bump, no validation, no
+   * broadcast; this is a storage-mirror repair, not a business edit).
+   *
+   * Concurrency (M5-FE-A03): the caller's `row` is a possibly STALE snapshot.
+   * The write happens in a single rw transaction that re-reads the latest
+   * row by id, recomputes the hash from the LATEST `sourceUrl`, and patches
+   * ONLY the mirror field via `update` — a concurrent CAS edit by another
+   * tab/gateway (title, rawText, revision, updatedAt, search index) can
+   * never be overwritten by this backfill. Rows without a sourceUrl keep
+   * the field missing, matching their write-time shape.
    */
   private async backfillJdSourceUrlHash(row: AnyRow): Promise<void> {
-    const record = row as JdEntityRow & { sourceUrl?: string | null };
-    if (typeof record.sourceUrlHash === "string") return;
-    const hash = jdSourceUrlHash({
-      sourceUrl: typeof record.sourceUrl === "string" ? record.sourceUrl : null,
+    const stale = row as Partial<JdEntityRow> & { id: string; sourceUrl?: string | null };
+    if (typeof stale.sourceUrlHash === "string") return;
+    await this.backfillBarrier?.();
+    await this.#db.transaction("rw", this.#db.jds, async () => {
+      const latest = (await this.#db.jds.get(stale.id)) as
+        | (Partial<JdEntityRow> & { id: string; sourceUrl?: string | null })
+        | undefined;
+      if (!latest || typeof latest.sourceUrlHash === "string") return;
+      const hash = jdSourceUrlHash({
+        sourceUrl: typeof latest.sourceUrl === "string" ? latest.sourceUrl : null,
+      });
+      if (hash === "") return;
+      await (this.#db.jds as Table<JdEntityRow, string>).update(latest.id, {
+        sourceUrlHash: hash,
+      });
     });
-    if (hash === "") return;
-    await this.table("jds").put({ ...record, sourceUrlHash: hash } as AnyRow);
   }
 
   /**

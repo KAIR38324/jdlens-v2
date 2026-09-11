@@ -14,9 +14,8 @@ import { registerServiceWorker } from "../_lib/sw-register";
  * 2. 配置 API 可达性探测（healthLive）；
  * 3. 绑定浏览器 online/offline 事件。
  *
- * 顺序敏感：configureNetworkProbe 会替换 monitor 单例，而
- * bindBrowserNetworkEvents 在闭包中捕获绑定时的实例，因此必须先配置
- * 探测再绑定事件，否则浏览器事件会落到被替换掉的旧实例上。
+ * 顺序不敏感（M5-FE-A04）：configureNetworkProbe 只替换 probe 引用，
+ * monitor 单例不被替换，先订阅的组件在配置后仍会收到状态变化。
  */
 export function NetworkBootstrap() {
   useEffect(() => {

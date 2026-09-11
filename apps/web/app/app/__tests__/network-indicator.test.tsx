@@ -44,7 +44,7 @@ describe("NetworkIndicator", () => {
 
   it("unreachable：展示「无法连接 API」与重试按钮；探测成功恢复静默", async () => {
     act(() => reportApiTransportFailure());
-    // 在 unreachable 状态下配置探测；状态会被保留到新 monitor。
+    // 在 unreachable 状态下配置探测；状态在同一 monitor 上原样保留。
     configureNetworkProbe(vi.fn().mockResolvedValue(true));
     render(<NetworkIndicator />);
 

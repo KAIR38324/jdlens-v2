@@ -30,6 +30,12 @@ export interface NetworkMonitorOptions {
   isOnlineHint: () => boolean;
   /** Probe used on `online` events and manual retries. */
   probe?: ReachabilityProbe;
+  /**
+   * Dynamic probe source: evaluated at each probe run, so reconfiguration
+   * never requires replacing the monitor (M5-FE-A04). Takes precedence over
+   * `probe` when it returns a function.
+   */
+  getProbe?: () => ReachabilityProbe | undefined;
 }
 
 export interface NetworkMonitor {
@@ -60,7 +66,7 @@ export function createNetworkMonitor(options: NetworkMonitorOptions): NetworkMon
 
   const runProbe = (): Promise<NetworkStatus> => {
     if (probeInFlight) return probeInFlight;
-    const probe = options.probe;
+    const probe = options.getProbe?.() ?? options.probe;
     if (!probe) {
       // No probe configured: trust the hint (development fallback).
       emit(options.isOnlineHint() ? "online" : "offline");
@@ -107,11 +113,23 @@ export function createNetworkMonitor(options: NetworkMonitorOptions): NetworkMon
 // ---------------------------------------------------------------------------
 
 let browserMonitor: NetworkMonitor | null = null;
+/**
+ * 当前生效的 probe。配置保存在 monitor 之外，monitor 通过间接闭包读取——
+ * 重新配置不会替换 monitor 身份，既有订阅者永不失联（M5-FE-A04）。
+ */
+let configuredProbe: ReachabilityProbe | null = null;
+
+function browserOnlineHint(): boolean {
+  return typeof navigator === "undefined" ? true : navigator.onLine;
+}
 
 function ensureBrowserMonitor(): NetworkMonitor {
   if (!browserMonitor) {
     browserMonitor = createNetworkMonitor({
-      isOnlineHint: () => (typeof navigator === "undefined" ? true : navigator.onLine),
+      isOnlineHint: browserOnlineHint,
+      // 间接层：每次探测当下读取配置；未配置时返回 undefined，保持
+      // createNetworkMonitor 的无 probe 同步行为（信任浏览器提示）。
+      getProbe: () => configuredProbe ?? undefined,
     });
   }
   return browserMonitor;
@@ -131,18 +149,14 @@ export function bindBrowserNetworkEvents(): () => void {
   };
 }
 
-/** Replaces the reachability probe (called by the workbench layout on mount). */
+/**
+ * 更新可达性探测（由工作台 layout 挂载时调用）。只替换 probe 引用，
+ * monitor 单例与其全部订阅者保持不变；已知的非 online 状态原样保留，
+ * 由下一次事件/重试驱动的新 probe 探测恢复（M5-FE-A04）。
+ */
 export function configureNetworkProbe(probe: ReachabilityProbe): void {
-  const current = ensureBrowserMonitor().getStatus();
-  browserMonitor = createNetworkMonitor({
-    isOnlineHint: () => (typeof navigator === "undefined" ? true : navigator.onLine),
-    probe,
-  });
-  if (current !== "online") {
-    // Preserve a known-bad status across reconfiguration; probe lazily.
-    if (current === "offline") browserMonitor.handleOfflineHint();
-    else browserMonitor.reportTransportFailure();
-  }
+  configuredProbe = probe;
+  ensureBrowserMonitor();
 }
 
 export function getNetworkStatus(): NetworkStatus {

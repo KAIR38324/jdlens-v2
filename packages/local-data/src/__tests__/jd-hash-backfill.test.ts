@@ -127,3 +127,119 @@ describe("jds sourceUrlHash 读路径惰性回填", () => {
     expect(after?.meta.updatedAt).toBe(before?.meta.updatedAt);
   });
 });
+
+describe("回填并发安全（M5-FE-A03）", () => {
+  /**
+   * 受控交错：gatewayA 的 get 已读到旧快照并通过缺字段检查，barrier 挂起；
+   * 此刻 gatewayB 完成一次正规 CAS 更新（revision+1）；随后放行 barrier，
+   * 旧回填继续。最终行必须保留 B 的新版业务字段/revision/updatedAt，
+   * 仅补上按最新 sourceUrl 计算的 hash。
+   */
+  it("旧快照回填不覆盖另一 gateway 的并发 CAS 更新", async () => {
+    const name = uniqueDbName("jd-hash-backfill-race");
+    const jd = makeJd({
+      title: "旧标题",
+      rawText: "旧正文。",
+      sourceUrl: "https://race.example.com/1",
+    });
+    await seedLegacyJdRow(name, jd);
+
+    let releaseBarrier!: () => void;
+    let barrierEntered = false;
+    const barrier = new Promise<void>((resolve) => (releaseBarrier = resolve));
+    const gatewayA = new BusinessGateway({
+      name,
+      now: () => FIXED_NOW,
+      backfillBarrier: async () => {
+        barrierEntered = true;
+        await barrier;
+      },
+    });
+    gateways.push(gatewayA);
+    const gatewayB = makeGateway(name);
+
+    // A 读到旧快照后挂在 barrier；B 完成 CAS 更新。
+    const readA = gatewayA.get("jds", jd.meta.id);
+    await waitFor(() => barrierEntered);
+    const updated = {
+      ...jd,
+      title: "新标题",
+      rawText: "新正文：另一标签的并发编辑。",
+      meta: { ...jd.meta },
+    } as JD;
+    const cas = await gatewayB.update("jds", updated, jd.meta.revision);
+    expect(cas.status).toBe("ok");
+
+    // 放行旧回填。
+    releaseBarrier();
+    const snapshotA = await readA;
+    expect(snapshotA?.title).toBe("旧标题"); // A 的快照仍是旧值（读取时刻语义）
+
+    const final = await gatewayB.get("jds", jd.meta.id);
+    expect(final?.title).toBe("新标题");
+    expect(final?.rawText).toBe("新正文：另一标签的并发编辑。");
+    expect(final?.meta.revision).toBe(jd.meta.revision + 1);
+    expect(final?.meta.updatedAt).toBe(FIXED_NOW);
+    // hash 已按最新 sourceUrl 回填，重复 URL 查重可命中。
+    const hits = await gatewayB.whereEquals(
+      "jds",
+      "sourceUrlHash",
+      jdSourceUrlHash({ sourceUrl: "https://race.example.com/1" }),
+    );
+    expect(hits.map((hit) => hit.meta.id)).toEqual([jd.meta.id]);
+  });
+
+  it("并发更新改了 sourceUrl 时，hash 按最新值计算", async () => {
+    const name = uniqueDbName("jd-hash-backfill-race-url");
+    const jd = makeJd({ sourceUrl: "https://old.example.com/1" });
+    await seedLegacyJdRow(name, jd);
+
+    let releaseBarrier!: () => void;
+    let barrierEntered = false;
+    const barrier = new Promise<void>((resolve) => (releaseBarrier = resolve));
+    const gatewayA = new BusinessGateway({
+      name,
+      now: () => FIXED_NOW,
+      backfillBarrier: async () => {
+        barrierEntered = true;
+        await barrier;
+      },
+    });
+    gateways.push(gatewayA);
+    const gatewayB = makeGateway(name);
+
+    const readA = gatewayA.get("jds", jd.meta.id);
+    await waitFor(() => barrierEntered);
+    const cas = await gatewayB.update(
+      "jds",
+      { ...jd, sourceUrl: "https://new.example.com/2" } as JD,
+      jd.meta.revision,
+    );
+    expect(cas.status).toBe("ok");
+    releaseBarrier();
+    await readA;
+
+    // 旧 URL 的 hash 查不到，新 URL 的 hash 命中。
+    expect(
+      await gatewayB.whereEquals(
+        "jds",
+        "sourceUrlHash",
+        jdSourceUrlHash({ sourceUrl: "https://old.example.com/1" }),
+      ),
+    ).toEqual([]);
+    const hits = await gatewayB.whereEquals(
+      "jds",
+      "sourceUrlHash",
+      jdSourceUrlHash({ sourceUrl: "https://new.example.com/2" }),
+    );
+    expect(hits.map((hit) => hit.meta.id)).toEqual([jd.meta.id]);
+  });
+});
+
+async function waitFor(condition: () => boolean): Promise<void> {
+  for (let i = 0; i < 200; i += 1) {
+    if (condition()) return;
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+  throw new Error("waitFor 超时：条件未满足");
+}
