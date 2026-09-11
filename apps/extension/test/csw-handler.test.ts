@@ -30,22 +30,31 @@ function payload(): CapturePayload {
 interface Harness {
   posted: Record<string, unknown>[];
   finals: { handoffId: string; nonce: string; outcome: string; challenge: string | null }[];
+  requests: { handoffId: string; pageOrigin: string; challenge: string }[];
   handle: (event: { origin: string; isOwnWindow: boolean; data: unknown }) => Promise<void>;
 }
 
-function makeHarness(resolveResult: HandoffRequestResult): Harness {
+function makeHarness(
+  resolveResult: HandoffRequestResult,
+  finalResult: { ok: true } | { ok: false; error?: string } = { ok: true },
+): Harness {
   const posted: Record<string, unknown>[] = [];
   const finals: Harness["finals"] = [];
+  const requests: Harness["requests"] = [];
   const handle = createCswMessageHandler({
     locationOrigin: ORIGIN,
     pageUrl: PAGE_URL,
     postToPage: (envelope) => posted.push(envelope),
-    requestHandoff: async () => resolveResult,
+    requestHandoff: async (handoffId, pageOrigin, challenge) => {
+      requests.push({ handoffId, pageOrigin, challenge });
+      return resolveResult;
+    },
     forwardFinal: async (msg) => {
       finals.push(msg);
+      return finalResult;
     },
   });
-  return { posted, finals, handle };
+  return { posted, finals, requests, handle };
 }
 
 const ready = { kind: "handoff-ready", source: "jdlens-extension", version: 1, handoffId: UUID, challenge: HEX32 };
@@ -106,20 +115,34 @@ describe("阴性路径（fail closed，静默忽略）", () => {
   });
 });
 
-describe("accept/cancel 转发（连同 challenge）", () => {
-  it("accept 校验通过后转发，challenge 来自已应答的 ready", async () => {
+describe("accept/cancel 转发（连同 challenge）与终局 ack（M5-FE-A01）", () => {
+  it("accept 校验通过后转发，challenge 来自已应答的 ready；BG ok → ack ok:true", async () => {
     const h = makeHarness({ status: "deliver", nonce: HEX32, expiresAt: "2026-02-01T08:10:00.000Z", payload: payload() });
     await h.handle({ origin: ORIGIN, isOwnWindow: true, data: ready });
+    // ready 携带的 challenge 被透传给 BG（原子预留）。
+    expect(h.requests).toEqual([{ handoffId: UUID, pageOrigin: ORIGIN, challenge: HEX32 }]);
     await h.handle({
       origin: ORIGIN,
       isOwnWindow: true,
       data: { kind: "handoff-accept", source: "jdlens-extension", version: 1, handoffId: UUID, nonce: HEX32 },
     });
     expect(h.finals).toEqual([{ handoffId: UUID, nonce: HEX32, outcome: "accept", challenge: HEX32 }]);
+    expect(h.posted[1]).toEqual({
+      kind: "handoff-final-ack",
+      source: "jdlens-extension",
+      version: 1,
+      handoffId: UUID,
+      nonce: HEX32,
+      outcome: "accept",
+      ok: true,
+    });
   });
 
-  it("cancel 转发 outcome=cancel；畸形 accept 不转发", async () => {
-    const h = makeHarness({ status: "deliver", nonce: HEX32, expiresAt: "2026-02-01T08:10:00.000Z", payload: payload() });
+  it("cancel 转发 outcome=cancel；BG 拒绝 → ack ok:false 携带 error；畸形 accept 不转发", async () => {
+    const h = makeHarness(
+      { status: "deliver", nonce: HEX32, expiresAt: "2026-02-01T08:10:00.000Z", payload: payload() },
+      { ok: false, error: "expired" },
+    );
     await h.handle({
       origin: ORIGIN,
       isOwnWindow: true,
@@ -131,5 +154,17 @@ describe("accept/cancel 转发（连同 challenge）", () => {
       data: { kind: "handoff-accept", source: "jdlens-extension", version: 1, handoffId: UUID, nonce: "bad" },
     });
     expect(h.finals).toEqual([{ handoffId: UUID, nonce: HEX32, outcome: "cancel", challenge: null }]);
+    expect(h.posted).toEqual([
+      {
+        kind: "handoff-final-ack",
+        source: "jdlens-extension",
+        version: 1,
+        handoffId: UUID,
+        nonce: HEX32,
+        outcome: "cancel",
+        ok: false,
+        error: "expired",
+      },
+    ]);
   });
 });

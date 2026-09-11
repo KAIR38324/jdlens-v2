@@ -4,12 +4,12 @@ import { HandoffStore, type StoredConfig } from "../src/lib/handoff-store";
 import { HandoffService } from "../src/lib/handoff-service";
 import { checkWebOrigin, isTrustedWebOrigin } from "../src/lib/web-origin";
 import { isExtMessage, type ExtResponse } from "../src/protocol/messages";
+import { runStartupMaintenance, SWEEP_ALARM_NAME } from "../src/lib/sweep-maintenance";
 import type { HandoffRequestResult } from "../src/lib/csw-handler";
 
 const CSW_SCRIPT_ID = "jdlens-web-handoff";
 /** WXT 构建产物路径（相对扩展根）；audit 脚本会断言该文件存在。 */
 const CSW_SCRIPT_PATH = "content-scripts/web-handoff.js";
-const SWEEP_ALARM = "jdlens-handoff-sweep";
 const HANDOFF_PAGE = "/app/jds/handoff";
 
 const store = new HandoffStore(browser.storage.local);
@@ -42,7 +42,10 @@ function handoffPageUrl(origin: string, handoffId: string): string {
   return `${origin}${HANDOFF_PAGE}?handoffId=${encodeURIComponent(handoffId)}`;
 }
 
-async function handleMessage(message: unknown): Promise<ExtResponse | HandoffRequestResult | void> {
+async function handleMessage(
+  message: unknown,
+  sender?: { tab?: { id?: number } },
+): Promise<ExtResponse | HandoffRequestResult | void> {
   if (!isExtMessage(message)) return undefined;
 
   switch (message.type) {
@@ -98,18 +101,27 @@ async function handleMessage(message: unknown): Promise<ExtResponse | HandoffReq
     }
 
     case "jdlens-ext/reopen-handoff": {
-      const record = await store.getHandoff(message.handoffId);
-      if (!record || Date.parse(record.expiresAt) <= Date.now()) {
+      // M5-FE-A02：过期记录在串行生命周期内物理清除 + expired 墓碑。
+      const reopened = await service.reopenHandoff(message.handoffId);
+      if (!reopened.ok) {
         return { ok: false, error: "交接不存在或已过期" };
       }
-      await browser.tabs.create({ url: handoffPageUrl(record.targetOrigin, record.handoffId) });
+      await browser.tabs.create({
+        url: handoffPageUrl(reopened.targetOrigin, message.handoffId),
+      });
       return { ok: true };
     }
 
     case "jdlens-ext/handoff-request": {
+      // M5-FE-A01：owner 由发送者 tabId 确定（CSW 运行在页面 tab 内）；
+      // 无 tabId 时退化为 challenge，仍保持单次消费。
+      const ownerTabId =
+        sender?.tab?.id != null ? `tab:${sender.tab.id}` : `challenge:${message.challenge}`;
       return service.resolveHandoffRequest({
         handoffId: message.handoffId,
         pageOrigin: message.pageOrigin,
+        challenge: message.challenge,
+        ownerTabId,
       });
     }
 
@@ -128,20 +140,22 @@ async function handleMessage(message: unknown): Promise<ExtResponse | HandoffReq
 }
 
 export default defineBackground(() => {
-  browser.runtime.onMessage.addListener((message: unknown) => handleMessage(message));
+  browser.runtime.onMessage.addListener((message: unknown, sender) =>
+    handleMessage(message, sender),
+  );
 
-  browser.runtime.onInstalled.addListener(() => {
-    void (async () => {
-      await syncCswRegistration(await store.loadConfig());
-      await browser.alarms.create(SWEEP_ALARM, { periodInMinutes: 1 });
-    })();
-  });
-  browser.runtime.onStartup.addListener(() => {
-    void (async () => {
-      await syncCswRegistration(await store.loadConfig());
-    })();
-  });
+  // M5-FE-A02：SW 冷启动、onInstalled、onStartup 三处幂等执行同一维护：
+  // 缺失则重建 sweep alarm（不会创建第二个），并立即 sweep 过期正文。
+  const maintenance = () =>
+    runStartupMaintenance({
+      alarms: browser.alarms,
+      sweep: () => service.sweepExpired(),
+      syncContentScript: async () => syncCswRegistration(await store.loadConfig()),
+    });
+  void maintenance();
+  browser.runtime.onInstalled.addListener(() => void maintenance());
+  browser.runtime.onStartup.addListener(() => void maintenance());
   browser.alarms.onAlarm.addListener((alarm) => {
-    if (alarm.name === SWEEP_ALARM) void service.sweepExpired();
+    if (alarm.name === SWEEP_ALARM_NAME) void service.sweepExpired();
   });
 });

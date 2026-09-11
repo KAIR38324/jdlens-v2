@@ -5,8 +5,11 @@
  * 职责：
  * 1. 只接受 origin/来源窗口均等于本页的消息；
  * 2. handoff-ready → 严格信封校验 + handoffId 与 URL 一致 → 代 PAGE 向 BG
- *    请求记录 → 回 deliver（challenge 原样回显）或 unavailable（不含 payload）；
- * 3. handoff-accept / handoff-cancel → 严格信封校验 → 连同 challenge 转发 BG；
+ *    请求记录（携带 challenge，BG 据此原子预留 owner）→ 回 deliver
+ *    （challenge 原样回显）或 unavailable（不含 payload）；
+ * 3. handoff-accept / handoff-cancel → 严格信封校验 → 转发 BG 终局 →
+ *    把 BG 的确定性结果以 handoff-final-ack 回传给 PAGE（M5-FE-A01：
+ *    页面必须等到终局 ack 才能宣称扩展侧已清除）；
  * 4. 其它消息一律静默忽略；畸形协议信封 fail closed（不回任何内容）。
  */
 import type { CapturePayload } from "@jdlens/contract-client/generated";
@@ -24,12 +27,19 @@ export type HandoffRequestResult =
   | { status: "deliver"; nonce: string; expiresAt: string; payload: CapturePayload }
   | { status: "unavailable"; reason: UnavailableReason };
 
+/** BG handoff-final 的应答形状（扩展内部消息，不是页面信封）。 */
+export type FinalForwardResult = { ok: true } | { ok: false; error?: string };
+
 export interface CswDeps {
   locationOrigin: string;
   /** 当前页面完整 URL（用于 handoffId 与 query 一致性校验）。 */
   pageUrl: string;
   postToPage: (envelope: Record<string, unknown>) => void;
-  requestHandoff: (handoffId: string, pageOrigin: string) => Promise<HandoffRequestResult>;
+  requestHandoff: (
+    handoffId: string,
+    pageOrigin: string,
+    challenge: string,
+  ) => Promise<HandoffRequestResult>;
   forwardFinal: (msg: {
     handoffId: string;
     nonce: string;
@@ -83,7 +93,11 @@ export function createCswMessageHandler(deps: CswDeps) {
       }
       if (urlHandoffId !== ready.handoffId) return;
 
-      const result = await deps.requestHandoff(ready.handoffId, deps.locationOrigin);
+      const result = await deps.requestHandoff(
+        ready.handoffId,
+        deps.locationOrigin,
+        ready.challenge,
+      );
       if (result.status === "unavailable") {
         postUnavailable(ready.handoffId, ready.challenge, result.reason);
         return;
@@ -109,12 +123,28 @@ export function createCswMessageHandler(deps: CswDeps) {
           : validateHandoffCancel(event.data);
       if (!valid) return;
       const final = event.data as unknown as { handoffId: string; nonce: string };
-      await deps.forwardFinal({
+      const outcome = kind === "handoff-accept" ? ("accept" as const) : ("cancel" as const);
+      const result = (await deps.forwardFinal({
         handoffId: final.handoffId,
         nonce: final.nonce,
-        outcome: kind === "handoff-accept" ? "accept" : "cancel",
+        outcome,
         challenge: answeredChallenges.get(final.handoffId) ?? null,
-      });
+      })) as FinalForwardResult | undefined;
+      // M5-FE-A01：把 BG 的确定性终局结果回传页面；ack 在 postMessage 层
+      // 丢失时由页面侧重试（BG 终局幂等）。
+      const ack: Record<string, unknown> = {
+        kind: "handoff-final-ack",
+        source: CSW_SOURCE,
+        version: CSW_VERSION,
+        handoffId: final.handoffId,
+        nonce: final.nonce,
+        outcome,
+        ok: result?.ok === true,
+      };
+      if (result && result.ok !== true && typeof result.error === "string") {
+        ack["error"] = result.error;
+      }
+      deps.postToPage(ack);
       return;
     }
   };

@@ -15,7 +15,7 @@ export type ExtMessage =
   | { type: "jdlens-ext/create-handoff"; payload: CapturePayload }
   | { type: "jdlens-ext/discard-handoff"; handoffId: string }
   | { type: "jdlens-ext/reopen-handoff"; handoffId: string }
-  | { type: "jdlens-ext/handoff-request"; handoffId: string; pageOrigin: string }
+  | { type: "jdlens-ext/handoff-request"; handoffId: string; pageOrigin: string; challenge: string }
   | {
       type: "jdlens-ext/handoff-final";
       handoffId: string;

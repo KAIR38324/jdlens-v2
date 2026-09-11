@@ -12,7 +12,8 @@
 - 扩展存储（`chrome.storage.local`）：
   - `jdlens.config`：`{ webOrigin, devLoopbackAcknowledged }`。
   - `jdlens.handoffs`：`Record<handoffId, ExtensionHandoff>`（冻结 Schema，`consumedAt: null` 表示未消费）。
-  - `jdlens.tombstones`：`Record<handoffId, { outcome: "consumed" | "cancelled" | "expired", at: string }>`——payload 清除后的短期墓碑，用于对重放给出准确拒绝原因；随 TTL 扫描一并清除。
+  - `jdlens.tombstones`：`Record<handoffId, { outcome: "consumed" | "cancelled" | "expired", at: string, nonce?: string }>`——payload 清除后的短期墓碑，用于对重放给出准确拒绝原因；随 TTL 扫描一并清除。`nonce` 仅 consumed/cancelled 墓碑携带，用于终局 ack 丢失后的幂等重试确认（见 §4.6）。
+  - `jdlens.reservations`：`Record<handoffId, { ownerTabId, pageOrigin, challenge, at }>`——首次合法 deliver 的原子预留（见 §4.2）。record 本体严格匹配冻结 Schema（`additionalProperties: false`），预留信息因此放在独立键。
 - Web 侧不持久化任何 handoff 数据；payload 只在确认后进入 IndexedDB JD 库。
 
 ## 2. 抓取与首次确认（扩展内）
@@ -35,13 +36,15 @@
 所有信封携带 `source: "jdlens-extension"` 与 `version: 1`，按键集合严格校验（等价 `additionalProperties: false`，未知字段即拒绝）。
 
 1. PAGE 挂载后生成 `challenge`（32 位 hex，一次性），广播 `{kind:"handoff-ready", handoffId, challenge}`（targetOrigin = 自身 origin）。
-2. CSW 校验：`event.origin === location.origin`、信封合法、`handoffId` 与 URL 一致；加载记录并检查：存在、`targetOrigin === location.origin`、`consumedAt === null`、未过期、未墓碑化。失败 → 回 `{kind:"handoff-unavailable", handoffId, challenge, reason: "not-found"|"consumed"|"cancelled"|"expired"|"origin-mismatch"}`（**不含 payload**）。
+2. CSW 校验：`event.origin === location.origin`、信封合法、`handoffId` 与 URL 一致；连同 challenge 代 PAGE 向 BG 请求记录。BG 在**串行生命周期**（同一 promise 链互斥，覆盖 create/resolve/finalize/discard/reopen/sweep）内检查：墓碑优先于可疑 payload（record 与墓碑同存时先物理清除 record 再按墓碑拒绝）、存在、`targetOrigin === location.origin`、`consumedAt === null`、未过期。失败 → 回 `{kind:"handoff-unavailable", handoffId, challenge, reason: "not-found"|"consumed"|"cancelled"|"expired"|"origin-mismatch"|"reserved"}`（**不含 payload**）。
+   - **原子预留（M5-FE-A01）**：首个合法请求在同一串行段内写入 `jdlens.reservations[handoffId] = { ownerTabId: "tab:<sender.tab.id>", pageOrigin, challenge, at }`；此后其他 owner（另一 tab/页面）的请求一律 `reserved` 拒绝，同一 owner 幂等返回 deliver（页面重载/challenge 轮换不受影响）。单次消费由此在**交付时**而非终局时建立。
+   - **过期即清除（M5-FE-A02）**：resolve/reopen/finalize 发现过期记录时，在同一串行段内物理删除 payload 与预留、写 expired 墓碑后才返回。
 3. 通过 → CSW 回 `{kind:"handoff-deliver", handoffId, challenge, nonce, expiresAt, payload}`（challenge 原样回显，绑定本次页面请求；`expiresAt` 随信封携带，供 PAGE 做 TTL 校验）。
 4. PAGE 校验 deliver：origin/来源窗口、`challenge` 匹配未决值、`handoffId` 匹配、nonce 格式、`payload` 通过冻结 `CapturePayload` 校验、`expiresAt` 未过。全部通过才展示**第二次确认页**（完整正文可见，公司/岗位可改）。
-5. 用户在 PAGE 确认 → 经 BusinessGateway 创建 JD（`sourceType: "extension"`，走既有去重门）→ 成功后发 `{kind:"handoff-accept", handoffId, nonce}`；用户取消 → `{kind:"handoff-cancel", handoffId, nonce}`。
-6. CSW 将 accept/cancel 连同 challenge 转发 BG；BG 核对 `nonce === record.nonce`、`handoffId` 匹配、未消费、未过期 → 删除 payload 记录并写墓碑；校验失败一律忽略。
-7. 重放：deliver 之后记录已删，后续 ready 一律收到 `unavailable`（墓碑区分 consumed/cancelled/expired）。**单次消费**由此保证。
-8. 超时：PAGE 等待 deliver 超过 20s → 显示「未收到扩展交接」与排查指引；BG 侧 TTL 到期由 `chrome.alarms` 扫描清除并写墓碑。
+5. 用户在 PAGE 确认 → **先重查 TTL**（已过期则不落库、不发起终局，展示诚实过期页）→ 经 BusinessGateway 创建 JD（`sourceType: "extension"`，走既有去重门）→ 成功后发 `{kind:"handoff-accept", handoffId, nonce}`；用户取消 → `{kind:"handoff-cancel", handoffId, nonce}`。
+6. CSW 将 accept/cancel 连同 challenge 转发 BG；BG 核对 `nonce === record.nonce`、`handoffId` 匹配、未消费、未过期 → 物理删除 payload 与预留并写携带 nonce 的墓碑；随后 CSW 把 BG 结果以 `{kind:"handoff-final-ack", handoffId, nonce, outcome, ok, error?}` 回传 PAGE。**终局幂等**：ack 丢失后 PAGE 以同 nonce 同 outcome 重发，BG 凭墓碑 nonce 判定已成功并重新 ack `ok`。
+7. PAGE 只有收到 `ok` ack 才宣称「扩展侧已清除」；确定性拒绝（如 expired）时回滚刚创建的 JD 并如实提示（终局拒绝不得产生 JD）；ack 超时（重发 3 次仍无应答）按**未知**处理——保留 JD、明确标注「扩展确认状态未知」并提供安全重试（幂等）。重放：deliver/终局之后记录已删，后续 ready 一律收到 `unavailable`（墓碑区分 consumed/cancelled/expired）。
+8. 超时：PAGE 等待 deliver 超过 20s → 显示「未收到扩展交接」与排查指引；BG 侧 TTL 到期由 `chrome.alarms` 扫描**物理清除**并写墓碑。alarm 在 SW 启动、onInstalled、onStartup 三处幂等核对/重建，且每次启动立即执行一次 sweep（M5-FE-A02）。
 9. Web 未打开/不可达：记录保留至 TTL（popup 展示「待交接」列表，可重开或放弃）；扩展**绝不**自行在 Web 建档。
 
 ## 5. 安全不变量

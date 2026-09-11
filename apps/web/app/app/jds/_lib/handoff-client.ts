@@ -9,7 +9,12 @@
  *   任一不符即拒绝，绝不把内容交给 UI）；
  * 3. 收到 unavailable → onUnavailable(reason)；超时 → onTimeout（可 retry
  *   重新生成 challenge 并再次广播 ready）；
- * 4. 用户决策后 sendAccept / sendCancel（携带 deliver 的 nonce）。
+ * 4. 用户决策后 sendAccept / sendCancel（携带 deliver 的 nonce）并等待
+ *   BG 经 CSW 回传的终局 ack（M5-FE-A01）：
+ *   - 发送前重新检查 TTL（过期则不发送、按 expired 返回）；
+ *   - ack 携带 handoffId+nonce+outcome 匹配才采信；
+ *   - ack 丢失/超时自动重发同一终局（BG 幂等，重复 accept 安全）；
+ *   - 重试耗尽返回 ack-timeout —— 调用方不得据此宣称「扩展已清除」。
  *
  * challenge / handoffId 不匹配的合法信封一律静默忽略（可能是上一轮广播的迟到
  * 应答），不破坏进行中的重试。
@@ -27,6 +32,9 @@ import {
 } from "./handoff-envelope";
 
 export const HANDOFF_DELIVER_TIMEOUT_MS = 20_000;
+/** 终局 ack 单次等待窗口与最大尝试次数（M5-FE-A01）。 */
+export const HANDOFF_ACK_TIMEOUT_MS = 3_000;
+export const HANDOFF_ACK_MAX_ATTEMPTS = 3;
 
 export interface HandoffDelivery {
   handoffId: string;
@@ -34,6 +42,9 @@ export interface HandoffDelivery {
   expiresAt: string;
   payload: CapturePayload;
 }
+
+/** 终局结果：ok 来自 BG 确定性 ack；error 为 BG 拒绝原因或本地 ack-timeout。 */
+export type HandoffFinalResult = { ok: true } | { ok: false; error: string };
 
 export interface HandoffSessionHandlers {
   onDelivered: (delivery: HandoffDelivery) => void;
@@ -49,10 +60,13 @@ export interface HandoffSession {
   readonly challenge: string;
   /** 重新生成 challenge 并再次广播 ready、重启超时（超时后的「重试」按钮）。 */
   retry: () => void;
-  /** 用户确认保存成功之后调用；无 deliver 时是 no-op。 */
-  sendAccept: () => void;
-  /** 用户取消交接时调用；无 deliver 时是 no-op。 */
-  sendCancel: () => void;
+  /**
+   * 用户确认保存成功之后调用；发送前重查 TTL，等待终局 ack（自动重发）。
+   * 无 deliver 时返回 no-delivery。
+   */
+  sendAccept: () => Promise<HandoffFinalResult>;
+  /** 用户取消交接时调用；语义同 sendAccept。 */
+  sendCancel: () => Promise<HandoffFinalResult>;
   dispose: () => void;
 }
 
@@ -60,6 +74,8 @@ export interface HandoffSessionOptions {
   handoffId: string;
   handlers: HandoffSessionHandlers;
   timeoutMs?: number;
+  ackTimeoutMs?: number;
+  ackMaxAttempts?: number;
   now?: () => number;
   randomHex?: (byteLength: number) => string;
 }
@@ -73,6 +89,8 @@ function defaultRandomHex(byteLength: number): string {
 export function startHandoffSession(options: HandoffSessionOptions): HandoffSession {
   const { handoffId, handlers } = options;
   const timeoutMs = options.timeoutMs ?? HANDOFF_DELIVER_TIMEOUT_MS;
+  const ackTimeoutMs = options.ackTimeoutMs ?? HANDOFF_ACK_TIMEOUT_MS;
+  const ackMaxAttempts = options.ackMaxAttempts ?? HANDOFF_ACK_MAX_ATTEMPTS;
   const now = options.now ?? (() => Date.now());
   const randomHex = options.randomHex ?? defaultRandomHex;
 
@@ -81,6 +99,13 @@ export function startHandoffSession(options: HandoffSessionOptions): HandoffSess
   let delivered: HandoffDelivery | null = null;
   let settled = false;
   let disposed = false;
+
+  interface PendingFinal {
+    nonce: string;
+    outcome: "accept" | "cancel";
+    resolve: (result: HandoffFinalResult) => void;
+  }
+  let pendingFinal: PendingFinal | null = null;
 
   const clearTimer = () => {
     if (timer !== null) {
@@ -105,13 +130,32 @@ export function startHandoffSession(options: HandoffSessionOptions): HandoffSess
   };
 
   const onMessage = (event: MessageEvent) => {
-    if (disposed || settled) return;
+    if (disposed) return;
     // ADR §4.4：origin 与来源窗口必须匹配本页自身。
     if (event.origin !== window.location.origin) return;
     if (event.source !== window) return;
     if (!isHandoffMessage(event.data)) return;
 
     const parsed = parseIncomingEnvelope(event.data);
+
+    // 终局 ack 在 settle 之后仍会到达：按 handoffId + nonce + outcome 精确
+    // 匹配未决终局；不匹配的一律静默忽略（迟到/无关应答）。
+    if (parsed.type === "final-ack") {
+      const ack = parsed.envelope;
+      if (
+        pendingFinal &&
+        ack.handoffId === handoffId &&
+        ack.nonce === pendingFinal.nonce &&
+        ack.outcome === pendingFinal.outcome
+      ) {
+        const pending = pendingFinal;
+        pendingFinal = null;
+        pending.resolve(ack.ok ? { ok: true } : { ok: false, error: ack.error ?? "rejected" });
+      }
+      return;
+    }
+
+    if (settled) return;
     if (parsed.type === "outgoing") return;
     if (parsed.type === "invalid") {
       settle();
@@ -160,6 +204,57 @@ export function startHandoffSession(options: HandoffSessionOptions): HandoffSess
     handlers.onDelivered(delivered);
   };
 
+  const sendFinal = (outcome: "accept" | "cancel"): Promise<HandoffFinalResult> => {
+    if (disposed) return Promise.resolve({ ok: false, error: "disposed" });
+    if (!delivered) return Promise.resolve({ ok: false, error: "no-delivery" });
+    if (pendingFinal) return Promise.resolve({ ok: false, error: "busy" });
+
+    const current = delivered;
+    // M5-FE-A01：发送前重新检查 TTL —— 已过期的交接不再发起终局，
+    // 调用方据此拒绝落库（deliver 后过期不得产生 JD）。
+    if (Date.parse(current.expiresAt) <= now()) {
+      return Promise.resolve({ ok: false, error: "expired" });
+    }
+
+    const build = outcome === "accept" ? buildAcceptEnvelope : buildCancelEnvelope;
+
+    return new Promise<HandoffFinalResult>((resolve) => {
+      let attempts = 0;
+      let ackTimer: ReturnType<typeof setTimeout> | null = null;
+
+      const finish = (result: HandoffFinalResult) => {
+        if (ackTimer !== null) clearTimeout(ackTimer);
+        resolve(result);
+      };
+
+      pendingFinal = {
+        nonce: current.nonce,
+        outcome,
+        resolve: finish,
+      };
+
+      const attempt = () => {
+        attempts += 1;
+        window.postMessage(
+          build(current.handoffId, current.nonce),
+          window.location.origin,
+        );
+        ackTimer = setTimeout(() => {
+          ackTimer = null;
+          if (!pendingFinal || disposed) return;
+          if (attempts >= ackMaxAttempts) {
+            pendingFinal = null;
+            // 不确定性出口：ack 丢失 ≠ 失败，调用方必须按未知处理。
+            resolve({ ok: false, error: "ack-timeout" });
+            return;
+          }
+          attempt(); // ack 丢失：重发同一终局（BG 幂等）。
+        }, ackTimeoutMs);
+      };
+      attempt();
+    });
+  };
+
   window.addEventListener("message", onMessage);
   broadcastReady();
 
@@ -172,23 +267,16 @@ export function startHandoffSession(options: HandoffSessionOptions): HandoffSess
       if (disposed || settled) return;
       broadcastReady();
     },
-    sendAccept() {
-      if (disposed || !delivered) return;
-      window.postMessage(
-        buildAcceptEnvelope(delivered.handoffId, delivered.nonce),
-        window.location.origin,
-      );
-    },
-    sendCancel() {
-      if (disposed || !delivered) return;
-      window.postMessage(
-        buildCancelEnvelope(delivered.handoffId, delivered.nonce),
-        window.location.origin,
-      );
-    },
+    sendAccept: () => sendFinal("accept"),
+    sendCancel: () => sendFinal("cancel"),
     dispose() {
       disposed = true;
       clearTimer();
+      if (pendingFinal) {
+        const pending = pendingFinal;
+        pendingFinal = null;
+        pending.resolve({ ok: false, error: "disposed" });
+      }
       window.removeEventListener("message", onMessage);
     },
   };

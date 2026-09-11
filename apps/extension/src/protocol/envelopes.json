@@ -87,10 +87,30 @@
         },
         "challenge": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
         "reason": {
-          "enum": ["not-found", "consumed", "cancelled", "expired", "origin-mismatch"]
+          "enum": ["not-found", "consumed", "cancelled", "expired", "origin-mismatch", "reserved"]
         }
       },
       "required": ["kind", "source", "version", "handoffId", "challenge", "reason"]
+    },
+    "handoff-final-ack": {
+      "$id": "https://jdlens.local/extension/envelopes/handoff-final-ack.schema.json",
+      "title": "HandoffFinalAckEnvelope",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "const": "handoff-final-ack" },
+        "source": { "const": "jdlens-extension" },
+        "version": { "const": 1 },
+        "handoffId": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+        },
+        "nonce": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+        "outcome": { "enum": ["accept", "cancel"] },
+        "ok": { "type": "boolean" },
+        "error": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["kind", "source", "version", "handoffId", "nonce", "outcome", "ok"]
     }
   }
 }

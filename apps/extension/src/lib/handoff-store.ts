@@ -1,8 +1,12 @@
 /**
  * chrome.storage.local 上的 handoff 持久化（ADR §1）：
- * - `jdlens.config`     → { webOrigin, devLoopbackAcknowledged }
- * - `jdlens.handoffs`   → Record<handoffId, ExtensionHandoff>（冻结 Schema）
- * - `jdlens.tombstones` → Record<handoffId, Tombstone>（payload 清除后的短期墓碑）
+ * - `jdlens.config`       → { webOrigin, devLoopbackAcknowledged }
+ * - `jdlens.handoffs`     → Record<handoffId, ExtensionHandoff>（冻结 Schema）
+ * - `jdlens.tombstones`   → Record<handoffId, Tombstone>（payload 清除后的短期墓碑）
+ * - `jdlens.reservations` → Record<handoffId, Reservation>（首次 deliver 的原子预留）
+ *
+ * record 本体必须严格匹配冻结 ExtensionHandoff Schema（additionalProperties:
+ * false），因此预留信息放在独立键，不混入 record（M5-FE-A01）。
  *
  * 存储区通过 StorageAreaLike 注入，测试可用内存实现，BG 用 chrome.storage.local。
  */
@@ -21,6 +25,23 @@ export interface ExtensionHandoffRecord {
 export interface Tombstone {
   outcome: "consumed" | "cancelled" | "expired";
   at: string;
+  /**
+   * 终局 nonce（仅 consumed/cancelled 墓碑携带）：ack 丢失后页面用同一 nonce
+   * 重试终局时，BG 据此判定幂等成功并重新给出 ack（M5-FE-A01）。
+   */
+  nonce?: string;
+}
+
+/**
+ * 首次合法 deliver 的原子预留（M5-FE-A01）：owner 由 BG 以消息发送者的
+ * tabId + pageOrigin 确定，同一 tab 重载（challenge 轮换）仍可幂等取回，
+ * 其他 tab/页面的 resolve 一律拒绝（reserved）。
+ */
+export interface Reservation {
+  ownerTabId: string;
+  pageOrigin: string;
+  challenge: string;
+  at: string;
 }
 
 export interface StorageAreaLike {
@@ -31,6 +52,7 @@ export interface StorageAreaLike {
 export const CONFIG_KEY = "jdlens.config";
 export const HANDOFFS_KEY = "jdlens.handoffs";
 export const TOMBSTONES_KEY = "jdlens.tombstones";
+export const RESERVATIONS_KEY = "jdlens.reservations";
 
 export interface StoredConfig {
   webOrigin: string;
@@ -112,6 +134,47 @@ export class HandoffStore {
       }
     }
     if (removed > 0) await this.area.set({ [TOMBSTONES_KEY]: tombstones });
+    return removed;
+  }
+
+  private async loadReservations(): Promise<Record<string, Reservation>> {
+    const raw = await this.area.get(RESERVATIONS_KEY);
+    return (raw[RESERVATIONS_KEY] as Record<string, Reservation> | undefined) ?? {};
+  }
+
+  async getReservation(handoffId: string): Promise<Reservation | null> {
+    return (await this.loadReservations())[handoffId] ?? null;
+  }
+
+  async putReservation(handoffId: string, reservation: Reservation): Promise<void> {
+    const reservations = await this.loadReservations();
+    reservations[handoffId] = reservation;
+    await this.area.set({ [RESERVATIONS_KEY]: reservations });
+  }
+
+  async deleteReservation(handoffId: string): Promise<void> {
+    const reservations = await this.loadReservations();
+    if (handoffId in reservations) {
+      delete reservations[handoffId];
+      await this.area.set({ [RESERVATIONS_KEY]: reservations });
+    }
+  }
+
+  /** sweep 用：删除没有对应 handoff 记录的孤儿预留，返回清理数。 */
+  async pruneOrphanReservations(): Promise<number> {
+    const [reservations, handoffs, tombstones] = await Promise.all([
+      this.loadReservations(),
+      this.loadHandoffs(),
+      this.loadTombstones(),
+    ]);
+    let removed = 0;
+    for (const id of Object.keys(reservations)) {
+      if (!(id in handoffs) || id in tombstones) {
+        delete reservations[id];
+        removed += 1;
+      }
+    }
+    if (removed > 0) await this.area.set({ [RESERVATIONS_KEY]: reservations });
     return removed;
   }
 }

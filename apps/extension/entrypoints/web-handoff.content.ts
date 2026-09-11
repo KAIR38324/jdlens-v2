@@ -14,11 +14,12 @@ export default defineContentScript({
       locationOrigin: window.location.origin,
       pageUrl: window.location.href,
       postToPage: (envelope) => window.postMessage(envelope, window.location.origin),
-      requestHandoff: (handoffId, pageOrigin) =>
+      requestHandoff: (handoffId, pageOrigin, challenge) =>
         browser.runtime.sendMessage({
           type: "jdlens-ext/handoff-request",
           handoffId,
           pageOrigin,
+          challenge,
         }) as Promise<HandoffRequestResult>,
       forwardFinal: (msg) =>
         browser.runtime.sendMessage({ type: "jdlens-ext/handoff-final", ...msg }) as Promise<unknown>,

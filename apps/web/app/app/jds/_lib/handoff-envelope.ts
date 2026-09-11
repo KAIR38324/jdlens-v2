@@ -27,6 +27,8 @@ export const HANDOFF_UNAVAILABLE_REASONS = [
   "cancelled",
   "expired",
   "origin-mismatch",
+  /** M5-FE-A01：交接已被另一页面/tab 原子预留（单次消费边界）。 */
+  "reserved",
 ] as const;
 
 export type HandoffUnavailableReason = (typeof HANDOFF_UNAVAILABLE_REASONS)[number];
@@ -95,8 +97,25 @@ export interface HandoffUnavailableEnvelope {
   reason: HandoffUnavailableReason;
 }
 
+/**
+ * M5-FE-A01 终局确认（CSW → PAGE）：BG 对 accept/cancel 的确定性结果。
+ * ok=false 时携带 error（expired / consumed / cancelled / nonce-mismatch /
+ * not-found 等）。ack 在 postMessage 层丢失时页面侧重试同一终局（BG 幂等）。
+ */
+export interface HandoffFinalAckEnvelope {
+  source: typeof HANDOFF_SOURCE;
+  version: typeof HANDOFF_VERSION;
+  kind: "handoff-final-ack";
+  handoffId: string;
+  nonce: string;
+  outcome: "accept" | "cancel";
+  ok: boolean;
+  error?: string;
+}
+
 const DELIVER_KEYS = ["source", "version", "kind", "handoffId", "challenge", "nonce", "expiresAt", "payload"];
 const UNAVAILABLE_KEYS = ["source", "version", "kind", "handoffId", "challenge", "reason"];
+const FINAL_ACK_KEYS = ["source", "version", "kind", "handoffId", "nonce", "outcome", "ok"];
 
 function hasExactKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
   const actual = Object.keys(value);
@@ -117,6 +136,7 @@ export function isHandoffMessage(data: unknown): boolean {
 export type IncomingParseResult =
   | { type: "deliver"; envelope: HandoffDeliverEnvelope }
   | { type: "unavailable"; envelope: HandoffUnavailableEnvelope }
+  | { type: "final-ack"; envelope: HandoffFinalAckEnvelope }
   /** PAGE 自己的出站信封回显（浏览器会把 window.postMessage 投递回本窗口）。 */
   | { type: "outgoing" }
   /** 带协议标记但未通过严格校验 —— 调用方须按 fail-closed 处理。 */
@@ -169,6 +189,21 @@ export function parseIncomingEnvelope(data: unknown): IncomingParseResult {
       return { type: "invalid", reason: "unavailable 信封字段类型不合法" };
     }
     return { type: "unavailable", envelope: record as unknown as HandoffUnavailableEnvelope };
+  }
+  if (kind === "handoff-final-ack") {
+    const keys = [...FINAL_ACK_KEYS, ...(typeof record["error"] === "string" ? ["error"] : [])];
+    if (!hasExactKeys(record, keys)) {
+      return { type: "invalid", reason: "final-ack 信封字段集合不合法" };
+    }
+    if (
+      !isString(record["handoffId"]) ||
+      !isString(record["nonce"]) ||
+      (record["outcome"] !== "accept" && record["outcome"] !== "cancel") ||
+      typeof record["ok"] !== "boolean"
+    ) {
+      return { type: "invalid", reason: "final-ack 信封字段类型不合法" };
+    }
+    return { type: "final-ack", envelope: record as unknown as HandoffFinalAckEnvelope };
   }
   return { type: "invalid", reason: "未知信封类型" };
 }

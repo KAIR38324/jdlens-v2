@@ -328,3 +328,128 @@ describe("accept / cancel（ADR §4.5）", () => {
     session.dispose();
   });
 });
+
+describe("终局 ack（M5-FE-A01）", () => {
+  function finalAck(overrides: Record<string, unknown> = {}) {
+    return {
+      source: "jdlens-extension",
+      version: 1,
+      kind: "handoff-final-ack",
+      handoffId: HANDOFF_ID,
+      nonce: NONCE,
+      outcome: "accept",
+      ok: true,
+      ...overrides,
+    };
+  }
+
+  function deliveredSession(handlers = makeHandlers(), extra: Record<string, unknown> = {}) {
+    const session = startHandoffSession({
+      handoffId: HANDOFF_ID,
+      handlers,
+      ackTimeoutMs: 30,
+      ackMaxAttempts: 3,
+      ...extra,
+    });
+    dispatchFromCsw(deliverEnvelope(session.challenge));
+    postMessageSpy.mockClear();
+    return session;
+  }
+
+  it("accept ack 成功：匹配 handoffId+nonce+outcome 的 ok ack 使 sendAccept 收敛", async () => {
+    const session = deliveredSession();
+    const pending = session.sendAccept();
+    dispatchFromCsw(finalAck());
+    await expect(pending).resolves.toEqual({ ok: true });
+    session.dispose();
+  });
+
+  it("accept ack 拒绝：BG 确定性错误原样返回（如 expired）", async () => {
+    const session = deliveredSession();
+    const pending = session.sendAccept();
+    dispatchFromCsw(finalAck({ ok: false, error: "expired" }));
+    await expect(pending).resolves.toEqual({ ok: false, error: "expired" });
+    session.dispose();
+  });
+
+  it("ack 丢失：自动重发同一终局（幂等），重试期间到达的 ack 正常收敛", async () => {
+    const session = deliveredSession();
+    const pending = session.sendAccept();
+    // 第一次尝试的 ack 丢失 → 等待自动重发。
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    const acceptPosts = postMessageSpy.mock.calls.filter(
+      (call) => (call[0] as { kind?: string }).kind === "handoff-accept",
+    );
+    expect(acceptPosts.length).toBeGreaterThanOrEqual(2);
+    dispatchFromCsw(finalAck());
+    await expect(pending).resolves.toEqual({ ok: true });
+    session.dispose();
+  });
+
+  it("ack 全部丢失：重试耗尽返回 ack-timeout（不确定性出口，非失败断言）", async () => {
+    const session = deliveredSession();
+    const pending = session.sendAccept();
+    await expect(pending).resolves.toEqual({ ok: false, error: "ack-timeout" });
+    const acceptPosts = postMessageSpy.mock.calls.filter(
+      (call) => (call[0] as { kind?: string }).kind === "handoff-accept",
+    );
+    expect(acceptPosts).toHaveLength(3); // 1 次首发 + 2 次重发 = 3 次尝试
+    session.dispose();
+  });
+
+  it("不匹配的 ack（错 nonce / 错 outcome / 错 handoffId）被静默忽略", async () => {
+    const session = deliveredSession();
+    const pending = session.sendAccept();
+    dispatchFromCsw(finalAck({ nonce: "f".repeat(32) }));
+    dispatchFromCsw(finalAck({ outcome: "cancel" }));
+    dispatchFromCsw(finalAck({ handoffId: "66666666-6666-4666-8666-666666666666" }));
+    dispatchFromCsw(finalAck({ kind: "handoff-final-ack", extra: 1 })); // 畸形 → invalid，忽略
+    await expect(pending).resolves.toEqual({ ok: false, error: "ack-timeout" });
+    session.dispose();
+  });
+
+  it("发送前重查 TTL：deliver 后过期 → 不发送终局，直接返回 expired", async () => {
+    const nowRef = { value: Date.parse("2026-02-01T08:00:00Z") };
+    const handlers = makeHandlers();
+    const session = startHandoffSession({
+      handoffId: HANDOFF_ID,
+      handlers,
+      now: () => nowRef.value,
+    });
+    dispatchFromCsw(
+      deliverEnvelope(session.challenge, { expiresAt: "2026-02-01T08:10:00.000Z" }),
+    );
+    expect(handlers.onDelivered).toHaveBeenCalledTimes(1);
+    postMessageSpy.mockClear();
+
+    nowRef.value = Date.parse("2026-02-01T08:10:01Z"); // 已过有效期
+    await expect(session.sendAccept()).resolves.toEqual({ ok: false, error: "expired" });
+    await expect(session.sendCancel()).resolves.toEqual({ ok: false, error: "expired" });
+    const finalPosts = postMessageSpy.mock.calls.filter((call) =>
+      ["handoff-accept", "handoff-cancel"].includes(
+        (call[0] as { kind?: string }).kind ?? "",
+      ),
+    );
+    expect(finalPosts).toHaveLength(0); // 过期后不再发起任何终局
+    session.dispose();
+  });
+
+  it("dispose 使未决终局以 disposed 收敛（不悬挂）", async () => {
+    const session = deliveredSession();
+    const pending = session.sendAccept();
+    session.dispose();
+    await expect(pending).resolves.toEqual({ ok: false, error: "disposed" });
+  });
+
+  it("cancel ack 成功收敛；未 deliver 时返回 no-delivery", async () => {
+    const session = deliveredSession();
+    const pending = session.sendCancel();
+    dispatchFromCsw(finalAck({ outcome: "cancel" }));
+    await expect(pending).resolves.toEqual({ ok: true });
+
+    const idle = startHandoffSession({ handoffId: HANDOFF_ID, handlers: makeHandlers() });
+    await expect(idle.sendAccept()).resolves.toEqual({ ok: false, error: "no-delivery" });
+    idle.dispose();
+    session.dispose();
+  });
+});

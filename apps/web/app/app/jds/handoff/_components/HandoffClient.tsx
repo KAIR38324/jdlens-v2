@@ -24,9 +24,12 @@ type HandoffView =
   | { kind: "waiting"; timedOut: boolean }
   | { kind: "ready"; delivery: HandoffDelivery }
   | { kind: "saving"; delivery: HandoffDelivery }
-  | { kind: "success"; jdId: string; merged: boolean }
-  | { kind: "cancelled" }
+  /** `ackConfirmed` false = JD 已在库，但扩展侧终局 ack 未收到（状态未知）。 */
+  | { kind: "success"; jdId: string; merged: boolean; ackConfirmed: boolean }
+  | { kind: "cancelled"; ackConfirmed: boolean }
   | { kind: "unavailable"; reason: HandoffUnavailableReason }
+  /** deliver 后用户决策前本地发现已过 TTL：不得落库，扩展侧由 sweep 清除。 */
+  | { kind: "expired-local" }
   /** `delivery` 仅保存失败时存在，用于「重试保存」回到确认页。 */
   | { kind: "error"; error: HandoffErrorView; delivery?: HandoffDelivery };
 
@@ -75,6 +78,12 @@ const UNAVAILABLE_VIEW: Record<
     title: "交接来源地址不符",
     happened: "本次交接的目标地址与当前页面地址不一致，已按安全策略拒绝。",
     next: "请检查扩展设置中的 JDLens Web 地址是否与当前地址一致，然后重新发起交接。",
+  },
+  reserved: {
+    title: "交接已在另一个页面进行",
+    happened:
+      "本次交接已被另一个打开的交接页面预留。每次交接只能由一个页面接收，这是防止重复入库的安全设计。",
+    next: "请关闭本页，在最先打开的交接页面继续；或回到招聘页面重新发起交接。",
   },
 };
 
@@ -165,6 +174,12 @@ export function HandoffClient({
     }
   }, [view.kind]);
 
+  /** deliver 后、决策前的本地 TTL 重查（M5-FE-A01：deliver 后过期不得产生 JD）。 */
+  const isDeliveryExpired = useCallback(
+    (delivery: HandoffDelivery) => Date.parse(delivery.expiresAt) <= Date.now(),
+    [],
+  );
+
   const doCreate = useCallback(
     async (delivery: HandoffDelivery, editedTitle: string, editedCompany: string) => {
       const jd = buildJdFromHandoff({
@@ -178,16 +193,45 @@ export function HandoffClient({
       if (result.status !== "created") {
         throw new Error("相同 ID 的 JD 已存在");
       }
-      // ADR §4.5：只有建档成功才回 accept；失败时扩展保留 payload 直至 TTL。
-      sessionRef.current?.sendAccept();
-      toast({ message: "已保存 JD", tone: "success" });
-      setView({ kind: "success", jdId: result.entity.meta.id, merged: false });
+      const jdId = result.entity.meta.id;
+      // ADR §4.5 + M5-FE-A01：建档成功后回 accept 并等待扩展终局 ack。
+      const ack = await sessionRef.current?.sendAccept();
+      if (ack?.ok) {
+        toast({ message: "已保存 JD", tone: "success" });
+        setView({ kind: "success", jdId, merged: false, ackConfirmed: true });
+        return;
+      }
+      if (ack && !ack.ok && ack.error !== "ack-timeout" && ack.error !== "disposed") {
+        // 扩展确定性拒绝（过期/已取消/墓碑冲突）：交接已终结，不得留下
+        // 孤儿 JD —— 回滚刚才的建立，如实告知。
+        await gateway.remove("jds", jdId);
+        setView({
+          kind: "error",
+          error: {
+            title: "交接已失效，未保存",
+            happened: `扩展拒绝了本次交接的确认（${ack.error}）：交接可能已过期或在别处被处理。`,
+            safety:
+              "刚创建的 JD 已回滚删除，本地 JD 库没有残留；扩展侧的交接内容也已按安全策略终结。",
+            next: "如需接收该岗位，请回到招聘页面重新点击扩展图标发起交接。",
+            canRetrySave: false,
+          },
+        });
+        return;
+      }
+      // ack 未到达（ack-timeout/disposed）：JD 保留，但不得宣称扩展已清除。
+      toast({ message: "已保存 JD（扩展确认状态未知）", tone: "info" });
+      setView({ kind: "success", jdId, merged: false, ackConfirmed: false });
     },
     [gateway, toast],
   );
 
   const saveWithDedup = useCallback(
     async (delivery: HandoffDelivery, options: { skipDedup?: boolean } = {}) => {
+      // M5-FE-A01：保存前重查 TTL，deliver 后过期不再产生 JD。
+      if (isDeliveryExpired(delivery)) {
+        setView({ kind: "expired-local" });
+        return;
+      }
       setView({ kind: "saving", delivery });
       try {
         if (!options.skipDedup) {
@@ -217,7 +261,7 @@ export function HandoffClient({
         });
       }
     },
-    [gateway, title, company, doCreate],
+    [gateway, title, company, doCreate, isDeliveryExpired],
   );
 
   const resolveDuplicate = useCallback(
@@ -229,22 +273,65 @@ export function HandoffClient({
         setView({ kind: "ready", delivery });
         return;
       }
+      if (isDeliveryExpired(delivery)) {
+        setView({ kind: "expired-local" });
+        return;
+      }
       if (choice === "merge") {
-        // 内容已在 JD 库中：交接目的达成，按已消费通知扩展并落在已有 JD 上。
-        sessionRef.current?.sendAccept();
-        toast({ message: "已保留现有 JD，本次交接未另存", tone: "info" });
-        setView({ kind: "success", jdId: matches[0]!.jd.meta.id, merged: true });
+        // 内容已在 JD 库中：交接目的达成，按已消费通知扩展并等待 ack。
+        setView({ kind: "saving", delivery });
+        const ack = await sessionRef.current?.sendAccept();
+        const confirmed = ack?.ok === true;
+        if (!confirmed && ack && ack.error !== "ack-timeout" && ack.error !== "disposed") {
+          // 扩展确定性拒绝：内容本就在库中，无数据损失，如实说明。
+          toast({ message: "交接已在扩展侧终结（内容原本就已在 JD 库中）", tone: "info" });
+        } else {
+          toast({ message: "已保留现有 JD，本次交接未另存", tone: "info" });
+        }
+        setView({
+          kind: "success",
+          jdId: matches[0]!.jd.meta.id,
+          merged: true,
+          ackConfirmed: confirmed,
+        });
         return;
       }
       await saveWithDedup(delivery, { skipDedup: true });
     },
-    [pending, saveWithDedup, toast],
+    [pending, saveWithDedup, toast, isDeliveryExpired],
   );
 
-  const cancelHandoff = useCallback(() => {
-    sessionRef.current?.sendCancel();
-    setView({ kind: "cancelled" });
+  const cancelHandoff = useCallback(async () => {
+    const ack = await sessionRef.current?.sendCancel();
+    if (ack?.ok) {
+      setView({ kind: "cancelled", ackConfirmed: true });
+      return;
+    }
+    if (ack && !ack.ok && ack.error !== "ack-timeout" && ack.error !== "disposed") {
+      // 扩展确定性回应（如 expired/consumed）：交接在扩展侧已终结且正文
+      // 已按策略清除，本地本就无写入 —— 语义上等价于已取消。
+      setView({ kind: "cancelled", ackConfirmed: true });
+      return;
+    }
+    // ack 未到达：不得宣称扩展已清除。
+    setView({ kind: "cancelled", ackConfirmed: false });
   }, []);
+
+  /** ack 超时后的手动重试（终局幂等，重复发送安全）。 */
+  const retryFinalAck = useCallback(
+    async (kind: "accept" | "cancel") => {
+      const session = sessionRef.current;
+      if (!session) return;
+      const ack = kind === "accept" ? await session.sendAccept() : await session.sendCancel();
+      if (!ack.ok) return; // 仍未知/被拒绝：保持当前视图与文案不变。
+      setView((current) => {
+        if (current.kind === "success") return { ...current, ackConfirmed: true };
+        if (current.kind === "cancelled") return { ...current, ackConfirmed: true };
+        return current;
+      });
+    },
+    [],
+  );
 
   // ------------------------------------------------------------------
   // 渲染
@@ -265,13 +352,15 @@ export function HandoffClient({
           ? "交接完成"
           : view.kind === "cancelled"
             ? "交接已取消"
-            : view.kind === "unavailable"
-              ? UNAVAILABLE_VIEW[view.reason].title
-              : view.kind === "error"
-                ? view.error.title
-                : view.kind === "waiting" && view.timedOut
-                  ? "未收到扩展交接"
-                  : "接收扩展交接"}
+            : view.kind === "expired-local"
+              ? "交接已过期"
+              : view.kind === "unavailable"
+                ? UNAVAILABLE_VIEW[view.reason].title
+                : view.kind === "error"
+                  ? view.error.title
+                  : view.kind === "waiting" && view.timedOut
+                    ? "未收到扩展交接"
+                    : "接收扩展交接"}
       </h1>
 
       {view.kind === "connecting" ? (
@@ -389,7 +478,7 @@ export function HandoffClient({
               type="button"
               className="jd-btn jd-btn--secondary"
               disabled={saving}
-              onClick={cancelHandoff}
+              onClick={() => void cancelHandoff()}
             >
               取消
             </button>
@@ -400,10 +489,31 @@ export function HandoffClient({
       {view.kind === "success" ? (
         <section aria-label="交接完成" className="mt-6 space-y-4">
           <p role="status" className="text-sm text-ink-soft">
-            {view.merged
-              ? "JD 库中已有相同岗位，已保留现有记录；扩展侧已收到确认并清除交接内容。"
-              : "岗位已保存到本地 JD 库，扩展侧已收到确认并清除交接内容。本次交接已完成，不能重复使用。"}
+            {view.ackConfirmed
+              ? view.merged
+                ? "JD 库中已有相同岗位，已保留现有记录；扩展侧已收到确认并清除交接内容。"
+                : "岗位已保存到本地 JD 库，扩展侧已收到确认并清除交接内容。本次交接已完成，不能重复使用。"
+              : view.merged
+                ? "JD 库中已有相同岗位，已保留现有记录；但未收到扩展侧的清除确认——交接内容仍保留在扩展中，将在 10 分钟有效期后自动清除。"
+                : "岗位已保存到本地 JD 库；但未收到扩展侧的清除确认——交接内容仍保留在扩展中，将在 10 分钟有效期后自动清除。"}
           </p>
+          {!view.ackConfirmed ? (
+            <div className="jd-alert" data-tone="warning" role="alert">
+              <span className="jd-alert__label">扩展确认状态未知</span>
+              <p className="mt-1 text-sm">
+                本地数据不受影响；可重试确认扩展侧已清除本次交接（重试安全，不会重复保存）。
+              </p>
+              <div className="mt-3">
+                <button
+                  type="button"
+                  className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
+                  onClick={() => void retryFinalAck("accept")}
+                >
+                  重试扩展确认
+                </button>
+              </div>
+            </div>
+          ) : null}
           <div className="flex gap-3">
             <Link href={`/app/jds/${view.jdId}`} className="jd-btn jd-btn--primary">
               查看 JD
@@ -418,8 +528,38 @@ export function HandoffClient({
       {view.kind === "cancelled" ? (
         <section aria-label="交接已取消" className="mt-6 space-y-4">
           <p role="status" className="text-sm text-ink-soft">
-            已通知扩展取消本次交接，扩展侧的内容已清除，本地没有创建任何记录。
+            {view.ackConfirmed
+              ? "已通知扩展取消本次交接，扩展侧的内容已清除，本地没有创建任何记录。"
+              : "已发送取消请求，但未收到扩展侧的清除确认——交接内容仍保留在扩展中，将在 10 分钟有效期后自动清除；本地没有创建任何记录。"}
           </p>
+          {!view.ackConfirmed ? (
+            <div className="mt-3">
+              <button
+                type="button"
+                className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
+                onClick={() => void retryFinalAck("cancel")}
+              >
+                重试扩展确认
+              </button>
+            </div>
+          ) : null}
+          <Link href="/app/jds" className="jd-btn jd-btn--secondary">
+            返回 JD 库
+          </Link>
+        </section>
+      ) : null}
+
+      {view.kind === "expired-local" ? (
+        <section aria-label="交接已过期" className="mt-6 space-y-4">
+          <div className="jd-alert" data-tone="danger" role="alert">
+            <span className="jd-alert__label">交接已超过 10 分钟有效期</span>
+            <p className="mt-1 text-sm">
+              本次交接在确认前已超过有效期，为安全起见不能再保存，本地没有创建任何记录。
+            </p>
+            <p className="mt-1 text-sm">
+              扩展侧将不再接受本次交接的确认，残留内容会由扩展自动清除。
+            </p>
+          </div>
           <Link href="/app/jds" className="jd-btn jd-btn--secondary">
             返回 JD 库
           </Link>
@@ -466,7 +606,7 @@ export function HandoffClient({
               <button
                 type="button"
                 className="jd-btn jd-btn--secondary"
-                onClick={cancelHandoff}
+                onClick={() => void cancelHandoff()}
               >
                 取消交接
               </button>

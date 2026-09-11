@@ -8,12 +8,14 @@
  * 且 origin 同源，与真实 CSW 应答走完全相同的校验路径。
  *
  * 覆盖：
- * 1. deliver → 第二次确认（可编辑标题）→ 保存 → accept 信封 + IndexedDB 落库
- *    （sourceType=extension、编辑后标题、sourceUrl/rawText 一致）；
+ * 1. deliver → 第二次确认（可编辑标题）→ 保存 → accept 信封 → 终局 ack 后
+ *    才展示完成态 + IndexedDB 落库（sourceType=extension、编辑后标题、
+ *    sourceUrl/rawText 一致）（M5-FE-A01）；
  * 2. unavailable(consumed)（重放/已消费）→ 诚实提示，零写入；
- * 3. 取消 → cancel 信封携带 deliver nonce，零写入；
+ * 3. 取消 → cancel 信封携带 deliver nonce → cancel ack 后展示已取消，零写入；
  * 4. 过期 deliver → fail-closed 安全校验错误，零写入；
- * 5. 非法 handoffId → 链接无效错误页。
+ * 5. 非法 handoffId → 链接无效错误页；
+ * 6. accept 被扩展确定性拒绝（expired）→ 刚创建的 JD 回滚删除（M5-FE-A01）。
  */
 import { expect, test, type Page } from "@playwright/test";
 import { watchConsoleErrors } from "./helpers";
@@ -127,6 +129,44 @@ async function postUnavailable(
   }, options);
 }
 
+/** 模拟 CSW 回传 BG 终局 ack（M5-FE-A01）。 */
+async function postFinalAck(
+  page: Page,
+  options: { handoffId: string; nonce: string; outcome: "accept" | "cancel"; ok: boolean; error?: string },
+) {
+  await page.evaluate((opts) => {
+    window.postMessage(
+      {
+        source: "jdlens-extension",
+        version: 1,
+        kind: "handoff-final-ack",
+        handoffId: opts.handoffId,
+        nonce: opts.nonce,
+        outcome: opts.outcome,
+        ok: opts.ok,
+        ...(opts.error ? { error: opts.error } : {}),
+      },
+      window.location.origin,
+    );
+  }, options);
+}
+
+/** 等页面发出指定 outcome 的终局信封，返回其 nonce。 */
+async function awaitFinalEnvelope(
+  page: Page,
+  handoffId: string,
+  kind: "handoff-accept" | "handoff-cancel",
+): Promise<string> {
+  await expect
+    .poll(async () => {
+      const envelopes = await outgoingEnvelopes(page);
+      return envelopes.find((m) => m.kind === kind && m.handoffId === handoffId)?.nonce;
+    })
+    .toBeTruthy();
+  const envelopes = await outgoingEnvelopes(page);
+  return envelopes.find((m) => m.kind === kind && m.handoffId === handoffId)!.nonce!;
+}
+
 /** 读取业务库 jds 全部行（Dexie 平铺行形状：实体字段 + meta 字段顶层展开）。 */
 async function readJdRows(page: Page): Promise<Record<string, unknown>[]> {
   return page.evaluate(async () => {
@@ -171,12 +211,12 @@ test.describe("F08 扩展交接接收页", () => {
     await titleInput.fill("高级前端工程师（已确认）");
 
     await page.getByRole("button", { name: "保存到 JD 库" }).click();
-    await expect(page.getByRole("heading", { name: "交接完成" })).toBeVisible();
 
-    // accept 信封携带 deliver 的 nonce（单次消费语义）。
-    const accepts = (await outgoingEnvelopes(page)).filter((m) => m.kind === "handoff-accept");
-    expect(accepts).toHaveLength(1);
-    expect(accepts[0]).toMatchObject({ handoffId, nonce: "ab".repeat(16) });
+    // M5-FE-A01：页面等待终局 ack 才展示完成态 —— 模拟 CSW 回传 BG 确认。
+    const acceptNonce = await awaitFinalEnvelope(page, handoffId, "handoff-accept");
+    expect(acceptNonce).toBe("ab".repeat(16));
+    await postFinalAck(page, { handoffId, nonce: acceptNonce, outcome: "accept", ok: true });
+    await expect(page.getByRole("heading", { name: "交接完成" })).toBeVisible();
 
     // IndexedDB 真实落库。
     const rows = await readJdRows(page);
@@ -216,11 +256,31 @@ test.describe("F08 扩展交接接收页", () => {
     await expect(page.getByRole("button", { name: "保存到 JD 库" })).toBeVisible();
 
     await page.getByRole("button", { name: "取消", exact: true }).click();
+    const cancelNonce = await awaitFinalEnvelope(page, handoffId, "handoff-cancel");
+    expect(cancelNonce).toBe("ab".repeat(16));
+    await postFinalAck(page, { handoffId, nonce: cancelNonce, outcome: "cancel", ok: true });
     await expect(page.getByRole("heading", { name: "交接已取消" })).toBeVisible();
 
-    const cancels = (await outgoingEnvelopes(page)).filter((m) => m.kind === "handoff-cancel");
-    expect(cancels).toHaveLength(1);
-    expect(cancels[0]).toMatchObject({ handoffId, nonce: "ab".repeat(16) });
+    expect(await readJdRows(page)).toHaveLength(0);
+  });
+
+  test("accept 被扩展确定性拒绝（expired）：刚创建的 JD 回滚删除，如实提示", async ({
+    page,
+  }) => {
+    await installEnvelopeTap(page);
+    const handoffId = crypto.randomUUID();
+    await page.goto(`/app/jds/handoff?handoffId=${handoffId}`);
+
+    const challenge = await awaitChallenge(page, handoffId);
+    await postDeliver(page, { handoffId, challenge, payload: makePayload() });
+    await expect(page.getByRole("button", { name: "保存到 JD 库" })).toBeVisible();
+    await page.getByRole("button", { name: "保存到 JD 库" }).click();
+
+    const nonce = await awaitFinalEnvelope(page, handoffId, "handoff-accept");
+    await postFinalAck(page, { handoffId, nonce, outcome: "accept", ok: false, error: "expired" });
+
+    await expect(page.getByRole("heading", { name: "交接已失效，未保存" })).toBeVisible();
+    // 终局拒绝不得产生 JD：刚创建的行已回滚。
     expect(await readJdRows(page)).toHaveLength(0);
   });
 
