@@ -439,6 +439,26 @@ describe("单次消费与原子预留（M5-FE-A01）", () => {
     });
   });
 
+  it("M5-FE-A02-E1：过期后首个到达的终局是 cancel —— 物理删除 payload/reservation、写 expired 墓碑后回 expired", async () => {
+    const nowRef = { value: T0 };
+    const gated = gatedArea();
+    const service = await createdService(nowRef, gated.area);
+    const deliver = await service.resolveHandoffRequest({ handoffId: UUID, ...PAGE_A });
+    expect(deliver.status).toBe("deliver");
+
+    nowRef.value = T0 + HANDOFF_TTL_MS + 1;
+    // Web 端过期 cancel 不做本地拦截（A02-E1），BG 必须先清除再回 expired。
+    expect(await service.finalizeHandoff({ handoffId: UUID, nonce: NONCE, outcome: "cancel" })).toEqual({
+      ok: false,
+      error: "expired",
+    });
+    const handoffs = gated.dump()[HANDOFFS_KEY] as Record<string, unknown>;
+    expect(handoffs?.[UUID]).toBeUndefined();
+    const store = new HandoffStore(gated.area);
+    expect(await store.getReservation(UUID)).toBeNull();
+    expect((await store.getTombstone(UUID))?.outcome).toBe("expired");
+  });
+
   it("预留随终局/放弃/sweep 清除，不留孤儿", async () => {
     const nowRef = { value: T0 };
     const gated = gatedArea();

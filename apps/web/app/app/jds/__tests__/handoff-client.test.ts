@@ -408,7 +408,7 @@ describe("终局 ack（M5-FE-A01）", () => {
     session.dispose();
   });
 
-  it("发送前重查 TTL：deliver 后过期 → 不发送终局，直接返回 expired", async () => {
+  it("发送前重查 TTL：deliver 后过期 → accept 不发送直接返回 expired（fail closed）", async () => {
     const nowRef = { value: Date.parse("2026-02-01T08:00:00Z") };
     const handlers = makeHandlers();
     const session = startHandoffSession({
@@ -424,13 +424,76 @@ describe("终局 ack（M5-FE-A01）", () => {
 
     nowRef.value = Date.parse("2026-02-01T08:10:01Z"); // 已过有效期
     await expect(session.sendAccept()).resolves.toEqual({ ok: false, error: "expired" });
-    await expect(session.sendCancel()).resolves.toEqual({ ok: false, error: "expired" });
     const finalPosts = postMessageSpy.mock.calls.filter((call) =>
       ["handoff-accept", "handoff-cancel"].includes(
         (call[0] as { kind?: string }).kind ?? "",
       ),
     );
-    expect(finalPosts).toHaveLength(0); // 过期后不再发起任何终局
+    expect(finalPosts).toHaveLength(0); // 过期后不再发起 accept 终局
+    session.dispose();
+  });
+
+  it("M5-FE-A02-E1：deliver 后过期再 cancel 仍发送 handoff-cancel，BG expired ack 使终局收敛", async () => {
+    const nowRef = { value: Date.parse("2026-02-01T08:00:00Z") };
+    const handlers = makeHandlers();
+    const session = startHandoffSession({
+      handoffId: HANDOFF_ID,
+      handlers,
+      now: () => nowRef.value,
+      ackTimeoutMs: 30,
+      ackMaxAttempts: 3,
+    });
+    dispatchFromCsw(
+      deliverEnvelope(session.challenge, { expiresAt: "2026-02-01T08:10:00.000Z" }),
+    );
+    expect(handlers.onDelivered).toHaveBeenCalledTimes(1);
+    postMessageSpy.mockClear();
+
+    nowRef.value = Date.parse("2026-02-01T08:10:01Z"); // 已过有效期
+    const pending = session.sendCancel();
+    // 过期不拦截 cancel：确实向 BG 发出了 cleanup 请求（带原 handoffId/nonce）。
+    const { envelope } = lastBroadcast();
+    expect(envelope).toEqual({
+      source: "jdlens-extension",
+      version: 1,
+      kind: "handoff-cancel",
+      handoffId: HANDOFF_ID,
+      nonce: NONCE,
+    });
+    // BG 物理清除正文、写 expired 墓碑后回终局 ack → 原样收敛为 expired。
+    dispatchFromCsw(finalAck({ outcome: "cancel", ok: false, error: "expired" }));
+    await expect(pending).resolves.toEqual({ ok: false, error: "expired" });
+    // ack 已到达：不再重发。
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    const cancelPosts = postMessageSpy.mock.calls.filter(
+      (call) => (call[0] as { kind?: string }).kind === "handoff-cancel",
+    );
+    expect(cancelPosts).toHaveLength(1);
+    session.dispose();
+  });
+
+  it("M5-FE-A02-E1：过期 cancel 无 ack → 重试耗尽返回 ack-timeout（不得视为已清除）", async () => {
+    const nowRef = { value: Date.parse("2026-02-01T08:00:00Z") };
+    const handlers = makeHandlers();
+    const session = startHandoffSession({
+      handoffId: HANDOFF_ID,
+      handlers,
+      now: () => nowRef.value,
+      ackTimeoutMs: 30,
+      ackMaxAttempts: 3,
+    });
+    dispatchFromCsw(
+      deliverEnvelope(session.challenge, { expiresAt: "2026-02-01T08:10:00.000Z" }),
+    );
+    postMessageSpy.mockClear();
+
+    nowRef.value = Date.parse("2026-02-01T08:10:01Z");
+    const pending = session.sendCancel();
+    await expect(pending).resolves.toEqual({ ok: false, error: "ack-timeout" });
+    const cancelPosts = postMessageSpy.mock.calls.filter(
+      (call) => (call[0] as { kind?: string }).kind === "handoff-cancel",
+    );
+    expect(cancelPosts).toHaveLength(3); // 1 次首发 + 2 次重发
     session.dispose();
   });
 

@@ -105,10 +105,13 @@ export function HandoffClient({
   handoffId,
   gateway: injectedGateway,
   timeoutMs,
+  ackTimeoutMs,
 }: {
   handoffId: string | null;
   gateway?: BusinessGateway;
   timeoutMs?: number;
+  /** 终局 ack 单次等待窗口（测试注入；默认 3000ms，见 handoff-client）。 */
+  ackTimeoutMs?: number;
 }) {
   const toast = useToast();
   const gatewayRef = useRef<BusinessGateway | null>(null);
@@ -138,6 +141,7 @@ export function HandoffClient({
     const session = startHandoffSession({
       handoffId,
       timeoutMs,
+      ackTimeoutMs,
       handlers: {
         onDelivered: (delivery) => {
           setTitle(delivery.payload.title);
@@ -165,7 +169,7 @@ export function HandoffClient({
       sessionRef.current = null;
       session.dispose();
     };
-  }, [handoffId, timeoutMs]);
+  }, [handoffId, timeoutMs, ackTimeoutMs]);
 
   // 状态切换后把焦点移到主标题，屏幕阅读器可感知页面语境变化。
   useEffect(() => {
@@ -308,8 +312,9 @@ export function HandoffClient({
       return;
     }
     if (ack && !ack.ok && ack.error !== "ack-timeout" && ack.error !== "disposed") {
-      // 扩展确定性回应（如 expired/consumed）：交接在扩展侧已终结且正文
-      // 已按策略清除，本地本就无写入 —— 语义上等价于已取消。
+      // BG 可信终局 ack（如 expired/consumed，M5-FE-A02-E1：过期 cancel 也已
+      // 真正送达 BG，BG 物理清除正文并写墓碑后才回 ack）：交接在扩展侧已
+      // 终结且正文已按策略清除，本地本就无写入 —— 语义上等价于已取消。
       setView({ kind: "cancelled", ackConfirmed: true });
       return;
     }

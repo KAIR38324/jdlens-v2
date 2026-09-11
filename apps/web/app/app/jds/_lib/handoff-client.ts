@@ -11,9 +11,13 @@
  *   重新生成 challenge 并再次广播 ready）；
  * 4. 用户决策后 sendAccept / sendCancel（携带 deliver 的 nonce）并等待
  *   BG 经 CSW 回传的终局 ack（M5-FE-A01）：
- *   - 发送前重新检查 TTL（过期则不发送、按 expired 返回）；
+ *   - accept 发送前重新检查 TTL：过期则不发送、按 expired 返回（fail closed，
+ *     过期不得产生 JD）；
+ *   - cancel 不做本地 TTL 拦截（M5-FE-A02-E1）：deliver 后过期仍发送
+ *     handoff-cancel，由 BG 物理删除 payload/reservation、写 expired 墓碑
+ *     后回终局 ack；只有该可信 ack 能证明扩展侧已清除；
  *   - ack 携带 handoffId+nonce+outcome 匹配才采信；
- *   - ack 丢失/超时自动重发同一终局（BG 幂等，重复 accept 安全）；
+ *   - ack 丢失/超时自动重发同一终局（BG 幂等，重复 accept/cancel 安全）；
  *   - 重试耗尽返回 ack-timeout —— 调用方不得据此宣称「扩展已清除」。
  *
  * challenge / handoffId 不匹配的合法信封一律静默忽略（可能是上一轮广播的迟到
@@ -61,11 +65,15 @@ export interface HandoffSession {
   /** 重新生成 challenge 并再次广播 ready、重启超时（超时后的「重试」按钮）。 */
   retry: () => void;
   /**
-   * 用户确认保存成功之后调用；发送前重查 TTL，等待终局 ack（自动重发）。
+   * 用户确认保存成功之后调用；发送前重查 TTL（过期 accept fail closed，
+   * 不发送、不产生 JD），等待终局 ack（自动重发）。
    * 无 deliver 时返回 no-delivery。
    */
   sendAccept: () => Promise<HandoffFinalResult>;
-  /** 用户取消交接时调用；语义同 sendAccept。 */
+  /**
+   * 用户取消交接时调用；语义同 sendAccept，但不做本地 TTL 拦截
+   * （M5-FE-A02-E1）：过期仍发送 cancel，由 BG 清除后回终局 ack。
+   */
   sendCancel: () => Promise<HandoffFinalResult>;
   dispose: () => void;
 }
@@ -210,9 +218,12 @@ export function startHandoffSession(options: HandoffSessionOptions): HandoffSess
     if (pendingFinal) return Promise.resolve({ ok: false, error: "busy" });
 
     const current = delivered;
-    // M5-FE-A01：发送前重新检查 TTL —— 已过期的交接不再发起终局，
-    // 调用方据此拒绝落库（deliver 后过期不得产生 JD）。
-    if (Date.parse(current.expiresAt) <= now()) {
+    // M5-FE-A01：accept 发送前重新检查 TTL —— 已过期的交接不再发起 accept
+    // 终局，调用方据此拒绝落库（deliver 后过期不得产生 JD，fail closed）。
+    // M5-FE-A02-E1：cancel 不做本地 TTL 拦截 —— 过期仍向 BG 发送幂等
+    // cancel/cleanup 请求；BG 物理删除 payload/reservation、写 expired 墓碑
+    // 后回终局 ack，页面只凭该可信 ack 宣称「扩展侧已清除」。
+    if (outcome === "accept" && Date.parse(current.expiresAt) <= now()) {
       return Promise.resolve({ ok: false, error: "expired" });
     }
 
