@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { createHash } from "node:crypto";
 import { readFileSync as _readFileSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -274,14 +275,22 @@ test.describe("M3 视觉证据矩阵", () => {
 
 test.afterAll(async () => {
   if (process.env.RECORD_EVIDENCE !== "1") return;
-  // 证据清单（如实说明灰度为模拟）
+  // 证据清单（如实说明灰度为模拟），含逐文件条目供评审核对
+  const files: { path: string; bytes: number; sha256: string }[] = [];
+  const entries = (await readdir(EVIDENCE_DIR)).filter((name) => name !== "MANIFEST.json").sort();
+  for (const name of entries) {
+    const data = await readFile(resolve(EVIDENCE_DIR, name));
+    files.push({ path: name, bytes: data.length, sha256: createHash("sha256").update(data).digest("hex") });
+  }
   const manifest = {
     generatedAt: new Date().toISOString(),
     notes: [
       "灰度截图为 CSS filter grayscale(1) 模拟，真实打印机灰度光栅化列为人工走查项。",
       "PDF 渲染页 PNG 由 pdftoppm 从真实导出文件生成（见 pdf-*.png 与脚本记录）。",
       "perf.json 为性能预算测量（同目录）。",
+      "M3-FE-B3 披露：en-resume/mixed-resume 冻结 fixture 正文实为中文，en/mixed 维度验证的是语言元数据与渲染路径而非英文语料；契约冻结不可改 fixture，真英文语料矩阵随契约演进解决。",
     ],
+    files,
   };
   await writeFile(`${EVIDENCE_DIR}/MANIFEST.json`, JSON.stringify(manifest, null, 2));
 });

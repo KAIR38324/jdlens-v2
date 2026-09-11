@@ -4,9 +4,20 @@
  * - 成功 -> reviewable，候选/结果落入 payload draft 供刷新恢复；
  * - 部分失败/取消：保留已收到候选且 incomplete 诚实标记，绝不伪装成功；
  * - 入库必须显式勾选：逐题 create，失败候选保留并如实 X/Y；
- * - LOCAL_PERSIST 独立错误边界。
+ * - 入库必须显式勾选：M4-C3 单事务批量入库（任一失败全有或全无）；
+ * - LOCAL_PERSIST 独立错误边界；F14 离线前置不建任务行。
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// 离线前置检查的可控开关（默认在线；离线测试显式置 false）。
+const networkFlags = vi.hoisted(() => ({ allowed: true }));
+vi.mock("../../_lib/network-status", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../_lib/network-status")>();
+  return {
+    ...actual,
+    isNetworkFeatureAllowed: () => networkFlags.allowed,
+  };
+});
 import type {
   JD,
   ProviderInvocation,
@@ -173,6 +184,36 @@ function makeGatewayStub(options: { failCreateFor?: string[]; failSave?: boolean
       });
       return { status: "created", entityId: entity.meta.id };
     },
+    // M4-C3 单事务批量入库的 stub：镜像真实契约 —— CAS 检查、任一实体
+    // 「校验失败」即整体抛错（零写入）、任务行携带调用方给的新 payload。
+    createEntitiesAndCommitTask: async (
+      collection: string,
+      inputs: { meta: { id: string }; question?: string }[],
+      task: { id: string; kind: TaskStateRow["kind"]; payload: Record<string, unknown>; expiresAt: string | null },
+      expected: string | null,
+      status: TaskStateRow["status"] = "committed",
+    ) => {
+      const current = tasks.get(task.id)?.updatedAt ?? null;
+      if (current !== expected) throw new Error("CAS conflict");
+      for (const entity of inputs) {
+        if (options.failCreateFor?.some((needle) => entity.question?.includes(needle))) {
+          throw new Error("synthetic create failure");
+        }
+      }
+      const store = entities.get(collection) ?? new Map();
+      for (const entity of inputs) {
+        created.push(entity);
+        store.set(entity.meta.id, entity);
+      }
+      entities.set(collection, store);
+      tasks.set(task.id, {
+        ...(tasks.get(task.id) as TaskStateRow),
+        ...task,
+        status,
+        updatedAt: nextStamp(),
+      });
+      return { status: "created", entityIds: inputs.map((entity) => entity.meta.id) };
+    },
   } as unknown as BusinessGateway;
   return { gateway, tasks, entities, created };
 }
@@ -326,6 +367,31 @@ describe("runQuestionGeneration（API-09）", () => {
         error.progress.error?.code === LOCAL_PERSIST_ERROR_CODE,
     );
   });
+
+  it("F14 离线前置：OFFLINE 错误、不建任务行、不发请求", async () => {
+    networkFlags.allowed = false;
+    try {
+      const { gateway, tasks } = makeGatewayStub();
+      await expect(
+        runQuestionGeneration({
+          client: makeQuestionClient("success") as never,
+          gateway,
+          provider,
+          jd: makeJd(),
+          resumeSummary: null,
+          params: genParams,
+          signal: new AbortController().signal,
+          onUpdate: () => undefined,
+        }),
+      ).rejects.toSatisfy(
+        (error) =>
+          error instanceof InterviewRunSetupError && error.progress.error?.code === "OFFLINE",
+      );
+      expect(tasks.size).toBe(0);
+    } finally {
+      networkFlags.allowed = true;
+    }
+  });
 });
 
 describe("commitQuestionCandidates（勾选入库）", () => {
@@ -353,16 +419,20 @@ describe("commitQuestionCandidates（勾选入库）", () => {
     expect(taskPayloadFromRow(result.row).task.status).toBe("committed");
   });
 
-  it("部分失败：任务保持 reviewable，失败候选保留在 draft", async () => {
+  it("任一候选写入失败：整体回滚（零入库、零任务推进），错误如实抛出", async () => {
     const { gateway, created } = makeGatewayStub({ failCreateFor: ["候选题 1"] });
     const row = await reviewableRow(gateway);
-    const result = await commitQuestionCandidates(gateway, row, ["cand-0", "cand-1", "cand-2"]);
-    expect(result.createdIds).toEqual(["cand-0", "cand-2"]);
-    expect(result.failedCandidates.map((c) => c.candidateId)).toEqual(["cand-1"]);
-    expect(created).toHaveLength(2);
-    const payload = taskPayloadFromRow(result.row);
-    expect(payload.task.status).toBe("reviewable");
-    expect(payload.draft?.questions?.candidates.map((c) => c.candidateId)).toEqual(["cand-1"]);
+    const before = taskPayloadFromRow(row);
+    await expect(
+      commitQuestionCandidates(gateway, row, ["cand-0", "cand-1", "cand-2"]),
+    ).rejects.toThrow("synthetic create failure");
+    // 全有或全无：没有部分入库，draft 与任务状态保持原样。
+    expect(created).toHaveLength(0);
+    const after = taskPayloadFromRow((await gateway.getTaskState(row.id))!);
+    expect(after.task.status).toBe(before.task.status);
+    expect(after.draft?.questions?.candidates.map((c) => c.candidateId)).toEqual(
+      before.draft?.questions?.candidates.map((c) => c.candidateId),
+    );
   });
 
   it("partial-failed 打捞：failed 任务的已收到候选可勾选入库，任务保持 failed", async () => {

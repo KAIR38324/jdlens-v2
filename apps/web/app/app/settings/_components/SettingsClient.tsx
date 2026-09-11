@@ -18,6 +18,7 @@ import {
 } from "../_lib/connection-test";
 import { CAPABILITY_LABELS, localDiagnosis } from "../_lib/connection-diagnostics";
 import { PROVIDER_PRESETS, getPreset, type ProviderPreset } from "../_lib/provider-presets";
+import { ApiServiceSection } from "./ApiServiceSection";
 import { ProviderConfigDialog, TestOutcomeView } from "./ProviderConfigDialog";
 
 function formatTime(iso: string): string {
@@ -107,6 +108,8 @@ export function SettingsClient() {
         备份、日志、错误详情或剪贴板；后端每次请求临时取用，用完即释放。未配置 AI 时，
         简历、JD、投递等全部非 AI 功能不受影响。
       </p>
+
+      <ApiServiceSection />
 
       <div className="mt-6 flex items-center gap-3">
         <button

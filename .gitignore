@@ -7,6 +7,10 @@ node_modules/
 **/.next/
 .turbo/
 **/.turbo/
+.output/
+**/.output/
+.wxt/
+**/.wxt/
 dist/
 **/dist/
 out/

@@ -28,6 +28,7 @@ import type {
   Warning,
 } from "@jdlens/contract-client/generated";
 import type { BusinessGateway, TaskStateRow } from "@jdlens/local-data";
+import { TaskStateConflictError } from "@jdlens/local-data";
 import {
   decisionFor,
   diffResumeContents,
@@ -35,6 +36,7 @@ import {
   proposalAdoptability,
   type ContentDiff,
   type ProposalAdoptability,
+  type SkippedProposalEntry,
 } from "@jdlens/domain";
 import { getBusinessGateway, getContractClient, setActiveAiConfigId } from "../../../_lib/runtime";
 import { useToast } from "../../../_components/Toast";
@@ -84,6 +86,17 @@ const DECISION_LABEL: Record<string, string> = {
   restored: "已恢复原文",
 };
 
+/** 提交时被拦截提案的逐条原因文案（与 domain ProposalSkipReason 对应）。 */
+const SKIPPED_REASON_LABEL: Record<SkippedProposalEntry["reason"], string> = {
+  "no-suggestion": "无可用建议文本",
+  "no-evidence": "证据无法在简历中定位",
+  "fact-change": "触及事实防线（数字/专名被改写）",
+  "path-unresolvable": "目标字段路径无法定位",
+};
+
+/** CAS 冲突（其他标签页/会话已写入）：不透原始英文错误，引导刷新。 */
+const CAS_CONFLICT_MESSAGE = "数据已在其他标签页/会话被修改，请刷新后重试";
+
 export function MatchWorkspaceClient({ gateway: injected }: { gateway?: BusinessGateway } = {}) {
   const params = useParams<{ taskId: string }>();
   const taskId = params.taskId;
@@ -108,7 +121,34 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
   const abortRef = useRef<{ signal: AbortSignal; cancel: () => void } | null>(null);
   const autoStartedRef = useRef(false);
 
-  const task: MatchTask | null = row ? taskFromRow(row) : null;
+  // payload 校验失败 = 本地数据损坏：显式展示，绝不静默强转。
+  const { task, taskCorrupted } = useMemo(() => {
+    if (!row) return { task: null as MatchTask | null, taskCorrupted: false };
+    try {
+      return { task: taskFromRow(row), taskCorrupted: false };
+    } catch {
+      return { task: null as MatchTask | null, taskCorrupted: true };
+    }
+  }, [row]);
+
+  // CAS 冲突 toast（三处写入共用）；其余错误透中文前缀 + 原始消息。
+  const notifyWriteFailure = useCallback(
+    (error: unknown, prefix: string) => {
+      if (error instanceof TaskStateConflictError) {
+        toast({
+          message: CAS_CONFLICT_MESSAGE,
+          tone: "danger",
+          action: { label: "刷新", onClick: () => window.location.reload() },
+        });
+        return;
+      }
+      toast({
+        message: `${prefix}：${error instanceof Error ? error.message : "未知错误"}`,
+        tone: "danger",
+      });
+    },
+    [toast],
+  );
 
   // ------------------------------------------------------------------
   // 加载与恢复
@@ -236,10 +276,7 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
       const nextRow = await applyMatchDecision(gateway, row, proposalId, decision, editedText);
       setRow(nextRow);
     } catch (error) {
-      toast({
-        message: `决定保存失败：${error instanceof Error ? error.message : "未知错误"}`,
-        tone: "danger",
-      });
+      notifyWriteFailure(error, "决定保存失败");
     }
   };
 
@@ -250,15 +287,12 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
       setRow(nextRow);
       toast({ message: "已将保留的草稿建议转入审核队列", tone: "success" });
     } catch (error) {
-      toast({
-        message: `转入审核失败：${error instanceof Error ? error.message : "未知错误"}`,
-        tone: "danger",
-      });
+      notifyWriteFailure(error, "转入审核失败");
     }
   };
 
   const commit = async () => {
-    if (!row || !resume || !jd) return;
+    if (!row || !resume || !jd || !task) return;
     setCommitting(true);
     try {
       const provider = sessionMeta?.provider ?? ai?.invocation;
@@ -278,15 +312,26 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
       setCommittedVariantId(result.entityId);
       const nextRow = await gateway.getTaskState(taskId);
       if (nextRow) setRow(nextRow);
-      toast({
-        message: result.status === "created" ? "定向简历已生成" : "该变体已存在，未重复创建",
-        tone: "success",
-      });
+      if (result.skipped.length > 0) {
+        // 诚实完成文案：被事实保护拦截的已采纳提案逐条列出原因。
+        const detail = result.skipped.map((entry) => {
+          const proposal = task.proposals.find((p) => p.proposalId === entry.proposalId);
+          return `${proposal?.targetField ?? entry.proposalId}：${SKIPPED_REASON_LABEL[entry.reason]}`;
+        });
+        toast({
+          message: `${
+            result.status === "created" ? "定向简历已生成，但" : "该变体已存在；"
+          }${result.skipped.length} 条已采纳提案因事实保护未应用：${detail.join("；")}`,
+          tone: "info",
+        });
+      } else {
+        toast({
+          message: result.status === "created" ? "定向简历已生成" : "该变体已存在，未重复创建",
+          tone: "success",
+        });
+      }
     } catch (error) {
-      toast({
-        message: `提交失败，未写入任何数据：${error instanceof Error ? error.message : "未知错误"}`,
-        tone: "danger",
-      });
+      notifyWriteFailure(error, "提交失败，未写入任何数据");
     } finally {
       setCommitting(false);
     }
@@ -301,6 +346,24 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
       <div className="mx-auto max-w-6xl px-6 py-10" aria-busy="true">
         <span className="jd-skeleton h-8 w-64" />
         <span className="jd-skeleton mt-8 h-96 w-full" />
+      </div>
+    );
+  }
+
+  if (taskCorrupted) {
+    return (
+      <div className="mx-auto max-w-3xl px-6 py-16">
+        <div className="jd-alert" data-tone="danger" role="alert">
+          <span className="jd-alert__label">任务数据损坏</span>
+          <p className="mt-1 text-sm">
+            该匹配任务的本地记录不符合当前数据结构，无法安全打开。原始数据仍在本地，未做任何修改。
+          </p>
+        </div>
+        <p className="mt-6">
+          <Link href="/app/match" className="jd-btn jd-btn--secondary">
+            返回匹配列表
+          </Link>
+        </p>
       </div>
     );
   }

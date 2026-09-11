@@ -134,6 +134,25 @@ function makeGateway() {
       });
       return { status: "created", entityId: entity.meta.id };
     },
+    // M4-C3 单事务批量入库 stub：CAS 检查 + 批量写入 + 任务行携带新 payload。
+    createEntitiesAndCommitTask: async (
+      collection: string,
+      inputs: { meta: { id: string; revision: number } }[],
+      task: { id: string; kind: TaskStateRow["kind"]; payload: Record<string, unknown>; expiresAt: string | null },
+      expected: string | null,
+      status: TaskStateRow["status"] = "committed",
+    ) => {
+      const current = stubs.tasks.get(task.id)?.updatedAt ?? null;
+      if (current !== expected) throw new Error("CAS conflict");
+      for (const entity of inputs) stubs.put(collection, entity);
+      stubs.tasks.set(task.id, {
+        ...(stubs.tasks.get(task.id) as TaskStateRow),
+        ...task,
+        status,
+        updatedAt: stubs.nextStamp(),
+      });
+      return { status: "created", entityIds: inputs.map((entity) => entity.meta.id) };
+    },
   };
 }
 

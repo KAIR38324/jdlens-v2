@@ -1,0 +1,44 @@
+body {
+  font-family: system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  margin: 0;
+  color: #1f2329;
+  background: #f5f6f7;
+}
+main {
+  max-width: 640px;
+  margin: 24px auto;
+  padding: 24px;
+  background: #fff;
+  border-radius: 8px;
+  border: 1px solid #e5e6eb;
+}
+h1 { font-size: 18px; }
+h2 { font-size: 15px; margin-top: 24px; }
+label { display: block; margin: 10px 0; font-weight: 500; }
+label.checkbox { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+input[type="text"] {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid #c9cdd4;
+  border-radius: 4px;
+  font: inherit;
+}
+code { background: #f0f1f2; padding: 1px 4px; border-radius: 3px; }
+.actions { display: flex; gap: 8px; margin-top: 12px; }
+button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  background: #1456f0;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+button.secondary { background: #fff; color: #1f2329; border: 1px solid #c9cdd4; }
+.status { min-height: 20px; }
+.status.ok { color: #23a343; }
+.status.err { color: #d83931; }

@@ -16,6 +16,8 @@ import { ENTITY_COLLECTION_KEYS } from "@jdlens/domain";
 import type { MergeResolution } from "@jdlens/local-data";
 import { getBusinessGateway } from "../../_lib/runtime";
 import {
+  BackupWorkerOperationalError,
+  BackupWorkerTaskError,
   inspectBackupInWorker,
   packBackupInWorker,
 } from "../_lib/backup-worker-client";
@@ -46,6 +48,15 @@ function readFileBytes(file: File): Promise<Uint8Array> {
     reader.onerror = () => reject(reader.error);
     reader.readAsArrayBuffer(file);
   });
+}
+
+/** IndexedDB/Dexie quota failures surface as DOMException "QuotaExceededError". */
+function isQuotaError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { name?: string }).name === "QuotaExceededError"
+  );
 }
 
 /**
@@ -119,8 +130,13 @@ export function BackupPanel() {
       }
       setLastExport({ at: manifest.exportedAt, counts });
       toast({ message: "备份已导出（密钥与原始上传文件不在备份内）", tone: "success" });
-    } catch {
-      toast({ message: "导出失败，本地数据未改动", tone: "danger" });
+    } catch (error) {
+      toast({
+        message: isQuotaError(error)
+          ? "导出失败：浏览器本地存储空间不足（配额已满）。数据未改动；请清理浏览器存储后重试。"
+          : "导出失败，本地数据未改动",
+        tone: "danger",
+      });
     } finally {
       setExporting(false);
     }
@@ -154,14 +170,33 @@ export function BackupPanel() {
           manifest: null,
           conflicts: [],
           additions: 0,
+          ignoredEntries: [],
         },
       });
       return;
     }
 
     setSelection({ selectionId: generation, name: file.name, bytes: null, digest: null, inspection: null });
+
+    // Stage 1: read the file bytes. A failure here means the browser could
+    // not read the picked file at all (permissions, vanished file, …).
+    let bytes: Uint8Array;
     try {
-      const bytes = await readFileBytes(file);
+      bytes = await readFileBytes(file);
+    } catch {
+      if (selectionGenerationRef.current !== generation) return;
+      toast({
+        message: "读取文件失败：浏览器无法读取所选文件。本地数据未改动，请重新选择文件。",
+        tone: "danger",
+      });
+      setSelection(null);
+      return;
+    }
+
+    // Stage 2: hash + worker inspection + conflict plan. Classify failures
+    // via the worker client's Operational/Task taxonomy instead of one
+    // generic "读取文件失败" (F-R3 quality item).
+    try {
       const digest = await sha256Hex(bytes);
       if (selectionGenerationRef.current !== generation) return; // stale
       setSelection({ selectionId: generation, name: file.name, bytes, digest, inspection: null });
@@ -179,9 +214,26 @@ export function BackupPanel() {
           ? { ...prev, inspection: { ...base, ...plan } }
           : prev,
       );
-    } catch {
+    } catch (error) {
       if (selectionGenerationRef.current !== generation) return;
-      toast({ message: "读取文件失败", tone: "danger" });
+      if (error instanceof BackupWorkerTaskError) {
+        // The inspection task ran and failed — no fallback was attempted.
+        toast({
+          message: `备份校验失败：${error.message}。本地数据未改动；请确认备份文件完整后重试。`,
+          tone: "danger",
+        });
+      } else if (error instanceof BackupWorkerOperationalError) {
+        // Worker infrastructure broke; the in-process fallback also failed.
+        toast({
+          message: "备份检查组件异常，本次检查已中止。本地数据未改动，请重试。",
+          tone: "danger",
+        });
+      } else {
+        toast({
+          message: "备份检查失败：无法完成校验。本地数据未改动，请重新选择文件。",
+          tone: "danger",
+        });
+      }
       setSelection(null);
     }
   };
@@ -264,9 +316,18 @@ export function BackupPanel() {
           // Re-inspection failure only delays the refresh; the toast above
           // already told the user the plan expired and nothing was written.
         }
+      } else if (isQuotaError(error)) {
+        toast({
+          message:
+            "恢复失败：本地存储空间不足（配额已满）。原有数据未改动（写入已整体回滚）；请清理浏览器存储后重试。",
+          tone: "danger",
+        });
       } else {
         toast({
-          message: mode === "replace" ? "恢复失败，原有数据未改动" : "恢复失败",
+          message:
+            mode === "replace"
+              ? "恢复失败：写入未完成，原有数据未改动（替换模式验证或写入失败时保留旧数据）。请重试。"
+              : "恢复失败：写入未完成，事务已回滚，本地数据未被部分修改。请重试或重新检查备份文件。",
           tone: "danger",
         });
       }
@@ -353,11 +414,16 @@ export function BackupPanel() {
             <div className="jd-alert" data-tone={inspection.valid ? "info" : "danger"} role={inspection.valid ? "status" : "alert"}>
               <span className="jd-alert__label">{inspection.valid ? "检查通过" : "检查未通过"}</span>
               <div className="mt-1 text-sm">
-                {inspection.manifest ? (
+                {inspection.valid && inspection.manifest ? (
                   <p>
                     备份导出于 {new Date(inspection.manifest.exportedAt).toLocaleString("zh-CN")}，应用版本{" "}
                     {inspection.manifest.appVersion}；新增 {inspection.additions} 条，冲突{" "}
                     {inspection.conflicts.length} 条。
+                  </p>
+                ) : null}
+                {!inspection.valid ? (
+                  <p className="font-medium">
+                    备份包无效，无法规划合并冲突；不会写入任何数据。
                   </p>
                 ) : null}
                 {selection?.digest ? (
@@ -365,15 +431,34 @@ export function BackupPanel() {
                     文件 {selection.name} · SHA-256 <code>{selection.digest.slice(0, 16)}…</code>
                   </p>
                 ) : null}
+                {(inspection.ignoredEntries ?? []).length > 0 ? (
+                  <p className="mt-1 text-xs text-ink-soft">
+                    已忽略 {inspection.ignoredEntries.length} 个系统杂项条目（
+                    {inspection.ignoredEntries.slice(0, 3).join("、")}
+                    {inspection.ignoredEntries.length > 3 ? " 等" : ""}
+                    ），未导入。
+                  </p>
+                ) : null}
                 {inspection.issues.length > 0 ? (
-                  <ul className="mt-2 list-disc space-y-1 pl-5">
-                    {inspection.issues.slice(0, 8).map((issue) => (
-                      <li key={issue}>{issue}</li>
-                    ))}
-                  </ul>
-                ) : (
+                  inspection.valid ? (
+                    <ul className="mt-2 list-disc space-y-1 pl-5">
+                      {inspection.issues.slice(0, 8).map((issue) => (
+                        <li key={issue}>{issue}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <details className="mt-2">
+                      <summary className="cursor-pointer">查看无效原因</summary>
+                      <ul className="mt-2 list-disc space-y-1 pl-5">
+                        {inspection.issues.slice(0, 8).map((issue) => (
+                          <li key={issue}>{issue}</li>
+                        ))}
+                      </ul>
+                    </details>
+                  )
+                ) : inspection.valid ? (
                   <p className="mt-1">文件哈希、Schema、依赖图与校验和全部通过。</p>
-                )}
+                ) : null}
               </div>
             </div>
 

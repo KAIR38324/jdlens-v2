@@ -28,13 +28,22 @@ services:
       jdlens_internal:
         ipv4_address: 172.30.0.20
 
-  # The frontend image is intentionally supplied by the frontend/integration
-  # release; Backend M5 does not alter apps/web.
+  # Web 镜像由本仓库 `apps/web/Dockerfile` 可复现构建（M5-FE-A05）；
+  # `image` 仅作为构建产物的标签，JDLENS_WEB_IMAGE 可覆盖以使用预构建镜像。
   web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
     image: ${JDLENS_WEB_IMAGE:-jdlens-web:latest}
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,nodev,size=16m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
     mem_limit: 512m
     cpus: 1.0
     restart: unless-stopped
@@ -59,7 +68,7 @@ services:
       api:
         condition: service_healthy
       web:
-        condition: service_started
+        condition: service_healthy
     mem_limit: 128m
     cpus: 0.5
     restart: unless-stopped

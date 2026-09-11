@@ -135,6 +135,7 @@ export async function inspectBackupInWorker(bytes: Uint8Array): Promise<BackupPa
         valid: false,
         issues: [`备份检查失败：${error.message}`],
         manifest: null,
+        ignoredEntries: [],
       };
     }
     // Operational failure (crash / transport): the task never completed, so

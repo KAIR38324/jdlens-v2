@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AiStatusBadge } from "./_components/AiStatusBadge";
 import { NavLink } from "./_components/NavLink";
+import { NetworkBootstrap } from "./_components/NetworkBootstrap";
+import { NetworkIndicator } from "./_components/NetworkIndicator";
 import { StorageGate } from "./_components/StorageGate";
 import { ToastProvider } from "./_components/Toast";
 
@@ -29,6 +31,8 @@ export default function AppLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <div className="min-h-screen bg-paper text-ink md:flex">
+      {/* F14：SW 注册（仅生产）+ 三态网络监控绑定，渲染为空 */}
+      <NetworkBootstrap />
       {/* 左侧导航壳（移动端收为底部栏） */}
       <aside className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-surface md:static md:flex md:min-h-screen md:w-60 md:shrink-0 md:flex-col md:border-t-0 md:border-r">
         <div className="hidden items-baseline justify-between border-b border-hairline px-4 py-4 md:flex">
@@ -70,8 +74,9 @@ export default function AppLayout({
           </ul>
         </nav>
 
-        {/* 状态区：AI 状态指示（F12）、本地优先承诺与版本，常驻侧栏底部 */}
+        {/* 状态区：网络指示（F14）、AI 状态（F12）、本地优先承诺与版本，常驻侧栏底部 */}
         <div className="hidden border-t border-hairline px-4 py-3 md:block">
+          <NetworkIndicator />
           <AiStatusBadge />
           <p className="text-xs leading-normal text-ink-soft">
             本地优先 · 数据保存在本设备

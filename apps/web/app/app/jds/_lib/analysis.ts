@@ -22,6 +22,7 @@ import {
   transitionAiTask,
 } from "@jdlens/domain";
 import type { BusinessGateway } from "@jdlens/local-data";
+import { isNetworkFeatureAllowed } from "../../_lib/network-status";
 
 /** Stable code for local task-state persistence failures (WR-03 boundary). */
 export const LOCAL_PERSIST_ERROR_CODE = "LOCAL_PERSIST";
@@ -114,6 +115,17 @@ export async function runJdAnalysis(options: RunJdAnalysisOptions): Promise<JdAn
   const { client, gateway, onUpdate } = options;
   let task = createAiTaskState(now(), { capability: "API-06" });
   const taskId = task.taskId;
+
+  // F14 离线前置：不建任务行、不发请求，如实进入 error 态。
+  if (!isNetworkFeatureAllowed()) {
+    const failed: JdAnalysisState = {
+      ...idleJdAnalysisState,
+      phase: "error",
+      error: { code: "OFFLINE", message: "离线期间无法运行 AI 任务", retryable: true },
+    };
+    onUpdate(failed);
+    return { taskId, state: failed };
+  }
 
   const signal = options.signal;
   let latestResult: JdAnalysisResult | null = null;

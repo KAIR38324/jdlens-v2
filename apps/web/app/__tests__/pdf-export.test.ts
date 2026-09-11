@@ -198,6 +198,10 @@ describe("pdf 布局与装配", () => {
     expect(ascii).toContain("/CIDFontType2");
     expect(ascii).toContain("/ToUnicode");
     expect(ascii).toContain("/FlateDecode");
+    // 嵌入子集字体的 BaseFont 遵循子集标签惯例：6 个大写字母 + "+"
+    const baseFonts = [...ascii.matchAll(/\/BaseFont \/([^\s/]+)/g)].map((m) => m[1]!);
+    expect(baseFonts.length).toBeGreaterThan(0);
+    for (const name of baseFonts) expect(name).toMatch(/^JDLENS\+/);
     // xref 偏移逐一指向 "N 0 obj"
     const xref = ascii.lastIndexOf("xref\n0 ");
     const table = ascii.slice(xref).split("\n").slice(2);

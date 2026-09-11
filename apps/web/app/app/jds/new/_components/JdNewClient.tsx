@@ -13,8 +13,10 @@ import {
 import type { BusinessGateway } from "@jdlens/local-data";
 import type { ContractClient } from "@jdlens/contract-client";
 import { getBusinessGateway, getContractClient } from "../../../_lib/runtime";
+import { useNetworkStatus } from "../../../_lib/use-network-status";
 import { Dialog } from "../../../_components/Dialog";
 import { Field, inputClassName } from "../../../_components/Field";
+import { OfflineNotice } from "../../../_components/OfflineNotice";
 import { useToast } from "../../../_components/Toast";
 import { findJdDuplicates, type JdDuplicateMatch } from "../../_lib/dedup";
 import { describeFetchError, localSchemeBlockedView, type FetchErrorView } from "../../_lib/errors";
@@ -59,6 +61,10 @@ export function JdNewClient({
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<PendingCreate | null>(null);
 
+  // F14 离线门禁：URL 抓取依赖网络；离线/不可达时禁用并提示粘贴兜底。
+  const networkStatus = useNetworkStatus();
+  const networkAllowed = networkStatus === "online";
+
   // Paste tab state
   const [pasteText, setPasteText] = useState("");
   const [pasteTitle, setPasteTitle] = useState("");
@@ -68,6 +74,9 @@ export function JdNewClient({
   const [url, setUrl] = useState("");
   const [urlError, setUrlError] = useState<FetchErrorView | null>(null);
   const [review, setReview] = useState<UrlReview | null>(null);
+  // 抓取进行中（驱动「取消」按钮）+ 中止控制器（F14）
+  const [fetching, setFetching] = useState(false);
+  const fetchAbortRef = useRef<AbortController | null>(null);
 
   // Manual tab state
   const [manual, setManual] = useState({
@@ -194,10 +203,17 @@ export function JdNewClient({
       setReview(null);
       return;
     }
+    // F14 离线门禁：按钮已禁用，这里双保险（如键盘提交绕过 disabled）。
+    if (!networkAllowed) return;
+    const controller = new AbortController();
+    fetchAbortRef.current = controller;
     setBusy(true);
+    setFetching(true);
     setUrlError(null);
     try {
-      const result = await client.fetchJd({ url: trimmed });
+      const result = await client.fetchJd({ url: trimmed }, { signal: controller.signal });
+      // 取消与响应竞速：已取消则丢弃结果，不进入 review。
+      if (controller.signal.aborted) return;
       // FetchJdResponse is the frozen SuccessEnvelope: unwrap `data`.
       const payload = (result as unknown as { data: JdFetchResult }).data;
       setReview({
@@ -206,11 +222,23 @@ export function JdNewClient({
         company: "",
       });
     } catch (error) {
-      setUrlError(describeFetchError(error));
-      setReview(null);
+      if (controller.signal.aborted) {
+        // 用户主动取消：不报错、不残留 review 状态。
+        setUrlError(null);
+        setReview(null);
+      } else {
+        setUrlError(describeFetchError(error));
+        setReview(null);
+      }
     } finally {
       setBusy(false);
+      setFetching(false);
+      fetchAbortRef.current = null;
     }
+  };
+
+  const cancelFetch = () => {
+    fetchAbortRef.current?.abort();
   };
 
   const confirmFetchCreate = async () => {
@@ -382,16 +410,28 @@ export function JdNewClient({
               />
             )}
           </Field>
+          {!networkAllowed ? (
+            <OfflineNotice description="离线期间无法抓取 URL，可改用粘贴正文。已保存的数据不受影响。" />
+          ) : null}
           <div className="flex gap-3">
             <button
               type="button"
               className="jd-btn jd-btn--primary"
-              disabled={url.trim().length === 0 || busy}
-              data-loading={busy || undefined}
+              disabled={url.trim().length === 0 || busy || !networkAllowed}
+              data-loading={fetching || undefined}
               onClick={() => void startFetch()}
             >
               抓取
             </button>
+            {fetching ? (
+              <button
+                type="button"
+                className="jd-btn jd-btn--secondary"
+                onClick={cancelFetch}
+              >
+                取消
+              </button>
+            ) : null}
           </div>
 
           {urlError ? (
@@ -405,7 +445,7 @@ export function JdNewClient({
                   <button
                     type="button"
                     className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
-                    disabled={busy}
+                    disabled={busy || !networkAllowed}
                     onClick={() => void startFetch()}
                   >
                     重试抓取

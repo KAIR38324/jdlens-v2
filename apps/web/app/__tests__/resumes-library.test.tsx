@@ -85,6 +85,86 @@ vi.mock("../app/_lib/runtime", () => {
     },
     remove: async (collection: string, id: string) =>
       (collection === "resumes" ? stubs.resumes : stubs.variants).delete(id),
+    // Mirrors gateway.deleteEntityGraph (M4-FE-B1): verify every CAS revision
+    // BEFORE any write and return conflict with zero mutation on mismatch;
+    // detach nulls the FK, delete cascades dependents + target; undo covers
+    // the complete pre-change graph.
+    deleteEntityGraph: async (input: {
+      target: { collection: string; entityId: string; expectedRevision: number };
+      mode: "detach" | "snapshot" | "delete";
+      dependents?: { collection: string; entityId: string; expectedRevision: number; via: string | null }[];
+      transitiveDependents?: { collection: string; entityId: string; expectedRevision: number; via: string | null }[];
+    }) => {
+      const storeOf = (collection: string) =>
+        (collection === "resumes" ? stubs.resumes : stubs.variants) as Map<
+          string,
+          Resume | ResumeVariant
+        >;
+      const conflict = (
+        collection: string,
+        entityId: string,
+        expectedRevision: number,
+        actualRevision: number,
+      ) => ({
+        status: "conflict" as const,
+        conflict: {
+          entityType: collection,
+          entityId,
+          expectedRevision,
+          actualRevision,
+          localUpdatedAt: "",
+          incomingUpdatedAt: "",
+          resolution: "pending",
+        },
+      });
+      const detachLike = input.mode === "detach" || input.mode === "snapshot";
+      const direct = input.dependents ?? [];
+      const transitive = input.mode === "delete" ? (input.transitiveDependents ?? []) : [];
+      const targetRow = storeOf(input.target.collection).get(input.target.entityId);
+      if (!targetRow || targetRow.meta.revision !== input.target.expectedRevision) {
+        return conflict(
+          input.target.collection,
+          input.target.entityId,
+          input.target.expectedRevision,
+          targetRow?.meta.revision ?? 0,
+        );
+      }
+      const rows = new Map<string, Resume | ResumeVariant>();
+      for (const spec of [...direct, ...transitive]) {
+        const row = storeOf(spec.collection).get(spec.entityId);
+        if (!row || row.meta.revision !== spec.expectedRevision) {
+          return conflict(spec.collection, spec.entityId, spec.expectedRevision, row?.meta.revision ?? 0);
+        }
+        if (
+          detachLike &&
+          (!spec.via ||
+            (row as unknown as Record<string, unknown>)[spec.via] !== input.target.entityId)
+        ) {
+          return conflict(spec.collection, spec.entityId, spec.expectedRevision, row.meta.revision);
+        }
+        rows.set(`${spec.collection}:${spec.entityId}`, row);
+      }
+      const undo: { collection: string; entity: Resume | ResumeVariant }[] = [];
+      if (detachLike) {
+        for (const spec of direct) {
+          const row = rows.get(`${spec.collection}:${spec.entityId}`)!;
+          undo.push({ collection: spec.collection, entity: structuredClone(row) });
+          storeOf(spec.collection).set(spec.entityId, {
+            ...row,
+            [spec.via!]: null,
+          } as Resume | ResumeVariant);
+        }
+      } else {
+        for (const spec of [...direct, ...transitive]) {
+          const row = rows.get(`${spec.collection}:${spec.entityId}`)!;
+          undo.push({ collection: spec.collection, entity: structuredClone(row) });
+          storeOf(spec.collection).delete(spec.entityId);
+        }
+      }
+      undo.push({ collection: input.target.collection, entity: structuredClone(targetRow) });
+      storeOf(input.target.collection).delete(input.target.entityId);
+      return { status: "ok" as const, undo };
+    },
     exportEntities: async () => ({
       resumes: [...stubs.resumes.values()],
       resumeVariants: [...stubs.variants.values()],

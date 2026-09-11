@@ -3,7 +3,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".next/**", "src/generated/**"]
+      "outputs": ["dist/**", ".next/**", "src/generated/**", ".output/**"]
     },
     "lint": {},
     "typecheck": {

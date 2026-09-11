@@ -148,7 +148,7 @@ export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } =
    * 半完成的解绑/删除，也不会出现虚假成功提示；undo payload 由 gateway
    * 在成功提交后一次性返回，覆盖完整图操作。
    */
-  const confirmDelete = async (mode: "detach" | "delete-with-children" | "plain") => {
+  const confirmDelete = async (mode: "detach" | "snapshot" | "delete-with-children" | "plain") => {
     if (!deleteTarget) return;
     const { jd, plan, revisions } = deleteTarget;
     setBusy(true);
@@ -160,11 +160,12 @@ export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } =
         via: dependent.via,
       });
       const orderedTransitive = [...plan.transitiveDependents].sort((a, b) => b.depth - a.depth);
+      const detachLike = mode === "detach" || mode === "snapshot";
       const result = await gateway.deleteEntityGraph({
         target: { collection: "jds", entityId: jd.meta.id, expectedRevision: jd.meta.revision },
-        mode: mode === "detach" ? "detach" : "delete",
+        mode: mode === "delete-with-children" || mode === "plain" ? "delete" : mode,
         dependents: plan.dependents
-          .filter((dependent) => mode !== "detach" || (dependent.detachable && dependent.via))
+          .filter((dependent) => !detachLike || (dependent.detachable && dependent.via))
           .map(specOf),
         transitiveDependents: orderedTransitive.map(specOf),
       });
@@ -188,9 +189,11 @@ export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } =
         message:
           mode === "detach"
             ? "已解除关联并删除 JD"
-            : undo.length > 1
-              ? `已删除 ${undo.length} 个实体`
-              : "已删除 JD",
+            : mode === "snapshot"
+              ? "已保留资产快照、解除关联并删除 JD"
+              : undo.length > 1
+                ? `已删除 ${undo.length} 个实体`
+                : "已删除 JD",
         tone: "success",
         action: {
           label: "撤销",
@@ -275,6 +278,13 @@ export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } =
     deleteTarget !== null &&
     deleteTarget.plan.dependents.length > 0 &&
     deleteTarget.plan.dependents.every((dependent) => dependent.detachable);
+  // M4-FE-B1 / F10-AC07：snapshot 第三选项只对「投递记录经 jdId 引用该 JD」
+  // 的场景有意义（snapshotSupported 边）。
+  const hasApplicationDependents =
+    deleteTarget !== null &&
+    deleteTarget.plan.dependents.some(
+      (dependent) => dependent.entityType === "applications" && dependent.via === "jdId",
+    );
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-10">
@@ -420,6 +430,17 @@ export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } =
                   解除关联后删除
                 </button>
               ) : null}
+              {allDetachable && hasApplicationDependents ? (
+                <button
+                  type="button"
+                  className="jd-btn jd-btn--secondary"
+                  disabled={busy}
+                  data-loading={busy || undefined}
+                  onClick={() => void confirmDelete("snapshot")}
+                >
+                  保留资产快照后解除关联并删除
+                </button>
+              ) : null}
               <button
                 type="button"
                 className="jd-btn jd-btn--primary"
@@ -456,7 +477,7 @@ export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } =
               <p className="mt-2 text-ink-soft">
                 取消则不删除任何内容。
                 {allDetachable
-                  ? "「解除关联后删除」会清空这些实体的 JD 引用并保留它们本身。"
+                  ? "「解除关联后删除」会清空这些实体的 JD 引用并保留它们本身；「保留资产快照」还会把该 JD 的岗位/公司记入投递记录的资产快照后再解除关联。"
                   : "存在不可解除关联的实体（定向简历/面试记录必须绑定 JD），因此只能一并删除或取消。"}
                 两种删除在当前会话内都可撤销一次。
               </p>

@@ -429,23 +429,45 @@ export function recordMatchDecision(
 // 采纳事务的纯计算部分
 // ---------------------------------------------------------------------------
 
+/**
+ * 已采纳提案被拦截的原因（buildVariantContent 的丢弃点语义）：
+ * - no-suggestion：采纳决定缺少可用文本；
+ * - no-evidence：无可解析证据（事实防线 fail-safe）；
+ * - fact-change：数字/专名被改写，或事实类 riskFlag 未声明 normalizedOnly；
+ * - path-unresolvable：targetField 在内容中无法定位为字符串叶子。
+ */
+export type ProposalSkipReason =
+  | "no-suggestion"
+  | "no-evidence"
+  | "fact-change"
+  | "path-unresolvable";
+
+/** 一条被跳过的已采纳提案及其原因（必须如实透传到 UI）。 */
+export interface SkippedProposalEntry {
+  proposalId: string;
+  reason: ProposalSkipReason;
+}
+
 export interface VariantContentResult {
   content: ResumeContent;
   /** 实际落入变体的提案 id（accepted / accepted-edited 且通过防线）。 */
   appliedIds: string[];
   /** 决定采纳但被事实防线或路径校验拦截的提案 id（必须如实展示）。 */
   skippedIds: string[];
+  /** 与 skippedIds 同序的逐条跳过原因。 */
+  skipped: SkippedProposalEntry[];
 }
 
 /**
  * 按审核决定计算变体内容。accepted 用 suggestedText，accepted-edited 用
  * editedText；rejected/pending/restored 保持原文。应用前再次过事实防线
- * （防线双保险：UI 拦截 + 此处拦截），被拦者进 skippedIds 而不是静默写入。
+ * （防线双保险：UI 拦截 + 此处拦截），被拦者进 skipped（含原因）而不是
+ * 静默写入。
  */
 export function buildVariantContent(content: ResumeContent, task: MatchTask): VariantContentResult {
   let current: ResumeContent = JSON.parse(JSON.stringify(content)) as ResumeContent;
   const appliedIds: string[] = [];
-  const skippedIds: string[] = [];
+  const skipped: SkippedProposalEntry[] = [];
 
   for (const decision of task.decisions) {
     if (decision.decision !== "accepted" && decision.decision !== "accepted-edited") continue;
@@ -454,30 +476,33 @@ export function buildVariantContent(content: ResumeContent, task: MatchTask): Va
     const finalText =
       decision.decision === "accepted-edited" ? (decision.editedText ?? "") : proposal.suggestedText;
     if (typeof finalText !== "string") {
-      skippedIds.push(proposal.proposalId);
+      skipped.push({ proposalId: proposal.proposalId, reason: "no-suggestion" });
       continue;
     }
     if (decision.decision === "accepted") {
       // 编辑后采纳是用户亲笔文本；采纳原文建议必须过事实防线。
       const adoptable = proposalAdoptability(proposal, content, task.resumeId);
       if (adoptable.kind !== "adoptable") {
-        skippedIds.push(proposal.proposalId);
+        skipped.push({
+          proposalId: proposal.proposalId,
+          reason: adoptable.kind === "blocked" ? adoptable.reason : "no-suggestion",
+        });
         continue;
       }
     }
     if (!numbersPreserved(proposal.originalText, finalText)) {
-      skippedIds.push(proposal.proposalId);
+      skipped.push({ proposalId: proposal.proposalId, reason: "fact-change" });
       continue;
     }
     const applied = canApplyProposal(current, proposal, finalText);
     if (!applied.ok) {
-      skippedIds.push(proposal.proposalId);
+      skipped.push({ proposalId: proposal.proposalId, reason: "path-unresolvable" });
       continue;
     }
     current = applied.content;
     appliedIds.push(proposal.proposalId);
   }
-  return { content: current, appliedIds, skippedIds };
+  return { content: current, appliedIds, skipped, skippedIds: skipped.map((entry) => entry.proposalId) };
 }
 
 // ---------------------------------------------------------------------------
@@ -497,16 +522,28 @@ export interface BuildResumeVariantInput {
   versionLabel?: string;
 }
 
+/** buildResumeVariant 的返回结构：变体本体 + 采纳/跳过明细（含跳过原因）。 */
+export interface BuildResumeVariantResult {
+  variant: ResumeVariant;
+  appliedIds: string[];
+  skippedIds: string[];
+  skipped: SkippedProposalEntry[];
+}
+
 /**
  * 生成完整 ResumeVariant（meta.revision=0，由网关落库时 stamp 为 1）。
  * 内容来自 buildVariantContent；来源简历零写入（纯函数 + 调用方单事务）。
+ * 被防线拦截的已采纳提案随 skipped/skippedIds 如实透出，绝不静默丢弃。
  */
-export function buildResumeVariant(input: BuildResumeVariantInput): ResumeVariant {
-  const { content, appliedIds } = buildVariantContent(input.resume.content, input.task);
+export function buildResumeVariant(input: BuildResumeVariantInput): BuildResumeVariantResult {
+  const { content, appliedIds, skipped, skippedIds } = buildVariantContent(
+    input.resume.content,
+    input.task,
+  );
   const rejectedIds = input.task.decisions
     .filter((entry) => entry.decision === "rejected")
     .map((entry) => entry.proposalId);
-  return {
+  const variant: ResumeVariant = {
     meta: {
       id: input.variantId ?? crypto.randomUUID(),
       schemaVersion: "2.0.0",
@@ -535,6 +572,7 @@ export function buildResumeVariant(input: BuildResumeVariantInput): ResumeVarian
     versionLabel: input.versionLabel ?? `v-${input.now.slice(0, 10)}`,
     exportHistory: [],
   };
+  return { variant, appliedIds, skipped, skippedIds };
 }
 
 export interface ContentDiff {

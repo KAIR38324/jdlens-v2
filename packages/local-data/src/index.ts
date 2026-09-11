@@ -109,6 +109,7 @@ export { RestorePlanExpiredError, RestoreIntegrityError, TaskStateConflictError 
 export type {
   DeleteEntityGraphInput,
   DeleteEntityGraphResult,
+  EntitiesCommitResult,
   EntityCommitResult,
   GraphDeleteDependentSpec,
   GraphDeleteUndoEntry,

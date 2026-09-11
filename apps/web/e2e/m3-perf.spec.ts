@@ -186,7 +186,8 @@ test.describe("M3 F05：性能预算测量", () => {
 
     const p95 = percentile95(samples);
     console.log(`[perf] dom-preview samples(ms)=${samples.map((v) => v.toFixed(1)).join(",")} p95=${p95.toFixed(1)}`);
-    expect(p95).toBeLessThan(1000); // 宽松回归上限；预算数字记录在案
+    // 硬预算断言（TRD §8.1 常规编辑→预览 ≤100ms，M3-FE-B4 收口）
+    expect(p95).toBeLessThanOrEqual(100);
     (globalThis as unknown as { __perfDomP95: number }).__perfDomP95 = p95;
   });
 
@@ -196,22 +197,33 @@ test.describe("M3 F05：性能预算测量", () => {
     await expect(page.getByRole("heading", { name: /预览/ })).toBeVisible();
 
     const samples: number[] = [];
-    for (let i = 0; i < 5; i += 1) {
+    // 12 次迭代：去首次（字体资产加载）后 warm 样本量 11（M3-FE-B4 样本量收口）。
+    // 只断言第一次迭代的真实 download 事件（证明文件链路真实产出）：
+    // Chromium 对同一页面约 10 次连续自动下载后开始静默抑制（实测第 11 次
+    // download 事件不派发，但应用侧生成与 Blob 触发均已完成），继续逐次等
+    // download 会把浏览器节流误判成应用超时。后续迭代以「对话框关闭」为
+    // 生成完成信号 —— 生成失败时错误留在对话框内、对话框不会关闭，语义等价。
+    for (let i = 0; i < 12; i += 1) {
       await page.getByRole("button", { name: "导出 PDF" }).click();
       const dialog = page.getByRole("dialog");
-      const downloadPromise = page.waitForEvent("download", { timeout: 30000 });
       const start = Date.now();
-      await dialog.getByRole("button", { name: /导出$/ }).click();
-      await downloadPromise;
+      if (i === 0) {
+        const downloadPromise = page.waitForEvent("download", { timeout: 30000 });
+        await dialog.getByRole("button", { name: /导出$/ }).click();
+        await downloadPromise;
+      } else {
+        await dialog.getByRole("button", { name: /导出$/ }).click();
+      }
+      // 生成成功才自动关闭对话框；失败则错误展示在对话框内（不会关闭）。
+      await expect(dialog).toBeHidden({ timeout: 30000 });
       samples.push(Date.now() - start);
-      // 成功导出后对话框自动关闭，直接进入下一轮
-      await expect(dialog).toBeHidden();
     }
     // 去掉首次（含字体资产加载）后的稳态 P95
     const warm = samples.slice(1);
     const p95 = percentile95(warm);
     console.log(`[perf] pdf-export samples(ms)=${samples.join(",")} warmP95=${p95.toFixed(1)}`);
-    expect(p95).toBeLessThan(5000); // 宽松回归上限；预算数字记录在案
+    // 硬预算断言（TRD §8.1 复杂导出 ≤250ms，M3-FE-B4 收口）
+    expect(p95).toBeLessThanOrEqual(250);
     (globalThis as unknown as { __perfPdfP95: number }).__perfPdfP95 = p95;
   });
 

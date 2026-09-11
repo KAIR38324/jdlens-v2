@@ -236,8 +236,45 @@ describe("inspectBackupZip (zero writes)", () => {
     const inspection = await inspectBackupZip(zipSync(files));
     expect(inspection.valid).toBe(false);
     expect(inspection.manifest).toBeNull();
+    expect(inspection.ignoredEntries).toEqual([]);
     expect(
       inspection.issues.some((i) => i.includes("未声明的文件") && i.includes("apiKeys.txt")),
+    ).toBe(true);
+  });
+
+  it("ignores benign OS entries (__MACOSX/, .DS_Store, Thumbs.db) and discloses them", async () => {
+    const source = makeGateway();
+    const { bytes } = await exportFrom(source);
+    const files = unzipSync(bytes);
+    files["__MACOSX/._manifest.json"] = strToU8("resource fork");
+    files[".DS_Store"] = strToU8("finder");
+    files["entities/.DS_Store"] = strToU8("finder");
+    files["Thumbs.db"] = strToU8("thumbs");
+
+    const inspection = await inspectBackupZip(zipSync(files));
+    expect(inspection.valid).toBe(true);
+    expect([...inspection.ignoredEntries].sort()).toEqual([
+      ".DS_Store",
+      "Thumbs.db",
+      "__MACOSX/._manifest.json",
+      "entities/.DS_Store",
+    ]);
+  });
+
+  it("still rejects undeclared entries outside the benign whitelist (fail closed)", async () => {
+    const source = makeGateway();
+    const { bytes } = await exportFrom(source);
+    const files = unzipSync(bytes);
+    files[".DS_Store"] = strToU8("finder");
+    files["notes.txt"] = strToU8("not benign");
+
+    const inspection = await inspectBackupZip(zipSync(files));
+    expect(inspection.valid).toBe(false);
+    expect(inspection.manifest).toBeNull();
+    // 白名单命中项仍如实披露，非白名单条目导致整包 invalid
+    expect(inspection.ignoredEntries).toEqual([".DS_Store"]);
+    expect(
+      inspection.issues.some((i) => i.includes("未声明的文件") && i.includes("notes.txt")),
     ).toBe(true);
   });
 });

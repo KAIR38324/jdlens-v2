@@ -483,7 +483,10 @@ export function ResumableTaskBanner({
   const [notice, setNotice] = useState<string | null>(null);
   const resumable = rows.filter((row) => {
     const payload = taskPayloadFromRow(row);
-    return ["queued", "running", "partial", "validating", "reviewable"].includes(payload.task.status);
+    // M4-C2：failed 也纳入打捞入口 —— 失败任务的草稿/部分产出允许显式恢复或丢弃。
+    return ["queued", "running", "partial", "validating", "reviewable", "failed"].includes(
+      payload.task.status,
+    );
   });
   if (resumable.length === 0 && notice === null) return null;
   return (
