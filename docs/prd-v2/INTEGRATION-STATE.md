@@ -575,7 +575,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] Kimi 按 R2 提示词交付 `353fe31`；主持人确认 expired cancel 主路径关闭，并将同一 A02-E1 缩小为 `busy`/`nonce-mismatch` 结果分类分支。
 - [x] Kimi 按 R3 最小提示词交付 `2adf937`；主持人独立复审结果白名单、取消互斥及回归，裁决 `PASS / FEATURE-COMPLETE / REVIEWED`。
 - [x] `codex/frontend-m5@2adf937` 已以 merge commit `051cdec` 本地合入 `main`；真实 main 冻结契约、真实 API smoke、强制无缓存根门禁、Web standalone 与 Playwright 101/101 通过。至此前后端全部功能里程碑已合并，项目进入 `FEATURE-COMPLETE`。
-- [ ] 由 GPT 主持人在 `C:\Users\KAIR\Desktop\JDLENS-V2` 引导用户进行第一次本地上手 UAT；完成后再编排迁移/备份恢复、浏览器矩阵、a11y、性能、安全、Docker 与部署发布验收。
+- [ ] GPT 主持人正在 `C:\Users\KAIR\Desktop\JDLENS-V2` 引导第一次本地上手 UAT；已登记 `UAT-A01` 跨域 SSE CORS 头丢失的核心阻塞。在该项返修并独立复审前，可继续检查纯本地页面，但暂停把跨域 AI 流程判为用户操作问题。
 - [ ] 用户处置不再用于本地 M5 的远端 PAT（建议立即 Revoke）；`JDLENS-V2-frontend-m4` 历史只读工作树清理仍需用户授权。
 - [x] 预生成 `M4-Frontend-Execution-Prompt.md`（F10 投递管理纯本地 + F11 面试准备 API-09~12 对 Mock），登记索引；待 M3 合并、main 前进后派发给远端 agent。
 - [ ] `RELEASE-READY` 前置：在有 Docker 的环境执行 Backend M5 容器 smoke（镜像构建、Compose、只读 rootfs、tmpfs、SSE、SIGTERM）。
@@ -636,6 +636,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - Frontend M5 R2 单点复审（CHANGES_REQUIRED）：`docs/prd-v2/M5-Frontend-Integration-Review-R3.md`
 - Frontend M5 R3 最小返修提示词：`docs/prd-v2/M5-Frontend-Rework-Prompt-R3.md`
 - Frontend M5 R3 最终复审与集成（PASS / MERGED）：`docs/prd-v2/M5-Frontend-Integration-Review-R4.md`
+- 首次用户验收问题跟踪：`docs/prd-v2/UAT-TRACKER.md`
 - 主持人交接文档（Kimi K3 → GPT，2026-09-10）：`docs/prd-v2/HANDOVER-2026-09-10-KimiK3-to-GPT.md`
 - Backend M5 执行提示词：`docs/prd-v2/M5-Backend-Execution-Prompt.md`
 - Backend M5 首轮集成复审：`docs/prd-v2/M5-Backend-Integration-Review.md`
@@ -826,3 +827,4 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 同一 A02-E1 仍有直接结果分类反例：取消等待期可重复点击，第二次本地 `busy` 未获 BG ack 却被设为 `ackConfirmed`；BG `nonce-mismatch` 明确不删除 payload，也被页面显示为已清除。裁决继续 `CHANGES_REQUIRED`，报告 `M5-Frontend-Integration-Review-R3.md` 与最终最小提示词 `M5-Frontend-Rework-Prompt-R3.md` 已生成。只允许白名单化已清理终局、锁定重复取消并补两条页面回归；不得扩大审查或合并/push/部署/发布。
 - 接收 Frontend M5 R3 干净候选 `codex/frontend-m5@2adf937`（2 个提交、6 个文件；禁区零改动）。最终定向复审确认只有 `ok` 或 `expired/consumed/cancelled/not-found` 可宣称清除，`busy/no-delivery/nonce-mismatch/ack-timeout/disposed/未知错误` 均保持未确认；取消按钮互斥与会话 busy 双重阻止并发终局。Web handoff 38/38、Extension handoff 23/23 通过，独立代码复审为 `CLEAN / PASS`，A01～A05 全部关闭。
 - 主持人按既定收口规则将 `codex/frontend-m5@2adf937` 以 merge commit `051cdec` 本地合入干净 `main`。合并后的真实 main 通过冻结契约（12 APIs / 107 schemas / 118 fixtures）、真实 API smoke 10 项、`TURBO_FORCE=true pnpm run check`（全部成功、0 cached；API 91/91、contract 49/49、Web 405/405）、Playwright 101/101 与 Web standalone `/`、`/privacy` HTTP 200；生成的旧 perf 证据已精确恢复，工作区干净。Frontend M5 正式关闭为 `PASS / REVIEWED / MERGED / FEATURE-COMPLETE`，至此前后端全部功能里程碑均已合并。项目尚非 `RELEASE-READY`，下一步为用户本地 UAT 与发布前验收，不自动启动新功能阶段。
+- 首次用户上手 UAT 在 API-06 暴露 `UAT-A01`：跨域 OPTIONS 与 JSON CORS 正常，但 SSE 路径 `reply.hijack()` 后的原始 `writeHead` 未携带允许 origin，真实 API 已收到并完成 3 个事件的失败流，浏览器却只得到 `NETWORK / Failed to fetch`。影响 API-02、04、06、07～12 的受支持跨域 SSE 形态，按核心 happy path 失败登记 A 类并暂停完整 AI UAT。同期确认 `UAT-E01` 为宿主代理 DNS 环境：`api.deepseek.com -> 100.64.0.1`，后端返回 `SECURITY_ENDPOINT_BLOCKED` 属 SSRF 防线正确行为；不得放宽保留地址策略。详见 `UAT-TRACKER.md`。

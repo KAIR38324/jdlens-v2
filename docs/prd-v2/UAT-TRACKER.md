@@ -1,0 +1,32 @@
+# JDLens V2 用户验收测试（UAT）问题跟踪
+
+> 开始日期：2026-09-11  
+> 维护者：JDLens V2 项目主持人 / 集成总负责人  
+> 当前阶段：FEATURE-COMPLETE 后的首次用户上手验收
+
+## 状态说明
+
+- `OPEN / A`：阻塞核心流程，必须返修并独立复审后才能继续完整 UAT。
+- `OPEN / B`：不阻塞核心流程，进入集中返修。
+- `ENVIRONMENT`：宿主环境或外部服务问题，不通过削弱产品安全边界绕过。
+- 用户截图、交付摘要和测试数字都是证据输入；只有复现、修复、复审均完成后才关闭。
+
+## UAT-A01：跨域 SSE 响应缺少 CORS 头
+
+- 状态：`OPEN / A`
+- 首次发现：2026-09-11，JD 详情页运行 API-06 分析。
+- 用户可见现象：先在 Mock 启动模式出现 `STREAM_INCOMPLETE`；切换真实本地 API 后显示 `NETWORK / Failed to fetch`。
+- 复现环境：Web `http://127.0.0.1:3000`，API `http://127.0.0.1:3001`，显式允许 origin。
+- 独立证据：OPTIONS 预检返回 204 且允许 origin；真实 API 收到 API-06 请求并输出 3 个 SSE 事件，但浏览器仍以 fetch 失败结束。
+- 根因：`apps/api/src/app.ts` 的 SSE 分支调用 `reply.hijack()` 后直接 `reply.raw.writeHead(...)`，只写冻结契约与 SSE 头，没有把 `onRequest` 已设置在 Fastify reply 上的 CORS 头带入原始响应。
+- 影响面：API-02、API-04、API-06、API-07、API-08、API-09～12 的跨域 SSE 路径；同源反代不受该浏览器 CORS 限制。
+- 分级依据：文档明确支持跨域部署，但真实 AI 核心 happy path 在该受支持形态下整体不可用，且服务端结构化错误被错误呈现为网络失败。
+- 关闭标准：所有 SSE 路径在允许 origin 时携带精确 CORS 头；非允许 origin 仍 fail closed；API-06 的真实失败终局在页面显示原结构化错误而非 `NETWORK`；JSON、健康检查、冻结 SSE 契约和无缓存根门禁无回归。
+
+## UAT-E01：DeepSeek 域名被本机代理 DNS 映射为保留地址
+
+- 状态：`ENVIRONMENT / OPEN`
+- 证据：Node 系统解析 `api.deepseek.com` 得到 `100.64.0.1`；API 审计记录 API-06 返回 `403 SECURITY_ENDPOINT_BLOCKED`，providerId=`deepseek`。
+- 判断：`100.64.0.0/10` 是保留/共享地址范围，后端 SSRF 防线拒绝它属于预期安全行为，不是通过放宽地址策略修复的产品 Bug。
+- 对比：同机解析 `api.moonshot.cn`、`dashscope.aliyuncs.com`、`open.bigmodel.cn` 得到公开地址。
+- 处理方向：在代理软件中让 `api.deepseek.com` 使用真实 DNS（例如 fake-IP 排除/改用 redir-host），或在 UAT 中暂时使用能解析为公网地址且用户持有合法 Key 的其他 Provider。不得把保留地址加入产品白名单。
