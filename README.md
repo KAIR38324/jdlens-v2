@@ -94,7 +94,7 @@ pnpm --filter @jdlens/extension run build   # 产出 .output/chrome-mv3 与 .out
 docker compose up --build   # 启动 web + api + nginx 反代（无数据库）
 ```
 
-Compose 栈包含无状态 API、前端镜像与 nginx 同源反代（`deploy/nginx/jdlens.conf`），默认监听 `8080`。完整的环境变量表、CORS、健康检查语义与发布前检查清单见 [docs/deployment.md](docs/deployment.md)。
+Compose 栈包含无状态 API、Web 前端（由 `apps/web/Dockerfile` 可复现构建，Next.js standalone、非 root 运行）与 nginx 同源反代（`deploy/nginx/jdlens.conf`），默认监听 `8080`。完整的环境变量表、CORS、健康检查语义与发布前检查清单见 [docs/deployment.md](docs/deployment.md)。
 
 ## 文档索引
 

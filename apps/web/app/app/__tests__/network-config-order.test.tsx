@@ -29,7 +29,7 @@ describe("网络状态配置不切断订阅（M5-FE-A04）", () => {
     render(<NetworkIndicator />);
 
     // 2. NetworkBootstrap 的 effect 随后才配置 probe。
-    let probeResult = true;
+    const probeResult = true;
     configureNetworkProbe(vi.fn().mockImplementation(() => Promise.resolve(probeResult)));
 
     // 3. fetch reject → 同一 monitor 上报，既有订阅者与组件同步变化。

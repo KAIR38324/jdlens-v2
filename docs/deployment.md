@@ -22,13 +22,19 @@ pnpm run dev      # turbo 启动各 workspace 开发服务器
 | 服务 | 镜像 | 说明 |
 |---|---|---|
 | `api` | 由 `apps/api/Dockerfile` 构建 | 无状态 API，只读根文件系统 + tmpfs、资源限额（512m/1.0 CPU）、`no-new-privileges`，健康检查 `/health/ready` |
-| `web` | `${JDLENS_WEB_IMAGE:-jdlens-web:latest}` | 前端镜像由前端/集成发布提供；Compose 不构建 web |
+| `web` | 由 `apps/web/Dockerfile` 构建（标签 `${JDLENS_WEB_IMAGE:-jdlens-web:latest}`） | Next.js standalone 生产构建（`output: "standalone"`），非 root（uid 10001）运行，只读根文件系统 + tmpfs，健康检查 `GET /` |
 | `proxy` | `nginx:1.27.4-alpine` | 同源反代入口，对外暴露 `8080` |
 
 ```bash
 docker compose up --build
 # 访问 http://localhost:8080
 ```
+
+Web 镜像的可复现构建（M5-FE-A05）：
+
+- `apps/web/Dockerfile` 为多阶段构建：build 阶段在仓库根上下文执行 `pnpm install --frozen-lockfile --filter @jdlens/web...` 与 `pnpm --filter @jdlens/web run build`；runtime 阶段仅携带 `.next/standalone` 自包含产物 + `.next/static` + `public`，以非 root 用户运行 `node apps/web/server.js`（监听 `0.0.0.0:3000`）。
+- 构建为纯生产构建：**不注入** `NEXT_PUBLIC_JDLENS_MOCK_SCENARIO_ENABLED` 等 E2E/mock 开关；API 默认走同源反代（`NEXT_PUBLIC_JDLENS_API_BASE` 留空）。
+- `JDLENS_WEB_IMAGE` 仅用于给构建产物改标签或引用预构建镜像；干净主机上 `docker compose up --build` 不再依赖任何外部镜像生产者。
 
 ## 3. 同源反代（推荐）
 
