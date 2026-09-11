@@ -101,3 +101,13 @@
 | M5-FE-A02-E1：过期 cancel 被本地 TTL 拦截、页面凭本地结果宣称「扩展侧内容已清除」 | **FIXED** | Web `handoff-client.ts` `sendFinal` 的本地 TTL 拦截仅保留在 accept（fail closed，过期不产生 JD）；cancel 不再本地拦截——deliver 后过期仍向 BG 发送带原 handoffId/nonce 的幂等 handoff-cancel 并等待终局 ack。BG 侧原有行为已满足要求（`finalizeHandoff` 过期分支：同一串行段内物理删除 payload+reservation、写 expired 墓碑后回 `expired`），本轮仅补确定性回归。页面仅凭匹配 handoffId+nonce+outcome 的 BG 终局 ack 显示「扩展侧的内容已清除」；ack-timeout/disposed 仍显示「状态未知/将自动清除」。ADR `M5-F08-Handoff-Protocol-ADR.md` §4.6（第 7 步）已补记 cancel 例外。定向回归：Web 单测 `handoff-client.test.ts` 拆出 accept 过期不发送用例 + 新增 2 例（过期 cancel 确实发出且 BG expired ack 收敛、无 ack 时重试耗尽 ack-timeout）；新组件测试 `handoff-cancel-expired.test.tsx` 2 例（推进真实时钟越过 expiresAt 后取消：cancel 信封确发出、ack 到达前不声称已清除、BG expired ack 后显示已清除、无 ack 显示状态未知、两种路径 JD 库始终为零）；扩展 `handoff-service.test.ts` 新增 1 例（过期后首个终局为 cancel：物理删除 payload/reservation + expired 墓碑 + 回 expired） |
 
 **R2 门禁**：web lint 0 / tsc 0 / **402/402（36 文件）**；extension lint 0 / tsc 0 / **72/72** + chrome/edge 构建与权限审计 OK；web 生产 build 通过；`build:e2e` 后定向 Playwright `m5-handoff.spec.ts` **6/6**；`git diff --check` 无输出；改动仅限 5 个前端文件（4 改 1 增），禁区（contracts/apps/api/共享包/根 manifest/锁文件/主持人文档）零改动。
+
+## 7. R3 返修收口（M5-FE-A02-E1 结果分类白名单）
+
+依据主仓 `M5-Frontend-Integration-Review-R3.md` 与 `M5-Frontend-Rework-Prompt-R3.md` 关闭 A02-E1 最后一个结果分类分支，未触碰 A01/A03/A04/A05 与扩展存储主体。提交：`ad1ffbb`（代码+测试）。
+
+| 复审项 | 处置 | 证据 |
+|---|---|---|
+| A02-E1 收尾：`cancelHandoff` 黑名单分类（`busy`/`nonce-mismatch` 也被当作已清除） | **FIXED** | `HandoffClient` 引入「扩展侧已清除」白名单 `isClearedAck`：仅 `ok`，或 BG 语义保证无活动 payload 的终局错误 `expired`/`consumed`/`cancelled`/`not-found`（not-found = BG 确认 record 与墓碑均不存在，finalize 仅在此情形返回）才 `ackConfirmed:true`；`busy`/`no-delivery`/`nonce-mismatch`/`ack-timeout`/`disposed`/未知错误一律状态未知。`retryFinalAck` 的 cancel 分支同一白名单（accept 仍仅 ok）。取消互斥：进入 `cancelHandoff` 即 `cancelling` 锁定取消按钮（ready 与 error 视图两处），session 内部 ack 自动重试不受影响。页面级反例（新 `handoff-cancel-classification.test.tsx` 2 例）：(a) 双击取消+首个请求无 ack——按钮锁定、仅单一终局系列（1 发+2 重试）、全过程无「已清除」字样、JD 为零；(b) 匹配信封但 `error=nonce-mismatch`——不声称已清除、显示状态未知、JD 为零。单测补 busy 语义 1 例（`handoff-client.test.ts`：进行中终局使第二个 sendCancel 立即 busy 且不重发）。R2 行为保持：过期 accept 不发送、过期 cancel 发到 BG、BG expired ack 后确认已清除、无 ack 三次重试后状态未知（`handoff-cancel-expired.test.tsx` 2 例全绿） |
+
+**R3 门禁**：web lint 0 / tsc 0 / **405/405（37 文件）** / 生产 build 通过；extension lint 0 / tsc 0 / **72/72** + chrome/edge 构建审计 OK（扩展代码零改动，仅回归）；`build:e2e` 后定向 Playwright `m5-handoff.spec.ts` **6/6**；`git diff --check` 无输出；改动仅 `HandoffClient.tsx` + 2 个 web 测试文件，ADR §4.6 第 7 步同步白名单语义；禁区零改动。
