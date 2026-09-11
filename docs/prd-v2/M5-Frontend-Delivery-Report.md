@@ -4,7 +4,8 @@
 - 日期：2026-09-11
 - contractVersion：`2.0.0`（frozen，零漂移）
 - 分支：`codex/frontend-m5`
-- 起始提交：`0bf67f9`（M4 复审后基线）；代码交付 HEAD：`3b6990b`（其后仅本报告与 hardening 报告的 docs-only 提交，提交后 HEAD 即本报告提交）
+- 起始提交：`0bf67f9`（M4 复审后基线）；R1 返修前候选：`428008d`；代码交付 HEAD：`c6ff6df`（其后仅本报告与 hardening 报告的 docs-only 更新，提交后 HEAD 即本报告提交）
+- **R1 返修**：首审（`M5-Frontend-Integration-Review.md`，CHANGES_REQUIRED）登记的 M5-FE-A01～A05 已全部关闭，证据见 `M5-Frontend-Hardening-Report.md` §5 与本报告 §4 门禁表（返修后复跑计数已更新）
 - 阶段范围：F08 浏览器扩展（四站适配器 + 通用兜底 + 交接协议 + popup/options）、F14 离线降级、真实 API 切换路径、§8.3 前端 hardening 收口（详见 `M5-Frontend-Hardening-Report.md`）、发布与开源材料。
 - **FEATURE-COMPLETE ≠ RELEASE-READY**：Docker 冒烟、外部真实 Provider、Safari/Edge 实机、NVDA/VoiceOver、真实打印机走查未在本宿主执行，如实列为发布前门槛（§8），未伪造。
 
@@ -18,7 +19,9 @@
 
 ## 2. 提交清单
 
-分支 `codex/frontend-m5`，`0bf67f9..3b6990b`，共 15 个原子提交（Conventional Commits），未 push：
+分支 `codex/frontend-m5`，`0bf67f9..c6ff6df`，共 20 个原子提交（Conventional Commits），未 push。M5 首轮交付 16 个（下表 §A），R1 定向返修 4 个（§B）：
+
+**§A 首轮交付（`0bf67f9..428008d`）**
 
 | SHA | 提交 |
 |---|---|
@@ -37,7 +40,16 @@
 | `d84adb9` | fix(web): gate regressions - empty status landmark collision and Chromium download throttle |
 | `172d9f7` | test(web): align network-indicator tests with aria-live container (no role=status) |
 | `3b6990b` | test(e2e): refresh M4 evidence artifacts from final full Playwright run |
-| （本报告） | docs(m5): M5 frontend delivery + hardening reports（docs-only） |
+| `428008d` | docs(m5): M5 frontend delivery and hardening reports（docs-only） |
+
+**§B R1 定向返修（`428008d..c6ff6df`，关闭 M5-FE-A01～A05）**
+
+| SHA | 提交 |
+|---|---|
+| `2f504d6` | fix(m5-rework): A03 backfill rw-transaction re-read and A04 probe reconfigure without monitor swap |
+| `393741a` | fix(m5-rework): A01 atomic handoff reservation with idempotent final ack, A02 real TTL purge |
+| `4afec1f` | feat(m5-rework): A05 reproducible web Dockerfile with standalone output and static compose tests |
+| `c6ff6df` | test(e2e): refresh M4 evidence from post-rework full Playwright run |
 
 变更范围（`git diff --stat 0bf67f9..d84adb9`）：apps/extension 44 文件 +3037；apps/web 57 文件 +4907/-186；packages 10 文件 +992/-35；docs/README/治理 14 文件 +769/-30；根配置 eslint.config.mjs +2、turbo.json ±1；pnpm-lock.yaml +856（仅新 extension workspace 依赖；`pnpm-workspace.yaml` 既有 `apps/*` glob 覆盖新 workspace，根 package.json 未改）。
 
@@ -83,17 +95,19 @@
 |---|---|---|
 | 1 | `pnpm install --frozen-lockfile` | 通过（2.7s，锁文件无变化） |
 | 2 | `pnpm --filter @jdlens/contracts run check` | 通过（generate/lint/validate/breaking-change 全绿，frozen 2.0.0 零漂移） |
-| 3 | extension lint / typecheck / test / build | 通过：lint 0 问题、tsc 0 错误、**55/55**；chrome+edge 双构建 + `audit-build.mjs` 权限/CSP/产物断言全过 |
-| 4 | 共享包 lint/typecheck/test/build | 全绿：contract-client 28、domain 196、local-data 152、mock-server 58、ui 43；build 后生成物零漂移 |
-| 5-7 | web lint / typecheck / test | 全绿：**378/378（33 文件）** |
+| 3 | extension lint / typecheck / test / build | 通过：lint 0 问题、tsc 0 错误、**71/71**（R1 返修后；首轮为 55/55）；chrome+edge 双构建 + `audit-build.mjs` 权限/CSP/产物断言全过 |
+| 4 | 共享包 lint/typecheck/test/build | 全绿：contract-client 28、domain 196、local-data 154（R1 后；首轮 152）、mock-server 58、ui 43；build 后生成物零漂移 |
+| 5-7 | web lint / typecheck / test | 全绿：**398/398（35 文件）**（R1 返修后；首轮为 378/378、33 文件） |
 | 8 | `pnpm --filter @jdlens/web run build` | 通过（生产构建，不含 mock 开关） |
-| 9 | 全量 Playwright（清除全部大小写代理变量） | **100/100 通过（2.7m）**：94 项 M1-M4 基线 + m5-handoff 5 项 + m5-offline 1 项；含 axe/键盘/reduced-motion/视觉回归、API-03 真实 PDF 链路、m3-perf 硬断言（DOM P95=2.9ms ≤100；warm PDF P95=68.0ms ≤250，12 迭代） |
+| 9 | 全量 Playwright（清除全部大小写代理变量） | **101/101 通过（3.0m）**（R1 返修后；首轮为 100/100、2.7m）：94 项 M1-M4 基线 + m5-handoff 6 项（含 accept 拒绝→JD 回滚新用例）+ m5-offline 1 项；含 axe/键盘/reduced-motion/视觉回归、API-03 真实 PDF 链路、m3-perf 硬断言（DOM P95=2.9ms ≤100；warm PDF P95=68.0ms ≤250，12 迭代） |
 | 9b | 跨栈真实 API smoke | PASS（见 §3 M5-C 表；10 项检查） |
-| 10 | `TURBO_FORCE=true pnpm run check` | **通过**（exit 0，全部任务 `0 cached`；末段 build 8/8）。首轮曾因 `network-indicator.test.tsx` 仍按旧 `role="status"` 查询失败 2 例，测试对齐修复（`172d9f7`）后复跑全绿 |
+| 10 | `TURBO_FORCE=true pnpm run check` | **通过**（exit 0，全部任务 `0 cached`；末段 build 8/8）。首轮曾因 `network-indicator.test.tsx` 仍按旧 `role="status"` 查询失败 2 例，测试对齐修复（`172d9f7`）后复跑全绿；**R1 返修后已复跑，同样通过、0 cached** |
 | 11 | `git diff --check` | 无输出（通过） |
 | 12 | `git status --short` | 最终无输出（见提交后复核） |
 
 **失败/重跑说明（诚实记录）**：全量 Playwright 首跑 98/100，2 个失败——(a) F14 NetworkIndicator 常驻空 `role="status"` 与 `m3-export` 真实 status 消息严格模式冲突；(b) `m3-perf` 12 迭代触发 Chromium 连续自动下载抑制（第 11 次 download 不派发，应用生成已完成）。修复见 `d84adb9` 与 hardening 报告 §2；修复后全量复跑 100/100。
+
+**R1 返修复跑说明**：A01～A05 返修完成后，上表全部门禁在返修后代码（HEAD `c6ff6df`）上串行复跑一轮，计数按返修后口径更新；A05 另新增 Docker 静态测试 9/9（`app/__tests__/docker-static.test.ts`），Docker 运行时冒烟仍未执行（宿主无 Docker CLI，RELEASE-READY pending，见 hardening 报告 §5）。
 
 **依赖/许可证/构建产物检查**：`pnpm audit --prod` 不可执行——配置的 npmmirror registry 无 audit 端点（`ERR_PNPM_AUDIT_ENDPOINT_NOT_EXISTS`）。替代证据：锁文件 frozen 安装零漂移、新增依赖仅来自 extension workspace（WXT 0.21.4 及其传递依赖）、扩展构建产物经 `audit-build.mjs` 静态断言（权限恰三项 + optional_host_permissions 白名单三项、无静态 content_scripts、CSP 无 unsafe-eval、standalone 校验器无运行时 require）。不声称零漏洞。
 

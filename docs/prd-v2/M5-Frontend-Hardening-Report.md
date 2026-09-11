@@ -71,7 +71,23 @@
 | 项 | 状态 | 说明 |
 |---|---|---|
 | 外部真实 Provider smoke | **RELEASE-READY pending** | 需要用户主动提供一次性测试 Key；未提供，未执行，不声称已验证 |
-| Docker Compose 冒烟 | 未执行 | 本宿主未验证 Docker；`docker compose build/up` 留发布前门槛 |
+| Docker Compose 冒烟 | 未执行（构建工件已交付） | 本宿主未验证 Docker；`apps/web/Dockerfile` + Compose build producer 已交付并经静态测试与本机 standalone 启动实测（§5 A05），`docker compose up --build` 容器冒烟留发布前门槛 |
 | Safari / Firefox / Edge 实机 | 未执行 | 自动化仅 Chromium；扩展 Edge 为打包审计通过，实机安装待 UAT |
 | NVDA / VoiceOver 读屏走查 | 未执行 | 自动化 axe 通过；人工读屏列 UAT |
 | 真实打印机 PDF 走查 | 未执行 | 浏览器端真实 PDF 生成/文本可选已自动验证 |
+
+## 5. R1 返修收口（M5-FE-A01～A05，2026-09-11）
+
+依据主仓 `M5-Frontend-Integration-Review.md`（CHANGES_REQUIRED）做一次性定向返修，五项 A 类阻塞全部关闭。提交：`2f504d6`（A03+A04）、`393741a`（A01+A02）、`4afec1f`（A05）、`c6ff6df`（E2E 证据刷新）。
+
+| 复审项 | 处置 | 证据 |
+|---|---|---|
+| M5-FE-A01：交接非真正单次消费、无原子预留与终局确认 | **FIXED** | BG `HandoffService` 全部生命周期操作（create/resolve/finalize/discard/reopen/sweep）经同一 promise 链串行互斥；首次合法 resolve 在同一串行段内原子写入 `jdlens.reservations`（owner = 发送者 tabId + pageOrigin，record 本体不动、仍严格匹配冻结 ExtensionHandoff Schema），其他 owner 的 resolve/重放一律 `reserved` 拒绝，同一 owner 幂等 deliver；墓碑优先于可疑 payload（同存时先物理清除 record）。终局 ack：CSW 把 BG 终局结果以 `handoff-final-ack` 回传页面；PAGE 保存/取消前重查 TTL 并等待匹配 handoffId+nonce+outcome 的 ack，ack 丢失自动重发（×3）且 BG 凭墓碑 nonce 幂等重确认；确定性拒绝时回滚刚创建的 JD（终局拒绝不得产生 JD），ack 超时不宣称「已清除」并提供安全重试。定向测试：扩展 `handoff-service.test.ts` 新增 9 例（双页面同时 resolve、同 owner 重载幂等、受控延迟 StorageArea 下 finalize×resolve / finalize(A)×create(B) / discard×sweep 交错、墓碑+陈旧 payload fail closed、终局幂等重试、deliver 后过期拒绝+物理清除、预留不留孤儿）；Web `handoff-client.test.ts` 新增 8 例（ack 成功/拒绝/丢失重发/耗尽 ack-timeout/不匹配忽略/TTL 重查/dispose 收敛）；E2E 新增 accept 拒绝→JD 回滚用例（`m5-handoff.spec.ts` 6/6） |
+| M5-FE-A02：TTL 清理不可靠、过期正文残留 | **FIXED** | 新 `sweep-maintenance.ts`：SW 启动、onInstalled、onStartup 三处幂等 `ensureSweepAlarm`（缺失才重建，多次初始化不产生第二个 alarm）并立即 `sweepExpired()`；resolve/reopen/finalize 发现过期记录时在同一串行段内物理删除 payload + 预留并写 expired 墓碑后再返回；sweep 顺带清理孤儿预留。测试 `sweep-maintenance.test.ts` 5 例（缺失重建/存在不重建/多次初始化单 alarm/启动即 sweep/三处幂等）+ service 层过期物理清除断言（storage 中正文为零） |
+| M5-FE-A03：`sourceUrlHash` 回填静默覆盖并发编辑 | **FIXED** | `backfillJdSourceUrlHash` 改为单一 Dexie `rw` 事务内按 id 重读最新行、按最新 `sourceUrl` 重算 hash、仅 `update` 镜像字段——不再用陈旧整行 `put`，业务字段/revision/updatedAt/搜索索引/广播语义不被回填触碰。受控并发测试 2 例（`jd-hash-backfill.test.ts` 新增 `backfillBarrier` 测试钩子）：旧快照挂起 → 另一 gateway CAS 更新成功 → 放行回填，最终保留新标题/正文/revision/updatedAt 且 hash 正确；sourceUrl 被并发改写时 hash 按最新值计算。既有正向能力（遗留行回填、重复 URL 查重）4 例保持通过 |
+| M5-FE-A04：配置 probe 替换 monitor、切断订阅 | **FIXED** | `configureNetworkProbe` 不再替换 monitor 单例：probe 配置保存在模块级引用，monitor 创建时以 `getProbe` 间接读取，既有订阅者永不失联；未配置时保持原「信任浏览器提示」同步行为。组件级测试 `network-config-order.test.tsx` 3 例：真实 React 顺序（先渲染/订阅 NetworkIndicator 与测试订阅者、后 configureNetworkProbe）下，fetch reject/success 与 browser offline/online 均同步驱动文案/按钮/快照变化并可恢复 |
+| M5-FE-A05：缺 Web Docker 构建产物 | **FIXED（静态已验证，运行时未执行）** | 新增 `apps/web/Dockerfile` 多阶段构建（冻结锁安装 → 生产 `next build` → standalone runtime，非 root uid 10001，`node apps/web/server.js`，EXPOSE 3000）；`next.config.ts` 启用 `output: "standalone"` + `outputFileTracingRoot` 仓根（已按本工作树安装的 Next 16 文档 output.md/self-hosting/deploying 核对）；`docker-compose.yml` web 服务增加 `build:` producer + 健康检查，`image` 仅作标签/预构建覆盖；proxy 改等 `service_healthy`。本机验证：standalone 构建成功且 `node server.js` 实测启动、`/` 与 `/privacy` 返回 200。静态测试 `docker-static.test.ts` 9 例（build producer/生产命令端口/非 root/无 mock 开关/nginx web:3000 约定/api-proxy 不回归）。本宿主无 Docker CLI，`docker compose up --build` 运行时冒烟仍列 RELEASE-READY 门槛，未声称已执行 |
+
+顺手处理（与 A 项同文件/低风险，单列登记）：**M5-FE-C01** FIXED——`docs/extension.md` 「读取后立即销毁」改为「首次请求即被原子预留……确认保存成功或显式取消后立即清除正文」，与新协议一致（`393741a`）。B01/B02/C02 未触碰，不扩大为本轮阻塞。
+
+**R1 固定回归**：冻结契约 check 零漂移；extension 71/71 + lint/typecheck + chrome/edge 构建与静态权限审计全过；web 398/398、domain 196、local-data 154、contract-client 28、mock-server 58、ui 43；真实 API smoke PASS（10 项）；`build:e2e` 后全量 Playwright **101/101**；`TURBO_FORCE=true pnpm run check` 全绿且全部 0 cached；相对 `428008d` 禁区（contracts/apps/api/主持人文档）与根 manifest/锁文件零改动。
