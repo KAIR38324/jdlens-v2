@@ -43,7 +43,7 @@
 4. PAGE 校验 deliver：origin/来源窗口、`challenge` 匹配未决值、`handoffId` 匹配、nonce 格式、`payload` 通过冻结 `CapturePayload` 校验、`expiresAt` 未过。全部通过才展示**第二次确认页**（完整正文可见，公司/岗位可改）。
 5. 用户在 PAGE 确认 → **先重查 TTL**（已过期则不落库、不发起终局，展示诚实过期页）→ 经 BusinessGateway 创建 JD（`sourceType: "extension"`，走既有去重门）→ 成功后发 `{kind:"handoff-accept", handoffId, nonce}`；用户取消 → `{kind:"handoff-cancel", handoffId, nonce}`。
 6. CSW 将 accept/cancel 连同 challenge 转发 BG；BG 核对 `nonce === record.nonce`、`handoffId` 匹配、未消费、未过期 → 物理删除 payload 与预留并写携带 nonce 的墓碑；随后 CSW 把 BG 结果以 `{kind:"handoff-final-ack", handoffId, nonce, outcome, ok, error?}` 回传 PAGE。**终局幂等**：ack 丢失后 PAGE 以同 nonce 同 outcome 重发，BG 凭墓碑 nonce 判定已成功并重新 ack `ok`。
-7. PAGE 只有收到 `ok` ack 才宣称「扩展侧已清除」；确定性拒绝（如 expired）时回滚刚创建的 JD 并如实提示（终局拒绝不得产生 JD）；ack 超时（重发 3 次仍无应答）按**未知**处理——保留 JD、明确标注「扩展确认状态未知」并提供安全重试（幂等）。重放：deliver/终局之后记录已删，后续 ready 一律收到 `unavailable`（墓碑区分 consumed/cancelled/expired）。
+7. PAGE 只有收到 `ok` ack 才宣称「扩展侧已清除」；确定性拒绝（如 expired）时回滚刚创建的 JD 并如实提示（终局拒绝不得产生 JD）；ack 超时（重发 3 次仍无应答）按**未知**处理——保留 JD、明确标注「扩展确认状态未知」并提供安全重试（幂等）。cancel 例外（M5-FE-A02-E1）：cancel 不做本地 TTL 拦截，deliver 后过期仍向 BG 发送幂等 cancel；BG 先物理删除 payload/reservation、写 expired 墓碑再回 `expired` 终局 ack——该确定性 ack 同样证明扩展侧已清除，ack 缺失仍按未知处理。重放：deliver/终局之后记录已删，后续 ready 一律收到 `unavailable`（墓碑区分 consumed/cancelled/expired）。
 8. 超时：PAGE 等待 deliver 超过 20s → 显示「未收到扩展交接」与排查指引；BG 侧 TTL 到期由 `chrome.alarms` 扫描**物理清除**并写墓碑。alarm 在 SW 启动、onInstalled、onStartup 三处幂等核对/重建，且每次启动立即执行一次 sweep（M5-FE-A02）。
 9. Web 未打开/不可达：记录保留至 TTL（popup 展示「待交接」列表，可重开或放弃）；扩展**绝不**自行在 Web 建档。
 

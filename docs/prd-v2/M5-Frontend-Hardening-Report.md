@@ -91,3 +91,13 @@
 顺手处理（与 A 项同文件/低风险，单列登记）：**M5-FE-C01** FIXED——`docs/extension.md` 「读取后立即销毁」改为「首次请求即被原子预留……确认保存成功或显式取消后立即清除正文」，与新协议一致（`393741a`）。B01/B02/C02 未触碰，不扩大为本轮阻塞。
 
 **R1 固定回归**：冻结契约 check 零漂移；extension 71/71 + lint/typecheck + chrome/edge 构建与静态权限审计全过；web 398/398、domain 196、local-data 154、contract-client 28、mock-server 58、ui 43；真实 API smoke PASS（10 项）；`build:e2e` 后全量 Playwright **101/101**；`TURBO_FORCE=true pnpm run check` 全绿且全部 0 cached；相对 `428008d` 禁区（contracts/apps/api/主持人文档）与根 manifest/锁文件零改动。
+
+## 6. R2 返修收口（M5-FE-A02-E1）
+
+依据主仓 `M5-Frontend-Integration-Review-R2.md` 与 `M5-Frontend-Rework-Prompt-R2.md` 做最小定向返修，仅关闭 A02-E1，未触碰 A01/A03/A04/A05 与其他事项。提交：`bda1628`（代码+测试）。
+
+| 复审项 | 处置 | 证据 |
+|---|---|---|
+| M5-FE-A02-E1：过期 cancel 被本地 TTL 拦截、页面凭本地结果宣称「扩展侧内容已清除」 | **FIXED** | Web `handoff-client.ts` `sendFinal` 的本地 TTL 拦截仅保留在 accept（fail closed，过期不产生 JD）；cancel 不再本地拦截——deliver 后过期仍向 BG 发送带原 handoffId/nonce 的幂等 handoff-cancel 并等待终局 ack。BG 侧原有行为已满足要求（`finalizeHandoff` 过期分支：同一串行段内物理删除 payload+reservation、写 expired 墓碑后回 `expired`），本轮仅补确定性回归。页面仅凭匹配 handoffId+nonce+outcome 的 BG 终局 ack 显示「扩展侧的内容已清除」；ack-timeout/disposed 仍显示「状态未知/将自动清除」。ADR `M5-F08-Handoff-Protocol-ADR.md` §4.6（第 7 步）已补记 cancel 例外。定向回归：Web 单测 `handoff-client.test.ts` 拆出 accept 过期不发送用例 + 新增 2 例（过期 cancel 确实发出且 BG expired ack 收敛、无 ack 时重试耗尽 ack-timeout）；新组件测试 `handoff-cancel-expired.test.tsx` 2 例（推进真实时钟越过 expiresAt 后取消：cancel 信封确发出、ack 到达前不声称已清除、BG expired ack 后显示已清除、无 ack 显示状态未知、两种路径 JD 库始终为零）；扩展 `handoff-service.test.ts` 新增 1 例（过期后首个终局为 cancel：物理删除 payload/reservation + expired 墓碑 + 回 expired） |
+
+**R2 门禁**：web lint 0 / tsc 0 / **402/402（36 文件）**；extension lint 0 / tsc 0 / **72/72** + chrome/edge 构建与权限审计 OK；web 生产 build 通过；`build:e2e` 后定向 Playwright `m5-handoff.spec.ts` **6/6**；`git diff --check` 无输出；改动仅限 5 个前端文件（4 改 1 增），禁区（contracts/apps/api/共享包/根 manifest/锁文件/主持人文档）零改动。
