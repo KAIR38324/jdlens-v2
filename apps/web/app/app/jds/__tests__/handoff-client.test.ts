@@ -504,6 +504,20 @@ describe("终局 ack（M5-FE-A01）", () => {
     await expect(pending).resolves.toEqual({ ok: false, error: "disposed" });
   });
 
+  it("进行中的终局使第二个 sendCancel 立即返回 busy 且不重发（R3 防并发终局）", async () => {
+    const session = deliveredSession();
+    const first = session.sendCancel();
+    await expect(session.sendCancel()).resolves.toEqual({ ok: false, error: "busy" });
+    // 第二个调用不产生新的出站信封。
+    const cancelPosts = postMessageSpy.mock.calls.filter(
+      (call) => (call[0] as { kind?: string }).kind === "handoff-cancel",
+    );
+    expect(cancelPosts).toHaveLength(1);
+    dispatchFromCsw(finalAck({ outcome: "cancel" }));
+    await expect(first).resolves.toEqual({ ok: true });
+    session.dispose();
+  });
+
   it("cancel ack 成功收敛；未 deliver 时返回 no-delivery", async () => {
     const session = deliveredSession();
     const pending = session.sendCancel();

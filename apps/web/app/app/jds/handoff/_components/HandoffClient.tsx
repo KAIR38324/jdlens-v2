@@ -11,6 +11,7 @@ import { findJdDuplicates, type JdDuplicateMatch } from "../../_lib/dedup";
 import {
   startHandoffSession,
   type HandoffDelivery,
+  type HandoffFinalResult,
   type HandoffSession,
 } from "../../_lib/handoff-client";
 import {
@@ -48,6 +49,25 @@ interface HandoffErrorView {
 interface PendingDuplicate {
   delivery: HandoffDelivery;
   matches: JdDuplicateMatch[];
+}
+
+/**
+ * 「扩展侧已清除」判定白名单（M5-FE-A02-E1/R3）：只有 BG 终局 ack 为 ok，
+ * 或错误语义本身保证当前已无活动 payload（expired/consumed/cancelled 墓碑
+ * 均已先物理删除正文；not-found 表示 BG 确认 record 与墓碑都不存在）才可
+ * 确认已清除。busy / no-delivery / nonce-mismatch / ack-timeout / disposed
+ * 及任何未知错误一律按「状态未知」处理，不得声称已清除。
+ */
+const CLEARED_ACK_ERRORS: ReadonlySet<string> = new Set([
+  "expired",
+  "consumed",
+  "cancelled",
+  "not-found",
+]);
+
+function isClearedAck(ack: HandoffFinalResult | undefined): boolean {
+  if (!ack) return false;
+  return ack.ok === true || CLEARED_ACK_ERRORS.has(ack.error);
 }
 
 const UNAVAILABLE_VIEW: Record<
@@ -121,6 +141,8 @@ export function HandoffClient({
   const [title, setTitle] = useState("");
   const [company, setCompany] = useState("");
   const [pending, setPending] = useState<PendingDuplicate | null>(null);
+  /** 取消终局进行中：锁定取消按钮，避免重复点击产生并发终局（R3）。 */
+  const [cancelling, setCancelling] = useState(false);
   const sessionRef = useRef<HandoffSession | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -306,20 +328,18 @@ export function HandoffClient({
   );
 
   const cancelHandoff = useCallback(async () => {
-    const ack = await sessionRef.current?.sendCancel();
-    if (ack?.ok) {
-      setView({ kind: "cancelled", ackConfirmed: true });
-      return;
+    // R3：进入取消终局即锁定按钮（等价互斥），杜绝快速重复点击产生并发
+    // 终局；BG ack 自动重试在 session 内部进行，不受影响。
+    setCancelling(true);
+    try {
+      const ack = await sessionRef.current?.sendCancel();
+      // 「已清除」白名单判定：仅 ok 或 BG 保证无活动 payload 的终局错误
+      // （expired/consumed/cancelled/not-found）；busy/no-delivery/
+      // nonce-mismatch/ack-timeout/disposed/未知错误一律状态未知。
+      setView({ kind: "cancelled", ackConfirmed: isClearedAck(ack) });
+    } finally {
+      setCancelling(false);
     }
-    if (ack && !ack.ok && ack.error !== "ack-timeout" && ack.error !== "disposed") {
-      // BG 可信终局 ack（如 expired/consumed，M5-FE-A02-E1：过期 cancel 也已
-      // 真正送达 BG，BG 物理清除正文并写墓碑后才回 ack）：交接在扩展侧已
-      // 终结且正文已按策略清除，本地本就无写入 —— 语义上等价于已取消。
-      setView({ kind: "cancelled", ackConfirmed: true });
-      return;
-    }
-    // ack 未到达：不得宣称扩展已清除。
-    setView({ kind: "cancelled", ackConfirmed: false });
   }, []);
 
   /** ack 超时后的手动重试（终局幂等，重复发送安全）。 */
@@ -328,7 +348,10 @@ export function HandoffClient({
       const session = sessionRef.current;
       if (!session) return;
       const ack = kind === "accept" ? await session.sendAccept() : await session.sendCancel();
-      if (!ack.ok) return; // 仍未知/被拒绝：保持当前视图与文案不变。
+      // accept 只有 ok 才算确认（拒绝路径已回滚 JD，不在本视图）；cancel 用
+      // 与 cancelHandoff 相同的「已清除」白名单（M5-FE-A02-E1/R3）。
+      const confirmed = kind === "accept" ? ack.ok === true : isClearedAck(ack);
+      if (!confirmed) return; // 仍未知/被拒绝：保持当前视图与文案不变。
       setView((current) => {
         if (current.kind === "success") return { ...current, ackConfirmed: true };
         if (current.kind === "cancelled") return { ...current, ackConfirmed: true };
@@ -482,7 +505,7 @@ export function HandoffClient({
             <button
               type="button"
               className="jd-btn jd-btn--secondary"
-              disabled={saving}
+              disabled={saving || cancelling}
               onClick={() => void cancelHandoff()}
             >
               取消
@@ -611,6 +634,7 @@ export function HandoffClient({
               <button
                 type="button"
                 className="jd-btn jd-btn--secondary"
+                disabled={cancelling}
                 onClick={() => void cancelHandoff()}
               >
                 取消交接
