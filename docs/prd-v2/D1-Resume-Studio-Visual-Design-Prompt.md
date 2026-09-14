@@ -154,3 +154,5 @@ git status --short
 - 交付时报告最终 HEAD、提交清单、产物索引和仍需用户决定的问题，然后停止在 **DESIGN CANDIDATE / WAITING FOR USER APPROVAL**。
 
 项目主持人会独立核对交付物，并将可浏览的总览打开给用户。只有用户明确批准设计后，主持人才会创建生产实现阶段。
+
+后续生产实现仍由 Kimi K3 负责；实现候选的独立工程复审指定为 GPT 5.6 Terra，不交给 DeepSeek。该后续分工不扩大本轮 Design Gate 的写入范围。

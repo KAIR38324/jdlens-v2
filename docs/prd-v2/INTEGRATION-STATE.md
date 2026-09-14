@@ -88,7 +88,7 @@
 | Frontend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 远端候选 `a82080d` 首轮深审零 A 类（见 `M3-Frontend-Integration-Review.md`），以 merge commit `6d3503b` 合入 `main`；主持人顺手以集成修复 `149dc0c` 关闭 M3-FE-B2（pdftotext `-enc UTF-8`），合并后真实 main 冻结契约 PASS、强制无缓存根门禁全绿（0 cached）、全量 Playwright **75/75**。剩余 B1/B3/B4 + C1～C7 留 §8.3 |
 | Frontend M4 | **PASS / MERGED / FEATURE-COMPLETE** | 本地候选 `6a3af07` 首轮深审零 A 类（见 `M4-Frontend-Integration-Review.md`），以 merge commit `677eb18` 合入 `main`；集成修复 `b53066d` 对齐报告性能数字。合并后真实 main 冻结契约 PASS、强制无缓存根门禁五段全绿（0 cached）、全量 Playwright **94/94**。M4-FE-B1 + C1～C7 + 三条 DR 候选留 §8.3 |
 | Frontend M5 | **PASS / MERGED / FEATURE-COMPLETE** | R3 候选 `2adf937` 以明确结果白名单与取消互斥关闭最后的 M5-FE-A02-E1；独立定向复审 `CLEAN / PASS`。以 merge commit `051cdec` 合入 `main`；合并后冻结契约、真实 API smoke、强制无缓存根门禁、Web standalone 与 Playwright **101/101** 全部通过。见 `M5-Frontend-Integration-Review-R4.md` |
-| Resume Studio D1 | **PREPARED / ASSIGNED / DESIGN-ONLY** | 用户批准以 Reactive Resume 为体验基线，由 Kimi K3 先提交高保真三栏编辑器、完整 A4/Letter 规则与至少 15 套中英文模板样稿；用户批准 Design Gate 前禁止生产实现。设计合同见 `docs/plans/2026-09-14-resume-studio-redesign.md`，唯一提示词见 `D1-Resume-Studio-Visual-Design-Prompt.md`。 |
+| Resume Studio D1 | **PREPARED / ASSIGNED / DESIGN-ONLY** | 用户批准以 Reactive Resume 为体验基线，由 Kimi K3 先提交高保真三栏编辑器、完整 A4/Letter 规则与至少 15 套中英文模板样稿；用户批准 Design Gate 前禁止生产实现。后续实现仍归 Kimi，独立工程复审指定 GPT 5.6 Terra，不使用 DeepSeek。设计合同见 `docs/plans/2026-09-14-resume-studio-redesign.md`，唯一提示词见 `D1-Resume-Studio-Visual-Design-Prompt.md`。 |
 
 `CHANGES_REQUIRED` 表示候选不可合并；常规门禁全绿不能替代 A 类阴性/并发验证。R1 后只复查已登记 A01～A05 及直接回归。
 
@@ -842,3 +842,4 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 设计合同 `docs/plans/2026-09-14-resume-studio-redesign.md` 已提交为 `3393939`。从该干净 main 创建 `codex/resume-studio-design` / `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design`，登记为 Kimi K3 的 D1 Design Gate 专属工作树。
 - 生成唯一设计提示词 `D1-Resume-Studio-Visual-Design-Prompt.md`。D1 只允许写设计规格、静态原型、十五套 A4 效果图和设计报告；禁止修改生产代码、契约、锁文件、main、push 或进入实现。`UAT-A01` 仍是独立后端阻塞，不与 D1 混写。
 - 用户明确授权 push。主持人在干净 `main@8196986` 执行 `git push origin main`，远端私有仓库 `KAIR38324/jdlens-v2` 的 `main` 已从 `0bf67f9` 同步至该基线；未推送 `codex/resume-studio-design` 或任何历史功能分支，未部署、未发布。本状态记录提交随后一并同步并以实时远端 HEAD 为准。
+- 用户调整简历工作台后续角色：不再使用 DeepSeek 复审；Kimi K3 继续负责设计与生产实现，GPT 5.6 Terra 负责实现候选的独立工程复审，GPT 项目主持人继续负责最终裁决与合并。D1 当前仍仅为设计阶段，未启动 Terra。
