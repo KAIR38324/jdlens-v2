@@ -489,7 +489,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 
 ## 9. 已知运维事实与风险
 
-- V2 仓库远端 `origin`（私有仓库 `KAIR38324/jdlens-v2`）于 2026-09-04 经用户授权建立；2026-09-11 Frontend M5 合并后远端仍停在 `origin/main@0bf67f9`，本地 `main` 已包含代码基线 `051cdec` 及其后的集成状态记录，尚未 push。未经用户再次授权不得 push 功能分支、main 或其他内容。
+- V2 仓库远端 `origin`（私有仓库 `KAIR38324/jdlens-v2`）于 2026-09-04 经用户授权建立。用户于 2026-09-14 明确授权同步最新 `main`；主持人已将远端从 `0bf67f9` 推进至本地设计准备基线 `8196986`，并将本条状态记录随后的提交一并同步。设计分支和历史功能分支均未推送。后续再次 push、部署或发布仍需用户明确授权。
 - `C:\Users\KAIR\Desktop\JDLENS-V2-frontend`、`C:\Users\KAIR\Desktop\JDLENS-V2-backend` 和 `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m2` 已不在 `git worktree list`，只是 Windows 删除失败后的非 Git 残余目录，可由用户通过资源管理器删除。
 - 不得误用已关闭的历史分支或 `JDLENS-V2-frontend-m4` 只读工作树；清理前保持只读。
 - 旧救援仓库 `JDLENS` 有 GitHub remote，但不能因此把它当作 V2 发布仓库。
@@ -841,3 +841,4 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 用户确认以 Reactive Resume 当前公开产品作为体验基线，并批准由 Kimi K3 设计明显更优的排版；最低数量提升为 15 套，全部兼容中英文、至少三套重点优化双语。批准完整纸张预览、桌面三栏工作台、左栏整体折叠以及“自动适配 + 手动覆盖”的密度规则。
 - 设计合同 `docs/plans/2026-09-14-resume-studio-redesign.md` 已提交为 `3393939`。从该干净 main 创建 `codex/resume-studio-design` / `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design`，登记为 Kimi K3 的 D1 Design Gate 专属工作树。
 - 生成唯一设计提示词 `D1-Resume-Studio-Visual-Design-Prompt.md`。D1 只允许写设计规格、静态原型、十五套 A4 效果图和设计报告；禁止修改生产代码、契约、锁文件、main、push 或进入实现。`UAT-A01` 仍是独立后端阻塞，不与 D1 混写。
+- 用户明确授权 push。主持人在干净 `main@8196986` 执行 `git push origin main`，远端私有仓库 `KAIR38324/jdlens-v2` 的 `main` 已从 `0bf67f9` 同步至该基线；未推送 `codex/resume-studio-design` 或任何历史功能分支，未部署、未发布。本状态记录提交随后一并同步并以实时远端 HEAD 为准。
