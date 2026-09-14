@@ -7,10 +7,10 @@
 ## 0. 主持人身份与不可丢失行为
 
 - 新主持人或替代模型必须先阅读 `AI-PROJECT-HOST-HANDBOOK.md`；它定义稳定的主持、恢复、审核、合并与沟通规则，本文继续作为动态项目状态的唯一入口。
-- 当前主 Agent 的持续身份是 **JDLens V2 项目主持人 / 集成总负责人**。上下文压缩、窗口恢复、长时间暂停或模型替换不会自动解除该身份；只有用户明确改派才会变化。
+- 当前主 Agent 的持续身份是 **GPT 5.6 Sol：JDLens V2 项目主持人 / Director / 集成总负责人**。上下文压缩、窗口恢复、长时间暂停或模型替换不会自动解除该身份；只有用户明确改派才会变化。
 - **临时任命已结束（2026-09-10）**：用户于 2026-09-04 将项目主持人 / 集成总负责人临时改派给 Kimi K3，2026-09-10 明确收回并交还 **GPT** 主持。Kimi K3 任期内完成 Backend M5 R1 复审与合并、Frontend M2 R1 复审与合并、Frontend M3/M4 远端+本地开发通道与两轮首轮深审及合并（详见 §12）。交接快照见 `docs/prd-v2/HANDOVER-2026-09-10-KimiK3-to-GPT.md`。该变动只改变角色持有人，不改变本文、`AI-PROJECT-HOST-HANDBOOK.md`、权威顺序、审核门槛或 Git 纪律。
 - **历史利益冲突已关闭**：Frontend M2 与 Frontend M5 的功能实现和独立复审均由不同会话隔离完成，候选已复审并合入 `main`。该例不改变后续发布验收仍须独立取证、不得由交付摘要代替集成裁决的规则。
-- 当前 GPT 主持人负责发布前路线、用户 UAT、跨栈/迁移/浏览器/无障碍/性能/安全/部署验收与发布门槛裁决；本地 Kimi K3 的 `codex/frontend-m5` 功能任务已结束，工作树转为只读历史。
+- 当前 GPT 5.6 Sol 主持人负责计划、工作树编排、独立复审、集成，以及发布前路线、用户 UAT、跨栈/迁移/浏览器/无障碍/性能/安全/部署验收与发布门槛裁决；Kimi K3 负责全部前端，GPT 5.6 Terra 负责全部后端。
 - 主持人负责路线编排、工作树和责任边界、候选独立复审、返修裁决、合并决策、下一里程碑启动与本文件维护。Kimi、Terra 或其他功能模型的自报结论均只是候选证据，不能替代主持人的集成裁决。
 - 压缩或记忆不确定后，先停止写操作，完整读取 `AGENTS.md` 与本文，再核对 `main` 和全部 worktree 的 HEAD、status、branch；以实时 Git 和已验证报告修正摘要，不按摘要直接继续。
 - 未提交改动只表示“进行中”；功能模型说 PASS 只表示“等待复审”；工程门禁全绿不等于产品/安全验收通过；未记录到本文并提交的关键状态不视为可靠交接完成。
@@ -57,7 +57,7 @@
 
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
-| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | Frontend M5 合并代码基线 `051cdec`；状态记录提交位于其后 | GPT 项目主持人 / 集成总负责人 | 集成、发布前验证、状态记录 | 集成文档、经批准的集成/发布准备 | 未经批准的功能扩展、push、部署或发布 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | Frontend M5 合并代码基线 `051cdec`；状态记录提交位于其后 | GPT 5.6 Sol 项目主持人 / Director / 集成总负责人 | 计划、独立复审、集成、发布前验证、状态记录 | 集成文档、经批准的集成/发布准备 | 未经批准的功能扩展、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m4` | `codex/frontend-m4` | `d227f56` | 历史 Kimi K3 功能会话 | Frontend M4 已合并；Git 实况中保留的只读历史工作树，HEAD `6a3af07` | 无新任务 | 禁止继续开发或启动 M5 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `0bf67f9` | 历史 Kimi K3 功能会话 | Frontend M5 已合并；只读历史工作树，HEAD `2adf937` | 无新任务 | 禁止继续开发、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `2adf937` | GPT 项目主持人 / 独立复审 | R3 最终定向复审已完成；只读证据树，HEAD `2adf937` | 无新任务 | 禁止作为功能开发树；删除需用户授权 |
@@ -88,7 +88,7 @@
 | Frontend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 远端候选 `a82080d` 首轮深审零 A 类（见 `M3-Frontend-Integration-Review.md`），以 merge commit `6d3503b` 合入 `main`；主持人顺手以集成修复 `149dc0c` 关闭 M3-FE-B2（pdftotext `-enc UTF-8`），合并后真实 main 冻结契约 PASS、强制无缓存根门禁全绿（0 cached）、全量 Playwright **75/75**。剩余 B1/B3/B4 + C1～C7 留 §8.3 |
 | Frontend M4 | **PASS / MERGED / FEATURE-COMPLETE** | 本地候选 `6a3af07` 首轮深审零 A 类（见 `M4-Frontend-Integration-Review.md`），以 merge commit `677eb18` 合入 `main`；集成修复 `b53066d` 对齐报告性能数字。合并后真实 main 冻结契约 PASS、强制无缓存根门禁五段全绿（0 cached）、全量 Playwright **94/94**。M4-FE-B1 + C1～C7 + 三条 DR 候选留 §8.3 |
 | Frontend M5 | **PASS / MERGED / FEATURE-COMPLETE** | R3 候选 `2adf937` 以明确结果白名单与取消互斥关闭最后的 M5-FE-A02-E1；独立定向复审 `CLEAN / PASS`。以 merge commit `051cdec` 合入 `main`；合并后冻结契约、真实 API smoke、强制无缓存根门禁、Web standalone 与 Playwright **101/101** 全部通过。见 `M5-Frontend-Integration-Review-R4.md` |
-| Resume Studio D1 | **PREPARED / ASSIGNED / DESIGN-ONLY** | 用户批准以 Reactive Resume 为体验基线，由 Kimi K3 先提交高保真三栏编辑器、完整 A4/Letter 规则与至少 15 套中英文模板样稿；用户批准 Design Gate 前禁止生产实现。后续实现仍归 Kimi，独立工程复审指定 GPT 5.6 Terra，不使用 DeepSeek。设计合同见 `docs/plans/2026-09-14-resume-studio-redesign.md`，唯一提示词见 `D1-Resume-Studio-Visual-Design-Prompt.md`。 |
+| Resume Studio D1 | **PREPARED / ASSIGNED / DESIGN-ONLY** | 用户批准以 Reactive Resume 为体验基线，由 Kimi K3 先提交高保真三栏编辑器、完整 A4/Letter 规则与至少 15 套中英文模板样稿；用户批准 Design Gate 前禁止生产实现。后续全部前端仍归 Kimi；GPT 5.6 Sol 负责计划、独立复审、裁决和合并；GPT 5.6 Terra 只负责后端；不使用 DeepSeek。设计合同见 `docs/plans/2026-09-14-resume-studio-redesign.md`，唯一提示词见 `D1-Resume-Studio-Visual-Design-Prompt.md`。 |
 
 `CHANGES_REQUIRED` 表示候选不可合并；常规门禁全绿不能替代 A 类阴性/并发验证。R1 后只复查已登记 A01～A05 及直接回归。
 
@@ -842,5 +842,6 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 设计合同 `docs/plans/2026-09-14-resume-studio-redesign.md` 已提交为 `3393939`。从该干净 main 创建 `codex/resume-studio-design` / `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design`，登记为 Kimi K3 的 D1 Design Gate 专属工作树。
 - 生成唯一设计提示词 `D1-Resume-Studio-Visual-Design-Prompt.md`。D1 只允许写设计规格、静态原型、十五套 A4 效果图和设计报告；禁止修改生产代码、契约、锁文件、main、push 或进入实现。`UAT-A01` 仍是独立后端阻塞，不与 D1 混写。
 - 用户明确授权 push。主持人在干净 `main@8196986` 执行 `git push origin main`，远端私有仓库 `KAIR38324/jdlens-v2` 的 `main` 已从 `0bf67f9` 同步至该基线；未推送 `codex/resume-studio-design` 或任何历史功能分支，未部署、未发布。本状态记录提交随后一并同步并以实时远端 HEAD 为准。
-- 用户调整简历工作台后续角色：不再使用 DeepSeek 复审；Kimi K3 继续负责设计与生产实现，GPT 5.6 Terra 负责实现候选的独立工程复审，GPT 项目主持人继续负责最终裁决与合并。D1 当前仍仅为设计阶段，未启动 Terra。
+- 用户首次调整简历工作台后续角色时，主持人曾误解为由 GPT 5.6 Terra 复审前端；该记录已被本日后续明确裁决撤销，不作为当前分工。
 - 在 Kimi 尚未开工且设计工作树保持干净的前提下，主持人将 `codex/resume-studio-design` 快进到包含最新角色裁决的 `c0b6e42`，并同步更新 D1 起点与禁区 diff 基线；未产生生产代码改动。
+- 用户最终明确并确认长期分工：Kimi K3 负责全部前端设计、实现和返修；GPT 5.6 Terra 负责全部后端实现和返修；GPT 5.6 Sol 持续担任 Director，负责计划、独立复审、裁决、合并与状态维护。此前“Terra 复审前端”的误记正式撤销，DeepSeek 不参与本工作流。
