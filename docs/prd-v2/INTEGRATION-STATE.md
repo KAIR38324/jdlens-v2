@@ -61,7 +61,7 @@
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m4` | `codex/frontend-m4` | `d227f56` | 历史 Kimi K3 功能会话 | Frontend M4 已合并；Git 实况中保留的只读历史工作树，HEAD `6a3af07` | 无新任务 | 禁止继续开发或启动 M5 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `0bf67f9` | 历史 Kimi K3 功能会话 | Frontend M5 已合并；只读历史工作树，HEAD `2adf937` | 无新任务 | 禁止继续开发、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `2adf937` | GPT 项目主持人 / 独立复审 | R3 最终定向复审已完成；只读证据树，HEAD `2adf937` | 无新任务 | 禁止作为功能开发树；删除需用户授权 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` | `codex/resume-studio-design` | `c0b6e42` | Kimi K3 视觉与交互设计会话 | D1 简历工作台 Design Gate：Reactive Resume 体验基线、三栏工作台、完整纸张与至少 15 套模板；`PREPARED / ASSIGNED` | 仅 `docs/design/resume-studio/**` 与 D1 设计报告 | 禁止 `apps/**`、`packages/**`、契约、锁文件、主持人文档和生产实现；不 merge/push |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` | `codex/resume-studio-design` | `b0beedd` | Kimi K3 视觉与交互设计会话 | D1 简历工作台 Design Gate：Reactive Resume 体验基线、三栏工作台、完整纸张与至少 15 套模板；`PREPARED / ASSIGNED` | 仅 `docs/design/resume-studio/**` 与 D1 设计报告 | 禁止 `apps/**`、`packages/**`、契约、锁文件、主持人文档和生产实现；不 merge/push |
 
 实时 `git worktree list` 登记上述五个工作树。`codex/frontend-m1`、`codex/frontend-m2`、`codex/frontend-m3`、`codex/backend-m3`、`codex/backend-m4`、`codex/backend-m5` 等历史分支仍可存在，但其旧目录已不再是登记工作树；不得把历史分支误判为活跃任务。
 
@@ -843,5 +843,6 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 生成唯一设计提示词 `D1-Resume-Studio-Visual-Design-Prompt.md`。D1 只允许写设计规格、静态原型、十五套 A4 效果图和设计报告；禁止修改生产代码、契约、锁文件、main、push 或进入实现。`UAT-A01` 仍是独立后端阻塞，不与 D1 混写。
 - 用户明确授权 push。主持人在干净 `main@8196986` 执行 `git push origin main`，远端私有仓库 `KAIR38324/jdlens-v2` 的 `main` 已从 `0bf67f9` 同步至该基线；未推送 `codex/resume-studio-design` 或任何历史功能分支，未部署、未发布。本状态记录提交随后一并同步并以实时远端 HEAD 为准。
 - 用户首次调整简历工作台后续角色时，主持人曾误解为由 GPT 5.6 Terra 复审前端；该记录已被本日后续明确裁决撤销，不作为当前分工。
-- 在 Kimi 尚未开工且设计工作树保持干净的前提下，主持人将 `codex/resume-studio-design` 快进到包含最新角色裁决的 `c0b6e42`，并同步更新 D1 起点与禁区 diff 基线；未产生生产代码改动。
+- 在 Kimi 尚未开工且设计工作树保持干净的前提下，主持人曾将 `codex/resume-studio-design` 快进到当时的角色记录 `c0b6e42`；未产生生产代码改动。
 - 用户最终明确并确认长期分工：Kimi K3 负责全部前端设计、实现和返修；GPT 5.6 Terra 负责全部后端实现和返修；GPT 5.6 Sol 持续担任 Director，负责计划、独立复审、裁决、合并与状态维护。此前“Terra 复审前端”的误记正式撤销，DeepSeek 不参与本工作流。
+- 主持人在 Kimi 尚未开工且工作树干净的前提下，将 D1 设计分支再次快进到包含最终分工裁决的 `b0beedd`，并以该提交作为 Kimi 的最终设计起点和禁区 diff 基线。

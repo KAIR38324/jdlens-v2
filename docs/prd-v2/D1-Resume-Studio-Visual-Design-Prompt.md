@@ -7,7 +7,7 @@
 - 权威项目：`C:\Users\KAIR\Desktop\JDLENS-V2`
 - 你的专属工作树：`C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design`
 - 分支：`codex/resume-studio-design`
-- 起点：`c0b6e4244adb68c957bf9c480724f9f8fbc671e7`
+- 起点：`b0beedd0a107965a219f80ca64e79adcdf6f3dcd`
 
 开始时先核对：
 
@@ -145,7 +145,7 @@ docs/design/resume-studio/
 
 ```powershell
 git diff --check
-git diff c0b6e4244adb68c957bf9c480724f9f8fbc671e7 -- apps packages pnpm-lock.yaml package.json
+git diff b0beedd0a107965a219f80ca64e79adcdf6f3dcd -- apps packages pnpm-lock.yaml package.json
 git status --short
 ```
 
