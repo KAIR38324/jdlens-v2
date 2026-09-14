@@ -1,6 +1,6 @@
 # JDLens V2 集成状态与恢复记录
 
-> 最后更新：2026-09-11（Asia/Shanghai）
+> 最后更新：2026-09-14（Asia/Shanghai）
 > 维护者：JDLens V2 集成负责人  
 > 用途：这是会话压缩、窗口切换或模型更换后的**单一项目恢复入口**。它记录事实状态，但不覆盖 PRD、批准的决策日志或冻结契约。
 
@@ -61,8 +61,9 @@
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m4` | `codex/frontend-m4` | `d227f56` | 历史 Kimi K3 功能会话 | Frontend M4 已合并；Git 实况中保留的只读历史工作树，HEAD `6a3af07` | 无新任务 | 禁止继续开发或启动 M5 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `0bf67f9` | 历史 Kimi K3 功能会话 | Frontend M5 已合并；只读历史工作树，HEAD `2adf937` | 无新任务 | 禁止继续开发、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `2adf937` | GPT 项目主持人 / 独立复审 | R3 最终定向复审已完成；只读证据树，HEAD `2adf937` | 无新任务 | 禁止作为功能开发树；删除需用户授权 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` | `codex/resume-studio-design` | `3393939` | Kimi K3 视觉与交互设计会话 | D1 简历工作台 Design Gate：Reactive Resume 体验基线、三栏工作台、完整纸张与至少 15 套模板；`PREPARED / ASSIGNED` | 仅 `docs/design/resume-studio/**` 与 D1 设计报告 | 禁止 `apps/**`、`packages/**`、契约、锁文件、主持人文档和生产实现；不 merge/push |
 
-实时 `git worktree list` 登记上述四个工作树。`codex/frontend-m1`、`codex/frontend-m2`、`codex/frontend-m3`、`codex/backend-m3`、`codex/backend-m4`、`codex/backend-m5` 等历史分支仍可存在，但其旧目录已不再是登记工作树；不得把历史分支误判为活跃任务。
+实时 `git worktree list` 登记上述五个工作树。`codex/frontend-m1`、`codex/frontend-m2`、`codex/frontend-m3`、`codex/backend-m3`、`codex/backend-m4`、`codex/backend-m5` 等历史分支仍可存在，但其旧目录已不再是登记工作树；不得把历史分支误判为活跃任务。
 
 所有权规则：
 
@@ -87,6 +88,7 @@
 | Frontend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 远端候选 `a82080d` 首轮深审零 A 类（见 `M3-Frontend-Integration-Review.md`），以 merge commit `6d3503b` 合入 `main`；主持人顺手以集成修复 `149dc0c` 关闭 M3-FE-B2（pdftotext `-enc UTF-8`），合并后真实 main 冻结契约 PASS、强制无缓存根门禁全绿（0 cached）、全量 Playwright **75/75**。剩余 B1/B3/B4 + C1～C7 留 §8.3 |
 | Frontend M4 | **PASS / MERGED / FEATURE-COMPLETE** | 本地候选 `6a3af07` 首轮深审零 A 类（见 `M4-Frontend-Integration-Review.md`），以 merge commit `677eb18` 合入 `main`；集成修复 `b53066d` 对齐报告性能数字。合并后真实 main 冻结契约 PASS、强制无缓存根门禁五段全绿（0 cached）、全量 Playwright **94/94**。M4-FE-B1 + C1～C7 + 三条 DR 候选留 §8.3 |
 | Frontend M5 | **PASS / MERGED / FEATURE-COMPLETE** | R3 候选 `2adf937` 以明确结果白名单与取消互斥关闭最后的 M5-FE-A02-E1；独立定向复审 `CLEAN / PASS`。以 merge commit `051cdec` 合入 `main`；合并后冻结契约、真实 API smoke、强制无缓存根门禁、Web standalone 与 Playwright **101/101** 全部通过。见 `M5-Frontend-Integration-Review-R4.md` |
+| Resume Studio D1 | **PREPARED / ASSIGNED / DESIGN-ONLY** | 用户批准以 Reactive Resume 为体验基线，由 Kimi K3 先提交高保真三栏编辑器、完整 A4/Letter 规则与至少 15 套中英文模板样稿；用户批准 Design Gate 前禁止生产实现。设计合同见 `docs/plans/2026-09-14-resume-studio-redesign.md`，唯一提示词见 `D1-Resume-Studio-Visual-Design-Prompt.md`。 |
 
 `CHANGES_REQUIRED` 表示候选不可合并；常规门禁全绿不能替代 A 类阴性/并发验证。R1 后只复查已登记 A01～A05 及直接回归。
 
@@ -576,6 +578,8 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] Kimi 按 R3 最小提示词交付 `2adf937`；主持人独立复审结果白名单、取消互斥及回归，裁决 `PASS / FEATURE-COMPLETE / REVIEWED`。
 - [x] `codex/frontend-m5@2adf937` 已以 merge commit `051cdec` 本地合入 `main`；真实 main 冻结契约、真实 API smoke、强制无缓存根门禁、Web standalone 与 Playwright 101/101 通过。至此前后端全部功能里程碑已合并，项目进入 `FEATURE-COMPLETE`。
 - [ ] GPT 主持人正在 `C:\Users\KAIR\Desktop\JDLENS-V2` 引导第一次本地上手 UAT；已登记 `UAT-A01` 跨域 SSE CORS 头丢失的核心阻塞。在该项返修并独立复审前，可继续检查纯本地页面，但暂停把跨域 AI 流程判为用户操作问题。
+- [ ] 用户把 `D1-Resume-Studio-Visual-Design-Prompt.md` 发送给 Kimi K3，并让其只在 `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` 交付设计候选；Kimi 完成后停在 `DESIGN CANDIDATE / WAITING FOR USER APPROVAL`，不得进入生产代码。
+- [ ] 主持人核对 D1 禁区零改动并向用户打开编辑器总览、十五套 A4 联系表和压力场景；只有用户明确批准后才拆解生产实现阶段。
 - [ ] 用户处置不再用于本地 M5 的远端 PAT（建议立即 Revoke）；`JDLENS-V2-frontend-m4` 历史只读工作树清理仍需用户授权。
 - [x] 预生成 `M4-Frontend-Execution-Prompt.md`（F10 投递管理纯本地 + F11 面试准备 API-09~12 对 Mock），登记索引；待 M3 合并、main 前进后派发给远端 agent。
 - [ ] `RELEASE-READY` 前置：在有 Docker 的环境执行 Backend M5 容器 smoke（镜像构建、Compose、只读 rootfs、tmpfs、SSE、SIGTERM）。
@@ -637,6 +641,8 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - Frontend M5 R3 最小返修提示词：`docs/prd-v2/M5-Frontend-Rework-Prompt-R3.md`
 - Frontend M5 R3 最终复审与集成（PASS / MERGED）：`docs/prd-v2/M5-Frontend-Integration-Review-R4.md`
 - 首次用户验收问题跟踪：`docs/prd-v2/UAT-TRACKER.md`
+- 简历工作台重建设计合同：`docs/plans/2026-09-14-resume-studio-redesign.md`
+- Kimi D1 视觉设计唯一提示词：`docs/prd-v2/D1-Resume-Studio-Visual-Design-Prompt.md`
 - 主持人交接文档（Kimi K3 → GPT，2026-09-10）：`docs/prd-v2/HANDOVER-2026-09-10-KimiK3-to-GPT.md`
 - Backend M5 执行提示词：`docs/prd-v2/M5-Backend-Execution-Prompt.md`
 - Backend M5 首轮集成复审：`docs/prd-v2/M5-Backend-Integration-Review.md`
@@ -828,3 +834,10 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 接收 Frontend M5 R3 干净候选 `codex/frontend-m5@2adf937`（2 个提交、6 个文件；禁区零改动）。最终定向复审确认只有 `ok` 或 `expired/consumed/cancelled/not-found` 可宣称清除，`busy/no-delivery/nonce-mismatch/ack-timeout/disposed/未知错误` 均保持未确认；取消按钮互斥与会话 busy 双重阻止并发终局。Web handoff 38/38、Extension handoff 23/23 通过，独立代码复审为 `CLEAN / PASS`，A01～A05 全部关闭。
 - 主持人按既定收口规则将 `codex/frontend-m5@2adf937` 以 merge commit `051cdec` 本地合入干净 `main`。合并后的真实 main 通过冻结契约（12 APIs / 107 schemas / 118 fixtures）、真实 API smoke 10 项、`TURBO_FORCE=true pnpm run check`（全部成功、0 cached；API 91/91、contract 49/49、Web 405/405）、Playwright 101/101 与 Web standalone `/`、`/privacy` HTTP 200；生成的旧 perf 证据已精确恢复，工作区干净。Frontend M5 正式关闭为 `PASS / REVIEWED / MERGED / FEATURE-COMPLETE`，至此前后端全部功能里程碑均已合并。项目尚非 `RELEASE-READY`，下一步为用户本地 UAT 与发布前验收，不自动启动新功能阶段。
 - 首次用户上手 UAT 在 API-06 暴露 `UAT-A01`：跨域 OPTIONS 与 JSON CORS 正常，但 SSE 路径 `reply.hijack()` 后的原始 `writeHead` 未携带允许 origin，真实 API 已收到并完成 3 个事件的失败流，浏览器却只得到 `NETWORK / Failed to fetch`。影响 API-02、04、06、07～12 的受支持跨域 SSE 形态，按核心 happy path 失败登记 A 类并暂停完整 AI UAT。同期确认 `UAT-E01` 为宿主代理 DNS 环境：`api.deepseek.com -> 100.64.0.1`，后端返回 `SECURITY_ENDPOINT_BLOCKED` 属 SSRF 防线正确行为；不得放宽保留地址策略。详见 `UAT-TRACKER.md`。
+
+### 2026-09-14
+
+- 用户首次真实使用简历编辑器后否决当前模板与工作台体验：模板不专业、编辑器内预览未呈现完整 A4、左侧结构导航/拖拽/折叠缺失、卡片折叠与内容隐藏语义混淆。代码核对确认编辑器使用 flow 预览且模板视觉与命名完成度不足；问题被定性为产品结构返修，而非局部换皮。
+- 用户确认以 Reactive Resume 当前公开产品作为体验基线，并批准由 Kimi K3 设计明显更优的排版；最低数量提升为 15 套，全部兼容中英文、至少三套重点优化双语。批准完整纸张预览、桌面三栏工作台、左栏整体折叠以及“自动适配 + 手动覆盖”的密度规则。
+- 设计合同 `docs/plans/2026-09-14-resume-studio-redesign.md` 已提交为 `3393939`。从该干净 main 创建 `codex/resume-studio-design` / `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design`，登记为 Kimi K3 的 D1 Design Gate 专属工作树。
+- 生成唯一设计提示词 `D1-Resume-Studio-Visual-Design-Prompt.md`。D1 只允许写设计规格、静态原型、十五套 A4 效果图和设计报告；禁止修改生产代码、契约、锁文件、main、push 或进入实现。`UAT-A01` 仍是独立后端阻塞，不与 D1 混写。
