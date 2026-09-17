@@ -25,3 +25,9 @@
 - **RS1-B01（非阻断、发布前观察）**：加载/自动密度切换期间，页面可能暂时展示尚未定版的纸张并保持导出按钮可点；当前纵向保护使用 `article.clientHeight`，不足以代表纸张减内边距的真正可见下沿。稳定后未复现裁切，应用内 PDF 独立生成且直接页数对照通过，故不构成当前 RS1 A 类持续失败。后续可在排版稳定前显示“排版中”并暂缓打印/导出，边界保护也应直接对纸张有效版心测量；不以此阻止 FEATURE-COMPLETE。
 
 已登记 A01/A02 关闭，停止扩大复审范围。当前可由主持人在干净 `main` 执行本地 `merge --no-ff`；不得 push、部署、发布或提前宣称 RELEASE-READY。RS2 仅在 RS1 合并且合并后验证通过后另行启动。
+
+## 合并与真实主分支验证
+
+- 主持人将干净候选 `7b3b8d3` 以 `git merge --no-ff` 本地合入干净 main，merge commit `4863527`。first-parent diff 仅含 `apps/web/**` 与 RS1 自有交付报告；`packages/**`、`apps/api/**`、根清单/锁文件、主持人文档零改动。未 push。
+- 在真实 main 独立重跑冻结契约（12 APIs / 107 schemas / 118 fixtures，breaking check PASS）、`TURBO_FORCE=true pnpm run check`（全部阶段退出 0、0 cached；Web 422/422）以及 `build:e2e` 后的 RS1 Chromium 15/15。`git diff --check` 无输出，主工作区干净。
+- 最终状态提升为 **PASS / REVIEWED / MERGED / FEATURE-COMPLETE**。RS1-B01 仍为非阻断发布前观察；RS2、RS3 尚未启动，UAT-A01 后端阻塞仍独立存在。FEATURE-COMPLETE 不等于 RELEASE-READY。
