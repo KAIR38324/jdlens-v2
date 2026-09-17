@@ -131,14 +131,22 @@ var STRESS = [
   ['s08-grayscale-sidebar','灰度打印（技档清单）','深栏灰度下仍清晰'],
   ['s09-letter-paper','Letter 纸张（架构图谱）','A4 / Letter 双纸张支持']
 ];
+var TPL_FILE = {
+  t01: 't01-inkline-ats', t02: 't02-classic-balance', t03: 't03-han-elegant',
+  t04: 't04-stack-ledger', t05: 't05-arch-blueprint', t06: 't06-lead-vista',
+  t07: 't07-consult-narrative', t08: 't08-product-case', t09: 't09-growth-pulse',
+  t10: 't10-sales-compass', t11: 't11-campus-origin', t12: 't12-scholar-record',
+  t13: 't13-global-english', t14: 't14-bilingual-twin', t15: 't15-portfolio-folio'
+};
 function fill(id, list, dir, tall) {
   document.getElementById(id).innerHTML = list.map(function (it) {
+    var href = dir === 'editor'
+      ? 'prototype/editor/' + it[0] + '.html'
+      : 'prototype/templates/' + (TPL_FILE[it[0]] || it[0]) + '.html';
     return '<figure class="' + (tall ? 'tall' : 'short') + '">' +
       '<img loading="lazy" src="evidence/' + dir + '/' + it[0] + '.png" alt="' + it[1] + '">' +
       '<figcaption><b>' + it[1] + '</b><span>' + it[2] + '</span>' +
-      (dir === 'editor'
-        ? '<a href="prototype/editor/' + it[0] + '.html" target="_blank">打开交互原型 →</a>'
-        : '<a href="prototype/templates/' + it[0] + '.html" target="_blank">打开模板原型 →</a>') +
+      '<a href="' + href + '" target="_blank">打开' + (dir === 'editor' ? '交互' : '模板') + '原型 →</a>' +
       '</figcaption></figure>';
   }).join('');
 }
