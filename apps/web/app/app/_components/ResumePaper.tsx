@@ -19,7 +19,7 @@ function warnUnknownTemplate(id: string) {
  * Renders the template body for a known templateId. Unknown ids fall back to
  * the ATS single-column template with a console warning — never a crash.
  */
-function TemplateBody({ model }: { model: RenderModel }) {
+export function TemplateBody({ model }: { model: RenderModel }) {
   switch (model.templateId) {
     case "template-ats":
       return <AtsTemplate model={model} />;

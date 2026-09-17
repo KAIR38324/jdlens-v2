@@ -1,0 +1,164 @@
+import { describe, expect, it } from "vitest";
+import {
+  AUTO_DENSITY,
+  evaluateDensity,
+  initialDensityState,
+  paginate,
+  type MeasuredUnit,
+} from "../app/_lib/paper/paginate-core";
+
+const block = (id: string, height: number): MeasuredUnit => ({ id, kind: "block", height });
+const section = (id: string, headerHeight: number, entryHeights: number[]): MeasuredUnit => ({
+  id,
+  kind: "section",
+  headerHeight,
+  height: headerHeight + entryHeights.reduce((s, h) => s + h, 0),
+  entries: entryHeights.map((h, i) => ({ id: `${id}-e${i + 1}`, height: h })),
+});
+
+/** 收集跨页的全部单元 id（含跨页 section 的去重）。 */
+function allUnitIds(result: ReturnType<typeof paginate>): string[] {
+  const ids = new Set<string>();
+  for (const page of result.pages) {
+    for (const cell of page.cells) ids.add(cell.unit.id);
+    for (const col of page.columns ?? []) for (const cell of col) ids.add(cell.unit.id);
+  }
+  return [...ids];
+}
+
+describe("paginate 单栏分配", () => {
+  it("空内容 → 恰好一页且填充率为 0", () => {
+    const r = paginate([], 800);
+    expect(r.pageCount).toBe(1);
+    expect(r.lastPageFill).toBe(0);
+    expect(r.issues).toHaveLength(0);
+  });
+
+  it("短内容 → 一页；填充率 = 占用/容量", () => {
+    const r = paginate([block("header", 100), section("work", 20, [100, 100])], 800);
+    expect(r.pageCount).toBe(1);
+    expect(r.lastPageFill).toBeCloseTo(320 / 800, 3);
+  });
+
+  it("整块放不下时整页下移，块不丢失", () => {
+    const units = [block("header", 300), block("big", 600), block("tail", 100)];
+    const r = paginate(units, 800);
+    expect(r.pageCount).toBe(2);
+    expect(r.pages[0]!.cells.map((c) => c.unit.id)).toEqual(["header"]);
+    expect(r.pages[1]!.cells.map((c) => c.unit.id)).toEqual(["big", "tail"]);
+    expect(allUnitIds(r)).toEqual(["header", "big", "tail"]);
+    expect(r.issues).toHaveLength(0);
+  });
+
+  it("section 跨页：标题+尽量多条目在本页，剩余续页且带 continued", () => {
+    // 容量 400：header(50) + section(标题20 + 5×100) → 本页装 20+100+100+100=320（余 30），剩 2 条到第 2 页
+    const r = paginate([block("header", 50), section("work", 20, [100, 100, 100, 100, 100])], 400);
+    expect(r.pageCount).toBe(2);
+    const p1 = r.pages[0]!.cells[1]!;
+    expect(p1.partial).toBe(true);
+    expect(p1.entryIds).toEqual(["work-e1", "work-e2", "work-e3"]);
+    const p2 = r.pages[1]!.cells[0]!;
+    expect(p2.unit.id).toBe("work");
+    expect(p2.continued).toBe(true);
+    expect(p2.entryIds).toEqual(["work-e4", "work-e5"]);
+  });
+
+  it("栏目标题绝不孤立于页尾（剩余容量只够标题时整节翻页）", () => {
+    // 容量 300：本页已用 290；section 标题 20 + 条目 100 → 标题也放不下任一条目 → 整节移到第 2 页
+    const r = paginate([block("header", 290), section("work", 20, [100])], 300);
+    expect(r.pageCount).toBe(2);
+    expect(r.pages[1]!.cells[0]!.partial).toBe(false);
+    for (const page of r.pages) {
+      for (const cell of page.cells) {
+        if (cell.partial) expect(cell.entryIds.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("单条目超过一页 → 单独成页并上报 blocking overflow，条目不丢失", () => {
+    const r = paginate([section("work", 20, [1000, 50])], 400);
+    expect(r.pageCount).toBe(2);
+    expect(r.issues).toHaveLength(1);
+    expect(r.issues[0]).toMatchObject({ type: "overflow", severity: "blocking", page: 1 });
+    const ids = r.pages.flatMap((p) => p.cells.flatMap((c) => c.entryIds));
+    expect(ids).toEqual(["work-e1", "work-e2"]);
+  });
+
+  it("长内容多页：全部条目按序出现且仅出现一次", () => {
+    const sections = [
+      section("work", 20, Array.from({ length: 9 }, () => 90)),
+      section("projects", 20, Array.from({ length: 4 }, () => 90)),
+    ];
+    const r = paginate([block("header", 60), ...sections], 400);
+    expect(r.pageCount).toBeGreaterThanOrEqual(3);
+    const seen: string[] = [];
+    for (const page of r.pages) for (const c of page.cells) seen.push(...c.entryIds);
+    expect(seen).toHaveLength(13);
+    expect(new Set(seen).size).toBe(13);
+  });
+});
+
+describe("paginate 双栏（列嵌套流）", () => {
+  it("首页共享剩余容量，主列溢出时续页延续，短列续页为空", () => {
+    const rail = section("skills", 20, [50, 50]);
+    const main = section("work", 20, [200, 200, 200, 200]);
+    const grid: MeasuredUnit = {
+      id: "grid",
+      kind: "columns",
+      height: 400,
+      columns: [[rail], [main]],
+    };
+    // 容量 500：header 100 → 列首容量 400；rail(120) 一页完；main(20+800) 需 3 页（400→420超? 20+200+200=420>400 首页放20+200+200? 400-20=380 → 20+200=220, +200=420>400 → 首页 20+200）
+    const r = paginate([block("header", 100), grid], 500);
+    expect(r.pageCount).toBe(3);
+    expect(r.pages[0]!.cells[0]!.unit.id).toBe("header");
+    expect(r.pages[0]!.columns?.[0]?.[0]?.unit.id).toBe("skills");
+    expect(r.pages[0]!.columns?.[1]?.[0]?.unit.id).toBe("work");
+    // 续页：rail 空，work 继续且 continued
+    expect(r.pages[1]!.columns?.[0]).toEqual([]);
+    expect(r.pages[2]!.columns?.[0]).toEqual([]);
+    expect(r.pages[1]!.columns?.[1]?.[0]?.continued).toBe(true);
+    // work 条目总数不丢
+    const ids = r.pages.flatMap((p) => (p.columns?.[1] ?? []).flatMap((c) => c.entryIds));
+    expect(ids).toHaveLength(4);
+  });
+});
+
+describe("evaluateDensity 自动密度状态机", () => {
+  it("死区内维持现状并清零候选", () => {
+    const s = evaluateDensity(initialDensityState, AUTO_DENSITY.lowerFill + 0.05);
+    expect(s.density).toBe("standard");
+    expect(s.candidate).toBeNull();
+  });
+
+  it("一次低填充评估不切换，连续两次切换到舒展", () => {
+    let s = evaluateDensity(initialDensityState, 0.5);
+    expect(s.density).toBe("standard");
+    expect(s.candidate).toBe("relaxed");
+    s = evaluateDensity(s, 0.5);
+    expect(s.density).toBe("relaxed");
+  });
+
+  it("切换后再次同向评估保持稳定（滞回）", () => {
+    let s = evaluateDensity(initialDensityState, 0.5);
+    s = evaluateDensity(s, 0.5);
+    expect(s.density).toBe("relaxed");
+    s = evaluateDensity(s, 0.5);
+    expect(s.density).toBe("relaxed");
+    expect(s.streak).toBe(0);
+  });
+
+  it("候选方向变化时重新计数", () => {
+    let s = evaluateDensity(initialDensityState, 0.5);
+    s = evaluateDensity(s, 0.95);
+    expect(s.density).toBe("standard");
+    expect(s.candidate).toBe("compact");
+    expect(s.streak).toBe(1);
+  });
+
+  it("紧凑方向：连续两次高填充切换到紧凑", () => {
+    let s = evaluateDensity(initialDensityState, 0.98);
+    s = evaluateDensity(s, 0.98);
+    expect(s.density).toBe("compact");
+  });
+});

@@ -95,4 +95,20 @@ body {
   .resume-page {
     box-shadow: none !important;
   }
+
+  /* RS1 真实分页：每页一张纸，页间硬分页；测量容器不进打印 */
+  .pp-measure {
+    display: none !important;
+  }
+  .pp-sheets {
+    gap: 0 !important;
+  }
+  .pp-sheets .resume-page {
+    break-after: page;
+    page-break-after: always;
+  }
+  .pp-sheets .resume-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
 }
