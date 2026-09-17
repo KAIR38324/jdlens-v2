@@ -1,0 +1,242 @@
+/* ==========================================================================
+   JDLens V2 · Resume Studio 设计 Token v1.0（Design Gate 原型专用）
+   屏幕 Token 驱动编辑器界面；纸张 Token 驱动简历渲染。
+   本文件同时是 docs/design/resume-studio/DESIGN-TOKENS.md 的可执行来源。
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ——— 品牌与强调色（靛青） ——— */
+  --jd-accent:        #2f5fd0;
+  --jd-accent-hover:  #2a55ba;
+  --jd-accent-active: #24489c;
+  --jd-accent-soft:   #eaf0fc;
+  --jd-accent-line:   #c9d8f5;
+  --jd-accent-contrast: #ffffff;
+
+  /* ——— 中性墨色阶（暖灰） ——— */
+  --jd-ink-900: #191c21;
+  --jd-ink-800: #23272e;
+  --jd-ink-700: #333944;
+  --jd-ink-600: #4a5160;
+  --jd-ink-500: #646c7a;
+  --jd-ink-400: #8a919e;
+  --jd-ink-300: #b6bcc6;
+  --jd-ink-200: #d8dce3;
+  --jd-ink-100: #e9ecf1;
+  --jd-ink-50:  #f4f6f9;
+  --jd-paper:   #ffffff;
+  --jd-bg:      #eef1f5;
+  --jd-bg-deep: #e6eaf0;
+
+  /* ——— 语义色（图标+文字双通道，不单独依赖颜色） ——— */
+  --jd-success:       #1d7f4e;
+  --jd-success-soft:  #e3f3ea;
+  --jd-warning:       #946200;
+  --jd-warning-soft:  #fbf1d8;
+  --jd-danger:        #b3362b;
+  --jd-danger-soft:   #f9e6e4;
+  --jd-info:          #0b6bcb;
+  --jd-info-soft:     #e2f0fb;
+  --jd-offline:       #5b6472;
+  --jd-offline-soft:  #eceff3;
+
+  /* ——— 焦点（WCAG 2.2 AA 可见焦点） ——— */
+  --jd-focus-ring:       0 0 0 2px var(--jd-paper), 0 0 0 4px var(--jd-accent);
+  --jd-focus-ring-dark:  0 0 0 2px var(--jd-ink-900), 0 0 0 4px #8fb0f5;
+  --jd-focus-ring-inset: inset 0 0 0 2px var(--jd-accent);
+
+  /* ——— 间距 ——— */
+  --jd-space-1: 4px;   --jd-space-2: 8px;   --jd-space-3: 12px;
+  --jd-space-4: 16px;  --jd-space-5: 20px;  --jd-space-6: 24px;
+  --jd-space-8: 32px;  --jd-space-10: 40px; --jd-space-12: 48px;
+  --jd-space-16: 64px;
+
+  /* ——— 圆角 ——— */
+  --jd-radius-s: 6px;  --jd-radius-m: 10px; --jd-radius-l: 14px;
+  --jd-radius-xl: 20px; --jd-radius-pill: 999px;
+
+  /* ——— 阴影（纸张与浮层） ——— */
+  --jd-shadow-1: 0 1px 2px rgba(25,28,33,.07), 0 1px 6px rgba(25,28,33,.06);
+  --jd-shadow-2: 0 4px 14px rgba(25,28,33,.10), 0 1px 4px rgba(25,28,33,.06);
+  --jd-shadow-3: 0 14px 36px rgba(25,28,33,.18), 0 4px 10px rgba(25,28,33,.08);
+  --jd-shadow-sheet: 0 2px 6px rgba(25,28,33,.10), 0 16px 44px rgba(25,28,33,.16);
+
+  /* ——— 字体族（本地可再分发优先 + 可靠系统回退，禁止远程字体） ——— */
+  --jd-font-ui: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  --jd-font-serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --jd-font-mono: "JetBrains Mono", "Cascadia Code", Consolas,
+    "Sarasa Mono SC", ui-monospace, monospace;
+
+  /* ——— 屏幕字号阶 ——— */
+  --jd-fs-11: 11px; --jd-fs-12: 12px; --jd-fs-13: 13px; --jd-fs-14: 14px;
+  --jd-fs-16: 16px; --jd-fs-18: 18px; --jd-fs-20: 20px; --jd-fs-24: 24px;
+  --jd-fs-28: 28px; --jd-fs-32: 32px;
+  --jd-leading-tight:  1.35;
+  --jd-leading-normal: 1.55;
+  --jd-tracking-wide:  .04em;
+  --jd-tracking-title: .12em;
+
+  /* ——— 动效 ——— */
+  --jd-motion-fast: 120ms; --jd-motion-base: 200ms; --jd-motion-slow: 320ms;
+  --jd-ease-standard: cubic-bezier(.2, .6, .2, 1);
+  --jd-ease-emphasis: cubic-bezier(.3, .7, .2, 1);
+
+  /* ——— 层级 ——— */
+  --jd-z-sticky: 100; --jd-z-drawer: 400; --jd-z-dialog: 500; --jd-z-toast: 600;
+
+  /* ——— 断点（文档化约定） ——— */
+  /* --jd-bp-desktop: 1280px; --jd-bp-tablet: 768px; */
+
+  /* ==========================================================================
+     纸张 Token（简历渲染）—— 模板只覆盖 --t-* 安全变量
+     ========================================================================== */
+  --r-paper:      #ffffff;
+  --r-ink:        #1b1e23;
+  --r-ink-soft:   #3c434e;
+  --r-muted:      #5d6570;
+  --r-faint:      #8a919c;
+  --r-line:       #d9dde3;
+  --r-line-soft:  #e9ecf0;
+  --r-accent:     var(--jd-accent);
+  --r-on-accent:  #ffffff;
+  --r-warm:       #f6f4ef;   /* 中文雅正类模板的纸感底色块 */
+
+  --r-font-body:     var(--jd-font-ui);
+  --r-font-display:  var(--jd-font-ui);
+  --r-font-serif:    var(--jd-font-serif);
+  --r-font-mono:     var(--jd-font-mono);
+
+  /* 密度三档：模板用 --t-* 声明安全范围，密度类只在范围内调整。
+     注意：--r-* 派生必须在 .r-root（模板根元素）上声明，
+     才能在同一元素上解析到模板的 --t-* 覆盖值。 */
+  --t-body:       10.5pt;   --t-body-min: 9.5pt;  --t-body-max: 11.5pt;
+  --t-leading:    1.6;
+  --t-sec-gap:    12pt;
+  --t-item-gap:   7pt;
+  --t-page-margin: 15mm;
+}
+
+.r-root {
+  --r-body:         var(--t-body);
+  --r-small:        calc(var(--r-body) * .92);
+  --r-tiny:         calc(var(--r-body) * .80);
+  --r-h2:           calc(var(--r-body) * 1.26);
+  --r-h1:           calc(var(--r-body) * 2.02);
+  --r-leading:      var(--t-leading);
+  --r-leading-tight: calc(var(--t-leading) * .84);
+  --r-sec-gap:      var(--t-sec-gap);
+  --r-item-gap:     var(--t-item-gap);
+  --r-page-margin:  var(--t-page-margin);
+}
+
+/* ——— 密度档位：仅在模板安全 Token 范围内调整 ——— */
+.r-density-standard { /* 模板默认值 */ }
+
+.r-density-relaxed {
+  --r-body:     clamp(var(--t-body-min),  calc(var(--t-body) * 1.08), var(--t-body-max));
+  --r-leading:  calc(var(--t-leading) * 1.10);
+  --r-sec-gap:  calc(var(--t-sec-gap) * 1.28);
+  --r-item-gap: calc(var(--t-item-gap) * 1.35);
+  --r-page-margin: clamp(12mm, calc(var(--t-page-margin) * 1.07), 20mm);
+}
+
+.r-density-compact {
+  --r-body:     clamp(var(--t-body-min),  calc(var(--t-body) * .94),  var(--t-body));
+  --r-leading:  calc(var(--t-leading) * .92);
+  --r-sec-gap:  calc(var(--t-sec-gap) * .78);
+  --r-item-gap: calc(var(--t-item-gap) * .72);
+  --r-page-margin: clamp(11mm, calc(var(--t-page-margin) * .96), 18mm);
+}
+
+/* ==========================================================================
+   纸张渲染骨架（render-core.js 依赖这些类名）
+   ========================================================================== */
+.r-root {
+  background: var(--jd-bg-deep);
+  padding: var(--jd-space-6);
+  font-family: var(--r-font-body);
+  color: var(--r-ink);
+}
+
+.r-embed {
+  background: transparent;
+  padding: 0;
+}
+
+.r-sheet {
+  width: 210mm;
+  height: 297mm;               /* 纸张高度固定，内容不足也不收缩 */
+  margin: 0 auto var(--jd-space-6);
+  background: var(--r-paper);
+  box-shadow: var(--jd-shadow-sheet);
+  padding: var(--r-page-margin);
+  box-sizing: border-box;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.r-sheet:last-child { margin-bottom: 0; }
+.r-sheet-inner {
+  /* 高度 100% + flex 列：为两栏栅格提供确定高度，
+     使分页器能按列检测溢出（否则列高随内容撑开，跨页失效） */
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 两栏骨架：栏宽由模板 --t-rail / --t-rail-gap 覆盖 */
+.r-2col {
+  display: grid;
+  grid-template-columns: var(--t-rail, 34%) 1fr;
+  grid-template-rows: 100%; /* 行显式拉伸：否则 auto 行高随内容，分页溢出检测失效 */
+  column-gap: var(--t-rail-gap, 7mm);
+  flex: 1;
+  min-height: 0;
+}
+.r-rail, .r-main { min-width: 0; overflow: hidden; }
+
+.r-paper-letter .r-sheet {
+  width: 215.9mm;
+  height: 279.4mm;
+}
+
+.r-gray .r-sheet { filter: grayscale(1); }
+
+/* 打印：屏幕预览 / 打印预览 / PDF 同一语义与 Token */
+@media print {
+  .r-root { background: none; padding: 0; }
+  .r-sheet {
+    box-shadow: none;
+    margin: 0 auto;
+    page-break-after: always;
+    break-after: page;
+  }
+  @page { size: A4; margin: 0; }
+  .r-paper-letter .r-sheet { page: letter; }
+}
+@page letter { size: Letter; margin: 0; }
+
+/* 通用排版原语（模板可覆写） */
+.r-bullets { margin: 0; padding-left: 1.15em; }
+.r-bullets li { margin: 0 0 calc(var(--r-body) * .2) 0; line-height: var(--r-leading); }
+.r-bullets li:last-child { margin-bottom: 0; }
+.r-keep { break-inside: avoid; page-break-inside: avoid; }
+.r-muted { color: var(--r-muted); }
+.r-tiny  { font-size: var(--r-tiny); }
+.r-nb    { font-weight: 700; }
+
+/* 暗色屏幕偏好（仅编辑器界面，纸张恒为白色） */
+@media (prefers-color-scheme: dark) {
+  .jd-theme-auto {
+    --jd-ink-50: #262a31; --jd-ink-100: #2e333b; --jd-ink-200: #3a404a;
+    --jd-ink-300: #4a5160; --jd-paper: #1d2026; --jd-bg: #14161a;
+    --jd-bg-deep: #0f1114;
+    --jd-ink-900: #f2f4f7; --jd-ink-800: #e6e9ee; --jd-ink-700: #d5dae2;
+    --jd-ink-600: #b7bec9; --jd-ink-500: #98a0ad; --jd-ink-400: #7d8593;
+    color-scheme: dark;
+  }
+}

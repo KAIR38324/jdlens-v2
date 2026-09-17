@@ -1,0 +1,229 @@
+/* ==========================================================================
+   模板 12 · 学术志（scholar-record）
+   单栏 · 学术版式 · 衬线 · 低密度 · 教育置前 · 项目作编号「代表作」悬挂缩进
+   层级全部由字重 / 字级 / 留白承担，不依赖色相，灰度打印依然清晰
+   ========================================================================== */
+
+.tpl-scholar {
+  /* 密度安全 Token 范围（学术低密度：大行距、大留白、18mm 页边距） */
+  --t-body:       10.5pt;  --t-body-min: 9.6pt;  --t-body-max: 11.6pt;
+  --t-leading:    1.54;
+  --t-sec-gap:    11pt;
+  --t-item-gap:   6.2pt;
+  --t-page-margin: 18mm;
+
+  font-family: var(--r-font-serif);
+  font-size: var(--r-body);
+  line-height: var(--r-leading);
+  color: var(--r-ink);
+}
+.tpl-scholar h1, .tpl-scholar h2, .tpl-scholar h3 {
+  font-family: var(--r-font-serif);
+}
+
+/* ——— 页眉：居中姓名 + 小字头衔 + 联系行 + 细粗双规线 ——— */
+.tpl-scholar .t12-head {
+  margin: 0 0 var(--r-sec-gap);
+  padding-bottom: calc(var(--r-body) * .55);
+  border-bottom: 1.7pt solid var(--r-ink);
+  text-align: center;
+}
+.tpl-scholar .t12-name {
+  margin: 0;
+  font-size: calc(var(--r-h1) * .88);
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: .14em;
+  color: var(--r-ink);
+  overflow-wrap: anywhere;
+}
+.tpl-scholar .t12-headline {
+  margin: calc(var(--r-body) * .3) 0 0;
+  font-size: var(--r-small);
+  line-height: var(--r-leading-tight);
+  letter-spacing: .12em;
+  color: var(--r-ink-soft);
+  overflow-wrap: anywhere;
+}
+.tpl-scholar .t12-contact {
+  margin: calc(var(--r-body) * .42) 0 0;
+  font-size: var(--r-small);
+  line-height: var(--r-leading-tight);
+  color: var(--r-muted);
+  overflow-wrap: anywhere;
+}
+.tpl-scholar .t12-contact span { display: inline; }
+.tpl-scholar .t12-contact span:not(:last-child)::after {
+  content: '·';
+  margin: 0 .55em;
+  color: var(--r-faint);
+}
+.tpl-scholar .t12-contact a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: .4pt solid var(--r-line);
+  overflow-wrap: anywhere;
+}
+.tpl-scholar .t12-head-rule {
+  margin-top: calc(var(--r-body) * .6);
+  border-top: .5pt solid var(--r-ink);
+}
+
+/* ——— 章节标题：小号大写字距 + 两侧发丝线（学术刊样式） ——— */
+.tpl-scholar .r-section { margin-bottom: var(--r-sec-gap); }
+.tpl-scholar .r-sec-head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--r-body) * .9);
+  margin-bottom: calc(var(--r-item-gap) * .9);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.tpl-scholar .r-sec-head::before,
+.tpl-scholar .r-sec-head::after {
+  content: '';
+  flex: 1;
+  border-top: .5pt solid var(--r-line);
+}
+.tpl-scholar .r-sec-head h2 {
+  margin: 0;
+  font-size: calc(var(--r-body) * 1.02);
+  font-weight: 600;
+  letter-spacing: .3em;
+  margin-right: -.3em; /* 补偿末字字距，保持视觉居中 */
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--r-ink);
+}
+.tpl-scholar .r-sec-cont h2::after {
+  content: '（续）';
+  font-size: .78em;
+  font-weight: 400;
+  letter-spacing: .05em;
+  color: var(--r-muted);
+  margin-left: .6em;
+}
+:lang(en-US) .tpl-scholar .r-sec-cont h2::after { content: ' (cont.)'; }
+
+/* ——— 条目骨架（分页器契约：.r-items > .r-item） ——— */
+.tpl-scholar .r-items { display: block; }
+.tpl-scholar .r-item {
+  margin-bottom: var(--r-item-gap);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.tpl-scholar .r-item:last-child { margin-bottom: 0; }
+
+.tpl-scholar .t12-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: calc(var(--r-body) * .9);
+  margin-bottom: calc(var(--r-body) * .26);
+}
+.tpl-scholar .t12-item-titles {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--r-body) * .55);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.tpl-scholar .t12-item-titles h3 {
+  margin: 0;
+  font-size: calc(var(--r-body) * 1.02);
+  font-weight: 700;
+  color: var(--r-ink);
+  overflow-wrap: anywhere;
+}
+.tpl-scholar .t12-org {
+  font-size: var(--r-small);
+  color: var(--r-muted);
+  overflow-wrap: anywhere;
+}
+.tpl-scholar .t12-dates {
+  font-size: var(--r-small);
+  color: var(--r-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ——— 要点：悬挂破折号列表，学术引文式 ——— */
+.tpl-scholar .r-bullets {
+  list-style: none;
+  margin: 0;
+  padding-left: 1.3em;
+}
+.tpl-scholar .r-bullets li {
+  position: relative;
+  margin: 0 0 calc(var(--r-body) * .16) 0;
+  line-height: var(--r-leading);
+  overflow-wrap: anywhere;
+}
+.tpl-scholar .r-bullets li:last-child { margin-bottom: 0; }
+.tpl-scholar .r-bullets li::before {
+  content: '–';
+  position: absolute;
+  left: -1.3em;
+  width: 1em;
+  color: var(--r-faint);
+}
+
+/* ——— 研究方向：summary 的引用段落（暖纸底 + 双侧细规线） ——— */
+.tpl-scholar .t12-quote {
+  margin: 0;
+  padding: calc(var(--r-body) * .3) calc(var(--r-body) * 1.1);
+  background: var(--r-warm);
+  border-left: .8pt solid var(--r-faint);
+  border-right: .8pt solid var(--r-faint);
+  color: var(--r-ink-soft);
+  line-height: calc(var(--r-leading) * 1.05);
+  overflow-wrap: anywhere;
+}
+
+/* ——— 代表作：编号 [1] [2] 悬挂缩进（编号列固定，正文悬挂） ——— */
+.tpl-scholar .t12-pub { display: flex; gap: calc(var(--r-body) * .5); }
+.tpl-scholar .t12-pub-num {
+  flex: 0 0 2.2em;
+  font-size: var(--r-small);
+  line-height: var(--r-leading-tight);
+  padding-top: calc(var(--r-body) * .14);
+  font-variant-numeric: tabular-nums;
+  color: var(--r-muted);
+}
+.tpl-scholar .t12-pub-body { flex: 1; min-width: 0; }
+.tpl-scholar .t12-pub-body .t12-org { font-style: italic; } /* 出处/载体斜体，学术惯例 */
+
+/* ——— 技能：「组名 — 关键词」行文式排布，长组名自然换行 ——— */
+.tpl-scholar .t12-skill { overflow-wrap: anywhere; }
+.tpl-scholar .t12-skill-name { font-weight: 700; color: var(--r-ink); }
+.tpl-scholar .t12-skill-list { color: var(--r-ink-soft); }
+.tpl-scholar .t12-skill-list::before {
+  content: '—';
+  margin: 0 .45em;
+  color: var(--r-faint);
+}
+
+/* ——— 证书 / 奖项 / 语言：单行紧凑行 ——— */
+.tpl-scholar .t12-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+}
+.tpl-scholar .t12-line-main {
+  display: flex;
+  gap: .5em;
+  flex-wrap: wrap;
+  align-items: baseline;
+  min-width: 0;
+}
+.tpl-scholar .t12-line-main strong { font-weight: 700; }
+.tpl-scholar .t12-line-main span {
+  color: var(--r-muted);
+  font-size: var(--r-small);
+  overflow-wrap: anywhere;
+}
+.tpl-scholar .t12-line .t12-dates { font-size: var(--r-tiny); }
+
+/* 灰度打印下层级依然成立：层级全部来自字重 / 字级 / 留白，不使用强调色 */

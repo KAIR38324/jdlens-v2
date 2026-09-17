@@ -1,0 +1,131 @@
+/* ==========================================================================
+   模板 14 · 同衡（bilingual-twin）
+   中英镜像双栏：左栏中文、右栏英文，同一事实双语对照；
+   栏间细分隔线；栏内版式完全镜像对称。
+   注意：两栏栏宽均约 48%，正文 9.2pt 保证窄栏可读；
+   标准内容下为 2 页（每栏信息密度约为单栏一半），分页由 render-core 按栏独立进行。
+   ========================================================================== */
+
+.tpl-twin {
+  --t-body: 9.2pt;   --t-body-min: 8.8pt;  --t-body-max: 10pt;
+  --t-leading: 1.46; --t-sec-gap: 8pt;     --t-item-gap: 4.5pt;
+  --t-page-margin: 12mm;
+  --t-rail: 48%;     --t-rail-gap: 4mm;
+
+  --r-accent: #2f5fd0;
+  font-family: var(--r-font-body);
+  font-size: var(--r-body);
+  line-height: var(--r-leading);
+  color: var(--r-ink);
+}
+
+/* ——— 双语页眉 ——— */
+.tpl-twin .t14-header {
+  text-align: center;
+  margin-bottom: calc(var(--r-sec-gap) * 1.2);
+  padding-bottom: calc(var(--r-body) * .6);
+  border-bottom: 1.4pt solid var(--r-ink);
+}
+.tpl-twin .t14-names {
+  font-size: calc(var(--r-h1) * .9);
+  font-weight: 700;
+  letter-spacing: .06em;
+  line-height: 1.2;
+}
+.tpl-twin .t14-name-sep { margin: 0 .4em; color: var(--r-faint); font-weight: 400; }
+.tpl-twin .t14-headlines {
+  margin-top: calc(var(--r-body) * .3);
+  font-size: var(--r-small);
+  color: var(--r-accent);
+  font-weight: 600;
+}
+.tpl-twin .t14-headline-sep { margin: 0 .5em; color: var(--r-faint); font-weight: 400; }
+.tpl-twin .t14-contact {
+  margin-top: calc(var(--r-body) * .45);
+  font-size: var(--r-tiny);
+  color: var(--r-muted);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .3em 1em;
+}
+.tpl-twin .t14-contact a { color: inherit; text-decoration: none; border-bottom: .5pt solid var(--r-line); }
+
+/* ——— 栏间分隔线：右栏左侧发丝线 ——— */
+.tpl-twin .r-main {
+  border-left: .6pt solid var(--r-line);
+  padding-left: calc(var(--t-rail-gap) * .9);
+}
+
+/* ——— 章节题：短粗条 + 字距标题（双栏镜像同款） ——— */
+.tpl-twin .r-section { margin-bottom: var(--r-sec-gap); }
+.tpl-twin .r-item { margin-bottom: var(--r-item-gap); break-inside: avoid; page-break-inside: avoid; }
+.tpl-twin .r-item:last-child { margin-bottom: 0; }
+.tpl-twin .r-sec-head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--r-body) * .5);
+  margin-bottom: calc(var(--r-item-gap) * .85);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.tpl-twin .r-sec-head::before {
+  content: '';
+  width: calc(var(--r-body) * .55);
+  height: calc(var(--r-body) * .34);
+  background: var(--r-accent);
+  flex-shrink: 0;
+}
+.tpl-twin .r-sec-head::after {
+  content: '';
+  flex: 1;
+  height: .6pt;
+  background: var(--r-line);
+}
+.tpl-twin .r-sec-head h2 {
+  margin: 0;
+  font-size: calc(var(--r-h2) * .9);
+  font-weight: 700;
+  letter-spacing: var(--jd-tracking-title);
+  color: var(--r-ink);
+  white-space: nowrap;
+}
+.tpl-twin .r-sec-cont h2::after {
+  content: '·续';
+  font-size: .75em;
+  font-weight: 400;
+  color: var(--r-muted);
+  margin-left: .45em;
+}
+
+/* ——— 条目 ——— */
+.tpl-twin .t14-summary { margin: 0; color: var(--r-ink-soft); text-align: justify; overflow-wrap: anywhere; }
+.tpl-twin .t14-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: calc(var(--r-body) * .6);
+  margin-bottom: calc(var(--r-body) * .18);
+}
+.tpl-twin .t14-titles { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .45em; min-width: 0; }
+.tpl-twin .t14-titles h3 { margin: 0; font-size: calc(var(--r-body) * 1.02); font-weight: 700; overflow-wrap: anywhere; }
+.tpl-twin .t14-org { font-size: calc(var(--r-body) * .88); color: var(--r-ink-soft); overflow-wrap: anywhere; }
+.tpl-twin .t14-dates {
+  flex-shrink: 0;
+  font-size: calc(var(--r-body) * .88);
+  color: var(--r-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tpl-twin .r-bullets { padding-left: 1.1em; }
+.tpl-twin .r-bullets li { text-align: justify; overflow-wrap: anywhere; }
+.tpl-twin .t14-kw { margin: calc(var(--r-body) * .2) 0 0; font-size: var(--r-tiny); color: var(--r-faint); overflow-wrap: anywhere; }
+.tpl-twin .t14-skill { display: block; }
+.tpl-twin .t14-skill strong { display: block; font-weight: 700; margin-bottom: calc(var(--r-body) * .12); }
+.tpl-twin .t14-skill span { color: var(--r-ink-soft); }
+.tpl-twin .t14-line { display: flex; justify-content: space-between; align-items: baseline; gap: .6em; }
+.tpl-twin .t14-line-main { display: flex; flex-wrap: wrap; gap: 0 .45em; align-items: baseline; }
+.tpl-twin .t14-line-main span { font-size: calc(var(--r-body) * .88); color: var(--r-muted); }
+
+/* 阅读顺序声明：DOM 顺序为左栏（rail）完整章节 → 右栏（main）完整章节；
+   每栏内部均为 总结→经历→项目→教育→技能→语言 的语义顺序。 */

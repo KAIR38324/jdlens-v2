@@ -1,0 +1,107 @@
+/* ==========================================================================
+   模板 02 · 衡仪经典（classic-balance）
+   居中对称式经典商务：居中衬线姓名、居中章节题（左右发丝线延伸）、
+   联系方式合并为一行。层级来自居中轴与字重，灰度下完全成立。
+   ========================================================================== */
+
+.tpl-classic {
+  --t-body: 10.6pt;  --t-body-min: 9.8pt;  --t-body-max: 11.4pt;
+  --t-leading: 1.56; --t-sec-gap: 11pt; --t-item-gap: 6.5pt;
+  --t-page-margin: 15mm;
+  --r-accent: #28418f;
+  font-family: var(--r-font-body);
+  font-size: var(--r-body);
+  line-height: var(--r-leading);
+  color: var(--r-ink);
+}
+
+/* ——— 居中页眉 ——— */
+.tpl-classic .t2-header { text-align: center; margin-bottom: var(--r-sec-gap); }
+.tpl-classic .t2-name {
+  margin: 0;
+  font-family: var(--r-font-serif);
+  font-size: calc(var(--r-h1) * 1.1);
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-indent: .18em; /* 视觉居中补偿 */
+}
+.tpl-classic .t2-headline {
+  margin: calc(var(--r-body) * .35) 0 0;
+  font-size: var(--r-small);
+  letter-spacing: .22em;
+  color: var(--r-accent);
+  font-weight: 600;
+}
+.tpl-classic .t2-contact {
+  margin: calc(var(--r-body) * .5) 0 0;
+  font-size: var(--r-small);
+  color: var(--r-muted);
+  letter-spacing: .02em;
+}
+.tpl-classic .t2-dot { margin: 0 .6em; color: var(--r-faint); }
+
+.tpl-classic .t2-summary p { margin: 0; text-align: justify; }
+
+/* ——— 居中章节题：发丝线向两侧延伸 ——— */
+.tpl-classic .r-sec-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: calc(var(--r-item-gap) * .9);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.tpl-classic .r-sec-head::before,
+.tpl-classic .r-sec-head::after {
+  content: '';
+  flex: 1;
+  height: .6pt;
+  background: var(--r-line);
+}
+.tpl-classic .r-sec-head::before { margin-right: calc(var(--r-body) * .8); }
+.tpl-classic .r-sec-head::after { margin-left: calc(var(--r-body) * .8); }
+.tpl-classic .r-sec-head h2 {
+  margin: 0;
+  font-size: calc(var(--r-h2) * .94);
+  font-weight: 700;
+  letter-spacing: .28em;
+  text-indent: .28em;
+  white-space: nowrap;
+}
+.tpl-classic .r-sec-cont h2::after {
+  content: '（续）';
+  font-size: .78em;
+  font-weight: 400;
+  letter-spacing: .04em;
+  color: var(--r-muted);
+}
+
+.tpl-classic .r-section { margin-bottom: var(--r-sec-gap); }
+.tpl-classic .r-item { margin-bottom: var(--r-item-gap); break-inside: avoid; page-break-inside: avoid; }
+.tpl-classic .r-item:last-child { margin-bottom: 0; }
+.tpl-classic .r-bullets li { text-align: justify; }
+
+.tpl-classic .t2-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+}
+.tpl-classic .t2-titles { display: flex; align-items: baseline; gap: .6em; flex-wrap: wrap; }
+.tpl-classic .t2-titles strong { font-size: calc(var(--r-body) * 1.03); }
+.tpl-classic .t2-org { color: var(--r-ink-soft); font-size: var(--r-small); font-weight: 600; }
+.tpl-classic .t2-dates {
+  font-size: var(--r-small);
+  color: var(--r-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.tpl-classic .t2-kw { margin: calc(var(--r-body) * .25) 0 0; font-size: var(--r-tiny); color: var(--r-faint); }
+
+.tpl-classic .t2-skill { display: flex; gap: .8em; align-items: baseline; }
+.tpl-classic .t2-skill strong { flex: 0 0 20%; font-weight: 700; }
+.tpl-classic .t2-skill span { color: var(--r-ink-soft); }
+
+.tpl-classic .t2-line { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
+.tpl-classic .t2-line-main { display: flex; gap: .55em; flex-wrap: wrap; align-items: baseline; }
+.tpl-classic .t2-line-main span { color: var(--r-muted); font-size: var(--r-small); }

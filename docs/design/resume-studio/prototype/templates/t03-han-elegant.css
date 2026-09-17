@@ -1,0 +1,222 @@
+/* ==========================================================================
+   模板 03 · 雅正文韵（han-elegant）
+   单栏 · 咨询场景中文排版优先：衬线全文、行距 ≥1.75、页边距默认 17mm、
+   章节题对称式「· 题 ·」+ 全角标点节奏、日期右对齐全角连接号、
+   姓名大而疏朗、暖纸色页眉色块；无一条西式装饰线，
+   层级全部由字重 / 字级 / 留白承担，灰度打印依然清晰
+   ========================================================================== */
+
+.tpl-hanelegant {
+  /* 密度安全 Token 范围（默认即 low 密度；尺度参考 t01：正文 10–10.5pt，
+     页边距 13–15mm——本模板为竖向呼吸把页边距放宽至 17mm，
+     由章节/条目间距收紧换回一页填充率） */
+  --t-body:        10pt;
+  --t-body-min:    9.6pt;
+  --t-body-max:    10.8pt;
+  --t-leading:     1.64;
+  --t-sec-gap:     9.5pt;
+  --t-item-gap:    5pt;
+  --t-page-margin: 15mm;
+
+  font-family: var(--r-font-serif);
+  font-size: var(--r-body);
+  line-height: var(--r-leading);
+  color: var(--r-ink);
+}
+
+.tpl-hanelegant a { color: inherit; text-decoration: none; }
+
+/* ——— 页眉：暖纸色满页宽色块（中式笺纸页眉，非装饰线） ——— */
+.tpl-hanelegant .t3-header {
+  margin: calc(var(--r-page-margin) * -1)
+    calc(var(--r-page-margin) * -1)
+    var(--r-sec-gap);
+  padding: calc(var(--r-page-margin) * .62) var(--r-page-margin)
+    calc(var(--r-page-margin) * .5);
+  background: var(--r-warm);
+  text-align: center;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.tpl-hanelegant .t3-name {
+  display: inline-block;          /* 配合负外边距抵消末字字距，保证视觉居中 */
+  margin: 0 calc(var(--r-h1) * 1.06 * -.16) 0 0;
+  font-size: calc(var(--r-h1) * 1.06);
+  line-height: 1.28;
+  font-weight: 700;
+  letter-spacing: .16em;
+  color: var(--r-ink);
+  max-width: 100%;
+}
+.tpl-hanelegant .t3-headline {
+  display: inline-block;
+  margin: calc(var(--r-body) * .42) 0 0 calc(var(--r-body) * .9);
+  font-size: calc(var(--r-body) * 1.08);
+  font-weight: 600;
+  letter-spacing: .14em;
+  color: var(--r-ink-soft);
+  max-width: 100%;
+}
+.tpl-hanelegant .t3-contact {
+  margin: calc(var(--r-body) * .5) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--r-small);
+  line-height: var(--r-leading);
+  color: var(--r-muted);
+  /* inline-block 条目 + 全角竖线分隔：长链接/长地址允许整段换行 */
+}
+.tpl-hanelegant .t3-contact li {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.tpl-hanelegant .t3-contact li + li::before {
+  content: '｜';
+  margin: 0 .55em;
+  color: var(--r-faint);
+}
+
+/* ——— 章节题：对称式「· 工作经历 ·」，居中、全角标点节奏、无线 ——— */
+.tpl-hanelegant .r-section { margin-bottom: var(--r-sec-gap); }
+.tpl-hanelegant .r-items { display: block; }
+.tpl-hanelegant .r-item {
+  margin-bottom: var(--r-item-gap);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.tpl-hanelegant .r-item:last-child { margin-bottom: 0; }
+
+.tpl-hanelegant .r-sec-head {
+  margin-bottom: calc(var(--r-item-gap) * 1.05);
+  text-align: center;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.tpl-hanelegant .r-sec-head h2 {
+  display: inline-block;          /* 负外边距抵消末字字距，视觉严格居中 */
+  margin: 0 calc(var(--r-h2) * -.34) 0 0;
+  font-size: var(--r-h2);
+  font-weight: 700;
+  letter-spacing: .34em;
+  color: var(--r-ink);
+}
+.tpl-hanelegant .r-sec-head h2::before,
+.tpl-hanelegant .r-sec-head h2::after {
+  content: '·';
+  color: var(--r-faint);
+  font-weight: 400;
+}
+.tpl-hanelegant .r-sec-head h2::before { margin-right: .5em; }
+.tpl-hanelegant .r-sec-head h2::after { margin-left: .5em; }
+/* 跨页延续：保留对称点的续题标记 */
+.tpl-hanelegant .r-sec-cont h2::after {
+  content: '·（续）';
+  margin-left: .6em;
+  font-size: .72em;
+  font-weight: 400;
+  letter-spacing: .1em;
+  color: var(--r-muted);
+}
+html[lang='en-US'] .tpl-hanelegant .r-sec-cont h2::after { content: '· (cont.)'; }
+
+/* ——— 个人总结：首行缩进两字符，两端对齐 ——— */
+.tpl-hanelegant .t3-summary {
+  margin: 0;
+  text-indent: 2em;
+  text-align: justify;
+  color: var(--r-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ——— 条目头：题名 + 机构，日期右对齐、全角连接号 ——— */
+.tpl-hanelegant .t3-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: calc(var(--r-body) * 1);
+  margin-bottom: calc(var(--r-body) * .26);
+}
+.tpl-hanelegant .t3-titles {
+  display: flex;
+  align-items: baseline;
+  gap: 0 .55em;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.tpl-hanelegant .t3-titles h3 {
+  margin: 0;
+  font-size: calc(var(--r-body) * 1.06);
+  font-weight: 700;
+  color: var(--r-ink);
+}
+.tpl-hanelegant .t3-org {
+  font-size: var(--r-small);
+  color: var(--r-ink-soft);
+  overflow-wrap: anywhere;
+}
+.tpl-hanelegant .t3-dates {
+  flex-shrink: 0;
+  font-size: var(--r-small);
+  color: var(--r-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ——— 条目 bullet：中式圆点 ·，灰度下以浅色点承担节奏 ——— */
+.tpl-hanelegant .t3-bullets { margin: 0; }
+.tpl-hanelegant .t3-bullets li {
+  text-align: justify;
+  overflow-wrap: anywhere;        /* 中英混排长英文词优雅换行 */
+}
+.tpl-hanelegant .t3-bullets li::marker {
+  content: '·';
+  color: var(--r-faint);
+}
+.tpl-hanelegant .t3-kw {
+  margin: calc(var(--r-body) * .3) 0 0;
+  font-size: var(--r-tiny);
+  color: var(--r-faint);
+  overflow-wrap: anywhere;
+}
+
+/* ——— 技能组：组名 + 顿号枚举（英文数据改用间隔号） ——— */
+.tpl-hanelegant .t3-skill {
+  display: flex;
+  gap: calc(var(--r-body) * .9);
+  align-items: baseline;
+}
+.tpl-hanelegant .t3-skill-name {
+  flex: 0 0 20%;
+  font-weight: 700;
+  color: var(--r-ink);
+}
+.tpl-hanelegant .t3-skill-list {
+  flex: 1;
+  min-width: 0;
+  color: var(--r-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ——— 证书 / 奖项 / 语言 / 分享与演讲：单行紧凑排 ——— */
+.tpl-hanelegant .t3-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+}
+.tpl-hanelegant .t3-line-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 .5em;
+  min-width: 0;
+}
+.tpl-hanelegant .t3-line-main strong { font-weight: 700; color: var(--r-ink); }
+.tpl-hanelegant .t3-line-main span {
+  font-size: var(--r-small);
+  color: var(--r-muted);
+  overflow-wrap: anywhere;
+}
+
+/* 灰度打印下层级依然成立：层级全部来自字重/字级/留白/居中节奏，不依赖色相 */
