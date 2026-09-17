@@ -62,8 +62,8 @@
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `0bf67f9` | 历史 Kimi K3 功能会话 | Frontend M5 已合并；只读历史工作树，HEAD `2adf937` | 无新任务 | 禁止继续开发、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `2adf937` | GPT 项目主持人 / 独立复审 | R3 最终定向复审已完成；只读证据树，HEAD `2adf937` | 无新任务 | 禁止作为功能开发树；删除需用户授权 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` | `codex/resume-studio-design` | `b0beedd` | 历史 Kimi K3 设计会话 | D1 已获用户审美批准并以 `81bc603` 合入 main；原候选 `dabae9b` 工作树保持干净、只读 | 无新任务 | 禁止继续开发、改写原候选、push；删除需用户授权 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs1` | `codex/resume-studio-rs1` | `b936d27` | Kimi K3 前端功能会话 | RS1 R1 复审裁决 `CHANGES_REQUIRED`；候选 `c01bbee` 仍干净，等待原 Kimi 会话定向返修 A01/A02 | `apps/web/**` 与 RS1 自有交付报告，详见 `RS1-Resume-Studio-Rework-Prompt-R1.md` | 禁止后端、冻结契约、共享包、根清单/锁文件、主持人文档、main、push/部署/发布；不得提前做 RS2/RS3 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs1` | `codex/review-resume-studio-rs1` | 候选 `c01bbee` | GPT 项目主持人 / 独立复审 | 隔离验证树；仅有复审探针的未提交测试改动，不作为功能交付分支 | 复审探针与忽略的运行产物 | 禁止让 Kimi 在此开发、改写原候选、合并或 push |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs1` | `codex/resume-studio-rs1` | `b936d27` | Kimi K3 前端功能会话 | RS1 R1 候选 `7b3b8d3` 已通过 A01/A02 最终定向复审，工作树干净；等待主持人本地合并 | 无新功能写入；原候选保持只读 | 禁止后端、冻结契约、共享包、根清单/锁文件、主持人文档、main、push/部署/发布；不得提前做 RS2/RS3 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs1` | `codex/review-resume-studio-rs1` | 候选 `7b3b8d3` + 主持人测试提交，HEAD `dbb8198` | GPT 项目主持人 / 独立复审 | A01/A02 定向复审已完成；干净证据树，不作为功能交付或合并目标 | 无新任务 | 禁止让 Kimi 在此开发、改写原候选、合并或 push |
 
 实时 `git worktree list` 登记上述七个工作树。`codex/frontend-m1`、`codex/frontend-m2`、`codex/frontend-m3`、`codex/backend-m3`、`codex/backend-m4`、`codex/backend-m5` 等历史分支仍可存在，但其旧目录已不再是登记工作树；不得把历史分支误判为活跃任务。
 
@@ -91,7 +91,7 @@
 | Frontend M4 | **PASS / MERGED / FEATURE-COMPLETE** | 本地候选 `6a3af07` 首轮深审零 A 类（见 `M4-Frontend-Integration-Review.md`），以 merge commit `677eb18` 合入 `main`；集成修复 `b53066d` 对齐报告性能数字。合并后真实 main 冻结契约 PASS、强制无缓存根门禁五段全绿（0 cached）、全量 Playwright **94/94**。M4-FE-B1 + C1～C7 + 三条 DR 候选留 §8.3 |
 | Frontend M5 | **PASS / MERGED / FEATURE-COMPLETE** | R3 候选 `2adf937` 以明确结果白名单与取消互斥关闭最后的 M5-FE-A02-E1；独立定向复审 `CLEAN / PASS`。以 merge commit `051cdec` 合入 `main`；合并后冻结契约、真实 API smoke、强制无缓存根门禁、Web standalone 与 Playwright **101/101** 全部通过。见 `M5-Frontend-Integration-Review-R4.md` |
 | Resume Studio D1 | **DESIGN GATE PASS / USER VISUAL APPROVED / MERGED** | 用户看过联系表与压力场景后明确同意审美方向；主持人核对 43 张正式证据图、15 模板四数据集完整性、禁区零改动，整合时剔除候选中的越界/临时调试产物，不改 Kimi 原工作树；以 merge commit `81bc603` 本地合入 main。合并后冻结契约和 `TURBO_FORCE=true pnpm run check` 全绿（全部 0 cached）。D1 是设计批准，生产实现仍按 RS1～RS4 分阶段由 Kimi 交付、Sol 独立复审；UAT-A01 后端阻塞未因此关闭。 |
-| Resume Studio RS1 | **CHANGES_REQUIRED / R1 定向返修待 Kimi** | 候选 `c01bbee` 工程门禁及写域通过，但主持人隔离浏览器反例复现 A01：页内文字被固定纸张裁切、错误导出仍启用；纯函数边界反例可静默丢首条。A02：自动密度对静态短简历不切换。见 `RS1-Resume-Studio-Integration-Review-R1.md`、`RS1-Resume-Studio-Rework-Prompt-R1.md`。不合并、不启动 RS2；下一轮只定向复查 A01/A02。 |
+| Resume Studio RS1 | **PASS / FEATURE-COMPLETE / REVIEWED，待本地合并** | R1 候选 `7b3b8d3` 关闭 A01 稳定纸张裁切/静默丢条目和 A02 自动密度失效；独立 Chromium 原反例、纯函数反例、应用内 PDF 2 页对照、冻结契约与强制无缓存根门禁通过。加载期短暂版式闪动记为非阻断 RS1-B01。见 `RS1-Resume-Studio-Integration-Review-R2.md`；合并后仍须在真实 main 重新验证，RS2 尚未启动。 |
 
 `CHANGES_REQUIRED` 表示候选不可合并；常规门禁全绿不能替代 A 类阴性/并发验证。R1 后只复查已登记 A01～A05 及直接回归。
 
@@ -480,6 +480,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 
 ### 8.3 当前 M5 Hardening Backlog
 
+- Resume Studio RS1-B01（新增、非阻断）：字体/自动密度尚未稳定的加载期可能短暂显示越界纸张且导出按钮可点；稳定后原五组反例均无裁切，应用内 PDF 页数直接对照一致。发布前可用排版中状态暂缓打印/导出，并使纵向保护对准纸张有效版心。此项不得反向阻塞已关闭的 RS1 A01/A02。
 - Backend M3：合法英文 E2 的低影响误杀；更多实现词表之外的扩展语料。R4 已完成独立 Schema 统计并移除生产测试 factory/安全关闭导出，二者不再属于积压。
 - Frontend M1：ZIP closed-set 的非攻击性额外条目处理；Worker 错误细分；invalid package 冲突规划精度；真实 PDF 产物的跨浏览器人工验证；屏幕阅读器人工验证和非阻断视觉细节。
 - Backend M4：API-09 question/rationale 与 JD 引用之间的更细粒度语义支撑验证；首审未证明为核心路径故障，留到 M5 纵深加固。
@@ -583,7 +584,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [ ] GPT 主持人正在 `C:\Users\KAIR\Desktop\JDLENS-V2` 引导第一次本地上手 UAT；已登记 `UAT-A01` 跨域 SSE CORS 头丢失的核心阻塞。在该项返修并独立复审前，可继续检查纯本地页面，但暂停把跨域 AI 流程判为用户操作问题。
 - [x] Kimi K3 在 `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` 提交 D1 设计候选 `dabae9b` 后停止；未进入生产代码。
 - [x] 用户观看 D1 总览与压力场景并明确批准审美；主持人核对正式证据与禁区、完成本地文档合并 `81bc603`，合并后契约和强制无缓存根门禁通过；RS1～RS4 实现路线已拆分，尚未启动生产实现。
-- [ ] Kimi 已在独占 `JDLENS-V2-resume-studio-rs1` 交付干净 RS1 候选 `c01bbee`；主持人正在独立复审，未裁决 PASS。RS2/RS3 不提前启动。
+- [x] Kimi 在独占 `JDLENS-V2-resume-studio-rs1` 交付 R1 干净候选 `7b3b8d3`；主持人按登记边界完成 A01/A02 最终定向复审，裁决 `PASS / FEATURE-COMPLETE / REVIEWED`。下一步仅本地合并与真实 main 验证；RS2/RS3 不提前启动。
 - [ ] 用户处置不再用于本地 M5 的远端 PAT（建议立即 Revoke）；`JDLENS-V2-frontend-m4` 历史只读工作树清理仍需用户授权。
 - [x] 预生成 `M4-Frontend-Execution-Prompt.md`（F10 投递管理纯本地 + F11 面试准备 API-09~12 对 Mock），登记索引；待 M3 合并、main 前进后派发给远端 agent。
 - [ ] `RELEASE-READY` 前置：在有 Docker 的环境执行 Backend M5 容器 smoke（镜像构建、Compose、只读 rootfs、tmpfs、SSE、SIGTERM）。
@@ -861,3 +862,4 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 接收 Kimi 的 RS1 交付摘要后完成恢复核对：main 为干净 `ab398aa`，六个登记工作树均干净；`codex/resume-studio-rs1` 实际 HEAD 为 `c01bbee`，相对起点 `b936d27` 有四个提交，改动集中在 `apps/web/**` 与 RS1 交付报告。交付方自报 418/418 Web 单测、109/109 E2E 及强制根门禁，暂只登记为 `CANDIDATE / INDEPENDENT REVIEW IN PROGRESS`，不预先认定 PASS 或启动 RS2；本轮未写 Kimi 工作树。
 - 为避免复审命令覆盖 Kimi 候选中的旧 E2E 跟踪证据，主持人从 `c01bbee` 创建隔离工作树 `codex/review-resume-studio-rs1` / `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs1`。复审重点限定为纸张可用高度、跨页条目/页数与导出结构一致性，不开展无边界攻击测试；Kimi 原工作树保持只读。
 - RS1 首轮独立深审完成：隔离树 `pnpm install --frozen-lockfile --offline`、冻结契约检查（12 API / 107 schema / 118 fixtures）和 `TURBO_FORCE=true pnpm run check`（全阶段退出 0、0 cached）通过。真实 Chromium 用匿名简历 4/5/6/8/10 条工作经历复现可见纸张裁切，正文越界最多 115px，导出按钮仍启用；原 E2E 只检 DOM 存在故未捕获。纯函数 `header 20 + entry 90 > capacity 100` 返回空白页并静默丢条目；另一个真实浏览器探针确认静态短简历自动密度停在 standard。两项均属 RS1 核心 A 类，裁决 `CHANGES_REQUIRED`；报告 `RS1-Resume-Studio-Integration-Review-R1.md`、唯一最小返修提示词 `RS1-Resume-Studio-Rework-Prompt-R1.md`。Kimi 原候选树保持干净；隔离复审树仅有未提交探针。下一轮只查 A01/A02 和直接回归，不扩大审查；禁止合并、push、部署、发布和启动 RS2。
+- 接收 Kimi RS1 R1 干净候选 `7b3b8d3`（2 提交、4 个 Web 文件 + 自有报告，禁区零改动）。主持人在隔离树将候选与原阴性探针组合，仅复核 A01/A02：纯函数原反例及双栏变体收敛、无丢条目且 blocking；Chromium 中字体/自动排版稳定后原五组纸张可见边界均通过，短简历自动舒展、高填充紧凑、死区/手动回归通过；应用内 PDF 与稳定预览同为 2 页。冻结契约 breaking check、强制无缓存根门禁全部通过（0 cached），候选 RS1 E2E 15 项通过。首次立即测量看到加载期短暂越界，等待稳定后同反例通过，作为 B01 诚实登记。裁决 `PASS / FEATURE-COMPLETE / REVIEWED`，报告 `RS1-Resume-Studio-Integration-Review-R2.md`。停止扩大复审范围；下一步仅本地合并与 main 验证，不 push、不启动 RS2。
