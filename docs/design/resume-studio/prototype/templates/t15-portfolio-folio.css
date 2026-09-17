@@ -1,0 +1,235 @@
+/* ==========================================================================
+   模板 15 · 作品辑（portfolio-folio）
+   创意作品风 · 单栏（columns=1，DOM 语义顺序即阅读顺序，见 .js 头注释）：
+   accent 大色带页眉（反白姓名 + headline）→ 横排联系信息 → 个人总结
+   → 项目卡片 2 列网格（细边框 + 关键词小标签）→ 紧凑单栏工作经历
+   → 教育 → 技能 chips → 证书/奖项/语言/自定义章节。
+   灰度打印：色带呈深灰、反白文字保持最高对比；层级由字级/字重/留白/边框承担。
+   ========================================================================== */
+
+.tpl-folio {
+  /* 密度安全 Token 范围（medium 基准，密度三档只在范围内调整） */
+  --t-body: 10.5pt;  --t-body-min: 9.6pt;  --t-body-max: 11.4pt;
+  --t-leading: 1.5;
+  --t-sec-gap: 10pt; --t-item-gap: 6pt;
+  --t-page-margin: 13.5mm;
+
+  --r-accent: #5b3fb8;   /* 创意紫（灰度下呈深灰，反白文字对比充足） */
+  font-family: var(--r-font-body);
+  font-size: var(--r-body);
+  line-height: var(--r-leading);
+  color: var(--r-ink);
+}
+
+/* ——— 页眉：accent 大色带（满幅出血，高约 28mm） ——— */
+.tpl-folio .t15-band {
+  position: relative;
+  margin: calc(var(--r-page-margin) * -1) calc(var(--r-page-margin) * -1) calc(var(--r-body) * .9);
+  height: 28mm;
+  box-sizing: border-box;
+  padding: 0 var(--r-page-margin);
+  display: flex;
+  align-items: center;
+  background: var(--r-accent);
+  border-bottom: 1.2mm solid var(--r-ink);
+  color: var(--r-on-accent);
+  overflow: hidden;
+}
+.tpl-folio .t15-band-id { position: relative; z-index: 1; min-width: 0; }
+.tpl-folio .t15-band-name {
+  margin: 0;
+  font-family: var(--r-font-display);
+  font-size: calc(var(--r-h1) * 1.04);
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: .08em;
+  color: var(--r-on-accent);
+  overflow-wrap: anywhere;
+}
+.tpl-folio .t15-band-role {
+  margin: calc(var(--r-body) * .4) 0 0;
+  font-size: var(--r-small);
+  font-weight: 600;
+  letter-spacing: .14em;
+  color: var(--r-on-accent);
+  opacity: .9;
+  overflow-wrap: anywhere;
+}
+.tpl-folio .t15-band-deco {
+  position: absolute;
+  right: var(--r-page-margin);
+  top: 50%;
+  height: 22mm;
+  transform: translateY(-50%);
+}
+
+/* ——— 色带下：横排联系信息 ——— */
+.tpl-folio .t15-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: calc(var(--r-body) * .5);
+  row-gap: calc(var(--r-body) * .3);
+  margin: 0 0 calc(var(--r-body) * .8);
+  padding: 0 0 calc(var(--r-body) * .7);
+  border-bottom: .8pt solid var(--r-line);
+  list-style: none;
+  font-size: var(--r-small);
+  line-height: var(--r-leading-tight);
+  color: var(--r-muted);
+}
+.tpl-folio .t15-contact li { min-width: 0; overflow-wrap: anywhere; }
+.tpl-folio .t15-contact li + li::before {
+  content: '·';
+  margin-right: calc(var(--r-body) * .5);
+  color: var(--r-faint);
+}
+.tpl-folio .t15-contact a { color: inherit; text-decoration: none; border-bottom: .5pt dotted var(--r-faint); }
+.tpl-folio .t15-c-label { font-size: var(--r-tiny); color: var(--r-faint); margin-right: .3em; letter-spacing: .05em; }
+
+/* ——— 个人总结（小节首字强调） ——— */
+.tpl-folio .t15-summary { margin: 0; color: var(--r-ink-soft); }
+.tpl-folio .t15-summary::first-letter {
+  font-size: 1.5em;
+  font-weight: 800;
+  color: var(--r-accent);
+}
+
+/* ——— 章节标题：accent 侧粗条 + 字距 + 发丝线 ——— */
+.tpl-folio .r-section { margin-bottom: var(--r-sec-gap); }
+.tpl-folio .r-items { display: block; }
+.tpl-folio .r-sec-head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--r-body) * .6);
+  margin-bottom: calc(var(--r-item-gap) * .9);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.tpl-folio .r-sec-head h2 {
+  margin: 0;
+  padding-left: calc(var(--r-body) * .55);
+  border-left: calc(var(--r-body) * .36) solid var(--r-accent);
+  font-size: var(--r-h2);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: var(--jd-tracking-title);
+  color: var(--r-ink);
+}
+.tpl-folio .r-sec-head::after { content: ''; flex: 1; height: .6pt; background: var(--r-line); }
+
+/* ——— 条目基元 ——— */
+.tpl-folio .r-item { margin-bottom: var(--r-item-gap); break-inside: avoid; page-break-inside: avoid; }
+.tpl-folio .r-item:last-child { margin-bottom: 0; }
+.tpl-folio .t15-bullets { margin: calc(var(--r-body) * .26) 0 0; font-size: var(--r-small); }
+.tpl-folio .t15-dates {
+  font-size: var(--r-small);
+  color: var(--r-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ——— 项目：2 列卡片网格（卡片对 = 分页原子，跨页后仍保持两列） ——— */
+.tpl-folio .t15-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(var(--r-body) * .8);
+  margin-bottom: var(--r-item-gap);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.tpl-folio .t15-card {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  box-sizing: border-box;
+  border: .7pt solid var(--r-line);
+  border-radius: calc(var(--r-body) * .5);
+  padding: calc(var(--r-body) * .72) calc(var(--r-body) * .82);
+  background: var(--r-warm);
+}
+.tpl-folio .t15-card-top { display: flex; justify-content: space-between; align-items: baseline; gap: .6em; }
+.tpl-folio .t15-card-top h3 {
+  margin: 0;
+  min-width: 0;
+  font-size: calc(var(--r-body) * 1.02);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--r-ink);
+  overflow-wrap: anywhere;
+}
+.tpl-folio .t15-card-dates {
+  flex-shrink: 0;
+  font-size: var(--r-tiny);
+  color: var(--r-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tpl-folio .t15-card-org {
+  margin: calc(var(--r-body) * .24) 0 0;
+  font-size: var(--r-small);
+  font-weight: 600;
+  color: var(--r-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ——— 关键词小标签（作品卡片 / 工作经历共用，纯视觉无语义标签文本） ——— */
+.tpl-folio .t15-tags { display: flex; flex-wrap: wrap; gap: calc(var(--r-body) * .28); margin-top: calc(var(--r-body) * .36); }
+.tpl-folio .t15-tag {
+  font-size: var(--r-tiny);
+  line-height: 1.4;
+  color: var(--r-muted);
+  border: .6pt solid var(--r-line);
+  border-radius: var(--jd-radius-pill);
+  padding: 0 calc(var(--r-body) * .45);
+  background: var(--r-paper);
+  overflow-wrap: anywhere;
+}
+
+/* ——— 工作经历：紧凑单栏（左侧细竖线作时间轴暗示） ——— */
+.tpl-folio .t15-job {
+  border-left: .8pt solid var(--r-line);
+  padding-left: calc(var(--r-body) * .75);
+}
+.tpl-folio .t15-job-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
+.tpl-folio .t15-job-titles { display: flex; flex-wrap: wrap; gap: 0 calc(var(--r-body) * .55); align-items: baseline; min-width: 0; }
+.tpl-folio .t15-job-titles h3 {
+  margin: 0;
+  font-size: calc(var(--r-body) * 1.04);
+  font-weight: 700;
+  color: var(--r-ink);
+  overflow-wrap: anywhere;
+}
+.tpl-folio .t15-org { font-size: var(--r-small); font-weight: 600; color: var(--r-ink-soft); overflow-wrap: anywhere; }
+
+/* ——— 技能：组名 + chips（.r-chips 带边框样式） ——— */
+.tpl-folio .t15-skill { display: flex; gap: calc(var(--r-body) * .8); align-items: baseline; }
+.tpl-folio .t15-skill-name {
+  flex: 0 0 20%;
+  min-width: 0;
+  font-size: calc(var(--r-body) * .98);
+  font-weight: 700;
+  color: var(--r-ink);
+  overflow-wrap: break-word;
+}
+.tpl-folio .r-chips { display: inline-flex; flex-wrap: wrap; gap: calc(var(--r-body) * .3); min-width: 0; }
+.tpl-folio .r-chip {
+  font-size: var(--r-tiny);
+  line-height: 1.4;
+  color: var(--r-ink-soft);
+  border: .6pt solid var(--r-line);
+  border-radius: var(--jd-radius-pill);
+  padding: 0 calc(var(--r-body) * .5);
+  background: var(--r-paper);
+  overflow-wrap: anywhere;
+}
+
+/* ——— 教育 / 证书 / 奖项 / 语言 / 自定义：紧凑行 ——— */
+.tpl-folio .t15-line { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
+.tpl-folio .t15-line-main { display: flex; flex-wrap: wrap; gap: 0 calc(var(--r-body) * .55); align-items: baseline; min-width: 0; }
+.tpl-folio .t15-line-main strong { font-weight: 700; color: var(--r-ink); overflow-wrap: anywhere; }
+.tpl-folio .t15-line-sub { font-size: var(--r-small); color: var(--r-muted); overflow-wrap: anywhere; }
+.tpl-folio .t15-lineitem .t15-bullets { margin-top: calc(var(--r-body) * .22); }
+
+/* 灰度打印下层级依然成立：色带为深灰底反白字；条目/卡片靠边框、
+   字级与字重、留白分层，不依赖色相。 */

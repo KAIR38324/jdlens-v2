@@ -1,0 +1,269 @@
+/* ==========================================================================
+   模板 07 · 析策（consult-narrative）
+   单栏 · 咨询提案风：executive summary 竖线引用块、末条 bullet 作「结果」
+   强调边 + 数字加粗、条目间大留白、小字大写章节题 + 底部细线、
+   页脚仅 CSS 计数器「第 X 页 / 共 Y 页」
+   ========================================================================== */
+
+.tpl-consult {
+  /* 密度安全 Token 范围（尺度参考 t01：正文 10–10.5pt、页边距 13–15mm；
+     条目留白显著大于 t01，由更紧凑行高与页边距换回一页填充率） */
+  --t-body: 10pt;    --t-body-min: 9.6pt;  --t-body-max: 11pt;
+  --t-leading: 1.46;
+  --t-sec-gap: 10.5pt; --t-item-gap: 8pt;
+  --t-page-margin: 13mm;
+
+  font-family: var(--r-font-body);
+  font-size: var(--r-body);
+  line-height: var(--r-leading);
+  color: var(--r-ink);
+  counter-reset: jd-page;
+}
+
+/* ——— 页脚：不虚构内容，仅 CSS 计数器显示页码 ——— */
+.tpl-consult .r-sheet {
+  counter-increment: jd-page;
+  --jd-total: '1';
+  /* 内容区与页脚计数器之间留出呼吸空间 */
+  padding-bottom: calc(var(--r-page-margin) + 7mm);
+}
+/* 总页数纯 CSS 数量查询（1–5 页），不写任何脚本 */
+.tpl-consult .r-sheet:nth-child(1):nth-last-child(2),
+.tpl-consult .r-sheet:nth-child(1):nth-last-child(2) ~ .r-sheet { --jd-total: '2'; }
+.tpl-consult .r-sheet:nth-child(1):nth-last-child(3),
+.tpl-consult .r-sheet:nth-child(1):nth-last-child(3) ~ .r-sheet { --jd-total: '3'; }
+.tpl-consult .r-sheet:nth-child(1):nth-last-child(4),
+.tpl-consult .r-sheet:nth-child(1):nth-last-child(4) ~ .r-sheet { --jd-total: '4'; }
+.tpl-consult .r-sheet:nth-child(1):nth-last-child(5),
+.tpl-consult .r-sheet:nth-child(1):nth-last-child(5) ~ .r-sheet { --jd-total: '5'; }
+
+.tpl-consult .r-sheet::after {
+  content: '第 ' counter(jd-page) ' 页 / 共 ' var(--jd-total, '1') ' 页';
+  position: absolute;
+  right: var(--r-page-margin);
+  bottom: calc(var(--r-page-margin) * .55);
+  left: var(--r-page-margin);
+  text-align: center;
+  font-size: var(--r-tiny);
+  letter-spacing: .2em;
+  color: var(--r-faint);
+}
+html[lang='en-US'] .tpl-consult .r-sheet::after {
+  content: 'Page ' counter(jd-page) ' of ' var(--jd-total, '1');
+  letter-spacing: .14em;
+}
+
+/* ——— 页眉：提案封面式（衬线姓名 + 大写题名 + 右侧联系栏 + 底部墨线） ——— */
+.tpl-consult .t7-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: calc(var(--r-body) * 1.4);
+  padding-bottom: calc(var(--r-body) * .65);
+  margin-bottom: var(--r-sec-gap);
+  border-bottom: 1.5pt solid var(--r-ink);
+}
+.tpl-consult .t7-name {
+  margin: 0;
+  font-family: var(--r-font-serif);
+  font-size: calc(var(--r-h1) * .96);
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: .05em;
+  color: var(--r-ink);
+}
+.tpl-consult .t7-headline {
+  margin: calc(var(--r-body) * .28) 0 0;
+  font-size: var(--r-small);
+  font-weight: 600;
+  letter-spacing: var(--jd-tracking-wide);
+  text-transform: uppercase;
+  color: var(--r-ink-soft);
+}
+.tpl-consult .t7-contact {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex-shrink: 0;
+  max-width: 46%;
+  text-align: right;
+  font-size: var(--r-small);
+  line-height: var(--r-leading-tight);
+  color: var(--r-muted);
+}
+.tpl-consult .t7-contact li { margin-bottom: calc(var(--r-body) * .22); overflow-wrap: anywhere; }
+.tpl-consult .t7-contact li:last-child { margin-bottom: 0; }
+.tpl-consult .t7-contact a { color: inherit; text-decoration: none; border-bottom: .5pt solid var(--r-line); }
+.tpl-consult .t7-c-label {
+  margin-right: .35em;
+  font-size: var(--r-tiny);
+  letter-spacing: .06em;
+  color: var(--r-faint);
+}
+
+/* ——— 章节题：小字 + 大写字距 + 底部细线（咨询提案体例） ——— */
+.tpl-consult .r-sec-head {
+  margin-bottom: calc(var(--r-item-gap) * .8);
+  border-bottom: .6pt solid var(--r-line);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.tpl-consult .r-sec-head h2 {
+  margin: 0 0 calc(var(--r-body) * .28);
+  font-size: var(--r-small);
+  font-weight: 600;
+  letter-spacing: var(--jd-tracking-title);
+  text-transform: uppercase;
+  color: var(--r-ink);
+}
+.tpl-consult .r-sec-cont h2::after {
+  content: '（续）';
+  margin-left: .6em;
+  font-size: .85em;
+  font-weight: 400;
+  letter-spacing: .06em;
+  text-transform: none;
+  color: var(--r-muted);
+}
+html[lang='en-US'] .tpl-consult .r-sec-cont h2::after { content: '(cont.)'; }
+
+/* ——— 章节与条目：条目留白显著大于 t01 ——— */
+.tpl-consult .r-section { margin-bottom: var(--r-sec-gap); }
+.tpl-consult .r-section:last-child { margin-bottom: 0; }
+.tpl-consult .r-items { display: block; }
+.tpl-consult .r-item {
+  margin-bottom: var(--r-item-gap);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.tpl-consult .r-item:last-child { margin-bottom: 0; }
+
+/* ——— 条目头：职位 — 机构，日期右对齐tabular ——— */
+.tpl-consult .t7-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+  margin-bottom: calc(var(--r-body) * .34);
+}
+.tpl-consult .t7-item-titles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 .1em;
+  min-width: 0;
+}
+.tpl-consult .t7-item-titles h3 {
+  margin: 0;
+  font-size: calc(var(--r-body) * 1.06);
+  font-weight: 700;
+  color: var(--r-ink);
+}
+.tpl-consult .t7-org { font-size: var(--r-small); color: var(--r-muted); }
+.tpl-consult .t7-org::before {
+  content: '·';
+  margin: 0 .45em 0 .35em;
+  color: var(--r-faint);
+}
+.tpl-consult .t7-dates {
+  flex-shrink: 0;
+  font-size: var(--r-small);
+  color: var(--r-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ——— Bullet：方点列表；末条为「结果」—— 左侧 2pt 强调边 + 句中数字加粗 ——— */
+.tpl-consult .t7-bullets {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--r-ink-soft);
+}
+.tpl-consult .t7-bullets li {
+  position: relative;
+  margin-bottom: calc(var(--r-body) * .24);
+  padding-left: 1.15em;
+  border-left: 2pt solid transparent; /* 与结果条对齐文本，保证灰度下版心一致 */
+  line-height: var(--r-leading);
+  overflow-wrap: anywhere;
+}
+.tpl-consult .t7-bullets li:last-child { margin-bottom: 0; }
+.tpl-consult .t7-bullets li::before {
+  content: '';
+  position: absolute;
+  top: .55em;
+  left: 2pt;
+  width: .28em;
+  height: .28em;
+  background: var(--r-faint);
+}
+.tpl-consult .t7-bullets li.t7-result {
+  border-left-color: var(--r-accent);
+  color: var(--r-ink);
+  font-weight: 500;
+}
+.tpl-consult .t7-bullets li.t7-result::before {
+  left: calc(2pt + .3em);
+  background: var(--r-accent);
+}
+.tpl-consult .t7-num { font-weight: 700; color: var(--r-ink); }
+
+/* ——— 关键词行（无硬编码标签） ——— */
+.tpl-consult .t7-kw {
+  margin: calc(var(--r-body) * .34) 0 0;
+  font-size: var(--r-tiny);
+  color: var(--r-faint);
+  overflow-wrap: anywhere;
+}
+
+/* ——— 技能组：提案附录式标签矩阵 ——— */
+.tpl-consult .t7-skill {
+  display: flex;
+  gap: calc(var(--r-body) * .8);
+  align-items: baseline;
+  padding-bottom: calc(var(--r-item-gap) * .5);
+  border-bottom: .5pt solid var(--r-line-soft);
+}
+.tpl-consult .t7-skill-name {
+  flex: 0 0 24%;
+  font-size: calc(var(--r-body) * .98);
+  font-weight: 700;
+  color: var(--r-ink);
+}
+.tpl-consult .t7-skill-list {
+  flex: 1;
+  min-width: 0;
+  color: var(--r-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ——— 证书 / 奖项 / 语言 / 自定义单条：单行紧凑排 ——— */
+.tpl-consult .t7-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+}
+.tpl-consult .t7-line-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 .5em;
+  min-width: 0;
+}
+.tpl-consult .t7-line-main strong { font-weight: 700; color: var(--r-ink); }
+.tpl-consult .t7-line-main span { font-size: var(--r-small); color: var(--r-muted); }
+
+/* ——— 个人总结：左粗竖线引用块（提案 executive summary） ——— */
+.tpl-consult .t7-quote {
+  margin: 0;
+  padding: calc(var(--r-body) * .12) 0 calc(var(--r-body) * .12)
+    calc(var(--r-body) * .95);
+  border-left: 2.5pt solid var(--r-accent);
+  font-size: calc(var(--r-body) * 1.04);
+  line-height: var(--r-leading);
+  color: var(--r-ink-soft);
+}
+
+/* 灰度打印下层级依然成立：层级全部来自字重/字级/留白/强调边，不依赖色相 */

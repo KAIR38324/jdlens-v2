@@ -1,0 +1,263 @@
+/* ==========================================================================
+   模板 08 · 产品案（product-case）
+   两栏 · 创意产品场景 · 页眉下「代表产品」指标卡片带 + 主栏紧凑时间线
+   ========================================================================== */
+
+.tpl-product {
+  /* 密度安全 Token 范围（参照 t01 尺度：正文 10–10.5pt、页边距 13–15mm） */
+  --t-body: 10.4pt;  --t-body-min: 9.5pt;  --t-body-max: 11.4pt;
+  --t-leading: 1.56;
+  --t-sec-gap: 11pt; --t-item-gap: 6.5pt;
+  --t-page-margin: 13mm;
+
+  font-family: var(--r-font-body);
+  font-size: var(--r-body);
+  line-height: var(--r-leading);
+  color: var(--r-ink);
+}
+
+/* ——— 两栏：rail 32% ——— */
+.tpl-product .r-2col { --t-rail: 32%; --t-rail-gap: 6mm; }
+
+/* ——— 页眉 ——— */
+.tpl-product .t8-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 6mm;
+  padding-bottom: calc(var(--r-body) * .6);
+  margin-bottom: calc(var(--r-sec-gap) * .8);
+  border-bottom: 1.5pt solid var(--r-ink);
+}
+.tpl-product .t8-name {
+  margin: 0;
+  font-family: var(--r-font-display);
+  font-size: var(--r-h1);
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--r-ink);
+}
+.tpl-product .t8-headline {
+  margin: calc(var(--r-body) * .3) 0 0;
+  font-size: var(--r-small);
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: var(--r-accent);
+}
+.tpl-product .t8-contact {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: right;
+  font-size: var(--r-tiny);
+  line-height: var(--r-leading-tight);
+  color: var(--r-muted);
+  max-width: 47%;
+  flex-shrink: 0;
+}
+.tpl-product .t8-contact li { margin-bottom: calc(var(--r-body) * .16); word-break: break-all; }
+.tpl-product .t8-contact li:last-child { margin-bottom: 0; }
+.tpl-product .t8-contact a { color: inherit; text-decoration: none; border-bottom: .5pt solid var(--r-line); }
+.tpl-product .t8-contact .t8-c-label { color: var(--r-faint); margin-right: .35em; }
+
+/* ——— 章节标题：短粗强调条 + 宽字距（层级靠字重/字级/形状，不靠色相） ——— */
+.tpl-product .r-sec-head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--r-body) * .5);
+  margin-bottom: calc(var(--r-item-gap) * .85);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.tpl-product .r-sec-head::before {
+  content: '';
+  width: calc(var(--r-body) * .85);
+  height: calc(var(--r-body) * .32);
+  background: var(--r-accent);
+  flex-shrink: 0;
+}
+.tpl-product .r-sec-head h2 {
+  margin: 0;
+  font-size: var(--r-h2);
+  font-weight: 800;
+  letter-spacing: var(--jd-tracking-title);
+  color: var(--r-ink);
+}
+.tpl-product .r-sec-cont h2::after {
+  content: ' …';
+  font-weight: 400;
+  color: var(--r-muted);
+}
+
+/* ——— 条目骨架（分页器契约） ——— */
+.tpl-product .r-section { margin-bottom: var(--r-sec-gap); }
+.tpl-product .r-items { display: block; }
+.tpl-product .r-item { margin-bottom: var(--r-item-gap); break-inside: avoid; page-break-inside: avoid; }
+.tpl-product .r-item:last-child { margin-bottom: 0; }
+
+/* ——— 「代表产品」卡片带（页眉下，DOM 在页眉之后、经历之前） ——— */
+.tpl-product .t8-band .r-items { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.tpl-product .t8-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 4mm;
+  align-items: start;
+  box-sizing: border-box;
+  background: var(--r-warm);
+  border-top: 2pt solid var(--r-accent);
+  border-radius: 2mm;
+  padding: 3mm 3.5mm;
+}
+.tpl-product .t8-metric {
+  display: flex;
+  align-items: baseline;
+  padding-top: calc(var(--r-body) * .08);
+  font-family: var(--r-font-display);
+  color: var(--r-accent);
+  font-variant-numeric: tabular-nums;
+}
+.tpl-product .t8-metric-num { font-size: calc(var(--r-body) * 2.05); font-weight: 800; line-height: 1; letter-spacing: -.01em; }
+.tpl-product .t8-metric-unit { font-size: calc(var(--r-body) * .95); font-weight: 700; margin-left: .05em; }
+.tpl-product .t8-card-body { min-width: 0; }
+.tpl-product .t8-card-head { display: flex; justify-content: space-between; gap: 2mm; align-items: baseline; }
+.tpl-product .t8-card-head h3 {
+  margin: 0;
+  font-size: calc(var(--r-body) * 1.06);
+  font-weight: 700;
+  color: var(--r-ink);
+}
+.tpl-product .t8-card-idx { font-size: var(--r-tiny); font-weight: 700; color: var(--r-faint); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.tpl-product .t8-card-sub { font-size: var(--r-tiny); color: var(--r-muted); margin-top: calc(var(--r-body) * .12); }
+.tpl-product .t8-card-desc {
+  margin: calc(var(--r-body) * .24) 0 0;
+  font-size: var(--r-small);
+  line-height: var(--r-leading-tight);
+  color: var(--r-ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tpl-product .t8-card.no-metric { grid-template-columns: 1fr; }
+.tpl-product .t8-card.no-metric .t8-card-desc { -webkit-line-clamp: 3; }
+
+/* ——— 关键词小标签（纯 CSS 描边胶囊） ——— */
+.tpl-product .r-chips { display: flex; flex-wrap: wrap; gap: 1.2mm; margin-top: calc(var(--r-body) * .28); }
+.tpl-product .r-chip {
+  font-size: var(--r-tiny);
+  line-height: 1.25;
+  color: var(--r-muted);
+  border: .6pt solid var(--r-line);
+  border-radius: var(--jd-radius-pill);
+  padding: .15em .7em;
+}
+
+/* ——— 个人总结：强调引言条 ——— */
+.tpl-product .t8-summary {
+  margin: 0;
+  font-size: var(--r-small);
+  line-height: var(--r-leading);
+  color: var(--r-ink-soft);
+  border-left: 2pt solid var(--r-accent);
+  padding-left: 3mm;
+}
+
+/* ——— 主栏：紧凑时间线（工作经历） ——— */
+.tpl-product .t8-tl .r-items { position: relative; }
+.tpl-product .t8-tl .r-items::before {
+  content: '';
+  position: absolute;
+  left: calc(2.1pt - .35pt);
+  top: calc(var(--r-tiny) * .36);
+  bottom: calc(var(--r-tiny) * .5);
+  width: .7pt;
+  background: var(--r-line);
+}
+.tpl-product .t8-tl .r-item { position: relative; padding-left: 5mm; }
+.tpl-product .t8-tl .r-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(var(--r-tiny) * .36);
+  width: 4.2pt;
+  height: 4.2pt;
+  border-radius: 50%;
+  background: var(--r-accent);
+}
+.tpl-product .t8-when {
+  font-size: var(--r-tiny);
+  color: var(--r-muted);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+  margin-bottom: calc(var(--r-body) * .22);
+}
+
+/* ——— 条目头部：标题 + 机构 + 日期 ——— */
+.tpl-product .t8-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 3mm;
+  margin-bottom: calc(var(--r-body) * .24);
+}
+.tpl-product .t8-item-titles { display: flex; align-items: baseline; gap: calc(var(--r-body) * .5); flex-wrap: wrap; min-width: 0; }
+.tpl-product .t8-item-titles h3 {
+  margin: 0;
+  font-size: calc(var(--r-body) * 1.04);
+  font-weight: 700;
+  color: var(--r-ink);
+}
+.tpl-product .t8-org { font-size: var(--r-small); font-weight: 600; color: var(--r-ink-soft); }
+.tpl-product .t8-dates {
+  font-size: var(--r-tiny);
+  color: var(--r-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.tpl-product .r-bullets { margin: 0; padding-left: 1.1em; }
+.tpl-product .r-bullets li {
+  margin: 0 0 calc(var(--r-body) * .16) 0;
+  line-height: calc(var(--r-leading) * .96);
+  color: var(--r-ink-soft);
+}
+.tpl-product .r-bullets li:last-child { margin-bottom: 0; }
+
+/* ——— 教育 / 证书 / 奖项：紧凑行 ——— */
+.tpl-product .t8-line { display: flex; justify-content: space-between; align-items: baseline; gap: 2mm; }
+.tpl-product .t8-line-main { display: flex; gap: .5em; flex-wrap: wrap; align-items: baseline; min-width: 0; }
+.tpl-product .t8-line-main strong { font-weight: 700; font-size: calc(var(--r-body) * .98); }
+.tpl-product .t8-line-main span { color: var(--r-muted); font-size: var(--r-small); }
+.tpl-product .t8-mini-sub { font-size: var(--r-tiny); color: var(--r-muted); margin-top: calc(var(--r-body) * .12); }
+
+/* ——— 右栏（32%）：暖纸感面板，技能分组 / 证书 / 奖项 / 语言 ——— */
+.tpl-product .r-rail {
+  box-sizing: border-box;
+  background: var(--r-warm);
+  border-radius: 2.5mm;
+  padding: 4.5mm 4.5mm 3.5mm;
+}
+.tpl-product .t8-inrail .r-sec-head { margin-bottom: calc(var(--r-item-gap) * .7); }
+.tpl-product .t8-inrail .r-sec-head h2 { font-size: calc(var(--r-h2) * .92); }
+.tpl-product .t8-skill-name {
+  margin: 0 0 calc(var(--r-body) * .18);
+  font-size: calc(var(--r-body) * .96);
+  font-weight: 700;
+  color: var(--r-ink);
+}
+.tpl-product .t8-inrail .r-chips { margin-top: 0; margin-bottom: calc(var(--r-body) * .2); }
+.tpl-product .t8-lang {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2mm;
+  padding: calc(var(--r-body) * .2) 0;
+  border-bottom: .5pt solid var(--r-line);
+}
+.tpl-product .t8-lang:last-child { border-bottom: 0; }
+.tpl-product .t8-lang strong { font-weight: 700; font-size: calc(var(--r-body) * .96); }
+.tpl-product .t8-lang span { font-size: var(--r-tiny); color: var(--r-muted); text-align: right; }
+.tpl-product .t8-mini-date { font-size: var(--r-tiny); color: var(--r-faint); font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
+
+/* 灰度打印下层级依然成立：层级全部来自字重/字级/留白与形状，不依赖色相 */

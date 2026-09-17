@@ -1,0 +1,282 @@
+/* ==========================================================================
+   模板 05 · 架构图谱（arch-blueprint）
+   双栏 · 工程场景 · ATS 风险低
+   右栏浅色图纸栏（技能以边框术语块矩阵呈现，灰度可读）；
+   主栏经历区 2pt 竖向时间线贯穿，条目挂线；summary 为粗竖线引用块。
+   层级由字重/字级/留白承担，不依赖色相。
+   ========================================================================== */
+
+.tpl-arch {
+  /* 密度安全 Token 范围（对齐 t01 取值尺度） */
+  --t-body: 10pt;    --t-body-min: 9.4pt;  --t-body-max: 11pt;
+  --t-leading: 1.48; --t-sec-gap: 9.5pt; --t-item-gap: 5.5pt;
+  --t-page-margin: 12.5mm;
+  --t-rail: 30%; --t-rail-gap: 5.5mm;
+
+  --r-accent: #1b49a8;
+  font-family: var(--r-font-body);
+  font-size: var(--r-body);
+  line-height: var(--r-leading);
+  color: var(--r-ink);
+}
+
+/* ——— 右栏：浅色图纸栏（栏宽 31%，置于右侧） ——— */
+/* render-core 两栏分页依赖 .r-2col 的 flex:1，需让 .r-sheet-inner 成为定高 flex 列 */
+.tpl-arch .r-sheet-inner {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.tpl-arch .r-2col {
+  grid-template-columns: 1fr var(--t-rail);
+  column-gap: var(--t-rail-gap);
+}
+/* DOM 顺序为 rail→main（render-core 约定），显式归位：rail 右侧、main 左侧同一行 */
+.tpl-arch .r-rail { grid-column: 2; grid-row: 1; }
+.tpl-arch .r-main { grid-column: 1; grid-row: 1; }
+.tpl-arch .r-rail {
+  box-sizing: border-box;
+  background: var(--r-warm);
+  border-left: .6pt solid var(--r-line);
+  padding: calc(var(--r-body) * .9) calc(var(--r-body) * .85) calc(var(--r-body) * .9) calc(var(--r-body) * 1.1);
+  /* 栏内密度：与主栏保持一致节奏，避免右栏过度稀疏 */
+  --r-item-gap: calc(var(--t-item-gap) * 1.1);
+  --r-sec-gap: calc(var(--t-sec-gap) * 1.1);
+}
+
+/* ——— 页眉：双线（粗墨线 + 细强调线）工程图纸标题区 ——— */
+.tpl-arch .t5-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: calc(var(--r-body) * 1.2);
+  padding-bottom: calc(var(--r-body) * .72);
+  margin-bottom: calc(var(--r-sec-gap) * 1.05);
+  border-bottom: 1.8pt solid var(--r-ink);
+  background: linear-gradient(var(--r-accent), var(--r-accent)) bottom / 100% .7pt no-repeat;
+}
+.tpl-arch .t5-name {
+  margin: 0;
+  font-family: var(--r-font-display);
+  font-size: calc(var(--r-h1) * .94);
+  line-height: 1.14;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--r-ink);
+}
+.tpl-arch .t5-headline {
+  margin: calc(var(--r-body) * .3) 0 0;
+  font-family: var(--r-font-mono);
+  font-size: var(--r-small);
+  letter-spacing: .02em;
+  color: var(--r-ink-soft);
+}
+.tpl-arch .t5-contact {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex-shrink: 0;
+  max-width: 56%;
+  text-align: right;
+  font-family: var(--r-font-mono);
+  font-size: var(--r-tiny);
+  line-height: 1.7;
+  color: var(--r-muted);
+}
+.tpl-arch .t5-contact li { overflow-wrap: anywhere; }
+.tpl-arch .t5-contact li:last-child { margin-bottom: 0; }
+.tpl-arch .t5-contact a { color: inherit; text-decoration: none; border-bottom: .5pt solid var(--r-line); }
+.tpl-arch .t5-c-label { color: var(--r-faint); margin-right: .4em; }
+
+/* ——— 章节标题：蓝图十字标 + 字距 + 虚线发丝规尺 ——— */
+.tpl-arch .r-sec-head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--r-body) * .5);
+  margin-bottom: calc(var(--r-item-gap) * .9);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.tpl-arch .r-sec-head::before {
+  content: '';
+  width: calc(var(--r-body) * .6);
+  height: calc(var(--r-body) * .6);
+  flex-shrink: 0;
+  background-image: linear-gradient(var(--r-accent) 0 0), linear-gradient(var(--r-accent) 0 0);
+  background-size: 1.1pt 100%, 100% 1.1pt;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.tpl-arch .r-sec-head::after {
+  content: '';
+  flex: 1;
+  height: .6pt;
+  background: repeating-linear-gradient(to right, var(--r-line) 0 3pt, transparent 3pt 5.5pt);
+}
+.tpl-arch .r-sec-head h2 {
+  margin: 0;
+  font-size: var(--r-h2);
+  font-weight: 700;
+  letter-spacing: var(--jd-tracking-title);
+  color: var(--r-ink);
+}
+.tpl-arch .r-sec-cont h2::after {
+  content: ' →';
+  font-size: .78em;
+  font-weight: 400;
+  color: var(--r-muted);
+  margin-left: .4em;
+  letter-spacing: .04em;
+}
+
+/* ——— 章节与条目骨架（分页器依赖类名） ——— */
+.tpl-arch .r-section { margin-bottom: var(--r-sec-gap); }
+.tpl-arch .r-items { display: block; }
+.tpl-arch .r-item {
+  margin-bottom: var(--r-item-gap);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.tpl-arch .r-item:last-child { margin-bottom: 0; }
+
+/* ——— 「架构愿景」引用块：左侧粗竖线 ——— */
+.tpl-arch .t5-vision {
+  margin: 0;
+  padding: calc(var(--r-body) * .3) 0 calc(var(--r-body) * .3) calc(var(--r-body) * .95);
+  border-left: 2.6pt solid var(--r-ink);
+  color: var(--r-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ——— 主栏经历区：2pt 竖向时间线，条目挂线 ——— */
+.tpl-arch .t5-timeline .r-item {
+  position: relative;
+  margin-bottom: 0;
+  padding-left: calc(var(--r-body) * 1.2);
+  padding-bottom: var(--r-item-gap);
+}
+.tpl-arch .t5-timeline .r-item:last-child { padding-bottom: 0; }
+.tpl-arch .t5-timeline .r-item::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--r-body) * .22);
+  top: calc(var(--r-body) * .58);
+  bottom: 0;
+  width: 1.7pt;
+  background: var(--r-line);
+}
+.tpl-arch .t5-timeline .r-item::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--r-body) * .22 - 2.2pt);
+  top: calc(var(--r-body) * .58 - 2.2pt);
+  width: 4.4pt;
+  height: 4.4pt;
+  box-sizing: border-box;
+  background: var(--r-paper);
+  border: 1pt solid var(--r-accent);
+}
+.tpl-arch .t5-timeline .r-item.t5-now::after { background: var(--r-accent); }
+
+/* ——— 主栏条目头 ——— */
+.tpl-arch .t5-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: calc(var(--r-body) * .8);
+  margin-bottom: calc(var(--r-body) * .28);
+}
+.tpl-arch .t5-titles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--r-body) * .55);
+  min-width: 0;
+}
+.tpl-arch .t5-titles h3 {
+  margin: 0;
+  font-size: calc(var(--r-body) * 1.05);
+  font-weight: 700;
+  color: var(--r-ink);
+  overflow-wrap: anywhere;
+}
+.tpl-arch .t5-system { font-family: var(--r-font-mono); font-weight: 600; }
+.tpl-arch .t5-org {
+  font-size: var(--r-small);
+  font-weight: 600;
+  color: var(--r-ink-soft);
+  overflow-wrap: anywhere;
+}
+.tpl-arch .t5-dates {
+  font-size: var(--r-small);
+  color: var(--r-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.tpl-arch .r-bullets li { overflow-wrap: anywhere; }
+.tpl-arch .t5-stack {
+  margin: calc(var(--r-body) * .3) 0 0;
+  font-family: var(--r-font-mono);
+  font-size: var(--r-tiny);
+  color: var(--r-faint);
+  overflow-wrap: anywhere;
+}
+
+/* ——— 右栏：技能术语块矩阵（inline-block 边框，无底色，灰度可读） ——— */
+.tpl-arch .t5-skillgroup-name {
+  margin: 0 0 calc(var(--r-body) * .35);
+  font-size: calc(var(--r-body) * .98);
+  font-weight: 700;
+  color: var(--r-ink);
+}
+.tpl-arch .t5-terms { margin: 0; font-size: 0; line-height: 0; }
+.tpl-arch .t5-term {
+  display: inline-block;
+  margin: 0 2.2pt 2.6pt 0;
+  padding: .6pt 3.8pt;
+  border: .7pt solid var(--r-line);
+  font-family: var(--r-font-mono);
+  font-size: var(--r-tiny);
+  line-height: 1.55;
+  color: var(--r-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ——— 右栏：证书 / 奖项紧凑行 ——— */
+.tpl-arch .t5-rail-line-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .6em;
+}
+.tpl-arch .t5-rail-line-head strong {
+  font-weight: 700;
+  font-size: calc(var(--r-body) * .96);
+  overflow-wrap: anywhere;
+}
+.tpl-arch .t5-rail .t5-dates { font-size: var(--r-tiny); }
+.tpl-arch .t5-rail-line-sub {
+  font-size: var(--r-small);
+  color: var(--r-muted);
+  margin-top: calc(var(--r-body) * .15);
+  overflow-wrap: anywhere;
+}
+
+/* ——— 右栏：语言行 ——— */
+.tpl-arch .t5-lang {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .6em;
+}
+.tpl-arch .t5-lang strong { font-weight: 700; }
+.tpl-arch .t5-lang span {
+  font-size: var(--r-small);
+  color: var(--r-muted);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* 灰度打印下层级依然成立：层级全部来自字重/字级/留白与线框，不依赖色相 */

@@ -26,6 +26,20 @@
     };
   };
 
+  /* 数字片段加粗（业绩/指标可读性；先转义再替换，标签安全） */
+  JD.nb = function (s) {
+    return JD.esc(s).replace(
+      /(\d[\d.,]*\s*(?:%|ms|s|万|k|K|\+|倍|人|条|页|项|年|FPS|PV|stars)?)/g,
+      '<strong class="r-nb">$1</strong>'
+    );
+  };
+
+  /* 首个数字片段提取（KPI / metric 大字） */
+  JD.metric = function (s) {
+    var m = String(s || '').match(/\d[\d.,]*\s*(?:%|ms|s|万|k|K|\+|倍|人|条|页|项|年|FPS|PV|stars)?/);
+    return m ? m[0].trim() : '';
+  };
+
   /* ——— HTML 转义（原型同样遵守 NFR-06：不注入未转义内容） ——— */
   JD.esc = function (s) {
     return String(s == null ? '' : s)
@@ -233,7 +247,7 @@
       var sheet = makeSheet();
       root.appendChild(sheet);
       var inner = sheet.firstElementChild;
-      if (header.length) { inner.appendChild(header.shift()); }
+      while (header.length) { inner.appendChild(header.shift()); } /* 页眉全部块仅首页 */
       var grid = document.createElement('div');
       grid.className = 'r-2col';
       var railEl = document.createElement('div');
@@ -269,7 +283,7 @@
       esc: JD.esc, dateRange: JD.dateRange, bullets: JD.bullets,
       chips: JD.chips, details: JD.details, contact: JD.contact,
       sections: function () { return JD.sections(data, L); },
-      stdSection: JD.stdSection
+      stdSection: JD.stdSection, nb: JD.nb, metric: JD.metric
     };
 
     var html = tpl.render(ctx);
@@ -292,6 +306,7 @@
     }
 
     document.title = tpl.name + ' · ' + data.meta.label + ' · JDLens 原型';
+    if (typeof tpl.afterMount === 'function') tpl.afterMount(root, ctx);
   };
 
   window.JD_mountTemplate = function (tplName) {

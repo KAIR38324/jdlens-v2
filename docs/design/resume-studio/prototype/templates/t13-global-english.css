@@ -1,0 +1,225 @@
+/* ==========================================================================
+   模板 13 · 寰文（global-english）
+   单栏 · 国际英文风：居中页眉、Evan 式大写小距姓名、地址前置的一行联系信息、
+   small-caps 感居中章节标题（仅 en 全大写）、en-US 日期、破折号条目符号。
+   层级全部由字重 / 字级 / 字距 / 留白承担，灰度打印依然清晰。
+   ========================================================================== */
+
+.tpl-globe {
+  /* 密度安全 Token 范围（正文 11pt / 行距 1.6 为本模板规格） */
+  --t-body: 11pt;    --t-body-min: 10pt;  --t-body-max: 11.5pt;
+  --t-leading: 1.6;
+  --t-sec-gap: 10pt; --t-item-gap: 5.5pt;
+  --t-page-margin: 13mm;
+
+  font-family: var(--r-font-body);
+  font-size: var(--r-body);
+  line-height: var(--r-leading);
+  color: var(--r-ink);
+}
+
+/* ——— 页眉：居中三行（姓名 / 标题 / 联系信息一行）+ 发丝底线 ——— */
+.tpl-globe .tg-header {
+  text-align: center;
+  padding-bottom: calc(var(--r-body) * .7);
+  margin-bottom: var(--r-sec-gap);
+  border-bottom: .9pt solid var(--r-ink);
+}
+.tpl-globe .tg-name {
+  margin: 0;
+  font-family: var(--r-font-display);
+  font-size: var(--r-h1);
+  line-height: 1.14;
+  font-weight: 700;
+  letter-spacing: .12em;               /* Evan 式小距 */
+  text-transform: uppercase;           /* 西文大写；对中文无效果 */
+  color: var(--r-ink);
+}
+.tpl-globe .tg-headline {
+  margin: calc(var(--r-body) * .34) 0 0;
+  font-size: var(--r-small);
+  line-height: var(--r-leading-tight);
+  letter-spacing: .08em;
+  color: var(--r-muted);
+}
+.tpl-globe .t13-en .tg-headline {
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+
+/* 联系信息：一行流动排布，竖线分隔符，地址（location）前置 */
+.tpl-globe .tg-contact {
+  margin: calc(var(--r-body) * .5) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  row-gap: calc(var(--r-body) * .18);
+  font-size: var(--r-tiny);
+  line-height: var(--r-leading-tight);
+  color: var(--r-muted);
+}
+.tpl-globe .tg-c-item { white-space: nowrap; }
+.tpl-globe .tg-c-item a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: .4pt solid var(--r-line);
+  white-space: normal;                 /* 长链接允许内部换行 */
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.tpl-globe .tg-sep {
+  align-self: center;
+  width: .6pt;
+  height: .95em;
+  background: var(--r-faint);
+  margin: 0 calc(var(--r-body) * .5);
+  flex-shrink: 0;
+}
+
+/* ——— 章节标题：small-caps 感（--r-small + 宽字距 + 居中两侧发丝线） ——— */
+.tpl-globe .r-section { margin-bottom: var(--r-sec-gap); }
+.tpl-globe .r-items { display: block; }
+.tpl-globe .r-item {
+  margin-bottom: var(--r-item-gap);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.tpl-globe .r-item:last-child { margin-bottom: 0; }
+
+.tpl-globe .r-sec-head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--r-body) * .8);
+  margin-bottom: calc(var(--r-item-gap) * 1.15);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.tpl-globe .r-sec-head::before,
+.tpl-globe .r-sec-head::after {
+  content: '';
+  flex: 1 1 0;
+  height: .5pt;
+  background: var(--r-line);
+}
+.tpl-globe .r-sec-head h2 {
+  margin: 0;
+  font-size: var(--r-small);
+  font-weight: 700;
+  letter-spacing: .18em;
+  white-space: nowrap;
+  color: var(--r-ink);
+}
+.tpl-globe .t13-en .r-sec-head h2 { text-transform: uppercase; }
+
+/* 跨页延续标记 */
+.tpl-globe .r-sec-cont h2::after {
+  content: '（续）';
+  font-size: .85em;
+  font-weight: 400;
+  letter-spacing: .06em;
+  color: var(--r-muted);
+  margin-left: .6em;
+}
+.tpl-globe .t13-en .r-sec-cont h2::after { content: '(Continued)'; }
+
+/* ——— 条目头：左题右日期 ——— */
+.tpl-globe .tg-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: calc(var(--r-body) * .8);
+  margin-bottom: calc(var(--r-body) * .26);
+}
+.tpl-globe .tg-item-titles {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 calc(var(--r-body) * .5);
+  min-width: 0;
+}
+.tpl-globe .tg-item-titles h3 {
+  margin: 0;
+  font-size: calc(var(--r-body) * 1.02);
+  font-weight: 700;
+  color: var(--r-ink);
+}
+.tpl-globe .tg-org {
+  font-size: var(--r-small);
+  color: var(--r-ink-soft);
+  overflow-wrap: break-word;
+}
+.tpl-globe .tg-dates {
+  font-size: var(--r-small);
+  color: var(--r-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ——— 条目符号：悬挂破折号（国际排版惯例） ——— */
+.tpl-globe .r-bullets {
+  margin: calc(var(--r-body) * .18) 0 0;
+  padding-left: 1.15em;
+  list-style: none;
+}
+.tpl-globe .r-bullets li {
+  position: relative;
+  margin: 0 0 calc(var(--r-body) * .16);
+  line-height: var(--r-leading);
+  overflow-wrap: break-word;
+}
+.tpl-globe .r-bullets li:last-child { margin-bottom: 0; }
+.tpl-globe .r-bullets li::before {
+  content: '\2013';                    /* en dash */
+  position: absolute;
+  left: -1.15em;
+  width: 1.15em;
+  color: var(--r-faint);
+}
+
+/* 关键词行： muted 小字，无硬编码标签 */
+.tpl-globe .tg-kw {
+  margin: calc(var(--r-body) * .22) 0 0;
+  font-size: var(--r-tiny);
+  letter-spacing: .02em;
+  color: var(--r-faint);
+}
+
+/* 总结正文 */
+.tpl-globe .tg-summary { margin: 0; color: var(--r-ink-soft); overflow-wrap: break-word; }
+
+/* ——— 技能组：small-caps 组名 + 关键词列表 ——— */
+.tpl-globe .tg-skill { display: flex; gap: calc(var(--r-body) * .7); align-items: baseline; }
+.tpl-globe .tg-skill-name {
+  flex: 0 0 20%;
+  font-size: var(--r-small);
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--r-ink);
+}
+.tpl-globe .t13-en .tg-skill-name { text-transform: uppercase; letter-spacing: .1em; }
+.tpl-globe .tg-skill-list {
+  min-width: 0;
+  color: var(--r-ink-soft);
+  overflow-wrap: break-word;
+}
+
+/* ——— 证书 / 奖项 / 语言：紧凑单行 ——— */
+.tpl-globe .tg-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+}
+.tpl-globe .tg-line-main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 .5em;
+  align-items: baseline;
+  min-width: 0;
+}
+.tpl-globe .tg-line-main strong { font-weight: 700; color: var(--r-ink); }
+.tpl-globe .tg-line-sub { color: var(--r-muted); font-size: var(--r-small); }
+
+/* 灰度打印下层级依然成立：层级全部来自字重/字级/字距/留白，不依赖色相 */

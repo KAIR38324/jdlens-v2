@@ -1,0 +1,247 @@
+/* ==========================================================================
+   模板 09 · 增长看板（growth-pulse）
+   单栏 · 增长运营风：页眉下 KPI 横带（数字+% 提取）+ 经历数字加粗
+   + 三列技能文本矩阵 + accent 短竖条章节题
+   层级由字重/字级/留白承担，灰度下依然清晰
+   ========================================================================== */
+
+.tpl-pulse {
+  /* 密度安全 Token 范围 */
+  --t-body: 10.5pt;  --t-body-min: 9.8pt;  --t-body-max: 11.4pt;
+  --t-leading: 1.48;  --t-sec-gap: 10pt;    --t-item-gap: 6pt;
+  --t-page-margin: 13.5mm;
+
+  --r-accent: #0e7a5c;   /* 增长绿：看板数字与竖条的强调色 */
+  font-family: var(--r-font-body);
+  font-size: var(--r-body);
+  line-height: var(--r-leading);
+  color: var(--r-ink);
+}
+
+/* ——— 页眉 ——— */
+.tpl-pulse .t9-header { margin-bottom: calc(var(--r-sec-gap) * .7); }
+.tpl-pulse .t9-name {
+  margin: 0;
+  font-family: var(--r-font-display);
+  font-size: var(--r-h1);
+  line-height: 1.14;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--r-ink);
+}
+.tpl-pulse .t9-headline {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--r-body) * .5);
+  margin: calc(var(--r-body) * .3) 0 0;
+  font-size: var(--r-small);
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: var(--r-ink-soft);
+}
+.tpl-pulse .t9-headline::before {
+  content: '';
+  width: 13pt;
+  height: 2.4pt;
+  background: var(--r-accent);
+  flex-shrink: 0;
+}
+.tpl-pulse .t9-contact {
+  margin: calc(var(--r-body) * .26) 0 0;
+  font-size: var(--r-tiny);
+  line-height: 1.55;
+  color: var(--r-muted);
+  overflow-wrap: anywhere;
+}
+.tpl-pulse .t9-contact a { color: inherit; text-decoration: none; border-bottom: .5pt solid var(--r-line); }
+.tpl-pulse .t9-sep { color: var(--r-faint); margin: 0 .45em; }
+
+/* ——— KPI 横带：暖底面板 + accent 顶线 + 竖向发丝分隔 ——— */
+.tpl-pulse .t9-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: calc(var(--r-body) * .8);
+  margin-top: calc(var(--r-body) * .6);
+  padding: calc(var(--r-body) * .5) calc(var(--r-body) * .7);
+  background: var(--r-warm);
+  border-top: 1.8pt solid var(--r-accent);
+}
+.tpl-pulse .t9-kpi {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2pt;
+  padding-left: calc(var(--r-body) * .65);
+  border-left: .6pt solid var(--r-line);
+}
+.tpl-pulse .t9-kpi:first-child { border-left: none; padding-left: 0; }
+.tpl-pulse .t9-kpi-num {
+  font-size: calc(var(--r-body) * 1.66);
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: var(--r-accent);
+  font-variant-numeric: tabular-nums;
+}
+.tpl-pulse .t9-kpi-src {
+  font-size: var(--r-tiny);
+  line-height: 1.35;
+  color: var(--r-muted);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ——— 章节题：accent 短竖条 + 文字 ——— */
+.tpl-pulse .r-section { margin-bottom: var(--r-sec-gap); }
+.tpl-pulse .r-items { display: block; }
+.tpl-pulse .r-item {
+  margin-bottom: var(--r-item-gap);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.tpl-pulse .r-item:last-child { margin-bottom: 0; }
+
+.tpl-pulse .r-sec-head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--r-body) * .5);
+  margin-bottom: calc(var(--r-item-gap) * .8);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.tpl-pulse .r-sec-head::before {
+  content: '';
+  width: 2.6pt;
+  height: calc(var(--r-h2) * .94);
+  background: var(--r-accent);
+  flex-shrink: 0;
+}
+.tpl-pulse .r-sec-head h2 {
+  margin: 0;
+  font-size: var(--r-h2);
+  font-weight: 700;
+  letter-spacing: var(--jd-tracking-title);
+  color: var(--r-ink);
+}
+
+/* ——— 条目头：职位 + 机构 + 右侧日期 ——— */
+.tpl-pulse .t9-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+}
+.tpl-pulse .t9-titles {
+  display: flex;
+  align-items: baseline;
+  gap: .55em;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.tpl-pulse .t9-titles h3 {
+  margin: 0;
+  font-size: calc(var(--r-body) * 1.06);
+  font-weight: 700;
+  color: var(--r-ink);
+  overflow-wrap: anywhere;
+}
+.tpl-pulse .t9-org {
+  font-size: var(--r-small);
+  font-weight: 600;
+  color: var(--r-ink-soft);
+  overflow-wrap: anywhere;
+}
+.tpl-pulse .t9-dates {
+  font-size: var(--r-small);
+  color: var(--r-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.tpl-pulse .t9-dates:empty { display: none; }
+.tpl-pulse .t9-item-body { margin-top: calc(var(--r-body) * .26); }
+.tpl-pulse .t9-kw {
+  margin: calc(var(--r-body) * .28) 0 0;
+  font-size: var(--r-tiny);
+  color: var(--r-faint);
+  overflow-wrap: anywhere;
+}
+.tpl-pulse .r-bullets li::marker { color: var(--r-faint); }
+.tpl-pulse .r-bullets li { margin-bottom: calc(var(--r-body) * .12); }
+
+/* 经历 bullets 内的数字片段加粗（增长看板的指标强调） */
+.tpl-pulse .t9-num {
+  font-weight: 700;
+  color: var(--r-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ——— 个人总结 ——— */
+.tpl-pulse .t9-summary {
+  margin: 0;
+  font-size: var(--r-small);
+  line-height: var(--r-leading);
+  color: var(--r-ink-soft);
+}
+
+/* ——— 技能：3 列文本矩阵（纯文本无框） ——— */
+.tpl-pulse .t9-skills .r-items {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 6mm;
+  row-gap: calc(var(--r-item-gap) * 1.15);
+}
+.tpl-pulse .t9-skill-name {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--r-body) * .38);
+  margin: 0 0 2pt;
+  font-size: var(--r-tiny);
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--r-ink);
+}
+.tpl-pulse .t9-skill-name::before {
+  content: '';
+  width: calc(var(--r-body) * .3);
+  height: calc(var(--r-body) * .3);
+  background: var(--r-accent);
+  flex-shrink: 0;
+}
+.tpl-pulse .t9-skill-kw {
+  margin: 0;
+  font-size: var(--r-small);
+  line-height: 1.5;
+  color: var(--r-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ——— 证书 / 奖项 / 语言 / 自定义紧凑行 ——— */
+.tpl-pulse .t9-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+}
+.tpl-pulse .t9-line-main {
+  display: flex;
+  gap: .5em;
+  flex-wrap: wrap;
+  align-items: baseline;
+  min-width: 0;
+}
+.tpl-pulse .t9-line-main strong {
+  font-weight: 700;
+  color: var(--r-ink);
+  overflow-wrap: anywhere;
+}
+.tpl-pulse .t9-line-main span {
+  color: var(--r-muted);
+  font-size: var(--r-small);
+  overflow-wrap: anywhere;
+}
+
+/* 灰度打印下层级依然成立：层级全部来自字重/字级/留白，不依赖色相 */

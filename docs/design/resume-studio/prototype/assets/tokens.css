@@ -180,12 +180,19 @@
   flex-direction: column;
 }
 .r-sheet:last-child { margin-bottom: 0; }
-.r-sheet-inner { /* 模板内容容器 */ }
+.r-sheet-inner {
+  /* 高度 100% + flex 列：为两栏栅格提供确定高度，
+     使分页器能按列检测溢出（否则列高随内容撑开，跨页失效） */
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
 
 /* 两栏骨架：栏宽由模板 --t-rail / --t-rail-gap 覆盖 */
 .r-2col {
   display: grid;
   grid-template-columns: var(--t-rail, 34%) 1fr;
+  grid-template-rows: 100%; /* 行显式拉伸：否则 auto 行高随内容，分页溢出检测失效 */
   column-gap: var(--t-rail-gap, 7mm);
   flex: 1;
   min-height: 0;
@@ -220,6 +227,7 @@
 .r-keep { break-inside: avoid; page-break-inside: avoid; }
 .r-muted { color: var(--r-muted); }
 .r-tiny  { font-size: var(--r-tiny); }
+.r-nb    { font-weight: 700; }
 
 /* 暗色屏幕偏好（仅编辑器界面，纸张恒为白色） */
 @media (prefers-color-scheme: dark) {
