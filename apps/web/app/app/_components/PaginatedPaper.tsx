@@ -165,6 +165,8 @@ export function PaginatedPaper({
   const [error, setError] = useState<string | null>(null);
   const [retryTick, setRetryTick] = useState(0);
   const [auto, setAuto] = useState<AutoDensityState>(initialDensityState);
+  /** 已完成测量并出片的签名：此后测量树由 React 移除，避免文本重复/干扰查找。 */
+  const [measuredSig, setMeasuredSig] = useState<string | null>(null);
   const autoRef = useRef(auto);
   autoRef.current = auto;
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -312,8 +314,8 @@ export function PaginatedPaper({
         }
       });
 
-      measureHost.style.display = "none";
       setError(null);
+      setMeasuredSig(sig);
       onLayout?.({
         pageCount: result.pageCount,
         issues: [...result.issues, ...horizontalIssues],
@@ -325,6 +327,7 @@ export function PaginatedPaper({
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "纸张布局失败";
       setError(message);
+      setMeasuredSig(sig);
       onLayout?.({ pageCount: 0, issues: [], lastPageFill: 0, resolvedDensity, error: message });
     }
   }, [sig]);
@@ -351,7 +354,7 @@ export function PaginatedPaper({
           pointerEvents: "none",
         }}
       >
-        <TemplateBody key={sig} model={model} />
+        {measuredSig === sig ? null : <TemplateBody key={sig} model={model} />}
       </div>
 
       {error ? (

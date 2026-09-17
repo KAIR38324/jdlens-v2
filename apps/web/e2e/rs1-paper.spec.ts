@@ -12,32 +12,6 @@ import { expect, test, type Page } from "@playwright/test";
 
 const RESUME_ID = "99999999-9999-4999-8999-999999999999";
 
-interface Entry {
-  itemId: string;
-  title: string;
-  subtitle: string;
-  startDate: { year: number; month: number };
-  endDate: { year: number; month: number } | null;
-  current: boolean;
-  bullets: string[];
-  keywords: string[];
-  details: Record<string, never>;
-}
-
-function entry(n: number, title: string, subtitle: string, bullets: string[]): Entry {
-  return {
-    itemId: `99999999-9999-4999-8999-99999999${String(n).padStart(4, "0")}`,
-    title,
-    subtitle,
-    startDate: { year: 2019, month: 1 },
-    endDate: n % 2 === 0 ? { year: 2023, month: 12 } : null,
-    current: n % 2 !== 0,
-    bullets,
-    keywords: ["React", "TypeScript"],
-    details: {},
-  };
-}
-
 const LONG_BULLETS = [
   "主导电商中台前端架构升级，将首屏 LCP 从 4.2s 降至 1.8s，大促转化率提升 6.3%",
   "设计并落地跨 5 条业务线的设计系统「星衡 UI」，组件复用率达 78%，需求交付周期缩短 30%",
@@ -170,10 +144,6 @@ async function seedResume(page: Page, opts: SeedOptions = {}) {
     },
     { resumeId: RESUME_ID, o: opts },
   );
-}
-
-async function sheetCount(page: Page): Promise<number> {
-  return page.locator(".pp-sheets .resume-page").count();
 }
 
 /** 纸张物理尺寸（布局事实，transform 缩放不影响 computed style）。 */
