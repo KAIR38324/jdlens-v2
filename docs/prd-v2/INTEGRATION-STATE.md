@@ -62,6 +62,7 @@
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `0bf67f9` | 历史 Kimi K3 功能会话 | Frontend M5 已合并；只读历史工作树，HEAD `2adf937` | 无新任务 | 禁止继续开发、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `2adf937` | GPT 项目主持人 / 独立复审 | R3 最终定向复审已完成；只读证据树，HEAD `2adf937` | 无新任务 | 禁止作为功能开发树；删除需用户授权 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` | `codex/resume-studio-design` | `b0beedd` | 历史 Kimi K3 设计会话 | D1 已获用户审美批准并以 `81bc603` 合入 main；原候选 `dabae9b` 工作树保持干净、只读 | 无新任务 | 禁止继续开发、改写原候选、push；删除需用户授权 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs1` | `codex/resume-studio-rs1` | `b936d27` | Kimi K3 前端功能会话（待用户派发） | RS1 完整纸张/分页实现专属工作树已创建，HEAD `b936d27`、工作区干净、冻结依赖已准备；Kimi 尚未开始写代码 | `apps/web/**` 与 RS1 自有交付报告，详见唯一提示词 | 禁止后端、冻结契约、共享包、根清单/锁文件、主持人文档、main、push/部署/发布；不得提前做 RS2/RS3 |
 
 实时 `git worktree list` 登记上述五个工作树。`codex/frontend-m1`、`codex/frontend-m2`、`codex/frontend-m3`、`codex/backend-m3`、`codex/backend-m4`、`codex/backend-m5` 等历史分支仍可存在，但其旧目录已不再是登记工作树；不得把历史分支误判为活跃任务。
 
@@ -89,6 +90,7 @@
 | Frontend M4 | **PASS / MERGED / FEATURE-COMPLETE** | 本地候选 `6a3af07` 首轮深审零 A 类（见 `M4-Frontend-Integration-Review.md`），以 merge commit `677eb18` 合入 `main`；集成修复 `b53066d` 对齐报告性能数字。合并后真实 main 冻结契约 PASS、强制无缓存根门禁五段全绿（0 cached）、全量 Playwright **94/94**。M4-FE-B1 + C1～C7 + 三条 DR 候选留 §8.3 |
 | Frontend M5 | **PASS / MERGED / FEATURE-COMPLETE** | R3 候选 `2adf937` 以明确结果白名单与取消互斥关闭最后的 M5-FE-A02-E1；独立定向复审 `CLEAN / PASS`。以 merge commit `051cdec` 合入 `main`；合并后冻结契约、真实 API smoke、强制无缓存根门禁、Web standalone 与 Playwright **101/101** 全部通过。见 `M5-Frontend-Integration-Review-R4.md` |
 | Resume Studio D1 | **DESIGN GATE PASS / USER VISUAL APPROVED / MERGED** | 用户看过联系表与压力场景后明确同意审美方向；主持人核对 43 张正式证据图、15 模板四数据集完整性、禁区零改动，整合时剔除候选中的越界/临时调试产物，不改 Kimi 原工作树；以 merge commit `81bc603` 本地合入 main。合并后冻结契约和 `TURBO_FORCE=true pnpm run check` 全绿（全部 0 cached）。D1 是设计批准，生产实现仍按 RS1～RS4 分阶段由 Kimi 交付、Sol 独立复审；UAT-A01 后端阻塞未因此关闭。 |
+| Resume Studio RS1 | **READY / NOT STARTED** | 主持人从已验证、干净的 `main@b936d27` 创建 `codex/resume-studio-rs1` / `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs1`，冻结依赖安装成功、HEAD/status 核实；唯一提示词 `RS1-Resume-Studio-Paper-Implementation-Prompt.md` 已在工作树。等待用户把提示词交给 Kimi；未有生产提交、候选、PASS 或合并。 |
 
 `CHANGES_REQUIRED` 表示候选不可合并；常规门禁全绿不能替代 A 类阴性/并发验证。R1 后只复查已登记 A01～A05 及直接回归。
 
@@ -580,6 +582,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [ ] GPT 主持人正在 `C:\Users\KAIR\Desktop\JDLENS-V2` 引导第一次本地上手 UAT；已登记 `UAT-A01` 跨域 SSE CORS 头丢失的核心阻塞。在该项返修并独立复审前，可继续检查纯本地页面，但暂停把跨域 AI 流程判为用户操作问题。
 - [x] Kimi K3 在 `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` 提交 D1 设计候选 `dabae9b` 后停止；未进入生产代码。
 - [x] 用户观看 D1 总览与压力场景并明确批准审美；主持人核对正式证据与禁区、完成本地文档合并 `81bc603`，合并后契约和强制无缓存根门禁通过；RS1～RS4 实现路线已拆分，尚未启动生产实现。
+- [ ] 用户把 `RS1-Resume-Studio-Paper-Implementation-Prompt.md` 交给 Kimi K3，在独占 `JDLENS-V2-resume-studio-rs1` 完成 RS1；交付干净候选后主持人独立复审。RS2/RS3 不提前启动。
 - [ ] 用户处置不再用于本地 M5 的远端 PAT（建议立即 Revoke）；`JDLENS-V2-frontend-m4` 历史只读工作树清理仍需用户授权。
 - [x] 预生成 `M4-Frontend-Execution-Prompt.md`（F10 投递管理纯本地 + F11 面试准备 API-09~12 对 Mock），登记索引；待 M3 合并、main 前进后派发给远端 agent。
 - [ ] `RELEASE-READY` 前置：在有 Docker 的环境执行 Backend M5 容器 smoke（镜像构建、Compose、只读 rootfs、tmpfs、SSE、SIGTERM）。
@@ -853,3 +856,4 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 
 - 接收 Kimi 的 D1 设计交付摘要。只读核对 `codex/resume-studio-design@dabae9b`、六个设计提交、工作树干净、生产代码/契约/根清单/锁文件零改动；总览页和主证据图可通过本地只读 HTTP 服务访问。实际分支额外包含 9 张位于 `docs/design/evidence/**` 的调试图，超出本轮允许写域，待设计复审时处理；未修改候选工作树，不宣称设计 PASS。
 - 用户明确表示对 D1 审美满意并同意。主持人独立运行 15 模板 × standard/long/stress/empty 完整性检查，均无条目缺失；核对正式联系表为 16 编辑器、15 模板、12 压力图。以 `git merge --no-ff` 在 main 合并设计候选，剔除 9 张越界图及未被正式证据引用的临时截图/调试脚本，保留原候选分支可恢复；合并提交 `81bc603`，生产代码、冻结契约、锁文件零改动。合并后的冻结契约 12 APIs/107 schemas/118 fixtures 通过，`TURBO_FORCE=true pnpm run check` 五段成功且全部 0 cached。裁决 `DESIGN GATE PASS / USER VISUAL APPROVED`，不等于生产功能或发布通过；原型页数提示矛盾及同衡双语续页留白进入实现验收，不要求 Kimi 重画 D1。
+- 主持人提交 RS1～RS4 生产实现路线和 Kimi RS1 唯一提示词 `b936d27`，在干净 main 上创建 `codex/resume-studio-rs1` / `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs1`。`pnpm install --frozen-lockfile` 成功、未改清单/锁文件；该树 branch/HEAD/status 分别为 `codex/resume-studio-rs1` / `b936d27` / 干净。尚未派发 Kimi 或进入生产开发；不得误记为候选已交付。无 push、部署、发布。
