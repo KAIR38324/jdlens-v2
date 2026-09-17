@@ -9,5 +9,6 @@ export default defineConfig({
   test: {
     // Playwright specs live in e2e/ and run via `pnpm run test:e2e` only.
     exclude: [...configDefaults.exclude, "e2e/**"],
+    setupFiles: ["./app/__tests__/setup.ts"],
   },
 });

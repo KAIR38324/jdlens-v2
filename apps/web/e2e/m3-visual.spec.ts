@@ -255,10 +255,10 @@ test.describe("M3 视觉证据矩阵", () => {
     await shot(page, "m3-export-dialog-warning-1280x800");
     await page.getByRole("button", { name: "取消" }).click();
 
-    // 阻断：不可折行超长内容
+    // 阻断：不可折行超长内容（200 字符无空格 URL，RS1 起以真实测量为准）
     const blocking = loadCorpus("zh-tech-resume.json");
     (blocking.content as { work: { bullets: string[] }[] }).work[0]!.bullets = [
-      `详见 https://example.com/${"a".repeat(90)} 的完整说明`,
+      `详见 https://example.com/${"a".repeat(200)} 的完整说明`,
     ];
     await seedPreviewResume(
       page,

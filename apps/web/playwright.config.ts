@@ -26,7 +26,7 @@ export default defineConfig({
     {
       command: "pnpm exec next start -p 3100",
       url: "http://127.0.0.1:3100",
-      reuseExistingServer: false,
+      reuseExistingServer: !process.env.CI,
       timeout: 120_000,
       env: {
         NEXT_PUBLIC_JDLENS_API_BASE: "http://127.0.0.1:4010",
@@ -37,7 +37,7 @@ export default defineConfig({
     {
       command: "pnpm --filter @jdlens/mock-server exec tsx src/cli.ts --port 4010",
       url: "http://127.0.0.1:4010/health/live",
-      reuseExistingServer: false,
+      reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },
   ],

@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import type { Resume } from "@jdlens/contract-client/generated";
-import { analyzeLayout, buildLayoutFlow, summarizeLayoutIssues } from "@jdlens/domain";
+import type { LayoutIssue, Resume } from "@jdlens/contract-client/generated";
+import { analyzeLayout, summarizeLayoutIssues } from "@jdlens/domain";
 import { getBusinessGateway } from "../../../../_lib/runtime";
 import {
   TEMPLATES,
@@ -17,21 +17,28 @@ import {
   defaultExportFileName,
   finalizeExportFileName,
 } from "../../../../_lib/pdf/filename";
-import { ResumePaper } from "../../../../_components/ResumePaper";
+import { type DensityMode, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
+import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
 import { Dialog } from "../../../../_components/Dialog";
 
 const MM_TO_PX = 96 / 25.4;
-const PAGE_HEIGHT_MM = { A4: 297, Letter: 279.4 } as const;
+const PAPER_WIDTH_MM = { A4: 210, Letter: 215.9 } as const;
+const PAPER_HEIGHT_MM = { A4: 297, Letter: 279.4 } as const;
+const SHEET_GAP_PX = 24;
 
 type Zoom = "fit" | "actual" | number;
+
+/** 分页事实（页数/页码/溢出提示）与内容级版式问题共同构成展示与导出门禁。 */
+const CONTENT_ISSUE_TYPES = new Set(["missing-contact", "long-link", "low-contrast"]);
 
 /**
  * Preview & PDF export (F05). Same render model as the editor drives both
  * the DOM preview and the browser-side PDF generator (embedded local Noto
- * Sans SC subsets, zero network). Export is gated by the layout checker:
- * blocking issues disable export; warnings are listed with reasons and the
- * user may continue explicitly. Filename defaults to 姓名-目标岗位-公司-日期
- * and stays editable.
+ * Sans SC subsets, zero network). RS1: the on-screen preview paginates into
+ * real fixed A4/Letter sheets — page count, current page and overflow issues
+ * all come from that single layout result, never from a separate estimate.
+ * Export is gated by the layout checker: blocking issues disable export;
+ * warnings are listed with reasons and the user may continue explicitly.
  */
 export function PreviewClient() {
   const params = useParams<{ id: string }>();
@@ -41,12 +48,14 @@ export function PreviewClient() {
   const [resume, setResume] = useState<Resume | null>(null);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "not-found" | "error">("loading");
   const [zoom, setZoom] = useState<Zoom>("fit");
+  const [densityMode, setDensityMode] = useState<DensityMode>("auto");
   const [previewTemplateId, setPreviewTemplateId] = useState<string | null>(null);
   const [previewPaper, setPreviewPaper] = useState<"A4" | "Letter" | null>(null);
-  const [pageCount, setPageCount] = useState(1);
+  const [layout, setLayout] = useState<PaperLayoutInfo | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const measureRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [fitScale, setFitScale] = useState(1);
 
   // ---- export state ----
   const [exportOpen, setExportOpen] = useState(false);
@@ -93,40 +102,73 @@ export function PreviewClient() {
     [resume, presentation],
   );
 
-  // Estimated pagination from the domain layout flow (honest estimate; the
-  // real page breaks are computed by the browser at print time).
-  useEffect(() => {
-    if (!resume || !presentation) return;
-    const flow = buildLayoutFlow(resume.content, presentation);
-    const basicsLines = 6; // header block estimate
-    const total = flow.reduce((sum, node) => sum + node.lines, basicsLines);
-    const perPage = presentation.paper === "Letter" ? 44 : 46;
-    setPageCount(Math.max(1, Math.ceil(total / perPage)));
+  // 内容级提示（与分页无关的静态规则）；分页事实（页数/溢出）来自 PaginatedPaper 的同一次布局。
+  const issues = useMemo<LayoutIssue[]>(() => {
+    if (!resume || !presentation) return [];
+    const contentIssues = analyzeLayout(resume.content, presentation)
+      .filter((issue) => CONTENT_ISSUE_TYPES.has(issue.type))
+      .map((issue) => ({ ...issue, message: issue.message }));
+    return contentIssues as LayoutIssue[];
   }, [resume, presentation]);
 
-  const issues = useMemo(
-    () => (resume && presentation ? analyzeLayout(resume.content, presentation) : []),
-    [resume, presentation],
+  const paginationIssues = useMemo(() => {
+    return (layout?.issues ?? []).map((issue) => ({
+      issueId: `pg-${issue.page}-${issue.fieldPath}`,
+      type: issue.type,
+      severity: issue.severity,
+      fieldPath: issue.fieldPath,
+      message: `${issue.message}（第 ${issue.page} 页）`,
+    }));
+  }, [layout]);
+
+  const allIssues = useMemo(
+    () => [...issues, ...paginationIssues],
+    [issues, paginationIssues],
   );
-  const issueSummary = useMemo(() => summarizeLayoutIssues(issues), [issues]);
+  const issueSummary = useMemo(() => summarizeLayoutIssues(allIssues), [allIssues]);
+  const pageCount = layout?.pageCount ?? 1;
 
   const template = presentation ? getTemplate(presentation.templateId) : undefined;
   const templateNotice = template ? atsRiskNotice(template) : null;
   const requestedPaperUnsupported =
     resume && presentation && (previewPaper ?? resume.presentation.paper) !== presentation.paper;
 
+  // 适宽：跟随舞台宽度（缩放只改观察尺寸，不改排版与 PDF）。
+  useEffect(() => {
+    if (zoom !== "fit") return;
+    const stage = stageRef.current;
+    if (!stage) return;
+    const update = () => {
+      setFitScale(Math.min(1, stage.clientWidth / (PAPER_WIDTH_MM[model?.paper ?? "A4"] * MM_TO_PX)));
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [zoom, model?.paper]);
+
+  const scale = zoom === "fit" ? fitScale : zoom === "actual" ? 1 : zoom;
+  const sheetHeightPx = PAPER_HEIGHT_MM[model?.paper ?? "A4"] * MM_TO_PX * scale + SHEET_GAP_PX;
+
+  const handleScroll = useCallback(() => {
+    const container = scrollRef.current;
+    if (!container) return;
+    const page = Math.round(container.scrollTop / sheetHeightPx) + 1;
+    setCurrentPage(Math.min(Math.max(1, page), pageCount));
+  }, [sheetHeightPx, pageCount]);
+
   const goToPage = (page: number) => {
     const container = scrollRef.current;
-    if (!container || !presentation) return;
-    setCurrentPage(page);
-    const scale = measureRef.current
-      ? measureRef.current.clientWidth / (PAPER_WIDTH_MM[presentation.paper as "A4" | "Letter"] * MM_TO_PX)
-      : 1;
-    container.scrollTo({
-      top: (page - 1) * PAGE_HEIGHT_MM[presentation.paper as "A4" | "Letter"] * MM_TO_PX * scale,
-      behavior: "smooth",
-    });
+    if (!container) return;
+    const target = Math.min(Math.max(1, page), pageCount);
+    setCurrentPage(target);
+    container.scrollTo({ top: (target - 1) * sheetHeightPx, behavior: "smooth" });
   };
+
+  const handleLayout = useCallback((info: PaperLayoutInfo) => {
+    setLayout(info);
+    setCurrentPage((page) => Math.min(Math.max(1, page), Math.max(1, info.pageCount)));
+  }, []);
 
   // 打开导出对话框：预填安全默认文件名（定向变体尽力取 JD 公司名）。
   const openExport = () => {
@@ -252,6 +294,20 @@ export function PreviewClient() {
               ))}
             </select>
           </label>
+          <label className="flex items-center gap-1" title="密度只在模板安全范围内调整字号与页边距，不改动任何事实">
+            密度
+            <select
+              aria-label="密度"
+              className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
+              value={densityMode}
+              onChange={(event) => setDensityMode(event.target.value as DensityMode)}
+            >
+              <option value="auto">自动{layout ? `（当前：${densityLabel(layout.resolvedDensity)}）` : ""}</option>
+              <option value="relaxed">舒展</option>
+              <option value="standard">标准</option>
+              <option value="compact">紧凑</option>
+            </select>
+          </label>
           <div role="group" aria-label="缩放" className="flex gap-1">
             {(
               [
@@ -283,7 +339,7 @@ export function PreviewClient() {
             >
               上一页
             </button>
-            <span className="tabular-nums">
+            <span className="tabular-nums" data-testid="page-indicator">
               第 {currentPage} / {pageCount} 页
             </span>
             <button
@@ -317,10 +373,12 @@ export function PreviewClient() {
       </div>
 
       {(previewTemplateId !== null && previewTemplateId !== resume.presentation.templateId) ||
-      previewPaper !== null ? (
+      previewPaper !== null ||
+      densityMode !== "auto" ? (
         <p className="no-print border-b border-hairline bg-surface px-6 py-2 text-xs text-ink-soft">
           正在临时预览{previewTemplateId !== null ? "其他模板" : ""}
-          {previewPaper !== null ? "其他纸张" : ""}，正文未被修改；要保存模板/纸张请回到编辑器切换。
+          {previewPaper !== null ? "其他纸张" : ""}
+          {densityMode !== "auto" ? "手动密度" : ""}，正文未被修改；要保存模板/纸张请回到编辑器切换。
         </p>
       ) : null}
       {requestedPaperUnsupported && template ? (
@@ -342,24 +400,24 @@ export function PreviewClient() {
       <div className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div
           ref={scrollRef}
+          onScroll={handleScroll}
           className="max-h-[calc(100vh-8rem)] overflow-auto bg-[var(--paper)] px-4 py-6 print-area"
           role="region"
           aria-label="预览滚动区"
           tabIndex={0}
         >
-          <PreviewPage model={model} zoom={zoom} pageCount={pageCount} measureRef={measureRef} />
-          <p className="no-print mt-3 text-center text-[11px] text-ink-soft">
-            分页边界为估算值，实际分页以导出的 PDF 为准。
-          </p>
+          <div ref={stageRef} className="flex justify-center">
+            <ZoomedSheets model={model} scale={scale} densityMode={densityMode} onLayout={handleLayout} />
+          </div>
         </div>
 
         <aside className="no-print border-t border-hairline px-4 py-4 lg:border-t-0 lg:border-l" aria-label="布局检查">
           <h2 className="text-sm font-semibold">布局检查</h2>
-          {issues.length === 0 ? (
+          {allIssues.length === 0 ? (
             <p className="mt-2 text-xs text-ink-soft">未发现问题。</p>
           ) : (
             <ul className="mt-2 space-y-2">
-              {issues.map((issue) => (
+              {allIssues.map((issue) => (
                 <li key={issue.issueId} className="rounded-[var(--radius-sm)] border border-hairline p-2 text-xs">
                   <p>
                     <span
@@ -431,7 +489,7 @@ export function PreviewClient() {
               布局检查发现 {issueSummary.warnings} 项提示（不阻止导出）：
             </p>
             <ul className="mt-1 max-h-40 space-y-1 overflow-auto text-xs text-ink-soft">
-              {issues
+              {allIssues
                 .filter((issue) => issue.severity !== "blocking")
                 .map((issue) => (
                   <li key={issue.issueId}>
@@ -445,6 +503,7 @@ export function PreviewClient() {
         )}
         <p className="mt-3 text-xs text-ink-soft">
           PDF 在浏览器本地生成：中文使用内嵌的本地字体子集，文本可选择、可搜索，不产生任何网络上传。
+          缩放与密度只影响屏幕观察，不改变导出的排版事实。
         </p>
         {exportError ? (
           <p className="mt-3 text-xs text-[var(--danger)]" role="alert">
@@ -456,77 +515,6 @@ export function PreviewClient() {
   );
 }
 
-const PAPER_WIDTH_MM = { A4: 210, Letter: 215.9 } as const;
-
-function PreviewPage({
-  model,
-  zoom,
-  pageCount,
-  measureRef,
-}: {
-  model: ReturnType<typeof buildRenderModel>;
-  zoom: Zoom;
-  pageCount: number;
-  measureRef: React.RefObject<HTMLDivElement | null>;
-}) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [fitScale, setFitScale] = useState(1);
-
-  useEffect(() => {
-    if (zoom !== "fit") return;
-    const container = containerRef.current;
-    if (!container) return;
-    const update = () => {
-      setFitScale(Math.min(1, container.clientWidth / (PAPER_WIDTH_MM[model.paper] * MM_TO_PX)));
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, [zoom, model.paper]);
-
-  const scale = zoom === "fit" ? fitScale : zoom === "actual" ? 1 : zoom;
-  const pageHeightPx = PAGE_HEIGHT_MM[model.paper] * MM_TO_PX * scale;
-  const pageWidthPx = PAPER_WIDTH_MM[model.paper] * MM_TO_PX * scale;
-
-  // transform 不改变布局盒：测量内容实际高度，手动设置占位高度
-  const pageRef = useRef<HTMLDivElement>(null);
-  const [contentHeight, setContentHeight] = useState(0);
-  useEffect(() => {
-    const page = pageRef.current;
-    if (!page) return;
-    const update = () => setContentHeight(page.offsetHeight);
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(page);
-    return () => observer.disconnect();
-  }, [model]);
-
-  return (
-    <div ref={containerRef} className="flex justify-center">
-      <div
-        ref={measureRef}
-        className="resume-zoom-outer relative"
-        style={{ width: pageWidthPx, height: contentHeight * scale }}
-      >
-        <div
-          className="resume-zoom absolute left-0 top-0"
-          style={{ transform: `scale(${scale})`, transformOrigin: "top left" }}
-        >
-          <div ref={pageRef}>
-            <ResumePaper model={model} mode="flow" className="shadow-[var(--shadow-popover)]" />
-          </div>
-        </div>
-        {/* 估算分页边界标记 */}
-        {Array.from({ length: pageCount - 1 }, (_, index) => (
-          <div
-            key={index}
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 border-t border-dashed border-[var(--info)]"
-            style={{ top: pageHeightPx * (index + 1) }}
-          />
-        ))}
-      </div>
-    </div>
-  );
+function densityLabel(density: "relaxed" | "standard" | "compact"): string {
+  return density === "relaxed" ? "舒展" : density === "compact" ? "紧凑" : "标准";
 }

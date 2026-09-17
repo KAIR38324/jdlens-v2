@@ -211,9 +211,9 @@ test.describe("M3 F05：浏览器端 PDF 导出与版式门禁", () => {
   });
 
   test("阻断问题禁用导出（不可绕过）", async ({ page }) => {
-    // 90 字符无空格 URL = 不可折行超长内容 → blocking overflow
+    // 200 字符无空格 URL 超出版心 = 不可折行超长内容 → blocking overflow（RS1 起以真实测量为准）
     await seedResume(page, {
-      bullets: [`详见 https://example.com/${"a".repeat(90)} 的完整说明`],
+      bullets: [`详见 https://example.com/${"a".repeat(200)} 的完整说明`],
     });
     await page.goto(`/app/resumes/${RESUME_ID}/preview`);
     await expect(page.getByRole("button", { name: "导出 PDF" })).toBeDisabled();

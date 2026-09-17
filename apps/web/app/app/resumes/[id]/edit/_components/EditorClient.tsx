@@ -21,7 +21,8 @@ import {
 } from "../../../../_lib/templates";
 import { buildRenderModel } from "../../../../_lib/render/model";
 import { Dialog } from "../../../../_components/Dialog";
-import { ResumePaper } from "../../../../_components/ResumePaper";
+import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
+import type { DensityMode } from "../../../../_components/PaginatedPaper";
 import { useToast } from "../../../../_components/Toast";
 import { createSetValueCommand, setAtPath } from "../_lib/paths";
 import { BasicsEditor } from "./BasicsEditor";
@@ -59,6 +60,11 @@ export function EditorClient() {
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [conflict, setConflict] = useState<{ conflict: RevisionConflict; stored: Resume } | null>(null);
   const [showDiff, setShowDiff] = useState(false);
+  // RS1 纸张预览：密度（会话态）与适宽缩放；页数来自同一次真实分页布局。
+  const [previewDensity, setPreviewDensity] = useState<DensityMode>("auto");
+  const [previewFitScale, setPreviewFitScale] = useState(0.72);
+  const [editorPageCount, setEditorPageCount] = useState(1);
+  const previewStageRef = useRef<HTMLDivElement>(null);
   const stackRef = useRef(new CommandStack());
   const draftRef = useRef<Resume | null>(null);
   const dirtyRef = useRef(false);
@@ -68,6 +74,18 @@ export function EditorClient() {
   draftRef.current = draft;
 
   const rerender = useCallback(() => forceRender((n) => n + 1), []);
+
+  // 编辑器右栏适宽缩放：缩放只改观察尺寸，不改排版与导出。
+  useEffect(() => {
+    const stage = previewStageRef.current;
+    if (!stage) return;
+    const PAPER_WIDTH_PX = 210 * (96 / 25.4); // A4；Letter 略宽，取统一上限
+    const update = () => setPreviewFitScale(Math.min(1, stage.clientWidth / PAPER_WIDTH_PX));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [loadState]);
 
   // Load
   useEffect(() => {
@@ -457,19 +475,43 @@ export function EditorClient() {
         </div>
         <div className="hidden lg:block">
           <div className="sticky top-6">
-            <p className="jd-eyebrow mb-2">实时预览（{template?.name ?? draft.presentation.templateId}）</p>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <p className="jd-eyebrow">实时预览（{template?.name ?? draft.presentation.templateId}）</p>
+              <label className="flex items-center gap-1 text-[11px] text-ink-soft" title="密度只在模板安全范围内调整字号与页边距，不改动任何事实">
+                密度
+                <select
+                  aria-label="预览密度"
+                  className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1 py-0.5"
+                  value={previewDensity}
+                  onChange={(event) => setPreviewDensity(event.target.value as DensityMode)}
+                >
+                  <option value="auto">自动</option>
+                  <option value="relaxed">舒展</option>
+                  <option value="standard">标准</option>
+                  <option value="compact">紧凑</option>
+                </select>
+              </label>
+            </div>
             <div
               className="max-h-[80vh] overflow-auto rounded-[var(--radius)] border border-hairline bg-[var(--paper)] p-4"
               role="region"
               aria-label="实时预览滚动区"
               tabIndex={0}
             >
-              <ResumePaper
-                model={buildRenderModel(draft.content, draft.presentation)}
-                mode="flow"
-                className="shadow-[var(--shadow-popover)]"
-              />
+              <div ref={previewStageRef} className="flex justify-center">
+                <ZoomedSheets
+                  model={buildRenderModel(draft.content, draft.presentation)}
+                  scale={previewFitScale}
+                  densityMode={previewDensity}
+                  onLayout={(info) => setEditorPageCount(Math.max(1, info.pageCount))}
+                  className="shadow-[var(--shadow-popover)]"
+                />
+              </div>
             </div>
+            <p className="mt-2 text-center text-[11px] text-ink-soft" data-testid="editor-preview-pages">
+              {editorPageCount > 1 ? `共 ${editorPageCount} 页 · ` : ""}
+              纸张始终完整显示 · 缩放与密度不影响导出
+            </p>
           </div>
         </div>
       </div>
