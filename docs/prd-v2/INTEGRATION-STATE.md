@@ -63,8 +63,9 @@
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `2adf937` | GPT 项目主持人 / 独立复审 | R3 最终定向复审已完成；只读证据树，HEAD `2adf937` | 无新任务 | 禁止作为功能开发树；删除需用户授权 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` | `codex/resume-studio-design` | `b0beedd` | 历史 Kimi K3 设计会话 | D1 已获用户审美批准并以 `81bc603` 合入 main；原候选 `dabae9b` 工作树保持干净、只读 | 无新任务 | 禁止继续开发、改写原候选、push；删除需用户授权 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs1` | `codex/resume-studio-rs1` | `b936d27` | Kimi K3 前端功能会话 | RS1 候选 `c01bbee` 已提交且工作树干净；主持人独立复审中，未裁决 PASS | `apps/web/**` 与 RS1 自有交付报告，详见唯一提示词 | 禁止后端、冻结契约、共享包、根清单/锁文件、主持人文档、main、push/部署/发布；不得提前做 RS2/RS3 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs1` | `codex/review-resume-studio-rs1` | 候选 `c01bbee` | GPT 项目主持人 / 独立复审 | 隔离验证树，供 RS1 定向阴性浏览器测试；不作为功能交付分支 | 复审探针与忽略的运行产物 | 禁止让 Kimi 在此开发、改写原候选、合并或 push |
 
-实时 `git worktree list` 登记上述六个工作树。`codex/frontend-m1`、`codex/frontend-m2`、`codex/frontend-m3`、`codex/backend-m3`、`codex/backend-m4`、`codex/backend-m5` 等历史分支仍可存在，但其旧目录已不再是登记工作树；不得把历史分支误判为活跃任务。
+实时 `git worktree list` 登记上述七个工作树。`codex/frontend-m1`、`codex/frontend-m2`、`codex/frontend-m3`、`codex/backend-m3`、`codex/backend-m4`、`codex/backend-m5` 等历史分支仍可存在，但其旧目录已不再是登记工作树；不得把历史分支误判为活跃任务。
 
 所有权规则：
 
@@ -858,3 +859,4 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 用户明确表示对 D1 审美满意并同意。主持人独立运行 15 模板 × standard/long/stress/empty 完整性检查，均无条目缺失；核对正式联系表为 16 编辑器、15 模板、12 压力图。以 `git merge --no-ff` 在 main 合并设计候选，剔除 9 张越界图及未被正式证据引用的临时截图/调试脚本，保留原候选分支可恢复；合并提交 `81bc603`，生产代码、冻结契约、锁文件零改动。合并后的冻结契约 12 APIs/107 schemas/118 fixtures 通过，`TURBO_FORCE=true pnpm run check` 五段成功且全部 0 cached。裁决 `DESIGN GATE PASS / USER VISUAL APPROVED`，不等于生产功能或发布通过；原型页数提示矛盾及同衡双语续页留白进入实现验收，不要求 Kimi 重画 D1。
 - 主持人提交 RS1～RS4 生产实现路线和 Kimi RS1 唯一提示词 `b936d27`，在干净 main 上创建 `codex/resume-studio-rs1` / `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs1`。`pnpm install --frozen-lockfile` 成功、未改清单/锁文件；该树 branch/HEAD/status 分别为 `codex/resume-studio-rs1` / `b936d27` / 干净。尚未派发 Kimi 或进入生产开发；不得误记为候选已交付。无 push、部署、发布。
 - 接收 Kimi 的 RS1 交付摘要后完成恢复核对：main 为干净 `ab398aa`，六个登记工作树均干净；`codex/resume-studio-rs1` 实际 HEAD 为 `c01bbee`，相对起点 `b936d27` 有四个提交，改动集中在 `apps/web/**` 与 RS1 交付报告。交付方自报 418/418 Web 单测、109/109 E2E 及强制根门禁，暂只登记为 `CANDIDATE / INDEPENDENT REVIEW IN PROGRESS`，不预先认定 PASS 或启动 RS2；本轮未写 Kimi 工作树。
+- 为避免复审命令覆盖 Kimi 候选中的旧 E2E 跟踪证据，主持人从 `c01bbee` 创建隔离工作树 `codex/review-resume-studio-rs1` / `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs1`。复审重点限定为纸张可用高度、跨页条目/页数与导出结构一致性，不开展无边界攻击测试；Kimi 原工作树保持只读。
