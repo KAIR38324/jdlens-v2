@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
 
 /**
  * RS1 纸张与排版底座 E2E（真实浏览器，Chromium）。
@@ -30,6 +32,8 @@ interface SeedOptions {
   links?: { label: string; url: string }[];
   workCount?: number;
   bullets?: string[];
+  /** 仅工作经历（无项目/教育/技能），用于精确控制页填充率的密度用例。 */
+  minimal?: boolean;
 }
 
 async function seedResume(page: Page, opts: SeedOptions = {}) {
@@ -70,7 +74,7 @@ async function seedResume(page: Page, opts: SeedOptions = {}) {
           },
           targetRoles: ["高级前端工程师"],
           work,
-          projects: [{
+          projects: o.minimal ? [] : [{
             itemId: "99999999-9999-4999-8999-999999999090",
             title: "星衡数据可视化平台",
             subtitle: "公司核心项目",
@@ -81,7 +85,7 @@ async function seedResume(page: Page, opts: SeedOptions = {}) {
             keywords: ["低代码"],
             details: {},
           }],
-          education: [{
+          education: o.minimal ? [] : [{
             itemId: "99999999-9999-4999-8999-999999999091",
             title: "浙江大学",
             subtitle: "软件工程 · 硕士",
@@ -92,7 +96,7 @@ async function seedResume(page: Page, opts: SeedOptions = {}) {
             keywords: [],
             details: {},
           }],
-          skills: [{
+          skills: o.minimal ? [] : [{
             itemId: "99999999-9999-4999-8999-999999999092",
             title: "前端工程",
             subtitle: "",
@@ -112,7 +116,7 @@ async function seedResume(page: Page, opts: SeedOptions = {}) {
           templateId: o.templateId ?? "template-ats",
           paper: o.paper ?? "A4",
           appearance: {},
-          sectionOrder: ["work", "projects", "education", "skills"],
+          sectionOrder: o.minimal ? ["work"] : ["work", "projects", "education", "skills"],
           hiddenSections: [],
         },
         completeness: 0.8,
@@ -166,6 +170,57 @@ async function expectSheetSize(sheet: ReturnType<Page["locator"]>, heightPx: num
 }
 
 const SHEET_ARTIFACTS = "test-results/rs1-artifacts";
+
+/** 真实浏览器几何断言：每张纸内所有后代盒底部都在内容盒底部之内（可见、未裁切）。
+ *  注意不能用 scrollHeight——固定高度 flex 容器（article 为 h-full flex-col）在
+ *  Chromium 上 scrollHeight 会报告 flex 前的假想尺寸而虚高，必须读几何事实。 */
+async function geometryWithinSheets(page: Page): Promise<boolean> {
+  return page.evaluate(() => {
+    const sheets = Array.from(document.querySelectorAll(".pp-sheets .resume-page"));
+    if (sheets.length === 0) return false;
+    return sheets.every((sheet) => {
+      const inner = sheet.querySelector("article") ?? sheet;
+      const top = inner.getBoundingClientRect().top;
+      const contentBottom = top + inner.clientHeight;
+      let maxBottom = top;
+      inner.querySelectorAll("*").forEach((el) => {
+        const bottom = el.getBoundingClientRect().bottom;
+        if (bottom > maxBottom) maxBottom = bottom;
+      });
+      return maxBottom <= contentBottom + 1;
+    });
+  });
+}
+
+/** 条目标题真实可见：文字既存在于某页，其包围盒也完全落在该纸张盒内。 */
+async function entryVisibleWithinSheets(page: Page, title: string): Promise<boolean> {
+  return page.evaluate((t) => {
+    const heads = Array.from(document.querySelectorAll(".pp-sheets .resume-page h3"));
+    return heads.some((h) => {
+      if (!(h.textContent ?? "").includes(t)) return false;
+      const hr = h.getBoundingClientRect();
+      const sheet = h.closest(".resume-page")!.getBoundingClientRect();
+      return hr.top >= sheet.top - 1 && hr.bottom <= sheet.bottom + 1;
+    });
+  }, title);
+}
+
+/** 写入临时文件（打印一致性证据）；目录不存在时先创建。 */
+function writeTemp(path: string, data: Buffer): string {
+  mkdirSync(path.slice(0, path.lastIndexOf("/")), { recursive: true });
+  writeFileSync(path, data);
+  return path;
+}
+
+/** 宿主存在 pdftotext 时返回提取文本，否则 null（如实跳过交叉验证）。必须显式
+ *  -enc UTF-8：Xpdf 等实现默认 Latin-1 输出，CJK 会乱码。 */
+function pdftotextOrNull(path: string): string | null {
+  try {
+    return execFileSync("pdftotext", ["-enc", "UTF-8", path, "-"], { encoding: "utf8" });
+  } catch {
+    return null;
+  }
+}
 
 test.describe("RS1 纸张与分页", () => {
   test("短简历：恰好一张完整 A4 纸张（高度固定，内容不足也不裁短）", async ({ page }) => {
@@ -267,5 +322,116 @@ test.describe("RS1 纸张与分页", () => {
     await page.goto(`/app/resumes/${RESUME_ID}/edit`);
     await expect.poll(async () => page.locator(".pp-sheets .resume-page").count(), { timeout: 10000 }).toBeGreaterThanOrEqual(2);
     await expect(page.getByTestId("editor-preview-pages")).toContainText("共");
+  });
+
+  test("A01 复审反例：4/5/6/8/10 条经历在 A4/Letter 内全部可见（几何边界断言）", async ({ page }) => {
+    // 独立复审复现：旧实现中这些配置的页内文字越过可见纸面（最多 115px），
+    // 导出按钮仍启用。此处断言每张纸的所有后代盒底部都在内容盒内（真实可见），
+    // 而非仅断言 DOM 中存在文字。
+    for (const workCount of [4, 5, 6, 8, 10]) {
+      await seedResume(page, { workCount, bullets: LONG_BULLETS });
+      await page.goto(`/app/resumes/${RESUME_ID}/preview`);
+      const sheets = page.locator(".pp-sheets .resume-page");
+      await expect.poll(async () => sheets.count(), { timeout: 10000 }).toBeGreaterThanOrEqual(1);
+      // 等自动密度稳定后再断言几何边界
+      await expect.poll(async () => geometryWithinSheets(page), { timeout: 10000 }).toBe(true);
+      for (let i = 1; i <= workCount; i++) {
+        expect(await entryVisibleWithinSheets(page, `高级前端工程师-${i}`)).toBe(true);
+      }
+      // 无裁切 → 无纵向阻断 → 导出门禁保持可用
+      await expect(page.getByRole("button", { name: "导出 PDF" })).toBeEnabled();
+    }
+
+    // Letter 纸张同样断言（复审反例覆盖 A4 与 Letter）
+    await seedResume(page, { workCount: 6, bullets: LONG_BULLETS, paper: "Letter" });
+    await page.goto(`/app/resumes/${RESUME_ID}/preview`);
+    await expect.poll(async () => geometryWithinSheets(page), { timeout: 10000 }).toBe(true);
+    for (let i = 1; i <= 6; i++) {
+      expect(await entryVisibleWithinSheets(page, `高级前端工程师-${i}`)).toBe(true);
+    }
+    await page.screenshot({ path: `${SHEET_ARTIFACTS}/visible-boundary-letter.png`, fullPage: true });
+  });
+
+  test("A01 双栏代表模板（研发双栏）跨页输入全部可见，打印/浏览器 PDF 页数与内容一致", async ({ page }) => {
+    await seedResume(page, { workCount: 10, bullets: LONG_BULLETS, templateId: "template-engineering" });
+    await page.goto(`/app/resumes/${RESUME_ID}/preview`);
+    const sheets = page.locator(".pp-sheets .resume-page");
+    await expect.poll(async () => sheets.count(), { timeout: 10000 }).toBeGreaterThanOrEqual(2);
+    await expect.poll(async () => geometryWithinSheets(page), { timeout: 10000 }).toBe(true);
+    for (let i = 1; i <= 10; i++) {
+      expect(await entryVisibleWithinSheets(page, `高级前端工程师-${i}`)).toBe(true);
+    }
+
+    // 打印/浏览器 PDF（Chromium print-to-PDF，应用 @media print 与 @page 规则）：
+    // 页数必须与屏幕纸张数一致，且文本可搜索（不丢字）。宿主无 pdftotext 时
+    // 如实跳过交叉验证（与 m3-export 同一口径）。
+    const pdfPath = "test-results/rs1-artifacts/print-parity.pdf";
+    const pdf = await page.pdf({ format: "A4", printBackground: true });
+    const text = pdftotextOrNull(writeTemp(pdfPath, pdf));
+    if (text !== null) {
+      const pdfPages = (text.match(/\f/g) ?? []).length;
+      const sheetCount = await sheets.count();
+      expect(pdfPages).toBe(sheetCount);
+      expect(text).toContain("高级前端工程师-10");
+    }
+  });
+
+  test("A01：单条内容超过一整页时显式阻断并禁用导出（不静默裁切）", async ({ page }) => {
+    // 约 5000 字可折行正文 → 单条高度在所有密度档都超过一页容量 → 分页器单独成页
+    // + blocking 上报；纸张上该条可见溢出由最终可见边界校验兜住，导出门禁一致禁用
+    await seedResume(page, {
+      workCount: 1,
+      bullets: [Array.from({ length: 240 }, (_, i) => `第 ${i + 1} 项职责的详细说明与量化结果记录`).join("，")],
+    });
+    await page.goto(`/app/resumes/${RESUME_ID}/preview`);
+    await expect(page.getByText(/阻断问题待处理/)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole("button", { name: "导出 PDF" })).toBeDisabled();
+  });
+
+  test("A02：静态短简历自动进入舒展（真实浏览器调度，不只纯状态机）", async ({ page }) => {
+    await seedResume(page, { workCount: 1, summary: "短内容。", minimal: true });
+    await page.goto(`/app/resumes/${RESUME_ID}/preview`);
+    // 字体就绪后连续两次稳定评估 → 进入舒展；文字事实一条不丢
+    await expect
+      .poll(async () => page.locator(".pp-root").getAttribute("data-density"), { timeout: 10000 })
+      .toBe("relaxed");
+    const text = await page.locator(".pp-sheets").innerText();
+    expect(text).toContain("高级前端工程师-1");
+    expect(text).toContain("测试用户");
+  });
+
+  test("A02：高填充简历自动进入紧凑", async ({ page }) => {
+    await seedResume(page, {
+      workCount: 17,
+      minimal: true,
+      bullets: [...LONG_BULLETS, "主导微前端改造与增量发布体系建设，支撑 20+ 独立应用并行迭代"],
+    });
+    await page.goto(`/app/resumes/${RESUME_ID}/preview`);
+    await expect
+      .poll(async () => page.locator(".pp-root").getAttribute("data-density"), { timeout: 10000 })
+      .toBe("compact");
+    // 紧凑不减字、不删事实：17 条经历全部仍在纸张中
+    const text = await page.locator(".pp-sheets").innerText();
+    for (let i = 1; i <= 17; i++) expect(text).toContain(`高级前端工程师-${i}`);
+  });
+
+  test("A02：死区填充保持稳定不抖动", async ({ page }) => {
+    // 11 条 × 5 长 bullet：末页填充约 0.87，落在滞回死区 (0.72, 0.92) → 维持标准
+    await seedResume(page, { workCount: 11, minimal: true, bullets: LONG_BULLETS });
+    await page.goto(`/app/resumes/${RESUME_ID}/preview`);
+    await page.waitForTimeout(3000);
+    expect(await page.locator(".pp-root").getAttribute("data-density")).toBe("standard");
+    await expect(page.getByRole("button", { name: "导出 PDF" })).toBeEnabled();
+  });
+
+  test("A02：手动密度优先于自动评估，且不丢任何文字", async ({ page }) => {
+    await seedResume(page, { workCount: 2, summary: "短内容。", minimal: true });
+    await page.goto(`/app/resumes/${RESUME_ID}/preview`);
+    await page.getByLabel("密度").selectOption("compact");
+    await page.waitForTimeout(1200);
+    expect(await page.locator(".pp-root").getAttribute("data-density")).toBe("compact");
+    const text = await page.locator(".pp-sheets").innerText();
+    expect(text).toContain("高级前端工程师-1");
+    expect(text).toContain("高级前端工程师-2");
   });
 });

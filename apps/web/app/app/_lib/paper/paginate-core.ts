@@ -5,6 +5,9 @@
  * - 字段/条目不丢失、不裁切；条目整体跨页移动（li 不可拆断）；
  * - 栏目标题绝不孤立于页尾（标题后至少跟一条目，跨页时补「续」标题）；
  * - 单条目超过一页容量时单独成页并上报 blocking 溢出（不裁切，由编辑器拆分）；
+ * - 首条单独可容、但标题+首条超过单页容量时：标题单独留在本页、首条在下一页
+ *   无标题独立成页（headerless），全部内容可见零丢失，并上报 blocking 禁止导出
+ *   （可解释的阻断/完整保留策略，杜绝空页死循环与静默丢条目）；
  * - 双栏模板的列作为嵌套流：首页与根块共享剩余容量，续页独占整页容量。
  *
  * DOM 测量与节点搬运在 PaginatedPaper.tsx；本文件不依赖浏览器 API。
@@ -72,6 +75,8 @@ export interface CellRef {
   placedHeight: number;
   /** true = 该 section 在前页已开始（本页需要「（续）」栏目标题）。 */
   continued?: boolean;
+  /** true = 本页切片不渲染栏目标题（首条被迫独立成页时的完整保留策略）。 */
+  headerless?: boolean;
 }
 
 export interface PageSlice {
@@ -197,6 +202,26 @@ export function paginate(rootUnits: MeasuredUnit[], capacityPx: number): Paginat
         if (unit.entries.length === 0) queue.shift();
         continue;
       }
+      // 首条单独可容、但标题+首条超过单页容量：无法同页安全放置（继续翻页只会
+      // 造空页死循环）。完整保留策略：标题单独留在本页，首条在下一页无标题
+      // 独立成页；内容全部可见、零丢失，blocking 禁止错误导出。
+      if (first && (unit.headerHeight ?? 0) + first.height > capacityPx + EPS) {
+        issues.push({
+          type: "overflow",
+          severity: "blocking",
+          page: cur + 1,
+          fieldPath: `/${unit.id}/${first.id}`,
+          message: "栏目标题与首条合计超过单页容量，已拆分展示；请精简或拆分该条目",
+        });
+        place(cur, { unit, partial: true, entryIds: [], placedHeight: unit.headerHeight ?? 0, continued: unit.continued });
+        newPage();
+        place(cur, { unit, partial: true, entryIds: [first.id], placedHeight: first.height, headerless: true, continued: true });
+        unit.entries = unit.entries.slice(1);
+        unit.continued = true;
+        unit.height = (unit.headerHeight ?? 0) + unit.entries.reduce((s, e) => s + e.height, 0);
+        if (unit.entries.length === 0) queue.shift();
+        continue;
+      }
       newPage();
       continue;
     }
@@ -306,6 +331,29 @@ function distributeSequence(
           message: "单条内容超过一整页，请在编辑器中拆分该条目",
         });
         pages[cur]!.push({ unit, partial: true, entryIds: [first.id], placedHeight: first.height, continued: unit.continued });
+        used[cur]! += first.height;
+        unit.entries = unit.entries.slice(1);
+        unit.continued = true;
+        unit.height = (unit.headerHeight ?? 0) + unit.entries.reduce((s, e) => s + e.height, 0);
+        if (unit.entries.length === 0) queue.shift();
+        continue;
+      }
+      // 与根流一致：首条单独可容、但标题+首条超过本页容量 → 标题单独留本页、
+      // 首条下一页无标题独立成页，blocking 阻断导出（不造空页、不丢条目）。
+      if (first && (unit.headerHeight ?? 0) + first.height > capacity + EPS) {
+        issues.push({
+          type: "overflow",
+          severity: "blocking",
+          page: cur + 1,
+          fieldPath: `/${pathPrefix}/${unit.id}/${first.id}`,
+          message: "栏目标题与首条合计超过单页容量，已拆分展示；请精简或拆分该条目",
+        });
+        pages[cur]!.push({ unit, partial: true, entryIds: [], placedHeight: unit.headerHeight ?? 0, continued: unit.continued });
+        used[cur]! += unit.headerHeight ?? 0;
+        pages.push([]);
+        used.push(0);
+        cur++;
+        pages[cur]!.push({ unit, partial: true, entryIds: [first.id], placedHeight: first.height, headerless: true, continued: true });
         used[cur]! += first.height;
         unit.entries = unit.entries.slice(1);
         unit.continued = true;

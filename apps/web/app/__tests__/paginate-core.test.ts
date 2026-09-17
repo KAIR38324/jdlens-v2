@@ -96,6 +96,50 @@ describe("paginate 单栏分配", () => {
     expect(seen).toHaveLength(13);
     expect(new Set(seen).size).toBe(13);
   });
+
+  it("A01 反例：标题+首条合计超容量（header 20 + entry 90 > 100）不造空页、不丢首条", () => {
+    // 独立复审复现：paginate([section('work', 20, [90])], 100) 曾在空页上反复 newPage
+    // 直到守卫结束，返回页中无 work-e1。修复后必须收敛、保留首条并显式阻断。
+    const r = paginate([section("work", 20, [90])], 100);
+    expect(r.pageCount).toBeLessThanOrEqual(2);
+    expect(r.issues).toHaveLength(1);
+    expect(r.issues[0]).toMatchObject({ type: "overflow", severity: "blocking" });
+    expect(r.issues[0]!.fieldPath).toBe("/work/work-e1");
+    const ids = r.pages.flatMap((p) => p.cells.flatMap((c) => c.entryIds));
+    expect(ids).toEqual(["work-e1"]);
+    // 首条在无标题独立页完整保留（可见、零丢失）
+    const entryCell = r.pages.flatMap((p) => p.cells).find((c) => c.entryIds.includes("work-e1"));
+    expect(entryCell?.headerless).toBe(true);
+    // 标题单独留在前一页（被迫孤行，配合 blocking 提示用户精简条目）
+    const headerCell = r.pages.flatMap((p) => p.cells).find((c) => c.unit.id === "work" && c.entryIds.length === 0);
+    expect(headerCell).toBeDefined();
+  });
+
+  it("A01 反例多条目版：首条拆分展示后，其余条目继续分页且无重复无丢失", () => {
+    const r = paginate([block("header", 10), section("work", 20, [90, 30, 30, 30])], 100);
+    const ids = r.pages.flatMap((p) => p.cells.flatMap((c) => c.entryIds));
+    expect(ids).toEqual(["work-e1", "work-e2", "work-e3", "work-e4"]);
+    expect(new Set(ids).size).toBe(4);
+    expect(r.issues.some((i) => i.severity === "blocking" && i.fieldPath === "/work/work-e1")).toBe(true);
+    // 不允许出现空页（cells 与 columns 均为空的页）
+    for (const page of r.pages) {
+      expect(page.cells.length > 0 || (page.columns?.some((col) => col.length > 0) ?? false)).toBe(true);
+    }
+  });
+
+  it("近整页首条接在内容后：部分放置优先，不触发拆分策略，无阻断", () => {
+    // 容量 100：本页已用 60；section（20+45+45=110）放不下 → 翻页后
+    // 「标题+首条」部分放置（65），剩余一条续页带「（续）」标题——不触发拆分策略
+    const r = paginate([block("header", 60), section("work", 20, [45, 45])], 100);
+    expect(r.pageCount).toBe(3);
+    expect(r.issues).toHaveLength(0);
+    expect(r.pages[1]!.cells[0]!.partial).toBe(true);
+    expect(r.pages[1]!.cells[0]!.entryIds).toEqual(["work-e1"]);
+    expect(r.pages[2]!.cells[0]!.entryIds).toEqual(["work-e2"]);
+    expect(r.pages[2]!.cells[0]!.continued).toBe(true);
+    const ids = r.pages.flatMap((p) => p.cells.flatMap((c) => c.entryIds));
+    expect(ids).toEqual(["work-e1", "work-e2"]);
+  });
 });
 
 describe("paginate 双栏（列嵌套流）", () => {
@@ -121,6 +165,25 @@ describe("paginate 双栏（列嵌套流）", () => {
     // work 条目总数不丢
     const ids = r.pages.flatMap((p) => (p.columns?.[1] ?? []).flatMap((c) => c.entryIds));
     expect(ids).toHaveLength(4);
+  });
+
+  it("A01 反例双栏版：列内标题+首条合计超列容量时不造空页、不丢首条", () => {
+    // 列容量 100：skills 标题 20 + 首条 90 > 100 → 与根流一致的拆分保留策略
+    const rail = section("skills", 20, [90]);
+    const main = section("work", 20, [40]);
+    const grid: MeasuredUnit = {
+      id: "grid",
+      kind: "columns",
+      height: 200,
+      columns: [[rail], [main]],
+    };
+    const r = paginate([grid], 100);
+    expect(r.pageCount).toBeLessThanOrEqual(3);
+    expect(r.issues.some((i) => i.severity === "blocking" && i.fieldPath === "/grid/skills/skills-e1")).toBe(true);
+    const ids = r.pages.flatMap((p) => (p.columns?.[0] ?? []).flatMap((c) => c.entryIds));
+    expect(ids).toEqual(["skills-e1"]);
+    const entryCell = r.pages.flatMap((p) => p.columns?.[0] ?? []).find((c) => c.entryIds.includes("skills-e1"));
+    expect(entryCell?.headerless).toBe(true);
   });
 });
 

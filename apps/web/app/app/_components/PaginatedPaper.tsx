@@ -9,12 +9,15 @@
  *   杜绝「1/1 页却提示第 2 页问题」的估算矛盾；
  * - 条目整体跨页移动（li 不可拆断）、栏目标题不孤行、跨页自动补「（续）」；
  * - 双栏模板按列分页（列在续页延续，首页与页眉共享剩余容量）；
- * - 密度：自动（舒展/标准/紧凑，滞回防跳变）或手动覆盖，只调表现不动事实；
- * - 测量失败（字体未就绪等）不清空内容：进入错误面板可重试。
+ * - 密度：自动（舒展/标准/紧凑，两次同向评估 + 去抖滞回防跳变）或手动覆盖，
+ *   只调表现不动事实；字体就绪后自动重测并推进评估；
+ * - 测量失败不清空内容：进入错误面板可重试。
  *
- * 实现方式：模板以真实 DOM 渲染进隐藏测量容器 → 测量块高 → 纯函数
+ * 实现方式：模板以真实 DOM 渲染进隐藏测量容器（自然高度、外边距感知的
+ * 位置增量测量）→ 按「纸张高度 − 上下页边距」得到可写容量 → 纯函数
  * （paginate-core）分配页切片 → 把原 DOM 节点搬运进可见纸张（React 通过
- * key 重挂载保证每次测量都是全新树，不做增量协调）。
+ * key 重挂载保证每次测量都是全新树，不做增量协调）→ 对每张纸做最终可见
+ * 边界校验（纵向/横向溢出一律 blocking，禁止错误导出）。
  */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -31,6 +34,7 @@ import {
 } from "../_lib/paper/paginate-core";
 
 const PAPER_MM = { A4: { width: 210, height: 297 }, Letter: { width: 215.9, height: 279.4 } } as const;
+const MM_TO_PX = 96 / 25.4;
 const BASE_FONT_MM = 3.4;
 const BASE_PADDING_MM = { vertical: 14, horizontal: 16 } as const;
 
@@ -63,21 +67,43 @@ function px(el: HTMLElement): number {
   return el.getBoundingClientRect().height;
 }
 
+/**
+ * 元素在流中的真实占位高度：border-box 高度 + 上下外边距。
+ * 测量容器内的 article 为 flex 纵列（外边距不折叠），逐块 marginBox 之和
+ * 即自然内容高度；忽略外边距会系统性低估占用，是 A01 纸张底部裁切的根因之一。
+ */
+function marginBox(el: HTMLElement): number {
+  const cs = getComputedStyle(el);
+  const mt = parseFloat(cs.marginTop) || 0;
+  const mb = parseFloat(cs.marginBottom) || 0;
+  return px(el) + mt + mb;
+}
+
 function measureSection(el: HTMLElement, id: string): MeasuredElUnit {
   const list = el.querySelector(":scope > ol");
   const items = list ? Array.from(list.querySelectorAll(":scope > li")) : [];
-  if (items.length === 0) {
-    return { id, kind: "block", height: px(el), el };
+  if (items.length === 0 || !list) {
+    return { id, kind: "block", height: marginBox(el), el };
   }
-  const listHeight = px(list as HTMLElement);
-  const listMarginTop = parseFloat(getComputedStyle(list as HTMLElement).marginTop) || 0;
-  const headerHeight = Math.max(0, px(el) - listHeight - listMarginTop);
+  const listBox = (list as HTMLElement).getBoundingClientRect();
+  // 标题区 = section 盒高 − 列表盒高（含 ol 自身的 margin-top，克隆体保留该类，
+  // 因此切片页渲染高度与模型 placedHeight 一致）
+  const headerHeight = Math.max(0, px(el) - listBox.height);
+  // 条目高度用列表内的位置增量测量：精确包含 space-y 条目间距等折叠外边距，
+  // 避免累加 border-box 高度时低估切片占用
+  const entries = items.map((li, index) => {
+    const liEl = li as HTMLElement;
+    const top = liEl.getBoundingClientRect().top - listBox.top;
+    const next = items[index + 1] as HTMLElement | undefined;
+    const bottom = next ? next.getBoundingClientRect().top - listBox.top : listBox.height;
+    return { id: `${id}#${index}`, height: bottom - top, el: liEl };
+  });
   return {
     id,
     kind: "section",
-    height: px(el),
+    height: marginBox(el),
     headerHeight,
-    entries: items.map((li, index) => ({ id: `${id}#${index}`, height: px(li as HTMLElement), el: li as HTMLElement })),
+    entries,
     el,
   };
 }
@@ -92,14 +118,14 @@ function measureChildren(container: HTMLElement, prefix: string): MeasuredElUnit
       return {
         id,
         kind: "columns",
-        height: px(el),
+        height: marginBox(el),
         columns: Array.from(el.children).map((col, colIndex) =>
           measureChildren(col as HTMLElement, `${id}c${colIndex}_`),
         ),
         el,
       };
     }
-    return { id, kind: "block", height: px(el), el };
+    return { id, kind: "block", height: marginBox(el), el };
   });
 }
 
@@ -111,9 +137,26 @@ function cloneSectionCell(unit: MeasuredElUnit, cell: {
   partial: boolean;
   entryIds: string[];
   continued?: boolean;
+  headerless?: boolean;
 }): HTMLElement {
   const el = unit.el;
   const list = el.querySelector(":scope > ol") as HTMLElement | null;
+  const indexById = new Map((unit.entries ?? []).map((e, i) => [e.id, i]));
+  const selected = cell.entryIds
+    .map((id) => indexById.get(id))
+    .filter((i): i is number => i !== undefined);
+
+  // 首条被迫独立成页的完整保留策略：不渲染栏目标题（也没有「续」角标），只保留条目
+  if (list && cell.headerless) {
+    const wrap = document.createElement("div");
+    const listClone = list.cloneNode(false) as HTMLElement;
+    for (const i of selected) {
+      listClone.appendChild(unit.entries![i]!.el.cloneNode(true) as HTMLElement);
+    }
+    wrap.appendChild(listClone);
+    return wrap;
+  }
+
   // 整块且非续页：深克隆整个 section
   if (!list || (!cell.partial && !cell.continued && cell.entryIds.length === (unit.entries?.length ?? 0))) {
     return el.cloneNode(true) as HTMLElement;
@@ -121,10 +164,6 @@ function cloneSectionCell(unit: MeasuredElUnit, cell: {
 
   const wrap = document.createElement("div");
   const headerEls = Array.from(el.children).filter((c) => c !== list);
-  const indexById = new Map((unit.entries ?? []).map((e, i) => [e.id, i]));
-  const selected = cell.entryIds
-    .map((id) => indexById.get(id))
-    .filter((i): i is number => i !== undefined);
 
   // 标题：续页加「（续）」角标
   headerEls.forEach((headerEl, index) => {
@@ -167,6 +206,13 @@ export function PaginatedPaper({
   const [auto, setAuto] = useState<AutoDensityState>(initialDensityState);
   /** 已完成测量并出片的签名：此后测量树由 React 移除，避免文本重复/干扰查找。 */
   const [measuredSig, setMeasuredSig] = useState<string | null>(null);
+  /** 字体就绪门控：字体落地前的测量不稳定（回退字体度量不同），此时上报
+   *  填充率会把死区噪声计入状态机、清零连续评估计数（A02 根因）。就绪后
+   *  连续测量两轮并各上报一次，构成「连续两次同向评估」的真实输入。 */
+  const [fontsReady, setFontsReady] = useState<boolean>(
+    () => typeof document === "undefined" || !document.fonts,
+  );
+  const [fontsTick, setFontsTick] = useState(0);
   const autoRef = useRef(auto);
   autoRef.current = auto;
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -178,14 +224,41 @@ export function PaginatedPaper({
   const padVMm = BASE_PADDING_MM.vertical * spec.paddingScale;
   const padHMm = BASE_PADDING_MM.horizontal * spec.paddingScale;
 
-  const sig = `${model.templateId}|${model.paper}|${resolvedDensity}|${JSON.stringify(model)}|${retryTick}`;
+  const sig = `${model.templateId}|${model.paper}|${resolvedDensity}|${JSON.stringify(model)}|${retryTick}|${fontsTick}`;
 
+  // 仅在挂载时执行一次：字体落地后解锁评估并连测两轮（间隔一拍），为自动
+  // 密度提供两次稳定评估。刻意不依赖 sig——fonts.ready 已 resolved 时若随
+  // sig 重挂会再次 setState，造成无限重布局。
+  useEffect(() => {
+    if (typeof document === "undefined" || !document.fonts?.ready) return;
+    let alive = true;
+    void document.fonts.ready.then(() => {
+      if (!alive) return;
+      setFontsReady(true);
+      setFontsTick((t) => t + 1);
+      setTimeout(() => {
+        if (alive) setFontsTick((t) => t + 1);
+      }, 60);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // 每次布局的末页填充率先入队，去抖 flush 时按序过状态机：两次布局（挂载 +
+  // 字体就绪重测）产生两次真实评估，满足「连续两次同向评估才切换」；输入
+  // 抖动时按序评估仍受滞回保护。若只在去抖回调里记一次评估，快速连续两次
+  // 布局会被合并，streak 永远达不到 2（A02 根因）。
+  const pendingFillsRef = useRef<number[]>([]);
   const reportFill = useCallback(
     (fill: number) => {
       if (densityMode !== "auto") return;
+      pendingFillsRef.current.push(fill);
       if (debounceRef.current) clearTimeout(debounceRef.current);
       debounceRef.current = setTimeout(() => {
-        setAuto((prev) => evaluateDensity(prev, fill));
+        const fills = pendingFillsRef.current;
+        pendingFillsRef.current = [];
+        setAuto((prev) => fills.reduce((state, f) => evaluateDensity(state, f), prev));
       }, 400);
     },
     [densityMode],
@@ -207,12 +280,16 @@ export function PaginatedPaper({
       }
 
       const units = measureChildren(article, "u");
-      const capacity = measureHost.clientHeight;
-      // 退化环境（jsdom/字体未就绪等无法测量）→ 单页承载全部内容，不报错不裁切
-      const measurable = capacity > 0 && units.some((u) => u.height > 0);
+      // 可写容量 = 纸张高度 − 上下页边距（与可见纸张同一 mm 口径）。
+      // 不能用 measureHost.clientHeight：它包含页边距，会高估约 2×padV，把内容
+      // 排到纸张下缘之外再被 overflow:hidden 裁切（A01 根因）。
+      const capacity = (paper.height - 2 * padVMm) * MM_TO_PX;
+      // 退化环境（jsdom 等无法测量）→ 单页承载全部内容，不报错不裁切
+      const measurable = units.some((u) => u.height > 0);
       if (!measurable) {
         // 无法测量的环境（jsdom 等）：测量容器本身作为唯一纸张展示，节点不动
         measureHost.classList.add("resume-page", "bg-white");
+        measureHost.style.height = `${paper.height}mm`;
         measureHost.style.display = "";
         sheetsHost.replaceChildren();
         setError(null);
@@ -245,6 +322,7 @@ export function PaginatedPaper({
           `height: ${paper.height}mm`,
           `padding: ${padVMm}mm ${padHMm}mm`,
           `font-size: ${fontMm}mm`,
+          `line-height: ${spec.lineHeight}`,
           "box-sizing: border-box",
           "overflow: hidden",
           "position: relative",
@@ -261,7 +339,7 @@ export function PaginatedPaper({
       };
       units.forEach(indexUnit);
 
-      const cellEls = (cell: { unit: { id: string }; partial: boolean; entryIds: string[]; continued?: boolean }) => {
+      const cellEls = (cell: { unit: { id: string }; partial: boolean; entryIds: string[]; continued?: boolean; headerless?: boolean }) => {
         const unit = unitById.get(cell.unit.id);
         if (!unit) return;
         if (unit.kind === "section") return cloneSectionCell(unit, cell);
@@ -300,11 +378,32 @@ export function PaginatedPaper({
 
       sheetsHost.replaceChildren(...sheets);
 
-      // 横向溢出检测：超长不可折行 token（如长链接）会被纸张裁剪，必须上报
-      const horizontalIssues: import("../_lib/paper/paginate-core").PaginationIssue[] = [];
+      // 最终可见边界校验：把模板实际行高/外间距/栅格效果等未纳入测量的因素兜住。
+      // 注意不能用 scrollHeight：固定高度的 flex 容器（article 为 h-full flex-col）
+      // 在 Chromium 上 scrollHeight 会虚高（报告 flex 前的假想尺寸），导致误报。
+      // 用几何事实——所有后代盒的最大底部 vs article 内容盒底部；横向沿用纸张
+      // 级 scrollWidth（长链接阻断已由 E2E 实证）。任何可见溢出一律 blocking。
+      const boundaryIssues: import("../_lib/paper/paginate-core").PaginationIssue[] = [];
       sheets.forEach((sheet, index) => {
+        const inner = sheet.querySelector("article") ?? sheet;
+        const innerTop = inner.getBoundingClientRect().top;
+        const contentBottom = innerTop + inner.clientHeight;
+        let maxBottom = innerTop;
+        inner.querySelectorAll("*").forEach((el) => {
+          const bottom = el.getBoundingClientRect().bottom;
+          if (bottom > maxBottom) maxBottom = bottom;
+        });
+        if (maxBottom > contentBottom + 1) {
+          boundaryIssues.push({
+            type: "overflow",
+            severity: "blocking",
+            page: index + 1,
+            fieldPath: `/${model.templateId}`,
+            message: "本页内容超出纸张可见下边界（可能被裁切），导出前请精简内容",
+          });
+        }
         if (sheet.scrollWidth > sheet.clientWidth + 1) {
-          horizontalIssues.push({
+          boundaryIssues.push({
             type: "overflow",
             severity: "blocking",
             page: index + 1,
@@ -318,12 +417,12 @@ export function PaginatedPaper({
       setMeasuredSig(sig);
       onLayout?.({
         pageCount: result.pageCount,
-        issues: [...result.issues, ...horizontalIssues],
+        issues: [...result.issues, ...boundaryIssues],
         lastPageFill: result.lastPageFill,
         resolvedDensity,
         error: null,
       });
-      reportFill(result.lastPageFill);
+      if (fontsReady) reportFill(result.lastPageFill);
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "纸张布局失败";
       setError(message);
@@ -341,7 +440,8 @@ export function PaginatedPaper({
         aria-hidden="true"
         style={{
           width: `${paper.width}mm`,
-          height: `${paper.height}mm`,
+          // 高度不固定：模板的 h-full article 在自然高度下布局，避免固定高度
+          // flex 纵列的 flex-shrink 在内容超页时压缩测量高度（A01 测量失真根因）
           padding: `${padVMm}mm ${padHMm}mm`,
           fontSize: `${fontMm}mm`,
           lineHeight: DENSITY_SPEC[resolvedDensity].lineHeight,
