@@ -1,6 +1,6 @@
 # JDLens V2 集成状态与恢复记录
 
-> 最后更新：2026-09-14（Asia/Shanghai）
+> 最后更新：2026-09-17（Asia/Shanghai）
 > 维护者：JDLens V2 集成负责人  
 > 用途：这是会话压缩、窗口切换或模型更换后的**单一项目恢复入口**。它记录事实状态，但不覆盖 PRD、批准的决策日志或冻结契约。
 
@@ -61,7 +61,7 @@
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m4` | `codex/frontend-m4` | `d227f56` | 历史 Kimi K3 功能会话 | Frontend M4 已合并；Git 实况中保留的只读历史工作树，HEAD `6a3af07` | 无新任务 | 禁止继续开发或启动 M5 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `0bf67f9` | 历史 Kimi K3 功能会话 | Frontend M5 已合并；只读历史工作树，HEAD `2adf937` | 无新任务 | 禁止继续开发、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `2adf937` | GPT 项目主持人 / 独立复审 | R3 最终定向复审已完成；只读证据树，HEAD `2adf937` | 无新任务 | 禁止作为功能开发树；删除需用户授权 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` | `codex/resume-studio-design` | `b0beedd` | Kimi K3 视觉与交互设计会话 | D1 简历工作台 Design Gate：Reactive Resume 体验基线、三栏工作台、完整纸张与至少 15 套模板；`PREPARED / ASSIGNED` | 仅 `docs/design/resume-studio/**` 与 D1 设计报告 | 禁止 `apps/**`、`packages/**`、契约、锁文件、主持人文档和生产实现；不 merge/push |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` | `codex/resume-studio-design` | `b0beedd` | Kimi K3 视觉与交互设计会话 | D1 设计候选 `dabae9b` 已提交且工作树干净；等待用户观看样稿与主持人完整复审，未裁决 PASS | 仅 `docs/design/resume-studio/**` 与 D1 设计报告 | 禁止 `apps/**`、`packages/**`、契约、锁文件、主持人文档和生产实现；不 merge/push |
 
 实时 `git worktree list` 登记上述五个工作树。`codex/frontend-m1`、`codex/frontend-m2`、`codex/frontend-m3`、`codex/backend-m3`、`codex/backend-m4`、`codex/backend-m5` 等历史分支仍可存在，但其旧目录已不再是登记工作树；不得把历史分支误判为活跃任务。
 
@@ -88,7 +88,7 @@
 | Frontend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 远端候选 `a82080d` 首轮深审零 A 类（见 `M3-Frontend-Integration-Review.md`），以 merge commit `6d3503b` 合入 `main`；主持人顺手以集成修复 `149dc0c` 关闭 M3-FE-B2（pdftotext `-enc UTF-8`），合并后真实 main 冻结契约 PASS、强制无缓存根门禁全绿（0 cached）、全量 Playwright **75/75**。剩余 B1/B3/B4 + C1～C7 留 §8.3 |
 | Frontend M4 | **PASS / MERGED / FEATURE-COMPLETE** | 本地候选 `6a3af07` 首轮深审零 A 类（见 `M4-Frontend-Integration-Review.md`），以 merge commit `677eb18` 合入 `main`；集成修复 `b53066d` 对齐报告性能数字。合并后真实 main 冻结契约 PASS、强制无缓存根门禁五段全绿（0 cached）、全量 Playwright **94/94**。M4-FE-B1 + C1～C7 + 三条 DR 候选留 §8.3 |
 | Frontend M5 | **PASS / MERGED / FEATURE-COMPLETE** | R3 候选 `2adf937` 以明确结果白名单与取消互斥关闭最后的 M5-FE-A02-E1；独立定向复审 `CLEAN / PASS`。以 merge commit `051cdec` 合入 `main`；合并后冻结契约、真实 API smoke、强制无缓存根门禁、Web standalone 与 Playwright **101/101** 全部通过。见 `M5-Frontend-Integration-Review-R4.md` |
-| Resume Studio D1 | **PREPARED / ASSIGNED / DESIGN-ONLY** | 用户批准以 Reactive Resume 为体验基线，由 Kimi K3 先提交高保真三栏编辑器、完整 A4/Letter 规则与至少 15 套中英文模板样稿；用户批准 Design Gate 前禁止生产实现。后续全部前端仍归 Kimi；GPT 5.6 Sol 负责计划、独立复审、裁决和合并；GPT 5.6 Terra 只负责后端；不使用 DeepSeek。设计合同见 `docs/plans/2026-09-14-resume-studio-redesign.md`，唯一提示词见 `D1-Resume-Studio-Visual-Design-Prompt.md`。 |
+| Resume Studio D1 | **DESIGN CANDIDATE / WAITING FOR USER APPROVAL / UNREVIEWED** | Kimi 提交 `codex/resume-studio-design@dabae9b`，43 张主证据图（16 编辑器、15 模板、12 压力场景）及设计文档；主仓与候选工作树均干净，`apps/**`、`packages/**`、根清单和锁文件零改动。候选另含 9 张落在允许目录之外的 `docs/design/evidence/**` 调试图，需在设计复审中裁决归档/移除；本轮未修改 Kimi 工作树，尚未裁决 PASS 或批准生产实现。后续全部前端仍归 Kimi；GPT 5.6 Sol 独立复审、裁决与合并；Terra 只负责后端。 |
 
 `CHANGES_REQUIRED` 表示候选不可合并；常规门禁全绿不能替代 A 类阴性/并发验证。R1 后只复查已登记 A01～A05 及直接回归。
 
@@ -578,7 +578,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] Kimi 按 R3 最小提示词交付 `2adf937`；主持人独立复审结果白名单、取消互斥及回归，裁决 `PASS / FEATURE-COMPLETE / REVIEWED`。
 - [x] `codex/frontend-m5@2adf937` 已以 merge commit `051cdec` 本地合入 `main`；真实 main 冻结契约、真实 API smoke、强制无缓存根门禁、Web standalone 与 Playwright 101/101 通过。至此前后端全部功能里程碑已合并，项目进入 `FEATURE-COMPLETE`。
 - [ ] GPT 主持人正在 `C:\Users\KAIR\Desktop\JDLENS-V2` 引导第一次本地上手 UAT；已登记 `UAT-A01` 跨域 SSE CORS 头丢失的核心阻塞。在该项返修并独立复审前，可继续检查纯本地页面，但暂停把跨域 AI 流程判为用户操作问题。
-- [ ] 用户把 `D1-Resume-Studio-Visual-Design-Prompt.md` 发送给 Kimi K3，并让其只在 `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` 交付设计候选；Kimi 完成后停在 `DESIGN CANDIDATE / WAITING FOR USER APPROVAL`，不得进入生产代码。
+- [x] Kimi K3 在 `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` 提交 D1 设计候选 `dabae9b` 后停止；未进入生产代码。
 - [ ] 主持人核对 D1 禁区零改动并向用户打开编辑器总览、十五套 A4 联系表和压力场景；只有用户明确批准后才拆解生产实现阶段。
 - [ ] 用户处置不再用于本地 M5 的远端 PAT（建议立即 Revoke）；`JDLENS-V2-frontend-m4` 历史只读工作树清理仍需用户授权。
 - [x] 预生成 `M4-Frontend-Execution-Prompt.md`（F10 投递管理纯本地 + F11 面试准备 API-09~12 对 Mock），登记索引；待 M3 合并、main 前进后派发给远端 agent。
@@ -846,3 +846,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 在 Kimi 尚未开工且设计工作树保持干净的前提下，主持人曾将 `codex/resume-studio-design` 快进到当时的角色记录 `c0b6e42`；未产生生产代码改动。
 - 用户最终明确并确认长期分工：Kimi K3 负责全部前端设计、实现和返修；GPT 5.6 Terra 负责全部后端实现和返修；GPT 5.6 Sol 持续担任 Director，负责计划、独立复审、裁决、合并与状态维护。此前“Terra 复审前端”的误记正式撤销，DeepSeek 不参与本工作流。
 - 主持人在 Kimi 尚未开工且工作树干净的前提下，将 D1 设计分支再次快进到包含最终分工裁决的 `b0beedd`，并以该提交作为 Kimi 的最终设计起点和禁区 diff 基线。
+
+### 2026-09-17
+
+- 接收 Kimi 的 D1 设计交付摘要。只读核对 `codex/resume-studio-design@dabae9b`、六个设计提交、工作树干净、生产代码/契约/根清单/锁文件零改动；总览页和主证据图可通过本地只读 HTTP 服务访问。实际分支额外包含 9 张位于 `docs/design/evidence/**` 的调试图，超出本轮允许写域，待设计复审时处理；未修改候选工作树，不宣称设计 PASS。
