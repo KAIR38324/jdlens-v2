@@ -2,11 +2,13 @@
 
 ## Status
 
-**RS2 R1 CANDIDATE / WAITING FOR TARGETED REVIEW.** This report records implementation and verification evidence only; it does not claim integration `PASS`, merge approval, or a release decision.
+**RS2 UX R2 CANDIDATE / WAITING FOR TARGETED REVIEW AND USER VISUAL ACCEPTANCE.** This report records implementation and verification evidence only; it does not claim integration approval, merge approval, or a release decision.
 
 - Branch: `codex/resume-studio-rs2`
 - RS2 R1 baseline: `868035b5bf02e9928b10878ee2aa3c7480e79973`
 - R1 code/test commit: `9532332808507bdde52b728a15ffc4481bd0bc10`
+- RS2 UX R2 baseline: `179231ca32737d0cda09a4a24b557c3abdff62b2`
+- R2 code/test commit: `1f3dc8f`
 - Contract boundary: unchanged (`2.0.0` remains frozen)
 
 ## Delivered behaviour
@@ -47,6 +49,40 @@ R1's direct Chromium evidence measures the exact negative cases from the review:
 
 The Playwright result artifacts are local verification evidence and are not delivery source files.
 
+## R2 UX rework
+
+- Section drag begins only from the explicit outline handle. The source enters a lifted state while a title-bearing ghost card follows the drag position.
+- The target renders a labelled indigo before/after insertion slot. Drag-over changes no draft data. A successful drop uses the existing `createReorderCommand`, gives the moved section a 220 ms settle treatment, and announces `已调整栏目顺序（本地草稿）` without conflating it with the existing save-state indicator.
+- Same-place, outside, Escape, and invalid-source drops clear the transient state without changing order, undo history, or save state. The drop handler also blocks the browser default action for invalid payloads.
+- Handle keyboard movement and existing action-menu movement use the same command path and local-draft feedback. The polite live region is updated only on a completed move or cancellation, never on drag-over.
+- In reduced-motion mode, the confirmation has no animation and the lift has no transform; the insertion marker and confirmation wording remain available.
+
+## R2 verification evidence
+
+| Gate | Result |
+| --- | --- |
+| `pnpm --filter @jdlens/web run lint` / `typecheck` / `test` / `build` | Completed successfully — web unit suite: 38 files, 422 tests |
+| `pnpm run contracts:check` | Completed successfully — frozen 2.0.0 lint, validation, and breaking-change checks |
+| `TURBO_FORCE=true pnpm run check` | Completed successfully — final repository gate, zero cached tasks |
+| `pnpm --filter @jdlens/web run build:e2e` | Completed successfully |
+| Chromium: `rs1-paper.spec.ts rs2-editor.spec.ts visual-a11y.spec.ts` | Completed successfully — 27 tests |
+| `git diff --check` | Completed successfully |
+
+The R2 direct Chromium scenario creates a project entry, drags **项目经历** before **工作经历** at 1440×900, asserts the ghost, the before-slot geometry, the 220 ms settle class, explicit local-draft feedback, `保存中` then `已保存`, preview order, reload durability, keyboard/menu equivalence, undo/redo, and Escape/invalid-drop invariants. At 1024×900 it also verifies that drawer sorting preserves the R1 close-without-mask behavior. At 390×844 it verifies keyboard/menu alternatives, no horizontal overflow, a visible insertion marker, and no transform/animation in reduced-motion mode.
+
+Port 3100 was already serving the read-only review worktree, so R2 ran its own production E2E build at loopback port 3102 and did not alter the review process. The fixture mock remained the existing loopback source.
+
+### R2 screenshots
+
+- `apps/web/test-results/rs2-editor-RS2-简历编辑工作台-lef-e4628-n-and-durable-section-order-chromium/outline-drag-start.png`
+- `apps/web/test-results/rs2-editor-RS2-简历编辑工作台-lef-e4628-n-and-durable-section-order-chromium/outline-drag-target.png`
+- `apps/web/test-results/rs2-editor-RS2-简历编辑工作台-lef-e4628-n-and-durable-section-order-chromium/outline-drop-feedback.png`
+- `apps/web/test-results/rs2-editor-RS2-简历编辑工作台-lef-e4628-n-and-durable-section-order-chromium/outline-saved.png`
+
+These local test artifacts are not committed.
+
 ## Change boundary
 
 Relative to the R1 baseline `868035b`, source changes are contained in `apps/web/**`, with this delivery report under `docs/prd-v2/`. No API, frozen contract, shared domain rule, local-data persistence schema, extension, root manifest, or lockfile was changed.
+
+For R2 specifically, relative to `179231c`, source changes are the outline component, web styling, and RS2 browser coverage only; this report is the sole documentation change.
