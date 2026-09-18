@@ -15,6 +15,10 @@ async function expectClosedDrawerHasNoMask(page: Page) {
   await expect(drawer).toHaveCount(1);
 }
 
+async function outlineSectionOrder(page: Page) {
+  return page.locator('.rs2-outline__nav [data-testid^="outline-section-"]').evaluateAll((items) => items.map((item) => item.getAttribute("data-testid")?.replace("outline-section-", "")));
+}
+
 async function seedEditorResume(page: Page) {
   await page.goto("/app/resumes");
   if (process.env.JDLENS_RS2_DIRECT_IDB_SEED === "1") {
@@ -220,5 +224,128 @@ test.describe("RS2 简历编辑工作台", () => {
     await page.waitForTimeout(800);
     await page.reload();
     await expect.poll(() => customEntryTitles(page.locator("section.rs2-editor-card").filter({ has: page.getByRole("heading", { name: "自定义小节" }) }).locator(".rs2-entry"))).toEqual(["丙", "甲", "乙"]);
+  });
+
+  test("left outline drag supplies pickup, insertion, confirmation, and durable section order", async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await seedEditorResume(page);
+
+    const projectCard = page.locator("#editor-section-projects");
+    if (await projectCard.locator(".rs2-entry").count() === 0) {
+      await projectCard.getByRole("button", { name: "添加项目经历条目" }).click();
+      await projectCard.getByLabel("项目名称").fill("项目经历示例");
+      await projectCard.getByLabel("项目名称").press("Tab");
+      await expect(page.locator(".rs2-save-state")).toHaveText("已保存");
+    }
+
+    const project = page.getByTestId("outline-section-projects");
+    const work = page.getByTestId("outline-section-work");
+    const projectHandle = project.getByRole("button", { name: /调整「项目经历」顺序/ });
+    const workBounds = await work.boundingBox();
+    expect(workBounds).not.toBeNull();
+    const dragData = await page.evaluateHandle(() => new DataTransfer());
+
+    await projectHandle.dispatchEvent("dragstart", { dataTransfer: dragData, clientX: 154, clientY: 240 });
+    const ghost = page.getByTestId("outline-drag-ghost");
+    await expect(ghost).toBeVisible();
+    await expect(ghost).toContainText("项目经历");
+    await page.screenshot({ path: testInfo.outputPath("outline-drag-start.png"), fullPage: true });
+
+    await work.dispatchEvent("dragover", { dataTransfer: dragData, clientX: 154, clientY: workBounds!.y + 3 });
+    const insertion = work.getByText("插入到此处");
+    await expect(insertion).toBeVisible();
+    const insertionBounds = await insertion.boundingBox();
+    expect(insertionBounds).not.toBeNull();
+    expect(insertionBounds!.y).toBeLessThan(workBounds!.y + workBounds!.height / 2);
+    await page.screenshot({ path: testInfo.outputPath("outline-drag-target.png"), fullPage: true });
+
+    await work.dispatchEvent("drop", { dataTransfer: dragData, clientX: 154, clientY: workBounds!.y + 3 });
+    const reorderFeedback = page.getByTestId("outline-reorder-feedback");
+    await expect(reorderFeedback).toHaveText("已调整栏目顺序（本地草稿）");
+    await expect(project).toHaveCSS("animation-name", "rs2-outline-settle");
+    await expect.poll(() => outlineSectionOrder(page)).toEqual(["projects", "work", "education", "skills", "certifications", "awards", "languages"]);
+    await expect(page.locator(".resume-page").first()).toContainText("项目经历");
+    await expect.poll(async () => {
+      const preview = await page.locator(".resume-page").first().innerText();
+      return preview.indexOf("项目经历") < preview.indexOf("工作经历");
+    }).toBe(true);
+    await expect(page.locator(".rs2-save-state")).toHaveText("保存中");
+    await page.screenshot({ path: testInfo.outputPath("outline-drop-feedback.png"), fullPage: true });
+    await expect(page.locator(".rs2-save-state")).toHaveText("已保存");
+    await page.screenshot({ path: testInfo.outputPath("outline-saved.png"), fullPage: true });
+    await expect(reorderFeedback).toBeHidden();
+    await page.reload();
+    await expect.poll(() => outlineSectionOrder(page)).toEqual(["projects", "work", "education", "skills", "certifications", "awards", "languages"]);
+
+    const reloadedProject = page.getByTestId("outline-section-projects");
+    const reloadedWork = page.getByTestId("outline-section-work");
+    await reloadedWork.getByRole("button", { name: /调整「工作经历」顺序/ }).press("Alt+ArrowUp");
+    await expect(reorderFeedback).toHaveText("已调整栏目顺序（本地草稿）");
+    await expect.poll(() => outlineSectionOrder(page)).toEqual(["work", "projects", "education", "skills", "certifications", "awards", "languages"]);
+    await page.getByRole("button", { name: /^撤销/ }).click();
+    await expect.poll(() => outlineSectionOrder(page)).toEqual(["projects", "work", "education", "skills", "certifications", "awards", "languages"]);
+    await page.getByRole("button", { name: /^重做/ }).click();
+    await expect.poll(() => outlineSectionOrder(page)).toEqual(["work", "projects", "education", "skills", "certifications", "awards", "languages"]);
+    await reloadedProject.locator("details.rs2-action-menu summary").click();
+    await page.getByRole("menuitem", { name: "上移" }).click();
+    await expect.poll(() => outlineSectionOrder(page)).toEqual(["projects", "work", "education", "skills", "certifications", "awards", "languages"]);
+
+    const orderBeforeCancelledDrag = await outlineSectionOrder(page);
+    const cancelData = await page.evaluateHandle(() => new DataTransfer());
+    await reloadedProject.getByRole("button", { name: /调整「项目经历」顺序/ }).dispatchEvent("dragstart", { dataTransfer: cancelData });
+    await expect(ghost).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(ghost).toBeHidden();
+    await expect(reorderFeedback).toHaveText("已取消栏目排序");
+    expect(await outlineSectionOrder(page)).toEqual(orderBeforeCancelledDrag);
+
+    const invalidData = await page.evaluateHandle(() => {
+      const data = new DataTransfer();
+      data.setData("text/plain", "projects");
+      return data;
+    });
+    await reloadedWork.dispatchEvent("dragover", { dataTransfer: invalidData });
+    await expect(page.getByText("插入到此处")).toHaveCount(0);
+    await reloadedWork.dispatchEvent("drop", { dataTransfer: invalidData });
+    expect(await outlineSectionOrder(page)).toEqual(orderBeforeCancelledDrag);
+  });
+
+  test("tablet drawer and reduced-motion outline sorting retain direct alternatives", async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await seedEditorResume(page);
+    await page.getByRole("button", { name: "打开结构与校样台" }).click();
+    const tabletProject = page.getByTestId("outline-section-projects");
+    const tabletWork = page.getByTestId("outline-section-work");
+    const tabletBounds = await tabletWork.boundingBox();
+    expect(tabletBounds).not.toBeNull();
+    const tabletDrag = await page.evaluateHandle(() => new DataTransfer());
+    await tabletProject.getByRole("button", { name: /调整「项目经历」顺序/ }).dispatchEvent("dragstart", { dataTransfer: tabletDrag, clientX: 140, clientY: 220 });
+    await tabletWork.dispatchEvent("dragover", { dataTransfer: tabletDrag, clientX: 140, clientY: tabletBounds!.y + 3 });
+    await tabletWork.dispatchEvent("drop", { dataTransfer: tabletDrag, clientX: 140, clientY: tabletBounds!.y + 3 });
+    await expect.poll(() => outlineSectionOrder(page)).toEqual(["projects", "work", "education", "skills", "certifications", "awards", "languages"]);
+    await page.getByRole("button", { name: "关闭结构抽屉" }).click({ position: { x: 350, y: 400 } });
+    await expectClosedDrawerHasNoMask(page);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole("button", { name: "打开结构与校样台" }).click();
+    const mobileWork = page.getByTestId("outline-section-work");
+    await mobileWork.getByRole("button", { name: /调整「工作经历」顺序/ }).press("Alt+ArrowUp");
+    await expect(page.getByTestId("outline-reorder-feedback")).toHaveText("已调整栏目顺序（本地草稿）");
+    await expect(mobileWork).toHaveCSS("animation-name", "none");
+    const mobileProject = page.getByTestId("outline-section-projects");
+    const mobileWorkBounds = await mobileWork.boundingBox();
+    expect(mobileWorkBounds).not.toBeNull();
+    const reducedDrag = await page.evaluateHandle(() => new DataTransfer());
+    await mobileProject.getByRole("button", { name: /调整「项目经历」顺序/ }).dispatchEvent("dragstart", { dataTransfer: reducedDrag, clientX: 130, clientY: 220 });
+    await mobileWork.dispatchEvent("dragover", { dataTransfer: reducedDrag, clientX: 130, clientY: mobileWorkBounds!.y + 3 });
+    await expect(mobileProject).toHaveCSS("transform", "none");
+    await expect(mobileWork.getByText("插入到此处")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await mobileProject.locator("details.rs2-action-menu summary").click();
+    await expect(page.getByRole("menuitem", { name: "上移" })).toBeVisible();
+    await page.getByRole("menuitem", { name: "上移" }).click();
+    await expect(page.getByTestId("outline-reorder-feedback")).toHaveText("已调整栏目顺序（本地草稿）");
+    await expectNoHorizontalOverflow(page);
   });
 });
