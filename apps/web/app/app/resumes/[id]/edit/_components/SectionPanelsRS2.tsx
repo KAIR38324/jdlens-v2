@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type DragEvent } from "react";
 import type { LayoutIssue, Resume } from "@jdlens/contract-client/generated";
 import { createReorderCommand, createSetHiddenCommand } from "@jdlens/domain";
 import { inputClassName } from "../../../../_components/Field";
@@ -10,6 +10,9 @@ import { SECTION_META, type CustomSection, type EntryArrayKey, resolveEditorSect
 import { DraftField } from "./DraftField";
 import type { EditorActions } from "./EntryListEditor";
 import { EntryListEditorRS2 } from "./EntryListEditorRS2";
+
+const SECTION_DND_TYPE = "application/x-jdlens-section";
+const CUSTOM_ENTRY_DND_TYPE = "application/x-jdlens-custom-entry";
 
 interface SectionPanelsRS2Props {
   draft: Resume;
@@ -32,7 +35,7 @@ export function SectionPanelsRS2({
   const sections = resolveEditorSections(draft);
   const hidden = new Set(draft.presentation.hiddenSections);
   const move = (from: number, to: number) => {
-    if (from === to || to < 0 || to >= sections.length) return;
+    if (from < 0 || from >= sections.length || from === to || to < 0 || to >= sections.length) return;
     actions.runCommand(createReorderCommand("sectionOrder", from, to, "调整栏目顺序"));
   };
 
@@ -57,9 +60,22 @@ export function SectionPanelsRS2({
             className={`rs2-editor-card ${isCollapsed ? "rs2-editor-card--collapsed" : ""} ${focusedSectionId === section.id ? "rs2-focus-card" : ""} ${issue ? "rs2-editor-card--issue" : ""}`}
             aria-label={section.title}
             draggable
-            onDragStart={(event) => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("application/x-jdlens-section", section.id); }}
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={(event) => { event.preventDefault(); move(sections.findIndex((item) => item.id === event.dataTransfer.getData("application/x-jdlens-section")), orderIndex); }}
+            onDragStart={(event) => {
+              if (event.target !== event.currentTarget) return;
+              event.dataTransfer.effectAllowed = "move";
+              event.dataTransfer.setData(SECTION_DND_TYPE, section.id);
+            }}
+            onDragOver={(event) => {
+              if (Array.from(event.dataTransfer.types).includes(SECTION_DND_TYPE)) event.preventDefault();
+            }}
+            onDrop={(event) => {
+              const sourceId = event.dataTransfer.getData(SECTION_DND_TYPE);
+              const sourceIndex = sections.findIndex((item) => item.id === sourceId);
+              if (sourceIndex < 0) return;
+              event.preventDefault();
+              event.stopPropagation();
+              move(sourceIndex, orderIndex);
+            }}
           >
             <header className="rs2-editor-card__header">
               <div className="min-w-0">
@@ -69,7 +85,7 @@ export function SectionPanelsRS2({
                     draggable
                     onDragStart={(event) => {
                       event.dataTransfer.effectAllowed = "move";
-                      event.dataTransfer.setData("application/x-jdlens-section", section.id);
+                      event.dataTransfer.setData(SECTION_DND_TYPE, section.id);
                     }}
                     className="rs2-drag-handle"
                     aria-label={`拖拽或使用 Alt 加方向键调整「${section.title}」顺序`}
@@ -124,7 +140,7 @@ function CustomSectionEditor({ section, customIndex, actions }: { section: Custo
     actions.runCommand(createSetValueCommand(path, previous, next, label));
   };
   const move = (from: number, to: number) => {
-    if (from === to || to < 0 || to >= section.items.length) return;
+    if (from < 0 || from >= section.items.length || from === to || to < 0 || to >= section.items.length) return;
     const next = [...section.items];
     const [item] = next.splice(from, 1);
     if (!item) return;
@@ -138,21 +154,26 @@ function CustomSectionEditor({ section, customIndex, actions }: { section: Custo
         <button type="button" className="jd-btn jd-btn--secondary shrink-0 px-2 py-1 text-xs text-[var(--danger)]" onClick={() => actions.runCommand(createRemoveCustomSectionCommand(section))}>删除小节（可撤销）</button>
       </div>
       {section.items.map((item, index) => (
-        <CustomItemEditor key={item.itemId} item={item} index={index} total={section.items.length} dragOver={dragOver === item.itemId} onDragOver={() => setDragOver(item.itemId)} onDragEnd={() => setDragOver(null)} onMove={move} onChange={(next) => actions.editField(`${path}/${index}`, next)} onCommit={(previous, next) => actions.commitField(`${path}/${index}`, previous, next)} onDelete={() => updateItems(section.items, section.items.filter((candidate) => candidate.itemId !== item.itemId), "删除自定义条目")} />
+        <CustomItemEditor key={item.itemId} item={item} items={section.items} index={index} total={section.items.length} dragOver={dragOver === item.itemId} onDragOver={() => setDragOver(item.itemId)} onDragEnd={() => setDragOver(null)} onMove={move} onChange={(next) => actions.editField(`${path}/${index}`, next)} onCommit={(previous, next) => actions.commitField(`${path}/${index}`, previous, next)} onDelete={() => updateItems(section.items, section.items.filter((candidate) => candidate.itemId !== item.itemId), "删除自定义条目")} />
       ))}
       <button type="button" className="jd-btn jd-btn--secondary" onClick={() => updateItems(section.items, [...section.items, { itemId: crypto.randomUUID(), title: "", bullets: [] }], "添加自定义条目")}>添加条目</button>
     </div>
   );
 }
 
-function CustomItemEditor({ item, index, total, dragOver, onDragOver, onDragEnd, onMove, onChange, onCommit, onDelete }: {
-  item: CustomSection["items"][number]; index: number; total: number; dragOver: boolean; onDragOver: () => void; onDragEnd: () => void; onMove: (from: number, to: number) => void; onChange: (next: CustomSection["items"][number]) => void; onCommit: (previous: CustomSection["items"][number], next: CustomSection["items"][number]) => void; onDelete: () => void;
+function CustomItemEditor({ item, items, index, total, dragOver, onDragOver, onDragEnd, onMove, onChange, onCommit, onDelete }: {
+  item: CustomSection["items"][number]; items: CustomSection["items"]; index: number; total: number; dragOver: boolean; onDragOver: () => void; onDragEnd: () => void; onMove: (from: number, to: number) => void; onChange: (next: CustomSection["items"][number]) => void; onCommit: (previous: CustomSection["items"][number], next: CustomSection["items"][number]) => void; onDelete: () => void;
 }) {
   const initial = useRef(item);
   const moveForKey = (key: string) => key === "ArrowUp" ? index - 1 : key === "ArrowDown" ? index + 1 : key === "Home" ? 0 : key === "End" ? total - 1 : null;
+  const setCustomEntryDragData = (event: DragEvent) => {
+    event.stopPropagation();
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData(CUSTOM_ENTRY_DND_TYPE, item.itemId);
+  };
   return (
-    <div className={`rs2-entry ${dragOver ? "rs2-entry--drop-target" : ""}`} draggable onDragStart={(event) => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("application/x-jdlens-custom-entry", item.itemId); }} onDragOver={(event) => { event.preventDefault(); onDragOver(); }} onDrop={(event) => { event.preventDefault(); onMove(Number(event.dataTransfer.getData("application/x-jdlens-custom-index")), index); }} onDragEnd={onDragEnd}>
-      <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2"><button type="button" draggable className="rs2-drag-handle" aria-label={`拖拽或使用 Alt 加方向键调整自定义条目 ${index + 1} 顺序`} onDragStart={(event) => event.dataTransfer.setData("application/x-jdlens-custom-index", String(index))} onKeyDown={(event) => { if (!event.altKey) return; const target = moveForKey(event.key); if (target === null) return; event.preventDefault(); onMove(index, target); }}>⠿</button><span className="jd-eyebrow">{index + 1} / {total}</span></div><button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onDelete}>删除（可撤销）</button></div>
+    <div className={`rs2-entry ${dragOver ? "rs2-entry--drop-target" : ""}`} draggable onDragStart={setCustomEntryDragData} onDragOver={(event) => { if (!Array.from(event.dataTransfer.types).includes(CUSTOM_ENTRY_DND_TYPE)) return; event.preventDefault(); event.stopPropagation(); onDragOver(); }} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); const sourceId = event.dataTransfer.getData(CUSTOM_ENTRY_DND_TYPE); const sourceIndex = items.findIndex((candidate) => candidate.itemId === sourceId); if (sourceIndex < 0) return; onMove(sourceIndex, index); }} onDragEnd={onDragEnd}>
+      <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2"><button type="button" draggable className="rs2-drag-handle" aria-label={`拖拽或使用 Alt 加方向键调整自定义条目 ${index + 1} 顺序`} onDragStart={setCustomEntryDragData} onKeyDown={(event) => { if (!event.altKey) return; const target = moveForKey(event.key); if (target === null) return; event.preventDefault(); onMove(index, target); }}>⠿</button><span className="jd-eyebrow">{index + 1} / {total}</span></div><button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onDelete}>删除（可撤销）</button></div>
       <label className="mt-3 block space-y-1.5"><span className="block text-sm font-medium">条目内容（首行为标题）</span><textarea className={`${inputClassName} min-h-16`} value={[item.title, ...item.bullets].filter(Boolean).join("\n")} onFocus={() => { initial.current = item; }} onChange={(event) => { const [title = "", ...bullets] = event.target.value.split("\n"); onChange({ ...item, title, bullets: bullets.filter((line) => line.trim()) }); }} onBlur={(event) => { const [title = "", ...bullets] = event.target.value.split("\n"); onCommit(initial.current, { ...item, title, bullets: bullets.filter((line) => line.trim()) }); }} /></label>
     </div>
   );

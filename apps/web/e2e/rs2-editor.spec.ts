@@ -3,6 +3,18 @@ import { createMasterViaWizard, expectNoHorizontalOverflow } from "./helpers";
 
 const RESUME_ID = "88888888-8888-4888-8888-888888888888";
 
+async function customEntryTitles(entries: ReturnType<Page["locator"]>) {
+  return entries.locator("textarea").evaluateAll((fields) => fields.map((field) => (field as HTMLTextAreaElement).value.split("\n")[0]));
+}
+
+async function expectClosedDrawerHasNoMask(page: Page) {
+  await page.waitForTimeout(350);
+  const drawer = page.locator(".rs2-outline-layer");
+  await expect(drawer).toHaveCSS("visibility", "hidden");
+  await expect(drawer).toHaveCSS("opacity", "0");
+  await expect(drawer).toHaveCount(1);
+}
+
 async function seedEditorResume(page: Page) {
   await page.goto("/app/resumes");
   if (process.env.JDLENS_RS2_DIRECT_IDB_SEED === "1") {
@@ -102,6 +114,15 @@ test.describe("RS2 简历编辑工作台", () => {
     await entries.nth(1).dispatchEvent("dragover", { dataTransfer });
     await entries.nth(1).dispatchEvent("drop", { dataTransfer });
     await expect(entries.nth(0)).toContainText("第一段工作经历");
+    const projectCard = page.locator("#editor-section-projects");
+    const sectionDataTransfer = await page.evaluateHandle(() => new DataTransfer());
+    await workCard.locator("> .rs2-editor-card__header .rs2-drag-handle").dispatchEvent("dragstart", { dataTransfer: sectionDataTransfer });
+    await projectCard.dispatchEvent("dragover", { dataTransfer: sectionDataTransfer });
+    await projectCard.dispatchEvent("drop", { dataTransfer: sectionDataTransfer });
+    await expect(page.locator(".rs2-editor-card__header h2").nth(0)).toHaveText("基本信息与个人总结");
+    await expect(page.locator(".rs2-editor-card__header h2").nth(1)).toHaveText("项目经历");
+    await page.getByRole("button", { name: /^撤销/ }).click();
+    await expect(page.locator(".rs2-editor-card__header h2").nth(1)).toHaveText("工作经历");
     await entries.nth(0).locator("details.rs2-action-menu summary").click();
     await workCard.getByRole("menuitem", { name: "下移" }).click();
     await expect(entries.nth(0)).toContainText("第二段工作经历");
@@ -113,23 +134,91 @@ test.describe("RS2 简历编辑工作台", () => {
     await page.screenshot({ path: testInfo.outputPath("rs2-desktop-workbench.png"), fullPage: true });
   });
 
-  test("tablet 抽屉与编辑/预览切换、手机快速预览无页面横向溢出", async ({ page }, testInfo) => {
+  test("tablet 和手机关闭抽屉后不保留暗色遮罩", async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1024, height: 900 });
     await seedEditorResume(page);
     await page.getByRole("button", { name: "打开结构与校样台" }).click();
     await expect(page.locator(".rs2-outline-layer")).toHaveClass(/rs2-outline-layer--open/);
-    await page.getByRole("button", { name: "关闭结构抽屉" }).click();
+    await expect(page.locator(".rs2-drawer-scrim")).toHaveCount(1);
+    await expect(page.locator(".rs2-outline-layer")).toHaveCSS("visibility", "visible");
+    await page.getByRole("button", { name: "关闭结构抽屉" }).click({ position: { x: 350, y: 400 } });
+    await expectClosedDrawerHasNoMask(page);
     await page.getByRole("button", { name: "预览", exact: true }).click();
     await expect(page.getByRole("region", { name: "实时预览滚动区" })).toBeVisible();
+    await expectClosedDrawerHasNoMask(page);
+    await page.getByRole("button", { name: "编辑", exact: true }).click();
+    await page.getByRole("button", { name: "打开结构与校样台" }).click();
+    const closeDrawer = page.getByRole("button", { name: "关闭结构抽屉" });
+    await closeDrawer.focus();
+    await expect(closeDrawer).toBeFocused();
+    await closeDrawer.press("Enter");
+    await expectClosedDrawerHasNoMask(page);
     await expectNoHorizontalOverflow(page);
     await page.screenshot({ path: testInfo.outputPath("rs2-tablet-preview.png"), fullPage: true });
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole("button", { name: "编辑", exact: true }).click();
+    await page.getByRole("button", { name: "打开结构与校样台" }).click();
+    await page.getByRole("button", { name: "关闭结构抽屉" }).click({ position: { x: 350, y: 400 } });
+    await expectClosedDrawerHasNoMask(page);
     await expect(page.getByText(/内容仍可编辑并保存/)).toBeHidden();
     await page.getByRole("button", { name: "预览", exact: true }).click();
     await expect(page.getByText(/内容仍可编辑并保存/)).toBeVisible();
+    await expectClosedDrawerHasNoMask(page);
     await expectNoHorizontalOverflow(page);
     await page.screenshot({ path: testInfo.outputPath("rs2-mobile-preview.png"), fullPage: true });
+  });
+
+  test("custom entry card, handle, and keyboard sorting use stable item ids", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 980 });
+    await seedEditorResume(page);
+
+    await page.getByRole("button", { name: "添加自定义小节" }).click();
+    const customCard = page.locator("section.rs2-editor-card").filter({ has: page.getByRole("heading", { name: "自定义小节" }) });
+    await customCard.getByRole("button", { name: "添加条目" }).click();
+    await customCard.getByRole("button", { name: "添加条目" }).click();
+    await customCard.getByRole("button", { name: "添加条目" }).click();
+    const customEntries = customCard.locator(".rs2-entry");
+    for (const [index, title] of ["甲", "乙", "丙"].entries()) {
+      await customEntries.nth(index).locator("textarea").fill(`${title}\n${title}的说明`);
+      await customEntries.nth(index).locator("textarea").press("Tab");
+    }
+    await expect.poll(() => customEntryTitles(customEntries)).toEqual(["甲", "乙", "丙"]);
+    const sectionOrderBeforeCustomDrop = await page.locator(".rs2-editor-card__header h2").allTextContents();
+
+    const invalidTransfer = await page.evaluateHandle(() => new DataTransfer());
+    await customEntries.nth(0).dispatchEvent("drop", { dataTransfer: invalidTransfer });
+    await expect.poll(() => customEntryTitles(customEntries)).toEqual(["甲", "乙", "丙"]);
+
+    const cardTransfer = await page.evaluateHandle(() => new DataTransfer());
+    await customEntries.nth(2).dispatchEvent("dragstart", { dataTransfer: cardTransfer });
+    await customEntries.nth(0).dispatchEvent("dragover", { dataTransfer: cardTransfer });
+    await customEntries.nth(0).dispatchEvent("drop", { dataTransfer: cardTransfer });
+    await expect.poll(() => customEntryTitles(customEntries)).toEqual(["丙", "甲", "乙"]);
+    expect(await page.locator(".rs2-editor-card__header h2").allTextContents()).toEqual(sectionOrderBeforeCustomDrop);
+
+    await page.getByRole("button", { name: /^撤销/ }).click();
+    await expect.poll(() => customEntryTitles(customEntries)).toEqual(["甲", "乙", "丙"]);
+    await page.getByRole("button", { name: /^重做/ }).click();
+    await expect.poll(() => customEntryTitles(customEntries)).toEqual(["丙", "甲", "乙"]);
+    await page.getByRole("button", { name: /^撤销/ }).click();
+
+    const handleTransfer = await page.evaluateHandle(() => new DataTransfer());
+    await customEntries.nth(2).locator(".rs2-drag-handle").dispatchEvent("dragstart", { dataTransfer: handleTransfer });
+    await customEntries.nth(0).dispatchEvent("dragover", { dataTransfer: handleTransfer });
+    await customEntries.nth(0).dispatchEvent("drop", { dataTransfer: handleTransfer });
+    await expect.poll(() => customEntryTitles(customEntries)).toEqual(["丙", "甲", "乙"]);
+    await page.getByRole("button", { name: /^撤销/ }).click();
+    await expect.poll(() => customEntryTitles(customEntries)).toEqual(["甲", "乙", "丙"]);
+
+    await customEntries.nth(2).getByRole("button", { name: /自定义条目 3 顺序/ }).press("Alt+Home");
+    await expect.poll(() => customEntryTitles(customEntries)).toEqual(["丙", "甲", "乙"]);
+    await page.getByRole("button", { name: /^撤销/ }).click();
+    await page.getByRole("button", { name: /^重做/ }).click();
+    await expect.poll(() => customEntryTitles(customEntries)).toEqual(["丙", "甲", "乙"]);
+    await expect(page.getByText("已保存", { exact: true })).toBeVisible();
+    await page.waitForTimeout(800);
+    await page.reload();
+    await expect.poll(() => customEntryTitles(page.locator("section.rs2-editor-card").filter({ has: page.getByRole("heading", { name: "自定义小节" }) }).locator(".rs2-entry"))).toEqual(["丙", "甲", "乙"]);
   });
 });
