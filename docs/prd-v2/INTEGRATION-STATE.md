@@ -63,7 +63,7 @@
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `2adf937` | GPT 项目主持人 / 独立复审 | R3 最终定向复审已完成；只读证据树，HEAD `2adf937` | 无新任务 | 禁止作为功能开发树；删除需用户授权 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` | `codex/resume-studio-design` | `b0beedd` | 历史 Kimi K3 设计会话 | D1 已获用户审美批准并以 `81bc603` 合入 main；原候选 `dabae9b` 工作树保持干净、只读 | 无新任务 | 禁止继续开发、改写原候选、push；删除需用户授权 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs1` | `codex/resume-studio-rs1` | `b936d27` | 历史 Kimi K3 前端功能会话 | RS1 `7b3b8d3` 已以 `4863527` 合入 main；工作树干净、转为只读历史 | 无新任务 | 不得在此启动 RS2/RS3、push、部署、发布；删除需用户授权 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs2` | `codex/resume-studio-rs2` | `659f09d` | GPT 5.6 Terra，用户专项改派的 RS2 前端功能会话 | R1 候选 `179231c` 已经主持人最终定向复审 PASS，工作树干净；等待用户查看真实生产页面，不继续开发 | 无新任务；仅按用户明确反馈或主持人裁决返修 | 禁止契约、后端、共享包、扩展、根清单/锁文件、主持人文档、main、再次 push、RS3、部署/发布 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs2` | `codex/resume-studio-rs2` | `659f09d` | GPT 5.6 Terra，用户专项改派的 RS2 前端功能会话 | R1 工程候选 `179231c` 已复审通过，但用户真实页面验收指出左侧栏目拖拽无确认动效；工作树干净，等待 UX R2 定向返修 | 仅按 `RS2-Resume-Studio-UX-Rework-Prompt-R2.md` 修改左栏拖拽反馈、直接测试和己方报告 | 禁止契约、后端、共享包、扩展、根清单/锁文件、主持人文档、main、再次 push、RS3、部署/发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs1` | `codex/review-resume-studio-rs1` | 候选 `7b3b8d3` + 主持人测试提交，HEAD `dbb8198` | GPT 项目主持人 / 独立复审 | A01/A02 定向复审已完成；干净证据树，不作为功能交付或合并目标 | 无新任务 | 禁止让 Kimi 在此开发、改写原候选、合并或 push |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2` | `codex/review-resume-studio-rs2` | 原候选 `868035b` + 主持人阴性探针 + R1 候选，HEAD `6c4570f` | GPT 项目主持人 / 独立复审 | A01/A02 定向复审完成；干净证据树，不作为功能交付或合并目标 | 只读证据/本地用户预览 | 禁止让 Terra 在此开发、改写原候选、合并或 push |
 
@@ -94,7 +94,7 @@
 | Frontend M5 | **PASS / MERGED / FEATURE-COMPLETE** | R3 候选 `2adf937` 以明确结果白名单与取消互斥关闭最后的 M5-FE-A02-E1；独立定向复审 `CLEAN / PASS`。以 merge commit `051cdec` 合入 `main`；合并后冻结契约、真实 API smoke、强制无缓存根门禁、Web standalone 与 Playwright **101/101** 全部通过。见 `M5-Frontend-Integration-Review-R4.md` |
 | Resume Studio D1 | **DESIGN GATE PASS / USER VISUAL APPROVED / MERGED** | 用户看过联系表与压力场景后明确同意审美方向；主持人核对 43 张正式证据图、15 模板四数据集完整性、禁区零改动，整合时剔除候选中的越界/临时调试产物，不改 Kimi 原工作树；以 merge commit `81bc603` 本地合入 main。合并后冻结契约和 `TURBO_FORCE=true pnpm run check` 全绿（全部 0 cached）。D1 是设计批准，生产实现仍按 RS1～RS4 分阶段交付、Sol 独立复审；当前 RS2 Terra 专项例外不改变 D1 审美归属或 RS3 Kimi 归属。UAT-A01 后端阻塞未因此关闭。 |
 | Resume Studio RS1 | **PASS / REVIEWED / MERGED / FEATURE-COMPLETE** | R1 候选 `7b3b8d3` 关闭 A01/A02，以 merge commit `4863527` 本地合入 main；合并后冻结契约、强制无缓存根门禁（0 cached）、RS1 Chromium 15/15 及主工作区清洁均通过。加载期短暂版式闪动记为非阻断 RS1-B01。见 `RS1-Resume-Studio-Integration-Review-R2.md`。RS2 已准备，RS3 尚未启动；UAT-A01 后端阻塞仍独立存在。 |
-| Resume Studio RS2 | **PASS / REVIEWED / FEATURE-COMPLETE CANDIDATE；WAITING USER VISUAL ACCEPTANCE** | Terra R1 干净候选 `179231c` 仅改 Web 与自有报告，未再次 push；主持人原 A01/A02 阴性反例转绿，卡片/把手/键盘/撤销/刷新与平板/手机直接回归通过。独立冻结契约、强制无缓存根门禁（全部 0 cached）、Web 422/422、API 契约 49/49、RS1/RS2/视觉无障碍 Chromium **27/27** 通过，禁区零改动。见 `RS2-Resume-Studio-Integration-Review-R2.md`。尚未合并；需给用户看真实生产页面并确认体验，再由主持人本地合并及合并后验证。RS3 未启动，后端 UAT-A01 仍独立待办。 |
+| Resume Studio RS2 | **ENGINEERING PASS / REVIEWED CANDIDATE；USER VISUAL GATE CHANGES_REQUIRED** | Terra R1 干净候选 `179231c` 的原 A01/A02 工程反例、冻结契约、强制无缓存根门禁、Web 422/422、API 契约 49/49、Chromium 27/27 均通过；该技术结论不撤销。但用户在真实生产页面指出左侧栏目拖拽缺少 D1 规定的幽灵卡片、落点线和落位确认，明确不接受当前体验，故**不合并、不启动 RS3**。现按 `RS2-Resume-Studio-UX-Rework-Prompt-R2.md` 由 Terra 在原分支做单点 UX 返修，Sol 只定向复查并再次请用户验收。UAT-A01 后端阻塞仍独立待办。 |
 
 `CHANGES_REQUIRED` 表示候选不可合并；常规门禁全绿不能替代 A 类阴性/并发验证。R1 后只复查已登记 A01～A05 及直接回归。
 
@@ -592,7 +592,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] 用户确认 RS2 临时交 GPT 5.6 Terra、RS3 仍交 Kimi K3；改派前 RS2 HEAD `659f09d`、status 干净，Terra 版唯一提示词与主持文档已更新，不需要重建或挪动工作树。
 - [x] Terra 在独占 RS2 工作树交付干净候选 `868035b`；Sol 独立完成一次深审，契约、强制门禁、RS1/RS2 正向 E2E 全绿，但两条真实浏览器阴性反例属 A 类，裁决 `CHANGES_REQUIRED`。
 - [x] Terra 按 R1 提示词交付干净候选 `179231c`；Sol 只复核 A01/A02 和直接回归，原阴性反例均通过，独立契约/强制根门禁与 Chromium 27/27 全绿，裁决 `PASS / REVIEWED / FEATURE-COMPLETE CANDIDATE`。
-- [ ] 用户查看 RS2 真实生产页面并确认三栏、折叠/排序与整纸预览体验；用户确认后，主持人在干净 main 本地合并、重跑合并后门禁，再启动 Kimi 的 RS3。当前不 push、不部署、不发布；后端 UAT-A01 不与 RS2 并写。
+- [ ] 用户已查看 RS2 真实生产页面，指出左侧栏目拖拽无确认动效；Terra 在原 `JDLENS-V2-resume-studio-rs2` 按 `RS2-Resume-Studio-UX-Rework-Prompt-R2.md` 只返修拖动幽灵/落点/放下确认和保存语义。Sol 完成定向复查后再请用户实际验收；**验收通过前不合并、不启动 Kimi 的 RS3**。当前不 push、不部署、不发布；后端 UAT-A01 不与 RS2 并写。
 - [ ] 用户处置不再用于本地 M5 的远端 PAT（建议立即 Revoke）；`JDLENS-V2-frontend-m4` 历史只读工作树清理仍需用户授权。
 - [x] 预生成 `M4-Frontend-Execution-Prompt.md`（F10 投递管理纯本地 + F11 面试准备 API-09~12 对 Mock），登记索引；待 M3 合并、main 前进后派发给远端 agent。
 - [ ] `RELEASE-READY` 前置：在有 Docker 的环境执行 Backend M5 容器 smoke（镜像构建、Compose、只读 rootfs、tmpfs、SSE、SIGTERM）。
@@ -605,6 +605,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - Terra RS2 唯一执行提示词：`docs/prd-v2/RS2-Resume-Studio-Editor-Implementation-Prompt.md`
 - RS2 独立复审 R1 与 Terra 最小返修提示词：`docs/prd-v2/RS2-Resume-Studio-Integration-Review-R1.md`、`docs/prd-v2/RS2-Resume-Studio-Rework-Prompt-R1.md`
 - RS2 R1 最终定向复审：`docs/prd-v2/RS2-Resume-Studio-Integration-Review-R2.md`
+- RS2 用户视觉验收定向返修提示词：`docs/prd-v2/RS2-Resume-Studio-UX-Rework-Prompt-R2.md`
 - AI 主持人接管手册：`docs/prd-v2/AI-PROJECT-HOST-HANDBOOK.md`
 - PRD：`docs/prd-v2/PRD-V2.0-P00.md`
 - 前端 TRD：`docs/prd-v2/TRD-Frontend-V2.0.md`
@@ -885,3 +886,4 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 接收 Terra 的 RS2 交付报告路径后，主持人只读核对 `main@f1c49bc` 与八个已登记工作树均干净；RS2 实际候选 `868035b` 是相对起点 `659f09d` 的单提交，改动仅在 `apps/web/**` 与自有报告，暂为候选而非集成 PASS。为不触碰 Terra 原工作树，另建 `codex/review-resume-studio-rs2` / `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2` 于该候选 HEAD，开始独立复审。Git 显示候选分支已跟踪并同步 `origin/codex/resume-studio-rs2`，与执行提示词“不 push”相悖；不擅自撤销远端状态，记录为流程偏差。未合并、未部署、未启动 RS3。
 - RS2 R1 独立深审在隔离树完成：冻结契约 12/107/118 与 breaking check 通过，`TURBO_FORCE=true pnpm run check` 全阶段成功且 0 cached，RS1/RS2 正向 Playwright 17/17；禁区零改动。两条真实 Chromium 阴性用例独立失败：1024×900 平板抽屉关闭并等 350ms 后仍有 689.6px 可见灰罩；自定义条目“甲/乙/丙”拖“丙”到首位后仍为“甲”。裁决 `CHANGES_REQUIRED`，已生成 `RS2-Resume-Studio-Integration-Review-R1.md` 与唯一最小返修提示词 `RS2-Resume-Studio-Rework-Prompt-R1.md`；下一轮仅查 A01/A02 与直接回归，停止扩大深审。Terra 原树干净；主持人复审树仅有未提交探针。禁止合并、再次 push、部署、发布或启动 RS3。
 - Terra 交付 RS2 R1 干净候选 `179231c`（相对 `868035b` 两提交、仅 Web 两处修复 + 浏览器测试 + 自有报告，未再次 push）。主持人在原隔离树先提交原阴性探针 `478ea75`，再叠加候选形成复审 HEAD `6c4570f`，未写 Terra 工作树。原 A01/A02 反例在 R1 上通过；1024/390 抽屉开关、卡片/把手/键盘 itemId 排序、撤销/重做、保存刷新及内置排序直接回归通过。独立冻结契约 12/107/118、`TURBO_FORCE=true pnpm run check` 全阶段 0 cached（Web 422/422、API 契约 49/49）、`build:e2e` 后 RS1/RS2/视觉无障碍 Chromium **27/27**、`git diff --check` 与双方工作树清洁通过。裁决 `PASS / REVIEWED / FEATURE-COMPLETE CANDIDATE`，见 `RS2-Resume-Studio-Integration-Review-R2.md`；停止扩大审核。按阶段计划，先给用户看真实页面并取得视觉确认，再本地合并并在真实 main 验证；未 push/合并/部署/启动 RS3，后端 UAT-A01 不变。
+- 用户在隔离生产预览中明确反馈左侧结构栏“拖拽栏目排序没有确认动画”，不接受当前手感。主持人核对 D1 `EDITOR-UX-SPEC.md` §2 与 `e05-dragging.png`：应有幽灵卡片和落点线；现候选 `OutlinePanel.tsx` 仅在 `onDrop` 调用重排，`onDragOver` 没有可见状态，左栏 CSS 只有 hover。工程 R1 PASS 结论仍有效，但**用户视觉验收未通过，RS2 不合并**。为避免开放式返工，生成 `RS2-Resume-Studio-UX-Rework-Prompt-R2.md`，只要求 Terra 在原干净候选 `179231c` 上补起拖、落点、落位确认、保存状态和无效取消的可观察反馈及直接浏览器证据；Sol 定向复查后再次请用户验收。未启动 RS3、未 push/部署/发布。
