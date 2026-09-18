@@ -5,6 +5,7 @@
  * 外层占位高度跟随内容实测（缩放不改变布局盒）。
  */
 
+import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
 import { PaginatedPaper, type DensityMode, type PaperLayoutInfo } from "./PaginatedPaper";
 import type { RenderModel } from "../_lib/render/model";
@@ -16,6 +17,7 @@ export function ZoomedSheets({
   model,
   scale,
   densityMode = "auto",
+  measurementScale,
   onLayout,
   className = "",
 }: {
@@ -24,6 +26,8 @@ export function ZoomedSheets({
   densityMode?: DensityMode;
   onLayout?: (info: PaperLayoutInfo) => void;
   className?: string;
+  /** Scale used by the hidden measurement tree; defaults to visual scale for existing callers. */
+  measurementScale?: number;
 }) {
   const innerRef = useRef<HTMLDivElement>(null);
   const [innerHeight, setInnerHeight] = useState(0);
@@ -39,13 +43,19 @@ export function ZoomedSheets({
   }, [model, densityMode]);
 
   const pageWidthPx = PAPER_WIDTH_MM[model.paper as "A4" | "Letter"] * MM_TO_PX;
+  const measurementUnscale = (measurementScale ?? scale) / scale;
+  const zoomStyle = {
+    transform: `scale(${scale})`,
+    transformOrigin: "top left",
+    "--jdlens-zoom-unscale": String(measurementUnscale),
+  } as CSSProperties;
 
   return (
     <div className="resume-zoom-outer relative" style={{ width: pageWidthPx * scale, height: innerHeight * scale }}>
       <div
         ref={innerRef}
         className="resume-zoom absolute left-0 top-0"
-        style={{ transform: `scale(${scale})`, transformOrigin: "top left" }}
+        style={zoomStyle}
       >
         <PaginatedPaper model={model} densityMode={densityMode} onLayout={onLayout} className={className} />
       </div>
