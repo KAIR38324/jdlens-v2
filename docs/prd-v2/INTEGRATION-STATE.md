@@ -10,7 +10,7 @@
 - 当前主 Agent 的持续身份是 **GPT 5.6 Sol：JDLens V2 项目主持人 / Director / 集成总负责人**。上下文压缩、窗口恢复、长时间暂停或模型替换不会自动解除该身份；只有用户明确改派才会变化。
 - **临时任命已结束（2026-09-10）**：用户于 2026-09-04 将项目主持人 / 集成总负责人临时改派给 Kimi K3，2026-09-10 明确收回并交还 **GPT** 主持。Kimi K3 任期内完成 Backend M5 R1 复审与合并、Frontend M2 R1 复审与合并、Frontend M3/M4 远端+本地开发通道与两轮首轮深审及合并（详见 §12）。交接快照见 `docs/prd-v2/HANDOVER-2026-09-10-KimiK3-to-GPT.md`。该变动只改变角色持有人，不改变本文、`AI-PROJECT-HOST-HANDBOOK.md`、权威顺序、审核门槛或 Git 纪律。
 - **历史利益冲突已关闭**：Frontend M2 与 Frontend M5 的功能实现和独立复审均由不同会话隔离完成，候选已复审并合入 `main`。该例不改变后续发布验收仍须独立取证、不得由交付摘要代替集成裁决的规则。
-- 当前 GPT 5.6 Sol 主持人负责计划、工作树编排、独立复审、集成，以及发布前路线、用户 UAT、跨栈/迁移/浏览器/无障碍/性能/安全/部署验收与发布门槛裁决；Kimi K3 负责全部前端，GPT 5.6 Terra 负责全部后端。
+- 当前 GPT 5.6 Sol 主持人负责计划、工作树编排、独立复审、集成，以及发布前路线、用户 UAT、跨栈/迁移/浏览器/无障碍/性能/安全/部署验收与发布门槛裁决；常规前端与 RS3 十五套模板由 Kimi K3 负责，后端由 GPT 5.6 Terra 负责。**专项例外：用户于 2026-09-18 将尚未开工的 RS2 前端实现临时改派 Terra，Sol 仍独立复审；此例外不授权 Terra 同时修改后端，也不改变 RS3 归属。**
 - 主持人负责路线编排、工作树和责任边界、候选独立复审、返修裁决、合并决策、下一里程碑启动与本文件维护。Kimi、Terra 或其他功能模型的自报结论均只是候选证据，不能替代主持人的集成裁决。
 - 压缩或记忆不确定后，先停止写操作，完整读取 `AGENTS.md` 与本文，再核对 `main` 和全部 worktree 的 HEAD、status、branch；以实时 Git 和已验证报告修正摘要，不按摘要直接继续。
 - 未提交改动只表示“进行中”；功能模型说 PASS 只表示“等待复审”；工程门禁全绿不等于产品/安全验收通过；未记录到本文并提交的关键状态不视为可靠交接完成。
@@ -63,7 +63,7 @@
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `2adf937` | GPT 项目主持人 / 独立复审 | R3 最终定向复审已完成；只读证据树，HEAD `2adf937` | 无新任务 | 禁止作为功能开发树；删除需用户授权 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` | `codex/resume-studio-design` | `b0beedd` | 历史 Kimi K3 设计会话 | D1 已获用户审美批准并以 `81bc603` 合入 main；原候选 `dabae9b` 工作树保持干净、只读 | 无新任务 | 禁止继续开发、改写原候选、push；删除需用户授权 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs1` | `codex/resume-studio-rs1` | `b936d27` | 历史 Kimi K3 前端功能会话 | RS1 `7b3b8d3` 已以 `4863527` 合入 main；工作树干净、转为只读历史 | 无新任务 | 不得在此启动 RS2/RS3、push、部署、发布；删除需用户授权 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs2` | `codex/resume-studio-rs2` | `659f09d` | Kimi K3 前端功能会话 | RS2 编辑器三栏工作台，已建干净独占工作树；等待派发唯一执行提示词 | `apps/web/**` 中 RS2 编辑器交互、样式、测试与自有交付报告 | 禁止契约、后端、共享包、扩展、根清单/锁文件、主持人文档、main、push、RS3、部署/发布 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs2` | `codex/resume-studio-rs2` | `659f09d` | GPT 5.6 Terra，用户专项改派的 RS2 前端功能会话 | RS2 编辑器三栏工作台；改派前 HEAD/status 再次核对为原起点/干净，等待派发 Terra 版唯一执行提示词 | `apps/web/**` 中 RS2 编辑器交互、样式、测试与自有交付报告 | 禁止契约、后端、共享包、扩展、根清单/锁文件、主持人文档、main、push、RS3、部署/发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs1` | `codex/review-resume-studio-rs1` | 候选 `7b3b8d3` + 主持人测试提交，HEAD `dbb8198` | GPT 项目主持人 / 独立复审 | A01/A02 定向复审已完成；干净证据树，不作为功能交付或合并目标 | 无新任务 | 禁止让 Kimi 在此开发、改写原候选、合并或 push |
 
 实时 `git worktree list` 登记上述八个工作树。`codex/frontend-m1`、`codex/frontend-m2`、`codex/frontend-m3`、`codex/backend-m3`、`codex/backend-m4`、`codex/backend-m5` 等历史分支仍可存在，但其旧目录已不再是登记工作树；不得把历史分支误判为活跃任务。
@@ -91,9 +91,9 @@
 | Frontend M3 | **PASS / MERGED / FEATURE-COMPLETE** | 远端候选 `a82080d` 首轮深审零 A 类（见 `M3-Frontend-Integration-Review.md`），以 merge commit `6d3503b` 合入 `main`；主持人顺手以集成修复 `149dc0c` 关闭 M3-FE-B2（pdftotext `-enc UTF-8`），合并后真实 main 冻结契约 PASS、强制无缓存根门禁全绿（0 cached）、全量 Playwright **75/75**。剩余 B1/B3/B4 + C1～C7 留 §8.3 |
 | Frontend M4 | **PASS / MERGED / FEATURE-COMPLETE** | 本地候选 `6a3af07` 首轮深审零 A 类（见 `M4-Frontend-Integration-Review.md`），以 merge commit `677eb18` 合入 `main`；集成修复 `b53066d` 对齐报告性能数字。合并后真实 main 冻结契约 PASS、强制无缓存根门禁五段全绿（0 cached）、全量 Playwright **94/94**。M4-FE-B1 + C1～C7 + 三条 DR 候选留 §8.3 |
 | Frontend M5 | **PASS / MERGED / FEATURE-COMPLETE** | R3 候选 `2adf937` 以明确结果白名单与取消互斥关闭最后的 M5-FE-A02-E1；独立定向复审 `CLEAN / PASS`。以 merge commit `051cdec` 合入 `main`；合并后冻结契约、真实 API smoke、强制无缓存根门禁、Web standalone 与 Playwright **101/101** 全部通过。见 `M5-Frontend-Integration-Review-R4.md` |
-| Resume Studio D1 | **DESIGN GATE PASS / USER VISUAL APPROVED / MERGED** | 用户看过联系表与压力场景后明确同意审美方向；主持人核对 43 张正式证据图、15 模板四数据集完整性、禁区零改动，整合时剔除候选中的越界/临时调试产物，不改 Kimi 原工作树；以 merge commit `81bc603` 本地合入 main。合并后冻结契约和 `TURBO_FORCE=true pnpm run check` 全绿（全部 0 cached）。D1 是设计批准，生产实现仍按 RS1～RS4 分阶段由 Kimi 交付、Sol 独立复审；UAT-A01 后端阻塞未因此关闭。 |
+| Resume Studio D1 | **DESIGN GATE PASS / USER VISUAL APPROVED / MERGED** | 用户看过联系表与压力场景后明确同意审美方向；主持人核对 43 张正式证据图、15 模板四数据集完整性、禁区零改动，整合时剔除候选中的越界/临时调试产物，不改 Kimi 原工作树；以 merge commit `81bc603` 本地合入 main。合并后冻结契约和 `TURBO_FORCE=true pnpm run check` 全绿（全部 0 cached）。D1 是设计批准，生产实现仍按 RS1～RS4 分阶段交付、Sol 独立复审；当前 RS2 Terra 专项例外不改变 D1 审美归属或 RS3 Kimi 归属。UAT-A01 后端阻塞未因此关闭。 |
 | Resume Studio RS1 | **PASS / REVIEWED / MERGED / FEATURE-COMPLETE** | R1 候选 `7b3b8d3` 关闭 A01/A02，以 merge commit `4863527` 本地合入 main；合并后冻结契约、强制无缓存根门禁（0 cached）、RS1 Chromium 15/15 及主工作区清洁均通过。加载期短暂版式闪动记为非阻断 RS1-B01。见 `RS1-Resume-Studio-Integration-Review-R2.md`。RS2 已准备，RS3 尚未启动；UAT-A01 后端阻塞仍独立存在。 |
-| Resume Studio RS2 | **PREPARED / ASSIGNED，尚非交付候选** | 用户明确批准启动；从干净且已验证的 `main@659f09d` 创建 `codex/resume-studio-rs2` 独占工作树，冻结依赖离线安装成功、冻结契约检查和 `TURBO_FORCE=true pnpm run check`（全部 0 cached）通过；RS2 仅做三栏编辑工作台、左栏结构/校样台、排序/折叠/显隐语义和响应式，执行提示词 `RS2-Resume-Studio-Editor-Implementation-Prompt.md`。RS3 十五套生产模板须等待 RS2 通过并合并。 |
+| Resume Studio RS2 | **PREPARED / ASSIGNED TO TERRA，尚非交付候选** | 用户将尚未开工的 RS2 从 Kimi 专项改派 GPT 5.6 Terra；改派前工作树 `codex/resume-studio-rs2@659f09d` 仍干净、无功能提交。冻结依赖、冻结契约与 `TURBO_FORCE=true pnpm run check`（全部 0 cached）的原起点结果继续有效。Terra 只做三栏编辑工作台、左栏结构/校样台、排序/折叠/显隐语义和响应式，使用已更新的 `RS2-Resume-Studio-Editor-Implementation-Prompt.md`；Sol 独立复审并对照 D1 成品，RS3 十五套模板须在 RS2 合并后由 Kimi 接手。 |
 
 `CHANGES_REQUIRED` 表示候选不可合并；常规门禁全绿不能替代 A 类阴性/并发验证。R1 后只复查已登记 A01～A05 及直接回归。
 
@@ -587,8 +587,9 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] Kimi K3 在 `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` 提交 D1 设计候选 `dabae9b` 后停止；未进入生产代码。
 - [x] 用户观看 D1 总览与压力场景并明确批准审美；主持人核对正式证据与禁区、完成本地文档合并 `81bc603`，合并后契约和强制无缓存根门禁通过；RS1～RS4 实现路线已拆分，尚未启动生产实现。
 - [x] Kimi 在独占 `JDLENS-V2-resume-studio-rs1` 交付 R1 干净候选 `7b3b8d3`；主持人关闭 A01/A02，并以 `4863527` 本地合入 main。合并后冻结契约、强制根门禁（0 cached）、RS1 Chromium 15/15、工作区清洁均通过。RS1 正式 `PASS / MERGED / FEATURE-COMPLETE`；RS2/RS3 尚未启动，下一阶段须从最新干净 main 新建专属工作树并另行派发给 Kimi。
-- [x] 用户明确批准启动 RS2；主持人从最新干净 `main@659f09d` 创建 `codex/resume-studio-rs2` / `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs2`，冻结依赖安装及契约检查通过，生成 Kimi 唯一执行提示词。
-- [ ] 用户把 `RS2-Resume-Studio-Editor-Implementation-Prompt.md` 发给 Kimi K3，Kimi 仅在 RS2 工作树开发并提交干净候选；主持人随后独立复审、裁决与本地合并。RS3 暂不启动。
+- [x] 用户明确批准启动 RS2；主持人从最新干净 `main@659f09d` 创建 `codex/resume-studio-rs2` / `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs2`，冻结依赖安装及契约检查通过。初版 Kimi 提示词在派发前因用户专项改派失效。
+- [x] 用户确认 RS2 临时交 GPT 5.6 Terra、RS3 仍交 Kimi K3；改派前 RS2 HEAD `659f09d`、status 干净，Terra 版唯一提示词与主持文档已更新，不需要重建或挪动工作树。
+- [ ] 用户把 `RS2-Resume-Studio-Editor-Implementation-Prompt.md` 发给 GPT 5.6 Terra，Terra 仅在 RS2 工作树开发并提交干净候选；Sol 随后独立复审、与用户对照 D1 成品、裁决与本地合并。RS3 暂不启动，后端 UAT-A01 不与 RS2 并写。
 - [ ] 用户处置不再用于本地 M5 的远端 PAT（建议立即 Revoke）；`JDLENS-V2-frontend-m4` 历史只读工作树清理仍需用户授权。
 - [x] 预生成 `M4-Frontend-Execution-Prompt.md`（F10 投递管理纯本地 + F11 面试准备 API-09~12 对 Mock），登记索引；待 M3 合并、main 前进后派发给远端 agent。
 - [ ] `RELEASE-READY` 前置：在有 Docker 的环境执行 Backend M5 容器 smoke（镜像构建、Compose、只读 rootfs、tmpfs、SSE、SIGTERM）。
@@ -598,7 +599,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 产品经理架构与原理读本：`docs/prd-v2/JDLENS-V2-PRODUCT-MANAGER-GUIDE.md`
 - 简历工作台生产实现路线：`docs/plans/2026-09-17-resume-studio-implementation.md`
 - Kimi RS1 唯一执行提示词：`docs/prd-v2/RS1-Resume-Studio-Paper-Implementation-Prompt.md`
-- Kimi RS2 唯一执行提示词：`docs/prd-v2/RS2-Resume-Studio-Editor-Implementation-Prompt.md`
+- Terra RS2 唯一执行提示词：`docs/prd-v2/RS2-Resume-Studio-Editor-Implementation-Prompt.md`
 - AI 主持人接管手册：`docs/prd-v2/AI-PROJECT-HOST-HANDBOOK.md`
 - PRD：`docs/prd-v2/PRD-V2.0-P00.md`
 - 前端 TRD：`docs/prd-v2/TRD-Frontend-V2.0.md`
@@ -875,3 +876,4 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 用户明确确认启动 Resume Studio RS2。主持人重新完整读取规则、手册与状态，逐一核对当时七个登记工作树的 branch/HEAD/status 均干净；`main@659f09d` 与 RS1 合并和验证记录一致，`origin/main` 落后本地 26 个提交，本轮未 push。
 - 从最新干净 `main@659f09d` 创建 Kimi K3 独占的 `codex/resume-studio-rs2` / `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs2`；冻结依赖以 `pnpm install --frozen-lockfile --offline` 安装，无升级。新工作树分支与起点精确一致，冻结契约 12 APIs/107 schemas/118 fixtures 及 breaking check 通过，`TURBO_FORCE=true pnpm run check` 退出 0 且全部 0 cached；随后核对 RS2 工作树保持干净。
 - 生成 `RS2-Resume-Studio-Editor-Implementation-Prompt.md`，只锁定三栏编辑、可折叠结构校样台、拖拽/键盘/菜单排序、卡片折叠与隐藏恢复分离、原自动保存/CAS/撤销回归及响应式；RS1 纸张不退化，RS3 十五模板和独立的 UAT-A01 后端阻塞均不混入本轮。等待用户把提示词发送给 Kimi；完成后只交付 RS2 候选，不 merge、不 push、不启动 RS3。
+- 用户随后明确变更本阶段分工：RS2 由 GPT 5.6 Terra 临时实现，RS3 十五套生产模板仍由 Kimi K3 实现，GPT 5.6 Sol 继续担任独立复审/集成负责人。改派前重新核对 `main@01415ea` 和 `codex/resume-studio-rs2@659f09d` 均干净，RS2 无 Kimi 提交或未提交代码，故保留已验证工作树而不做破坏性重建。初版 Kimi 提示词尚未派发，现原地改成 Terra 专用版本；主持手册与阶段路线同步登记专项例外。Terra 只写 RS2 前端，不同时处理后端 UAT-A01；生产成品须逐项对照获批 D1 状态并由用户查看，候选不自批/不合并/不 push。RS3 等 RS2 合并后另建 Kimi 独占工作树。
