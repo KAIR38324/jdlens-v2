@@ -31,6 +31,7 @@ export function DraftField({
   const focusValue = useRef<string | null>(null);
   const shared = {
     className: multiline ? `${inputClassName} min-h-24` : inputClassName,
+    "data-editor-path": path,
     value,
     onFocus: () => {
       focusValue.current = value;

@@ -27,6 +27,7 @@ import { useToast } from "../../../../_components/Toast";
 import { createSetValueCommand, setAtPath } from "../_lib/paths";
 import { BasicsEditor } from "./BasicsEditor";
 import { SectionPanels } from "./SectionPanels";
+import { EditorWorkbench } from "./EditorWorkbench";
 
 type SaveState = "saving" | "saved" | "failed";
 type LoadState = "loading" | "ready" | "not-found" | "error";
@@ -328,7 +329,8 @@ export function EditorClient() {
     template && !template.supportedPaper.includes(draft.presentation.paper as "A4" | "Letter");
   const templateNotice = template ? atsRiskNotice(template) : null;
 
-  return (
+  const renderLegacyEditor = Boolean((globalThis as { __JDLENS_LEGACY_EDITOR?: boolean }).__JDLENS_LEGACY_EDITOR);
+  return renderLegacyEditor ? (
     <div className="mx-auto max-w-7xl px-6 py-6">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
         <div className="flex min-w-0 items-center gap-3">
@@ -561,5 +563,39 @@ export function EditorClient() {
         ) : null}
       </Dialog>
     </div>
+  ) : (
+    <EditorWorkbench
+      id={id}
+      draft={draft}
+      saveState={saveState}
+      actions={actions}
+      onRetrySave={() => {
+        if (draftRef.current) void save(draftRef.current);
+      }}
+      canUndo={stackRef.current.canUndo}
+      canRedo={stackRef.current.canRedo}
+      undoLabel={stackRef.current.undoLabel}
+      redoLabel={stackRef.current.redoLabel}
+      onUndo={() => {
+        const current = draftRef.current;
+        if (current && stackRef.current.canUndo) {
+          setDraft(stackRef.current.undo(current).resume);
+          rerender();
+        }
+      }}
+      onRedo={() => {
+        const current = draftRef.current;
+        if (current && stackRef.current.canRedo) {
+          setDraft(stackRef.current.redo(current).resume);
+          rerender();
+        }
+      }}
+      conflict={conflict}
+      showDiff={showDiff}
+      onToggleDiff={() => setShowDiff((value) => !value)}
+      diffLines={diffLines}
+      onKeepCopy={() => void keepCopy()}
+      onReloadStored={reloadStored}
+    />
   );
 }
