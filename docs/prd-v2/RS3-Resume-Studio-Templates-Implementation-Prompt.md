@@ -7,7 +7,7 @@
 - V2 主仓只读参考：`C:\Users\KAIR\Desktop\JDLENS-V2`
 - 你的独占工作树：`C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs3`
 - 你的分支：`codex/resume-studio-rs3`
-- 精确起点：`RS3_START_HEAD_PENDING`
+- 精确起点：`0a022e75ebe19c4781f789f8fc8570ef9fda8839`
 - D1、RS1、RS2 及主持人复审工作树全部只读；不得继续写或从中搬运临时产物。
 - 严禁读取、参考或复用旧项目 `C:\Users\KAIR\Desktop\JDLENS`。
 
