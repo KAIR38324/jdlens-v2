@@ -99,18 +99,20 @@ function toRenderEntry(entry: Entry): RenderEntry {
 /** 从业年限：最早 start → 最新 end/current（月精度，年向下取整至少 1）。 */
 function computeWorkYears(work: ResumeContent["work"], now: Date): number | null {
   const nowDate: PartialDate = { year: now.getFullYear(), month: now.getMonth() + 1 };
-  const spans = work
+  const ranges = work
     .map((entry) => {
       if (!entry.startDate?.year) return null;
       const start = entry.startDate.year * 12 + (entry.startDate.month ?? 1) - 1;
       const endDate = entry.current ? nowDate : entry.endDate;
       if (!endDate?.year) return null;
       const end = endDate.year * 12 + (endDate.month ?? 12) - 1;
-      return end >= start ? end - start : null;
+      return end >= start ? { start, end } : null;
     })
-    .filter((months): months is number => months !== null);
-  if (spans.length === 0) return null;
-  return Math.max(1, Math.floor(Math.max(...spans) / 12));
+    .filter((range): range is { start: number; end: number } => range !== null);
+  if (ranges.length === 0) return null;
+  const earliest = Math.min(...ranges.map((range) => range.start));
+  const latest = Math.max(...ranges.map((range) => range.end));
+  return Math.max(1, Math.floor((latest - earliest) / 12));
 }
 
 function sectionEntries(content: ResumeContent, sectionId: string): RenderEntry[] {

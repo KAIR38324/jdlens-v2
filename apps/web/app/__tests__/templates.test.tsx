@@ -575,6 +575,14 @@ describe("阅读顺序（单栏低风险模板 DOM 顺序 = 语义顺序）", ()
 });
 
 describe("派生数据的诚实性（不虚构、可追溯）", () => {
+  it("从业年限使用最早开始至最晚结束，而非最长单段", () => {
+    const content = baseContent();
+    content.work = [
+      entry({ title: "早期任职", startDate: { year: 2010, month: 1 }, endDate: { year: 2012, month: 12 } }),
+      entry({ title: "后期任职", startDate: { year: 2015, month: 1 }, endDate: { year: 2021, month: 1 } }),
+    ];
+    expect(buildRenderModel(content, makePresentation("lead-vista", "A4")).facts.workYears).toBe(11);
+  });
   it("隐藏栏目不泄露派生任职、项目和语言统计", () => {
     const presentation = makePresentation("lead-vista", "A4");
     presentation.hiddenSections = ["work", "projects", "languages"];

@@ -2,14 +2,16 @@
  * PDF layout engine (F05): consumes the same semantic RenderModel as the DOM
  * preview and produces print-optimized, fully text-selectable pages.
  *
- * Reading order, section order, hidden sections and paper size all come from
- * the shared model, so preview and PDF are structurally identical; the PDF
- * uses one unified print typography (single column, ATS-safe hierarchy via
- * weight and rules — grayscale-readable by construction).
+ * Reading order, section order, hidden sections, paper size and template
+ * composition all come from the shared render model. The vector output keeps
+ * text selectable while preserving each template family's defining geometry.
  */
 
 import { contrastRatio } from "@jdlens/domain";
 import type { RenderEntry, RenderModel } from "../render/model";
+import { formatDateRangeEn, percentFragment, sectionTitleEn, splitBilingual } from "../render/lang";
+import { planBilingualTwin } from "../../_components/templates/BilingualTwinTemplate";
+import { getTemplate, resolveTemplateId } from "../templates";
 import {
   findUnsupportedChars,
   measureWidth,
@@ -36,6 +38,14 @@ const SOFT: Rgb = [74 / 255, 79 / 255, 84 / 255];
 const HAIRLINE: Rgb = [227 / 255, 224 / 255, 216 / 255];
 
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
+
+const TEMPLATE_ACCENTS: Record<string, string> = {
+  "inkline-ats": "#1b1e23", "classic-balance": "#303943", "han-elegant": "#6d5140",
+  "stack-ledger": "#292c30", "arch-blueprint": "#385b70", "lead-vista": "#3c4f64",
+  "consult-narrative": "#49556b", "product-case": "#315a68", "growth-pulse": "#16695d",
+  "sales-compass": "#8a3a12", "campus-origin": "#0e7a5f", "scholar-record": "#4b5360",
+  "global-english": "#334863", "bilingual-twin": "#334863", "portfolio-folio": "#6b4fa3",
+};
 
 function hexToRgb(hex: string): Rgb {
   return [
@@ -144,7 +154,9 @@ interface PdfLine {
 
 type PageOp =
   | { type: "text"; x: number; y: number; size: number; bold: boolean; color: Rgb; text: string }
-  | { type: "rule"; x1: number; x2: number; y: number; color: Rgb; width: number };
+  | { type: "rule"; x1: number; x2: number; y: number; color: Rgb; width: number }
+  | { type: "vertical-rule"; x: number; y1: number; y2: number; color: Rgb; width: number }
+  | { type: "rect"; x: number; y: number; width: number; height: number; fill?: Rgb; stroke?: Rgb };
 
 export interface PdfLayoutResult {
   pages: PdfPageInput[];
@@ -201,16 +213,28 @@ export function layoutPdf(
   const left = MARGIN.left;
   const right = paper.width - MARGIN.right;
 
-  const accent: Rgb =
-    options.accentColor && HEX_RE.test(options.accentColor) && contrastRatio(options.accentColor, "#ffffff") >= 3
-      ? hexToRgb(options.accentColor)
-      : INK;
+  const templateId = resolveTemplateId(model.templateId);
+  const templateAccent = getTemplate(templateId)?.accent ?? TEMPLATE_ACCENTS[templateId];
+  const accent: Rgb = templateAccent
+    ? hexToRgb(templateAccent)
+    : options.accentColor && HEX_RE.test(options.accentColor) && contrastRatio(options.accentColor, "#ffffff") >= 3
+      ? hexToRgb(options.accentColor) : INK;
+
+  if (templateId === "bilingual-twin" && planBilingualTwin(model).bilingual) {
+    return layoutComposedPdf({ ...model, templateId }, fonts, paper, accent, "bilingual");
+  }
+  if (templateId === "portfolio-folio") {
+    return layoutComposedPdf({ ...model, templateId }, fonts, paper, accent, "portfolio");
+  }
+  if (["stack-ledger", "arch-blueprint", "product-case", "sales-compass"].includes(templateId)) {
+    return layoutComposedPdf({ ...model, templateId }, fonts, paper, accent, "rail");
+  }
 
   const lines: PdfLine[] = [];
   const pushTextLines = (
     text: string,
     style: { size: number; bold?: boolean; color?: Rgb },
-    opts: { gapBefore?: number; keepWithNext?: boolean; ruleBelow?: boolean; maxWidth?: number } = {},
+    opts: { gapBefore?: number; keepWithNext?: boolean; ruleBelow?: boolean; maxWidth?: number; center?: boolean } = {},
   ) => {
     const wrapped = wrapText(text, {
       size: style.size,
@@ -219,7 +243,8 @@ export function layoutPdf(
     }, fonts);
     wrapped.forEach((line, index) => {
       lines.push({
-        runs: [{ text: line, bold: style.bold ?? false, size: style.size, color: style.color ?? INK }],
+        runs: [{ text: line, bold: style.bold ?? false, size: style.size, color: style.color ?? INK,
+          ...(opts.center ? { x: left + (contentWidth - measureWidth(style.bold ? fonts.bold : fonts.regular, line, style.size)) / 2 } : {}) }],
         height: style.size * LINE_HEIGHT,
         gapBefore: index === 0 ? (opts.gapBefore ?? 0) : 0,
         keepWithNext: (opts.keepWithNext ?? false) || index < wrapped.length - 1,
@@ -229,29 +254,51 @@ export function layoutPdf(
   };
 
   // ---- header ----
-  pushTextLines(model.fullName || "（未填写姓名）", { size: 16, bold: true }, { keepWithNext: true });
+  const centered = templateId === "classic-balance";
+  pushTextLines(model.fullName || "（未填写姓名）", { size: centered ? 18 : 16, bold: true }, { keepWithNext: true, center: centered });
   if (model.headline) {
-    pushTextLines(model.headline, { size: 9.5, color: SOFT }, { keepWithNext: true });
+    pushTextLines(model.headline, { size: 9.5, color: SOFT }, { keepWithNext: true, center: centered });
   }
   if (model.contact.length > 0) {
-    pushTextLines(model.contact.join("　·　"), { size: 8, color: SOFT }, { gapBefore: 2 });
+    pushTextLines(model.contact.join("　·　"), { size: 8, color: SOFT }, { gapBefore: 2, center: centered });
+  }
+  if (templateId === "lead-vista") {
+    const facts = [
+      model.facts.workYears ? `${model.facts.workYears} 年从业` : "",
+      model.facts.workCount ? `${model.facts.workCount} 段任职` : "",
+      model.facts.projectCount ? `${model.facts.projectCount} 个项目` : "",
+      model.facts.languageCount ? `${model.facts.languageCount} 门语言` : "",
+    ].filter(Boolean);
+    if (facts.length) pushTextLines(facts.join("　|　"), { size: 9.5, bold: true, color: accent }, { gapBefore: 10 });
+  }
+  if (templateId === "growth-pulse") {
+    const metrics = model.sections.flatMap((section) => section.sectionId === "work"
+      ? section.entries.flatMap((entry) => entry.bullets.map(percentFragment).filter((part): part is string => Boolean(part)))
+      : []).slice(0, 4);
+    if (metrics.length) pushTextLines(metrics.join("　|　"), { size: 11, bold: true, color: accent }, { gapBefore: 10 });
   }
 
   // ---- summary ----
   if (model.summary.trim()) {
-    pushTextLines("个人总结", { size: 9.5, bold: true, color: accent }, { gapBefore: 12, keepWithNext: true, ruleBelow: true });
+    pushTextLines(templateId === "global-english" ? "Summary" : "个人总结", { size: 9.5, bold: true, color: accent }, { gapBefore: 12, keepWithNext: true, ruleBelow: true, center: centered });
     pushTextLines(model.summary, { size: 8.5 }, { gapBefore: 3 });
   }
 
   // ---- sections ----
   for (const section of model.sections) {
-    pushTextLines(section.title, { size: 9.5, bold: true, color: accent }, {
+    const sectionTitle = templateId === "global-english" ? sectionTitleEn(section.sectionId, section.title) : section.title;
+    pushTextLines(sectionTitle, { size: 9.5, bold: true, color: accent }, {
       gapBefore: 12,
       keepWithNext: true,
       ruleBelow: true,
+      center: centered,
     });
     section.entries.forEach((entry, entryIndex) => {
-      appendEntry(lines, entry, fonts, { contentWidth, left, right, gapBefore: entryIndex === 0 ? 4 : 8 });
+      appendEntry(lines, {
+        ...entry,
+        ...(templateId === "scholar-record" && section.sectionId === "projects" ? { title: `[${entryIndex + 1}] ${entry.title}` } : {}),
+        ...(templateId === "global-english" ? { dateRange: formatDateRangeEn(entry) ?? entry.dateRange } : {}),
+      }, fonts, { contentWidth, left, right, gapBefore: entryIndex === 0 ? 4 : 8 });
     });
   }
 
@@ -314,6 +361,11 @@ export function layoutPdf(
   }
   closePage();
 
+  if (templateId === "han-elegant") {
+    pages[0]?.unshift({ type: "rect", x: left, y: paper.height - MARGIN.top - 33,
+      width: contentWidth, height: 33, fill: hexToRgb("#f5f0e8") });
+  }
+
   // ---- content streams + used codepoints ----
   const usedRegular = new Set<number>();
   const usedBold = new Set<number>();
@@ -336,6 +388,220 @@ export function layoutPdf(
       bold: [...usedBold].sort((a, b) => a - b),
     },
   };
+}
+
+type ComposeFamily = "bilingual" | "portfolio" | "rail";
+type PaperSize = (typeof PAPER_PT)[keyof typeof PAPER_PT];
+interface ColumnFlow {
+  x: number;
+  width: number;
+  page: number;
+  y: number;
+  firstTop: number;
+  color: Rgb;
+}
+
+/** Draw the defining grids with vector text and rules, never a raster page. */
+function layoutComposedPdf(
+  model: RenderModel,
+  fonts: PdfFonts,
+  paper: PaperSize,
+  userAccent: Rgb,
+  family: ComposeFamily,
+): PdfLayoutResult {
+  const purple = hexToRgb("#6b4fa3");
+  const accent = family === "portfolio" ? purple : userAccent;
+  const pageOps: PageOp[][] = [[]];
+  const left = MARGIN.left;
+  const right = paper.width - MARGIN.right;
+  const bodyBottom = paper.height - MARGIN.bottom;
+  const continuationTop = MARGIN.top + 8;
+  const ops = (page: number): PageOp[] => {
+    while (pageOps.length <= page) pageOps.push([]);
+    return pageOps[page]!;
+  };
+  const addText = (page: number, x: number, top: number, text: string, size: number, bold = false, color: Rgb = INK) => {
+    if (!text) return;
+    ops(page).push({ type: "text", x, y: paper.height - top - size, size, bold, color, text });
+  };
+  const addRule = (page: number, x1: number, x2: number, top: number, color: Rgb = HAIRLINE, width = 0.7) => {
+    ops(page).push({ type: "rule", x1, x2, y: paper.height - top, color, width });
+  };
+  const addRect = (page: number, x: number, top: number, width: number, height: number, fill?: Rgb, stroke?: Rgb) => {
+    ops(page).push({ type: "rect", x, y: paper.height - top - height, width, height, fill, stroke });
+  };
+  const addBackground = (page: number, x: number, top: number, width: number, height: number, fill: Rgb) => {
+    ops(page).unshift({ type: "rect", x, y: paper.height - top - height, width, height, fill });
+  };
+  const makeFlow = (x: number, width: number, firstTop: number, color: Rgb = INK): ColumnFlow => ({
+    x, width, page: 0, y: firstTop, firstTop, color,
+  });
+  const ensure = (flow: ColumnFlow, height: number) => {
+    if (flow.y + height <= bodyBottom || flow.y <= continuationTop) return;
+    flow.page += 1;
+    flow.y = continuationTop;
+  };
+  const paragraph = (
+    flow: ColumnFlow,
+    value: string,
+    size = 8.5,
+    bold = false,
+    color: Rgb = flow.color,
+    gap = 0,
+    indent = 0,
+  ) => {
+    if (!value.trim()) return;
+    const lines = wrapText(value, { size, bold, maxWidth: Math.max(20, flow.width - indent) }, fonts);
+    const lineHeight = size * 1.36;
+    flow.y += gap;
+    for (const line of lines) {
+      ensure(flow, lineHeight);
+      addText(flow.page, flow.x + indent, flow.y, line, size, bold, color);
+      flow.y += lineHeight;
+    }
+  };
+  const heading = (flow: ColumnFlow, title: string) => {
+    flow.y += 8;
+    ensure(flow, 23);
+    const darkRail = flow.color[0] === 1 && flow.color[1] === 1;
+    paragraph(flow, title, 9.4, true, darkRail ? flow.color : accent);
+    addRule(flow.page, flow.x, flow.x + flow.width, flow.y + 1, darkRail ? flow.color : HAIRLINE, 0.7);
+    flow.y += 5;
+  };
+  const entry = (flow: ColumnFlow, item: RenderEntry) => {
+    flow.y += 5;
+    const muted = flow.color[0] === 1 && flow.color[1] === 1 ? hexToRgb("#e4e4e4") : SOFT;
+    if (item.title) paragraph(flow, item.title, 8.8, true);
+    if (item.subtitle) paragraph(flow, item.subtitle, 8, false, muted);
+    if (item.dateRange) paragraph(flow, item.dateRange, 7.5, false, muted);
+    for (const bullet of item.bullets) paragraph(flow, bullet, 8.1, false, flow.color, 2, 7);
+    if (item.keywords.length > 0) paragraph(flow, `关键词：${item.keywords.join("、")}`, 7.3, false, muted, 2);
+  };
+  const section = (flow: ColumnFlow, title: string, entries: RenderEntry[]) => {
+    if (entries.length === 0) return;
+    heading(flow, title);
+    for (const item of entries) entry(flow, item);
+  };
+  const cards = (flow: ColumnFlow, entries: RenderEntry[], cardAccent: Rgb) => {
+    const gap = 12;
+    const cardWidth = (flow.width - gap) / 2;
+    for (let i = 0; i < entries.length; i += 2) {
+      const pair = entries.slice(i, i + 2);
+      const cardHeight = Math.max(...pair.map((item) => measureCard(item, cardWidth, fonts)));
+      if (cardHeight + 7 > bodyBottom - continuationTop) {
+        throw new Error("项目卡片超过单页可用高度，请缩短单条内容后再导出 PDF。");
+      }
+      ensure(flow, cardHeight + 7);
+      pair.forEach((item, column) => {
+        const x = flow.x + column * (cardWidth + gap);
+        addRect(flow.page, x, flow.y, cardWidth, cardHeight, undefined, HAIRLINE);
+        const cardFlow = makeFlow(x + 7, cardWidth - 14, flow.y + 7);
+        cardFlow.page = flow.page;
+        paragraph(cardFlow, item.title, 8.8, true, cardAccent);
+        if (item.subtitle) paragraph(cardFlow, item.subtitle, 7.5, false, SOFT, 2);
+        if (item.dateRange) paragraph(cardFlow, item.dateRange, 7.2, false, SOFT, 2);
+        for (const bullet of item.bullets) paragraph(cardFlow, bullet, 7.8, false, INK, 2);
+        if (item.keywords.length) paragraph(cardFlow, item.keywords.join(" · "), 7, false, cardAccent, 3);
+      });
+      flow.y += cardHeight + 7;
+    }
+  };
+
+  // The first-page header shares model fields and the template's own color/geometry.
+  const headerHeight = family === "portfolio" ? 63 : 54;
+  if (family === "portfolio") {
+    addRect(0, left, MARGIN.top, right - left, headerHeight, purple);
+    addText(0, left + 12, MARGIN.top + 10, model.fullName || "（未填写姓名）", 16, true, [1, 1, 1]);
+    if (model.headline) addText(0, left + 12, MARGIN.top + 32, model.headline, 9, false, [1, 1, 1]);
+  } else {
+    addText(0, left, MARGIN.top, model.fullName || "（未填写姓名）", 16, true);
+    if (model.headline) addText(0, left, MARGIN.top + 21, model.headline, 9, false, SOFT);
+    addRule(0, left, right, MARGIN.top + 45, accent, 1.2);
+  }
+  let bodyTop = MARGIN.top + headerHeight + 6;
+  if (model.contact.length > 0) {
+    const contact = makeFlow(left, right - left, bodyTop);
+    paragraph(contact, model.contact.join("　·　"), 7.5, false, SOFT);
+    bodyTop = contact.y + 4;
+  }
+
+  if (family === "bilingual") {
+    const gap = 18;
+    const colWidth = (right - left - gap) / 2;
+    const zh = makeFlow(left, colWidth, bodyTop);
+    const en = makeFlow(left + colWidth + gap, colWidth, bodyTop);
+    const summaries = splitBilingual(model.summary);
+    if (summaries.zh) { heading(zh, "个人总结"); paragraph(zh, summaries.zh); }
+    if (summaries.en) { heading(en, "Summary"); paragraph(en, summaries.en); }
+    const plan = planBilingualTwin(model);
+    for (const group of plan.sections) {
+      section(zh, group.zhTitle, group.entries.map((item) => item.zh));
+      const enEntries = group.entries.map((item) => item.en).filter((item) =>
+        Boolean(item.title || item.subtitle || item.bullets.length || item.keywords.length));
+      section(en, group.enTitle, enEntries);
+    }
+    for (let page = 0; page < Math.max(pageOps.length, zh.page + 1, en.page + 1); page += 1) {
+      ops(page).push({ type: "vertical-rule", x: left + colWidth + gap / 2,
+        y1: paper.height - (page === 0 ? bodyTop : continuationTop),
+        y2: paper.height - bodyBottom, color: HAIRLINE, width: 0.8 });
+    }
+  } else if (family === "portfolio") {
+    const main = makeFlow(left, right - left, bodyTop);
+    if (model.summary) { heading(main, "个人总结"); paragraph(main, model.summary); }
+    for (const group of model.sections) {
+      if (group.sectionId !== "projects") { section(main, group.title, group.entries); continue; }
+      heading(main, group.title);
+      cards(main, group.entries, purple);
+    }
+  } else {
+    const railLeft = model.templateId === "stack-ledger";
+    const railFraction = model.templateId === "stack-ledger" ? 0.31 : 0.28;
+    const gap = 17;
+    const railWidth = (right - left - gap) * railFraction;
+    const mainWidth = right - left - gap - railWidth;
+    const railX = railLeft ? left : left + mainWidth + gap;
+    const mainX = railLeft ? left + railWidth + gap : left;
+    const main = makeFlow(mainX, mainWidth, bodyTop);
+    const rail = makeFlow(railX + 7, railWidth - 14, bodyTop + 6,
+      railLeft ? [1, 1, 1] : INK);
+    const railIds = new Set(model.templateId === "sales-compass"
+      ? ["skills", "languages", "education"]
+      : ["skills", "languages", "certifications", "awards"]);
+    if (model.summary) { heading(main, "个人总结"); paragraph(main, model.summary); }
+    for (const group of model.sections) {
+      if (railIds.has(group.sectionId)) section(rail, group.title, group.entries);
+      else if (model.templateId === "product-case" && group.sectionId === "projects") {
+        heading(main, group.title);
+        cards(main, group.entries.slice(0, 2), accent);
+        for (const item of group.entries.slice(2)) entry(main, item);
+      }
+      else section(main, group.title, group.entries);
+    }
+    for (let page = 0; page < Math.max(pageOps.length, rail.page + 1, main.page + 1); page += 1) {
+      addBackground(page, railX, page === 0 ? bodyTop : continuationTop,
+        railWidth, bodyBottom - (page === 0 ? bodyTop : continuationTop),
+        railLeft ? hexToRgb("#292c30") : hexToRgb("#f3f1ec"));
+    }
+  }
+
+  const usedRegular = new Set<number>();
+  const usedBold = new Set<number>();
+  const pages: PdfPageInput[] = pageOps.map((page) => ({
+    widthPt: round2(paper.width),
+    heightPt: round2(paper.height),
+    content: serializeOps(page, usedRegular, usedBold),
+  }));
+  return { pages, fonts: { regular: [...usedRegular].sort((a, b) => a - b), bold: [...usedBold].sort((a, b) => a - b) } };
+}
+
+function measureCard(entry: RenderEntry, width: number, fonts: PdfFonts): number {
+  const inner = width - 14;
+  const height = (text: string, size: number, bold = false) =>
+    text ? wrapText(text, { size, bold, maxWidth: inner }, fonts).length * size * 1.36 : 0;
+  return 16 + height(entry.title, 8.8, true) + height(entry.subtitle ?? "", 7.5)
+    + height(entry.dateRange ?? "", 7.2)
+    + entry.bullets.reduce((total, line) => total + 2 + height(line, 7.8), 0)
+    + height(entry.keywords.join(" · "), 7) + 9;
 }
 
 function appendEntry(
@@ -442,6 +708,19 @@ function hexEncode(text: string): string {
 function serializeOps(ops: PageOp[], usedRegular: Set<number>, usedBold: Set<number>): string {
   const chunks: string[] = [];
   for (const op of ops) {
+    if (op.type === "rect") {
+      const commands = [];
+      if (op.fill) commands.push(`${op.fill.map((c) => round2(c)).join(" ")} rg`);
+      if (op.stroke) commands.push(`${op.stroke.map((c) => round2(c)).join(" ")} RG 0.7 w`);
+      commands.push(`${round2(op.x)} ${round2(op.y)} ${round2(op.width)} ${round2(op.height)} re ${op.fill && op.stroke ? "B" : op.fill ? "f" : "S"}`);
+      chunks.push(commands.join(" "));
+      continue;
+    }
+    if (op.type === "vertical-rule") {
+      chunks.push(`${op.color.map((c) => round2(c)).join(" ")} RG ${round2(op.width)} w ` +
+        `${round2(op.x)} ${round2(op.y1)} m ${round2(op.x)} ${round2(op.y2)} l S`);
+      continue;
+    }
     if (op.type === "rule") {
       chunks.push(
         `${op.color.map((c) => round2(c)).join(" ")} RG ${round2(op.width)} w ` +

@@ -349,6 +349,13 @@ function pdfPageCount(bytes: Buffer): number {
   return [...bytes.toString("latin1").matchAll(/\/Type\s*\/Page\b/g)].length;
 }
 
+function pdfTextPosition(bytes: Buffer, value: string): [number, number] {
+  const hex = Array.from(value).map((char) => char.codePointAt(0)!.toString(16).padStart(4, "0")).join("");
+  const match = bytes.toString("latin1").match(new RegExp(`1 0 0 1 ([\\d.]+) ([\\d.]+) Tm <${hex}> Tj`));
+  expect(match, `PDF 应保留可定位的文本：${value}`).not.toBeNull();
+  return [Number(match![1]), Number(match![2])];
+}
+
 async function exportPdf(page: Page, confirmName: RegExp | string): Promise<Buffer> {
   await page.getByRole("button", { name: "导出 PDF" }).click();
   const dialog = page.getByRole("dialog");
@@ -657,6 +664,17 @@ test.describe("RS3 十五套模板：生产渲染证据矩阵", () => {
       expect(pdfPageCount(bytes), `${scenario.templateId} PDF 页数`).toBe(pages);
       expect(pdfText).toContain(scenario.first);
       expect(pdfText).toContain(scenario.last);
+      if (scenario.templateId === "bilingual-twin") {
+        const [zhX] = pdfTextPosition(bytes, "云帆科技");
+        const [enX] = pdfTextPosition(bytes, "CloudSail Technology");
+        expect(enX - zhX, "同衡 PDF 应保留左右镜像列").toBeGreaterThan(100);
+      } else {
+        const [firstX, firstY] = pdfTextPosition(bytes, "设计项目 1");
+        const [secondX, secondY] = pdfTextPosition(bytes, "设计项目 2");
+        expect(secondX - firstX, "作品辑 PDF 应保留并排项目卡").toBeGreaterThan(100);
+        expect(Math.abs(secondY - firstY)).toBeLessThan(1);
+        expect(bytes.toString("latin1")).toContain(" re S");
+      }
     }
   });
 });

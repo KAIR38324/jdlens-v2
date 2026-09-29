@@ -16,7 +16,7 @@ import type { TemplateDescriptor } from "@jdlens/contract-client/generated";
 export interface ResumeTemplate extends TemplateDescriptor {
   /** Short, factual fit note shown in pickers (no marketing claims). */
   fitNote: string;
-  /** 模板级主题色（DOM/打印 Token；PDF 统一排版引擎不携带模板视觉）。 */
+  /** 模板级主题色（DOM、打印与 PDF 共用的视觉 Token）。 */
   accent?: string;
   /** 是否在每页页脚渲染「第 X 页 / 共 Y 页」（DOM 预览与打印路径）。 */
   pageFooter?: boolean;
