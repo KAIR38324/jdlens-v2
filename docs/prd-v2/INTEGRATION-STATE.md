@@ -1,6 +1,6 @@
 # JDLens V2 集成状态与恢复记录
 
-> 最后更新：2026-09-21（Asia/Shanghai）
+> 最后更新：2026-09-29（Asia/Shanghai）
 > 维护者：JDLens V2 集成负责人  
 > 用途：这是会话压缩、窗口切换或模型更换后的**单一项目恢复入口**。它记录事实状态，但不覆盖 PRD、批准的决策日志或冻结契约。
 
@@ -57,14 +57,14 @@
 
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
-| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | RS2 合并代码基线 `9eb226a`；状态记录提交位于其后 | GPT 5.6 Sol 项目主持人 / Director / 集成总负责人 | RS3 已准备，等待 Kimi 开工；继续主持复审与集成 | 集成文档、经批准的阶段准备 | 未经批准的功能扩展、push、部署或发布 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | RS2 合并代码基线 `9eb226a`；交接前 HEAD `7cf9281`，状态记录提交位于其后 | GPT 项目主持人 / Director / 集成总负责人 | Kimi 额度耗尽，RS3 未提交草稿已盘点；准备新主持人会话交接 | 集成文档、经批准的阶段准备 | 未经批准的功能扩展、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m4` | `codex/frontend-m4` | `d227f56` | 历史 Kimi K3 功能会话 | Frontend M4 已合并；Git 实况中保留的只读历史工作树，HEAD `6a3af07` | 无新任务 | 禁止继续开发或启动 M5 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `0bf67f9` | 历史 Kimi K3 功能会话 | Frontend M5 已合并；只读历史工作树，HEAD `2adf937` | 无新任务 | 禁止继续开发、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `2adf937` | GPT 项目主持人 / 独立复审 | R3 最终定向复审已完成；只读证据树，HEAD `2adf937` | 无新任务 | 禁止作为功能开发树；删除需用户授权 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` | `codex/resume-studio-design` | `b0beedd` | 历史 Kimi K3 设计会话 | D1 已获用户审美批准并以 `81bc603` 合入 main；原候选 `dabae9b` 工作树保持干净、只读 | 无新任务 | 禁止继续开发、改写原候选、push；删除需用户授权 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs1` | `codex/resume-studio-rs1` | `b936d27` | 历史 Kimi K3 前端功能会话 | RS1 `7b3b8d3` 已以 `4863527` 合入 main；工作树干净、转为只读历史 | 无新任务 | 不得在此启动 RS2/RS3、push、部署、发布；删除需用户授权 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs2` | `codex/resume-studio-rs2` | `659f09d` | 历史 GPT 5.6 Terra RS2 功能会话 | 用户视觉批准后，候选 `7ad5002` 已以 `9eb226a` 合入 main；工作树干净、转只读历史 | 无新任务 | 禁止继续开发、push、部署或发布；删除需用户授权 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs3` | `codex/resume-studio-rs3` | `0a022e7` | Kimi K3，RS3 前端功能会话 | 工作树已创建并完成冻结依赖、契约和强制无缓存根门禁基线；等待用户发送唯一提示词后开工 | 仅 `apps/web/**` 与 `RS3-Resume-Studio-Templates-Delivery-Report.md` | 禁止契约、后端、共享包、扩展、根清单/锁文件、主持人文档、main、push、RS4、部署/发布 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs3` | `codex/resume-studio-rs3` | `0a022e7`（无新增提交） | Kimi K3 原 RS3 前端功能会话；额度耗尽后暂停 | **PAUSED / IN PROGRESS / UNCOMMITTED**：42 个未提交路径仅在 `apps/web/**`；已写十五模板主体与测试草稿，Web lint/typecheck、478 单测、build 通过，但 RS3 Chromium 仅 3/6，交付报告不存在 | 仅 `apps/web/**` 与 `RS3-Resume-Studio-Templates-Delivery-Report.md`；只有用户明确指定的续作模型可继续 | 禁止 reset/clean/stash、契约、后端、共享包、扩展、根清单/锁文件、主持人文档、main、push、RS4、部署/发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs1` | `codex/review-resume-studio-rs1` | 候选 `7b3b8d3` + 主持人测试提交，HEAD `dbb8198` | GPT 项目主持人 / 独立复审 | A01/A02 定向复审已完成；干净证据树，不作为功能交付或合并目标 | 无新任务 | 禁止让 Kimi 在此开发、改写原候选、合并或 push |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2` | `codex/review-resume-studio-rs2` | 原候选 `868035b` + 主持人阴性探针 + R1 候选，HEAD `6c4570f` | GPT 项目主持人 / 独立复审 | A01/A02 定向复审完成；干净证据树，不作为功能交付或合并目标 | 只读证据/本地用户预览 | 禁止让 Terra 在此开发、改写原候选、合并或 push |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2-ux` | `codex/review-resume-studio-rs2-ux` | UX R2 候选 `7ad5002` | GPT 项目主持人 / 独立复审 | UX R2 定向复审完成；干净证据树，3102 端口暂供用户验收 | 只读证据/本地用户预览 | 禁止功能开发、改写候选、合并或 push |
@@ -97,7 +97,7 @@
 | Resume Studio D1 | **DESIGN GATE PASS / USER VISUAL APPROVED / MERGED** | 用户看过联系表与压力场景后明确同意审美方向；主持人核对 43 张正式证据图、15 模板四数据集完整性、禁区零改动，整合时剔除候选中的越界/临时调试产物，不改 Kimi 原工作树；以 merge commit `81bc603` 本地合入 main。合并后冻结契约和 `TURBO_FORCE=true pnpm run check` 全绿（全部 0 cached）。D1 是设计批准，生产实现仍按 RS1～RS4 分阶段交付、Sol 独立复审；当前 RS2 Terra 专项例外不改变 D1 审美归属或 RS3 Kimi 归属。UAT-A01 后端阻塞未因此关闭。 |
 | Resume Studio RS1 | **PASS / REVIEWED / MERGED / FEATURE-COMPLETE** | R1 候选 `7b3b8d3` 关闭 A01/A02，以 merge commit `4863527` 本地合入 main；合并后冻结契约、强制无缓存根门禁（0 cached）、RS1 Chromium 15/15 及主工作区清洁均通过。加载期短暂版式闪动记为非阻断 RS1-B01。见 `RS1-Resume-Studio-Integration-Review-R2.md`。RS2 已准备，RS3 尚未启动；UAT-A01 后端阻塞仍独立存在。 |
 | Resume Studio RS2 | **PASS / REVIEWED / USER VISUAL APPROVED / MERGED / FEATURE-COMPLETE** | 用户于 2026-09-21 确认 UX R2 手感，主持人将 Terra 候选 `7ad5002` 以 merge commit `9eb226a` 本地合入 main。合并后冻结契约 12/107/118、`TURBO_FORCE=true pnpm run check` 全阶段成功且 0 cached、RS1/RS2/视觉无障碍 Chromium 27/27、`git diff --check` 与主工作区清洁全部通过。见 `RS2-Resume-Studio-Integration-Review-R3.md`。RS3 可从该已验证基线启动；UAT-A01 后端阻塞仍独立待办。 |
-| Resume Studio RS3 | **PREPARED / WAITING FOR KIMI START** | Kimi 独占工作树 `codex/resume-studio-rs3` / `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs3` 从 `main@0a022e7` 创建；冻结安装未改锁文件，契约 12/107/118 与强制无缓存根门禁全部通过、0 cached，工作树干净。唯一提示词为 `RS3-Resume-Studio-Templates-Implementation-Prompt.md`；用户发送后 Kimi 只实现十五套生产模板并停在候选。 |
+| Resume Studio RS3 | **PAUSED / IN PROGRESS / UNCOMMITTED — KIMI QUOTA EXHAUSTED** | 工作树仍在 `codex/resume-studio-rs3@0a022e7`，没有新提交但有 42 个未提交路径（23 tracked + 19 untracked），全部位于 `apps/web/**`，禁区零改动。十五模板注册/组件、旧 ID 映射、渲染模型与 99 项模板单测已成形；主持人诊断确认 Web lint/typecheck、478/478 单测、production build 与 build:e2e 通过，但新 RS3 Chromium 仅 3/6：Letter 夹具断言不一致、同衡期望 2 页却为 1 页、作品辑期望跨页却为 1 页。无交付报告、无干净候选、未独立复审。详见 `HANDOVER-2026-09-29-GPT-to-New-Host.md`。 |
 
 `CHANGES_REQUIRED` 表示候选不可合并；常规门禁全绿不能替代 A 类阴性/并发验证。R1 后只复查已登记 A01～A05 及直接回归。
 
@@ -596,7 +596,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] Terra 在独占 RS2 工作树交付干净候选 `868035b`；Sol 独立完成一次深审，契约、强制门禁、RS1/RS2 正向 E2E 全绿，但两条真实浏览器阴性反例属 A 类，裁决 `CHANGES_REQUIRED`。
 - [x] Terra 按 R1 提示词交付干净候选 `179231c`；Sol 只复核 A01/A02 和直接回归，原阴性反例均通过，独立契约/强制根门禁与 Chromium 27/27 全绿，裁决 `PASS / REVIEWED / FEATURE-COMPLETE CANDIDATE`。
 - [x] 用户确认 RS2 UX R2 手感；主持人将 `7ad5002` 以 `9eb226a` 本地合入 main，合并后冻结契约、强制无缓存根门禁和 RS1/RS2/视觉无障碍 Chromium 27/27 全绿。RS2 正式 `PASS / MERGED / FEATURE-COMPLETE`。
-- [ ] RS3 专属工作树已从 `main@0a022e7` 创建且基线验证通过；现在只等用户把 `RS3-Resume-Studio-Templates-Implementation-Prompt.md` 发给 Kimi K3。Kimi 完成后停在候选；独立复审前不合并、不启动 RS4。
+- [ ] 用户明确指定 RS3 续作模型；在指定前只读保留 `JDLENS-V2-resume-studio-rs3` 的 42 路径未提交草稿。续作模型必须从现状继续，先关闭 3 个红色 RS3 浏览器用例，再补全证据、报告、原子提交和清洁门禁；独立复审前不合并、不启动 RS4。
 - [ ] 用户处置不再用于本地 M5 的远端 PAT（建议立即 Revoke）；`JDLENS-V2-frontend-m4` 历史只读工作树清理仍需用户授权。
 - [x] 预生成 `M4-Frontend-Execution-Prompt.md`（F10 投递管理纯本地 + F11 面试准备 API-09~12 对 Mock），登记索引；待 M3 合并、main 前进后派发给远端 agent。
 - [ ] `RELEASE-READY` 前置：在有 Docker 的环境执行 Backend M5 容器 smoke（镜像构建、Compose、只读 rootfs、tmpfs、SSE、SIGTERM）。
@@ -669,6 +669,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 简历工作台重建设计合同：`docs/plans/2026-09-14-resume-studio-redesign.md`
 - Kimi D1 视觉设计唯一提示词：`docs/prd-v2/D1-Resume-Studio-Visual-Design-Prompt.md`
 - 主持人交接文档（Kimi K3 → GPT，2026-09-10）：`docs/prd-v2/HANDOVER-2026-09-10-KimiK3-to-GPT.md`
+- 主持人交接文档（GPT 当前会话 → 新主持人会话，2026-09-29）：`docs/prd-v2/HANDOVER-2026-09-29-GPT-to-New-Host.md`
 - Backend M5 执行提示词：`docs/prd-v2/M5-Backend-Execution-Prompt.md`
 - Backend M5 首轮集成复审：`docs/prd-v2/M5-Backend-Integration-Review.md`
 - Backend M5 一次性定向返修提示词：`docs/prd-v2/M5-Backend-Rework-Prompt-R1.md`
@@ -905,3 +906,10 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 合并后真实 main 通过冻结契约 12 APIs / 107 schemas / 118 fixtures 与 breaking check；`TURBO_FORCE=true pnpm run check` 的 lint/typecheck/test/test:contract/build 全部成功且 0 cached（Web 422/422、API 91/91、API contract 49/49）；按正确顺序重建 E2E 后 RS1/RS2/视觉无障碍 Chromium 27/27 通过，`git diff --check` 和工作区清洁。RS2 正式关闭为 `PASS / REVIEWED / USER VISUAL APPROVED / MERGED / FEATURE-COMPLETE`，未 push、部署或发布。
 - 依据既定路线生成 Kimi K3 的 `RS3-Resume-Studio-Templates-Implementation-Prompt.md`：只实现 D1 已批准的十五套生产模板、旧六 ID 兼容、同一分页/PDF路径和质量矩阵；不重做 RS1/RS2，不碰冻结契约、后端、共享包、锁文件、UAT-A01、RS4 或发布。
 - 从 `main@0a022e7` 创建 `codex/resume-studio-rs3` / `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs3` 交 Kimi K3 独占；`pnpm install --frozen-lockfile --offline` 成功且未改锁文件，冻结契约 12/107/118 与 breaking check 通过，`TURBO_FORCE=true pnpm run check` 全阶段成功且 0 cached，工作树干净。提示词已回填精确起点；当前停在 `PREPARED / WAITING FOR KIMI START`，未 push、部署、发布或启动 RS4。
+
+### 2026-09-29
+
+- 用户报告 Kimi 额度耗尽并要求盘点 RS3、准备新主持人会话交接。主持人按恢复协议核对 `main@7cf9281`、远端与十一个登记工作树；除 RS3 外全部干净。RS3 仍在起点 `0a022e7`，无新增提交，但有 42 个未提交路径（23 tracked、19 untracked），全部位于允许的 `apps/web/**`，禁区零改动；交付报告不存在，因此状态是进行中草稿而不是候选。
+- 只读代码盘点确认十五正式模板注册与组件、六旧 ID 兼容映射、共享渲染原语、RenderModel 扩展、选择器接入、网格分页测量和 99 项模板单测已写出。主持人未改动这些 tracked 源码；独立诊断通过 Web lint、typecheck、478/478 单测、production build 和 build:e2e。
+- 新建的 RS3 Chromium 草稿实际为 3/6：十五模板 A4 屏幕/打印截图、同衡单语降级、PDF A4/Letter 通过；Letter/密度夹具断言名不一致、同衡双语期望 2 页但实际 1 页、作品辑期望跨页但实际 1 页失败。诊断产生 31 张 ignored `test-results/rs3-artifacts` 图片，不算正式交付证据。未运行强制根门禁、冻结契约或全量 Playwright；没有提交、合并、push、RS4、部署或发布。
+- 新交接快照写入 `HANDOVER-2026-09-29-GPT-to-New-Host.md`。在用户指定续作模型前，RS3 工作树只读保留；禁止 reset/clean/stash、代替 Kimi 提交、合并、push 或启动 RS4。独立的后端 `UAT-A01` 仍未关闭。
