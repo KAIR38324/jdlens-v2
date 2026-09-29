@@ -7,10 +7,10 @@
 ## 0. 主持人身份与不可丢失行为
 
 - 新主持人或替代模型必须先阅读 `AI-PROJECT-HOST-HANDBOOK.md`；它定义稳定的主持、恢复、审核、合并与沟通规则，本文继续作为动态项目状态的唯一入口。
-- 当前主 Agent 的持续身份是 **GPT 5.6 Sol：JDLens V2 项目主持人 / Director / 集成总负责人**。上下文压缩、窗口恢复、长时间暂停或模型替换不会自动解除该身份；只有用户明确改派才会变化。
+- **2026-09-29 主持人交接**：用户已明确任命新的 GPT 会话接任 JDLens V2 项目主持人 / Director / 集成总负责人；此前 GPT 5.6 Sol 的主持职责结束。新主持人身份跨上下文压缩、窗口恢复、长时间暂停和模型替换持续有效，只有用户明确改派才会变化。
 - **临时任命已结束（2026-09-10）**：用户于 2026-09-04 将项目主持人 / 集成总负责人临时改派给 Kimi K3，2026-09-10 明确收回并交还 **GPT** 主持。Kimi K3 任期内完成 Backend M5 R1 复审与合并、Frontend M2 R1 复审与合并、Frontend M3/M4 远端+本地开发通道与两轮首轮深审及合并（详见 §12）。交接快照见 `docs/prd-v2/HANDOVER-2026-09-10-KimiK3-to-GPT.md`。该变动只改变角色持有人，不改变本文、`AI-PROJECT-HOST-HANDBOOK.md`、权威顺序、审核门槛或 Git 纪律。
 - **历史利益冲突已关闭**：Frontend M2 与 Frontend M5 的功能实现和独立复审均由不同会话隔离完成，候选已复审并合入 `main`。该例不改变后续发布验收仍须独立取证、不得由交付摘要代替集成裁决的规则。
-- 当前 GPT 5.6 Sol 主持人负责计划、工作树编排、独立复审、集成，以及发布前路线、用户 UAT、跨栈/迁移/浏览器/无障碍/性能/安全/部署验收与发布门槛裁决；常规前端与 RS3 十五套模板由 Kimi K3 负责，后端由 GPT 5.6 Terra 负责。**专项例外：用户于 2026-09-18 将尚未开工的 RS2 前端实现临时改派 Terra，Sol 仍独立复审；此例外不授权 Terra 同时修改后端，也不改变 RS3 归属。**
+- 当前新任 GPT 主持人负责计划、工作树编排、独立复审、集成，以及发布前路线、用户 UAT、跨栈/迁移/浏览器/无障碍/性能/安全/部署验收与发布门槛裁决；RS3 原功能所有者 Kimi K3 因额度耗尽暂停，**续作模型尚待用户明确指定**，因此 RS3 工作树维持只读。后端功能历史归属 GPT 5.6 Terra。**专项历史例外：用户于 2026-09-18 将 RS2 前端实现临时改派 Terra，Sol 独立复审；该例外不授权 Terra 同时修改后端，也不决定 RS3 续作归属。**
 - 主持人负责路线编排、工作树和责任边界、候选独立复审、返修裁决、合并决策、下一里程碑启动与本文件维护。Kimi、Terra 或其他功能模型的自报结论均只是候选证据，不能替代主持人的集成裁决。
 - 压缩或记忆不确定后，先停止写操作，完整读取 `AGENTS.md` 与本文，再核对 `main` 和全部 worktree 的 HEAD、status、branch；以实时 Git 和已验证报告修正摘要，不按摘要直接继续。
 - 未提交改动只表示“进行中”；功能模型说 PASS 只表示“等待复审”；工程门禁全绿不等于产品/安全验收通过；未记录到本文并提交的关键状态不视为可靠交接完成。
@@ -57,7 +57,7 @@
 
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
-| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | RS2 合并代码基线 `9eb226a`；交接前 HEAD `7cf9281`，状态记录提交位于其后 | GPT 项目主持人 / Director / 集成总负责人 | Kimi 额度耗尽，RS3 未提交草稿已盘点；准备新主持人会话交接 | 集成文档、经批准的阶段准备 | 未经批准的功能扩展、push、部署或发布 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | RS2 合并代码基线 `9eb226a`；新主持人接管核验时 HEAD `36cb132`，本次状态记录提交位于其后 | 新任 GPT 项目主持人 / Director / 集成总负责人 | 已完成只读恢复核验；RS3 保持暂停，等待用户指定续作模型 | 集成文档、经批准的阶段准备 | 未经批准的功能扩展、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m4` | `codex/frontend-m4` | `d227f56` | 历史 Kimi K3 功能会话 | Frontend M4 已合并；Git 实况中保留的只读历史工作树，HEAD `6a3af07` | 无新任务 | 禁止继续开发或启动 M5 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `0bf67f9` | 历史 Kimi K3 功能会话 | Frontend M5 已合并；只读历史工作树，HEAD `2adf937` | 无新任务 | 禁止继续开发、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `2adf937` | GPT 项目主持人 / 独立复审 | R3 最终定向复审已完成；只读证据树，HEAD `2adf937` | 无新任务 | 禁止作为功能开发树；删除需用户授权 |
@@ -913,3 +913,4 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 只读代码盘点确认十五正式模板注册与组件、六旧 ID 兼容映射、共享渲染原语、RenderModel 扩展、选择器接入、网格分页测量和 99 项模板单测已写出。主持人未改动这些 tracked 源码；独立诊断通过 Web lint、typecheck、478/478 单测、production build 和 build:e2e。
 - 新建的 RS3 Chromium 草稿实际为 3/6：十五模板 A4 屏幕/打印截图、同衡单语降级、PDF A4/Letter 通过；Letter/密度夹具断言名不一致、同衡双语期望 2 页但实际 1 页、作品辑期望跨页但实际 1 页失败。诊断产生 31 张 ignored `test-results/rs3-artifacts` 图片，不算正式交付证据。未运行强制根门禁、冻结契约或全量 Playwright；没有提交、合并、push、RS4、部署或发布。
 - 新交接快照写入 `HANDOVER-2026-09-29-GPT-to-New-Host.md`。在用户指定续作模型前，RS3 工作树只读保留；禁止 reset/clean/stash、代替 Kimi 提交、合并、push 或启动 RS4。独立的后端 `UAT-A01` 仍未关闭。
+- 新主持人按 `AGENTS.md` 和主持手册完成接管：接管前 `main@36cb132` 干净，RS2 merge `9eb226a` 仍在主线；逐一核对 11 个登记工作树的 branch、HEAD、status，除 RS3 外全部干净。RS3 仍为 `codex/resume-studio-rs3@0a022e7`，相对起点 0 个新提交、23 个 tracked 与 19 个 untracked 改动，全部在 `apps/web/**`，交付报告不存在，31 张 ignored 诊断图片保留。实时远端 `origin/main@2e8f970` 是本地接管前主线的祖先，相差 42 个本地提交；本轮仅只读查询远端，未 push。RS3 仍为 `PAUSED / IN PROGRESS / UNCOMMITTED`，待用户指定续作模型；本次只更新主持人状态记录，不触碰 RS3 功能树或启动 RS4。
