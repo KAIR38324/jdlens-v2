@@ -1,9 +1,9 @@
-import { AtsTemplate } from "./templates/AtsTemplate";
-import { EngineeringTemplate } from "./templates/EngineeringTemplate";
-import { ConsultingTemplate } from "./templates/ConsultingTemplate";
-import { CampusAcademicTemplate } from "./templates/CampusAcademicTemplate";
-import { CreativeProductTemplate } from "./templates/CreativeProductTemplate";
-import { InternationalBilingualTemplate } from "./templates/InternationalBilingualTemplate";
+import { FALLBACK_COMPONENT, TEMPLATE_COMPONENTS } from "./templates/registry";
+import {
+  isLegacyTemplateId,
+  isOfficialTemplateId,
+  resolveTemplateId,
+} from "../_lib/templates";
 import type { RenderModel } from "../_lib/render/model";
 
 /** Warn once per unknown id instead of on every render. */
@@ -12,31 +12,31 @@ const warnedUnknownTemplates = new Set<string>();
 function warnUnknownTemplate(id: string) {
   if (warnedUnknownTemplates.has(id)) return;
   warnedUnknownTemplates.add(id);
-  console.warn(`[ResumePaper] 未知模板 "${id}"，已回退到 template-ats 渲染。`);
+  console.warn(`[ResumePaper] 未知模板 "${id}"，已回退到墨线 ATS（inkline-ats）渲染。`);
+}
+
+const notedLegacyTemplates = new Set<string>();
+
+function noteLegacyTemplate(id: string, resolved: string) {
+  if (notedLegacyTemplates.has(id)) return;
+  notedLegacyTemplates.add(id);
+  console.info(`[ResumePaper] 旧模板 ID "${id}" 经兼容映射渲染为 "${resolved}"；存储值未被修改。`);
 }
 
 /**
- * Renders the template body for a known templateId. Unknown ids fall back to
- * the ATS single-column template with a console warning — never a crash.
+ * Renders the template body for any templateId (official / legacy / unknown).
+ * Legacy ids resolve through the single compatibility map in _lib/templates;
+ * unknown ids fall back to the default template with a console warning — never
+ * a crash, never silent content loss.
  */
 export function TemplateBody({ model }: { model: RenderModel }) {
-  switch (model.templateId) {
-    case "template-ats":
-      return <AtsTemplate model={model} />;
-    case "template-engineering":
-      return <EngineeringTemplate model={model} />;
-    case "template-consulting":
-      return <ConsultingTemplate model={model} />;
-    case "template-campus-academic":
-      return <CampusAcademicTemplate model={model} />;
-    case "template-creative-product":
-      return <CreativeProductTemplate model={model} />;
-    case "template-international-bilingual":
-      return <InternationalBilingualTemplate model={model} />;
-    default:
-      warnUnknownTemplate(model.templateId);
-      return <AtsTemplate model={model} />;
+  const resolved = resolveTemplateId(model.templateId);
+  if (!isOfficialTemplateId(model.templateId)) {
+    if (isLegacyTemplateId(model.templateId)) noteLegacyTemplate(model.templateId, resolved);
+    else warnUnknownTemplate(model.templateId);
   }
+  const Component = TEMPLATE_COMPONENTS[resolved] ?? FALLBACK_COMPONENT;
+  return <Component model={model} />;
 }
 
 /** A4 / Letter dimensions in mm (CSS-native units, exact for print). */

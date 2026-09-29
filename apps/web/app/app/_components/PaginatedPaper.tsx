@@ -22,6 +22,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { TemplateBody } from "./ResumePaper";
+import { getTemplate } from "../_lib/templates";
 import type { RenderModel } from "../_lib/render/model";
 import {
   DENSITY_SPEC,
@@ -58,6 +59,7 @@ interface MeasuredElUnit {
   headerHeight?: number;
   entries?: Array<{ id: string; height: number; el: HTMLElement }>;
   columns?: MeasuredElUnit[][];
+  synchronizeColumns?: boolean;
   el: HTMLElement;
 }
 
@@ -80,7 +82,7 @@ function marginBox(el: HTMLElement): number {
 }
 
 function measureSection(el: HTMLElement, id: string): MeasuredElUnit {
-  const list = el.querySelector(":scope > ol");
+  const list = el.querySelector(":scope > ol") as HTMLElement | null;
   const items = list ? Array.from(list.querySelectorAll(":scope > li")) : [];
   if (items.length === 0 || !list) {
     return { id, kind: "block", height: marginBox(el), el };
@@ -89,6 +91,25 @@ function measureSection(el: HTMLElement, id: string): MeasuredElUnit {
   // 标题区 = section 盒高 − 列表盒高（含 ol 自身的 margin-top，克隆体保留该类，
   // 因此切片页渲染高度与模型 placedHeight 一致）
   const headerHeight = Math.max(0, px(el) - listBox.height);
+  const listStyle = getComputedStyle(list);
+  // 网格列表（作品辑两列卡片等）：li 按 border-box + 行距测量——位置增量法在
+  // 网格下会因同行 li 同 top 而得到 0 高；行距计入每条目（末行多估一行距，
+  // 方向安全：只会提前分页，不会溢出）。
+  const isGrid = (listStyle.display ?? "").indexOf("grid") >= 0;
+  if (isGrid) {
+    const rowGap = parseFloat(listStyle.rowGap || listStyle.gap) || 0;
+    return {
+      id,
+      kind: "section",
+      height: marginBox(el),
+      headerHeight,
+      entries: items.map((li, index) => {
+        const liEl = li as HTMLElement;
+        return { id: `${id}#${index}`, height: marginBox(liEl) + rowGap, el: liEl };
+      }),
+      el,
+    };
+  }
   // 条目高度用列表内的位置增量测量：精确包含 space-y 条目间距等折叠外边距，
   // 避免累加 border-box 高度时低估切片占用
   const entries = items.map((li, index) => {
@@ -122,6 +143,7 @@ function measureChildren(container: HTMLElement, prefix: string): MeasuredElUnit
         columns: Array.from(el.children).map((col, colIndex) =>
           measureChildren(col as HTMLElement, `${id}c${colIndex}_`),
         ),
+        synchronizeColumns: el.dataset.synchronizeColumns === "true",
         el,
       };
     }
@@ -306,6 +328,7 @@ export function PaginatedPaper({
         headerHeight: u.headerHeight,
         entries: u.entries?.map((e) => ({ id: e.id, height: e.height })),
         columns: u.columns?.map((col) => col.map(toCore)),
+        synchronizeColumns: u.synchronizeColumns,
       });
       const result = paginate(units.map(toCore), capacity);
 
@@ -377,6 +400,26 @@ export function PaginatedPaper({
       });
 
       sheetsHost.replaceChildren(...sheets);
+
+      // 模板页脚（析策等）：每页注入「第 X 页 / 共 Y 页」。页脚放在纸张下页边距
+      // 区域内（绝对定位，不进入版心测量与边界校验），打印路径随纸张输出。
+      if (getTemplate(model.templateId)?.pageFooter) {
+        sheets.forEach((sheet, index) => {
+          const footer = document.createElement("div");
+          footer.textContent = `第 ${index + 1} 页 / 共 ${sheets.length} 页`;
+          footer.setAttribute("aria-hidden", "true");
+          footer.style.cssText = [
+            "position: absolute",
+            "bottom: 4mm",
+            `right: ${padHMm}mm`,
+            "font-size: 2.2mm",
+            "line-height: 1.2",
+            "letter-spacing: 0.08em",
+            "color: #8a919c",
+          ].join(";");
+          sheet.appendChild(footer);
+        });
+      }
 
       // 最终可见边界校验：把模板实际行高/外间距/栅格效果等未纳入测量的因素兜住。
       // 注意不能用 scrollHeight：固定高度的 flex 容器（article 为 h-full flex-col）

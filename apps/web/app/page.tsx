@@ -161,7 +161,7 @@ export default function LandingPage() {
                   />
                 </div>
                 <figcaption className="mt-3 text-xs text-ink-soft">
-                  示例 · 克制单栏（ATS 友好，文本提取顺序与视觉一致）
+                  示例 · 墨线 ATS（ATS 友好，文本提取顺序与视觉一致）
                 </figcaption>
               </figure>
               <figure>
@@ -174,7 +174,7 @@ export default function LandingPage() {
                   />
                 </div>
                 <figcaption className="mt-3 text-xs text-ink-soft">
-                  示例 · 研发双栏（信息密度更高，适合技术研发岗位）
+                  示例 · 技档清单（信息密度更高，适合技术研发岗位）
                 </figcaption>
               </figure>
             </div>

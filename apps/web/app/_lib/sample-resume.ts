@@ -60,7 +60,7 @@ export const SAMPLE_PRESENTATION: Pick<
   ResumePresentation,
   "templateId" | "paper" | "sectionOrder" | "hiddenSections"
 > = {
-  templateId: "template-ats",
+  templateId: "inkline-ats",
   paper: "A4",
   sectionOrder: ["work", "projects", "education", "skills", "certifications", "awards", "languages"],
   hiddenSections: [],
@@ -68,5 +68,5 @@ export const SAMPLE_PRESENTATION: Pick<
 
 export const SAMPLE_PRESENTATION_ENGINEERING: typeof SAMPLE_PRESENTATION = {
   ...SAMPLE_PRESENTATION,
-  templateId: "template-engineering",
+  templateId: "stack-ledger",
 };

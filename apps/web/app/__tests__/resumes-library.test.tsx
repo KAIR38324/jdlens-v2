@@ -217,7 +217,7 @@ describe("简历资产库（F04）", () => {
     expect(await screen.findByText("主母版")).toBeTruthy();
     expect(screen.getByText("母版")).toBeTruthy();
     expect(screen.getByText(/完整度/)).toBeTruthy();
-    expect(screen.getByText("克制单栏")).toBeTruthy();
+    expect(screen.getByText("墨线 ATS")).toBeTruthy();
   });
 
   it("搜索命中过滤列表；无结果时可一键清除", async () => {

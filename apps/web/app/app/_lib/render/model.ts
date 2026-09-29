@@ -18,6 +18,10 @@ export interface RenderEntry {
   dateRange?: string;
   bullets: string[];
   keywords: string[];
+  /** 原始日期（由统一 ResumeContent 派生），供需要 locale 日期格式的模板使用。 */
+  startDate?: PartialDate | null;
+  endDate?: PartialDate | null;
+  current?: boolean;
 }
 
 export interface RenderSection {
@@ -34,8 +38,23 @@ export interface RenderModel {
   contact: string[];
   summary: string;
   sections: RenderSection[];
+  /** 求职意向（源自 content.targetRoles，不虚构）。 */
+  targetRoles: string[];
+  /**
+   * 由现有字段实时计算的统计（RS3 06 领御等模板的速览带）。
+   * 全部可追溯；没有数据时为 null/0，模板据此隐藏对应单元。
+   */
+  facts: RenderFacts;
   paper: "A4" | "Letter";
   templateId: string;
+}
+
+export interface RenderFacts {
+  /** 从业年限（最早工作开始 → 最新结束/至今；无日期条目时为 null）。 */
+  workYears: number | null;
+  workCount: number;
+  projectCount: number;
+  languageCount: number;
 }
 
 const SECTION_TITLES: Record<string, string> = {
@@ -71,7 +90,27 @@ function toRenderEntry(entry: Entry): RenderEntry {
     ...(formatDateRange(entry) ? { dateRange: formatDateRange(entry) } : {}),
     bullets: entry.bullets.filter((line) => line.trim().length > 0),
     keywords: (entry.keywords ?? []).filter((word) => word.trim().length > 0),
+    startDate: entry.startDate ?? null,
+    endDate: entry.endDate ?? null,
+    current: entry.current,
   };
+}
+
+/** 从业年限：最早 start → 最新 end/current（月精度，年向下取整至少 1）。 */
+function computeWorkYears(work: ResumeContent["work"], now: Date): number | null {
+  const nowDate: PartialDate = { year: now.getFullYear(), month: now.getMonth() + 1 };
+  const spans = work
+    .map((entry) => {
+      if (!entry.startDate?.year) return null;
+      const start = entry.startDate.year * 12 + (entry.startDate.month ?? 1) - 1;
+      const endDate = entry.current ? nowDate : entry.endDate;
+      if (!endDate?.year) return null;
+      const end = endDate.year * 12 + (endDate.month ?? 12) - 1;
+      return end >= start ? end - start : null;
+    })
+    .filter((months): months is number => months !== null);
+  if (spans.length === 0) return null;
+  return Math.max(1, Math.floor(Math.max(...spans) / 12));
 }
 
 function sectionEntries(content: ResumeContent, sectionId: string): RenderEntry[] {
@@ -138,6 +177,13 @@ export function buildRenderModel(
     contact,
     summary: basics.summary,
     sections,
+    targetRoles: content.targetRoles ?? [],
+    facts: {
+      workYears: hidden.has("work") ? null : computeWorkYears(content.work, new Date()),
+      workCount: hidden.has("work") ? 0 : content.work.length,
+      projectCount: hidden.has("projects") ? 0 : content.projects.length,
+      languageCount: hidden.has("languages") ? 0 : (content.languages ?? []).length,
+    },
     paper: presentation.paper === "Letter" ? "Letter" : "A4",
     templateId: presentation.templateId,
   };

@@ -17,6 +17,7 @@ import {
   TEMPLATES,
   atsRiskNotice,
   getTemplate,
+  resolveTemplateId,
   templateMetaLine,
 } from "../../../../_lib/templates";
 import { buildRenderModel } from "../../../../_lib/render/model";
@@ -406,7 +407,7 @@ export function EditorClient() {
             <select
               aria-label="模板"
               className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
-              value={draft.presentation.templateId}
+              value={resolveTemplateId(draft.presentation.templateId)}
               onChange={(event) => runCommand(createTemplateCommand(event.target.value))}
             >
               {TEMPLATES.map((t) => (

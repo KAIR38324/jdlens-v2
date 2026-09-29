@@ -143,6 +143,17 @@ describe("paginate 单栏分配", () => {
 });
 
 describe("paginate 双栏（列嵌套流）", () => {
+  it("双语镜像把较短栏的完整尾节移到续页，保留全部条目", () => {
+    const left = [section("zh-work", 10, [120, 120, 120]), section("zh-languages", 10, [30])];
+    const right = [section("en-work", 10, [100, 100, 100, 100, 100]), section("en-languages", 10, [30])];
+    const r = paginate([{ id: "twin", kind: "columns", height: 0, columns: [left, right], synchronizeColumns: true }], 300);
+    expect(r.pageCount).toBe(3);
+    expect(r.pages[2]!.columns?.[0]?.map((c) => c.unit.id)).toContain("zh-languages");
+    expect(r.pages[2]!.columns?.[1]?.length).toBeGreaterThan(0);
+    expect(r.pages.flatMap((p) => p.columns?.[0] ?? []).flatMap((c) => c.entryIds)).toEqual([
+      "zh-work-e1", "zh-work-e2", "zh-work-e3", "zh-languages-e1",
+    ]);
+  });
   it("首页共享剩余容量，主列溢出时续页延续，短列续页为空", () => {
     const rail = section("skills", 20, [50, 50]);
     const main = section("work", 20, [200, 200, 200, 200]);
