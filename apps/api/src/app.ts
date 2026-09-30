@@ -128,6 +128,7 @@ function buildAppInternal(options: AppOptions): JdlensApp {
       vary: "origin",
       "access-control-allow-methods": "GET, POST, OPTIONS",
       "access-control-allow-headers": "Accept, Authorization, Content-Type, X-Contract-Version, X-Request-Id",
+      "access-control-expose-headers": "X-Contract-Version, X-Request-Id",
       "access-control-max-age": "600",
     };
   };

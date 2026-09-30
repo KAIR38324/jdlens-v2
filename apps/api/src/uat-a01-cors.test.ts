@@ -10,6 +10,7 @@ import { defaultRuntimeConfig } from "./runtime.js";
 
 const allowedOrigin = "https://app.example.test";
 const deniedOrigin = "https://attacker.example.test";
+const exposedHeaders = "X-Contract-Version, X-Request-Id";
 const requestId = "11111111-1111-4111-8111-111111111111";
 const fixtureRoot = resolve(import.meta.dirname, "../../../packages/contracts/fixtures/v2");
 const fixture = (api: string, name: string): any => JSON.parse(readFileSync(resolve(fixtureRoot, api, name), "utf8"));
@@ -59,12 +60,18 @@ test("UAT-A01 real HTTP SSE keeps exact CORS policy across all raw writer famili
         assert.equal(response.headers.get("vary"), origin === allowedOrigin ? "origin" : null, `${api}/${origin}`);
         assert.equal(response.headers.get("access-control-allow-methods"), origin === allowedOrigin ? "GET, POST, OPTIONS" : null);
         assert.equal(response.headers.get("access-control-allow-headers"), origin === allowedOrigin ? "Accept, Authorization, Content-Type, X-Contract-Version, X-Request-Id" : null);
+        assert.equal(response.headers.get("access-control-expose-headers"), origin === allowedOrigin ? exposedHeaders : null, `${api}/${origin}`);
         assert.equal(response.headers.get("access-control-allow-credentials"), null);
         const parsed = events(body);
         assert.deepEqual(parsed.map((event) => event.type), ["started", "progress", "failed"], api);
         parsed.forEach((event) => validator.assert(schema, event));
         assert.equal(parsed.at(-1)?.error.code, "PROVIDER_UNAVAILABLE", api);
       }
+      const jsonResponse = await send(api, path, allowedOrigin, "application/json");
+      assert.equal(jsonResponse.status, 503, api);
+      assert.equal(jsonResponse.headers.get("access-control-expose-headers"), exposedHeaders, api);
+      assert.equal(jsonResponse.headers.get("x-contract-version"), "2.0.0", api);
+      assert.equal((await jsonResponse.json()).error.code, "PROVIDER_UNAVAILABLE", api);
     }
 
     const json = await send("api-02", routes[0][1], allowedOrigin, "application/json");
@@ -73,8 +80,10 @@ test("UAT-A01 real HTTP SSE keeps exact CORS policy across all raw writer famili
     assert.equal((await json.json()).error.code, "PROVIDER_UNAVAILABLE");
     const deniedJson = await send("api-02", routes[0][1], deniedOrigin, "application/json");
     assert.equal(deniedJson.headers.get("access-control-allow-origin"), null);
+    assert.equal(deniedJson.headers.get("access-control-expose-headers"), null);
     const originlessJson = await send("api-02", routes[0][1], undefined, "application/json");
     assert.equal(originlessJson.headers.get("access-control-allow-origin"), null);
+    assert.equal(originlessJson.headers.get("access-control-expose-headers"), null);
     const health = await fetch(`${base}/health/ready`, { headers: { origin: allowedOrigin } });
     assert.equal(health.status, 200);
     assert.equal(health.headers.get("access-control-allow-origin"), allowedOrigin);
@@ -91,6 +100,7 @@ test("UAT-A01 real HTTP allowed SSE success preserves completed terminal", async
     const response = await fetch(`${base}/api/v2/ai/resume-fields:assist`, { method: "POST", headers: { origin: allowedOrigin, accept: "text/event-stream", "content-type": "application/json", authorization: "Bearer synthetic-key", "x-request-id": requestId }, body: JSON.stringify(fixture("api-02", "success.request.json")) });
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("access-control-allow-origin"), allowedOrigin);
+    assert.equal(response.headers.get("access-control-expose-headers"), exposedHeaders);
     const parsed = events(await response.text());
     assert.deepEqual(parsed.map((event) => event.type), ["started", "progress", "partial", "completed"]);
     assert.equal(parsed.at(-1)?.data.candidates.length, success.data.candidates.length);
