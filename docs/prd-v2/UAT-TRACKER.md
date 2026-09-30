@@ -13,7 +13,7 @@
 
 ## UAT-A01：跨域 SSE 响应缺少 CORS 头
 
-- 状态：`OPEN / A / SOL REWORK IN PROGRESS`（2026-09-30 派发；功能候选尚未交付，未独立复审）
+- 状态：`OPEN / A / UAT-A01-E1 CHANGES_REQUIRED`（2026-09-30；候选 `9533ebc` 的 raw SSE CORS 头修复已合入 `88f4011`，真实 JD 页面揭示同一路径的响应头暴露缺口；见 `UAT-A01-Backend-Integration-Review.md`）
 - 返修工作树：`C:\Users\KAIR\.codex\worktrees\uat-a01-sse-cors\JDLENS-V2`，分支 `codex/uat-a01-sse-cors`，起点 `38070b2`；执行提示词 `UAT-A01-Backend-SSE-CORS-Rework-Prompt.md`，GPT-6 Sol 专用对话 `01a0efe4-664a-7a42-bd7a-09d34550b894`。
 - 首次发现：2026-09-11，JD 详情页运行 API-06 分析。
 - 用户可见现象：先在 Mock 启动模式出现 `STREAM_INCOMPLETE`；切换真实本地 API 后显示 `NETWORK / Failed to fetch`。
@@ -23,6 +23,7 @@
 - 影响面：API-02、API-04、API-06、API-07、API-08、API-09～12 的跨域 SSE 路径；同源反代不受该浏览器 CORS 限制。
 - 分级依据：文档明确支持跨域部署，但真实 AI 核心 happy path 在该受支持形态下整体不可用，且服务端结构化错误被错误呈现为网络失败。
 - 关闭标准：所有 SSE 路径在允许 origin 时携带精确 CORS 头；非允许 origin 仍 fail closed；API-06 的真实失败终局在页面显示原结构化错误而非 `NETWORK`；JSON、健康检查、冻结 SSE 契约和无缓存根门禁无回归。
+- E1 直接残留：合成 Provider 的真实浏览器 `fetch` 能在允许 Origin 读取 API-06 的 `failed/PROVIDER_UNAVAILABLE`，禁止 Origin 被浏览器拦截；但真实 JD 页面使用冻结客户端读取 `X-Contract-Version` 时得到 null，界面报 `CONTRACT_VERSION_MISMATCH`。网络原始头是 `2.0.0`，因此需在允许来源的 SSE/JSON 响应暴露该头并保持拒绝来源无许可；重放 JD 页面后才能关闭。九路径 HTTP 正反例、主线冻结契约、零缓存根门禁和 real API smoke 均已通过，但不替代页面反例。
 
 ## UAT-E01：DeepSeek 域名被本机代理 DNS 映射为保留地址
 
