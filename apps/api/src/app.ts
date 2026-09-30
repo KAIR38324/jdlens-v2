@@ -120,18 +120,20 @@ function buildAppInternal(options: AppOptions): JdlensApp {
   const app = Fastify({ logger: false, bodyLimit: 2 * 1024 * 1024, trustProxy: runtime.trustProxy });
   void app.register(multipart, { limits: { files: 1, fields: 1, parts: 2, fileSize: MAX_FILE_BYTES + 1, fieldNameSize: 100, fieldSize: 16 * 1024 } });
 
-  const corsHeaders = (request: FastifyRequest, reply: FastifyReply): boolean => {
+  const corsHeaders = (request: FastifyRequest): Record<string, string> => {
     const origin = request.headers.origin;
-    if (typeof origin !== "string" || !runtime.corsOrigins.includes(origin)) return false;
-    reply.header("access-control-allow-origin", origin).header("vary", "origin");
-    reply.header("access-control-allow-methods", "GET, POST, OPTIONS");
-    reply.header("access-control-allow-headers", "Accept, Authorization, Content-Type, X-Contract-Version, X-Request-Id");
-    reply.header("access-control-max-age", "600");
-    return true;
+    if (typeof origin !== "string" || !runtime.corsOrigins.includes(origin)) return {};
+    return {
+      "access-control-allow-origin": origin,
+      vary: "origin",
+      "access-control-allow-methods": "GET, POST, OPTIONS",
+      "access-control-allow-headers": "Accept, Authorization, Content-Type, X-Contract-Version, X-Request-Id",
+      "access-control-max-age": "600",
+    };
   };
   const release = (request: FastifyRequest): void => { const permit = permits.get(request); if (permit) { permits.delete(request); permit(); } };
   app.addHook("onRequest", async (request, reply) => {
-    corsHeaders(request, reply);
+    reply.headers(corsHeaders(request));
     if (stopping && request.url !== "/health/live") return sendError(validator, requestId(request.headers["x-request-id"]), reply, new ApiError("PROVIDER_UNAVAILABLE"));
     if (request.method === "OPTIONS") {
       if (typeof request.headers.origin === "string" && !runtime.corsOrigins.includes(request.headers.origin)) return reply.code(403).send();
@@ -219,7 +221,7 @@ function buildAppInternal(options: AppOptions): JdlensApp {
       if (!apiKey) throw new ApiError("AI_KEY_MISSING");
       if (accept.includes("text/event-stream")) {
         reply.hijack();
-        reply.raw.writeHead(200, { ...contractHeaders(id), "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache", connection: "keep-alive" });
+        reply.raw.writeHead(200, { ...contractHeaders(id), ...corsHeaders(request), "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache", connection: "keep-alive" });
         writeSse(reply, api02.event(id, streamEventCount++, "started"));
         writeSse(reply, api02.event(id, streamEventCount++, "progress", { progress: { stage: "prepare", completed: 0, total: 1 } }));
         const output = await api02.assist(body, apiKey, abort.controller.signal, prompt);
@@ -312,7 +314,7 @@ function buildAppInternal(options: AppOptions): JdlensApp {
         if (!apiKey) throw new ApiError("AI_KEY_MISSING");
         if (accept.includes("text/event-stream")) {
           reply.hijack();
-          reply.raw.writeHead(200, { ...contractHeaders(id), "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache", connection: "keep-alive" });
+          reply.raw.writeHead(200, { ...contractHeaders(id), ...corsHeaders(request), "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache", connection: "keep-alive" });
           writeSse(reply, aiM2.event(capability, id, streamEventCount++, "started"));
           writeSse(reply, aiM2.event(capability, id, streamEventCount++, "progress", { progress: { stage: progressStage, completed: 0, total: 1 } }));
           const output = await aiM2.run(capability, body, apiKey, abort.controller.signal, prompt);
@@ -361,7 +363,7 @@ function buildAppInternal(options: AppOptions): JdlensApp {
         if (!apiKey) throw new ApiError("AI_KEY_MISSING");
         if (accept.includes("text/event-stream")) {
           reply.hijack();
-          reply.raw.writeHead(200, { ...contractHeaders(id), "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache", connection: "keep-alive" });
+          reply.raw.writeHead(200, { ...contractHeaders(id), ...corsHeaders(request), "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache", connection: "keep-alive" });
           writeSse(reply, aiM3.event(capability, id, streamEventCount++, "started"));
           writeSse(reply, aiM3.event(capability, id, streamEventCount++, "progress", { progress: { stage: progressStage, completed: 0, total: 1 } }));
           const output = await aiM3.run(capability, body, apiKey, abort.controller.signal, prompt);
@@ -401,7 +403,7 @@ function buildAppInternal(options: AppOptions): JdlensApp {
         providerId = invocation.providerId; model = invocation.model; const prompt = aiM4.resolvePrompt(capability, body); promptVersion = prompt.version;
         const apiKey = bearerKey(request.headers.authorization); if (!apiKey) throw new ApiError("AI_KEY_MISSING");
         if (accept.includes("text/event-stream")) {
-          reply.hijack(); reply.raw.writeHead(200, { ...contractHeaders(id), "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache", connection: "keep-alive" });
+          reply.hijack(); reply.raw.writeHead(200, { ...contractHeaders(id), ...corsHeaders(request), "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache", connection: "keep-alive" });
           writeSse(reply, aiM4.event(capability, id, streamEventCount++, "started")); writeSse(reply, aiM4.event(capability, id, streamEventCount++, "progress", { progress: { stage: progressStage, completed: 0, total: 1 } }));
           const output = await aiM4.run(capability, body, apiKey, abort.controller.signal, prompt);
           if (Object.keys(output.partial).length > 0) writeSse(reply, aiM4.event(capability, id, streamEventCount++, "partial", { data: output.partial }));
