@@ -1,10 +1,10 @@
 # UAT-A01-E1 最小返修：允许跨域页面读取冻结契约响应头
 
-> 2026-09-30；同一 UAT-A01 A 类缺陷的直接残留。原 raw SSE CORS 修复 `9533ebc` 已以 `88f4011` 合入 main，真实 JD 页面尚未通过。执行者：原 Sol 后端所有者；工作树/分支/起点由主持人派发时补充。
+> 2026-09-30；同一 UAT-A01 A 类缺陷的直接残留。原 raw SSE CORS 修复 `9533ebc` 已以 `88f4011` 合入 main，真实 JD 页面尚未通过。执行者：原 Sol 后端所有者；唯一工作树 `C:\Users\KAIR\.codex\worktrees\uat-a01-sse-cors\JDLENS-V2`，分支 `codex/uat-a01-sse-cors`，返修起点 `9533ebc52e84100b15cfbdb973a5e212f02e4723`。
 
 ## 必读与边界
 
-读 `AGENTS.md`、PRD、后端 TRD、M0 冻结报告、`UAT-TRACKER.md`、`UAT-A01-Backend-Integration-Review.md`、本提示词和 `packages/contract-client/src/client.ts` 版本校验段。只在主持人新派发的独立工作树修改 `apps/api/**` 与本轮自有交付报告；不碰 Web、contract-client、冻结契约、共享包、根清单/锁文件、主持人文档和其他模型工作树。你不是独自占有仓库，Luna 正在另一棵树测试；不要撤销别人改动。
+读 `AGENTS.md`、PRD、后端 TRD、M0 冻结报告、`UAT-TRACKER.md`、`UAT-A01-Backend-Integration-Review.md`、本提示词和 `packages/contract-client/src/client.ts` 版本校验段。主线已包含原修复，Sol 继续在自己干净的原工作树与原分支做同一问题的 E1 定向返修，不切分支、不 reset/rebase/stash；只修改 `apps/api/**` 与本轮自有交付报告。不碰 Web、contract-client、冻结契约、共享包、根清单/锁文件、主持人文档和其他模型工作树。你不是独自占有仓库，Luna 正在另一棵树测试；不要撤销别人改动。
 
 ## 固定反例与目标
 
