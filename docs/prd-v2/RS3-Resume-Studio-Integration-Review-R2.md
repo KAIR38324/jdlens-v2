@@ -1,6 +1,6 @@
 # RS3 十五套生产模板独立集成复审 R2
 
-> 2026-09-30；固定候选 `codex/resume-studio-rs3@341dac080d2168ba86b542904827719c5a9ae87c`。裁决：**PASS / REVIEWED / FEATURE-COMPLETE CANDIDATE**；用户生产视觉验收及本地合并尚未完成。
+> 2026-09-30；固定候选 `codex/resume-studio-rs3@341dac080d2168ba86b542904827719c5a9ae87c`。独立技术裁决：**PASS / REVIEWED / FEATURE-COMPLETE CANDIDATE**；文末记录用户视觉批准及真实主线合并后的最终状态 **PASS / MERGED**。
 
 ## 复审边界
 
@@ -31,3 +31,11 @@ PDF 与 CSS 屏幕排版保留关键栏目结构和层级，未声称像素级�
 十五套生产模板的长文 A4 联系表位于 `C:\Users\KAIR\.codex\visualizations\2026\09\29\01a0eb2b-f344-73c3-8076-417090a476ad\rs3-15-templates-long-a4.png`。代表性的真实导出 PDF 栅格样本位于 RS3 功能树忽略目录 `apps/web/test-results/rs3-artifacts/pdf-bilingual-page1.png`、`pdf-bilingual-page2.png`、`pdf-portfolio-page1.png`、`pdf-stack-letter.png`。截图和 PDF 样本是本地检查材料，不在 Git 提交中；可执行断言在 Web 单测和 E2E 中。
 
 当前技术结论允许进入用户视觉验收。用户确认十五套**生产实现**及代表 PDF 的视觉效果后，主持人再本地合并候选，并在真实 `main` 复跑冻结契约、强制无缓存根门禁与关键浏览器流程。合并前不启动 RS4，不 push、部署或发布。物理打印、人工屏幕阅读器及跨设备体验仍属于后续发布验收，不冒充本次通过项；独立后端阻塞 `UAT-A01` 未受 RS3 裁决影响。
+
+## 用户视觉批准与真实主线集成
+
+用户于 2026-09-30 查看十五套正式生产模板联系表及代表 PDF 后明确回复“可以合并”。主持人重新核对干净的 `main@e889d27`、干净的功能分支 `codex/resume-studio-rs3@341dac0` 与所有登记工作树，随后无冲突 `--no-ff` 本地合并为 `6d61d43106d8df103e64ecd96394f5d496292374`。first-parent diff 只包含 `apps/web/**` 与 RS3 自有交付报告；冻结契约、后端、扩展、共享包、根清单和锁文件零改动。
+
+在真实合并后 `main` 上，冻结契约 12 API / 107 Schema / 118 fixture 与 breaking check 通过；`TURBO_FORCE=true pnpm run check` 的 lint、typecheck、test、test:contract、build 五阶段全部退出 0 且零缓存（API 单测 91/91、API 契约测试 49/49）；`build:e2e` 通过。清除本机代理后，RS1/RS2/RS3/视觉无障碍 Chromium **35/35** 通过，其中 RS3 8/8，含真实 PDF 导出与双栏/卡片几何断言。`git diff --check` 和主工作区清洁通过。
+
+RS3 正式提升为 **PASS / REVIEWED / USER VISUAL APPROVED / MERGED / FEATURE-COMPLETE**。本次仅本地合并；未 push、部署、发布或启动 RS4。`UAT-A01` 与发布前人工/容器验收仍独立待办。
