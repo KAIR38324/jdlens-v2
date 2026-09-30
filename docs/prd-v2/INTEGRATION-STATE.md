@@ -1,6 +1,6 @@
 # JDLens V2 集成状态与恢复记录
 
-> 最后更新：2026-09-29（Asia/Shanghai）
+> 最后更新：2026-09-30（Asia/Shanghai）
 > 维护者：JDLens V2 集成负责人  
 > 用途：这是会话压缩、窗口切换或模型更换后的**单一项目恢复入口**。它记录事实状态，但不覆盖 PRD、批准的决策日志或冻结契约。
 
@@ -57,15 +57,15 @@
 
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
-| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | RS2 合并代码基线 `9eb226a`；后续状态提交以实时 Git 为准 | 新任 GPT 项目主持人 / Director / 集成总负责人 | RS3 R1 独立复审已裁决 `CHANGES_REQUIRED`；主持人等待 Sol 定向返修候选 | 集成文档、经批准的阶段准备 | 未经批准的功能扩展、push、部署或发布 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | RS2 合并代码基线 `9eb226a`；后续状态提交以实时 Git 为准 | 新任 GPT 项目主持人 / Director / 集成总负责人 | RS3 R2 技术复审 `PASS / REVIEWED`；等待用户查看十五套正式生产模板与代表 PDF 后再决定本地合并 | 集成文档、经批准的阶段准备 | 未经批准的功能扩展、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m4` | `codex/frontend-m4` | `d227f56` | 历史 Kimi K3 功能会话 | Frontend M4 已合并；Git 实况中保留的只读历史工作树，HEAD `6a3af07` | 无新任务 | 禁止继续开发或启动 M5 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `0bf67f9` | 历史 Kimi K3 功能会话 | Frontend M5 已合并；只读历史工作树，HEAD `2adf937` | 无新任务 | 禁止继续开发、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `2adf937` | GPT 项目主持人 / 独立复审 | R3 最终定向复审已完成；只读证据树，HEAD `2adf937` | 无新任务 | 禁止作为功能开发树；删除需用户授权 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` | `codex/resume-studio-design` | `b0beedd` | 历史 Kimi K3 设计会话 | D1 已获用户审美批准并以 `81bc603` 合入 main；原候选 `dabae9b` 工作树保持干净、只读 | 无新任务 | 禁止继续开发、改写原候选、push；删除需用户授权 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs1` | `codex/resume-studio-rs1` | `b936d27` | 历史 Kimi K3 前端功能会话 | RS1 `7b3b8d3` 已以 `4863527` 合入 main；工作树干净、转为只读历史 | 无新任务 | 不得在此启动 RS2/RS3、push、部署、发布；删除需用户授权 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs2` | `codex/resume-studio-rs2` | `659f09d` | 历史 GPT 5.6 Terra RS2 功能会话 | 用户视觉批准后，候选 `7ad5002` 已以 `9eb226a` 合入 main；工作树干净、转只读历史 | 无新任务 | 禁止继续开发、push、部署或发布；删除需用户授权 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs3` | `codex/resume-studio-rs3` | RS3 起点 `0a022e7`；R1 候选 `65151de` | GPT-6 Sol 专用功能对话 `01a0eb35-875a-7a03-9ff8-2cd9aa9d1132` 独占返修 | **R1 CHANGES_REQUIRED / REWORK IN PROGRESS**：原候选两提交且交付时干净；主持人独立反例证实十五模板的应用内 PDF 被统一单栏替代。Sol 已确认并在原功能树返修，当前可能有未提交改动，不视为新候选 | 仅 `apps/web/**` 与 RS3 自有交付报告 | 禁止契约、后端、共享包、扩展、根清单/锁文件、主持人文档、main、push、RS4、部署/发布；不得破坏返修中的未提交改动 |
-| `C:\Users\KAIR\.codex\worktrees\rs3-review\JDLENS-V2` | detached `65151de` | 固定 R1 候选 `65151de` | GPT 集成负责人 / 独立复审 | 隔离评审树；强制根门禁、RS3 Chromium 与 PDF 阴性探针已运行；保留未提交 `rs3-review-pdf-parity.test.ts` 供定向复测 | 评审探针与本地证据 | 禁止作为功能交付树、合并目标或交给 Sol 写入 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs3` | `codex/resume-studio-rs3` | RS3 起点 `0a022e7`；R2 候选 `341dac0` | GPT-6 Sol 专用功能对话 `01a0eb35-875a-7a03-9ff8-2cd9aa9d1132` | **R2 TECHNICAL PASS / WAITING USER VISUAL ACCEPTANCE**：原功能树 `341dac0` 干净；主持人定向复审 A01/B01/B02 全部关闭、门禁与直接回归通过；交付方停止写入 | 仅已授权的 RS3 返修范围；目前无新任务 | 禁止契约、后端、共享包、扩展、根清单/锁文件、主持人文档、main、push、RS4、部署/发布 |
+| `C:\Users\KAIR\.codex\worktrees\rs3-review\JDLENS-V2` | detached `341dac0` | 固定 R2 候选 `341dac0` | GPT 集成负责人 / 独立复审 | 隔离评审树；强制根门禁、Chromium 35/35 与 PDF 阴性探针已运行；仅保留未提交 `rs3-review-pdf-parity.test.ts` | 评审探针与本地证据 | 禁止作为功能交付树、合并目标或交给 Sol 写入 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs1` | `codex/review-resume-studio-rs1` | 候选 `7b3b8d3` + 主持人测试提交，HEAD `dbb8198` | GPT 项目主持人 / 独立复审 | A01/A02 定向复审已完成；干净证据树，不作为功能交付或合并目标 | 无新任务 | 禁止让 Kimi 在此开发、改写原候选、合并或 push |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2` | `codex/review-resume-studio-rs2` | 原候选 `868035b` + 主持人阴性探针 + R1 候选，HEAD `6c4570f` | GPT 项目主持人 / 独立复审 | A01/A02 定向复审完成；干净证据树，不作为功能交付或合并目标 | 只读证据/本地用户预览 | 禁止让 Terra 在此开发、改写原候选、合并或 push |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2-ux` | `codex/review-resume-studio-rs2-ux` | UX R2 候选 `7ad5002` | GPT 项目主持人 / 独立复审 | UX R2 定向复审完成；干净证据树，3102 端口暂供用户验收 | 只读证据/本地用户预览 | 禁止功能开发、改写候选、合并或 push |
@@ -98,9 +98,9 @@
 | Resume Studio D1 | **DESIGN GATE PASS / USER VISUAL APPROVED / MERGED** | 用户看过联系表与压力场景后明确同意审美方向；主持人核对 43 张正式证据图、15 模板四数据集完整性、禁区零改动，整合时剔除候选中的越界/临时调试产物，不改 Kimi 原工作树；以 merge commit `81bc603` 本地合入 main。合并后冻结契约和 `TURBO_FORCE=true pnpm run check` 全绿（全部 0 cached）。D1 是设计批准，生产实现仍按 RS1～RS4 分阶段交付、Sol 独立复审；当前 RS2 Terra 专项例外不改变 D1 审美归属或 RS3 Kimi 归属。UAT-A01 后端阻塞未因此关闭。 |
 | Resume Studio RS1 | **PASS / REVIEWED / MERGED / FEATURE-COMPLETE** | R1 候选 `7b3b8d3` 关闭 A01/A02，以 merge commit `4863527` 本地合入 main；合并后冻结契约、强制无缓存根门禁（0 cached）、RS1 Chromium 15/15 及主工作区清洁均通过。加载期短暂版式闪动记为非阻断 RS1-B01。见 `RS1-Resume-Studio-Integration-Review-R2.md`。RS2 已准备，RS3 尚未启动；UAT-A01 后端阻塞仍独立存在。 |
 | Resume Studio RS2 | **PASS / REVIEWED / USER VISUAL APPROVED / MERGED / FEATURE-COMPLETE** | 用户于 2026-09-21 确认 UX R2 手感，主持人将 Terra 候选 `7ad5002` 以 merge commit `9eb226a` 本地合入 main。合并后冻结契约 12/107/118、`TURBO_FORCE=true pnpm run check` 全阶段成功且 0 cached、RS1/RS2/视觉无障碍 Chromium 27/27、`git diff --check` 与主工作区清洁全部通过。见 `RS2-Resume-Studio-Integration-Review-R3.md`。RS3 可从该已验证基线启动；UAT-A01 后端阻塞仍独立待办。 |
-| Resume Studio RS3 | **R1 CHANGES_REQUIRED / SOL REWORK IN PROGRESS** | Sol 交付干净候选 `65151de`，十五模板生产预览与 8 项 RS3 Chromium 定向检查通过；独立复跑冻结契约与强制无缓存根门禁通过（Web 481/481）。但独立阴性探针证实“同衡/作品辑”虽在屏幕/打印呈现不同双栏，应用内 PDF 布局却完全相同，违反本轮模板 Token 一致要求，记 `RS3-A01`；旧 M4 证据漂移与从业年限口径记 B01/B02。裁决和关闭条件见 `RS3-Resume-Studio-Integration-Review-R1.md`。Sol 已收到返修要求并确认 A01；返修候选未交付，不能合并、启动 RS4、push 或发布。 |
+| Resume Studio RS3 | **PASS / REVIEWED / FEATURE-COMPLETE CANDIDATE / WAITING USER VISUAL ACCEPTANCE** | Sol 返修候选 `341dac0` 干净；主持人原 PDF 阴性探针从 R1 的 1/1 失败转为 1/1 通过，真实 PDF 保留同衡双栏、作品辑并排卡片与技档侧栏；B01 旧 M4 证据零漂移，B02 跨段年限口径已修。独立冻结契约、强制无缓存根门禁、定向单测 117/117、RS1/RS2/RS3/视觉无障碍 Chromium 35/35 全部通过；十五套长文 A4 联系表已备供用户查看。详见 `RS3-Resume-Studio-Integration-Review-R2.md`。用户视觉确认前不合并、不启动 RS4、push 或发布。 |
 
-`CHANGES_REQUIRED` 表示候选不可合并；常规门禁全绿不能替代 A 类阴性/并发验证。R1 后只复查已登记 A01～A05 及直接回归。
+`PASS / REVIEWED / FEATURE-COMPLETE CANDIDATE` 表示独立技术复审通过，但 RS3 仍须按本轮视觉验收安排完成用户确认和真实 `main` 合并后复测，才能升级为 `PASS / MERGED`。常规门禁全绿不能替代 A 类阴性验证。
 
 ## 5. 已验证的基线
 
@@ -600,7 +600,9 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] 用户曾指定交接对话中的 Codex（原主持人）续作 RS3，但未开工；随后明确要求新建 GPT-6 Sol 专用功能对话并将 RS3 独占续作权转交该对话。新任主持人保留 Director / integration owner 权限。
 - [x] GPT-6 Sol 在原工作树保留草稿并交付干净 RS3 候选 `65151de`；原三项浏览器红测已关闭，十五套模板的 RS3 Chromium 8/8、交付报告与门禁证据齐备。
 - [x] 主持人独立复审 R1：冻结契约、强制根门禁零缓存、RS3 Chromium 8/8 通过，但 PDF 阴性探针 1/1 复现所选模板版式丢失；裁决 `CHANGES_REQUIRED` 并发送定向返修要求，见 `RS3-Resume-Studio-Integration-Review-R1.md`。
-- [ ] Sol 在原 RS3 功能树关闭 A01、清理 B01/B02，提交干净返修候选；主持人仅复测登记问题及直接回归。技术通过后再请用户验收正式生产十五模板视觉；此前不合并、不启动 RS4。
+- [x] Sol 在原 RS3 功能树关闭 A01、清理 B01/B02，交付干净 R2 候选 `341dac0`；主持人仅复测登记问题及直接回归，独立冻结契约、强制根门禁、定向单测 117/117 与 Chromium 35/35 通过，裁决技术 `PASS / REVIEWED`。
+- [ ] 用户查看十五套正式生产模板的长文 A4 联系表与代表 PDF，并确认视觉效果；确认前不本地合并、不启动 RS4。
+- [ ] 用户视觉确认后，主持人在最新干净 `main` 本地合并 `codex/resume-studio-rs3@341dac0`，复跑真实主线冻结契约、强制无缓存根门禁及关键浏览器流程，再更新 `PASS / MERGED` 状态。未经授权不 push、部署或发布。
 - [ ] 用户处置不再用于本地 M5 的远端 PAT（建议立即 Revoke）；`JDLENS-V2-frontend-m4` 历史只读工作树清理仍需用户授权。
 - [x] 预生成 `M4-Frontend-Execution-Prompt.md`（F10 投递管理纯本地 + F11 面试准备 API-09~12 对 Mock），登记索引；待 M3 合并、main 前进后派发给远端 agent。
 - [ ] `RELEASE-READY` 前置：在有 Docker 的环境执行 Backend M5 容器 smoke（镜像构建、Compose、只读 rootfs、tmpfs、SSE、SIGTERM）。
@@ -617,6 +619,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - RS2 UX R2 最终定向复审：`docs/prd-v2/RS2-Resume-Studio-Integration-Review-R3.md`
 - Kimi RS3 十五套生产模板提示词：`docs/prd-v2/RS3-Resume-Studio-Templates-Implementation-Prompt.md`
 - RS3 R1 独立复审与返修范围：`docs/prd-v2/RS3-Resume-Studio-Integration-Review-R1.md`
+- RS3 R2 独立定向复审与生产视觉验收材料：`docs/prd-v2/RS3-Resume-Studio-Integration-Review-R2.md`
 - AI 主持人接管手册：`docs/prd-v2/AI-PROJECT-HOST-HANDBOOK.md`
 - PRD：`docs/prd-v2/PRD-V2.0-P00.md`
 - 前端 TRD：`docs/prd-v2/TRD-Frontend-V2.0.md`
@@ -924,3 +927,9 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 已创建本地专用对话 `RS3 十五套模板续作（Sol）`，threadId `01a0eb35-875a-7a03-9ff8-2cd9aa9d1132`，模型 GPT-6 Sol、中等思考；创建后的即时状态为 active/inProgress。执行提示词明确唯一 RS3 工作树、现有 42 路径草稿的保全、首个三红测检查点、完整交付门禁和候选停止点。主持人仅更新本状态记录，不进入功能树。
 - Sol 交付 RS3 干净候选 `codex/resume-studio-rs3@65151de`（两提交、48 变更文件）。主持人创建隔离评审工作树 `C:\Users\KAIR\.codex\worktrees\rs3-review\JDLENS-V2` 固定该 HEAD；相对起点的功能改动在 Web 与自有报告内，冻结契约/后端/共享包/根清单/锁文件零改动，但两份旧 M4 E2E 证据被不相关测试重写。
 - R1 独立复审：冻结契约 12/107/118 与 breaking check、`TURBO_FORCE=true pnpm run check` 五阶段 0 cached（Web 481/481）、`build:e2e`、RS3 Chromium 8/8 均通过。抽查真实纸张/双语/作品卡截图后，独立 PDF 阴性探针以相同内容切换 `bilingual-twin`/`portfolio-folio`，两份 `layoutPdf(...).pages` 完全相同，要求版式差异的断言 1/1 失败；代码确认导出引擎不读取模板 ID。登记 RS3-A01 阻断，另登记 B01 旧证据漂移、B02 从业年限口径不符。裁决 `CHANGES_REQUIRED`，报告 `RS3-Resume-Studio-Integration-Review-R1.md`；已向原 Sol 功能会话发送定向返修，Sol 确认并在独占功能树继续。评审树保留未提交阴性探针，原候选 `65151de` 的结论不因后续功能树未提交改动而改变。未合并、启动 RS4、push、部署或发布。
+
+### 2026-09-30
+
+- 收到 Sol 干净 RS3 R2 候选 `codex/resume-studio-rs3@341dac0`（`c489b0d` 实现/测试、`341dac0` 报告）。主持人恢复核对 main `9004b6d`、十二个登记工作树 branch/HEAD/status；除隔离复审树中一条未提交 PDF 探针外均干净。隔离树切到候选精确 HEAD，不写 Sol 功能树；从 RS3 起点核对冻结契约、后端、共享包、扩展、根清单/锁文件零改动，旧 M4 两份证据与起点一致。
+- R2 仅复核登记 A01/B01/B02 及直接回归。原独立 PDF 阴性探针在旧候选 1/1 失败、新候选 1/1 通过；定向单测 117/117、冻结契约 12/107/118 与 breaking check、`TURBO_FORCE=true pnpm run check` 五阶段零缓存、`build:e2e`、RS1/RS2/RS3/视觉无障碍 Chromium 35/35 均通过。另以十五模板长文 A4/Letter 数据采集正式生产纸张首屏 1/1 通过，临时采集测试随后移除。主持人抽看真实 PDF 两页双语、作品卡与侧栏栅格图，A01 关键构图恢复，B01/B02 关闭。
+- 裁决 `PASS / REVIEWED / FEATURE-COMPLETE CANDIDATE`，见 `RS3-Resume-Studio-Integration-Review-R2.md`；技术复审停止扩大。用户尚未对正式生产视觉作确认，故不本地合并、不启动 RS4、不 push、部署或发布；独立后端 `UAT-A01` 不变。
