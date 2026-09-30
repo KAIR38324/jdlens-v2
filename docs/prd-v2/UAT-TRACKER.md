@@ -13,7 +13,8 @@
 
 ## UAT-A01：跨域 SSE 响应缺少 CORS 头
 
-- 状态：`OPEN / A`
+- 状态：`OPEN / A / SOL REWORK IN PROGRESS`（2026-09-30 派发；功能候选尚未交付，未独立复审）
+- 返修工作树：`C:\Users\KAIR\.codex\worktrees\uat-a01-sse-cors\JDLENS-V2`，分支 `codex/uat-a01-sse-cors`，起点 `38070b2`；执行提示词 `UAT-A01-Backend-SSE-CORS-Rework-Prompt.md`，GPT-6 Sol 专用对话 `01a0efe4-664a-7a42-bd7a-09d34550b894`。
 - 首次发现：2026-09-11，JD 详情页运行 API-06 分析。
 - 用户可见现象：先在 Mock 启动模式出现 `STREAM_INCOMPLETE`；切换真实本地 API 后显示 `NETWORK / Failed to fetch`。
 - 复现环境：Web `http://127.0.0.1:3000`，API `http://127.0.0.1:3001`，显式允许 origin。
