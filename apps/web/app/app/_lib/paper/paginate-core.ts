@@ -61,6 +61,8 @@ export interface MeasuredUnit {
   entries?: MeasuredEntry[];
   /** kind=columns：每列的单元序列（嵌套 section/block，不允许再嵌 columns）。 */
   columns?: MeasuredUnit[][];
+  /** 双语镜像：把可移动的尾部栏目挪至较短栏的续页，避免整栏空白。 */
+  synchronizeColumns?: boolean;
   /** @internal 分页过程中标记：该 section 已有条目放在更早的页（续页需补「续」标题）。 */
   continued?: boolean;
 }
@@ -139,12 +141,37 @@ export function paginate(rootUnits: MeasuredUnit[], capacityPx: number): Paginat
 
     /* —— 双栏单元：列嵌套流，首页共享本页剩余容量，续页整页 —— */
     if (unit.kind === "columns") {
-      const firstCap = Math.max(40, capacityPx - (used[cur] ?? 0));
-      const capacities = [firstCap, capacityPx];
+      // 镜像网格在 Chromium 中有亚像素取整；留 3px 安全余量，避免
+      // 实际 grid 盒比纯高度和多出约 1px 而触及固定纸张下沿。
+      const columnCapacity = capacityPx - (unit.synchronizeColumns ? 3 : 0);
+      const firstCap = Math.max(40, columnCapacity - (used[cur] ?? 0));
+      const capacities = [firstCap, columnCapacity];
       const colPages = (unit.columns ?? []).map((col) =>
         distributeSequence(col, capacities, issues, unit.id),
       );
       const span = Math.max(1, ...colPages.map((p) => p.length));
+      if (unit.synchronizeColumns && span > 1) {
+        for (const pages of colPages) {
+          while (pages.length < span) {
+            const previous = pages[pages.length - 1]!;
+            // 仅搬移完整尾块，保留前页已有正文；移动的是布局引用，不会删改事实。
+            if (previous.length < 2) break;
+            const tail = previous.pop()!;
+            pages.push([tail]);
+          }
+          // 极短的末页会让双语镜像变成一侧仅有一行；把紧邻的完整栏目
+          // 顺序移到末页，使续页有可读的正文，同时保留前页的内容。
+          if (pages.length === span) {
+            const last = pages[span - 1]!;
+            const previous = pages[span - 2]!;
+            while (sumCells(last) < capacityPx * 0.25 && previous.length > 1) {
+              const candidate = previous[previous.length - 1]!;
+              if (candidate.partial || sumCells(last) + candidate.placedHeight > capacityPx + EPS) break;
+              last.unshift(previous.pop()!);
+            }
+          }
+        }
+      }
       for (let i = 0; i < span; i++) {
         ensure(cur + i);
         const colCells = colPages.map((p) => p[i] ?? []);

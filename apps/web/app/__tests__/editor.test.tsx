@@ -248,11 +248,11 @@ describe("编辑器（F05）", () => {
     stubs.resumes.set(resume.meta.id, resume);
     await renderReady();
     const before = JSON.stringify([...stubs.resumes.values()][0]!.content);
-    fireEvent.change(screen.getByLabelText("模板"), { target: { value: "template-engineering" } });
+    fireEvent.change(screen.getByLabelText("模板"), { target: { value: "stack-ledger" } });
     // 展示纸张说明（engineering 仅支持 A4 时 letter 不支持，但当前是 A4 → 无提示）
     await waitFor(
       () => {
-        expect(stubs.resumes.get(resume.meta.id)!.presentation.templateId).toBe("template-engineering");
+        expect(stubs.resumes.get(resume.meta.id)!.presentation.templateId).toBe("stack-ledger");
       },
       { timeout: 3000 },
     );

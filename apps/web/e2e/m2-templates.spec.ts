@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { mkdir } from "node:fs/promises";
 import {
   createMasterViaWizard,
   expectNoHorizontalOverflow,
@@ -7,55 +6,44 @@ import {
 } from "./helpers";
 
 /**
- * M2 F06 六模板体系走查。
+ * F06 模板体系：RS3 十五套正式注册 + 旧 ID 兼容映射 + 选择器语义。
  *
- * 截图是 disposable 测试产物：普通运行写入 git-ignored 的
- * `test-results/visual/`；只有显式录制时才刷新受评审的证据目录：
- *
- *   RECORD_EVIDENCE=1 pnpm exec playwright test e2e/m2-templates.spec.ts
- *
- * 与 M1 机制一致（见 e2e/visual-a11y.spec.ts 头部注释）。
- *
- * 覆盖：六模板逐一切换且正文不变（预览关键片段 + IndexedDB 内容快照对比）、
- * 切换可撤销、选择器展示场景/语言/密度/ATS 风险说明、creative-product 的
- * atsRisk=medium 如实提示、不支持纸张的禁用态、打印媒体仿真截图、三视口
- * 截图。灰度打印的真实视觉效果以打印仿真截图为线索，仍需人工复核。
+ * 截图矩阵（十五模板 × 语料 × 灰度 × Letter × 密度）在 rs3-templates.spec.ts；
+ * 本规格守护：切换正文不变/可撤销、选择器元信息与中风险如实提示、向导卡片、
+ * 纸张全部可用、六个旧 ID 经兼容映射继续正常渲染且不静默改写存储值。
  */
-const EVIDENCE_DIR = "../../docs/prd-v2/evidence/m2-frontend";
-const OUTPUT_DIR = process.env.RECORD_EVIDENCE === "1" ? EVIDENCE_DIR : "test-results/visual";
 
-const VIEWPORTS = [
-  { name: "390x844", width: 390, height: 844 },
-  { name: "1280x800", width: 1280, height: 800 },
-  { name: "1440x900", width: 1440, height: 900 },
+/** 十五套正式模板（与 TEMPLATE-CATALOG.md 一致）。 */
+export const ALL_TEMPLATE_IDS = [
+  "inkline-ats",
+  "classic-balance",
+  "han-elegant",
+  "stack-ledger",
+  "arch-blueprint",
+  "lead-vista",
+  "consult-narrative",
+  "product-case",
+  "growth-pulse",
+  "sales-compass",
+  "campus-origin",
+  "scholar-record",
+  "global-english",
+  "bilingual-twin",
+  "portfolio-folio",
 ] as const;
 
-const ALL_TEMPLATE_IDS = [
-  "template-ats",
-  "template-engineering",
-  "template-consulting",
-  "template-campus-academic",
-  "template-creative-product",
-  "template-international-bilingual",
-] as const;
-
-/** 模板不支持纸张时的禁用态预期（与冻结 fixture supportedPaper 一致）。 */
-const PAPER_DISABLED: Record<string, { A4: boolean; Letter: boolean }> = {
-  "template-ats": { A4: false, Letter: false },
-  "template-engineering": { A4: false, Letter: true },
-  "template-consulting": { A4: false, Letter: true },
-  "template-campus-academic": { A4: false, Letter: true },
-  "template-creative-product": { A4: false, Letter: false },
-  "template-international-bilingual": { A4: true, Letter: false },
+/** 旧注册表 ID → RS3 正式 ID（与 LEGACY_TEMPLATE_MAP 一致，e2e 侧独立核对）。 */
+export const LEGACY_TEMPLATE_MAP: Record<string, string> = {
+  "template-ats": "inkline-ats",
+  "template-engineering": "stack-ledger",
+  "template-consulting": "consult-narrative",
+  "template-campus-academic": "campus-origin",
+  "template-creative-product": "portfolio-folio",
+  "template-international-bilingual": "bilingual-twin",
 };
 
-async function shot(page: Page, name: string) {
-  await mkdir(OUTPUT_DIR, { recursive: true });
-  await page.screenshot({ path: `${OUTPUT_DIR}/${name}.png`, fullPage: true });
-}
-
-/** 读取简历正文快照（IndexedDB resumes 存根的 content 字段）。 */
-async function readResumeContent(page: Page, id: string): Promise<unknown> {
+/** 读取简历正文与 presentation 快照（IndexedDB resumes 存根）。 */
+async function readResumeRow(page: Page, id: string): Promise<Record<string, unknown> | null> {
   return page.evaluate(async (resumeId) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open("jdlens-business-v2");
@@ -66,8 +54,7 @@ async function readResumeContent(page: Page, id: string): Promise<unknown> {
       return await new Promise((resolve, reject) => {
         const tx = db.transaction("resumes", "readonly");
         const request = tx.objectStore("resumes").get(resumeId);
-        request.onsuccess = () =>
-          resolve((request.result as { content: unknown } | undefined)?.content ?? null);
+        request.onsuccess = () => resolve((request.result as Record<string, unknown>) ?? null);
         request.onerror = () => reject(request.error);
       });
     } finally {
@@ -76,27 +63,136 @@ async function readResumeContent(page: Page, id: string): Promise<unknown> {
   }, id);
 }
 
-test.describe("F06 M2 六模板体系", () => {
-  test("六模板逐一切换：正文不变、可预览、可撤销", async ({ page }) => {
-    test.setTimeout(120_000);
+/** 直灌一个使用旧模板 ID 的母版（兼容映射的 e2e 输入）。 */
+async function seedLegacyResume(page: Page, id: string, legacyTemplateId: string) {
+  await page.goto("/app");
+  await page.evaluate(
+    async ({ resumeId, templateId }) => {
+      const now = new Date().toISOString();
+      const entity = {
+        meta: {
+          id: resumeId,
+          schemaVersion: "2.0.0",
+          revision: 1,
+          createdAt: now,
+          updatedAt: now,
+          archivedAt: null,
+        },
+        name: `旧模板母版-${templateId}`,
+        language: "zh-CN",
+        targetRoles: ["后端工程师"],
+        content: {
+          basics: {
+            fullName: "旧模板测试用户",
+            headline: "后端工程师",
+            email: "legacy@example.invalid",
+            phone: null,
+            location: "上海",
+            summary: "用于验证旧模板 ID 兼容映射的中文总结。",
+            links: [],
+          },
+          targetRoles: ["后端工程师"],
+          work: [
+            {
+              itemId: "legacy-work-1",
+              title: "旧版示例科技有限公司",
+              subtitle: "后端工程师",
+              startDate: { year: 2023, month: 1 },
+              endDate: null,
+              current: true,
+              bullets: ["将批处理耗时从 30 分钟降至 12 分钟"],
+              keywords: ["TypeScript"],
+              details: {},
+            },
+          ],
+          projects: [],
+          education: [
+            {
+              itemId: "legacy-edu-1",
+              title: "示例大学",
+              subtitle: "计算机科学",
+              startDate: { year: 2019, month: 9 },
+              endDate: { year: 2023, month: 6 },
+              current: false,
+              bullets: [],
+              keywords: [],
+              details: {},
+            },
+          ],
+          skills: [],
+          certifications: [],
+          awards: [],
+          languages: [],
+          customSections: [],
+        },
+        presentation: {
+          templateId,
+          paper: "A4",
+          appearance: {},
+          sectionOrder: ["work", "education"],
+          hiddenSections: [],
+        },
+        completeness: 0.8,
+        warnings: [],
+        lastCheckedAt: null,
+        status: "active",
+      };
+      const row = { ...entity, ...entity.meta };
+      const deadline = Date.now() + 15000;
+      for (;;) {
+        const status = await new Promise<"done" | "retry">((resolve, reject) => {
+          const request = indexedDB.open("jdlens-business-v2");
+          request.onsuccess = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains("resumes")) {
+              db.close();
+              resolve("retry");
+              return;
+            }
+            const tx = db.transaction("resumes", "readwrite");
+            tx.objectStore("resumes").put(row);
+            tx.oncomplete = () => {
+              db.close();
+              resolve("done");
+            };
+            tx.onerror = () => {
+              db.close();
+              reject(tx.error);
+            };
+          };
+          request.onerror = () => reject(request.error);
+          request.onblocked = () => resolve("retry");
+        });
+        if (status === "done") return;
+        if (Date.now() > deadline) throw new Error("resumes store never appeared");
+        await new Promise((r) => setTimeout(r, 100));
+      }
+    },
+    { resumeId: id, templateId: legacyTemplateId },
+  );
+}
+
+test.describe("F06 模板体系：切换与选择器", () => {
+  test("十五模板逐一切换：正文不变、可预览、可撤销", async ({ page }) => {
+    test.setTimeout(240_000);
     const consoleWatch = watchConsoleErrors(page);
     const id = await createMasterViaWizard(page, {
       name: "F06 模板矩阵母版",
       fullName: "模板测试用户",
-      summary: "用于验证六模板切换的中文总结。English mixed summary for bilingual templates.",
+      summary: "用于验证十五模板切换的中文总结。English mixed summary for bilingual templates.",
     });
     await page.goto(`/app/resumes/${id}/edit`);
     await expect(page.getByLabel("简历名称")).toBeVisible();
 
-    const contentBefore = await readResumeContent(page, id);
-    expect(contentBefore).toBeTruthy();
+    const rowBefore = await readResumeRow(page, id);
+    const contentBefore = JSON.stringify(rowBefore?.["content"]);
 
     const templateSelect = page.getByRole("combobox", { name: "模板", exact: true });
     const preview = page.getByRole("region", { name: "实时预览滚动区" });
-    // 新母版初始模板即列表首项 template-ats：先切到另一模板，
-    // 保证循环第一步的「撤销后不等于当前值」断言有可回退的不同值
-    await templateSelect.selectOption("template-engineering");
-    await expect(templateSelect).toHaveValue("template-engineering");
+    // 初始模板即列表首项 inkline-ats：先切到另一模板，保证循环第一步的
+    // 「撤销后不等于当前值」断言有可回退的不同值
+    await templateSelect.selectOption("classic-balance");
+    await expect(templateSelect).toHaveValue("classic-balance");
     // 关键正文字段：任何模板下都必须完整呈现（正文不变的可观察证据）
     const fragments = ["模板测试用户", "示例大学", "TypeScript"];
 
@@ -115,46 +211,54 @@ test.describe("F06 M2 六模板体系", () => {
     }
 
     // 全部切换后，IndexedDB 中的正文与初始快照逐字节一致
-    const contentAfter = await readResumeContent(page, id);
-    expect(JSON.stringify(contentAfter)).toBe(JSON.stringify(contentBefore));
+    const rowAfter = await readResumeRow(page, id);
+    expect(JSON.stringify(rowAfter?.["content"])).toBe(contentBefore);
     expect(consoleWatch.errors).toEqual([]);
   });
 
-  test("模板选择器如实展示场景/语言/密度/ATS 风险", async ({ page }) => {
+  test("选择器如实展示场景/语言/栏数/密度/纸张/ATS 风险", async ({ page }) => {
     const consoleWatch = watchConsoleErrors(page);
     const id = await createMasterViaWizard(page, { name: "F06 选择器母版" });
     await page.goto(`/app/resumes/${id}/edit`);
 
     const meta = page.getByTestId("template-meta");
     await expect(meta).toContainText("ATS 极简");
-    await expect(meta).toContainText("密度");
+    await expect(meta).toContainText("单栏");
+    await expect(meta).toContainText("推荐");
+    await expect(meta).toContainText("A4/Letter");
     await expect(meta).toContainText("ATS 低风险");
 
     const templateSelect = page.getByRole("combobox", { name: "模板", exact: true });
-    // creative-product：atsRisk=medium，选择器与提示条必须如实警示
-    await templateSelect.selectOption("template-creative-product");
-    await expect(meta).toContainText("产品创意");
+    // bilingual-twin：atsRisk=medium，选择器与提示条必须如实警示
+    await templateSelect.selectOption("bilingual-twin");
+    await expect(meta).toContainText("国际双语");
+    await expect(meta).toContainText("双栏");
     await expect(meta).toContainText("ATS 风险中等");
     await expect(page.getByText("ATS 提示")).toBeVisible();
 
-    // international-bilingual：仅 Letter，提示语言与纸张
-    await templateSelect.selectOption("template-international-bilingual");
-    await expect(meta).toContainText("国际双语");
-    await expect(meta).toContainText("Letter");
+    // portfolio-folio：同为中风险
+    await templateSelect.selectOption("portfolio-folio");
+    await expect(meta).toContainText("产品创意");
+    await expect(meta).toContainText("ATS 风险中等");
+
+    // 低风险模板无警示条
+    await templateSelect.selectOption("stack-ledger");
+    await expect(meta).toContainText("技术研发");
     expect(consoleWatch.errors).toEqual([]);
   });
 
-  test("向导初始模板卡片展示六模板与 meta 说明", async ({ page }) => {
+  test("向导初始模板卡片展示十五模板、meta 与中风险提示", async ({ page }) => {
     await page.goto("/app/resumes/new");
-    const radios = page.getByRole("radio", { name: /template|克制单栏|研发双栏/ });
+    const radios = page.getByRole("radio", { name: /墨线 ATS|衡仪经典|雅正文韵|技档清单|架构图谱|领御|析策|产品案|增长看板|业绩罗盘|启程|学术志|寰文|同衡|作品辑/ });
     await expect(radios).toHaveCount(ALL_TEMPLATE_IDS.length);
-    // creative-product 卡片含 ATS 中等风险提示
+    await expect(page.getByText("同衡", { exact: true }).first()).toBeVisible();
+    // 中风险卡片含如实警示
     await expect(
-      page.getByText("该模板版式较自由，文本提取顺序可能与视觉顺序不同", { exact: false }),
+      page.getByText("该模板版式较自由（双栏或视觉化）", { exact: false }).first(),
     ).toBeVisible();
   });
 
-  test("不支持纸张的选择器禁用态", async ({ page }) => {
+  test("十五模板 A4/Letter 全部可用（纸张选择器无禁用项）", async ({ page }) => {
     const consoleWatch = watchConsoleErrors(page);
     const id = await createMasterViaWizard(page, { name: "F06 纸张母版" });
     await page.goto(`/app/resumes/${id}/edit`);
@@ -163,45 +267,47 @@ test.describe("F06 M2 六模板体系", () => {
     const paperA4 = page.locator('select[aria-label="纸张"] option[value="A4"]');
     const paperLetter = page.locator('select[aria-label="纸张"] option[value="Letter"]');
 
-    for (const [templateId, disabled] of Object.entries(PAPER_DISABLED)) {
+    for (const templateId of ALL_TEMPLATE_IDS) {
       await templateSelect.selectOption(templateId);
-      if (disabled.A4) await expect(paperA4, `${templateId} 应禁用 A4`).toBeDisabled();
-      else await expect(paperA4, `${templateId} 不应禁用 A4`).toBeEnabled();
-      if (disabled.Letter) await expect(paperLetter, `${templateId} 应禁用 Letter`).toBeDisabled();
-      else await expect(paperLetter, `${templateId} 不应禁用 Letter`).toBeEnabled();
+      await expect(paperA4, `${templateId} 不应禁用 A4`).toBeEnabled();
+      await expect(paperLetter, `${templateId} 不应禁用 Letter`).toBeEnabled();
     }
     expect(consoleWatch.errors).toEqual([]);
   });
 
-  test("六模板预览：打印媒体仿真 + 三视口截图", async ({ page }) => {
+  test("六个旧模板 ID 经兼容映射继续渲染，存储值不被静默改写", async ({ page }) => {
     test.setTimeout(180_000);
     const consoleWatch = watchConsoleErrors(page);
-    const id = await createMasterViaWizard(page, {
-      name: "F06 截图母版",
-      summary:
-        "中文长文本：负责过订单与清结算系统的前端架构，关注可观测性、灰度发布与回滚预案。English mixed: observability-driven development, contract-first APIs.",
-    });
+    let index = 0;
+    for (const [legacyId, officialId] of Object.entries(LEGACY_TEMPLATE_MAP)) {
+      index += 1;
+      const id = `66666666-6666-4666-8666-${String(index).padStart(12, "0")}`;
+      await seedLegacyResume(page, id, legacyId);
 
-    await page.goto(`/app/resumes/${id}/preview`);
-    await expect(page.getByRole("button", { name: "导出 PDF" })).toBeVisible();
-    const previewTemplate = page.getByRole("combobox", { name: "模板预览" });
+      // 只读预览：内容完整渲染（不崩溃、不丢内容）
+      await page.goto(`/app/resumes/${id}/preview`);
+      await expect(page.getByRole("heading", { name: /预览/ })).toBeVisible();
+      const previewRegion = page.getByRole("region", { name: "预览滚动区" });
+      await expect(previewRegion).toContainText("旧模板测试用户");
+      await expect(previewRegion).toContainText("旧版示例科技有限公司");
+      await expect(previewRegion).toContainText("将批处理耗时从 30 分钟降至 12 分钟");
 
-    for (const templateId of ALL_TEMPLATE_IDS) {
-      await previewTemplate.selectOption(templateId);
-      await expect(previewTemplate).toHaveValue(templateId);
-      await expect(page.getByRole("region", { name: "预览滚动区" })).toContainText("测试用户");
-
-      // 打印媒体仿真截图（灰度真实层级需人工复核此图）
-      await page.emulateMedia({ media: "print", colorScheme: "light" });
-      await shot(page, `m2-template-${templateId}-print`);
-      await page.emulateMedia({ media: "screen" });
-
-      for (const viewport of VIEWPORTS) {
-        await page.setViewportSize({ width: viewport.width, height: viewport.height });
-        await expectNoHorizontalOverflow(page);
-        await shot(page, `m2-template-${templateId}-${viewport.name}`);
-      }
+      // 编辑器：选择器显示映射后的正式模板名；存储仍是旧 ID（保守、可撤销）
+      await page.goto(`/app/resumes/${id}/edit`);
+      const templateSelect = page.getByRole("combobox", { name: "模板", exact: true });
+      await expect(templateSelect).toHaveValue(officialId);
+      const row = await readResumeRow(page, id);
+      expect(row?.["presentation"] && (row["presentation"] as Record<string, unknown>)["templateId"]).toBe(legacyId);
     }
     expect(consoleWatch.errors).toEqual([]);
+  });
+
+  test("旧模板预览无横向溢出", async ({ page }) => {
+    const id = "66666666-6666-4666-8666-000000000099";
+    await seedLegacyResume(page, id, "template-engineering");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`/app/resumes/${id}/preview`);
+    await expect(page.getByRole("heading", { name: /预览/ })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
   });
 });

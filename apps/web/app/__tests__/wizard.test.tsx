@@ -355,7 +355,7 @@ describe("七步向导（F02）", () => {
     });
     const resume = [...stubs.resumes.values()][0]!;
     expect(resume.name).toBe("完整母版");
-    expect(resume.presentation.templateId).toBe("template-ats");
+    expect(resume.presentation.templateId).toBe("inkline-ats");
   });
 
   it("损坏草稿清除：有效/损坏混合列表只删损坏行，有效草稿保留（F-R4-B01）", async () => {

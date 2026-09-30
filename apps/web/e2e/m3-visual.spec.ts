@@ -30,12 +30,21 @@ const VIEWPORTS = [
 ] as const;
 
 const TEMPLATES = [
-  "template-ats",
-  "template-engineering",
-  "template-consulting",
-  "template-campus-academic",
-  "template-creative-product",
-  "template-international-bilingual",
+  "inkline-ats",
+  "classic-balance",
+  "han-elegant",
+  "stack-ledger",
+  "arch-blueprint",
+  "lead-vista",
+  "consult-narrative",
+  "product-case",
+  "growth-pulse",
+  "sales-compass",
+  "campus-origin",
+  "scholar-record",
+  "global-english",
+  "bilingual-twin",
+  "portfolio-folio",
 ] as const;
 
 const FIXTURE_DIR = fileURLToPath(
@@ -159,8 +168,8 @@ async function shot(page: Page, name: string) {
 }
 
 test.describe("M3 视觉证据矩阵", () => {
-  test("六类模板 × 四档语料 × A4/Letter（1280x800）", async ({ page }) => {
-    test.setTimeout(300000);
+  test("十五模板 × 四档语料 × A4/Letter（1280x800）", async ({ page }) => {
+    test.setTimeout(600000);
     await page.setViewportSize({ width: 1280, height: 800 });
     let combo = 0;
     for (const templateId of TEMPLATES) {
@@ -179,9 +188,9 @@ test.describe("M3 视觉证据矩阵", () => {
   test("三档视口（代表组合）", async ({ page }) => {
     test.setTimeout(180000);
     const combos: { templateId: string; corpusId: string }[] = [
-      { templateId: "template-ats", corpusId: "zh" },
-      { templateId: "template-consulting", corpusId: "mixed" },
-      { templateId: "template-international-bilingual", corpusId: "en" },
+      { templateId: "inkline-ats", corpusId: "zh" },
+      { templateId: "consult-narrative", corpusId: "mixed" },
+      { templateId: "bilingual-twin", corpusId: "en" },
     ];
     let index = 100;
     for (const combo of combos) {
@@ -199,7 +208,7 @@ test.describe("M3 视觉证据矩阵", () => {
   });
 
   test("灰度模拟（每模板，打印可读性走查）", async ({ page }) => {
-    test.setTimeout(180000);
+    test.setTimeout(360000);
     await page.setViewportSize({ width: 1280, height: 800 });
     let index = 200;
     for (const templateId of TEMPLATES) {
@@ -255,10 +264,10 @@ test.describe("M3 视觉证据矩阵", () => {
     await shot(page, "m3-export-dialog-warning-1280x800");
     await page.getByRole("button", { name: "取消" }).click();
 
-    // 阻断：不可折行超长内容（200 字符无空格 URL，RS1 起以真实测量为准）
+    // 阻断：单条正文超过整页容量；长 URL 已由模板安全换行。
     const blocking = loadCorpus("zh-tech-resume.json");
     (blocking.content as { work: { bullets: string[] }[] }).work[0]!.bullets = [
-      `详见 https://example.com/${"a".repeat(200)} 的完整说明`,
+      "单条超页内容。".repeat(600),
     ];
     await seedPreviewResume(
       page,

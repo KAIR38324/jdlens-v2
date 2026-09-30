@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { LayoutIssue, Resume } from "@jdlens/contract-client/generated";
 import { analyzeLayout, createPaperCommand, createTemplateCommand, summarizeLayoutIssues } from "@jdlens/domain";
 import type { RevisionConflict } from "@jdlens/local-data";
-import { atsRiskNotice, getTemplate, templateMetaLine, TEMPLATES } from "../../../../_lib/templates";
+import { atsRiskNotice, getTemplate, resolveTemplateId, templateMetaLine, TEMPLATES } from "../../../../_lib/templates";
 import { buildRenderModel } from "../../../../_lib/render/model";
 import { type DensityMode, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
 import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
@@ -196,7 +196,7 @@ export function EditorWorkbench({
         <div className="rs2-toolbar__actions">
           <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" disabled={!canUndo} aria-label={`撤销${undoLabel ? `：${undoLabel}` : ""}`} onClick={onUndo}>撤销</button>
           <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" disabled={!canRedo} aria-label={`重做${redoLabel ? `：${redoLabel}` : ""}`} onClick={onRedo}>重做</button>
-          <label className="rs2-toolbar-select">模板<select aria-label="模板" value={draft.presentation.templateId} onChange={(event) => actions.runCommand(createTemplateCommand(event.target.value))}>{TEMPLATES.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label className="rs2-toolbar-select">模板<select aria-label="模板" value={resolveTemplateId(draft.presentation.templateId)} onChange={(event) => actions.runCommand(createTemplateCommand(event.target.value))}>{TEMPLATES.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
           <label className="rs2-toolbar-select">纸张<select aria-label="纸张" value={draft.presentation.paper} onChange={(event) => actions.runCommand(createPaperCommand(event.target.value as "A4" | "Letter"))}>{(["A4", "Letter"] as const).map((paper) => <option key={paper} value={paper} disabled={template ? !template.supportedPaper.includes(paper) : false}>{paper}{template && !template.supportedPaper.includes(paper) ? "（当前模板不支持）" : ""}</option>)}</select></label>
           <button type="button" className="rs2-tablet-control" aria-label="打开结构与校样台" onClick={() => setDrawerOpen(true)}>结构</button>
           <button type="button" className="rs2-tablet-control" aria-pressed={activePanel === "edit"} onClick={() => setActivePanel("edit")}>编辑</button>

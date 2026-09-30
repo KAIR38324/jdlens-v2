@@ -282,9 +282,9 @@ test.describe("RS1 纸张与分页", () => {
     await expect(page.getByText("long-link")).toBeVisible();
     await expect(page.getByRole("button", { name: "导出 PDF" })).toBeEnabled();
 
-    // 不可折行的超长 token → 横向溢出阻断 → 导出禁用（问题与页码同源）
+    // 单条内容超过整页容量 → 显式阻断；长链接本身应安全折行。
     await seedResume(page, {
-      bullets: [`这是一个包含链接 https://example.com/${"x".repeat(200)} 的条目`],
+      bullets: ["单条超页内容。".repeat(600)],
     });
     await page.goto(`/app/resumes/${RESUME_ID}/preview`);
     await expect(page.getByRole("button", { name: "导出 PDF" })).toBeDisabled();
@@ -352,7 +352,7 @@ test.describe("RS1 纸张与分页", () => {
     await page.screenshot({ path: `${SHEET_ARTIFACTS}/visible-boundary-letter.png`, fullPage: true });
   });
 
-  test("A01 双栏代表模板（研发双栏）跨页输入全部可见，打印/浏览器 PDF 页数与内容一致", async ({ page }) => {
+  test("A01 双栏代表模板（技档清单）跨页输入全部可见，打印/浏览器 PDF 页数与内容一致", async ({ page }) => {
     await seedResume(page, { workCount: 10, bullets: LONG_BULLETS, templateId: "template-engineering" });
     await page.goto(`/app/resumes/${RESUME_ID}/preview`);
     const sheets = page.locator(".pp-sheets .resume-page");
@@ -402,22 +402,22 @@ test.describe("RS1 纸张与分页", () => {
 
   test("A02：高填充简历自动进入紧凑", async ({ page }) => {
     await seedResume(page, {
-      workCount: 17,
+      workCount: 15,
       minimal: true,
-      bullets: [...LONG_BULLETS, "主导微前端改造与增量发布体系建设，支撑 20+ 独立应用并行迭代"],
+      bullets: LONG_BULLETS,
     });
     await page.goto(`/app/resumes/${RESUME_ID}/preview`);
     await expect
       .poll(async () => page.locator(".pp-root").getAttribute("data-density"), { timeout: 10000 })
       .toBe("compact");
-    // 紧凑不减字、不删事实：17 条经历全部仍在纸张中
+    // 紧凑不减字、不删事实：15 条经历全部仍在纸张中
     const text = await page.locator(".pp-sheets").innerText();
-    for (let i = 1; i <= 17; i++) expect(text).toContain(`高级前端工程师-${i}`);
+    for (let i = 1; i <= 15; i++) expect(text).toContain(`高级前端工程师-${i}`);
   });
 
   test("A02：死区填充保持稳定不抖动", async ({ page }) => {
-    // 11 条 × 5 长 bullet：末页填充约 0.87，落在滞回死区 (0.72, 0.92) → 维持标准
-    await seedResume(page, { workCount: 11, minimal: true, bullets: LONG_BULLETS });
+    // 新模板字阶下 13 条 × 5 长 bullet 落在滞回死区，保持标准。
+    await seedResume(page, { workCount: 13, minimal: true, bullets: LONG_BULLETS });
     await page.goto(`/app/resumes/${RESUME_ID}/preview`);
     await page.waitForTimeout(3000);
     expect(await page.locator(".pp-root").getAttribute("data-density")).toBe("standard");

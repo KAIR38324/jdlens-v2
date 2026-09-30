@@ -340,14 +340,14 @@ test.describe("M1 核心闭环", () => {
     await createMasterViaWizard(page, { summary: "模板切换正文校验文本。" });
     const editor = page.getByRole("group", { name: "简历内容编辑" });
     await expect(editor.getByLabel("个人总结")).toHaveValue("模板切换正文校验文本。");
-    await page.getByLabel("模板", { exact: true }).selectOption("template-engineering");
-    await expect(page.getByText(/实时预览（/).first()).toBeVisible();
+    await page.getByLabel("模板", { exact: true }).selectOption("stack-ledger");
+    await expect(page.getByRole("region", { name: "实时预览滚动区" })).toContainText("测试用户");
     // 正文不变
     await expect(editor.getByLabel("个人总结")).toHaveValue("模板切换正文校验文本。");
     await expect(editor.getByLabel("姓名")).toHaveValue("测试用户");
     // 撤销模板切换
     await page.getByRole("button", { name: /^撤销/ }).click();
-    await expect(page.getByLabel("模板", { exact: true })).toHaveValue("template-ats");
+    await expect(page.getByLabel("模板", { exact: true })).toHaveValue("inkline-ats");
   });
 
   test("6. 预览：A4/Letter、缩放、分页与 PDF 导出入口", async ({ page }) => {

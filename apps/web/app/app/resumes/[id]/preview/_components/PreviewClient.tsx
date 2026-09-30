@@ -10,6 +10,7 @@ import {
   TEMPLATES,
   atsRiskNotice,
   getTemplate,
+  resolveTemplateId,
   templateMetaLine,
 } from "../../../../_lib/templates";
 import { buildRenderModel } from "../../../../_lib/render/model";
@@ -265,7 +266,7 @@ export function PreviewClient() {
             <select
               aria-label="模板预览"
               className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
-              value={presentation.templateId}
+              value={resolveTemplateId(presentation.templateId)}
               onChange={(event) => setPreviewTemplateId(event.target.value)}
             >
               {TEMPLATES.map((t) => (

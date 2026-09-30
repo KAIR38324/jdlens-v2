@@ -12,6 +12,7 @@ import type {
   ResumePresentation,
 } from "@jdlens/contract-client/generated";
 import { buildRenderModel } from "../app/_lib/render/model";
+import { TEMPLATES } from "../app/_lib/templates";
 import {
   findUnsupportedChars,
   loadPdfFonts,
@@ -111,6 +112,72 @@ describe("pdf 换行", () => {
 });
 
 describe("pdf 布局与装配", () => {
+  it("十五套模板 × A4/Letter 均能生成保留姓名、经历与页面尺寸的矢量 PDF", async () => {
+    const fonts = await loadFontsFromDisk();
+    const { content, presentation } = loadFixture("zh-tech-resume.json");
+    for (const template of TEMPLATES) {
+      for (const paper of ["A4", "Letter"] as const) {
+        const model = buildRenderModel(content, { ...presentation, templateId: template.id, paper });
+        const bytes = renderModelToPdfBytes(model, fonts);
+        const text = extractTextFromPdf(bytes);
+        expect(text, `${template.id}/${paper} 姓名`).toContain(content.basics.fullName);
+        expect(text, `${template.id}/${paper} 工作条目`).toContain(content.work[0]!.title);
+        const layout = layoutPdf(model, fonts);
+        expect(layout.pages[0]!.widthPt).toBeCloseTo(paper === "A4" ? 595.28 : 612, 0);
+        expect(layout.pages[0]!.heightPt).toBeCloseTo(paper === "A4" ? 841.89 : 792, 0);
+      }
+    }
+  });
+  it("模板切换改变真实 PDF 几何：ATS 单栏、同衡镜像、作品辑双卡，事实与纸张保留", async () => {
+    const fonts = await loadFontsFromDisk();
+    const { content, presentation } = loadFixture("zh-tech-resume.json");
+    for (const paper of ["A4", "Letter"] as const) {
+      const base = buildRenderModel(content, { ...presentation, paper });
+      const sample = {
+        ...base,
+        sections: [
+          { sectionId: "work", title: "工作经历", entries: [{
+            itemId: "work-1", title: "云帆科技 Cloud Team", subtitle: "技术负责人 Technical Lead",
+            bullets: ["负责产品交付。 Designed API contracts and built release workflows for international teams."],
+            keywords: ["TypeScript"], dateRange: "2020.01 – 2024.12",
+          }] },
+          { sectionId: "projects", title: "项目经历", entries: [
+            { itemId: "project-1", title: "项目一", subtitle: "产品设计", bullets: ["完成设计系统和交付流程。"], keywords: [] },
+            { itemId: "project-2", title: "项目二", subtitle: "架构设计", bullets: ["改善团队协作和用户体验。"], keywords: [] },
+          ] },
+        ],
+      };
+      const ats = layoutPdf({ ...sample, templateId: "inkline-ats" }, fonts);
+      const twin = layoutPdf({ ...sample, templateId: "bilingual-twin" }, fonts);
+      const folio = layoutPdf({ ...sample, templateId: "portfolio-folio" }, fonts);
+      expect(twin.pages).not.toEqual(ats.pages);
+      expect(folio.pages).not.toEqual(ats.pages);
+      expect(twin.pages).not.toEqual(folio.pages);
+      expect(twin.pages[0]!.content).toContain(" m "); // bilingual column divider
+      expect(folio.pages[0]!.content).toContain(" re "); // vector card outlines
+
+      const positions = (contentStream: string, text: string) => {
+        const hex = Array.from(text).map((ch) => ch.codePointAt(0)!.toString(16).padStart(4, "0")).join("");
+        const escaped = hex.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const match = contentStream.match(new RegExp(`1 0 0 1 ([\\d.]+) ([\\d.]+) Tm <${escaped}> Tj`));
+        expect(match, `missing PDF text run: ${text}`).not.toBeNull();
+        return [Number(match![1]), Number(match![2])] as const;
+      };
+      const [x1, y1] = positions(folio.pages[0]!.content, "项目一");
+      const [x2, y2] = positions(folio.pages[0]!.content, "项目二");
+      expect(x2 - x1).toBeGreaterThan(100);
+      expect(Math.abs(y2 - y1)).toBeLessThan(1);
+      const [zhX] = positions(twin.pages[0]!.content, "云帆科技");
+      const [enX] = positions(twin.pages[0]!.content, "Cloud Team");
+      expect(enX - zhX).toBeGreaterThan(100);
+      expect(folio.pages[0]!.widthPt).toBeCloseTo(ats.pages[0]!.widthPt, 1);
+      expect(folio.pages[0]!.heightPt).toBeCloseTo(ats.pages[0]!.heightPt, 1);
+      const text = extractTextFromPdf(renderModelToPdfBytes({ ...sample, templateId: "portfolio-folio" }, fonts));
+      expect(text).toContain("项目一");
+      expect(text).toContain("项目二");
+      expect(text).toContain("Designed API contracts");
+    }
+  });
   it("A4/Letter 页面尺寸正确（F05-AC04）", async () => {
     const fonts = await loadFontsFromDisk();
     const { content, presentation } = loadFixture("zh-tech-resume.json");
