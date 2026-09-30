@@ -6,7 +6,7 @@
 ## 权威与协作
 
 - 只在 JDLens V2 仓库工作。先读 `AGENTS.md`、`docs/prd-v2/PRD-V2.0-P00.md`、前后端 TRD、`M0-Contract-Freeze-Report.md`、`AI-PROJECT-HOST-HANDBOOK.md`、`INTEGRATION-STATE.md`、`UAT-TRACKER.md` 和本文；遵守 PRD > 已批准决策 > 冻结契约 > TRD。
-- 唯一工作树、分支和起点由主持人派发时写入本节；不要自己切换分支、另建工作树或触碰 `main`。其他模型正在独立修复 `UAT-A01`，你不是该工作树的所有者；不要修改其文件或撤销他人改动。
+- QA-1 唯一工作树：`C:\Users\KAIR\.codex\worktrees\pre-uat-qa\JDLENS-V2`；分支：`codex/pre-uat-qa`；起点：`08370dcbc06bacd13d0d6b7b07b19f3ea40362c8`。不要自己切换分支、另建工作树或触碰 `main`。其他模型正在独立修复 `UAT-A01`，你不是该工作树的所有者；不要修改其文件或撤销他人改动。
 - Luna 只负责测试设计、测试代码、执行证据和缺陷报告；不改生产代码、不自行修复、不合并、不 push、不部署。主持人负责独立复核、缺陷分级、分派专项修复、复测与合并。
 
 ## QA-1：先于用户真实试用的确定性机器验收
