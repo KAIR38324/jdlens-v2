@@ -1047,3 +1047,11 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - **QA1-A09 / A / OPEN**：真实Fastify正向链测试候选 `83c6fe8` 和docs `1e20ff6` 经范围审阅分别以 `d7ab407` / `db989a1` 接收到main。root独立真实main重跑两条浏览器链 **1绿1红、exit1**：API06/09/10/11/12面试闭环绿；API06/07/08匹配合法完成后UI无法审核，DB仍rewrite/proposals空而partial有1。入参/响应版本/事件及source/version断言通过，不是Provider拒绝或夹具错误。测试作者不能写生产修复。
 - 新建并冻结离线安装成功 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a09` / `codex/qa1-a09-rewrite-completion` / 基线db989a1，clean；释放A07后的 `/root/fix_t19` 现仅拥有此树，锁定Web匹配终局/持久化竞态和自有有限正反回归。禁止改原真实API红测/Providerhelper、API/契约/main及加延时掩盖。固定浏览器端口当前由root保留复审，A09作者先非浏览器工作。
 - A04/A05已CLOSED，不重复；A06/A07/A08/A09仍开放，完整试用门槛未达成。没有push、部署或发布。
+
+### 2026-10-08 A06正式关闭与并行补洞
+
+- A06独立候选零缓存根门禁exit0、关键实现/七叙述槽和有限正反来源关系审查通过；以 `c5b46d4` 本地合入。真实main原架构3+自有13+旧M4/API04直接回归 **28/28 exit0**，实际Fastify API06–12 JSON/SSE **1组合测试/14 HTTP calls exit0**。范围与冻结契约零漂移。QA1-A06 **PASS / REVIEWED / MERGED / CLOSED**，见 `FULL-QA-INTEGRATION-REVIEWS.md`；最终浏览器报告仍需全项目回归。
+- root在已交付停止的A07/A08树中分别合入已审main依赖，未写其生产修复；两个最新组合候选独立强制全仓check进行中。A07/A08未自行采信作者摘要，浏览器/真实扩展由root复审后才合并关闭。
+- 新建冻结离线安装成功 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-import-url` / `codex/full-qa-real-import-url` / 起点c5b46d4，释放A06后的 `/root/fix_t28` 现仅拥有此测试树；锁定新自有真实PDF/API03/04、URL/API05成功/SSRF拒绝与UI零实体/粘贴兜底补洞，生产只读，不得改旧测试/矩阵/契约/主持记录。没有3100/4010时段，先非浏览器准备。
+- 正在准备 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-graph-roundtrip` / `codex/full-qa-graph-roundtrip` / 起点c5b46d4；未派发前不写，拟给释放A08后的架构作者做测试-only母版→变体→投递依赖删除/撤销、新profile完整图备份恢复与键盘闭环。登记树已增加至30棵（原28+A09以外新两棵），安装进行中。
+- A09仍由 `/root/fix_t19` 独占新匹配生产树；确认合法fast completed与未drain的partial CAS链竞态，有限正反测试/最小修复进行中。完整试用门槛仍未达成，不push/部署/发布。

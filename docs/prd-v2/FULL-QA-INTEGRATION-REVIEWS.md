@@ -12,3 +12,11 @@
 主线关闭证据：Web源码合并点 `f0f0fdd`，后续至运行点 `31c3f4c` 仅测试/报告新增无生产变化；主线重新build:e2e exit0，`test:e2e -- e2e/pre-uat-workflow-applications-history.spec.ts e2e/qa1-a04-application-history.spec.ts e2e/pre-uat-api-data-clear.spec.ts e2e/m1-flow.spec.ts --grep 'T19|T28|QA1-A04|导出备份'` **4/4，exit0**。原T19真实删除与刷新历史、原T28清空确认词/十业务集合/Key、M1备份恢复及新JD/变体历史分支全部通过；两项升为 **PASS / REVIEWED / MERGED / CLOSED**。表中原“待执行”反映合并瞬间，以上新记录取代该状态；全项目门槛未通过。
 
 本轮主线另有QA1-A06真实API叙述事实红、A07离线解析红、A08扩展运行/过期清理红，不能把两候选门禁绿冒充最新主线门禁通过。最终契约、零缓存全仓、完整Chromium、真实Fastify、跨浏览器和仍未跑环境须写最终中文验收报告。
+
+## QA1-A06：事实叙述与评分证据独立校验
+
+候选 `a1fc6384455992c73deeab1bf2d57ac67c2d9428`，生产点 `17c9487dcdba95316c163ece8c1f2f821f041159`；仅两处API实现、自有13项真实路由测试及报告，原架构红测、契约/共享/Web/锁零改。root逐一审阅七个叙述槽、整体事实源仅resumeFacts/用户回答、逐题仅该题答案、来源局部的量值/角色/组织/关系/方向，以及建议不得预设未知经历。首版普通“你有/You have”评价误杀经独立指出后收窄并加JSON/SSE正例；没有给予历史成就通用豁免。
+
+独立候选 `TURBO_FORCE=true pnpm run check` 五阶段9/16/16/9/8全部成功、0cached、exit0（API112、contract67）；无skip或expected-fail。root独立运行包含原架构虚构strengths、13项七槽/来源/关系/建议正反例和旧M4安全回归，结合候选全量证明原JSON200/SSEcompleted变为502/唯一failed且合法评价不误拒。自然语言校验为有限保守规则，不声称普遍事实理解；超出有限矩阵的低影响误杀仍按B治理，不借此接受已登记虚构。
+
+以 `c5b46d4bafbaa976d0d84b79c0aff0c654feffb9` 本地合入，真实main `tsx --test src/full-qa-architecture-report-facts.contract.test.ts src/api12-report-facts.contract.test.ts src/api04-uuid-facts.contract.test.ts src/m4.contract.test.ts` **28/28、exit0**。另 `tsx --test ../../apps/web/e2e/full-qa-real-api-provider.node-test.ts` **1组合测试/14次真实HTTP JSON+SSE、exit0**，API06–12动态输入/证据均合法成功。此项 **PASS / REVIEWED / MERGED / CLOSED**；真实浏览器报告最终回归仍列入全项目门禁，不用API通过代替UI证明。
