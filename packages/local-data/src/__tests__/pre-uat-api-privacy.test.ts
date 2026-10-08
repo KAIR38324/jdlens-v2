@@ -9,6 +9,12 @@ import { FIXED_NOW, makeMeta, makeResume, uniqueDbName } from "./helpers.js";
 const businesses: BusinessGateway[] = [];
 const secrets: SecretsGateway[] = [];
 
+function decodeBackupEntries(bytes: Uint8Array): string {
+  return Object.values(unzipSync(bytes))
+    .map((entry) => new TextDecoder().decode(entry))
+    .join("\n");
+}
+
 afterEach(() => {
   while (businesses.length > 0) businesses.pop()?.close();
   while (secrets.length > 0) secrets.pop()?.close();
@@ -46,7 +52,7 @@ describe("T25 backup privacy sentinel", () => {
       appVersion: "2.0.0-pre-uat",
       now: "2026-10-08T00:00:00.000Z",
     });
-    const archiveText = new TextDecoder().decode(bytes);
+    const archiveText = decodeBackupEntries(bytes);
     const resumeText = JSON.stringify(manifest.entities.resumes);
 
     expect(manifest.exclusions).toContain("apiKeys");
@@ -173,8 +179,11 @@ describe("T26 backup relationship round-trip", () => {
     expect(manifest.counts.jds).toBe(1);
     expect(manifest.counts.resumeVariants).toBe(1);
     expect(manifest.counts.applications).toBe(1);
-    expect(new TextDecoder().decode(bytes)).not.toContain(apiKeySentinel);
-    expect(JSON.stringify(unzipSync(bytes))).not.toContain(apiKeySentinel);
+    const archiveEntriesText = decodeBackupEntries(bytes);
+    expect(archiveEntriesText).toContain("SYNTH_MASTER_T26_summary");
+    expect(archiveEntriesText).toContain("SYNTH_JD_T26_body");
+    expect(archiveEntriesText).toContain("SYNTH_APPLICATION_T26_note");
+    expect(archiveEntriesText).not.toContain(apiKeySentinel);
 
     const restored = await restoreBackupZip(target, bytes, { mode: "replace" });
     expect(restored.integrity.valid).toBe(true);
