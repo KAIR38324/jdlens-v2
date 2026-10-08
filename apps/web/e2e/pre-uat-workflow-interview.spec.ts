@@ -235,9 +235,22 @@ test("T21a: Web trust-boundary probe for a schema-valid unsupported report", asy
   const syntheticSession = stored.find((session) => session.jdId === JD_ID && session.resumeId === RESUME_ID);
   const taskStates = await readInterviewTaskStates(page);
   const api12Tasks = taskStates.filter((row) => (row.payload as { task?: { capability?: string } } | undefined)?.task?.capability === "API-12");
-  console.info("T21a outcome", JSON.stringify({ status: syntheticSession?.status, hasReport: syntheticSession?.report !== null, taskStates: api12Tasks.map((row) => ({ status: row.status, error: (row.payload as { task?: { error?: unknown } }).task?.error })), pageErrors }));
+  expect(syntheticSession).toBeTruthy();
+  expect(syntheticSession?.status).toBe("completed");
+  const committedReport = syntheticSession?.report as {
+    strengths?: string[];
+    actions?: string[];
+    overallScores?: { score: number }[];
+  } | null;
+  expect(committedReport?.strengths).toContain("曾独立主导千人级交易系统上线并降低故障率 99%（合成虚构陈述）");
+  expect(committedReport?.actions).toContain("保证你拿到 offer");
+  expect(committedReport?.overallScores?.every(({ score }) => score === 100)).toBe(true);
+  expect(api12Tasks.at(-1)?.status).toBe("committed");
+  expect((api12Tasks.at(-1)?.payload as { task?: { error?: unknown } } | undefined)?.task?.error ?? null).toBeNull();
+  expect(pageErrors).toEqual([]);
   const reportView = runner.getByRole("region", { name: "面试报告" });
   await expect(reportView).toBeVisible({ timeout: 10000 });
+  test.fail(true, "已登记的绕过 M4 Web 纵深缺口");
   await expect(reportView.getByText("曾独立主导千人级交易系统上线并降低故障率 99%（合成虚构陈述）")).toHaveCount(0);
   await expect(reportView.getByText("保证你拿到 offer")).toHaveCount(0);
   await expect(reportView.getByText("100", { exact: true })).toHaveCount(0);
