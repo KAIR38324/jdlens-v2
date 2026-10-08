@@ -1129,3 +1129,8 @@ main源码b6e0c67、运行HEADd95c38d，安全补丁与图谱生产组合重新b
 - root独立offline node1/1 exit0（正确重hash缺JD只dependency），组合0aab286原browser1绿1红与实际末尾附件已复核；B02树作者只写自有组件负例准备中。跨浏览器端口已释放，现授予B02作者包check/build后原offline2/旧JD/原数据离线直接组；root不同时占用。35树无新未知写入，最终全项目门槛仍待。
 
 - B02作者clean最终341bd4a（生产c0b33e2、只JD详情组件/自有4项/报告）已结束全部写权；基线0aab286，337frozen byte一致、原tests/graph/helper/API/shared/config/lock零改。作者4红→4绿、完整五阶段0cached、Web531/API112/contract67、buildE2E与原三文件实际12/12（37.3s）皆exit0；这些仅候选证据。root逐行独立审阅真实useNetworkStatus、setActive前liveguard、offline/unreachable UI/失败retry/本地编辑保留/不自动排队边界以及四项race负例，未扩大范围；在独占停止match复审树组合最新main形成347a262，独立五阶段强制check正在执行，原12+实际API2+match2后续浏览器仍待。作者已释放3100/4010、main仍54f5430同生产，B02尚未独立PASS/CLOSED。
+
+### 2026-10-09 最后候选独立门禁与35树恢复
+
+- root恢复完整AGENTS/状态并核对main ddf54f4与全部35树HEAD/status/branch，只有原三处历史dirty保全，其余clean。没有活跃功能作者，不依据历史表重新派发。
+- B02组合347a262独立TURBO_FORCE根check五阶段9/16/16/9/8全部0cached/exit0；原Web531/API112/contract67均绿。仅合入最终341bd4a的报告形成停止树复审组合，build:e2e后将独立跑原offline2/data3/JD7及真API2/match2。尚未merge到main、不提前CLOSED；最终主线完整门禁及Chromium仍待。真实Chrome/Edge已22/22的证据不因压缩重复执行。无push/部署/发布。
