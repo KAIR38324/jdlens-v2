@@ -1102,3 +1102,5 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - B01 root组合c5e1b1独立check五阶段全部0cached/exit0、build:e2e exit0，当前root独占3100/4010运行原graph3+applications8，不修改原测试。A10浏览器已释放；之后给T16/T17作者时段。
 - T16/T17测试-only候选1828b55 clean，4自有文件，node2/2真实HTTP5calls/Web lint/typecheck/test517/build:e2e通过；浏览器仍NOT RUN。合法API08源partial/completed由真实Fastify产生，自有代理只在完整partial边界EOF，网络中断与Provider失败分开、源/送达双ledger；不造SSE/不加延时。实际多proposal UI/source/variant断言待端口实跑。
 - T27/T29新作者在独占34树准备两个有限组合，尚未browser/交付。所有旧三处dirty证据原样，目标active，不push/部署/发布；最终main gate/完整Chromium/实际ChromeEdge和中文交付仍待。
+- B01 root独立组合c5e1b1原11/11 exit0（37s）、真实trace24×24/axe0，完整图谱三条硬断言均通过；以b6e0c67合入。主线同安全补丁组合build:e2e exit0/官方audit0/172，全severity0；A10/B01 **REVIEWED / MERGED / MAIN REGRESSION PENDING**。细节见独立复审报告。
+- 3100/4010已授予T16/T17作者。首跑第一页ERR_CONNECTION_REFUSED未到seed/API，旧代理/CI污染是harness失败，不能记产品红；必须清全部HTTP_PROXY/HTTPS_PROXY/ALL_PROXY并设置CI/NO_PROXY后重跑原断言。T27/T29测试准备f3f7ec6 clean，只3自有文件，node1/1证明真正完整digest合法缺JD依赖拒绝、Web517/lint/type/contract/build:e2e全0；浏览器仍NOT RUN，在T16/T17之后排队。

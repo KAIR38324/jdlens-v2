@@ -41,3 +41,11 @@ A09候选9b7abd3只在completed前等待partial持久化CAS链，并对等待中
 root官方生产audit exit0/172依赖/全severity0，原主线45条告警对照见依赖审计报告；根 `TURBO_FORCE=true pnpm run check` 五阶段9/16/16/9/8全部0cached/exit0（Web527、API112/contract67），随后build:e2e exit0。实际API JSON/SSE自有两助手3/3复合测试（22 HTTP调用）、真实API smoke10检查，均exit0；浏览器真实import5+API两链+原DOCX/保存2+CORS1+真实PDF1 **11/11 exit0**（1.5m、无skip/expected-fail）。没有调用付费Provider或执行RCE利用。
 
 责任边界、版本/来源、冻结契约及有限负例通过，以d1577ef本地合入。状态 **REVIEWED / MERGED / MAIN REGRESSION PENDING**；最终主线依赖审计、完整门禁和上述直接浏览器回归仍待，不提前CLOSED。root日志为 `.qa-independent-a10-check/audit/build-e2e/browser/real-http/smoke.log`（各独立文件，ignored），未提交缓存、Key、env、build产物。
+
+## B01与图谱测试：独立复审合并
+
+B01原候选4ac5e56，只一行按钮class和自有报告，原graph/axe/旧tests均零改。root组合c5e1b1独立强制check五阶段0cached/exit0（Web517、API112/contract67）、build:e2e exit0，原graph3+applications8 **11/11 exit0**（37s）。root只读真实trace附件确认viewport1280×720，点击框24×24（x213/y353），完整axe violations=[]。没有规则过滤、skip或expected-fail；原键盘、四视图、状态事件、行内编辑、CAS、字段与提醒全通过。
+
+同时复核原graph候选eb446ca四自有文件、实际冻结Schema种子与双context/原生IndexedDB/逐ZIP entry/完整关系硬断言：母版级联删除取消与undo恢复全ID/content，变体snapshot detach刷新可读，全新context检查/取消零写、恢复全图ID/FK/meta/正文一致、task与Key排除，原测试作者与B01生产作者分离。最初独立2绿1axe红仅B01，不掩盖完整图数据已绿事实；修复后root三条均通过。
+
+以b6e0c67本地合入6文件（4graph+1生产+1B01报告），**REVIEWED / MERGED / MAIN REGRESSION PENDING**；主线同新版安全依赖组合的最终浏览器待执行。此范围自动键盘/axe与隔离存储通过不代替人工读屏或真实扩展授权。
