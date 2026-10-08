@@ -33,3 +33,11 @@ A09候选9b7abd3只在completed前等待partial持久化CAS链，并对等待中
 真实import测试841994b只4自有文件，root独立真实HTTP2/2、组合根check全部0cached/exit0，独立五浏览器证据及上述8项通过后以4e9bb99接收。真实PDF字节/主动内容、动态来源绑定API04、SafeWebFetcher成功/私网重定向、API02失败人工继续、删除AI配置后本地编辑/PDF/逐entryZIP均由真实HTTP与UI/IndexedDB硬断言支持。
 
 主线在生产E2E重建源码319c5f6（之后仅测试/报告）与实际运行HEAD4e9bb99，通过 `test:e2e -- e2e/full-qa-real-import-url.spec.ts e2e/full-qa-real-api-positive.spec.ts e2e/full-qa-first-run-campus.spec.ts e2e/full-qa-data-offline.spec.ts e2e/qa1-a07-offline-import.spec.ts e2e/m2-import.spec.ts` **19/19 exit0**（1.6m、无skip/expected-fail）。日志 `.qa-main-a07-a09-real-regression.log`。A07/A09升为 **PASS / REVIEWED / MERGED / CLOSED**。A10、B01及最终全项目门禁仍待，此项范围通过不等于可试用或发布。
+
+## A10 安全依赖补丁：独立复审与合并
+
+候选7a53cbf，root组合复审420fdd5。范围6文件，仅Web/API/root manifest、锁、10安全版本哨兵及自有报告；业务源码/旧tests/配置/337冻结文件零改。Next16.3.1→16.3.8、Fastify5.8.5→5.12.5、Undici6.28.0→6.28.1，Ajv及限定major的sharp/source-map-js/undici/fast-uri overrides只安全补丁；React等未漂移。root逐项语义lock diff与Linux libc元数据复查，旧同版本包27字段恢复、新20字段按官方exact版本核验，冻结安装保留全部47字段。Docker真实Linux运行仍NOT RUN，元数据不是容器实证。
+
+root官方生产audit exit0/172依赖/全severity0，原主线45条告警对照见依赖审计报告；根 `TURBO_FORCE=true pnpm run check` 五阶段9/16/16/9/8全部0cached/exit0（Web527、API112/contract67），随后build:e2e exit0。实际API JSON/SSE自有两助手3/3复合测试（22 HTTP调用）、真实API smoke10检查，均exit0；浏览器真实import5+API两链+原DOCX/保存2+CORS1+真实PDF1 **11/11 exit0**（1.5m、无skip/expected-fail）。没有调用付费Provider或执行RCE利用。
+
+责任边界、版本/来源、冻结契约及有限负例通过，以d1577ef本地合入。状态 **REVIEWED / MERGED / MAIN REGRESSION PENDING**；最终主线依赖审计、完整门禁和上述直接浏览器回归仍待，不提前CLOSED。root日志为 `.qa-independent-a10-check/audit/build-e2e/browser/real-http/smoke.log`（各独立文件，ignored），未提交缓存、Key、env、build产物。

@@ -1095,3 +1095,10 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - root主线新增T28跨标签页浏览器2/2 exit0（14.7s，运行基线e63ca02）：已保存旧向导在另一标签清空后实际编辑，CAS拒绝且只读；关闭/重新进入无草稿，全十业务集合+taskStates仍0。旧编辑器实际保存入口或广播撤下入口后关闭/重开被删母版同样无实体，未静默重建。Web lint/typecheck exit0，未修改生产。A10官方prod audit由root独立实跑exit0/172依赖/全severity0；组合check还在进行中，不能关闭。
 - B01 clean最终候选4ac5e56已结束作者写权，root仅在该停止树合入main e63ca02进行独立零缓存check。作者原graph3+applications8共11/11与实际24×24/axe0仅为候选证据；root独立浏览器待执行。A10停止树组合HEAD420fdd5独立零缓存check进行中，无同树共写。
 - 新第34树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-offline-restore` / `codex/full-qa-offline-restore` / 基线1b66b51（main7c12de1+graph原fixture），frozen offline exit0、clean，已交释放B01后的 `/root/fix_t28` 仅test-only T27缺依赖包/后续实体失败完整图回滚与T29离线四视图/命令/重新联网；允许最多3有限组合。禁止生产/旧tests/helper/契约/锁/主持文档，先nonbrowser，无固定端口。当前原graph/import/修复作者历史树只读；root下一轮B01然后A10独立浏览器，T16/T17及T27/T29作者需申请串行时段。
+
+### 2026-10-09 A10独立复审合并与有限补测队列
+
+- A10最终clean候选7a53cbf，在root组合420fdd5独立check五阶段9/16/16/9/8全部0cached/exit0（Web527、API112/contract67）；官方prod audit0/172/全severity0、frozen contracts零diff，root完整语义lock与libc修订审阅通过。build:e2e后11浏览器真实API/import/DOCX/CORS/PDF全部通过，3复合HTTP22calls与实际API smoke10检查均exit0，无skip/expectedfail。已以d1577ef本地合入，**REVIEWED / MERGED / MAIN REGRESSION PENDING**；主线frozen install进行中，未提前CLOSED。细节见独立复审报告。
+- B01 root组合c5e1b1独立check五阶段全部0cached/exit0、build:e2e exit0，当前root独占3100/4010运行原graph3+applications8，不修改原测试。A10浏览器已释放；之后给T16/T17作者时段。
+- T16/T17测试-only候选1828b55 clean，4自有文件，node2/2真实HTTP5calls/Web lint/typecheck/test517/build:e2e通过；浏览器仍NOT RUN。合法API08源partial/completed由真实Fastify产生，自有代理只在完整partial边界EOF，网络中断与Provider失败分开、源/送达双ledger；不造SSE/不加延时。实际多proposal UI/source/variant断言待端口实跑。
+- T27/T29新作者在独占34树准备两个有限组合，尚未browser/交付。所有旧三处dirty证据原样，目标active，不push/部署/发布；最终main gate/完整Chromium/实际ChromeEdge和中文交付仍待。
