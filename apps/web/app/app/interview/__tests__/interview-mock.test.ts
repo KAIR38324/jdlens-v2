@@ -376,4 +376,82 @@ describe("runInterviewReport（API-12）", () => {
       } as unknown as InterviewReportResult),
     ).toBe(true);
   });
+
+  it("API-12 partial 后失败：最新前缀快照留在 failed 任务草稿，会话不生成最终报告", async () => {
+    const session = makeSession(1);
+    const { gateway, tasks } = makeGatewayStub();
+    const client = {
+      generateInterviewReport: async (_body: unknown, opts: { callbacks: {
+        onPartial: (data: unknown, event: unknown) => void;
+      } }) => {
+        opts.callbacks.onPartial({ perTurn: [{ turnId: "turn-0", summary: "第一版" }] }, { sequence: 2 });
+        opts.callbacks.onPartial({ perTurn: [{ turnId: "turn-0", summary: "最新合法快照" }] }, { sequence: 3 });
+        throw new Error("合成流失败");
+      },
+    };
+    const outcome = await runInterviewReport({
+      client: client as never, gateway, provider, session, jd: makeJd(),
+      resumeFacts: "合成简历事实", signal: new AbortController().signal,
+    });
+    expect(outcome.report).toBeNull();
+    expect(outcome.progress.phase).toBe("error");
+    expect(outcome.taskRow?.status).toBe("failed");
+    expect(tasks.get(outcome.taskRow!.id)?.payload).toMatchObject({
+      draft: { reportPartial: { sessionId: session.meta.id, incomplete: true,
+        data: { perTurn: [{ turnId: "turn-0", summary: "最新合法快照" }] } } },
+    });
+    expect(session.report).toBeNull();
+  });
+
+  it("API-12 无 partial 失败：不制造可恢复报告草稿", async () => {
+    const { gateway } = makeGatewayStub();
+    const outcome = await runInterviewReport({
+      client: { generateInterviewReport: async () => { throw new Error("合成失败"); } } as never,
+      gateway, provider, session: makeSession(1), jd: makeJd(),
+      resumeFacts: "合成简历事实", signal: new AbortController().signal,
+    });
+    expect(outcome.taskRow?.status).toBe("failed");
+    expect((outcome.taskRow?.payload as { draft: unknown }).draft).toBeNull();
+  });
+
+  it("API-12 partial 后完成：最终报告仍来自 completed，任务 committed", async () => {
+    const { gateway } = makeGatewayStub();
+    const final = makeReport(true);
+    const outcome = await runInterviewReport({
+      client: { generateInterviewReport: async (_body: unknown, opts: { callbacks: {
+        onPartial: (data: unknown, event: unknown) => void;
+        onCompleted: (data: unknown, event: unknown) => void;
+      } }) => {
+        opts.callbacks.onPartial({ perTurn: [{ turnId: "turn-0", summary: "尚未完成" }] }, { sequence: 2 });
+        opts.callbacks.onCompleted(final, { sequence: 3, provider: "kimi", model: "k2-test" });
+        return final;
+      } } as never,
+      gateway, provider, session: makeSession(1), jd: makeJd(),
+      resumeFacts: "合成简历事实", signal: new AbortController().signal,
+    });
+    expect(outcome.taskRow?.status).toBe("committed");
+    expect(outcome.report).toBe(final);
+    expect(outcome.report?.perTurn[0]).toHaveProperty("quotedAnswerExcerpt", "合成回答 0");
+  });
+
+  it("API-12 partial 后取消：保留前缀草稿，任务 cancelled 且无最终报告", async () => {
+    const { gateway } = makeGatewayStub();
+    const controller = new AbortController();
+    const outcome = await runInterviewReport({
+      client: { generateInterviewReport: async (_body: unknown, opts: { callbacks: {
+        onPartial: (data: unknown, event: unknown) => void;
+      } }) => {
+        opts.callbacks.onPartial({ perTurn: [{ turnId: "turn-0", summary: "取消前的内容" }] }, { sequence: 2 });
+        controller.abort();
+        throw new DOMException("已取消", "AbortError");
+      } } as never,
+      gateway, provider, session: makeSession(1), jd: makeJd(),
+      resumeFacts: "合成简历事实", signal: controller.signal,
+    });
+    expect(outcome.taskRow?.status).toBe("cancelled");
+    expect(outcome.report).toBeNull();
+    expect(outcome.taskRow?.payload).toMatchObject({ draft: { reportPartial: {
+      incomplete: true, data: { perTurn: [{ summary: "取消前的内容" }] },
+    } } });
+  });
 });

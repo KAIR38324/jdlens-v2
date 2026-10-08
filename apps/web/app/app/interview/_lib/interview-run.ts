@@ -17,6 +17,7 @@
  */
 import type {
   AiTaskState,
+  API12PartialData,
   EvidenceRef,
   JD,
   ProviderInvocation,
@@ -143,6 +144,7 @@ export interface SelfIntroParams {
 export interface InterviewTaskDraft {
   questions?: { candidates: QuestionCandidate[]; incomplete: boolean; params: QuestionGenParams };
   selfIntro?: { result: SelfIntroGenerateResult; params: SelfIntroParams };
+  reportPartial?: { sessionId: string; data: API12PartialData; incomplete: true };
 }
 
 /** aiTask 行 payload（本地记录；契约只约束 AiTaskState 本体）。 */

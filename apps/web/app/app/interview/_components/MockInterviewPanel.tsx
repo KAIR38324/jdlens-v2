@@ -16,6 +16,7 @@ import { Field, inputClassName } from "../../_components/Field";
 import { useToast } from "../../_components/Toast";
 import { ResumableTaskBanner, type InterviewPanelProps } from "./InterviewClient";
 import { MockSessionRunner } from "./MockSessionRunner";
+import { taskPayloadFromRow } from "../_lib/interview-run";
 
 export const SESSION_STATUS_LABEL: Record<MockInterviewSession["status"], string> = {
   draft: "未开始",
@@ -50,6 +51,10 @@ export function MockInterviewPanel({
   const [deleteTarget, setDeleteTarget] = useState<MockInterviewSession | null>(null);
   const [confirmClearAll, setConfirmClearAll] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [recoveredPartial, setRecoveredPartial] = useState<{
+    taskId: string;
+    perTurn: { turnId: string; summary: string }[];
+  } | null>(null);
 
   const contextSessions = useMemo(
     () =>
@@ -155,13 +160,32 @@ export function MockInterviewPanel({
     <section aria-label="模拟面试">
       <ResumableTaskBanner
         rows={taskRows}
-        onResume={() => false}
+        onResume={(row) => {
+          const payload = taskPayloadFromRow(row);
+          const snapshot = payload.task.capability === "API-12" ? payload.draft?.reportPartial : null;
+          if (!snapshot || snapshot.incomplete !== true || snapshot.data.perTurn.length === 0) return false;
+          setRecoveredPartial({ taskId: row.id, perTurn: snapshot.data.perTurn });
+          return true;
+        }}
         onDiscard={async (row: TaskStateRow) => {
           await gateway.deleteTaskStateCAS(row.id, row.updatedAt);
+          if (recoveredPartial?.taskId === row.id) setRecoveredPartial(null);
           await reload();
         }}
         onRestart={() => undefined}
       />
+
+      {recoveredPartial ? (
+        <section className="jd-alert mb-4" data-tone="warning" role="status" aria-label="未完成的面试报告草稿">
+          <span className="jd-alert__label">未完成的面试报告草稿</span>
+          <p className="mt-1 text-sm">这是失败请求中已收到的部分内容，仅供参考；没有生成最终报告。</p>
+          <ul className="mt-2 space-y-2 text-sm">
+            {recoveredPartial.perTurn.map((turn) => (
+              <li key={turn.turnId}>{turn.summary}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-ink-soft">
