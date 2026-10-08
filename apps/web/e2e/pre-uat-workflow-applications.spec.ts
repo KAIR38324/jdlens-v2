@@ -7,14 +7,22 @@ async function seedApplication(page: Page) {
   const now = new Date().toISOString();
   const eventId = "e0000018-0000-4000-8000-000000000018";
   await page.evaluate(async ({ now, eventId, appId, company }) => {
-    const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open("jdlens-business-v2");
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-    try {
-      await new Promise<void>((resolve, reject) => {
-        const tx = db.transaction(["applications", "applicationEvents"], "readwrite");
+    const deadline = Date.now() + 15_000;
+    for (;;) {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open("jdlens-business-v2");
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      if (!db.objectStoreNames.contains("applications") || !db.objectStoreNames.contains("applicationEvents")) {
+        db.close();
+        if (Date.now() > deadline) throw new Error("applications/applicationEvents stores did not initialize");
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        continue;
+      }
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const tx = db.transaction(["applications", "applicationEvents"], "readwrite");
         const event = {
           meta: { id: eventId, schemaVersion: "2.0.0", revision: 1, createdAt: now, updatedAt: now, archivedAt: null },
           applicationId: appId,
@@ -55,9 +63,11 @@ async function seedApplication(page: Page) {
         tx.objectStore("applicationEvents").put({ ...event, ...event.meta });
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
-      });
-    } finally {
-      db.close();
+        });
+        return;
+      } finally {
+        db.close();
+      }
     }
   }, { now, eventId, appId: APP_ID, company: COMPANY });
 }
@@ -107,8 +117,8 @@ test("T18: calendar next step is shared across views and refresh without duplica
   await page.getByRole("button", { name: `${date}：设定下一步` }).focus();
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog", { name: `设定下一步（${date}）` });
-  await dialog.getByLabel("投递", { exact: true }).selectOption(APP_ID);
-  await dialog.getByLabel("类型", { exact: true }).selectOption("interview");
+  await dialog.getByRole("combobox", { name: "投递" }).selectOption(APP_ID);
+  await dialog.getByRole("combobox", { name: "类型" }).selectOption("interview");
   await dialog.getByRole("button", { name: "保存" }).click();
 
   await expect(page.getByRole("button", { name: `下一步（面试）：${COMPANY} · 测试工程师` })).toBeVisible();
@@ -133,7 +143,7 @@ test("T30: keyboard-only calendar next-step creation persists the application ev
   await page.goto("/app/applications");
   await expect(page.getByLabel("搜索投递")).toBeVisible();
 
-  await tabUntil(page, "日历");
+  await page.getByRole("tab", { name: "日历" }).focus();
   await page.keyboard.press("Enter");
   const date = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
   await tabUntil(page, `${date}：设定下一步`);
