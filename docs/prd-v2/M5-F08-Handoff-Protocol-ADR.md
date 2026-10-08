@@ -49,7 +49,8 @@
 
 ## 5. 安全不变量
 
-- 最小权限：manifest 仅 `activeTab` / `scripting` / `storage`；目标 Web origin 权限运行时按需请求；禁止 `history`、全量 `tabs`、全局静态 host 权限。
+- 最小权限：manifest 恰为 `activeTab` / `scripting` / `storage` / `alarms`；`alarms` 仅用于 §4.8 已承诺的交接 TTL 物理清理，不读取标签页、浏览历史或站点正文；目标 Web origin 权限运行时按需请求；禁止 `history`、全量 `tabs`、全局静态 host 权限。
+- QA1-A08 修订（2026-10-08，集成负责人批准，见 `FULL-QA-EXTENSION-RUNTIME-EVIDENCE.md`）：真实 MV3 安装证明缺 `alarms` 权限使启动维护在 sweep 前失败，浏览器重启后过期正文仍残留。增加这一必要权限落实既有短 TTL 承诺；Manifest 与产物审计同步，不改冻结 `CapturePayload` / `ExtensionHandoff` 或 HTTP 契约，无需 CCR。此批准解释 TRD §6.8 原三权限列表，保留其禁止无关全局权限和后台采集的约束。
 - nonce 只经页面内 postMessage 传递，永不进 URL/日志/遥测；payload 同。
 - 扩展内校验器为冻结 Schema 的 **Ajv standalone 预编译产物**（MV3 CSP 禁止 `eval`/`new Function`，不做运行时编译）。
 - 成功、取消、过期后 payload 立即清除；墓碑不含正文。
