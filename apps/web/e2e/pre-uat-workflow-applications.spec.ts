@@ -6,7 +6,7 @@ const COMPANY = "Luna 合成投递";
 async function seedApplication(page: Page) {
   const now = new Date().toISOString();
   const eventId = "e0000018-0000-4000-8000-000000000018";
-  await page.evaluate(async ({ now, eventId }) => {
+  await page.evaluate(async ({ now, eventId, appId, company }) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open("jdlens-business-v2");
       request.onsuccess = () => resolve(request.result);
@@ -17,7 +17,7 @@ async function seedApplication(page: Page) {
         const tx = db.transaction(["applications", "applicationEvents"], "readwrite");
         const event = {
           meta: { id: eventId, schemaVersion: "2.0.0", revision: 1, createdAt: now, updatedAt: now, archivedAt: null },
-          applicationId: APP_ID,
+          applicationId: appId,
           type: "created",
           occurredAt: now,
           title: "创建投递",
@@ -26,11 +26,11 @@ async function seedApplication(page: Page) {
           toStatus: "applied",
           source: "manual",
         };
-        const meta = { id: APP_ID, schemaVersion: "2.0.0", revision: 1, createdAt: now, updatedAt: now, archivedAt: null };
+        const meta = { id: appId, schemaVersion: "2.0.0", revision: 1, createdAt: now, updatedAt: now, archivedAt: null };
         tx.objectStore("applications").put({
           ...meta,
           meta,
-          company: COMPANY,
+          company,
           position: "测试工程师",
           location: null,
           salary: null,
@@ -59,7 +59,7 @@ async function seedApplication(page: Page) {
     } finally {
       db.close();
     }
-  }, { now, eventId });
+  }, { now, eventId, appId: APP_ID, company: COMPANY });
 }
 
 async function readApplication(page: Page) {
