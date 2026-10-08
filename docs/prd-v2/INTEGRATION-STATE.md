@@ -57,7 +57,7 @@
 
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
-| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | QA1-A01/A02/A03 修复和 T19/T28 红测已合入；后续状态提交以实时 Git 为准 | GPT 项目主持人 / 集成负责人；用户将于新 GPT-6.1 Sol `/goal` 窗口接任 | QA1-A04/A05 两项新红测开放；最终无缓存门禁/全量 E2E 尚未完成 | 集成文档、经批准的阶段准备 | 未经批准的功能扩展、push、部署或发布 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | QA1-A01/A02/A03 修复和 T19/T28 红测已合入；后续状态提交以实时 Git 为准 | GPT-6.1 Sol 当前 `/goal` 主持人 / 集成负责人（2026-10-08 已接任） | QA1-A04/A05 两项新红测开放；最终无缓存门禁/全量 E2E 尚未完成 | 集成文档、经批准的阶段准备 | 未经批准的功能扩展、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m4` | `codex/frontend-m4` | `d227f56` | 历史 Kimi K3 功能会话 | Frontend M4 已合并；Git 实况中保留的只读历史工作树，HEAD `6a3af07` | 无新任务 | 禁止继续开发或启动 M5 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `0bf67f9` | 历史 Kimi K3 功能会话 | Frontend M5 已合并；只读历史工作树，HEAD `2adf937` | 无新任务 | 禁止继续开发、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `2adf937` | GPT 项目主持人 / 独立复审 | R3 最终定向复审已完成；只读证据树，HEAD `2adf937` | 无新任务 | 禁止作为功能开发树；删除需用户授权 |
@@ -72,9 +72,9 @@
 | `C:\Users\KAIR\.codex\worktrees\pre-uat-luna-api\JDLENS-V2` | `codex/pre-uat-luna-api` | `main@a81a53a1d5f2e696219a52cd0fa80992d909e1bf` | Luna B 子 agent | T13–T17、T24–T29、T32 API/数据安全测试独占树；冻结离线依赖已安装，派发前干净 | 自有 `pre-uat-api-*` 测试、合成夹具与自有报告 | 禁止生产代码、旧测试、配置、契约、main、merge、push、部署或发布 |
 | `C:\Users\KAIR\.codex\worktrees\pre-uat-luna-workflow\JDLENS-V2` | `codex/pre-uat-luna-workflow` | `main@a81a53a1d5f2e696219a52cd0fa80992d909e1bf` | Luna C 子 agent | T18–T23、T30–T31 投递/面试/扩展/无障碍测试独占树；冻结离线依赖已安装，派发前干净 | 自有 `pre-uat-workflow-*` 测试、合成夹具与自有报告 | 禁止生产代码、旧测试、配置、契约、main、merge、push、部署或发布 |
 | `C:\Users\KAIR\.codex\worktrees\qa1-a01-unsaved-leave\JDLENS-V2` | `codex/qa1-a01-unsaved-leave` | `main@1f2b97c`，最终候选 `720d08f` | QA1-A01 前端专项修复 agent | 候选已以 `4a06930` 合入 main，原工作树干净并转只读历史 | 无新任务 | 禁止改 Luna 已提交红测、契约、后端、其他共享包、main、merge、push、部署或发布 |
-| `C:\Users\KAIR\.codex\worktrees\qa1-a02-api04-uuid-facts\JDLENS-V2` | `codex/qa1-a02-api04-uuid-facts` | `main@0a3ca93` | QA1-A02 后端专项修复 agent | API-04 合法数字 UUID 误拒修复进行中；仅新增测试未提交，非候选 | `apps/api/**` 与自有报告 | 禁止 Web、契约、main、其他工作树、merge、push、部署 |
-| `C:\Users\KAIR\.codex\worktrees\qa1-a03-interview-partial-recovery\JDLENS-V2` | `codex/qa1-a03-interview-partial-recovery` | `main@a3ef76d` | QA1-A03 前端专项修复 agent | T20 partial→failed 草稿丢失修复进行中；离线冻结依赖已安装，派发时工作区干净 | `apps/web/**` 面试恢复与自有报告 | 禁止后端、契约、Luna 原红测、main、其他工作树、merge、push、部署 |
-| `C:\Users\KAIR\.codex\worktrees\qa1-a04-application-history\JDLENS-V2` | `codex/qa1-a04-application-history` | 创建后由远端旧 `2e8f970` 快进至 `main@ef46f3e`，离线依赖已安装且派发前干净 | 尚未派发；供新主持人交独立前端修复 agent | T19 关联 JD 删除后历史快照 UI 被误显为“未关联” | 仅获派发后才可写 Web 投递历史实现/自有测试报告 | 禁止改 Luna 原红测、后端、契约、main、merge、push、部署 |
+| `C:\Users\KAIR\.codex\worktrees\qa1-a02-api04-uuid-facts\JDLENS-V2` | `codex/qa1-a02-api04-uuid-facts` | `main@0a3ca93` | QA1-A02 后端专项修复 agent | 候选 `e26cd894` 已以 `94e47c3` 合入 main；实时工作树干净，转只读历史 | `apps/api/**` 与自有报告 | 禁止 Web、契约、main、其他工作树、merge、push、部署 |
+| `C:\Users\KAIR\.codex\worktrees\qa1-a03-interview-partial-recovery\JDLENS-V2` | `codex/qa1-a03-interview-partial-recovery` | `main@a3ef76d` | QA1-A03 前端专项修复 agent | 候选 `834e674` 已以 `e7a89fe` 合入 main；实时工作树干净，转只读历史 | `apps/web/**` 面试恢复与自有报告 | 禁止后端、契约、Luna 原红测、main、其他工作树、merge、push、部署 |
+| `C:\Users\KAIR\.codex\worktrees\qa1-a04-application-history\JDLENS-V2` | `codex/qa1-a04-application-history` | 新主持人核验 clean 后快进至 `main@1ad3659`；依赖已安装 | 当前 `/root/fix_t19` 独立前端修复 agent | T19 关联 JD 删除后历史快照 UI 被误显为“未关联” | 仅获派发后才可写 Web 投递历史实现/自有测试报告 | 禁止改 Luna 原红测、后端、契约、main、merge、push、部署 |
 | `C:\Users\KAIR\.codex\worktrees\rs3-review\JDLENS-V2` | detached `341dac0` | 固定 R2 候选 `341dac0` | GPT 集成负责人 / 独立复审 | 隔离评审树；强制根门禁、Chromium 35/35 与 PDF 阴性探针已运行；仅保留未提交 `rs3-review-pdf-parity.test.ts` | 评审探针与本地证据 | 禁止作为功能交付树、合并目标或交给 Sol 写入 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs1` | `codex/review-resume-studio-rs1` | 候选 `7b3b8d3` + 主持人测试提交，HEAD `dbb8198` | GPT 项目主持人 / 独立复审 | A01/A02 定向复审已完成；干净证据树，不作为功能交付或合并目标 | 无新任务 | 禁止让 Kimi 在此开发、改写原候选、合并或 push |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2` | `codex/review-resume-studio-rs2` | 原候选 `868035b` + 主持人阴性探针 + R1 候选，HEAD `6c4570f` | GPT 项目主持人 / 独立复审 | A01/A02 定向复审完成；干净证据树，不作为功能交付或合并目标 | 只读证据/本地用户预览 | 禁止让 Terra 在此开发、改写原候选、合并或 push |
@@ -992,3 +992,12 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - B 的 T28 干净测试候选 `935010d` 只新增自有 Web E2E 和报告；候选浏览器证明取消后母版/JD/变体/投递 ID/FK 完整，使用现有按钮清空后刷新十个业务集合与任务状态均零，独立 secrets DB 的合成 Key 按 UI 告知保留；唯一红点为 PRD F13 §“清空全部数据需输入明确确认词”但弹窗没有输入框。主持人审阅断言/边界后以 `040fec7` 合入，真实 main 同场景仍仅在末尾确认词断言红。登记 `QA1-A05 / A / 试用前修复`，普通两次按钮点击不足以满足该明确的不可逆操作验收。
 - C 的 T19 干净测试候选 `651f729` 只新增自有 Web E2E 和报告；ZIP 含自定义字段定义和值，真实 JD 删除动作保留投递的 deleted 历史快照和字段值，数据库 ID/FK 正确，但投递详情删除后及刷新后两处均显示“未关联”，没有展示快照。主持人核对 `ApplicationDetailPanel.LinkedAsset` 在 `assetId === null` 时提前返回，与浏览器红点吻合；以 `1379e5e` 合入，真实 main 两处同样红且字段仍在、无 JS 异常。登记 `QA1-A04 / A / 试用前修复`。为 A04 建 managed `codex/qa1-a04-application-history` 工作树，因工具默认从远端旧 HEAD 创建，主持人在无改动时 `git merge --ff-only main` 到当时 `ef46f3e`，离线依赖安装成功；新主持人派发前须再核对和快进最新 main。
 - 用户表示其手工验收发现太多 bug，将新开 GPT-6.1 Sol high thinking `/goal` 窗口接管全项目测试、修复与收尾，并授权新窗口自主调用子 agent。旧主持人编写 `FULL-QA-GOAL-HANDOFF-PROMPT.md` 供直接使用；新窗口应以本文件和实时 Git 恢复，先关闭 A04/A05、再做全架构/真实场景矩阵和最终全量门禁。原 B/C Luna 已提交干净候选并停止；旧主持人未派 A04 功能 worker、未创建 A05 修复树，避免跨窗口共写。没有 push、部署或发布。
+
+### 2026-10-08 新 `/goal` 主持人恢复与派发
+
+- 用户明确任命本对话接替项目主持人/集成负责人；持续目标已由 `/goal` 注册为 active。本地创建分支/工作树、提交、独立复审与合并已授权；不 push、部署、发布、使用真实用户数据/Key 或调用真实付费 Provider。
+- 恢复核验主线 `1ad36592503ce3098ad24c8a9c8635f50e527dd5` / `main` / clean，22 棵原工作树的 branch/HEAD/status 均逐一核对。只有历史 pre-uat-qa 两处 tracked 改动、rs3-review 一条探针、uat-a01-review 两条探针，均只读保全。A02/A03 树实际已交付并合入且 clean，修正旧表中的进行中描述；不重复已关闭审查。
+- 原 A04 clean 工作树由 `ef46f3e` 快进到 `1ad3659`，交 `/root/fix_t19` 独占，仅 Web 投递历史 UI、自有新测试与 A04 报告；禁止改原 Luna T19 红测、API/契约/共享包/主持文档。
+- 新建 `C:UsersKAIRDesktopJDLENS-V2-qa1-a05` / `codex/qa1-a05-clear-confirmation`，基线 `1ad3659`，交 `/root/fix_t28` 独占，仅 Web 清空确认 UI、自有新测试与 A05 报告；禁止改原 Luna T28 数据断言。确认词新增后原测试操作流程的必要调整由主持人独立审阅处理。
+- 新建 `C:UsersKAIRDesktopJDLENS-V2-qa-architecture` / `codex/full-qa-architecture`，基线 `1ad3659`，交 `/root/architecture_audit` 独占，仅架构报告、追溯矩阵草案、自有有限阴性测试；生产代码只读，不能用文件名/旧报告冒充本轮 PASS。现在共24棵登记工作树。
+- 浏览器3100/4010/4011统一由主持人调度，当前未授予子 agent 时段。两项 A 类仍开放，候选未交付；最终零缓存门禁/全量 E2E/真实 API闭环尚未执行。已一次性向用户索取人工bug清单，独立工作继续。
