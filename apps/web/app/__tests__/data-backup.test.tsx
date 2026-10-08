@@ -339,6 +339,7 @@ describe("本地备份与恢复（F13）", () => {
     fireEvent.click(await screen.findByRole("button", { name: "取消" }));
     expect(stubs.stores.get("resumes")!.size).toBe(1);
     fireEvent.click(screen.getByRole("button", { name: "清除全部业务数据…" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "请输入“永久清除”以确认" }), { target: { value: "永久清除" } });
     fireEvent.click(await screen.findByRole("button", { name: "永久清除" }));
     await waitFor(() => expect(stubs.stores.get("resumes")!.size).toBe(0));
   });
@@ -370,6 +371,7 @@ describe("备份选择状态机（F-R2-B03）与读取前预算（WR-01）", () 
 
     // 检查未完成时清除全部数据：generation 失效
     fireEvent.click(screen.getByRole("button", { name: "清除全部业务数据…" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "请输入“永久清除”以确认" }), { target: { value: "永久清除" } });
     fireEvent.click(await screen.findByRole("button", { name: "永久清除" }));
     await waitFor(() => {
       expect(screen.queryByText(/正在检查 a\.zip/)).toBeNull();
