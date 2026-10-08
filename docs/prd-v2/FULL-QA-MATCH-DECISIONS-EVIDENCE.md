@@ -15,8 +15,8 @@ Owner: test author `/root/architecture_audit`; independent integration verdict b
 |---|---|---|
 | `full-qa-match-decisions.node.test.ts`: real Fastify API07/08 JSON and SSE | Four real HTTP calls, request/result schema and version; exact dynamic evidence; unsupported gap/questions; three distinct validated targets | 1/1 exit0 |
 | same file: network EOF | Fifth real HTTP call; exact legal partial prefix, three proposals, unique upstream completed, no delivered terminal | 1/1 exit0 |
-| `full-qa-match-decisions.spec.ts`: T16 | Real UI mixed report, proven evidence versus missing skill/questions, full source Resume/JD rows unchanged, no proposals/variant/decisions, reload same task and zero API replay | NOT RUN — awaiting exclusive browser slot |
-| same file: T17 | Partial persisted without entity creation; truthful incomplete UI; refresh same failed task and zero replay; explicit draft-to-review; edit/reject/accept-then-restore, refresh saved decisions; two rapid DOM commit activations yield one complete variant with exact IDs/FKs/content/decision provenance; source deep equality throughout | NOT RUN — awaiting exclusive browser slot |
+| `full-qa-match-decisions.spec.ts`: T16 | Real UI mixed report, proven evidence versus missing skill/questions, full source Resume/JD rows unchanged, no proposals/variant/decisions, reload same task and zero API replay | Author run green; independent review pending |
+| same file: T17 | Partial persisted without entity creation; truthful incomplete UI; refresh same failed task and zero replay; explicit draft-to-review; edit/reject/accept-then-restore, refresh saved decisions; two rapid DOM commit activations yield one complete variant with exact IDs/FKs/content/decision provenance; source deep equality throughout | Author run green; independent review pending |
 
 ## Commands and result boundaries
 
@@ -28,4 +28,23 @@ Preparation ran on baseline `4e9bb995` plus the three new test files:
 - `pnpm --filter @jdlens/web run build:e2e`: exit0. No ordinary build substituted for E2E.
 - `pnpm --filter @jdlens/web run test:e2e -- full-qa-match-decisions.spec.ts --list`: exactly two cases, exit0, no web server launch.
 
-Browser execution, exact candidate HEAD, attachments and port release will be appended after the authorized run. No product PASS/CLOSED, full-repository gate, cross-browser, screen-reader, or real paid Provider claim is made.
+## Actual browser evidence (2026-10-09 Asia/Shanghai)
+
+- Testing commit `be5cb78`, draft report `1828b55`; only own tests/report added. First browser command on `1828b555d7ec6d4d3093a20800fa60a9139b2630` returned exit1, 0 green/2 red at initial `page.goto(/app/resumes)`: `ERR_CONNECTION_REFUSED`, before seed/API. Runner inherited `HTTP_PROXY` and lacked loopback bypass, so readiness did not start the actual web server. This is an environment/harness failure, not a product failure.
+- Command-level `NO_PROXY=127.0.0.1,localhost; CI=1` then ran both cases green/exit0 (23.5s). Full parent-required proxy clearing ran both green/exit0 (19.5s), then JSON evidence replay green/exit0 (20.6s). A PowerShell unquoted comma once converted `--reporter=list,json` into `--reporter=list json`, module-resolution exit1 before server/tests; quoted argument fixed it without file/config changes.
+- Parent review requested removing the unnecessary own T17 90s override; commit `329e8c4a5be5e163787adaf059d21d509d9dfb49` deletes only that line. **Final execution on this exact clean test HEAD:** default 60s per case, 1 worker, retry0, no skip/xfail or softened assertion; 2/2 green, exit0, 20.8s total (T16 2.2s, T17 3.4s). Source API07/08 completed remain valid/unique; only the injected API08 delivery lacks terminal. DB stores failed stage with 3 partial proposals and no variant, survives refresh without request replay, and only explicit review/decisions/commit creates one variant. Complete original Resume/JD rows remain byte-for-structure equal through every asserted step.
+
+Final reproducible PowerShell command from this dedicated tree:
+
+```powershell
+$env:CI='true'
+$env:NO_PROXY='127.0.0.1,localhost'
+$env:no_proxy=$env:NO_PROXY
+Remove-Item Env:HTTP_PROXY,Env:HTTPS_PROXY,Env:ALL_PROXY -ErrorAction SilentlyContinue
+$env:PLAYWRIGHT_JSON_OUTPUT_FILE='test-results/full-qa-match-decisions-result.json'
+pnpm --filter @jdlens/web run test:e2e -- full-qa-match-decisions.spec.ts '--reporter=list,json' --trace=on
+```
+
+Ignored runtime evidence is retained locally, never committed: `apps/web/test-results/full-qa-match-decisions-result.json` SHA256 `3417825a802aa072ac76e5528a02dca3c7fc3731a7fc34b86ada656dba2a065b`; final result stats `expected=2, unexpected=0, flaky=0, skipped=0`. Both test timeouts in JSON are 60000. JSON embeds T16 wire/DB/UI and T17 interrupted+final wire/DB/UI; source/delivered ledgers preserve the distinct event boundaries and actual IDs/quotes. The two passed-case traces are retained under `full-qa-match-decisions-T1-ddfb6-ource-entities-never-change-chromium/trace.zip` and `full-qa-match-decisions-T1-84be5-estore-→-one-atomic-variant-chromium/trace.zip`.
+
+After final process exit, `Get-NetTCPConnection -State Listen -LocalPort 3100,4010` had zero rows; `Get-CimInstance Win32_Process` filtered for own helper, own Next, fixed-port Next/mock had zero node processes. Both port-0 Fastify/proxy children exit via own `afterAll` and closure. Fixed browser slot explicitly released to parent; no further server launch. Source code and frozen contracts remain unchanged. Final documentation-only commit follows the tested `329e8c4` point. No product PASS/CLOSED, full-repository gate, cross-browser, screen-reader, or real paid Provider claim is made.
