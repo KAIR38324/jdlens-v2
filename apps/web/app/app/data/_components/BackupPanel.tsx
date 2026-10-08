@@ -23,6 +23,7 @@ import {
 } from "../_lib/backup-worker-client";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
 import { useToast } from "../../_components/Toast";
+import { ClearBusinessDataDialog } from "./ClearBusinessDataDialog";
 
 const COLLECTION_LABEL: Record<EntityCollectionKey, string> = {
   resumes: "简历",
@@ -587,20 +588,12 @@ export function BackupPanel() {
         onCancel={() => setConfirming(false)}
       />
 
-      <ConfirmDialog
-        open={confirmClear}
-        title="清除全部业务数据"
-        body={
-          <p className="text-sm">
-            将删除本设备上的全部业务数据与任务状态，<b>不可撤销</b>。API Key 保存在独立密钥库，不受此操作影响。
-          </p>
-        }
-        confirmLabel="永久清除"
-        destructive
-        busy={clearing}
-        onConfirm={() => void doClearAll()}
-        onCancel={() => setConfirmClear(false)}
-      />
+      {confirmClear ? (
+        <ClearBusinessDataDialog
+          onConfirm={() => void doClearAll()}
+          onCancel={() => setConfirmClear(false)}
+        />
+      ) : null}
     </div>
   );
 }

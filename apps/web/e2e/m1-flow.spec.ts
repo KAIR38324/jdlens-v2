@@ -385,6 +385,9 @@ test.describe("M1 核心闭环", () => {
     await expect(page.getByText(/上次导出：/).first()).toBeVisible();
     // 清除（等待清除事务完成再离开页面）
     await page.getByRole("button", { name: "清除全部业务数据…" }).click();
+    await expect(page.getByRole("button", { name: "永久清除" })).toBeDisabled();
+    await page.getByRole("textbox", { name: "请输入“永久清除”以确认" }).fill("永久清除");
+    await expect(page.getByRole("button", { name: "永久清除" })).toBeEnabled();
     await page.getByRole("button", { name: "永久清除" }).click();
     await expect(page.getByText(/业务数据已清除/)).toBeVisible();
     await page.goto("/app/resumes");
