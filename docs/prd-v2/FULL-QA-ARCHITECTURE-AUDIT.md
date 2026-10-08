@@ -87,3 +87,27 @@ pnpm --filter @jdlens/contract-client exec vitest run src/__tests__/full-qa-arch
 因此若实际浏览器因缺权限不给出 alarms capability，则 `alarms.get` 抛错会阻断 startup sweep/CSW 同步，顶层 onAlarm 访问也会抛错。此为代码+权限要求推论，尚未用真实 Chrome/Edge 安装证明 capability 实际形状、报错或用户损害；不将该推论记为稳定 A 红。现有 `sweep-maintenance.test.ts` 注入 AlarmsLike fake，无法检验 manifest 和浏览器权限绑定。resolve/list/reopen 等用户操作中仍另有过期清理，不能说全部过期保护均失效。
 
 最小后续由主持人真实安装产物，查看 worker 启动错误与 `chrome.alarms` 可用性，种一个合成已过期 handoff，重启 worker 后核对正文是否清除及 CSW 注册。不需要全站抓取或无限定时循环。本作者不添加权限、不改 audit 白名单、不裁决生产修复。
+
+## 真实 Fastify 正向链与新完成竞态
+
+以下为本测试树生产基线 `1ad3659`、文档提交 HEAD `b0f14b1eeac03044b4ab9a2d729cbfe829befa22` 上新增测试工作区的执行结果；不是最新 main 门禁结论。测试候选独立提交为`83c6fe8d848cc352bbab82ca516307ca5880dffb`。新增文件为 `apps/web/e2e/full-qa-real-api-provider.ts`、`full-qa-real-api-provider.node-test.ts`、`full-qa-real-api-positive.spec.ts`。前两者通过真实 `buildApp` 与 loopback 随机端口 HTTP 调用，浏览器使用正式 apiBaseOverride 直连相同 Fastify，不拦截 route、不消费 mock fixture response、不调用付费 Provider。
+
+合成 Provider 从实际 prompt untrustedInput 的 JD原文/实体 UUID、简历工作 bullet/itemId、当轮题目/答案/turnId生成输出；仅复用冻结 request 的输入形状。JD为五行 `后端工程师 / 实时合成招聘公司 / 开发可靠服务 / TypeScript / 性能优化经验`（斜线此处表示换行），简历 bullet=`将批处理耗时从 40 分钟降至 15 分钟`，回答=`我将批处理耗时从 40 分钟降至 15 分钟。`。API06提取range绑定 Unicode原文位置；07/08/10证据绑定当前简历；09绑定当前JD；11/12绑定当前回答。Provider输出、实际HTTP请求、JSON成功体及SSE每个事件先后校验冻结schema；记录X-Contract-Version=2.0.0、唯一eventId、同requestId、单completed。API12六维证据全部指向实际已回答轮次，strengths只为“回答提供了事实证据”，不预测录用。
+
+| 执行 | 实跑结果 |
+|---|---|
+| `pnpm --filter @jdlens/api exec tsx --test ../web/e2e/full-qa-real-api-provider.node-test.ts` | 前两次及候选前最后一次各1复合测试通过，14调用（API06–12×JSON/SSE），exit0，0skip；动态实体与40/15反例区别于冻结原请求30/12 |
+| Web `typecheck` 与三新增文件eslint | exit0；`playwright test full-qa-real-api-positive.spec.ts --list`列出2条 |
+| `pnpm --filter @jdlens/web run build:e2e` | exit0，E2E专用构建后才实跑 |
+| 两条浏览器（修正自有夹具后） | 2项：面试链1通过、匹配链1失败，exit1，0skip/expected-fail |
+| `playwright test full-qa-real-api-positive.spec.ts --grep 'JD analysis'`稳定重放 | 1项同位置失败，exit1；合法SSE、taskStates、实际UI保留为trace附件 |
+
+最初CLI被shell HTTP_PROXY错误判loopback端口占用；确认无监听、清除本次测试进程代理后正常。第一次浏览器两红均因本作者夹具误写 secrets store名aiConfigs，修正为冻结providerConfigs后面试链通过；这些不归类为生产缺陷。一次带`^`的grep不匹配完整Playwright标题而未运行用例，亦不计产品结果。
+
+**QA1-A09 / ARCH-MATCH-01 / CANDIDATE（待主持人主线独立复现分级）**：API08即刻完成的合法真实SSE被Web消费后，20秒仍未进入建议审核队列。两次都阻断`共1条建议`成功断言。第二次实际路由 `/api/v2/ai/resumes:rewrite` HTTP200，SSE为started/progress/partial/completed，completed含合法E1规范句末标点建议：原文40/15不变、追加句号、normalizedOnly=true、引用当前resume UUID和work itemId。全部schema/协议断言通过，排除恶意输入、错误fixture、付费服务与mock路由。
+
+第二次DB `taskStates` 的matchTask仍`status=stage=rewrite`、`proposals=[]`、`rewritePartial.proposals.length=1`，已有API07真实报告。UI为“阶段：生成建议”“进度已恢复”“建议生成曾被中断。出于安全考虑不会自动续跑，请显式重试。”“正在生成定向建议”“已收到3个事件”；合法completed已有网络证据但无法采纳并生成版本。测试中后续版本→投递断言保持原预期未降低，因前置红而未执行。独立复跑版本另附母版/版本DB图并断言版本0、母版不变；该额外附件断言是在第二次执行后追加，尚待主持人复跑，不能倒填为本次已断言。
+
+静态定位：`match/_lib/match-run.ts` 的`runMatchRewrite`在成功路径收到completed后调用`finishRun`，没有像`runMatchReport`那样先`await persistChain`；partial CAS与review终态写争用同一updatedAt，迟到partial回调又能覆盖UI状态。此为有运行依据的根因候选，仍由独立生产作者确认/修复。本作者不改生产、不用Provider延时绕开、不自行裁决。trace位于本树忽略目录 `apps/web/test-results/full-qa-real-api-positive--ae233-ewrite-→-linked-application-chromium/trace.zip`，包含`rewrite-failure-task-states.json`、`rewrite-failure-visible-ui.txt`、`real-fastify-schema-validated-sse.json`，不提交cache/trace。
+
+已绿面试链实际覆盖：API06审核前hardSkills未写→确认写入；API09候选接收前题库0→用户入库后1；API10候选前草稿0→人工编辑保存后1；API11真实作答→API12完整非partial六维报告；session JD/resume关系、每个总体score引用实际turnId/原答案、推荐题未自动入库、刷新后报告恢复。只有母版是合成输入种子，JD/匹配任务/确认/题库/草稿/会话/报告都由实际UI业务路径生成。未跑T12末端长删除链、主线最终回归或付费模型；3100/4010已确认无监听并释放给主持人。

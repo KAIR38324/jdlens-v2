@@ -9,4 +9,6 @@
 
 独立命令为各候选专属工作树中 `TURBO_FORCE=true pnpm run check`，随后 `pnpm --filter @jdlens/web run build:e2e` 与对应原spec。代理清理且端口串行。两候选构建Turbo缓存写入有Windows深路径symlink warning，任务全部exit0；没有skip、放松timeout或断言。first-parent diff逐一核对责任边界且主工作区合并时clean。
 
+主线关闭证据：Web源码合并点 `f0f0fdd`，后续至运行点 `31c3f4c` 仅测试/报告新增无生产变化；主线重新build:e2e exit0，`test:e2e -- e2e/pre-uat-workflow-applications-history.spec.ts e2e/qa1-a04-application-history.spec.ts e2e/pre-uat-api-data-clear.spec.ts e2e/m1-flow.spec.ts --grep 'T19|T28|QA1-A04|导出备份'` **4/4，exit0**。原T19真实删除与刷新历史、原T28清空确认词/十业务集合/Key、M1备份恢复及新JD/变体历史分支全部通过；两项升为 **PASS / REVIEWED / MERGED / CLOSED**。表中原“待执行”反映合并瞬间，以上新记录取代该状态；全项目门槛未通过。
+
 本轮主线另有QA1-A06真实API叙述事实红、A07离线解析红、A08扩展运行/过期清理红，不能把两候选门禁绿冒充最新主线门禁通过。最终契约、零缓存全仓、完整Chromium、真实Fastify、跨浏览器和仍未跑环境须写最终中文验收报告。
