@@ -25,3 +25,11 @@
 A07候选d5da072在组合依赖复审HEAD c8be1aa通过root强制check五阶段0cached、原离线/数据3+自有2+旧导入6共11/11浏览器；原红测未削弱、冻结契约零改、离线即时动作与异步持久化后guard有效，以a671966本地合并。真实main浏览器未执行，暂REVIEWED/MERGED，非CLOSED。
 
 A08候选4c44b72在组合复审HEAD664bf1a通过root强制check五阶段0cached，实际MV3原过期正文红测及丢alarm重启阴性均exit0。范围7文件仅最小alarms权限、产物audit/文档与自有测试，原background维护实现及冻结契约零改。以cb9142b本地合并后真实main扩展重新build/audit及两实际runtime probe均exit0；过期正文/预留物理清除、live payload/nonce保持、1分钟alarm重建。QA1-A08 PASS/REVIEWED/MERGED/CLOSED。证据日志为ignored .qa-independent-a08-check/runtime/lost-alarm.log和.qa-main-a08-runtime/lost-alarm.log。人工Chrome/Edge安装授权、外部站点交接及自托管HTTPS仍NOT RUN，不从Chromium自动runtime推出完整T23或公开发布通过。
+
+## A07/A09与真实导入：主线关闭（2026-10-09）
+
+A09候选9b7abd3只在completed前等待partial持久化CAS链，并对等待中的取消显式守卫；root逐项审阅5个有限正反单测（成功、无completed、failed、取消、CAS冲突）、原真实Fastify红测未削弱。组合f572701强制check五阶段0cached/exit0、Web517/API112/contract67通过。root首轮新校招测试required label定位错误已独立修正为实际textbox；图谱非核心target-size红另登记B01，没有冒充整组PASS。最后真实API两链+真实import5+校招1 **8/8 exit0**，随后以319c5f6合入A09生产候选。
+
+真实import测试841994b只4自有文件，root独立真实HTTP2/2、组合根check全部0cached/exit0，独立五浏览器证据及上述8项通过后以4e9bb99接收。真实PDF字节/主动内容、动态来源绑定API04、SafeWebFetcher成功/私网重定向、API02失败人工继续、删除AI配置后本地编辑/PDF/逐entryZIP均由真实HTTP与UI/IndexedDB硬断言支持。
+
+主线在生产E2E重建源码319c5f6（之后仅测试/报告）与实际运行HEAD4e9bb99，通过 `test:e2e -- e2e/full-qa-real-import-url.spec.ts e2e/full-qa-real-api-positive.spec.ts e2e/full-qa-first-run-campus.spec.ts e2e/full-qa-data-offline.spec.ts e2e/qa1-a07-offline-import.spec.ts e2e/m2-import.spec.ts` **19/19 exit0**（1.6m、无skip/expected-fail）。日志 `.qa-main-a07-a09-real-regression.log`。A07/A09升为 **PASS / REVIEWED / MERGED / CLOSED**。A10、B01及最终全项目门禁仍待，此项范围通过不等于可试用或发布。
