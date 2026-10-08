@@ -38,7 +38,7 @@
 
 - 路径：`C:\Users\KAIR\Desktop\JDLENS-V2`
 - 分支：`main`
-- 最近验证的代码基线：`6d61d43`（Resume Studio RS3 本地合并；冻结契约、强制无缓存根门禁与 RS1/RS2/RS3/视觉无障碍 Chromium 35/35 已通过）
+- 最近专项集成代码点：`f0f0fdd`（本轮A04/A05均独立无缓存候选复审后本地合并；最终主线全仓/完整浏览器门禁尚待新A06/A07/A08修复，不继承历史整体PASS）
 - 当前 HEAD：以 `git rev-parse HEAD` 为准；状态记录提交会位于上述代码基线之后
 - 远端：`origin -> https://github.com/KAIR38324/jdlens-v2.git`（**私有**，2026-09-04 经用户授权由主持人用 gh 创建；仅推送 `main`，用于网页端 Kimi 远端 agent 开发 Frontend M3+；禁止推送功能分支以外的内容前须经授权，旧仓库 `jd_lens` 与 V2 无关且禁止参考）
 - 当前状态：干净
@@ -1022,3 +1022,10 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 新建A06独占树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a06` / `codex/qa1-a06-report-facts` / 基线 `6e2ea2f` /冻结离线依赖成功，原A05作者 `/root/fix_t28` 已释放A05，现只拥有A06，仅API12事实修复与自有报告，不得改架构原红测或Web/契约。作者自己重放3项1绿2红，生产修复进行中。
 - 新建A07独占树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a07` / `codex/qa1-a07-offline-import` / 基线 `87186e9`，冻结依赖安装中，准备交释放A04后的原 `/root/fix_t19`；未派发前不写。当前26棵登记工作树。
 - 架构测试作者继续原树测试-only补真实Fastify正向JD/匹配/定向/投递与面试API09–12链，动态绑定输入/证据，不能用mock-server代替；先非浏览器准备，等待主持人时段。根当前独占A05独立浏览器时段，后续A04再主线回归。持续目标active，试用/发布门槛均未宣布通过，未push/部署/发布。
+
+### 2026-10-08 优先候选合并与过期正文实证
+
+- A05候选 `ceb55af` 主持人独立强制根check五阶段全0cached/exit0、build:e2e后原T28+M1第7 **2/2 exit0**，first-parent零契约/API/共享漂移，已以 `62d2dce` 本地合入。A04候选 `1a8df510` 同样独立五阶段全0cached/exit0、build:e2e后原T19+自有history+m4-applications **10/10 exit0**，已以 `f0f0fdd` 本地合入。主线直接回归在排队，未提前CLOSED；独立结论见 `FULL-QA-INTEGRATION-REVIEWS.md`。
+- 原A04作者已结束原树所有权，现只拥有A07新树：冻结离线依赖完成，专属任务已派发；原A04树只读候选保留，root独立命令产生的构建/日志是ignored产物，生产树clean。26棵工作树。
+- A08新增实际损害测试已通过夹具排错：真实profile存入冻结Schema合法已过期handoff，重启真实Chromium；启动5秒轮询原rawText仍在真实chrome.storage.local，exit1。不是权限静态推断；缺alarms阻断已批准TTL物理清理。旧扩展reload等待事件超时/Node strip-types模块加载失败为探针错误，已在报告区分。增强探针与真实Chrome/Edge复用断言配置、独立复审报告以 `9232895` 提交；真实Chrome154/Edge154安装路径已核实，跨浏览器实跑尚在队列，人工读屏/真实厂商/容器仍待环境验证。
+- root主线 `build:e2e`进行中（仅构建不占端口），浏览器时段当前授予架构测试作者真实Fastify两条正向新链；首次自有夹具secrets表名错误已修正，不计产品失败。A06/A07生产修复在各自树，A08生产作者尚待安排。目标active，禁止push/部署/发布不变。
