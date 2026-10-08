@@ -46,10 +46,10 @@ export async function seedOfflineGraph(page: Page) {
   // Use the real local-search gateway to create a populated index, rather
   // than a test mirror index. Its nonempty rows are checked by the caller.
   await page.reload();
-  await page.getByRole("textbox", { name: "搜索", exact: true }).fill("图谱");
+  await page.getByRole("searchbox", { name: "搜索", exact: true }).fill("图谱");
   await expect(page.getByRole("heading", { name: graph.base.master.name, exact: true })).toBeVisible();
   await expect.poll(async () => (await readAllBusiness(page)).searchDocuments?.length ?? 0).toBeGreaterThan(0);
-  await page.getByRole("textbox", { name: "搜索", exact: true }).fill("");
+  await page.getByRole("searchbox", { name: "搜索", exact: true }).fill("");
   await readGraph(page);
   return graph;
 }
