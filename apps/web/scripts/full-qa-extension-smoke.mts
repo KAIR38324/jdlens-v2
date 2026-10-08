@@ -51,7 +51,10 @@ try {
   console.log(JSON.stringify({ afterRealReload: await readPending() }));
   await expect.poll(readPending, { message: "real extension restart must physically remove expired captured body" }).toEqual({});
   assert.ok(actual.alarmsAvailable, "startup maintenance requires the real alarms API");
-  assert.ok(actual.alarms.some((alarm) => alarm.name === "jdlens-handoff-sweep"), "real startup must register the pending-body expiry sweep");
+  await expect.poll(() => restartedWorker.evaluate(async () => {
+    const api = (globalThis as unknown as { chrome: { alarms: { getAll(): Promise<Array<{ name: string }>> } } }).chrome;
+    return (await api.alarms.getAll()).map((alarm) => alarm.name);
+  }), { message: "real startup must register the pending-body expiry sweep" }).toContain("jdlens-handoff-sweep");
 } finally {
   await context.close();
   // Only delete the exact fresh profile created above, after checking its root.
