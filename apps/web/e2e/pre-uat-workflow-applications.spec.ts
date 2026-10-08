@@ -1,0 +1,113 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const APP_ID = "a0000018-0000-4000-8000-000000000018";
+const COMPANY = "Luna 合成投递";
+
+async function seedApplication(page: Page) {
+  const now = new Date().toISOString();
+  const eventId = "e0000018-0000-4000-8000-000000000018";
+  await page.evaluate(async ({ now, eventId }) => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("jdlens-business-v2");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(["applications", "applicationEvents"], "readwrite");
+        const event = {
+          meta: { id: eventId, schemaVersion: "2.0.0", revision: 1, createdAt: now, updatedAt: now, archivedAt: null },
+          applicationId: APP_ID,
+          type: "created",
+          occurredAt: now,
+          title: "创建投递",
+          note: "",
+          fromStatus: null,
+          toStatus: "applied",
+          source: "manual",
+        };
+        const meta = { id: APP_ID, schemaVersion: "2.0.0", revision: 1, createdAt: now, updatedAt: now, archivedAt: null };
+        tx.objectStore("applications").put({
+          ...meta,
+          meta,
+          company: COMPANY,
+          position: "测试工程师",
+          location: null,
+          salary: null,
+          source: null,
+          url: null,
+          jdId: null,
+          resumeVariantId: null,
+          linkedAssetSnapshots: [],
+          status: "applied",
+          appliedAt: now,
+          nextStepAt: null,
+          nextStepType: null,
+          priority: "medium",
+          contactName: null,
+          contactRole: null,
+          contactInfo: null,
+          notes: "",
+          tags: [],
+          customFields: {},
+          events: [event],
+        });
+        tx.objectStore("applicationEvents").put({ ...event, ...event.meta });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    } finally {
+      db.close();
+    }
+  }, { now, eventId });
+}
+
+async function readApplication(page: Page) {
+  return page.evaluate(async (id) => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("jdlens-business-v2");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      return await new Promise<{ nextStepAt: string | null; nextStepType: string | null; events: { type: string; title: string }[] }>((resolve, reject) => {
+        const request = db.transaction("applications", "readonly").objectStore("applications").get(id);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    } finally {
+      db.close();
+    }
+  }, APP_ID);
+}
+
+test("T18: calendar next step is shared across views and refresh without duplicate events", async ({ page }) => {
+  await page.goto("/app");
+  await seedApplication(page);
+  await page.goto("/app/applications");
+  await expect(page.getByLabel("搜索投递")).toBeVisible();
+
+  await page.getByRole("tab", { name: "日历" }).click();
+  const date = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+  await page.getByRole("button", { name: `${date}：设定下一步` }).focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog", { name: `设定下一步（${date}）` });
+  await dialog.getByLabel("投递", { exact: true }).selectOption(APP_ID);
+  await dialog.getByLabel("类型", { exact: true }).selectOption("interview");
+  await dialog.getByRole("button", { name: "保存" }).click();
+
+  await expect(page.getByRole("button", { name: `下一步（面试）：${COMPANY} · 测试工程师` })).toBeVisible();
+  let stored = await readApplication(page);
+  expect(stored.nextStepAt?.slice(0, 10)).toBe(date);
+  expect(stored.nextStepType).toBe("interview");
+  expect(stored.events.filter((event) => event.type === "follow_up" && event.title === "设定下一步：interview")).toHaveLength(1);
+
+  await page.getByRole("tab", { name: "统计" }).click();
+  await page.getByRole("tab", { name: "表格" }).click();
+  await expect(page.getByRole("button", { name: `打开详情：${COMPANY}` })).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("搜索投递")).toBeVisible();
+  stored = await readApplication(page);
+  expect(stored.nextStepAt?.slice(0, 10)).toBe(date);
+  expect(stored.events.filter((event) => event.type === "follow_up" && event.title === "设定下一步：interview")).toHaveLength(1);
+});
