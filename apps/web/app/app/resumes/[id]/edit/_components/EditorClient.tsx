@@ -71,6 +71,7 @@ export function EditorClient() {
   const draftRef = useRef<Resume | null>(null);
   const dirtyRef = useRef(false);
   const savingRef = useRef(false);
+  const confirmedLinkRef = useRef(false);
   const [, forceRender] = useState(0);
 
   draftRef.current = draft;
@@ -184,6 +185,46 @@ export function EditorClient() {
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", onVisibility);
     };
+  }, [save]);
+
+  // Native document navigation cannot be cancelled after pagehide. Ask first,
+  // while the in-memory draft is still ahead of the persisted revision.
+  useEffect(() => {
+    const confirmDocumentLeave = (event: BeforeUnloadEvent) => {
+      if (!dirtyRef.current || confirmedLinkRef.current) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", confirmDocumentLeave);
+    return () => window.removeEventListener("beforeunload", confirmDocumentLeave);
+  }, []);
+
+  // Next Link transitions do not fire beforeunload. Capture same-window links
+  // from both the editor and the shared app navigation before Next handles them.
+  useEffect(() => {
+    const confirmLinkLeave = (event: MouseEvent) => {
+      if (!dirtyRef.current || event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+          !(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>("a[href]");
+      if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+      const destination = new URL(link.href);
+      if (destination.origin !== window.location.origin) return;
+      if (destination.pathname === window.location.pathname && destination.search === window.location.search) return;
+      if (!window.confirm("尚有未保存的修改。确定离开编辑器吗？")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+      // A plain anchor may trigger beforeunload in the same click task. A Next
+      // transition does not; reset the bypass before any later navigation.
+      confirmedLinkRef.current = true;
+      window.setTimeout(() => { confirmedLinkRef.current = false; }, 0);
+      const target = draftRef.current;
+      if (target && !savingRef.current) void save(target);
+    };
+    document.addEventListener("click", confirmLinkLeave, true);
+    return () => document.removeEventListener("click", confirmLinkLeave, true);
   }, [save]);
 
   const runCommand = useCallback((command: EditorCommand) => {
