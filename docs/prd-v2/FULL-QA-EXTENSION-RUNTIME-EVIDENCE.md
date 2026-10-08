@@ -9,3 +9,5 @@
 依据[Chrome alarms官方权限要求](https://developer.chrome.com/docs/extensions/reference/api/alarms)，alarms权限为使用该API的必要条件。[Playwright官方扩展方法](https://playwright.dev/docs/chrome-extensions)要求Chromium持久上下文，脚本按该方法实装真实产物。
 
 集成负责人批准最小本地修复方向：在运行时必需权限清单、构建audit与对应ADR中一致声明alarms，仅为既有TTL清理提供必要能力；不得增加tabs/history或静态host采集权限，不改冻结CapturePayload/ExtensionHandoff。不需要CCR（HTTP/实体契约不变）。生产修复必须不同于本脚本作者，并补实际alarm注册与过期正文清除正例。Chrome/Edge稳定版人工安装、权限弹窗和外站抓取仍另列NOT RUN；不据Chromium实装宣布完整T23通过。
+
+进一步实际损害取证：脚本用冻结Schema先校验合法已过期handoff，写入真实扩展chrome.storage.local，然后关闭浏览器并从同一任务新建profile重启。仅轮询读取存储，不发送list/resolve等会触发手工sweep的消息；原rawText持续存在，5秒启动立即清理断言红、exit1。刷新扩展等待serviceworker事件的首个尝试超时为探针生命周期错误，随后改为真实浏览器重启排除该误差；不计首个尝试为产品证据。最新命令为 `pnpm --filter @jdlens/api exec tsx ../../apps/web/scripts/full-qa-extension-smoke.mts`（Node strip-types不能解析工作区TS内的.js导入，因此该加载失败也不算产品故障）。任务临时profile删除前校验绝对路径位于OS临时目录且有专用前缀，不触碰用户profile。真实过期正文保留已足以把静态观察升级为A类。
