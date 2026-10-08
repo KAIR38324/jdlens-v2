@@ -101,3 +101,15 @@
 4. T01/T02/T03/T05/T16/T24/T30按实际用户损害补有限关键组合，避免机械复制32长用例；真实环境不可用逐项NOT RUN。
 
 最终主线执行结果、精确HEAD、退出码、数量、skip/expected-fail含义与试用/发布结论应由主持人独立验收报告提供；本草案不更新INTEGRATION-STATE，不代替主持人签字。
+
+## 追加真实 API 正向浏览器追溯（独立测试树，main结果仍待复跑）
+
+新增 `apps/web/e2e/full-qa-real-api-positive.spec.ts` 两条成功契约断言，运行在本线`1ad3659`生产基线上。Provider助手基于当前原文/实体/回答生成schema合法结果，真实HTTP/SSE，不消费mock返回、不调用付费服务。详细命令/失败分类见架构报告末节。
+
+| 关联需求/用例 | 实际新测试名称/断言 | 本线实跑与缺口 |
+|---|---|---|
+| F07/F08/F10；T10/T11/T13/T14/T15/T16/T18 | `real API JD analysis → match → confirmed rewrite → linked application`：JD审核前后字段；匹配证据；建议收到前版本0/母版不变；用户采纳后单版本且parent/target关联；投递JD/版本两FK、两快照、一个创建事件 | **稳定红2次 / QA1-A09 CANDIDATE**：真实API06/07绿，API08合法completed后DB/UI仍rewrite，不进入review。后续版本/投递断言未到达不能记PASS；T12完整依赖删除链尚未补 |
+| F11/F12；T20/T21/T22 | `real API interview candidates → confirmed bank/draft → answered turn → evidence report`：09确认前题库0/后1；10草稿0→人工确认1；11真实回答；12六维/turn证据/JD-resume关联/不预测录用/推荐题不自动入库/刷新恢复 | **本线1绿**；不同生产作者A06事实修复后的main独立复跑仍NOT RUN。此正例不替代T21b/A06恶意叙述阴性，也不覆盖取消/超时/配额矩阵 |
+| F07–F12、NFR02/06/09/12 | `full-qa-real-api-provider.node-test.ts` 名称`real Fastify HTTP JSON and SSE accept dynamically bound API-06 through API-12 outputs` | 前两次各1复合test绿、14真实HTTP调用；校验入参/result/JSON/SSE/version/单terminal，0skip。不是浏览器/最新main全仓门禁PASS |
+
+主持人已通知A08通过真实Chrome扩展profile证明合法过期handoff重启后正文残留；本作者没有运行该安装探针，上文ARCH-EXT-01仍保留静态证据身份，运行结论以主持人main对应脚本/报告为准。

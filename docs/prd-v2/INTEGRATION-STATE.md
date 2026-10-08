@@ -38,7 +38,7 @@
 
 - 路径：`C:\Users\KAIR\Desktop\JDLENS-V2`
 - 分支：`main`
-- 最近验证的代码基线：`6d61d43`（Resume Studio RS3 本地合并；冻结契约、强制无缓存根门禁与 RS1/RS2/RS3/视觉无障碍 Chromium 35/35 已通过）
+- 最近专项集成代码点：`f0f0fdd`（本轮A04/A05均独立无缓存候选复审后本地合并；最终主线全仓/完整浏览器门禁尚待新A06/A07/A08修复，不继承历史整体PASS）
 - 当前 HEAD：以 `git rev-parse HEAD` 为准；状态记录提交会位于上述代码基线之后
 - 远端：`origin -> https://github.com/KAIR38324/jdlens-v2.git`（**私有**，2026-09-04 经用户授权由主持人用 gh 创建；仅推送 `main`，用于网页端 Kimi 远端 agent 开发 Frontend M3+；禁止推送功能分支以外的内容前须经授权，旧仓库 `jd_lens` 与 V2 无关且禁止参考）
 - 当前状态：干净
@@ -1011,3 +1011,39 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 主持人新增 T27/T29 浏览器候选仍未提交：真实离线编辑、刷新、本地PDF正文与重新联网无回滚已两次通过；离线文件解析仍可点击并尝试API请求，满足PRD/TRD离线禁用验收的A类候选，待独立稳定复测登记QA1-A07。T27替换写失败探针第二轮定位错用status而错误通知实际为alert，已修正定位并加实际注入执行哨兵；不得将该夹具错误报为产品失败。
 - ARCH-SSE-01 仅对非法上游序列的客户端缺少started/混requestId，两项红；生产Fastify始终started且同ID，目前按B级纵深防线候选保留架构树独立提交 `a96e756`，未合入根门禁、未误计PASS，待最终审阅。
 - 新树路径正确为 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a05` 和 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-architecture`；上一段路径反斜杠丢失属于记录排版错误，实际工作树从始至终为上述两处。24棵工作树最新逐一核验，仅历史探针/进行中的A04、架构自有未提交证据和主持人新测试；没有未知共写。未push、部署或发布。
+
+### 2026-10-08 候选独立复审与新增QA1-A07/A08
+
+- A04已交付干净候选 `1a8df510`，仅4个Web/自有报告文件；原T19零改。作者原T19/新增history/m4投递10/10，组件基线5红3绿→8/8。主持人已逐一审阅实现/8项组件/新增持久浏览器断言，最新capturedAt/同assetId匹配及neverlinked边界正确；独立强制根门禁进行中，未合并关闭。
+- A05已交付干净最终候选 `ceb55af`（生产 `5abfafe` +报告）。主持人审阅专用Dialog精确确认词/动作守卫/卸载重置/提交锁、所有旧断言适配，候选 `TURBO_FORCE=true pnpm run check`独立exit0，五阶段9/16/16/9/8全部0cached；生产构建成功后再build:e2e成功。独立原T28/M1备份流程浏览器正在执行，尚未合并。
+- 真实追溯矩阵与架构补充运行账候选 `b0f14b1` 经只读审阅以 `8c15d59` 接收docs-only；SSE两条B级红测 `a96e756`未合入。矩阵正确区分旧报告/分层证据/当前未跑；最终主线真实命令结果仍须主持人补齐。
+- **QA1-A07 / A / 开放**：主持人稳定复现离线文件解析仍enabled且尝试API请求；最后先在离线等待导入失败再联网，排除异步请求错判为自动排队，只有禁用/零请求两条红。未发现联网增加请求或建档，不能称成功外传。T27真实ZIP损坏/版本/零写/replace写失败回滚1/1绿，T29离线编辑/刷新/实际PDF正文/联网不回滚三轮绿。新测试/有限证据与扩展脚本以 `87186e9` 提交，Web lint/typecheck exit0。
+- **QA1-A08 / ARCH-EXT-01 / A / 开放**：主持人两次把真实WXT产物实装到隔离Chromium MV3；popup正常，runtime实际alarms不存在且无清理alarm，独立脚本exit1。原F08ADR承诺启动立即/定时物理清除过期正文，缺必需权限令sweep前失败。批准最小修复方向为权限/audit/ADR一致增加alarms，不能增加tabs/history/静态host，不改冻结契约。完整Chrome/Edge人工安装与外站交接仍未跑。详见 `FULL-QA-EXTENSION-RUNTIME-EVIDENCE.md`，生产独立作者尚待派发。
+- 新建A06独占树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a06` / `codex/qa1-a06-report-facts` / 基线 `6e2ea2f` /冻结离线依赖成功，原A05作者 `/root/fix_t28` 已释放A05，现只拥有A06，仅API12事实修复与自有报告，不得改架构原红测或Web/契约。作者自己重放3项1绿2红，生产修复进行中。
+- 新建A07独占树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a07` / `codex/qa1-a07-offline-import` / 基线 `87186e9`，冻结依赖安装中，准备交释放A04后的原 `/root/fix_t19`；未派发前不写。当前26棵登记工作树。
+- 架构测试作者继续原树测试-only补真实Fastify正向JD/匹配/定向/投递与面试API09–12链，动态绑定输入/证据，不能用mock-server代替；先非浏览器准备，等待主持人时段。根当前独占A05独立浏览器时段，后续A04再主线回归。持续目标active，试用/发布门槛均未宣布通过，未push/部署/发布。
+
+### 2026-10-08 优先候选合并与过期正文实证
+
+- A05候选 `ceb55af` 主持人独立强制根check五阶段全0cached/exit0、build:e2e后原T28+M1第7 **2/2 exit0**，first-parent零契约/API/共享漂移，已以 `62d2dce` 本地合入。A04候选 `1a8df510` 同样独立五阶段全0cached/exit0、build:e2e后原T19+自有history+m4-applications **10/10 exit0**，已以 `f0f0fdd` 本地合入。主线直接回归在排队，未提前CLOSED；独立结论见 `FULL-QA-INTEGRATION-REVIEWS.md`。
+- 原A04作者已结束原树所有权，现只拥有A07新树：冻结离线依赖完成，专属任务已派发；原A04树只读候选保留，root独立命令产生的构建/日志是ignored产物，生产树clean。26棵工作树。
+- A08新增实际损害测试已通过夹具排错：真实profile存入冻结Schema合法已过期handoff，重启真实Chromium；启动5秒轮询原rawText仍在真实chrome.storage.local，exit1。不是权限静态推断；缺alarms阻断已批准TTL物理清理。旧扩展reload等待事件超时/Node strip-types模块加载失败为探针错误，已在报告区分。增强探针与真实Chrome/Edge复用断言配置、独立复审报告以 `9232895` 提交；真实Chrome154/Edge154安装路径已核实，跨浏览器实跑尚在队列，人工读屏/真实厂商/容器仍待环境验证。
+- root主线 `build:e2e`进行中（仅构建不占端口），浏览器时段当前授予架构测试作者真实Fastify两条正向新链；首次自有夹具secrets表名错误已修正，不计产品失败。A06/A07生产修复在各自树，A08生产作者尚待安排。目标active，禁止push/部署/发布不变。
+
+### 2026-10-08 A04/A05主线正式关闭、真实匹配新候选
+
+- 主线Web代码合并点f0f0fdd，build:e2e重建exit0；实际运行点31c3f4c（仅测试/报告增量）原T19/原T28/原M1第7/新增history **4/4 exit0**。结合候选独立0cached门禁、范围与阴性评审，QA1-A04/QA1-A05正式 **PASS / REVIEWED / MERGED / CLOSED**，不再重复修复。A06/A07/A08仍开放，完整试用门槛未通过。
+- **QA1-A09候选 / 真API08完成状态竞态**：架构作者新链用真实Fastify动态合法Provider，API06/07/08均200并合法started/progress/partial/completed，入参/事件冻结schema和版本头均通过；两次浏览器UI无法进入建议审核，DB matchTask仍rewrite、proposals空而rewritePartial.proposals=1。另一真实API06/09/10/11/12面试正向链已1/1通过。原成功断言保持红，无Provider延时掩盖；尚待root主线独立重放确认A类，不按作者摘要裁决。作者仅测试，不能写生产修复。
+- root主线已注册实际Chrome/Edge20项复用断言计划并list确认，尚未实跑不记PASS。pdftotext/pdfinfo可用；docker可执行未找到，容器尚NOT RUN。人工读屏与真实付费Provider未授权/未跑。
+- 新增 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a08` / `codex/qa1-a08-extension-expiry` / 起点53422ea，冻结离线依赖安装中，准备独立扩展修复，未派发不得写；现在27棵登记树。root探针已按实际异步启动轮询真实alarm注册，仍5秒默认，不降低过期正文清除断言。
+- 浏览器固定时段已从root释放并授予A07作者，拟运行原数据/离线3+自有2+原import6；A06生产候选最终门禁在跑，主体新增26项正反绿，包括root指出的“你有清晰表达结构”普通评语误拒修订，报告未交付前仍candidate。
+
+### 2026-10-08 A06/A07交付、A09独立复现与最新所有权
+
+- 恢复逐一核验主线 `db989a1` / main / clean 及28棵登记工作树。原三处历史未提交证据只读保全；A08仅获派扩展域进行中；其余树干净。历史§3原22行只表示原登记，当前本段及实时Git为本轮最新所有权，不按旧任务栏继续开发。
+- A06干净最终候选 `a1fc638`（生产 `17c9487`）由 `/root/fix_t28` 交付停止，原树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a06` / `codex/qa1-a06-report-facts` 只读复审；root独立 `TURBO_FORCE=true pnpm run check` exit0，五阶段全部0cached，API112、API contract67均通过，尚待最终范围/事实边界裁决与主线回归。
+- A07干净最终候选 `d5da072`（生产 `3d54540`）由 `/root/fix_t19` 交付停止，原树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a07` / `codex/qa1-a07-offline-import` 只读复审。作者原数据/离线3+自有2+旧import6共11/11，Web499通过；原基线根check仅A06已登记API事实红，不能当完整门禁PASS。root尚未独立裁决或合并。
+- A08 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a08` / `codex/qa1-a08-extension-expiry` / 基线53422ea 已安装冻结依赖并交 `/root/architecture_audit` 独占，仅扩展最小alarms权限/audit/自有测试报告/对应ADR；原架构测试树 `1e20ff6` clean转只读。作者实跑root真实MV3原红测复现权限缺失和重启后过期正文残留；生产修复仍进行中，不能按77项自有/旧单测绿先关闭。
+- **QA1-A09 / A / OPEN**：真实Fastify正向链测试候选 `83c6fe8` 和docs `1e20ff6` 经范围审阅分别以 `d7ab407` / `db989a1` 接收到main。root独立真实main重跑两条浏览器链 **1绿1红、exit1**：API06/09/10/11/12面试闭环绿；API06/07/08匹配合法完成后UI无法审核，DB仍rewrite/proposals空而partial有1。入参/响应版本/事件及source/version断言通过，不是Provider拒绝或夹具错误。测试作者不能写生产修复。
+- 新建并冻结离线安装成功 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a09` / `codex/qa1-a09-rewrite-completion` / 基线db989a1，clean；释放A07后的 `/root/fix_t19` 现仅拥有此树，锁定Web匹配终局/持久化竞态和自有有限正反回归。禁止改原真实API红测/Providerhelper、API/契约/main及加延时掩盖。固定浏览器端口当前由root保留复审，A09作者先非浏览器工作。
+- A04/A05已CLOSED，不重复；A06/A07/A08/A09仍开放，完整试用门槛未达成。没有push、部署或发布。

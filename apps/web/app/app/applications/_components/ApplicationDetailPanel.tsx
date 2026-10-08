@@ -43,16 +43,18 @@ function LinkedAsset({
   label,
   assetId,
   exists,
+  deletedSnapshot,
   snapshotTitle,
   snapshotCompany,
 }: {
   label: string;
   assetId: string | null;
   exists: boolean;
+  deletedSnapshot: boolean;
   snapshotTitle?: string;
   snapshotCompany?: string | null;
 }) {
-  if (assetId === null) {
+  if (assetId === null && !deletedSnapshot) {
     return (
       <p className="text-sm text-ink-soft">
         {label}：未关联
@@ -179,8 +181,15 @@ export function ApplicationDetailPanel({
     void api.updateFields(application, { customFields: { ...application.customFields, [def.key]: encoded } });
   };
 
-  const jdSnapshot = application.linkedAssetSnapshots.find((snapshot) => snapshot.assetType === "jd");
-  const variantSnapshot = application.linkedAssetSnapshots.find((snapshot) => snapshot.assetType === "resumeVariant");
+  // 删除会把 FK 置空，deleted 快照仍是独立的历史证据；有 FK 时只能匹配
+  // 同一 assetId，不能借同类旧资产的名称冒充当前引用。多次删除取最新快照。
+  const findSnapshot = (assetType: "jd" | "resumeVariant", assetId: string | null) =>
+    application.linkedAssetSnapshots
+      .filter((snapshot) => snapshot.assetType === assetType &&
+        (assetId === null ? snapshot.deleted : snapshot.assetId === assetId))
+      .sort((left, right) => Date.parse(right.capturedAt) - Date.parse(left.capturedAt))[0];
+  const jdSnapshot = findSnapshot("jd", application.jdId);
+  const variantSnapshot = findSnapshot("resumeVariant", application.resumeVariantId);
   const jd = application.jdId ? jds.find((item) => item.meta.id === application.jdId) : undefined;
   const variant = application.resumeVariantId
     ? variants.find((item) => item.meta.id === application.resumeVariantId)
@@ -362,6 +371,7 @@ export function ApplicationDetailPanel({
             label="JD"
             assetId={application.jdId}
             exists={jd !== undefined}
+            deletedSnapshot={jdSnapshot?.deleted === true}
             snapshotTitle={jd?.title ?? jdSnapshot?.title}
             snapshotCompany={jd?.company ?? jdSnapshot?.company ?? null}
           />
@@ -369,6 +379,7 @@ export function ApplicationDetailPanel({
             label="简历变体"
             assetId={application.resumeVariantId}
             exists={variant !== undefined}
+            deletedSnapshot={variantSnapshot?.deleted === true}
             snapshotTitle={variant?.name ?? variantSnapshot?.title}
             snapshotCompany={null}
           />
