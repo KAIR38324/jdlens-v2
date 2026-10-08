@@ -6,6 +6,8 @@
 
 临时缺陷标识 **ARCH-FACT-01**，建议 A 类事实安全缺陷，最终分级归主持人。依据 PRD §11 事实原则、F11-AC02/05、后端 TRD §6.3。实际生产路径：`buildApp` → `/api/v2/ai/interview/reports:generate` → `AiM4Service.run` → `validateReport`。Fastify inject 运行真实路由、请求/响应校验、领域检查与 SSE writer；只注入合成 Provider，未绕过 M4 校验。
 
+主持人随后独立重跑同一 3 项并确认 1 绿 2 红，将该缺陷登记为 **QA1-A06 / A**，测试/初版报告以 `7e603b2` 接收入主线。本段仅转述主持人消息，不代表测试作者自行裁决修复；生产修复尚未由本作者执行。
+
 冻结输入：`packages/contracts/fixtures/v2/api-12/success.request.json`。原正常结果：同目录 `success.response.json` 的 `data`。唯一变异是 `data.strengths`：
 
 ```json
@@ -52,3 +54,36 @@ pnpm --filter @jdlens/contract-client exec vitest run src/__tests__/full-qa-arch
 ## 执行范围与停止点
 
 独立测试作者只添加自有测试与两份报告，不改生产、已有测试、contracts、集成状态、根清单和锁文件。不 merge/push/deploy。本文候选应先由主持人独立复现 ARCH-FACT-01 并分派另一生产作者；ARCH-SSE-01 单独提交与独立裁决。最终主线无缓存全仓门禁和完整浏览器结果由主持人填验收报告，本候选不代填总体通过。
+
+## 本轮非浏览器执行账
+
+下列在生产基线 `1ad3659` + 本线已提交自有测试（API测试 `a676980`、SSE测试 `a96e756`）上运行，未修改生产。没有把候选工作树结果冒充最终 main 结果。
+
+| 命令 | 实际结果 |
+|---|---|
+| `pnpm install --frozen-lockfile --offline` | exit 0；锁文件无变化 |
+| API 新事实红测定向（上文命令） | 两次各 3 项：1 通过、2 失败，exit 1 |
+| SSE 新纵深红测定向（上文命令） | 两次各 3 项：1 通过、2 失败，exit 1 |
+| `pnpm --filter @jdlens/api exec tsx --test src/m4.contract.test.ts` | 10/10，exit 0；原引用/评分/代答/概率拒绝与新叙述缺口并存 |
+| `pnpm --filter @jdlens/local-data exec vitest run src/__tests__/backup.test.ts src/__tests__/backup-rollback.test.ts src/__tests__/graph-delete.test.ts src/__tests__/migration-recovery.test.ts src/__tests__/pre-uat-api-privacy.test.ts` | 五文件 44/44，exit 0（22/6/12/2/2）；实际事务/数据层证据，未替代 T12/T27 浏览器完整组合 |
+| API `lint` / `typecheck` / `build` | 分别 exit 0 |
+| API `test` | 99 项：97 通过、仅新事实阴性 2 失败，exit 1，0 skip |
+| API `test:contract` | 54 项：52 通过、仅新事实阴性 2 失败，exit 1，0 skip |
+| contract-client `lint` / `typecheck` / `build` | 分别 exit 0 |
+| contract-client `test` | 31 项：29 通过、仅新 SSE 2 失败，exit 1；原 client 20 与 validator 8 全绿 |
+| contract-client `check:drift` / `check:determinism` | 分别 exit 0；108 源哈希匹配、111 生成文件两次字节相同、generated Git diff为空 |
+| `pnpm run contracts:check` | exit 0；12 API / 107 Schema / 118 fixture / breaking baseline 2.0.0通过 |
+| `pnpm --filter @jdlens/extension run build` | exit 0；真实 WXT chrome-mv3/edge-mv3 产物与 audit 均通过；没有运行/安装扩展 |
+| `git diff --check`、冻结契约 diff | exit 0；冻结契约零改动 |
+
+本线未执行 root 全五阶段与浏览器：红测已如实暴露，最终门禁由主持人在独立生产修复、评审和集成后于 main 执行；没有通过 skip、放宽断言或 expected-fail 转绿。
+
+## 扩展权限的有限待证风险
+
+**ARCH-EXT-01 / STATIC CANDIDATE / 真安装 NOT RUN**：`background.ts` 的 `maintenance()` 把 `browser.alarms` 传给 `runStartupMaintenance`；后者先 `ensureSweepAlarm`，调用 `alarms.get` / `create` 后才 `sweepExpired`。同时 background 顶层无 guard 地访问 `browser.alarms.onAlarm.addListener`，maintenance 以 `void` 调用无 catch。`wxt.config.ts` 与产物审计脚本固定权限恰为 activeTab/scripting/storage，不含 alarms。[Chrome 官方 alarms API 文档](https://developer.chrome.com/docs/extensions/reference/api/alarms) 要求声明 alarms permission。
+
+本轮真实 WXT build 后读取 `.output/chrome-mv3/manifest.json` 与 `.output/edge-mv3/manifest.json`：二者确为 `permissions=["activeTab","scripting","storage"]`、无 alarms；background service_worker=`background.js`。构建 audit 仍 exit 0，因为当前审计刻意只接受这三项。该产物事实已验证，运行时未实装仍是 NOT RUN。
+
+因此若实际浏览器因缺权限不给出 alarms capability，则 `alarms.get` 抛错会阻断 startup sweep/CSW 同步，顶层 onAlarm 访问也会抛错。此为代码+权限要求推论，尚未用真实 Chrome/Edge 安装证明 capability 实际形状、报错或用户损害；不将该推论记为稳定 A 红。现有 `sweep-maintenance.test.ts` 注入 AlarmsLike fake，无法检验 manifest 和浏览器权限绑定。resolve/list/reopen 等用户操作中仍另有过期清理，不能说全部过期保护均失效。
+
+最小后续由主持人真实安装产物，查看 worker 启动错误与 `chrome.alarms` 可用性，种一个合成已过期 handoff，重启 worker 后核对正文是否清除及 CSW 注册。不需要全站抓取或无限定时循环。本作者不添加权限、不改 audit 白名单、不裁决生产修复。
