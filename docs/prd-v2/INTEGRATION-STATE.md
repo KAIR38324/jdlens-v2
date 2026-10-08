@@ -1011,3 +1011,14 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 主持人新增 T27/T29 浏览器候选仍未提交：真实离线编辑、刷新、本地PDF正文与重新联网无回滚已两次通过；离线文件解析仍可点击并尝试API请求，满足PRD/TRD离线禁用验收的A类候选，待独立稳定复测登记QA1-A07。T27替换写失败探针第二轮定位错用status而错误通知实际为alert，已修正定位并加实际注入执行哨兵；不得将该夹具错误报为产品失败。
 - ARCH-SSE-01 仅对非法上游序列的客户端缺少started/混requestId，两项红；生产Fastify始终started且同ID，目前按B级纵深防线候选保留架构树独立提交 `a96e756`，未合入根门禁、未误计PASS，待最终审阅。
 - 新树路径正确为 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a05` 和 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-architecture`；上一段路径反斜杠丢失属于记录排版错误，实际工作树从始至终为上述两处。24棵工作树最新逐一核验，仅历史探针/进行中的A04、架构自有未提交证据和主持人新测试；没有未知共写。未push、部署或发布。
+
+### 2026-10-08 候选独立复审与新增QA1-A07/A08
+
+- A04已交付干净候选 `1a8df510`，仅4个Web/自有报告文件；原T19零改。作者原T19/新增history/m4投递10/10，组件基线5红3绿→8/8。主持人已逐一审阅实现/8项组件/新增持久浏览器断言，最新capturedAt/同assetId匹配及neverlinked边界正确；独立强制根门禁进行中，未合并关闭。
+- A05已交付干净最终候选 `ceb55af`（生产 `5abfafe` +报告）。主持人审阅专用Dialog精确确认词/动作守卫/卸载重置/提交锁、所有旧断言适配，候选 `TURBO_FORCE=true pnpm run check`独立exit0，五阶段9/16/16/9/8全部0cached；生产构建成功后再build:e2e成功。独立原T28/M1备份流程浏览器正在执行，尚未合并。
+- 真实追溯矩阵与架构补充运行账候选 `b0f14b1` 经只读审阅以 `8c15d59` 接收docs-only；SSE两条B级红测 `a96e756`未合入。矩阵正确区分旧报告/分层证据/当前未跑；最终主线真实命令结果仍须主持人补齐。
+- **QA1-A07 / A / 开放**：主持人稳定复现离线文件解析仍enabled且尝试API请求；最后先在离线等待导入失败再联网，排除异步请求错判为自动排队，只有禁用/零请求两条红。未发现联网增加请求或建档，不能称成功外传。T27真实ZIP损坏/版本/零写/replace写失败回滚1/1绿，T29离线编辑/刷新/实际PDF正文/联网不回滚三轮绿。新测试/有限证据与扩展脚本以 `87186e9` 提交，Web lint/typecheck exit0。
+- **QA1-A08 / ARCH-EXT-01 / A / 开放**：主持人两次把真实WXT产物实装到隔离Chromium MV3；popup正常，runtime实际alarms不存在且无清理alarm，独立脚本exit1。原F08ADR承诺启动立即/定时物理清除过期正文，缺必需权限令sweep前失败。批准最小修复方向为权限/audit/ADR一致增加alarms，不能增加tabs/history/静态host，不改冻结契约。完整Chrome/Edge人工安装与外站交接仍未跑。详见 `FULL-QA-EXTENSION-RUNTIME-EVIDENCE.md`，生产独立作者尚待派发。
+- 新建A06独占树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a06` / `codex/qa1-a06-report-facts` / 基线 `6e2ea2f` /冻结离线依赖成功，原A05作者 `/root/fix_t28` 已释放A05，现只拥有A06，仅API12事实修复与自有报告，不得改架构原红测或Web/契约。作者自己重放3项1绿2红，生产修复进行中。
+- 新建A07独占树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a07` / `codex/qa1-a07-offline-import` / 基线 `87186e9`，冻结依赖安装中，准备交释放A04后的原 `/root/fix_t19`；未派发前不写。当前26棵登记工作树。
+- 架构测试作者继续原树测试-only补真实Fastify正向JD/匹配/定向/投递与面试API09–12链，动态绑定输入/证据，不能用mock-server代替；先非浏览器准备，等待主持人时段。根当前独占A05独立浏览器时段，后续A04再主线回归。持续目标active，试用/发布门槛均未宣布通过，未push/部署/发布。
