@@ -39,7 +39,7 @@
 
 - 路径：`C:\Users\KAIR\Desktop\JDLENS-V2`
 - 分支：`main`
-- 最近专项集成代码点：`7eacf2b`（A01–A10及B01/B02均已独立复审、合并、主线回归关闭；最终受测主线`fc07557`，冻结检查及五阶段0cached、完整Chromium171普通通过+T21a一个预期失败、0skip/0unexpected已完成；最后Chrome/Edge离线增量及交付文档仍待）
+- 最近专项集成代码点：`7eacf2b`（A01–A10及B01/B02均已独立复审、合并、主线回归关闭；最终受测主线`fc07557`，冻结检查及五阶段0cached、完整Chromium171普通通过+T21a一个预期失败、0skip/0unexpected已完成；最后Chrome/Edge离线增量4/4、真实MV3两probe及正常production build也通过；本地合成试用门槛完成，公开发布仍待真实环境验收）
 - 当前 HEAD：以 `git rev-parse HEAD` 为准；状态记录提交会位于上述代码基线之后
 - 远端：`origin -> https://github.com/KAIR38324/jdlens-v2.git`（**私有**，2026-09-04 经用户授权由主持人用 gh 创建；仅推送 `main`，用于网页端 Kimi 远端 agent 开发 Frontend M3+；禁止推送功能分支以外的内容前须经授权，旧仓库 `jd_lens` 与 V2 无关且禁止参考）
 - 当前状态：干净
@@ -60,7 +60,7 @@
 
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
-| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | QA1-A01/A02/A03 修复和 T19/T28 红测已合入；后续状态提交以实时 Git 为准 | GPT-6.1 Sol 当前 `/goal` 主持人 / 集成负责人（2026-10-08 已接任） | 所有已登记A类关闭；最终门禁/完整Chromium已完成，跨浏览器离线增量和交付收口 | 集成文档、经批准的阶段准备 | 未经批准的功能扩展、push、部署或发布 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | QA1-A01/A02/A03 修复和 T19/T28 红测已合入；后续状态提交以实时 Git 为准 | GPT-6.1 Sol 当前 `/goal` 主持人 / 集成负责人（2026-10-08 已接任） | 所有已登记A类及B01/B02关闭；本地合成试用技术验收完成，文档恢复维护/用户试用 | 集成文档、经批准的阶段准备 | 未经批准的功能扩展、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m4` | `codex/frontend-m4` | `d227f56` | 历史 Kimi K3 功能会话 | Frontend M4 已合并；Git 实况中保留的只读历史工作树，HEAD `6a3af07` | 无新任务 | 禁止继续开发或启动 M5 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `0bf67f9` | 历史 Kimi K3 功能会话 | Frontend M5 已合并；只读历史工作树，HEAD `2adf937` | 无新任务 | 禁止继续开发、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `2adf937` | GPT 项目主持人 / 独立复审 | R3 最终定向复审已完成；只读证据树，HEAD `2adf937` | 无新任务 | 禁止作为功能开发树；删除需用户授权 |
@@ -113,9 +113,9 @@
 | Resume Studio RS2 | **PASS / REVIEWED / USER VISUAL APPROVED / MERGED / FEATURE-COMPLETE** | 用户于 2026-09-21 确认 UX R2 手感，主持人将 Terra 候选 `7ad5002` 以 merge commit `9eb226a` 本地合入 main。合并后冻结契约 12/107/118、`TURBO_FORCE=true pnpm run check` 全阶段成功且 0 cached、RS1/RS2/视觉无障碍 Chromium 27/27、`git diff --check` 与主工作区清洁全部通过。见 `RS2-Resume-Studio-Integration-Review-R3.md`。RS3 可从该已验证基线启动；UAT-A01 后端阻塞仍独立待办。 |
 | Resume Studio RS3 | **PASS / REVIEWED / USER VISUAL APPROVED / MERGED / FEATURE-COMPLETE** | 用户于 2026-09-30 确认正式生产视觉；Sol 最终候选 `341dac0` 关闭 A01/B01/B02，以 merge commit `6d61d43` 本地合入 main。first-parent diff 仅 Web 与 RS3 自有报告。合并后真实 main 冻结契约 12/107/118、强制无缓存根门禁五阶段零缓存、`build:e2e` 和 RS1/RS2/RS3/视觉无障碍 Chromium 35/35 全部通过；主工作区干净。见 `RS3-Resume-Studio-Integration-Review-R2.md`。RS4 尚未启动；未 push、部署或发布。 |
 | UAT-A01 跨域 SSE CORS | **PASS / REVIEWED / MERGED / CLOSED** | 原修复 `9533ebc` 以 `88f4011` 合入；E1 定向返修 `56da57f` 以 `b76d8cc` 合入。主持人独立真实 JD 页面与双 Origin 浏览器反例通过，允许来源 JS 可读契约版本并呈现 `PROVIDER_UNAVAILABLE`，拒绝来源仍被拦截。真实 main 冻结契约、强制零缓存根门禁五阶段和 real API smoke 通过。见 `UAT-A01-Backend-Integration-Review.md`。 |
-| 试用前 Luna / 全项目QA | **已登记A类与B01/B02 CLOSED / 最后交付待收口** | 最终main fc07557冻结2.0.0/337文件零变、五阶段零缓存、完整172项＝171普通通过+T21a一个预期失败，0skip/0unexpected/0flaky；真HTTP7组合/27调用及smoke10、官方prod audit0。T21a与ARCH-SSE-01仍为明确B纵深风险，未伪计普通PASS。最后Chrome/Edge离线增量与中文报告仍待。 |
+| 试用前 Luna / 全项目QA | **PASS / REVIEWED / LOCAL TRIAL READY** | 最终main fc07557冻结2.0.0/337文件零变、五阶段零缓存、完整172项＝171普通通过+T21a一个预期失败，0skip/0unexpected/0flaky；真HTTP7组合/27调用及smoke10、官方prod audit0。T21a与ARCH-SSE-01仍为明确B纵深风险，未伪计普通PASS。最后Chrome/Edge离线4/4、真实MV3两probe及production build均exit0，中文报告和32T/14F/12NFR矩阵已交付；非公开发布通过。 |
 
-RS3 的独立技术复审、用户视觉确认与真实 `main` 合并后复测均已完成；UAT-A01 已关闭，QA1-A01 的已登记两条离开路径已关闭。用户真实试用暂缓至 Luna 剩余测试和覆盖裁决、任何新 A 类专项修复、直接回归与主线全量验证完成；`FEATURE-COMPLETE` 仍不等于 `RELEASE-READY`。
+RS3 的独立技术复审、用户视觉确认与真实 `main` 合并后复测均已完成；UAT-A01 已关闭，QA1-A01 的已登记两条离开路径已关闭。本轮Luna缺口补测、独立A类修复/复审、主线全量/真实API/跨浏览器回归与中文交付均完成，可按验收报告开始本地合成数据试用；`FEATURE-COMPLETE` 仍不等于 `RELEASE-READY`。
 
 ## 5. 已验证的基线
 
@@ -525,7 +525,9 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 本机 shell 默认携带 `HTTP_PROXY/HTTPS_PROXY/ALL_PROXY=127.0.0.1:7897`，会劫持 Playwright webServer 的 loopback 就绪探测（报 "3100 is already used" 假象）；跑 E2E 前必须清除全部代理环境变量（含 ALL_PROXY）。playwright.config.ts 内的 NO_PROXY 只覆盖被启动的服务进程，不覆盖 Playwright 自身的探测请求。
 - API-03 文件解析和 API-05 SSRF 的独立专项复审已在 Backend M2 五审中完成并通过。
 
-## 10. 下一步队列
+## 10. 历史队列与当前下一步
+
+当前本地全项目试用技术门槛已完成，下一步由用户按FULL-QA-TRIAL-ACCEPTANCE-REPORT.md进行合成数据人工试用。公开发布/真实厂商/容器/人工权限与读屏等另行验收及授权。以下保留旧任务队列作历史，不依据旧未勾选项自动重启功能里程碑。
 
 - [x] 接收并记录 Kimi 的 Frontend M1 首轮摘要和报告（候选 `0990b4f`）。
 - [x] 完成 Frontend M1 首轮独立复审；裁决为 `CHANGES_REQUIRED`。
@@ -1150,3 +1152,13 @@ main源码b6e0c67、运行HEADd95c38d，安全补丁与图谱生产组合重新b
 - 本机硬性能预算：DOM20样本P95 13.3ms≤100；双页PDF warm11样本68ms≤250；1000投递20样本34.3ms≤200全部绿。M3 JSON环境字符串是历史固定cloud sandbox，本次实际Windows/headless，M4环境win32/24CPU已记录。
 - 实际Fastify/ZIP/Schema五助手7/7组合、HTTP实际27calls、smoke10（6本地上游call）、官方生产audit172依赖/全severity0皆exit0。日志.qa-final-{contracts,check,build-e2e,chromium,chromium-result,real-http,smoke,security-audit,m3-perf,m4-perf}.log均ignored保存。完整JSON在根另存，后续Playwright正常清理不会丢失；两份由测试自动重写的旧M4 perf/PNG已先保全temp/final-qa再精确恢复，main clean，原三处旧dirty树未动。
 - 正在最后stable Chrome/Edge原offline-restore2×2增量，随后最终产物MV3复核与中文报告/本地合成试用入口收口。goal仍active，未push/部署/发布/真实付费调用；没有遗留A阻塞，不提前称公开发布通过。
+
+
+### 2026-10-09 全项目本地试用交付收口
+
+- 最后Chrome154.0.8037.99 / Edge154.0.4258.62在main7ac31e9（相对最终受测fc07557只有文档）原offline-restore每种2项 **4/4 exit0（34.1s）**，JSON expected4/skip0/unexpected0/flaky0。结合此前2f5edba的原11×2＝22项，清楚记录为两个不同运行HEAD，不伪称同一次26项；源代码直接修改的最后JD网络边界已在两真实stable浏览器回归。
+- 最终Q重建的真实WXT MV3产物，root原startup/expiry probe与lost-alarm probe均exit0（.qa-final-extension-runtime.log、.qa-final-extension-lost-alarm.log）：真实chrome.alarms可用、过期正文/预留物理清除、无正文墓碑、live record/nonce完整、恰一个period1分钟alarm。不是人工权限对话框/外站/HTTPS安装验收。
+- 所有浏览器结束后清除E2E两个NEXT_PUBLIC开关，正常Web production build exit0，.qa-trial-production-build.log；供本地合成试用使用。尝试启动长期本机API预览被自动审批审查拒绝，返回仅“blocked by policy”无具体原因；未换路径绕过，不作为项目A故障。最终3100/4010/4011/3103/4012均无监听，提供两个窗口手动启动命令和设置页准确操作，不声称已运行长期服务。
+- 再逐一核对全部35树HEAD/status/branch，只有原pre-uat-qa/rs3-review/uat-a01-review三处历史dirty证据原样，其余clean、无活跃功能写权。完整审计存.qa-final-git-audit.log。验收报告/矩阵/架构收口/状态提交后main必须clean，337frozen相对接管零diff；缓存/env/Key/build/runtime日志无提交。
+- FULL-QA-TRIAL-ACCEPTANCE-REPORT.md包含中文红绿表、精确Q/C/H/S/X/extension/build身份、171普通+1预期失败真实含义、剩余B的影响/哨兵/试用裁决、NOT RUN发布条件与最短合成数据试用。FULL-QA-TRACEABILITY-MATRIX.md完整32T/14F/12NFR逐项对应实际断言/命令/HEAD/结果/缺陷/未跑边界。
+- 主持人最终裁决：**PASS / REVIEWED / LOCAL TRIAL READY**。所有已登记A类及B01/B02关闭，没有已知未闭合A；T21a与ARCH-SSE-01等已明示B纵深风险只接受受信本机API有限试用，不能计普通绿。真实厂商/用户真实数据或Key、Docker、人工扩展/外站/读屏/打印、额外浏览器仍NOT RUN；不等于RELEASE-READY。仅本地提交/合并，未push、部署、发布、付费调用。持续goal达到本地试用完成门槛，工具完成登记为最后步骤。

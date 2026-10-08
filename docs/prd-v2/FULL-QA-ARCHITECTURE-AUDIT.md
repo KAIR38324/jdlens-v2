@@ -111,3 +111,11 @@ pnpm --filter @jdlens/contract-client exec vitest run src/__tests__/full-qa-arch
 静态定位：`match/_lib/match-run.ts` 的`runMatchRewrite`在成功路径收到completed后调用`finishRun`，没有像`runMatchReport`那样先`await persistChain`；partial CAS与review终态写争用同一updatedAt，迟到partial回调又能覆盖UI状态。此为有运行依据的根因候选，仍由独立生产作者确认/修复。本作者不改生产、不用Provider延时绕开、不自行裁决。trace位于本树忽略目录 `apps/web/test-results/full-qa-real-api-positive--ae233-ewrite-→-linked-application-chromium/trace.zip`，包含`rewrite-failure-task-states.json`、`rewrite-failure-visible-ui.txt`、`real-fastify-schema-validated-sse.json`，不提交cache/trace。
 
 已绿面试链实际覆盖：API06审核前hardSkills未写→确认写入；API09候选接收前题库0→用户入库后1；API10候选前草稿0→人工编辑保存后1；API11真实作答→API12完整非partial六维报告；session JD/resume关系、每个总体score引用实际turnId/原答案、推荐题未自动入库、刷新后报告恢复。只有母版是合成输入种子，JD/匹配任务/确认/题库/草稿/会话/报告都由实际UI业务路径生成。未跑T12末端长删除链、主线最终回归或付费模型；3100/4010已确认无监听并释放给主持人。
+
+## 主持人最终架构裁决（2026-10-09）
+
+本报告前文是原测试作者的历史候选/红测取证。主持人独立在真实主线复现后，将ARCH-FACT-01/A06（c5b46d4）、ARCH-EXT-01/A08（cb9142b）、ARCH-MATCH-01/A09（319c5f6）分别交不同生产作者的独占树修复，独立范围/负例/零缓存复审与主线回归后关闭。前文不能被误读为当前仍有这三项A，也不能把历史红改成从未发生。
+
+最终受测main fc0755735c26cc667b55e9990736ebc95059a941（最终生产合并7eacf2b）：冻结337文件零变、全五阶段0cached/exit0（API112/contract67/Web531）、实际Fastify助手7组合/27 HTTP calls及smoke10均exit0；完整39文件Chromium172项＝171普通通过+T21a原有预期失败，0skip/0unexpected/0flaky。真实API12合法评分却虚构叙述原反例现在拒绝，真实API08合法completed持久化后可审核并唯一建变体，最终实际MV3原过期与lost-alarm两probe在7ac31e9（仅docs差异）皆exit0。详见FULL-QA-INTEGRATION-REVIEWS.md及FULL-QA-TRIAL-ACCEPTANCE-REPORT.md精确身份和本地日志。
+
+ARCH-SSE-01两条非法上游首序列/混身份仍在只读架构树a96e756保留稳定红，不曾并入主线或计PASS；真实Fastify的started/同requestId/唯一终态由H/C真实断言验证，按已明示B纵深风险接受受信本地API有限试用，发布前需专门加固或风险裁决。T21a同理；不是公开发布通过。剩余人工厂商/权限/读屏/容器环境仍NOT RUN。架构及32T/14F/12NFR覆盖与本地试用门槛已完成，无已登记未关闭A，不扩大为无限安全/语料保证。

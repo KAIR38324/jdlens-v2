@@ -69,3 +69,12 @@ main源码b6e0c67、运行HEADd95c38d，安全补丁与图谱生产组合重新b
 - 本机硬性能预算：DOM20样本P95 13.3ms≤100；双页PDF warm11样本68ms≤250；1000投递20样本34.3ms≤200全部绿。M3 JSON环境字符串是历史固定cloud sandbox，本次实际Windows/headless，M4环境win32/24CPU已记录。
 - 实际Fastify/ZIP/Schema五助手7/7组合、HTTP实际27calls、smoke10（6本地上游call）、官方生产audit172依赖/全severity0皆exit0。日志.qa-final-{contracts,check,build-e2e,chromium,chromium-result,real-http,smoke,security-audit,m3-perf,m4-perf}.log均ignored保存。完整JSON在根另存，后续Playwright正常清理不会丢失；两份由测试自动重写的旧M4 perf/PNG已先保全temp/final-qa再精确恢复，main clean，原三处旧dirty树未动。
 - 正在最后stable Chrome/Edge原offline-restore2×2增量，随后最终产物MV3复核与中文报告/本地合成试用入口收口。goal仍active，未push/部署/发布/真实付费调用；没有遗留A阻塞，不提前称公开发布通过。
+
+### 2026-10-09 全项目本地试用交付收口
+
+- 最后Chrome154.0.8037.99 / Edge154.0.4258.62在main7ac31e9（相对最终受测fc07557只有文档）原offline-restore每种2项 **4/4 exit0（34.1s）**，JSON expected4/skip0/unexpected0/flaky0。结合此前2f5edba的原11×2＝22项，清楚记录为两个不同运行HEAD，不伪称同一次26项；源代码直接修改的最后JD网络边界已在两真实stable浏览器回归。
+- 最终Q重建的真实WXT MV3产物，root原startup/expiry probe与lost-alarm probe均exit0（.qa-final-extension-runtime.log、.qa-final-extension-lost-alarm.log）：真实chrome.alarms可用、过期正文/预留物理清除、无正文墓碑、live record/nonce完整、恰一个period1分钟alarm。不是人工权限对话框/外站/HTTPS安装验收。
+- 所有浏览器结束后清除E2E两个NEXT_PUBLIC开关，正常Web production build exit0，.qa-trial-production-build.log；供本地合成试用使用。尝试启动长期本机API预览被自动审批审查拒绝，返回仅“blocked by policy”无具体原因；未换路径绕过，不作为项目A故障。最终3100/4010/4011/3103/4012均无监听，提供两个窗口手动启动命令和设置页准确操作，不声称已运行长期服务。
+- 再逐一核对全部35树HEAD/status/branch，只有原pre-uat-qa/rs3-review/uat-a01-review三处历史dirty证据原样，其余clean、无活跃功能写权。完整审计存.qa-final-git-audit.log。验收报告/矩阵/架构收口/状态提交后main必须clean，337frozen相对接管零diff；缓存/env/Key/build/runtime日志无提交。
+- FULL-QA-TRIAL-ACCEPTANCE-REPORT.md包含中文红绿表、精确Q/C/H/S/X/extension/build身份、171普通+1预期失败真实含义、剩余B的影响/哨兵/试用裁决、NOT RUN发布条件与最短合成数据试用。FULL-QA-TRACEABILITY-MATRIX.md完整32T/14F/12NFR逐项对应实际断言/命令/HEAD/结果/缺陷/未跑边界。
+- 主持人最终裁决：**PASS / REVIEWED / LOCAL TRIAL READY**。所有已登记A类及B01/B02关闭，没有已知未闭合A；T21a与ARCH-SSE-01等已明示B纵深风险只接受受信本机API有限试用，不能计普通绿。真实厂商/用户真实数据或Key、Docker、人工扩展/外站/读屏/打印、额外浏览器仍NOT RUN；不等于RELEASE-READY。仅本地提交/合并，未push、部署、发布、付费调用。持续goal达到本地试用完成门槛，工具完成登记为最后步骤。
