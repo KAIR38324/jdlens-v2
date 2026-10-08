@@ -1,6 +1,6 @@
 /**
  * 构建产物安全审计（ADR §5 安全不变量的机器复核）：
- * 1. 两个浏览器的 manifest 权限恰为 activeTab/scripting/storage（顺序无关）；
+ * 1. 两个浏览器的 manifest 权限恰为 activeTab/scripting/storage/alarms（顺序无关）；
  * 2. 禁止 history/tabs 等敏感权限与任何静态 host 权限（host_permissions /
  *    静态 content_scripts）；optional_host_permissions 只能是白名单三项；
  * 3. CSP 不含 unsafe-eval / unsafe-inline（script-src）；
@@ -14,7 +14,7 @@ import { dirname, join, resolve } from "node:path";
 const here = dirname(fileURLToPath(import.meta.url));
 const extRoot = resolve(here, "..");
 
-const EXPECTED_PERMISSIONS = ["activeTab", "scripting", "storage"];
+const EXPECTED_PERMISSIONS = ["activeTab", "scripting", "storage", "alarms"];
 const ALLOWED_OPTIONAL_HOSTS = ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"];
 const FORBIDDEN_PERMISSIONS = ["history", "tabs", "cookies", "webRequest", "webNavigation", "bookmarks"];
 

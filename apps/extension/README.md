@@ -6,7 +6,7 @@ JDLens V2 的浏览器扩展（Manifest V3，Chrome / Edge）。用户在招聘�
 
 ## 安全不变量（ADR §5）
 
-- 最小权限：manifest 仅 `activeTab` / `scripting` / `storage`；无 `history`、无全量 `tabs`、无静态 host 权限、无静态 content_scripts。
+- 最小权限：manifest 恰为 `activeTab` / `scripting` / `storage` / `alarms`；`alarms` 仅用于短时交接正文到期清理与启动重建，不读取页面或浏览历史；无 `history`、无全量 `tabs`、无静态 host 权限、无静态 content_scripts。
 - 目标 Web origin 权限在**用户手势内**按需请求（`optional_host_permissions` 白名单：`https://*/*`、开发模式 `http://localhost|127.0.0.1`）。
 - 交接 URL 只携带随机 `handoffId`；正文与 `nonce` 永不进 URL / 日志。
 - 校验器为冻结 Schema 的 Ajv standalone **预编译产物**（MV3 CSP 禁止运行时编译）；生成脚本 `scripts/build-validators.mjs`。
