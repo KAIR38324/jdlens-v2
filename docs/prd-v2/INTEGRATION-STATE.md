@@ -1091,3 +1091,5 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - B01作者99028b2仅详情按钮24×24点击区，五阶段0cached check/build:e2e候选证据已完成；现在独占3100/4010运行原graph3+m4-applications8。root与其他作者不占端口，不能改原测/过滤axe。
 - 新第33棵树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-match-decisions` / `codex/full-qa-match-decisions` / 基线4e9bb99，frozen offline成功、clean；释放原graph树后的 `/root/architecture_audit` 仅此树test-only有限补T16/T17混合证据及多建议决策/刷新/重复提交。禁止生产/旧helper/契约/锁/主持记录，先非浏览器准备无端口授权。root准备清空跨标签页负例；若产品红由不同作者新独占树修复。
 - 用户旧人工bug清单不提供，不再等待；目标active，不push/部署/发布。最终矩阵/门禁/完整Chromium/稳定ChromeEdge/实际API smoke仍待。
+
+- root主线新增T28跨标签页浏览器2/2 exit0（14.7s，运行基线e63ca02）：已保存旧向导在另一标签清空后实际编辑，CAS拒绝且只读；关闭/重新进入无草稿，全十业务集合+taskStates仍0。旧编辑器实际保存入口或广播撤下入口后关闭/重开被删母版同样无实体，未静默重建。Web lint/typecheck exit0，未修改生产。A10官方prod audit由root独立实跑exit0/172依赖/全severity0；组合check还在进行中，不能关闭。
