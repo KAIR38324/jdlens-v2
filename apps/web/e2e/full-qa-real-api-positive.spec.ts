@@ -157,7 +157,7 @@ test("real API JD analysis → match → confirmed rewrite → linked applicatio
   await expect(page.getByText("✓ /work/0/bullets/0").first()).toBeVisible();
   await page.getByRole("button", { name: "生成定向改写建议" }).click();
   try {
-    await expect(page.getByText("共 1 条建议", { exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(/^共 1 条建议 · 已采纳 0 · 已拒绝 0 · 待审 1$/)).toBeVisible({ timeout: 20_000 });
   } catch (error) {
     await info.attach("rewrite-failure-task-states.json", { body: JSON.stringify(await rows(page, "taskStates"), null, 2), contentType: "application/json" });
     const failureGraph = { variants: await rows(page, "resumeVariants"), resumes: await rows<Resume>(page, "resumes") };
@@ -171,7 +171,7 @@ test("real API JD analysis → match → confirmed rewrite → linked applicatio
   expect(await rows(page, "resumeVariants")).toHaveLength(0);
   expect((await rows<Resume>(page, "resumes"))[0]!.content).toEqual(input.content);
   await page.getByRole("button", { name: "采纳", exact: true }).click();
-  await expect(page.getByText("已采纳 1", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^共 1 条建议 · 已采纳 1 · 已拒绝 0 · 待审 0$/)).toBeVisible();
   expect(await rows(page, "resumeVariants")).toHaveLength(0);
   await page.getByRole("button", { name: "生成定向版本" }).click();
   await expect(page.getByText("定向版本已生成", { exact: true })).toBeVisible();
