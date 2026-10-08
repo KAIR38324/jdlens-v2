@@ -1117,3 +1117,6 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 main源码b6e0c67、运行HEADd95c38d，安全补丁与图谱生产组合重新build:e2e后，实际运行 six specs（full-qa-real-import-url、full-qa-real-api-positive、pre-uat-local-t04-t06、pre-uat-api-cors、rs3-templates、full-qa-graph-roundtrip），grep `real|T04|T06|T24 deleting|allowed Web|PDF 真实导出|T12|T26`：**14/14 exit0、1.2m、无skip/expected-fail**。包括真实API03/04/05/06–12、DOCX、配置删除后本地PDF/ZIP、允许拒绝CORS及完整图谱三项，原axe不过滤。日志 `.qa-main-a10-b01-regression.log`。
 
 结合root候选各自零缓存全仓门禁与责任边界复审、main官方生产audit172依赖/全severity0、smoke10检查/HTTP3组合22calls exit0，QA1-A10与QA1-B01正式 **PASS / REVIEWED / MERGED / CLOSED**。Docker/Linux与人工读屏仍NOT RUN，不由此范围推出可公开发布；最新主线最终五阶段零缓存、完整Chromium及跨浏览器仍须执行。
+
+- T16/T17测试候选b37f773，root组合ba5c82b独立强制全仓check五阶段9/16/16/9/8全0cached/exit0（Web527/API112/contract67），独立真实HTTP2复合test/5calls、build:e2e exit0；实际browser2/2 exit0（19.5s、默认60s/retry0），JSON expected2/unexpected0/flaky0/skipped0。全部原Resume/JD字节结构未动、三partial显式恢复、逐条编辑拒绝恢复/刷新后真实快速双click只建一完整版本。只四自有文件、冻结/生产/旧tests零改，已以4d825d3接收到main；main同生产build浏览器直接2项进行中。不是合成Provider对应真实厂商连通声明。
+- T27/T29测试作者397c7c8在完整有效两轮（29.0s/24.9s）均T27绿、T29唯一offline configured AI按钮disabled软红；所有SW/四视图/事件/APIattempt0/task无新增/刷新联网raw相等硬断言完成。按有限影响登记QA1-B02（离线交互提示/按钮未禁用），不升级为已证明的数据/外传故障；root独立复现及不同生产作者修复尚待。第二轮物理trace保存temp，第一轮被Playwright正常覆盖只存日志，不伪称两轮trace。没有全项目PASS。
