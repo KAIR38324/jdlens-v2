@@ -25,6 +25,8 @@ import {
 } from "../../../_lib/runtime";
 import { Field, inputClassName } from "../../../_components/Field";
 import { useToast } from "../../../_components/Toast";
+import { getNetworkStatus } from "../../../_lib/network-status";
+import { useNetworkStatus } from "../../../_lib/use-network-status";
 import {
   ANALYSIS_STAGE_LABEL,
   commitJdAnalysisTask,
@@ -93,6 +95,8 @@ export function JdDetailClient({
   const router = useRouter();
   const searchParams = useSearchParams();
   const toast = useToast();
+  const networkStatus = useNetworkStatus();
+  const networkAllowed = networkStatus === "online";
   const gatewayRef = useRef<BusinessGateway | null>(null);
   const gateway = injectedGateway ?? (gatewayRef.current ??= getBusinessGateway());
   const clientRef = useRef<ContractClient | null>(null);
@@ -282,6 +286,11 @@ export function JdDetailClient({
 
   const startAnalysis = async () => {
     if (!jd || !ai) return;
+    // The live monitor closes the gap between rendering and the click event.
+    if (getNetworkStatus() !== "online") {
+      toast({ message: "网络不可用，请联网后手动重试分析；本地内容已保留", tone: "info" });
+      return;
+    }
     // The request-time key channel resolves against the activated config.
     setActiveAiConfigId(ai.configId);
     const abort = createAnalysisAbort();
@@ -402,13 +411,19 @@ export function JdDetailClient({
             <button
               type="button"
               className="jd-btn jd-btn--primary"
-              disabled={analyzing || ai === undefined}
+              disabled={analyzing || ai === undefined || !networkAllowed}
               data-loading={analyzing || undefined}
               onClick={() => void startAnalysis()}
             >
               {jd.parseStatus === "raw" ? "开始分析" : "重新分析"}
             </button>
           )}
+          {!networkAllowed ? (
+            <p className="max-w-sm text-xs text-ink-soft" role="status">
+              分析需要联网；{networkStatus === "offline" ? "当前离线" : "API 暂不可达"}。
+              本地编辑和已有结果仍可使用，联网后请手动重试。
+            </p>
+          ) : null}
           {analyzing ? (
             <button
               type="button"
@@ -470,6 +485,7 @@ export function JdDetailClient({
               type="button"
               className="jd-btn jd-btn--secondary mt-2 px-2 py-1 text-xs"
               onClick={() => void startAnalysis()}
+              disabled={!networkAllowed}
             >
               重试分析
             </button>
