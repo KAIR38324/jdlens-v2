@@ -1,9 +1,18 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { Application, JD, ResumeVariant } from "@jdlens/domain";
+import type {
+  Application,
+  ApplicationEvent,
+  JD,
+  MockInterviewSession,
+  Question,
+  ResumeVariant,
+  SelfIntroDraft,
+} from "@jdlens/domain";
+import { ENTITY_COLLECTION_KEYS } from "@jdlens/domain";
 import { unzipSync } from "fflate";
 import { BusinessGateway } from "../gateways/business.js";
 import { SecretsGateway } from "../gateways/secrets.js";
-import { exportBackupZip, restoreBackupZip } from "../backup.js";
+import { exportBackupZip, inspectBackupZip, restoreBackupZip } from "../backup.js";
 import { FIXED_NOW, makeMeta, makeResume, uniqueDbName } from "./helpers.js";
 
 const businesses: BusinessGateway[] = [];
@@ -154,11 +163,101 @@ describe("T26 backup relationship round-trip", () => {
       contactInfo: null,
       notes: "SYNTH_APPLICATION_T26_note",
       tags: [],
-      customFields: {},
+      customFields: { interviewRound: "SYNTH_CUSTOM_FIELD_T26", referral: true },
       events: [],
     } as unknown as Application;
     const createdApplication = await source.create("applications", application);
     if (createdApplication.status !== "created") throw new Error("expected synthetic application to be created");
+
+    const event = {
+      meta: makeMeta(),
+      applicationId: createdApplication.entity.meta.id,
+      type: "interview",
+      occurredAt: FIXED_NOW,
+      title: "合成一面",
+      note: "SYNTH_APP_EVENT_T26_note",
+      fromStatus: null,
+      toStatus: null,
+      source: "manual",
+    } as unknown as ApplicationEvent;
+    const createdEvent = await source.create("applicationEvents", event);
+    if (createdEvent.status !== "created") throw new Error("expected synthetic application event to be created");
+
+    const session = {
+      meta: makeMeta(),
+      jdId: createdJd.entity.meta.id,
+      resumeId: createdMaster.entity.meta.id,
+      applicationId: createdApplication.entity.meta.id,
+      interviewType: "behavioral",
+      difficulty: "medium",
+      plannedQuestionCount: 3,
+      status: "active",
+      turns: [{
+        turnId: crypto.randomUUID(),
+        question: "SYNTH_SESSION_T26_question",
+        answer: "SYNTH_SESSION_T26_answer",
+        feedback: "SYNTH_SESSION_T26_feedback",
+        askedAt: FIXED_NOW,
+        answeredAt: FIXED_NOW,
+      }],
+      report: null,
+      providerId: "synthetic-provider",
+      model: "synthetic-model",
+      promptVersion: "pre-uat-t26",
+    } as unknown as MockInterviewSession;
+    const createdSession = await source.create("mockInterviewSessions", session);
+    if (createdSession.status !== "created") throw new Error("expected synthetic session to be created");
+
+    const question = {
+      meta: makeMeta(),
+      question: "SYNTH_QUESTION_T26_prompt",
+      answerOutline: "SYNTH_QUESTION_T26_outline",
+      fullAnswer: "SYNTH_QUESTION_T26_answer",
+      category: "technical",
+      tags: ["synthetic"],
+      difficulty: "medium",
+      mastery: "learning",
+      lastReviewedAt: FIXED_NOW,
+      source: "mock_interview",
+      jdId: createdJd.entity.meta.id,
+      mockInterviewSessionId: createdSession.entity.meta.id,
+    } as unknown as Question;
+    const createdQuestion = await source.create("questions", question);
+    if (createdQuestion.status !== "created") throw new Error("expected synthetic question to be created");
+
+    const selfIntro = {
+      meta: makeMeta(),
+      resumeId: createdMaster.entity.meta.id,
+      jdId: createdJd.entity.meta.id,
+      language: "zh-CN",
+      targetDurationSec: 90,
+      tone: "concisely professional",
+      focus: ["TypeScript"],
+      content: "SYNTH_SELF_INTRO_T26_body",
+      evidenceRefs: [],
+    } as unknown as SelfIntroDraft;
+    const createdSelfIntro = await source.create("selfIntroDrafts", selfIntro);
+    if (createdSelfIntro.status !== "created") throw new Error("expected synthetic self-introduction to be created");
+
+    const rawFileSentinel = "SYNTH_ORIGINAL_FILE_T26_bytes_b64";
+    const temporaryAiSentinel = "SYNTH_TEMP_AI_RESPONSE_T26";
+    const cacheSentinel = "SYNTH_CACHE_T26_payload";
+    const runtimeLogSentinel = "SYNTH_RUNTIME_LOG_T26_entry";
+    await source.saveTaskState({
+      id: crypto.randomUUID(),
+      kind: "importTask",
+      status: "reviewing",
+      expiresAt: null,
+      payload: { originalFileBytesBase64: rawFileSentinel, cachedParseResult: cacheSentinel },
+    });
+    await source.saveTaskState({
+      id: crypto.randomUUID(),
+      kind: "aiTask",
+      status: "completed",
+      expiresAt: null,
+      payload: { temporaryAiResponse: temporaryAiSentinel, runtimeLog: runtimeLogSentinel },
+    });
+    expect(await source.listTaskStates()).toHaveLength(2);
 
     await secretStore.putProviderConfig({
       id: "synthetic-provider-config-t26",
@@ -175,15 +274,33 @@ describe("T26 backup relationship round-trip", () => {
       now: FIXED_NOW,
     });
     expect(manifest.dependencyCheck.valid).toBe(true);
+    expect(manifest.schemaVersion).toBe("2.0.0");
+    expect(manifest.checksum).toMatch(/^[a-f0-9]{64}$/);
+    expect(Object.keys(manifest.entities).sort()).toEqual([...ENTITY_COLLECTION_KEYS].sort());
     expect(manifest.counts.resumes).toBe(1);
     expect(manifest.counts.jds).toBe(1);
     expect(manifest.counts.resumeVariants).toBe(1);
     expect(manifest.counts.applications).toBe(1);
+    expect(manifest.counts.applicationEvents).toBe(1);
+    expect(manifest.counts.questions).toBe(1);
+    expect(manifest.counts.mockInterviewSessions).toBe(1);
+    expect(manifest.counts.selfIntroDrafts).toBe(1);
     const archiveEntriesText = decodeBackupEntries(bytes);
     expect(archiveEntriesText).toContain("SYNTH_MASTER_T26_summary");
     expect(archiveEntriesText).toContain("SYNTH_JD_T26_body");
     expect(archiveEntriesText).toContain("SYNTH_APPLICATION_T26_note");
     expect(archiveEntriesText).not.toContain(apiKeySentinel);
+    expect(archiveEntriesText).not.toContain(rawFileSentinel);
+    expect(archiveEntriesText).not.toContain(temporaryAiSentinel);
+    expect(archiveEntriesText).not.toContain(cacheSentinel);
+    expect(archiveEntriesText).not.toContain(runtimeLogSentinel);
+    expect(manifest.exclusions).toEqual([
+      "apiKeys", "originalFiles", "caches", "temporaryAiResponses", "runtimeLogs",
+    ]);
+
+    const inspection = await inspectBackupZip(bytes);
+    expect(inspection.valid).toBe(true);
+    expect(inspection.issues).toEqual([]);
 
     const restored = await restoreBackupZip(target, bytes, { mode: "replace" });
     expect(restored.integrity.valid).toBe(true);
@@ -192,6 +309,20 @@ describe("T26 backup relationship round-trip", () => {
     const restoredJd = await target.get("jds", createdJd.entity.meta.id);
     const restoredVariant = await target.get("resumeVariants", createdVariant.entity.meta.id);
     const restoredApplication = await target.get("applications", createdApplication.entity.meta.id);
+    const restoredEvent = await target.get("applicationEvents", createdEvent.entity.meta.id);
+    const restoredSession = await target.get("mockInterviewSessions", createdSession.entity.meta.id);
+    const restoredQuestion = await target.get("questions", createdQuestion.entity.meta.id);
+    const restoredSelfIntro = await target.get("selfIntroDrafts", createdSelfIntro.entity.meta.id);
+    const sessionDetails = restoredSession as (MockInterviewSession & {
+      turns: { question: string; answer: string | null }[];
+      promptVersion: string | null;
+    }) | undefined;
+    const questionDetails = restoredQuestion as (Question & { fullAnswer: string }) | undefined;
+    const selfIntroDetails = restoredSelfIntro as (SelfIntroDraft & {
+      content: string;
+      targetDurationSec: number;
+    }) | undefined;
+    const eventDetails = restoredEvent as (ApplicationEvent & { note: string }) | undefined;
     expect(restoredMaster?.content.basics.summary).toBe("SYNTH_MASTER_T26_summary");
     expect(restoredMaster?.content.skills[0]?.title).toBe("TypeScript");
     expect(restoredJd?.rawText).toBe("SYNTH_JD_T26_body");
@@ -204,9 +335,36 @@ describe("T26 backup relationship round-trip", () => {
     expect(restoredApplication?.jdId).toBe(restoredJd?.meta.id);
     expect(restoredApplication?.resumeVariantId).toBe(restoredVariant?.meta.id);
     expect(restoredApplication?.notes).toBe("SYNTH_APPLICATION_T26_note");
+    expect(restoredApplication?.customFields).toEqual({ interviewRound: "SYNTH_CUSTOM_FIELD_T26", referral: true });
+    expect(restoredEvent?.meta.id).toBe(createdEvent.entity.meta.id);
+    expect(restoredEvent?.applicationId).toBe(restoredApplication?.meta.id);
+    expect(eventDetails?.note).toBe("SYNTH_APP_EVENT_T26_note");
+    expect(restoredSession?.meta.id).toBe(createdSession.entity.meta.id);
+    expect(restoredSession?.jdId).toBe(restoredJd?.meta.id);
+    expect(restoredSession?.resumeId).toBe(restoredMaster?.meta.id);
+    expect(restoredSession?.applicationId).toBe(restoredApplication?.meta.id);
+    expect(sessionDetails?.turns[0]?.question).toBe("SYNTH_SESSION_T26_question");
+    expect(sessionDetails?.turns[0]?.answer).toBe("SYNTH_SESSION_T26_answer");
+    expect(sessionDetails?.promptVersion).toBe("pre-uat-t26");
+    expect(restoredQuestion?.meta.id).toBe(createdQuestion.entity.meta.id);
+    expect(restoredQuestion?.jdId).toBe(restoredJd?.meta.id);
+    expect(restoredQuestion?.mockInterviewSessionId).toBe(restoredSession?.meta.id);
+    expect(questionDetails?.fullAnswer).toBe("SYNTH_QUESTION_T26_answer");
+    expect(restoredSelfIntro?.meta.id).toBe(createdSelfIntro.entity.meta.id);
+    expect(restoredSelfIntro?.resumeId).toBe(restoredMaster?.meta.id);
+    expect(restoredSelfIntro?.jdId).toBe(restoredJd?.meta.id);
+    expect(selfIntroDetails?.content).toBe("SYNTH_SELF_INTRO_T26_body");
+    expect(selfIntroDetails?.targetDurationSec).toBe(90);
+    expect(restoredSelfIntro?.meta.schemaVersion).toBe("2.0.0");
+    expect(restoredSelfIntro?.meta.revision).toBe(createdSelfIntro.entity.meta.revision);
     expect(await target.count("resumes")).toBe(1);
     expect(await target.count("jds")).toBe(1);
     expect(await target.count("resumeVariants")).toBe(1);
     expect(await target.count("applications")).toBe(1);
+    expect(await target.count("applicationEvents")).toBe(1);
+    expect(await target.count("questions")).toBe(1);
+    expect(await target.count("mockInterviewSessions")).toBe(1);
+    expect(await target.count("selfIntroDrafts")).toBe(1);
+    expect(await target.listTaskStates()).toEqual([]);
   });
 });
