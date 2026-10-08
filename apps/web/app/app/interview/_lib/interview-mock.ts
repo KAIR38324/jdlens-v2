@@ -7,6 +7,7 @@
  */
 import type {
   AiTaskState,
+  API12PartialData,
   InterviewNextTurnResult,
   InterviewReportResult,
   JD,
@@ -401,6 +402,7 @@ export async function runInterviewReport(options: RunReportOptions): Promise<Rep
   let latestReport: InterviewReportResult | null = null;
   let provenance: ReportRunOutcome["provenance"] = null;
   let row: TaskStateRow | null = null;
+  let persistChain: Promise<void> = Promise.resolve();
 
   try {
     row = await persistInterviewTask(gateway, payload, null);
@@ -455,11 +457,27 @@ export async function runInterviewReport(options: RunReportOptions): Promise<Rep
         callbacks: {
           onStarted: (event) => noteEvent(event),
           onProgress: (_p, event) => noteEvent(event),
-          onPartial: (_partial, event) => {
+          onPartial: (partialData, event) => {
             noteEvent(event);
             if (payload.task.status === "running") {
               payload = { ...payload, task: transitionAiTask(payload.task, "partial", { now: now() }) };
             }
+            // API-12 partial 是已校验的前缀快照；每次替换旧快照，绝不写入会话最终报告。
+            payload = {
+              ...payload,
+              draft: {
+                ...payload.draft,
+                reportPartial: {
+                  sessionId: session.meta.id,
+                  data: partialData as API12PartialData,
+                  incomplete: true,
+                },
+              },
+            };
+            const snapshot = payload;
+            persistChain = persistChain.then(async () => {
+              row = await persistInterviewTask(gateway, snapshot, row!.updatedAt);
+            });
           },
           onCompleted: (data, event) => {
             noteEvent(event);
@@ -474,6 +492,7 @@ export async function runInterviewReport(options: RunReportOptions): Promise<Rep
         },
       },
     );
+    await persistChain;
     const finalReport = result ?? latestReport;
     if (finalReport === null) {
       payload = { ...payload, task: transitionAiTask(payload.task, "failed", { now: now() }) };
@@ -495,6 +514,7 @@ export async function runInterviewReport(options: RunReportOptions): Promise<Rep
     onUpdate?.(progress);
     return { taskRow: row, progress, report: finalReport, partial, provenance };
   } catch (error) {
+    await persistChain.catch(() => undefined);
     if (signal.aborted || (error instanceof DOMException && error.name === "AbortError")) {
       if (payload.task.status !== "cancelled") {
         payload = { ...payload, task: transitionAiTask(payload.task, "cancelled", { now: now() }) };
