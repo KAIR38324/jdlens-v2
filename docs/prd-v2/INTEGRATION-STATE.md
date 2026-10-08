@@ -56,7 +56,7 @@
 
 ## 3. 当前工作树与所有权
 
-本节原表为接管时的历史登记；**最新有效所有权见日志末段**。当前共33棵树，已交付作者不得按原表恢复旧树写入。
+本节原表为接管时的历史登记；**最新有效所有权见日志末段**。当前共34棵树，已交付作者不得按原表恢复旧树写入。
 
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
@@ -1093,3 +1093,5 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 用户旧人工bug清单不提供，不再等待；目标active，不push/部署/发布。最终矩阵/门禁/完整Chromium/稳定ChromeEdge/实际API smoke仍待。
 
 - root主线新增T28跨标签页浏览器2/2 exit0（14.7s，运行基线e63ca02）：已保存旧向导在另一标签清空后实际编辑，CAS拒绝且只读；关闭/重新进入无草稿，全十业务集合+taskStates仍0。旧编辑器实际保存入口或广播撤下入口后关闭/重开被删母版同样无实体，未静默重建。Web lint/typecheck exit0，未修改生产。A10官方prod audit由root独立实跑exit0/172依赖/全severity0；组合check还在进行中，不能关闭。
+- B01 clean最终候选4ac5e56已结束作者写权，root仅在该停止树合入main e63ca02进行独立零缓存check。作者原graph3+applications8共11/11与实际24×24/axe0仅为候选证据；root独立浏览器待执行。A10停止树组合HEAD420fdd5独立零缓存check进行中，无同树共写。
+- 新第34树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-offline-restore` / `codex/full-qa-offline-restore` / 基线1b66b51（main7c12de1+graph原fixture），frozen offline exit0、clean，已交释放B01后的 `/root/fix_t28` 仅test-only T27缺依赖包/后续实体失败完整图回滚与T29离线四视图/命令/重新联网；允许最多3有限组合。禁止生产/旧tests/helper/契约/锁/主持文档，先nonbrowser，无固定端口。当前原graph/import/修复作者历史树只读；root下一轮B01然后A10独立浏览器，T16/T17及T27/T29作者需申请串行时段。
