@@ -1,6 +1,6 @@
 # 完整关联图删除 / 新浏览器上下文备份恢复候选证据
 
-状态 **CANDIDATE**，由独立测试作者提供，主持人负责主线复跑和裁决。工作树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-graph-roundtrip`，分支 `codex/full-qa-graph-roundtrip`，生产基线 `c5b46d4bafbaa976d0d84b79c0aff0c654feffb9`。日期 2026-10-08；未修改生产、共享契约、原测试、锁文件、追溯矩阵或主持记录。
+状态 **CANDIDATE**，由独立测试作者提供，主持人负责主线复跑和裁决。工作树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-graph-roundtrip`，分支 `codex/full-qa-graph-roundtrip`，生产基线 `c5b46d4bafbaa976d0d84b79c0aff0c654feffb9`。日期 2026-10-09；未修改生产、共享契约、原测试、锁文件、追溯矩阵或主持记录。
 
 ## 输入和覆盖边界
 
@@ -12,7 +12,7 @@
 
 ## 执行账
 
-测试候选提交 `16c6b69d4033fd09488b7dcb795b123f3421bbf6`；以下非浏览器运行来自上述生产基线叠加自有新增文件。浏览器端口时段尚未授权，未起 3100/4010。局部候选可交独立复审，不将准备就绪推成浏览器通过。
+首版测试 `16c6b69d4033fd09488b7dcb795b123f3421bbf6`，准备报告 `7cc86c7ddd9b2d2271c3258a483e67126309b694`；浏览器准备修正与证据附件提交 **`5416844cf0ecce5c8e5790f699b1ee208c6b8baa`**。运行时生产均为上述基线，最后一次实际运行代码等于 `5416844` 的测试内容（运行后才原子提交）。主持人本轮授予独占 3100/4010 时段；现在已经释放。
 
 | 命令（仓库根目录） | 实际结果 |
 |---|---|
@@ -22,9 +22,21 @@
 | `pnpm --filter @jdlens/web run build:e2e` | exit 0 |
 | `pnpm --filter @jdlens/web run test:e2e -- e2e/full-qa-graph-roundtrip.spec.ts --list` | 三项精确发现，exit 0；不启动 browser/server，不记运行通过 |
 | `pnpm --filter @jdlens/local-data exec vitest run src/__tests__/graph-delete.test.ts src/__tests__/backup.test.ts src/__tests__/backup-rollback.test.ts` | 3 文件 40/40，exit 0；只说明下层 CAS/事务阴性回归 |
-| 浏览器三项 | **NOT RUN**，待串行时段 |
+| `$env:NO_PROXY='127.0.0.1,localhost'; $env:no_proxy=$env:NO_PROXY; pnpm --filter @jdlens/web run test:e2e -- e2e/full-qa-graph-roundtrip.spec.ts` | 有效实跑两次均 **2 绿 / 1 红，exit 1，零 skip/expected-fail**；28.6s / 25.3s。两 T12 通过；第三项全部数据 hard 断言完成，唯一红是投递表 axe target-size；不能将复合第三项计为全绿 |
 
-自有准备错误：首次 ZIP 解码使用 `.map(strFromU8)` 把数组 index 误传第二参数，typecheck/build 拒绝（exit 2/1）；已改显式 bytes 回调并重跑通过，未削弱任何产品断言。资产卡名根据源码为 heading，预执行静态核对修正 locator。持久事件 metadata 由 gateway 提交时盖戳，嵌入事件仍命令时间；验证 ID/body/occurredAt 一致，没有把两者盖戳时间相同当产品要求。
+最新测试修改后 `lint/typecheck` 再次 exit 0。原 Web 单测和 E2E 构建的上述通过是准备期结果；测试修改未涉及生产/配置/构建，不把准备期结果误称最终 main 全仓门禁。
+
+自有准备错误：首次 ZIP 解码使用 `.map(strFromU8)` 把数组 index 误传第二参数，typecheck/build 拒绝（exit 2/1）；已改显式 bytes 回调并重跑通过。首次浏览器三项 exit 1 都停在 seed 准备：`/app/data` 的业务 gateway 按操作延迟初始化，测试的 IDB.open 先建空库，因此业务流程没有执行。已改先访问真实资产库完成应用建库，未加长 timeout/削弱断言；随后两次进入完整流程，准备红不登记产品缺陷。资产卡名根据源码为 heading，预执行静态核对修正 locator。持久事件 metadata 由 gateway 提交时盖戳，嵌入事件仍命令时间；验证 ID/body/occurredAt 一致，没有把两者盖戳时间相同当产品要求。
+
+## 稳定浏览器结果与 B 类候选
+
+两次有效运行均完整通过母版级联删除/取消/撤销/刷新和版本快照解绑/历史刷新/撤销。第三项真实键盘、隔离 context 检查零写/确认取消零写、replace 全实体精确相等/刷新、FK、逐 ZIP entry 哨兵、目标 task/Key 零、源 Key 保留及恢复后投递/题库 UI 的 hard 断言全部完成。软断言仅用于让 a11y 红之后仍执行这些数据断言，依然令整个 test/suite exit 1，没有 expected-fail、skip 或 axe 规则过滤。
+
+唯一违规稳定为 **T30 应用表详情箭头 target-size**（主持人指示按 B 级非核心 a11y 记录；独立主线裁决仍由主持人作出）。selector `button[aria-label="打开详情：图谱合成公司"]`；真实 `1280×720` viewport，按钮 bounding box `x=223, y=355, width=14, height=20`，axe 同时发现安全邻距直径 `22px < 24px`，邻居 `button[title="点击编辑公司"]`。规则 `target-size`、tag `wcag22aa/wcag258`、axe impact `serious`。按钮键盘可达且真实投递成功，无数据或隐私 A 类故障；尺寸过小影响触控/精细定位使用者。面试区相同完整规则扫描 `violations=[]`。未修改生产，交不同作者最小修复；保留原真实断言供红→绿。
+
+最后一次运行的忽略产物 `apps/web/test-results/full-qa-graph-roundtrip-T2-15a9a-ionship-restore-without-Key-chromium/trace.zip` 包含三个具名 JSON 附件，未提交 trace/build/cache：`applications-axe.json`（资源 `649f2bd4d2b9187e1892fbb41485a0c609d436e6`）；`interview-axe.json`（`f1184f75aab4398dd534349de95314de46c2a18d`）；`graph-restore-completed.json`（`0f0b0719135c908a17589daf5777a3e17fdec820`）。已实际解压只读核对；最后附件源计数为母版/JD/版本/投递/事件/题目/session/intro 各 1、viewConfigs 1、activities 0，各完成布尔均 true。这些附件来自对应硬断言之后，未把失败前未到达步骤标通过。
+
+端口释放核对：运行结束后 `Get-NetTCPConnection -State Listen` 对 3100/4010 无结果；按本树命令行过滤 node/Chrome 进程无结果。浏览器 context 在 finally 关闭，Playwright server/worker 退出；本组没有启动 port0 API/Provider child。仅四个自有文件及后续测试证据修正，无生产/冻结契约漂移。
 
 ## 原有下层阴性证据及剩余范围
 
