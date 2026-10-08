@@ -77,7 +77,7 @@
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2` | `codex/review-resume-studio-rs2` | 原候选 `868035b` + 主持人阴性探针 + R1 候选，HEAD `6c4570f` | GPT 项目主持人 / 独立复审 | A01/A02 定向复审完成；干净证据树，不作为功能交付或合并目标 | 只读证据/本地用户预览 | 禁止让 Terra 在此开发、改写原候选、合并或 push |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2-ux` | `codex/review-resume-studio-rs2-ux` | UX R2 候选 `7ad5002` | GPT 项目主持人 / 独立复审 | UX R2 定向复审完成；干净证据树，3102 端口暂供用户验收 | 只读证据/本地用户预览 | 禁止功能开发、改写候选、合并或 push |
 
-实时 `git worktree list` 登记上述十八个工作树。`codex/frontend-m1`、`codex/frontend-m2`、`codex/frontend-m3`、`codex/backend-m3`、`codex/backend-m4`、`codex/backend-m5` 等历史分支仍可存在，但其旧目录已不再是登记工作树；不得把历史分支误判为活跃任务。
+实时 `git worktree list` 登记上述十九个工作树。`codex/frontend-m1`、`codex/frontend-m2`、`codex/frontend-m3`、`codex/backend-m3`、`codex/backend-m4`、`codex/backend-m5` 等历史分支仍可存在，但其旧目录已不再是登记工作树；不得把历史分支误判为活跃任务。
 
 所有权规则：
 
@@ -974,3 +974,4 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 主持人独立检查 B/C 精确 HEAD、工作树清洁、基线 diff、测试断言与报告，退回 B 报告行尾空白、C 日期跨月脆弱性，修订和定向复测后接收。B 测试候选 `86259c9` 以 `99c3b11`、C 测试候选 `f6a6e14` 以 `d17ca4c` 本地合入 `main`；first-parent 范围只含新测试及各自报告。当前尚未运行合并后根门禁或全量 E2E，不得宣称整体 QA PASS，也不邀请用户试用。A 测试候选、QA1-A01 专项修复和缺口裁决仍在队列。
 - A 最终干净测试候选 `63e2762` 仅新增自有 spec 与报告，相对起点 diff-check 通过；T07 普通 full-document 与站内 Link 离开均复现无确认，T08 两条反例通过，T11 在单例禁用 Service Worker 后以首请求 503/重试 200 且 PDF 下载通过。主持人复核断言与范围后以 `1f2b97c` 合入。真实主线 `build:e2e` 成功，独立重跑四份新增 spec：9 条中 7 PASS、仅 T07 两条 FAIL；B 的 API/Web/local-data T25 三条隐私哨兵在主线各 1/1 通过。QA1-A01 未关闭，整体 QA 尚未通过。
 - 从 `main@1f2b97c` 创建独立前端专项树 `codex/qa1-a01-unsaved-leave` / `C:\Users\KAIR\.codex\worktrees\qa1-a01-unsaved-leave\JDLENS-V2`，`pnpm install --frozen-lockfile --offline` 成功且树干净。只授权关闭 QA1-A01 两条离开路径，Luna 已合入红测为不可削弱的修复验收基线；候选仍需主持人独立复审、主线合并和全量回归。
+- 主持人派发独立前端 worker 专项修复 QA1-A01；在它独占浏览器时段期间，B 继续补 T26 合成关联图的真实 ZIP 备份/新库恢复，C 继续补 T21 无回答证据、虚构经历或招聘概率的 UI 负例。两名 Luna 仍只写各自原 QA 树中的新测试/报告，不占 3100/4010，不把原候选已经合入误当本轮新 PASS。第二轮候选待提交、复审与合并。
