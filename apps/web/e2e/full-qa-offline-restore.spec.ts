@@ -96,7 +96,8 @@ test("T29 real SW offline search/filter four views, one local event, AI/URL zero
   await expect.soft(analyze, "configured AI must be disabled offline").toBeDisabled();
   if (await analyze.isEnabled()) {
     await analyze.click();
-    await expect(page.getByText("离线期间无法运行 AI 任务", { exact: true })).toBeVisible();
+    await expect(page.getByText("分析失败（OFFLINE）", { exact: true })).toBeVisible();
+    await expect(page.getByText(/离线期间无法运行 AI 任务/)).toBeVisible();
   }
   expect(attempts).toEqual([]);
   expect((await readAllBusiness(page)).taskStates).toEqual(tasksBefore);
