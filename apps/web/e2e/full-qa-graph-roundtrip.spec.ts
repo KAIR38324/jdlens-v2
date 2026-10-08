@@ -17,8 +17,10 @@ async function tabTo(page: Page, locator: Locator) {
 }
 
 async function baseSeed(page: Page) {
-  await page.goto("/app/data");
-  await expect(page.getByRole("heading", { name: "本地数据与备份" })).toBeVisible();
+  // Data Center initializes its gateway lazily on an operation. The empty
+  // asset library performs real migration before this test-only seed opens IDB.
+  await page.goto("/app/resumes");
+  await expect(page.getByRole("heading", { name: "简历资产库" })).toBeVisible();
   const base = makeBaseGraph();
   await putSeeds(page, { resumes: [base.master], jds: [base.jd], resumeVariants: [base.variant] });
   return base;
@@ -188,10 +190,14 @@ test("T26/T30 keyboard application and ZIP export → isolated new browser conte
   await detail.getByRole("button", { name: "关闭详情" }).click();
   const history = makeInterviewGraph(base, applicationId);
   await putSeeds(page, { mockInterviewSessions: [history.session], questions: [history.question], selfIntroDrafts: [history.intro] });
-  expect.soft((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
+  const applicationAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  await test.info().attach("applications-axe.json", { body: Buffer.from(JSON.stringify({ violations: applicationAxe.violations, viewport: page.viewportSize(), detailButton: await page.getByRole("button", { name: `打开详情：${base.jd.company}` }).boundingBox() }, null, 2)), contentType: "application/json" });
+  expect.soft(applicationAxe.violations).toEqual([]);
   await page.goto(`/app/interview?jd=${base.jd.meta.id}&resume=${base.master.meta.id}&application=${applicationId}`);
   await expect(page.getByText(MARKERS.question, { exact: true })).toBeVisible();
-  expect.soft((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
+  const interviewAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  await test.info().attach("interview-axe.json", { body: Buffer.from(JSON.stringify({ violations: interviewAxe.violations }, null, 2)), contentType: "application/json" });
+  expect.soft(interviewAxe.violations).toEqual([]);
   await page.goto("/app/settings");
   await page.getByRole("button", { name: "新增配置" }).click();
   await page.getByRole("dialog").getByRole("button", { name: /自定义（OpenAI 兼容端点）/ }).click();
@@ -225,7 +231,10 @@ test("T26/T30 keyboard application and ZIP export → isolated new browser conte
   // storageState, cookies, localStorage, IDB or secrets are copied from source.
   const target = await browser.newContext({ baseURL, locale: "zh-CN" });
   try {
-    const restoredPage = await target.newPage(); await restoredPage.goto("/app/data");
+    const restoredPage = await target.newPage(); await restoredPage.goto("/app/resumes");
+    await expect(restoredPage.getByRole("heading", { name: "简历资产库" })).toBeVisible();
+    await readGraph(restoredPage);
+    await restoredPage.goto("/app/data");
     await expect(restoredPage.getByRole("heading", { name: "本地数据与备份" })).toBeVisible();
     const empty = await readGraph(restoredPage); expect(Object.values(graphCounts(empty))).toEqual(STORES.map(() => 0));
     const emptyRaw = await readRawBusiness(restoredPage);
@@ -254,5 +263,8 @@ test("T26/T30 keyboard application and ZIP export → isolated new browser conte
     await expect(restoredDetail).toContainText(base.variant.name); await expect(restoredDetail.getByLabel("图谱推荐来源", { exact: true })).toHaveValue(MARKERS.custom);
     await restoredPage.goto(`/app/interview?jd=${base.jd.meta.id}&resume=${base.master.meta.id}&application=${applicationId}`);
     await expect(restoredPage.getByText(MARKERS.question, { exact: true })).toBeVisible();
+    await test.info().attach("graph-restore-completed.json", {
+      body: Buffer.from(JSON.stringify({ sourceCounts: graphCounts(source), isolatedBrowserContext: true, inspectAllStoresZeroWrite: true, cancelAllStoresZeroWrite: true, exactRestoreAndReload: true, validRelationships: true, restoredTaskCount: 0, restoredSecretCount: 0, sourceSyntheticKeyRetained: true, allZipEntriesExcludeKeyAndTask: true, applicationAndQuestionUiReadable: true, keyboardApplicationAndExport: true }, null, 2)), contentType: "application/json",
+    });
   } finally { await target.close(); }
 });
