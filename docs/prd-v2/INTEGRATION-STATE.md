@@ -1055,3 +1055,9 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 新建冻结离线安装成功 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-import-url` / `codex/full-qa-real-import-url` / 起点c5b46d4，释放A06后的 `/root/fix_t28` 现仅拥有此测试树；锁定新自有真实PDF/API03/04、URL/API05成功/SSRF拒绝与UI零实体/粘贴兜底补洞，生产只读，不得改旧测试/矩阵/契约/主持记录。没有3100/4010时段，先非浏览器准备。
 - 正在准备 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-graph-roundtrip` / `codex/full-qa-graph-roundtrip` / 起点c5b46d4；未派发前不写，拟给释放A08后的架构作者做测试-only母版→变体→投递依赖删除/撤销、新profile完整图备份恢复与键盘闭环。登记树已增加至30棵（原28+A09以外新两棵），安装进行中。
 - A09仍由 `/root/fix_t19` 独占新匹配生产树；确认合法fast completed与未drain的partial CAS链竞态，有限正反测试/最小修复进行中。完整试用门槛仍未达成，不push/部署/发布。
+
+### 2026-10-08 生产依赖审计新增安全阻塞
+
+- root在 `main@5569021` 执行生产audit，默认npmmirror端点缺失exit1后改为命令级官方npm registry。实际audit **45advisories：3critical/21high/16moderate/5low，exit1**；没有用不可用端点报零。忽略目录本地原JSON已改存 `.log`，未提交缓存。
+- **QA1-A10 / A（安全试用门槛）/ OPEN**：Next16.3.1实际安装、Windows App Router无Cache Components，匹配维护者已披露Windows RCE适用配置/版本；未在用户机器执行RCE利用，不声称所有45条均可利用。最小同主版本依赖补丁及独立门禁待安排，详见 `FULL-QA-DEPENDENCY-AUDIT.md`。不能依据旧锁文件历史扫描PASS关闭。
+- A08作者已交clean `4c44b72`，结束原生产树所有权；新 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-graph-roundtrip` 冻结离线安装exit0，已交 `/root/architecture_audit` 独占测试-only T12真实依赖删除/撤销及T26全新profile完整图恢复。原A08树当前由root独立复审不共写；固定端口仍root保留。现在30棵登记树。
