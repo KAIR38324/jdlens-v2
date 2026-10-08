@@ -49,3 +49,9 @@ B01原候选4ac5e56，只一行按钮class和自有报告，原graph/axe/旧test
 同时复核原graph候选eb446ca四自有文件、实际冻结Schema种子与双context/原生IndexedDB/逐ZIP entry/完整关系硬断言：母版级联删除取消与undo恢复全ID/content，变体snapshot detach刷新可读，全新context检查/取消零写、恢复全图ID/FK/meta/正文一致、task与Key排除，原测试作者与B01生产作者分离。最初独立2绿1axe红仅B01，不掩盖完整图数据已绿事实；修复后root三条均通过。
 
 以b6e0c67本地合入6文件（4graph+1生产+1B01报告），**REVIEWED / MERGED / MAIN REGRESSION PENDING**；主线同新版安全依赖组合的最终浏览器待执行。此范围自动键盘/axe与隔离存储通过不代替人工读屏或真实扩展授权。
+
+## A10/B01：真实主线关闭（2026-10-09）
+
+main源码b6e0c67、运行HEADd95c38d，安全补丁与图谱生产组合重新build:e2e后，实际运行 six specs（full-qa-real-import-url、full-qa-real-api-positive、pre-uat-local-t04-t06、pre-uat-api-cors、rs3-templates、full-qa-graph-roundtrip），grep `real|T04|T06|T24 deleting|allowed Web|PDF 真实导出|T12|T26`：**14/14 exit0、1.2m、无skip/expected-fail**。包括真实API03/04/05/06–12、DOCX、配置删除后本地PDF/ZIP、允许拒绝CORS及完整图谱三项，原axe不过滤。日志 `.qa-main-a10-b01-regression.log`。
+
+结合root候选各自零缓存全仓门禁与责任边界复审、main官方生产audit172依赖/全severity0、smoke10检查/HTTP3组合22calls exit0，QA1-A10与QA1-B01正式 **PASS / REVIEWED / MERGED / CLOSED**。Docker/Linux与人工读屏仍NOT RUN，不由此范围推出可公开发布；最新主线最终五阶段零缓存、完整Chromium及跨浏览器仍须执行。
