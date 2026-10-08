@@ -36,6 +36,9 @@ import { DEFAULT_TEMPLATE_ID } from "../../../_lib/templates";
 import { Dialog } from "../../../_components/Dialog";
 import { ConfirmDialog } from "../../../_components/ConfirmDialog";
 import { useToast } from "../../../_components/Toast";
+import { OfflineNotice } from "../../../_components/OfflineNotice";
+import { useNetworkStatus } from "../../../_lib/use-network-status";
+import { isNetworkFeatureAllowed } from "../../../_lib/network-status";
 import { FilePicker } from "./FilePicker";
 import { ReviewScreen } from "./ReviewScreen";
 import { importErrorViewFromCode, toImportErrorView, type ImportErrorView } from "../_lib/import-errors";
@@ -111,6 +114,14 @@ export function ImportClient() {
   const toast = useToast();
   const gatewayRef = useRef(getBusinessGateway());
   const gateway = gatewayRef.current;
+  const networkStatus = useNetworkStatus();
+  const networkAllowed = networkStatus === "online";
+  const networkNotice = !networkAllowed ? (
+    <OfflineNotice
+      title={networkStatus === "offline" ? "文件导入已暂停：当前离线" : "文件导入已暂停：服务不可达"}
+      description="文件解析和 AI 结构化需要联网。本页已选择的文件、已解析原文与校对草稿保留，不会排队上传；联网后请主动点击解析或重试。人工归类和本地建档仍可使用。"
+    />
+  ) : null;
 
   const [phase, setPhase] = useState<"loading" | "choosing" | "idle" | "active">("loading");
   const [resumable, setResumable] = useState<ResumableImportTask[]>([]);
@@ -290,7 +301,7 @@ export function ImportClient() {
 
   const runStructure = useCallback(
     async (parseResult: FileParseResult) => {
-      if (!aiProvider) return;
+      if (!aiProvider || !isNetworkFeatureAllowed()) return;
       // Request-time AI key channel (F12): activate the provider config whose
       // key authenticates this run before any AI request is made.
       setActiveAiConfigId(aiProvider.configId);
@@ -299,7 +310,15 @@ export function ImportClient() {
       setStructureInterrupted(false);
       setStructureProgress("等待 AI 响应…");
       setPartialEvidenceCount(null);
-      await transitionTo("structuring", { progress: 0.6 });
+      // 恢复的 structuring 任务仍在同一阶段；显式重试无需非法自转换。
+      if (taskRef.current?.stage === "structuring") await flushTask();
+      else await transitionTo("structuring", { progress: 0.6 });
+      // 保存阶段期间可能断网；不发送请求，也不在联网事件后自动恢复。
+      if (!isNetworkFeatureAllowed()) {
+        setStructureInterrupted(true);
+        setStructureProgress(null);
+        return;
+      }
       let completedData: ResumeStructureResult | null = null;
       try {
         const result = await getContractClient().structureResume(
@@ -345,15 +364,20 @@ export function ImportClient() {
         setStructureProgress(null);
       }
     },
-    [aiProvider, transitionTo],
+    [aiProvider, flushTask, transitionTo],
   );
 
   const runParse = useCallback(
     async (file: File) => {
+      if (!isNetworkFeatureAllowed()) return;
       const controller = new AbortController();
       abortRef.current = controller;
       await transitionTo("uploading", { progress: 0.1 });
       try {
+        if (!isNetworkFeatureAllowed()) {
+          await transitionTo("failed", { error: toErrorObject(importErrorViewFromCode("NETWORK", "文件尚未上传：网络已断开，请联网后手动重试。", true)) });
+          return;
+        }
         const response = await getContractClient().parseResumeFile(
           {
             file,
@@ -367,7 +391,7 @@ export function ImportClient() {
         // API-04 optional structuring: without an AI provider the task goes
         // straight to manual classification (empty draft + every block as a
         // pending fragment) — nothing depends on AI (F03 异常).
-        if (aiProvider) {
+        if (aiProvider && isNetworkFeatureAllowed()) {
           await runStructure(parseResult);
         } else {
           const model = buildReviewModel(parseResult, null);
@@ -415,6 +439,7 @@ export function ImportClient() {
   );
 
   const startParse = useCallback(() => {
+    if (!isNetworkFeatureAllowed()) return;
     const file = fileRef.current;
     if (!file || !taskRef.current || taskRef.current.stage !== "selected") return;
     void runParse(file);
@@ -594,15 +619,17 @@ export function ImportClient() {
 
   /** Failed-stage actions. */
   const retryParse = useCallback(() => {
+    if (!isNetworkFeatureAllowed()) return;
     const file = fileRef.current;
     if (!file || !taskRef.current || taskRef.current.stage !== "failed") return;
     void runParse(file);
   }, [runParse]);
 
   const retryStructure = useCallback(() => {
+    if (!isNetworkFeatureAllowed()) return;
     const current = taskRef.current;
     if (!current?.parseResult || !aiProvider) return;
-    if (!canTransitionImportStage(current.stage, "structuring")) return;
+    if (current.stage !== "structuring" && !canTransitionImportStage(current.stage, "structuring")) return;
     void runStructure(current.parseResult);
   }, [aiProvider, runStructure]);
 
@@ -615,8 +642,8 @@ export function ImportClient() {
     await transitionTo("reviewing", {
       progress: 0.8,
       structureResult: null,
-      reviewDraft: model.draft,
-      unclassifiedFragmentDecisions: [],
+      reviewDraft: current.reviewDraft ?? model.draft,
+      unclassifiedFragmentDecisions: current.reviewDraft ? current.unclassifiedFragmentDecisions : [],
     });
   }, [transitionTo]);
 
@@ -837,6 +864,7 @@ export function ImportClient() {
         <p className="mt-2 text-sm text-ink-soft">
           上传已有简历文件，解析为文本后逐项校对，确认后生成唯一的简历母版。
         </p>
+        {networkNotice}
         {preflightError ? (
           <div className="jd-alert mt-6" data-tone="danger" role="alert">
             <span className="jd-alert__label">
@@ -877,6 +905,8 @@ export function ImportClient() {
           {saveState === "failed" ? "（内容仍在内存中，请勿关闭页面）" : ""}
         </p>
       </div>
+
+      {networkNotice}
 
       {conflicted ? (
         <div className="jd-alert mt-4" data-tone="danger" role="alert">
@@ -944,7 +974,7 @@ export function ImportClient() {
                 onClick={startParse}
                 // aiProvider undefined = AI 可用性仍在检测中；等检测完成再开始，
                 // 否则会在有 AI 配置的情况下误入人工归类路径（竞态）。
-                disabled={!fileRef.current || conflicted || aiProvider === undefined}
+                disabled={!networkAllowed || !fileRef.current || conflicted || aiProvider === undefined}
               >
                 开始解析
               </button>
@@ -997,7 +1027,7 @@ export function ImportClient() {
                       type="button"
                       className="jd-btn jd-btn--primary"
                       onClick={retryStructure}
-                      disabled={!aiProvider || conflicted}
+                      disabled={!networkAllowed || !aiProvider || conflicted}
                     >
                       重试 AI 结构化
                     </button>
@@ -1072,7 +1102,7 @@ export function ImportClient() {
                       type="button"
                       className="jd-btn jd-btn--primary"
                       onClick={retryStructure}
-                      disabled={conflicted}
+                      disabled={!networkAllowed || conflicted}
                     >
                       重试 AI 结构化
                     </button>
@@ -1099,7 +1129,7 @@ export function ImportClient() {
                       type="button"
                       className="jd-btn jd-btn--primary"
                       onClick={retryParse}
-                      disabled={conflicted}
+                      disabled={!networkAllowed || conflicted}
                     >
                       重试解析
                     </button>
@@ -1130,6 +1160,7 @@ export function ImportClient() {
               decisions={task.unclassifiedFragmentDecisions}
               resumeName={extras.resumeName ?? ""}
               aiAvailable={aiProvider != null}
+              structureDisabled={!networkAllowed}
               hasStructureResult={task.structureResult !== null}
               disabled={committing || conflicted || stage === "committing"}
               onNameChange={onNameChange}

@@ -82,6 +82,8 @@ export interface ReviewScreenProps {
   decisions: FragmentDecision[];
   resumeName: string;
   aiAvailable: boolean;
+  /** Network gate affects only AI; manual proofreading remains available. */
+  structureDisabled?: boolean;
   hasStructureResult: boolean;
   /** committing / conflicted — every write entry point is frozen. */
   disabled: boolean;
@@ -216,6 +218,7 @@ export function ReviewScreen(props: ReviewScreenProps) {
                 type="button"
                 className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
                 onClick={props.onStructure}
+                disabled={disabled || props.structureDisabled}
               >
                 使用 AI 重新结构化
               </button>
