@@ -20,3 +20,8 @@
 独立候选 `TURBO_FORCE=true pnpm run check` 五阶段9/16/16/9/8全部成功、0cached、exit0（API112、contract67）；无skip或expected-fail。root独立运行包含原架构虚构strengths、13项七槽/来源/关系/建议正反例和旧M4安全回归，结合候选全量证明原JSON200/SSEcompleted变为502/唯一failed且合法评价不误拒。自然语言校验为有限保守规则，不声称普遍事实理解；超出有限矩阵的低影响误杀仍按B治理，不借此接受已登记虚构。
 
 以 `c5b46d4bafbaa976d0d84b79c0aff0c654feffb9` 本地合入，真实main `tsx --test src/full-qa-architecture-report-facts.contract.test.ts src/api12-report-facts.contract.test.ts src/api04-uuid-facts.contract.test.ts src/m4.contract.test.ts` **28/28、exit0**。另 `tsx --test ../../apps/web/e2e/full-qa-real-api-provider.node-test.ts` **1组合测试/14次真实HTTP JSON+SSE、exit0**，API06–12动态输入/证据均合法成功。此项 **PASS / REVIEWED / MERGED / CLOSED**；真实浏览器报告最终回归仍列入全项目门禁，不用API通过代替UI证明。
+# A07/A08 最新独立集成裁决（2026-10-08）
+
+A07候选d5da072在组合依赖复审HEAD c8be1aa通过root强制check五阶段0cached、原离线/数据3+自有2+旧导入6共11/11浏览器；原红测未削弱、冻结契约零改、离线即时动作与异步持久化后guard有效，以a671966本地合并。真实main浏览器未执行，暂REVIEWED/MERGED，非CLOSED。
+
+A08候选4c44b72在组合复审HEAD664bf1a通过root强制check五阶段0cached，实际MV3原过期正文红测及丢alarm重启阴性均exit0。范围7文件仅最小alarms权限、产物audit/文档与自有测试，原background维护实现及冻结契约零改。以cb9142b本地合并后真实main扩展重新build/audit及两实际runtime probe均exit0；过期正文/预留物理清除、live payload/nonce保持、1分钟alarm重建。QA1-A08 PASS/REVIEWED/MERGED/CLOSED。证据日志为ignored .qa-independent-a08-check/runtime/lost-alarm.log和.qa-main-a08-runtime/lost-alarm.log。人工Chrome/Edge安装授权、外部站点交接及自托管HTTPS仍NOT RUN，不从Chromium自动runtime推出完整T23或公开发布通过。

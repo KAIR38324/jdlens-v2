@@ -38,7 +38,7 @@
 
 - 路径：`C:\Users\KAIR\Desktop\JDLENS-V2`
 - 分支：`main`
-- 最近专项集成代码点：`f0f0fdd`（本轮A04/A05均独立无缓存候选复审后本地合并；最终主线全仓/完整浏览器门禁尚待新A06/A07/A08修复，不继承历史整体PASS）
+- 最近专项集成代码点：`cb9142b`（A04/A05/A06已关闭，A07已独立复审合并待主线浏览器，A08真实主线扩展回归已关闭；A09/A10仍开放。当前测试增量HEAD `daf1462`，最终全项目门禁尚未完成）
 - 当前 HEAD：以 `git rev-parse HEAD` 为准；状态记录提交会位于上述代码基线之后
 - 远端：`origin -> https://github.com/KAIR38324/jdlens-v2.git`（**私有**，2026-09-04 经用户授权由主持人用 gh 创建；仅推送 `main`，用于网页端 Kimi 远端 agent 开发 Frontend M3+；禁止推送功能分支以外的内容前须经授权，旧仓库 `jd_lens` 与 V2 无关且禁止参考）
 - 当前状态：干净
@@ -54,6 +54,8 @@
 - 规则：这是旧项目/救援仓库。V2 模型不得读取、参考、复制、包装、迁移或复用其中的业务代码、组件、路由、Prompt、Schema、错误处理或视觉。
 
 ## 3. 当前工作树与所有权
+
+本节原表为接管时的历史登记；**最新有效所有权见2026-10-08日志末段**。当前共31棵树，已交付作者不得按原表恢复旧树写入。
 
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
@@ -1061,3 +1063,13 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - root在 `main@5569021` 执行生产audit，默认npmmirror端点缺失exit1后改为命令级官方npm registry。实际audit **45advisories：3critical/21high/16moderate/5low，exit1**；没有用不可用端点报零。忽略目录本地原JSON已改存 `.log`，未提交缓存。
 - **QA1-A10 / A（安全试用门槛）/ OPEN**：Next16.3.1实际安装、Windows App Router无Cache Components，匹配维护者已披露Windows RCE适用配置/版本；未在用户机器执行RCE利用，不声称所有45条均可利用。最小同主版本依赖补丁及独立门禁待安排，详见 `FULL-QA-DEPENDENCY-AUDIT.md`。不能依据旧锁文件历史扫描PASS关闭。
 - A08作者已交clean `4c44b72`，结束原生产树所有权；新 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-graph-roundtrip` 冻结离线安装exit0，已交 `/root/architecture_audit` 独占测试-only T12真实依赖删除/撤销及T26全新profile完整图恢复。原A08树当前由root独立复审不共写；固定端口仍root保留。现在30棵登记树。
+
+### 2026-10-08 最新恢复、A07合并、A08关闭与A10派发
+
+- 完整恢复AGENTS/本文/交接提示并逐一核对31棵树HEAD/status/branch：main `daf1462b3b268e24d0e08176340c15fbf6c366f4` clean；三棵旧dirty证据树原样保全；仅A10获派manifest/自有哨兵进行中，其余clean。不按历史表重复A04/A05/A06修复。
+- A07组合复审HEAD `c8be1aa` 独立强制check五阶段全部0cached/exit0，build:e2e后原数据/离线3+自有2+旧导入6 **11/11 exit0**。实现/阴性断言/责任边界审阅通过，以 `a671966` 本地合入。状态 **REVIEWED / MERGED / MAIN REGRESSION PENDING**；真实main浏览器尚需跑，不能提前CLOSED。
+- A08组合复审HEAD `664bf1a` 独立强制check五阶段0cached/exit0，实际WXT MV3原红测及丢alarm重启阴性probe均exit0，候选仅必需alarms权限/audit/ADR与自有测试报告，以 `cb9142b` 本地合入。真实main重新构建扩展及Chrome/Edge产物audit exit0，root实际MV3过期正文清除与lost-alarm重启probe各exit0：过期正文/预留删除，无正文终局记录，未过期payload与nonce保留，1分钟alarm重建。**QA1-A08 PASS / REVIEWED / MERGED / CLOSED**。人工稳定Chrome/Edge安装对话框、外部四站点、自托管HTTPS仍NOT RUN，不冒充全T23完成。
+- A09修复候选 `9b7abd3` 已停止写入；root仅修正真实API新测试两处计数定位为完整严格文本正则，保留所有采用/持久化断言，与新增T01/T02校招向导恢复用例以 `daf1462` 提交。组合复审HEAD `f572701` 独立check五阶段0cached/exit0（Web517、API112/contract67），build:e2e进行中。浏览器真实匹配仍待复审，无合并/CLOSED。
+- 新建并冻结离线安装exit0 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a10` / `codex/qa1-a10-security-patches` / 基线daf1462，释放A09后的 `/root/fix_t19` 现仅拥有A10。锁定同主版本最小安全补丁、必要manifest/版本限定override/lock、自有哨兵与报告；禁业务源码、旧测试、冻结contracts、主持记录。作者已读installed Next16对应指南、核对官方版本/engines/peers；9红1绿版本哨兵后补丁进行中，未交付、不自裁。
+- 真实import/url测试-only候选 `841994b` 已交付停止，root只读复审；作者最终5/5浏览器与2/2真实HTTP组合报告只作为候选，不采信整体PASS。图谱测试-only候选 `7cc86c7` 非浏览器完成、此前browser NOT RUN；现仅 `/root/architecture_audit` 拥有图谱树并获3100/4010独占时段，import作者已释放端口。root/A10不占固定浏览器端口。
+- 持续目标active；A09/A10及最终矩阵/无缓存全仓/完整Chromium/跨浏览器/真实API主线闭环待完成，试用门槛未宣布通过。未push、部署或发布。
