@@ -1124,3 +1124,6 @@ main源码b6e0c67、运行HEADd95c38d，安全补丁与图谱生产组合重新b
 - T16/T17 main4d825d3直接2/2 exit0（20.9s）；root已独立满足候选有限语义/零缓存/真实HTTP/UI/main闭环，最终全Chromium仍会覆盖。
 - B02 root组合0aab286独立原offline两条 **1绿1红/exit1（25.7s）**：T27真实晚applicationEvents.put回滚绿，T29唯一disabled软红；末尾offline-completed附件实际到达（资源89e49bb1586bf35e539ab37b17abcde623776c48），0APIattempt/task不增/13stores刷新联网深等全部硬完成。确认B交互缺陷，原断言不削弱；独立生产修复在新第35树C:/Users/KAIR/Desktop/JDLENS-V2-qa1-b02 / codex/qa1-b02-offline-jd / clean基线0aab286 / frozenoffline exit0，交已结束A10的/root/fix_t19独占Web JD详情与有限自有测试报告。原offline作者6927eda clean停止，root独立复审树不共写；禁止旧红测/契约/API/lock/config/state变更或自裁合并。
 - root主线2f5edba当前独占3100/4010，已list确认Chrome/Edge实际channel复用22项（每种11，含完整新context图谱/真实CORS/DOCX/保存/CAS/quota/离开/PDF/清空），真实执行中；不是仅list PASS。跨浏览器后仍需最终改动组合全项目门禁。目标active，未push/部署/发布。
+
+- 实际stable跨浏览器主线运行2f5edba（同生产源码b6e0c67），Chrome154.0.8037.99与Edge154.0.4258.62各11项，**22/22 exit0（1.9m）**；JSON expected22/unexpected0/flaky0/skipped0。完整新context图谱ZIP恢复/键盘、真实CORS允许拒绝、DOCX/API03–04、保存/双标签CAS/配额重试/两离开路径、PDF可提取、清空确认词全部复用原硬断言通过。ignored日志.qa-main-cross-browser.log及完整JSON.qa-main-cross-browser-result.log保留；人工读屏/真实扩展授权/其他浏览器不冒充通过。
+- root独立offline node1/1 exit0（正确重hash缺JD只dependency），组合0aab286原browser1绿1红与实际末尾附件已复核；B02树作者只写自有组件负例准备中。跨浏览器端口已释放，现授予B02作者包check/build后原offline2/旧JD/原数据离线直接组；root不同时占用。35树无新未知写入，最终全项目门槛仍待。
