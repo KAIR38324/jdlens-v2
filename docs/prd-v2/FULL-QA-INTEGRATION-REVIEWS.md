@@ -55,3 +55,9 @@ B01原候选4ac5e56，只一行按钮class和自有报告，原graph/axe/旧test
 main源码b6e0c67、运行HEADd95c38d，安全补丁与图谱生产组合重新build:e2e后，实际运行 six specs（full-qa-real-import-url、full-qa-real-api-positive、pre-uat-local-t04-t06、pre-uat-api-cors、rs3-templates、full-qa-graph-roundtrip），grep `real|T04|T06|T24 deleting|allowed Web|PDF 真实导出|T12|T26`：**14/14 exit0、1.2m、无skip/expected-fail**。包括真实API03/04/05/06–12、DOCX、配置删除后本地PDF/ZIP、允许拒绝CORS及完整图谱三项，原axe不过滤。日志 `.qa-main-a10-b01-regression.log`。
 
 结合root候选各自零缓存全仓门禁与责任边界复审、main官方生产audit172依赖/全severity0、smoke10检查/HTTP3组合22calls exit0，QA1-A10与QA1-B01正式 **PASS / REVIEWED / MERGED / CLOSED**。Docker/Linux与人工读屏仍NOT RUN，不由此范围推出可公开发布；最新主线最终五阶段零缓存、完整Chromium及跨浏览器仍须执行。
+
+### 2026-10-09 B02独立通过并进入最终主线门禁
+
+- root组合347a262强制check五阶段9/16/16/9/8全0cached/exit0；仅报告合入最终341bd4a后形成d184af0，build:e2e exit0，原offline2/data3/JD7+真API2/match2 **16/16 exit0（1.0m）**，JSON expected16/unexpected0/flaky0/skipped0。root原晚native-event quota、全部13store/index/task/meta回滚及offline SW四视图/单事件/零APIattempt/联网不回滚硬断言完成。日志在独立match复审树 .qa-independent-b02-{check,build,browser}.log。
+- 作者341bd4a仅3授权文件，原测试作者6927eda与生产作者分离；冻结337文件/旧tests/API/shared/lock零改。以7eacf2b本地合入main，first-parent仅7文件（4原offline测试报告+3修复自有文件），main clean。B02 REVIEWED / MERGED / MAIN REGRESSION PENDING，暂不CLOSED。
+- 所有35树功能作者停止，原3历史dirty证据保留。最终主线contracts:check和TURBO_FORCE全仓五阶段之后重建E2E，再无grep/无新增skip/xfail/timeout修改完整Chromium；实际HTTP/smoke/audit与Chrome/Edge离线追加、中文矩阵/报告仍待。持续goal active，未push/部署/发布。
