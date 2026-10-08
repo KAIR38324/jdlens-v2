@@ -21,12 +21,12 @@
     "ajv": "8.18.0",
     "ajv-formats": "3.0.1",
     "cheerio": "1.1.2",
-    "fastify": "5.8.5",
+    "fastify": "5.12.5",
     "ipaddr.js": "2.2.0",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "5.4.149",
     "saxes": "6.0.0",
-    "undici": "6.28.0",
+    "undici": "6.28.1",
     "yauzl": "3.2.1"
   },
   "devDependencies": {

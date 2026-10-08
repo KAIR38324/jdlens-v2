@@ -39,7 +39,7 @@
 
 - 路径：`C:\Users\KAIR\Desktop\JDLENS-V2`
 - 分支：`main`
-- 最近专项集成代码点：`cb9142b`（A04/A05/A06已关闭，A07已独立复审合并待主线浏览器，A08真实主线扩展回归已关闭；A09/A10仍开放。当前测试增量HEAD `daf1462`，最终全项目门禁尚未完成）
+- 最近专项集成代码点：`319c5f6`（A04至A09直接缺陷已独立复审、合并及主线关闭；A10安全修复与B01无障碍修复待独立收口。测试增量运行HEAD `4e9bb99`；最终全项目门禁尚未完成）
 - 当前 HEAD：以 `git rev-parse HEAD` 为准；状态记录提交会位于上述代码基线之后
 - 远端：`origin -> https://github.com/KAIR38324/jdlens-v2.git`（**私有**，2026-09-04 经用户授权由主持人用 gh 创建；仅推送 `main`，用于网页端 Kimi 远端 agent 开发 Frontend M3+；禁止推送功能分支以外的内容前须经授权，旧仓库 `jd_lens` 与 V2 无关且禁止参考）
 - 当前状态：干净
@@ -56,7 +56,7 @@
 
 ## 3. 当前工作树与所有权
 
-本节原表为接管时的历史登记；**最新有效所有权见2026-10-08日志末段**。当前共31棵树，已交付作者不得按原表恢复旧树写入。
+本节原表为接管时的历史登记；**最新有效所有权见日志末段**。当前共34棵树，已交付作者不得按原表恢复旧树写入。
 
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
@@ -1082,3 +1082,25 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 新建并冻结离线安装成功第32棵树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-b01` / `codex/qa1-b01-target-size` / 基线1f4d515（mainbc87205+原graph测试），原import作者 `/root/fix_t28` 已结束旧树所有权，仅此树最小投递详情按钮点击面积修复、自有测试/报告；禁止改原graph/旧测试/API/contract/shared/lock/state。root独立复审并合并前仍候选。图谱原作者现在仅只读有限覆盖复核，无写入/端口权。
 - import/url测试候选841994b root独立真实HTTP2/2 exit0、关键实际PDF/Provider/SSRF/IndexedDB/ZIP断言审阅通过；组合main后的自有树强制check五阶段0cached/exit0，未合入main。root已在A09组合树中加入其新测试，固定浏览器8项（import5+真API2+校招1）独立执行中，不能提前PASS。
 - A10作者官方生产audit0、冻结337文件逐项byte一致、五阶段0cached根check已交证据；仍待clean最终候选和root独立复审，不关闭。root当前独占固定浏览器时段，B01/A10作者不得抢占。最终main完整门禁/矩阵/Chromium/实际ChromeEdge仍待。目标active，无push/部署/发布。
+
+### 2026-10-09 主线19项关闭与33树恢复
+
+- 压缩后完整恢复AGENTS/本文/goal提示，逐树核验branch/HEAD/status，main `4e9bb995f68843d47d68864a0a74435f1e7f097c` clean；33棵树仅原三处历史dirty证据保留，其余clean。没有未知共写，不重复A04/A05/A06/A08。
+- A09组合独立浏览器（真实API2+真实import5+校招1）8/8 exit0；真实import测试候选841994b已独立真实HTTP2/2及组合零缓存check通过，以4e9bb99本地接收，仅4个自有测试/报告文件。主线Web生产build:e2e源码319c5f6 exit0后，在4e9bb99实跑真实import5、真实API2、校招1、原离线数据3、A07自有2、原import6 **19/19 exit0**（1.6m），无skip/expected-fail。A07/A09正式 **PASS / REVIEWED / MERGED / CLOSED**；完整试用门槛尚未通过。
+- A10 clean最终候选 `7a53cbf` 已停止写入，由root独立复审。root指出旧同版本Linux包libc元数据意外删除后作者恢复27行，并按官方同版本元数据补新20行；最后frozen install保持lock字节相同、10安全哨兵及生产audit0为候选证据，root尚未完成组合零缓存/浏览器，不提前关闭。
+- B01作者99028b2仅详情按钮24×24点击区，五阶段0cached check/build:e2e候选证据已完成；现在独占3100/4010运行原graph3+m4-applications8。root与其他作者不占端口，不能改原测/过滤axe。
+- 新第33棵树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-match-decisions` / `codex/full-qa-match-decisions` / 基线4e9bb99，frozen offline成功、clean；释放原graph树后的 `/root/architecture_audit` 仅此树test-only有限补T16/T17混合证据及多建议决策/刷新/重复提交。禁止生产/旧helper/契约/锁/主持记录，先非浏览器准备无端口授权。root准备清空跨标签页负例；若产品红由不同作者新独占树修复。
+- 用户旧人工bug清单不提供，不再等待；目标active，不push/部署/发布。最终矩阵/门禁/完整Chromium/稳定ChromeEdge/实际API smoke仍待。
+
+- root主线新增T28跨标签页浏览器2/2 exit0（14.7s，运行基线e63ca02）：已保存旧向导在另一标签清空后实际编辑，CAS拒绝且只读；关闭/重新进入无草稿，全十业务集合+taskStates仍0。旧编辑器实际保存入口或广播撤下入口后关闭/重开被删母版同样无实体，未静默重建。Web lint/typecheck exit0，未修改生产。A10官方prod audit由root独立实跑exit0/172依赖/全severity0；组合check还在进行中，不能关闭。
+- B01 clean最终候选4ac5e56已结束作者写权，root仅在该停止树合入main e63ca02进行独立零缓存check。作者原graph3+applications8共11/11与实际24×24/axe0仅为候选证据；root独立浏览器待执行。A10停止树组合HEAD420fdd5独立零缓存check进行中，无同树共写。
+- 新第34树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-offline-restore` / `codex/full-qa-offline-restore` / 基线1b66b51（main7c12de1+graph原fixture），frozen offline exit0、clean，已交释放B01后的 `/root/fix_t28` 仅test-only T27缺依赖包/后续实体失败完整图回滚与T29离线四视图/命令/重新联网；允许最多3有限组合。禁止生产/旧tests/helper/契约/锁/主持文档，先nonbrowser，无固定端口。当前原graph/import/修复作者历史树只读；root下一轮B01然后A10独立浏览器，T16/T17及T27/T29作者需申请串行时段。
+
+### 2026-10-09 A10独立复审合并与有限补测队列
+
+- A10最终clean候选7a53cbf，在root组合420fdd5独立check五阶段9/16/16/9/8全部0cached/exit0（Web527、API112/contract67）；官方prod audit0/172/全severity0、frozen contracts零diff，root完整语义lock与libc修订审阅通过。build:e2e后11浏览器真实API/import/DOCX/CORS/PDF全部通过，3复合HTTP22calls与实际API smoke10检查均exit0，无skip/expectedfail。已以d1577ef本地合入，**REVIEWED / MERGED / MAIN REGRESSION PENDING**；主线frozen install进行中，未提前CLOSED。细节见独立复审报告。
+- B01 root组合c5e1b1独立check五阶段全部0cached/exit0、build:e2e exit0，当前root独占3100/4010运行原graph3+applications8，不修改原测试。A10浏览器已释放；之后给T16/T17作者时段。
+- T16/T17测试-only候选1828b55 clean，4自有文件，node2/2真实HTTP5calls/Web lint/typecheck/test517/build:e2e通过；浏览器仍NOT RUN。合法API08源partial/completed由真实Fastify产生，自有代理只在完整partial边界EOF，网络中断与Provider失败分开、源/送达双ledger；不造SSE/不加延时。实际多proposal UI/source/variant断言待端口实跑。
+- T27/T29新作者在独占34树准备两个有限组合，尚未browser/交付。所有旧三处dirty证据原样，目标active，不push/部署/发布；最终main gate/完整Chromium/实际ChromeEdge和中文交付仍待。
+- B01 root独立组合c5e1b1原11/11 exit0（37s）、真实trace24×24/axe0，完整图谱三条硬断言均通过；以b6e0c67合入。主线同安全补丁组合build:e2e exit0/官方audit0/172，全severity0；A10/B01 **REVIEWED / MERGED / MAIN REGRESSION PENDING**。细节见独立复审报告。
+- 3100/4010已授予T16/T17作者。首跑第一页ERR_CONNECTION_REFUSED未到seed/API，旧代理/CI污染是harness失败，不能记产品红；必须清全部HTTP_PROXY/HTTPS_PROXY/ALL_PROXY并设置CI/NO_PROXY后重跑原断言。T27/T29测试准备f3f7ec6 clean，只3自有文件，node1/1证明真正完整digest合法缺JD依赖拒绝、Web517/lint/type/contract/build:e2e全0；浏览器仍NOT RUN，在T16/T17之后排队。
