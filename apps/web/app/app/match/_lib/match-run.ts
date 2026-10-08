@@ -499,6 +499,10 @@ export async function runMatchRewrite(
         },
       },
     );
+    // partial 的 CAS 事务必须先完成并推进 row.updatedAt，再写审核/失败终态。
+    // 否则快速 completed 会拿旧 stamp 与尚在排队的草稿写入竞争。
+    await persistChain;
+    if (signal.aborted) throw new DOMException("改写已取消", "AbortError");
     const finalResult =
       result !== undefined && result !== null
         ? { proposals: [...result.proposals], missingScopes: [...result.missingScopes], warnings: [...result.warnings] }
