@@ -178,8 +178,10 @@ test("T20: API-12 partial failure survives refresh as recoverable non-final outp
   await expect(resumedTask).toContainText("failed");
   expect(api12RequestCount).toBe(1);
   await resumedTask.getByRole("button", { name: "恢复" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "该任务没有可恢复的草稿快照" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "该任务没有可恢复的草稿快照" })).toHaveCount(0);
   await expect.soft(page.getByText(partialSummary, { exact: true })).toBeVisible();
+  await expect(resumedTask).toContainText("failed");
+  await expect(page.getByRole("region", { name: "面试报告" })).toHaveCount(0);
   expect(api12RequestCount).toBe(1);
 });
 
