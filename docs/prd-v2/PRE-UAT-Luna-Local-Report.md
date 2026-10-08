@@ -55,3 +55,20 @@
 新增文件仅有 `apps/web/e2e/pre-uat-local-t07.spec.ts` 和本报告。未改生产代码、现有测试、配置、锁文件、冻结契约、主持人文档或其他工作树。测试使用的输入均为合成内容，没有使用真实简历、真实 Key 或真实 Provider。
 
 交付状态：**BLOCKED BY DEFECTS**（QA1-A01 待主持人复核）；本分支不是用户试用放行结论。
+
+## 第二轮补充：T04 DOCX 真实 API 链路与 T06 双字段持久化
+
+- 静态覆盖复核：现有 `m2-import.spec.ts` 注释写明 PDF/DOCX，但唯一合法上传常量和全流程用例实际是 PDF，且 API-03/04 都由 Mock Server 场景响应；真实 Fastify 的 DOCX 解析目前仅由 API 单元/契约测试覆盖，没有真实 Web→Fastify→校对→建档的浏览器闭环。
+- T06 既有 `m1-flow.spec.ts` 用例 4 对向导生成数据只编辑个人总结后刷新；RS2 有排序/状态保存后刷新，但没有同一编辑器会话内两字段一起确认保存、revision 前进且刷新和重新打开都一致的明确断言。
+- 新增 `apps/web/e2e/pre-uat-local-t04-t06.spec.ts`：T04 使用合成 DOCX，真实 Fastify API-03 解析及 API-04 校验流程，由仅供测试进程启动的合成 Provider 返回与解析原文一致、带有效 block evidence 的结构化结果；测试继续检查原文、字段证据、未归类片段的显式归类、确认后唯一母版。浏览器请求通过局部 route 代理至隔离 Fastify 端口 4011；Mock Server 4010 仅是 E2E runner 必需的占位 webServer，不应收到这些 API 请求。
+- 新增 T06 同时改写个人总结和邮箱，等待 UI “已保存”，核对 IndexedDB revision 严格递增且两个值同时落库；刷新当前页并新开标签重开同一母版，核对两个值和最终 revision 快照一致。
+- 第二轮运行记录：第一次定向命令是在残留普通构建上运行，trace 显示 parse POST 实际发往 `http://127.0.0.1:3100/api/v2/files/resumes:parse`，没有命中自有 Fastify route；页面报告缺失契约响应头。判定为构建环境夹具失败，不是产品结果。`pnpm --filter @jdlens/web run build:e2e` 随后退出码 0。
+- 新构建后定向命令 `pnpm --filter @jdlens/web run test:e2e -- e2e/pre-uat-local-t04-t06.spec.ts`：1 passed、1 failed、退出码 1。T06 双字段持久化 PASS（4.5s）。T04 确认 route 只转发 `/api/v2/files/resumes:parse` 与 `/api/v2/ai/resumes:structure`，Fastify 两响应均 HTTP 200、`X-Contract-Version: 2.0.0`；但页面收到 `PARSE_AI_OUTPUT_INVALID`，没有到校对/建档。该次 fake Provider 为教育/技能条目提供了 UUID itemId，而源 DOCX 未包含 UUID 数字事实；API `containsOnlySupportedFacts` 会检查整个 `draft` 的事实。现有 API 契约测试 `apps/api/src/m2.contract.test.ts` 的 `safeApi04()` 为避免同类问题，将完整 `JSON.stringify(result.draft)` 纳入源 block 后再验证，佐证这是 Provider 夹具输出与原文不匹配，不是 API/产品缺陷。
+- 最后一次浏览器尝试前，夹具已改为完整冻结 schema 形状（显式 `ContractValidator.assert("ResumeStructureResult", value)`），education/skills 留空并改成两条有效来源片段供用户分别映射；按主持人要求暂不复跑。故 T04 浏览器端到端仍标记 **NOT VERIFIED**，不能记 PASS 或产品 FAIL。最近一次 T04 trace 位于忽略目录 `apps/web/test-results/pre-uat-local-t04-t06-T04--cbeff--review-and-resume-creation-chromium/trace.zip`，仅作本机诊断、不入库。
+- 静态修正后的 T04 fixture 将 DOCX 原文与 Provider 的学校、专业、技能和摘要字段逐项对应；education/skills 已结构化到 draft，`fieldEvidence.itemId` 保持真实 parse blockId，另留 `待完善项目` 一条非必填片段供用户操作归类，不再依赖归类决定填补必填字段。已增断言检查学校/技能值及片段“并入附加信息”操作后才可建档。
+- 无浏览器/端口的直接领域对照 `pnpm --filter @jdlens/api exec tsx ../web/e2e/pre-uat-local/validate-fastify-provider.ts` 退出码 0：正向合成 Provider 经 `AiM2Service.run("API-04", ...)`、冻结 `ContractValidator.assert("ResumeStructureResult", ...)` 与原文 evidence/fact 校验成功；draft 含 1 条 education、1 条 skills，姓名 `林示例`，1 条 evidence 的 `itemId` 与真实源 blockId 一致，1 条有来源块的未归类片段。
+- 同脚本 API 层阴性探针仅将 education/skills draft `itemId` 换为普通数字 UUID（分别为 `12345678-1234-4234-8234-123456789012`、`98765432-9876-4876-8876-210987654321`），其余 DOCX 原文、结构化文字、真实 blockId evidence 与片段均不变。变更结果先通过 `ResumeStructureResult` schema 校验，但 `AiM2Service.run("API-04", ...)` 两次生成后稳定返回 `PARSE_AI_OUTPUT_INVALID`，退出码 0（探针断言预期错误码及两次尝试）。这是**产品缺陷候选 / B 类观察**：语义事实验证似乎把实体 UUID 中的数字当作简历事实；可能误拒合法的真实 Provider 输出。该结论来自直接服务调用，不是浏览器/网络夹具差异，需主持人复核严重度与是否安排独立修复树。
+- 主持人独立复跑最终自有测试：`pre-uat-local-t04-t06.spec.ts` **2/2 PASS**（T04 4.9s，T06 4.2s）；T04 通过真实 Fastify API-03/04、原文/字段 evidence 校对、结构化学校与技能字段核对、待归类片段操作及母版建档；T06 双字段保存、刷新及新标签重开一致。3100/4010/4011 均已释放。此结果是主持人独立浏览器运行，不是本轮 API 直接脚本的替代。
+- T04 正例只证明当前合成 Provider 使用的字母型固定 UUID 可通过，不代表真实 Provider 的普通 UUID 普遍通过。数字 UUID 阴性探针另行登记为 **QA1-A02 产品缺陷**：结构上合法的 UUID 被 API-04 的原文事实验证拒绝，可能影响真实导入；后端独立修复树已派发。此前 `PARSE_AI_OUTPUT_INVALID` 夹具误报由 UUID 不属于原文导致的结论已被此对照试验细化：内容/evidence 相同，仅 itemId 数字性改变即失败，因此不能归为单纯夹具问题。主持人负责裁决等级与跟踪修复。
+- 前述“归类必填片段后按钮禁用”属于结构化字段缺失时的夹具设计问题，不登记为产品缺陷；最终 T04 fixture 已在模型输出中结构化必填教育/技能字段，并保留一个非必填片段用于人工操作验证。
+- 浏览器命令退出时已确认 3100/4010/4011 均无监听进程。最终自有变更后的 Web lint/typecheck、API typecheck 与 Playwright `--list` 均退出码 0；全量基线仍是上一轮 130/130，本轮未重跑。T04 仍等主持人独立浏览器复核。
