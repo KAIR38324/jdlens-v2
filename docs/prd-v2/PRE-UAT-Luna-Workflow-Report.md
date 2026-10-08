@@ -22,7 +22,7 @@
 | 命令 | 退出码 | 结果 |
 |---|---:|---|
 | `pnpm --filter @jdlens/web exec tsc -p tsconfig.json --noEmit` | 0 | PASS |
-| `pnpm --filter @jdlens/web exec eslint e2e/pre-uat-workflow-applications.spec.ts` | 0 | PASS |
+| `pnpm --filter @jdlens/web exec eslint e2e/pre-uat-workflow-applications.spec.ts e2e/pre-uat-workflow-handoff.spec.ts` | 0 | PASS (rerun after adding T22/T30) |
 | `pnpm --filter @jdlens/web exec vitest run app/app/applications/__tests__/applications-views.test.tsx app/app/applications/__tests__/applications-stats-reminders.test.tsx app/app/interview/__tests__/interview-client.test.tsx app/app/jds/__tests__/handoff-client.test.ts app/app/jds/__tests__/handoff-cancel-expired.test.tsx` | 0 | 5 files / 56 tests passed |
 | `git diff --check` | 0 | PASS |
 
