@@ -3,6 +3,7 @@ import { resolveM4Prompt, type M4AiCapability, type ResolvedM4Prompt } from "./a
 import { ContractValidationError, ContractValidator, type ContractName } from "./contracts.js";
 import { ApiError } from "./errors.js";
 import type { Provider, ProviderInvocation, ProviderRequest, ProviderResult } from "./provider.js";
+import { reportNarrativeSupported } from "./interview-report-facts.js";
 
 type JsonRecord = Record<string, unknown>;
 const MAX_REPAIR_CHARS = 12_000;
@@ -106,9 +107,18 @@ function validateReport(value: unknown, request: JsonRecord): JsonRecord {
   const fullyInsufficient = overall.every((score) => record(score)?.score === null && record(score)?.insufficientInformation === true);
   if (result.insufficientInformation !== fullyInsufficient) throw new ApiError("PARSE_AI_OUTPUT_INVALID");
   const turns = new Map((Array.isArray(input.turns) ? input.turns : []).map((turn) => [record(turn)?.turnId, record(turn)]));
+  // A valid score citation cannot authorize unrelated narrative experience.
+  // Questions, JD requirements and previous model feedback are not user facts.
+  const sources = [input.resumeFacts, ...Array.from(turns.values(), (turn) => turn?.answer)].filter((text): text is string => typeof text === "string");
+  const narrativesValid = (values: unknown, localSources: readonly string[], allowAdvice = false) => Array.isArray(values) && values.every((text) => typeof text === "string" && reportNarrativeSupported(text, localSources, allowAdvice));
+  if (!narrativesValid(result.strengths, sources) || !narrativesValid(result.risks, sources) || !narrativesValid(result.actions, sources, true) || !narrativesValid(result.recommendedQuestions, sources, true) || !overall.every((score) => reportNarrativeSupported(String(record(score)?.action ?? ""), sources, true))) throw new ApiError("PARSE_AI_OUTPUT_INVALID");
   const perTurn = Array.isArray(result.perTurn) ? result.perTurn : []; if (perTurn.length === 0) throw new ApiError("PARSE_AI_OUTPUT_INVALID");
   if (new Set(perTurn.map((entry) => String(record(entry)?.turnId))).size !== perTurn.length) throw new ApiError("PARSE_AI_OUTPUT_INVALID");
   for (const value of perTurn) { const entry = record(value); const turn = turns.get(entry?.turnId); const scores = Array.isArray(entry?.scores) ? entry.scores : []; const localEvidence = (ref: unknown) => interviewEvidence(ref, input) && record(ref)?.entityId === entry?.turnId; if (!entry || !turn || scores.length === 0 || new Set(scores.map((score) => String(record(score)?.dimension))).size !== scores.length || !scores.every((score) => scoreValid(score, localEvidence))) throw new ApiError("PARSE_AI_OUTPUT_INVALID"); if (entry.quotedAnswerExcerpt !== null && (typeof entry.quotedAnswerExcerpt !== "string" || !String(turn.answer ?? "").includes(entry.quotedAnswerExcerpt))) throw new ApiError("PARSE_AI_OUTPUT_INVALID"); }
+  for (const value of perTurn) {
+    const entry = record(value)!; const localSources = [String(turns.get(entry.turnId)?.answer ?? "")];
+    if (!narrativesValid(entry.actions, localSources, true) || !(entry.scores as unknown[]).every((score) => reportNarrativeSupported(String(record(score)?.action ?? ""), localSources, true))) throw new ApiError("PARSE_AI_OUTPUT_INVALID");
+  }
   return result;
 }
 
