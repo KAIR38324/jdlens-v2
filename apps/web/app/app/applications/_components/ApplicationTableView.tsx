@@ -474,7 +474,7 @@ export function ApplicationTableView({
               <button
                 type="button"
                 aria-label={`打开详情：${app.company}`}
-                className="shrink-0 text-ink-soft hover:text-ink"
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 onClick={() => onOpenDetail(app.meta.id)}
               >
                 →
