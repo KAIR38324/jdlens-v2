@@ -199,7 +199,7 @@ test("T03 real API-02 provider failure retains wizard fields and manual continua
   expect(events[0]!.type).toBe("started"); expect(events.at(-1)!.type).toBe("failed"); expect(events.at(-1)!.error!.code).toBe("PROVIDER_UNAVAILABLE");
   expect(events.filter((event) => ["failed", "completed", "cancelled"].includes(event.type))).toHaveLength(1); expect(new Set(events.map((event) => event.requestId)).size).toBe(1);
   await expect(page.getByText(/生成失败|可以重试|检查 AI 配置/).first()).toBeVisible();
-  await expect(page.getByLabel("母版名称")).toHaveValue("真实 AI 失败后手工母版"); await expect(page.getByLabel("姓名")).toHaveValue("合成手工用户"); await expect(page.getByLabel("个人总结")).toHaveValue("故障前已填写的摘要");
+  await expect(page.getByLabel("母版名称")).toHaveValue("真实 AI 失败后手工母版"); await expect(page.getByLabel("姓名")).toHaveValue("合成手工用户"); await expect(page.getByRole("textbox", { name: "个人总结", exact: true })).toHaveValue("故障前已填写的摘要");
   expect(await rows(page, "resumes")).toEqual([]);
   await page.getByRole("button", { name: "下一步" }).click(); await page.getByRole("button", { name: "下一步" }).click(); await page.getByRole("button", { name: "下一步" }).click();
   await page.getByRole("button", { name: "添加教育经历" }).click(); await page.getByLabel(/学校/).fill("合成大学"); await page.getByRole("button", { name: "下一步" }).click();
