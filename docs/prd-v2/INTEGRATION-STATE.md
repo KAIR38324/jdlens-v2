@@ -1,6 +1,7 @@
 # JDLens V2 集成状态与恢复记录
 
 > 最后更新：2026-10-08（Asia/Shanghai）
+> 本轮继续：2026-10-09（Asia/Shanghai），最新执行状态见日志末段。
 > 维护者：JDLens V2 集成负责人  
 > 用途：这是会话压缩、窗口切换或模型更换后的**单一项目恢复入口**。它记录事实状态，但不覆盖 PRD、批准的决策日志或冻结契约。
 
@@ -1073,3 +1074,11 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 新建并冻结离线安装exit0 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a10` / `codex/qa1-a10-security-patches` / 基线daf1462，释放A09后的 `/root/fix_t19` 现仅拥有A10。锁定同主版本最小安全补丁、必要manifest/版本限定override/lock、自有哨兵与报告；禁业务源码、旧测试、冻结contracts、主持记录。作者已读installed Next16对应指南、核对官方版本/engines/peers；9红1绿版本哨兵后补丁进行中，未交付、不自裁。
 - 真实import/url测试-only候选 `841994b` 已交付停止，root只读复审；作者最终5/5浏览器与2/2真实HTTP组合报告只作为候选，不采信整体PASS。图谱测试-only候选 `7cc86c7` 非浏览器完成、此前browser NOT RUN；现仅 `/root/architecture_audit` 拥有图谱树并获3100/4010独占时段，import作者已释放端口。root/A10不占固定浏览器端口。
 - 持续目标active；A09/A10及最终矩阵/无缓存全仓/完整Chromium/跨浏览器/真实API主线闭环待完成，试用门槛未宣布通过。未push、部署或发布。
+
+### 2026-10-09 A09复审合并、图谱B01与最新时段
+
+- root审阅A09仅4行生产等待CAS链/取消守卫、自有5正反测试和报告，冻结/原红测/API/shared/lock零改。组合f572701无缓存check五阶段0cached/exit0，build:e2e exit0；真实API两链+旧m3五条均绿。初8项组仅root自有校招测试的exact label定位错，改为实际accessible textbox以bc87205提交；随后组合731f7ad共11项10绿1红，校招与全部A09路径绿，唯一图谱非核心axe B01红。没有将组exit1写作整体通过。A09生产候选9b7abd3以319c5f6本地合入，**REVIEWED / MERGED / MAIN REGRESSION PENDING**；main重建E2E中。
+- 图谱测试候选eb446ca已停止写入，4文件479行/root完整审阅；原作者两次2绿1红，root组合独立再同样复现：两T12完整删除/取消/级联/快照/undo/刷新绿，T26新context全图恢复与Key隔离hard断言完成，唯一target-size详情按钮14×20px/邻距22<24。登记 **QA1-B01 / 非核心无障碍 / OPEN**，未假降格数据失败，不过滤axe或expectedfail。
+- 新建并冻结离线安装成功第32棵树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-b01` / `codex/qa1-b01-target-size` / 基线1f4d515（mainbc87205+原graph测试），原import作者 `/root/fix_t28` 已结束旧树所有权，仅此树最小投递详情按钮点击面积修复、自有测试/报告；禁止改原graph/旧测试/API/contract/shared/lock/state。root独立复审并合并前仍候选。图谱原作者现在仅只读有限覆盖复核，无写入/端口权。
+- import/url测试候选841994b root独立真实HTTP2/2 exit0、关键实际PDF/Provider/SSRF/IndexedDB/ZIP断言审阅通过；组合main后的自有树强制check五阶段0cached/exit0，未合入main。root已在A09组合树中加入其新测试，固定浏览器8项（import5+真API2+校招1）独立执行中，不能提前PASS。
+- A10作者官方生产audit0、冻结337文件逐项byte一致、五阶段0cached根check已交证据；仍待clean最终候选和root独立复审，不关闭。root当前独占固定浏览器时段，B01/A10作者不得抢占。最终main完整门禁/矩阵/Chromium/实际ChromeEdge仍待。目标active，无push/部署/发布。

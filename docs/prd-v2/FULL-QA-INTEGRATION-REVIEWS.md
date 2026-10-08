@@ -20,7 +20,7 @@
 独立候选 `TURBO_FORCE=true pnpm run check` 五阶段9/16/16/9/8全部成功、0cached、exit0（API112、contract67）；无skip或expected-fail。root独立运行包含原架构虚构strengths、13项七槽/来源/关系/建议正反例和旧M4安全回归，结合候选全量证明原JSON200/SSEcompleted变为502/唯一failed且合法评价不误拒。自然语言校验为有限保守规则，不声称普遍事实理解；超出有限矩阵的低影响误杀仍按B治理，不借此接受已登记虚构。
 
 以 `c5b46d4bafbaa976d0d84b79c0aff0c654feffb9` 本地合入，真实main `tsx --test src/full-qa-architecture-report-facts.contract.test.ts src/api12-report-facts.contract.test.ts src/api04-uuid-facts.contract.test.ts src/m4.contract.test.ts` **28/28、exit0**。另 `tsx --test ../../apps/web/e2e/full-qa-real-api-provider.node-test.ts` **1组合测试/14次真实HTTP JSON+SSE、exit0**，API06–12动态输入/证据均合法成功。此项 **PASS / REVIEWED / MERGED / CLOSED**；真实浏览器报告最终回归仍列入全项目门禁，不用API通过代替UI证明。
-# A07/A08 最新独立集成裁决（2026-10-08）
+## A07/A08 最新独立集成裁决（2026-10-08）
 
 A07候选d5da072在组合依赖复审HEAD c8be1aa通过root强制check五阶段0cached、原离线/数据3+自有2+旧导入6共11/11浏览器；原红测未削弱、冻结契约零改、离线即时动作与异步持久化后guard有效，以a671966本地合并。真实main浏览器未执行，暂REVIEWED/MERGED，非CLOSED。
 
