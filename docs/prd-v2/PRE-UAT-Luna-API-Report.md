@@ -1,8 +1,8 @@
 # Pre-UAT Luna API / Data QA Report
 
-Date: 2026-10-08  
-Worktree: `C:\Users\KAIR\.codex\worktrees\pre-uat-luna-api\JDLENS-V2`  
-Branch: `codex/pre-uat-luna-api`  
+Date: 2026-10-08
+Worktree: `C:\Users\KAIR\.codex\worktrees\pre-uat-luna-api\JDLENS-V2`
+Branch: `codex/pre-uat-luna-api`
 Baseline HEAD: `a81a53a1d5f2e696219a52cd0fa80992d909e1bf`
 
 This is a QA candidate report, not an integration PASS or release approval. Inputs use frozen fixtures, synthetic content, and fake keys only. T15 was independently verified by B in Chromium. Existing T13–T14/T16–T17/T24/T26–T29 browser specs were executed during QA-A's full Chromium baseline; B did not independently replay those scenarios.
@@ -63,9 +63,6 @@ The settings unit test observes `runConnectionTest`'s exact outgoing body at its
 
 The API test makes a real HTTP request to the Fastify app on a random port and captures the configured `JsonAuditSink` and `InMemoryMetrics`; both plus the error response exclude separate key, resume and JD sentinels even when the synthetic provider throws them. Fastify's general logger is disabled in this app; no external deployment log collector is configured here, so external stdout/container log transport cannot be exercised. The API has no business-data persistence layer; this test verifies the request/error/observability path, not a nonexistent database. Backup exclusion is tested against actual separate business and secrets databases.
 
-## Remaining steps
+## Handoff
 
-1. Host independently reviews the test and decides on the documented T25 cross-surface sentinel gap and incomplete full-root gate.
-2. If no edits are needed, run final `git diff --check` and verify only this report and `pre-uat-api-*` files changed, then commit the candidate with a Conventional Commit message as assigned.
-
-Current disposition: **READY FOR HOST REVIEW**. This is a candidate handoff only, not user-trial PASS. The full root gate was intentionally stopped at the host's instruction; the host owns the integrated root gate.
+The candidate is committed and awaits host review. This is not user-trial PASS. The full root gate was intentionally stopped at the host's instruction; the host owns the integrated root gate.
