@@ -87,7 +87,7 @@ test("QA1-A06 API-12 keeps ordinary Chinese/English assessment and future practi
   for (const language of ["zh-CN", "en-US"]) {
     const request = read("success.request.json"); request.outputLanguage = language;
     const result = read("success.response.json").data;
-    result.strengths = language === "zh-CN" ? ["回答结构清晰，结果有量化证据。", "你的经验描述清晰。", "批处理耗时从 30 分钟降至 12 分钟。"] : ["Your answer is clearly structured and supported by measurable results.", "Your experience is described clearly."];
+    result.strengths = language === "zh-CN" ? ["回答结构清晰，结果有量化证据。", "你的经验描述清晰。", "你有清晰的表达结构。", "批处理耗时从 30 分钟降至 12 分钟。"] : ["Your answer is clearly structured and supported by measurable results.", "Your experience is described clearly.", "You have a clear answer structure."];
     result.risks = language === "zh-CN" ? ["验证方法尚不具体。"] : ["The validation method needs more detail."];
     result.actions = language === "zh-CN" ? ["建议用 2 分钟解释约束条件。", "请练习 3 次，补充验证方法。", "建议采用 STAR 方法练习 TypeScript 题目。"] : ["Rehearse 3 times.", "Explain the constraints in 2 minutes.", "Practice TypeScript questions using the STAR method."];
     result.recommendedQuestions = language === "zh-CN" ? ["如何验证回归？"] : ["How would you validate a regression?"];
