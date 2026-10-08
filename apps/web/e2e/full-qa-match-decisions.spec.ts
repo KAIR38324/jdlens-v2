@@ -122,7 +122,6 @@ test("T16 real API07 demonstrated evidence and unsupported gap stay distinct; so
 });
 
 test("T17 real API08 partial EOF → refresh → explicit review → edit/reject/restore → one atomic variant", async ({ page }, info) => {
-  test.setTimeout(90_000);
   const input = await seedAndStart(page);
   try {
     await page.getByRole("button", { name: "生成定向改写建议" }).click();
