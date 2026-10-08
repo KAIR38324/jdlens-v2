@@ -57,3 +57,14 @@
 ## 后续独立验收
 
 本树基线尚不含 QA1-A09 生产修复；不在依赖任务中修补其业务或修改原红测。主持人安排已复审修复的组合及最终浏览器回归。作者不记录 PASS/REVIEWED，不自行合并、推送、部署或发布。
+
+## 独立复审后的 libc 元数据收口
+
+主持人发现官方 registry 重生成的锁同时删除了 Linux 原生包的 `libc` 平台选择字段。按再次授予的独占范围定向修正：相对首轮候选 `82c05e235c3d998ddc34814977c83d11d7982b1e`，锁文件仅新增 47 行 `libc: [glibc]` / `libc: [musl]`；未变更任何版本、integrity、CPU/OS、依赖或 snapshot 解析。
+
+- 同名同版本的 27 个 package block：canvas 5、lzma 1、rollup 13、tailwind oxide 4、lightningcss 4。精确保留基线原字段，并逐 block 证明与 `daf1462` 完全一致。该基线不存在需要恢复的 oxc-parser package block。
+- 新版本 Linux 包 20 个：sharp 0.35.5 的 8 个、libvips 1.3.4 的 8 个、Next SWC 16.3.8 的 4 个。逐个执行 `pnpm view <exact-package-version> libc cpu os dist.integrity --registry=https://registry.npmjs.org --json`，全部 exit0；确认候选 CPU/OS/integrity 与官方一致，仅按各新版本官方响应补缺失 `libc`，未盲抄旧版本元数据。
+- 最终 `pnpm install --frozen-lockfile --offline` exit0，整个锁文件安装前后 SHA-256 相同，47 行全部保留；没有自动删除字段的现象。
+- 最后重跑安全哨兵 10/10 exit0、官方 `pnpm audit --prod --registry=https://registry.npmjs.org --json` exit0（172 dependencies，各级别 0，`advisories={}` / `muted=[]`）、契约 lint/validate（107 schemas、118 fixtures）/breaking 与客户端 drift（108 sources）全部 exit0。冻结 337 文件最终 SHA-256 仍逐项相同。
+
+本轮元数据修正未重复前节昂贵 FORCEcheck/build:e2e，前节完整结果对应首轮提交内容；主持人将在最终组合候选执行全门禁和浏览器。Linux/Docker 实际安装与运行 **NOT RUN**，没有据 Windows 安装宣称 Linux 行为已验收。此次仅锁元数据与本报告变化，没有扩大业务或冻结契约范围。
