@@ -99,6 +99,25 @@ function containsOnlySupportedFacts(value: unknown, source: string): boolean {
   return protectedFacts(JSON.stringify(value)).every((fact) => source.includes(fact));
 }
 
+function containsOnlySupportedResumeFacts(draft: JsonRecord, source: string): boolean {
+  const structuralItems = new WeakSet<object>();
+  for (const section of ["work", "projects", "education", "skills", "certifications", "awards", "languages"] as const) {
+    const items = draft[section];
+    if (Array.isArray(items)) for (const item of items) if (asRecord(item)) structuralItems.add(item);
+  }
+  if (Array.isArray(draft.customSections)) for (const section of draft.customSections) {
+    const customSection = asRecord(section);
+    if (!customSection) continue;
+    structuralItems.add(customSection);
+    if (Array.isArray(customSection.items)) for (const item of customSection.items) if (asRecord(item)) structuralItems.add(item);
+  }
+  const factualJson = JSON.stringify(draft, function (this: unknown, key, value: unknown) {
+    if ((key === "itemId" || key === "sectionId") && typeof this === "object" && this !== null && structuralItems.has(this)) return undefined;
+    return value;
+  });
+  return protectedFacts(factualJson).every((fact) => source.includes(fact));
+}
+
 function warning(code: string, message: string): unknown {
   return { code, message, severity: "warning", path: null, action: null };
 }
@@ -130,7 +149,7 @@ function validateResumeResult(value: unknown, request: JsonRecord): { result: un
   if (!result) throw new ApiError("PARSE_AI_OUTPUT_INVALID");
   const draft = asRecord(result.draft);
   const basics = asRecord(draft?.basics);
-  if (!draft || !basics || typeof basics.fullName !== "string" || !source.includes(basics.fullName) || !containsOnlySupportedFacts(draft, source)) {
+  if (!draft || !basics || typeof basics.fullName !== "string" || !source.includes(basics.fullName) || !containsOnlySupportedResumeFacts(draft, source)) {
     throw new ApiError("PARSE_AI_OUTPUT_INVALID");
   }
   for (const field of ["email", "phone"] as const) {
