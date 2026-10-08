@@ -61,3 +61,11 @@ main源码b6e0c67、运行HEADd95c38d，安全补丁与图谱生产组合重新b
 - root组合347a262强制check五阶段9/16/16/9/8全0cached/exit0；仅报告合入最终341bd4a后形成d184af0，build:e2e exit0，原offline2/data3/JD7+真API2/match2 **16/16 exit0（1.0m）**，JSON expected16/unexpected0/flaky0/skipped0。root原晚native-event quota、全部13store/index/task/meta回滚及offline SW四视图/单事件/零APIattempt/联网不回滚硬断言完成。日志在独立match复审树 .qa-independent-b02-{check,build,browser}.log。
 - 作者341bd4a仅3授权文件，原测试作者6927eda与生产作者分离；冻结337文件/旧tests/API/shared/lock零改。以7eacf2b本地合入main，first-parent仅7文件（4原offline测试报告+3修复自有文件），main clean。B02 REVIEWED / MERGED / MAIN REGRESSION PENDING，暂不CLOSED。
 - 所有35树功能作者停止，原3历史dirty证据保留。最终主线contracts:check和TURBO_FORCE全仓五阶段之后重建E2E，再无grep/无新增skip/xfail/timeout修改完整Chromium；实际HTTP/smoke/audit与Chrome/Edge离线追加、中文矩阵/报告仍待。持续goal active，未push/部署/发布。
+
+### 2026-10-09 最终主线完整门禁与浏览器收口
+
+- 最终受测main fc0755735c26cc667b55e9990736ebc95059a941（生产合并7eacf2b），pnpm contracts:check exit0/12 APIs/107 schemas/118 fixtures/2.0.0 breaking PASS；337文件逐项SHA与已验证候选零byte差异、相对接管1ad3659 frozen零diff。TURBO_FORCE check五阶段9/16/16/9/8全成功、全0cached/exit0；Web531/API112/APIcontract67/local156/domain196/client28/mock58/ui43/extension77。
+- check后build:e2e exit0，默认Chromium147.0.7727.15完整39文件172项（无grep、默认1worker/retry0、未新增skip/xfail/timeout修改），exit0/7.3m。JSON与逐case确认 **171普通通过+T21a一个原有预期失败**，0skip/0unexpected/0flaky。原T19/T28、A01/A02/A03、原B02 offline2及全部直接相关项均在main通过，B02正式PASS / REVIEWED / MERGED / CLOSED。不把CLI的172 passed当172普通产品绿。
+- 本机硬性能预算：DOM20样本P95 13.3ms≤100；双页PDF warm11样本68ms≤250；1000投递20样本34.3ms≤200全部绿。M3 JSON环境字符串是历史固定cloud sandbox，本次实际Windows/headless，M4环境win32/24CPU已记录。
+- 实际Fastify/ZIP/Schema五助手7/7组合、HTTP实际27calls、smoke10（6本地上游call）、官方生产audit172依赖/全severity0皆exit0。日志.qa-final-{contracts,check,build-e2e,chromium,chromium-result,real-http,smoke,security-audit,m3-perf,m4-perf}.log均ignored保存。完整JSON在根另存，后续Playwright正常清理不会丢失；两份由测试自动重写的旧M4 perf/PNG已先保全temp/final-qa再精确恢复，main clean，原三处旧dirty树未动。
+- 正在最后stable Chrome/Edge原offline-restore2×2增量，随后最终产物MV3复核与中文报告/本地合成试用入口收口。goal仍active，未push/部署/发布/真实付费调用；没有遗留A阻塞，不提前称公开发布通过。

@@ -1,6 +1,6 @@
 # JDLens V2 集成状态与恢复记录
 
-> 最后更新：2026-10-08（Asia/Shanghai）
+> 最后更新：2026-10-09（Asia/Shanghai）
 > 本轮继续：2026-10-09（Asia/Shanghai），最新执行状态见日志末段。
 > 维护者：JDLens V2 集成负责人  
 > 用途：这是会话压缩、窗口切换或模型更换后的**单一项目恢复入口**。它记录事实状态，但不覆盖 PRD、批准的决策日志或冻结契约。
@@ -39,7 +39,7 @@
 
 - 路径：`C:\Users\KAIR\Desktop\JDLENS-V2`
 - 分支：`main`
-- 最近专项集成代码点：`b6e0c67`（A04至A10与B01直接缺陷已独立复审、合并及主线关闭；直接14项运行HEAD `d95c38d`。T16/T17、T27/T29增量及B02离线按钮候选尚待收口；最终全项目门禁尚未完成）
+- 最近专项集成代码点：`7eacf2b`（A01–A10及B01/B02均已独立复审、合并、主线回归关闭；最终受测主线`fc07557`，冻结检查及五阶段0cached、完整Chromium171普通通过+T21a一个预期失败、0skip/0unexpected已完成；最后Chrome/Edge离线增量及交付文档仍待）
 - 当前 HEAD：以 `git rev-parse HEAD` 为准；状态记录提交会位于上述代码基线之后
 - 远端：`origin -> https://github.com/KAIR38324/jdlens-v2.git`（**私有**，2026-09-04 经用户授权由主持人用 gh 创建；仅推送 `main`，用于网页端 Kimi 远端 agent 开发 Frontend M3+；禁止推送功能分支以外的内容前须经授权，旧仓库 `jd_lens` 与 V2 无关且禁止参考）
 - 当前状态：干净
@@ -60,7 +60,7 @@
 
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
-| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | QA1-A01/A02/A03 修复和 T19/T28 红测已合入；后续状态提交以实时 Git 为准 | GPT-6.1 Sol 当前 `/goal` 主持人 / 集成负责人（2026-10-08 已接任） | QA1-A04/A05 两项新红测开放；最终无缓存门禁/全量 E2E 尚未完成 | 集成文档、经批准的阶段准备 | 未经批准的功能扩展、push、部署或发布 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | QA1-A01/A02/A03 修复和 T19/T28 红测已合入；后续状态提交以实时 Git 为准 | GPT-6.1 Sol 当前 `/goal` 主持人 / 集成负责人（2026-10-08 已接任） | 所有已登记A类关闭；最终门禁/完整Chromium已完成，跨浏览器离线增量和交付收口 | 集成文档、经批准的阶段准备 | 未经批准的功能扩展、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m4` | `codex/frontend-m4` | `d227f56` | 历史 Kimi K3 功能会话 | Frontend M4 已合并；Git 实况中保留的只读历史工作树，HEAD `6a3af07` | 无新任务 | 禁止继续开发或启动 M5 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `0bf67f9` | 历史 Kimi K3 功能会话 | Frontend M5 已合并；只读历史工作树，HEAD `2adf937` | 无新任务 | 禁止继续开发、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `2adf937` | GPT 项目主持人 / 独立复审 | R3 最终定向复审已完成；只读证据树，HEAD `2adf937` | 无新任务 | 禁止作为功能开发树；删除需用户授权 |
@@ -113,7 +113,7 @@
 | Resume Studio RS2 | **PASS / REVIEWED / USER VISUAL APPROVED / MERGED / FEATURE-COMPLETE** | 用户于 2026-09-21 确认 UX R2 手感，主持人将 Terra 候选 `7ad5002` 以 merge commit `9eb226a` 本地合入 main。合并后冻结契约 12/107/118、`TURBO_FORCE=true pnpm run check` 全阶段成功且 0 cached、RS1/RS2/视觉无障碍 Chromium 27/27、`git diff --check` 与主工作区清洁全部通过。见 `RS2-Resume-Studio-Integration-Review-R3.md`。RS3 可从该已验证基线启动；UAT-A01 后端阻塞仍独立待办。 |
 | Resume Studio RS3 | **PASS / REVIEWED / USER VISUAL APPROVED / MERGED / FEATURE-COMPLETE** | 用户于 2026-09-30 确认正式生产视觉；Sol 最终候选 `341dac0` 关闭 A01/B01/B02，以 merge commit `6d61d43` 本地合入 main。first-parent diff 仅 Web 与 RS3 自有报告。合并后真实 main 冻结契约 12/107/118、强制无缓存根门禁五阶段零缓存、`build:e2e` 和 RS1/RS2/RS3/视觉无障碍 Chromium 35/35 全部通过；主工作区干净。见 `RS3-Resume-Studio-Integration-Review-R2.md`。RS4 尚未启动；未 push、部署或发布。 |
 | UAT-A01 跨域 SSE CORS | **PASS / REVIEWED / MERGED / CLOSED** | 原修复 `9533ebc` 以 `88f4011` 合入；E1 定向返修 `56da57f` 以 `b76d8cc` 合入。主持人独立真实 JD 页面与双 Origin 浏览器反例通过，允许来源 JS 可读契约版本并呈现 `PROVIDER_UNAVAILABLE`，拒绝来源仍被拦截。真实 main 冻结契约、强制零缓存根门禁五阶段和 real API smoke 通过。见 `UAT-A01-Backend-Integration-Review.md`。 |
-| 试用前 Luna 专项测试 | **QA1-A01/A02/A03 直接反例已关闭 / QA1-A04/A05 两项新 P0 红测 / 整体 QA 待裁决** | A T04/T06 主线 2/2；QA1-A02 主线 API 定向 13/13；QA1-A03 主线 T20/T21 3/3（T21a 预期失败，T21b 真实 Fastify 拒绝）。B T28 测试 `935010d` 以 `040fec7` 合入，C T19 测试 `651f729` 以 `1379e5e` 合入；主持人真实 main 同跑 2/2 均按预期红：T28 缺明确输入确认词，T19 删除 JD 后和刷新后有数据库快照却显示未关联。两项均待独立修复与回归。`main@597e5b7` 强制无缓存根门禁早于后续合并；最新全量门禁/Chromium 尚未跑，不能邀请用户试用。 |
+| 试用前 Luna / 全项目QA | **已登记A类与B01/B02 CLOSED / 最后交付待收口** | 最终main fc07557冻结2.0.0/337文件零变、五阶段零缓存、完整172项＝171普通通过+T21a一个预期失败，0skip/0unexpected/0flaky；真HTTP7组合/27调用及smoke10、官方prod audit0。T21a与ARCH-SSE-01仍为明确B纵深风险，未伪计普通PASS。最后Chrome/Edge离线增量与中文报告仍待。 |
 
 RS3 的独立技术复审、用户视觉确认与真实 `main` 合并后复测均已完成；UAT-A01 已关闭，QA1-A01 的已登记两条离开路径已关闭。用户真实试用暂缓至 Luna 剩余测试和覆盖裁决、任何新 A 类专项修复、直接回归与主线全量验证完成；`FEATURE-COMPLETE` 仍不等于 `RELEASE-READY`。
 
@@ -500,7 +500,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 审核预算不能把仍可复现的 A 类问题自动降级；但也不能用 B 类问题延迟合并或启动下一阶段。
 - 早期报告或返修提示词若把 B 类事项写成完成门槛，以本节较新的治理规则为准：可以修，但不得因其未修而否决 `FEATURE-COMPLETE`。
 
-### 8.3 当前 M5 Hardening Backlog
+### 8.3 M5 Hardening 历史发现与当前剩余边界
 
 - Resume Studio RS1-B01（新增、非阻断）：字体/自动密度尚未稳定的加载期可能短暂显示越界纸张且导出按钮可点；稳定后原五组反例均无裁切，应用内 PDF 页数直接对照一致。发布前可用排版中状态暂缓打印/导出，并使纵向保护对准纸张有效版心。此项不得反向阻塞已关闭的 RS1 A01/A02。
 - Backend M3：合法英文 E2 的低影响误杀；更多实现词表之外的扩展语料。R4 已完成独立 Schema 统计并移除生产测试 factory/安全关闭导出，二者不再属于积压。
@@ -511,6 +511,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - Frontend M4：M4-FE-B1 JD/Resume 删除对话框未暴露 snapshot 选项（"保留投递+快照兜底"UI 不可达；M2 既有代码，M4 使其用户可触，M5 前接线）。C 类：报告性能数字与 perf.json 不一致（合并时集成修复对齐）、failed 任务打捞草稿刷新后入口丢失（数据仍在 IndexedDB）、API-09 逐题入库非原子（重试可能重复草稿）、API-11/12 outputLanguage 硬编码 zh-CN、看板菜单 Escape/方向键 a11y、data-backup 时序 flake（releaseA）、local-data 并发加载 flake（观察）。DR 候选：状态枚举 10+6（提示词笔误，契约即 8 枚举，如需走 CCR）、API-11 作弊告警专用字段（现经契约内 warnings[] 透出）、API-12 非流式 fixture/客户端消费缺口。
 - Backend M5 发布门槛（非 B 类积压，属 `RELEASE-READY` 前置）：本机无 Docker，镜像构建、非 root、只读 rootfs、tmpfs、Compose 启动、SSE 与 SIGTERM 容器 smoke 均未执行；发布前必须在有 Docker 的环境实跑 `docker compose build api`、`docker compose up --wait` 及健康/限流/关停探针。
 - Frontend M3：M3-FE-B1 提交路径 skippedIds 不向用户透出（toast 无条件称成功，domain 注释自承"必须如实展示"）；~~M3-FE-B2~~ 已由集成修复 `149dc0c` 关闭（pdftotext 强制 `-enc UTF-8`，本机全量 E2E 75/75 复跑确认）；M3-FE-B3 视觉矩阵 en/mixed 维度因冻结 fixture 正文为中文而名不副实，需随 API-06/语料 DR 或如实降级说明；M3-FE-B4 性能预算（100/250ms）仅记录制、E2E 硬断言为宽松上限且 PDF warm P95 样本量 4。C 类卫生：filename.ts 字面 NUL 字节改 `\x00` 转义、writer.ts 子集标签惯例、match 过期任务 purge、runMatchRewrite lib 层守卫、CAS toast 措辞与 payload 校验、MANIFEST 逐文件条目。DR-M3-01 与 Frontend M2 的 API-06 五字段缺口 DR 候选去重合并（修正措辞：JD 实体 schema 已有五字段，缺口在 API-06 分析产出）。
+- 本节长列表保留历史发现。M5已实际处理的前端B/C（skippedIds、快照入口、面试failed恢复/批量原子/语言/菜单、备份分类、hash回填、性能硬预算）不再作为当前未修事项；当前Q/C对应测试重新全绿。剩余B/Decision Request/人工环境边界以最终验收报告逐项裁决为准。`M5-Frontend-Hardening-Report.md`和`M5-Backend-Hardening-Report.md`的历史候选已随原M5独立集成关闭，不误读为新待审。
 - 积压由集成负责人在每次合并后去重、补证据和标注 owner；M5 发布验收前逐项关闭、接受明确风险或提交 Decision Request，不得静默遗忘。
 
 ## 9. 已知运维事实与风险
@@ -1140,3 +1141,12 @@ main源码b6e0c67、运行HEADd95c38d，安全补丁与图谱生产组合重新b
 - root组合347a262强制check五阶段9/16/16/9/8全0cached/exit0；仅报告合入最终341bd4a后形成d184af0，build:e2e exit0，原offline2/data3/JD7+真API2/match2 **16/16 exit0（1.0m）**，JSON expected16/unexpected0/flaky0/skipped0。root原晚native-event quota、全部13store/index/task/meta回滚及offline SW四视图/单事件/零APIattempt/联网不回滚硬断言完成。日志在独立match复审树 .qa-independent-b02-{check,build,browser}.log。
 - 作者341bd4a仅3授权文件，原测试作者6927eda与生产作者分离；冻结337文件/旧tests/API/shared/lock零改。以7eacf2b本地合入main，first-parent仅7文件（4原offline测试报告+3修复自有文件），main clean。B02 REVIEWED / MERGED / MAIN REGRESSION PENDING，暂不CLOSED。
 - 所有35树功能作者停止，原3历史dirty证据保留。最终主线contracts:check和TURBO_FORCE全仓五阶段之后重建E2E，再无grep/无新增skip/xfail/timeout修改完整Chromium；实际HTTP/smoke/audit与Chrome/Edge离线追加、中文矩阵/报告仍待。持续goal active，未push/部署/发布。
+
+
+### 2026-10-09 最终主线完整门禁与浏览器收口
+
+- 最终受测main fc0755735c26cc667b55e9990736ebc95059a941（生产合并7eacf2b），pnpm contracts:check exit0/12 APIs/107 schemas/118 fixtures/2.0.0 breaking PASS；337文件逐项SHA与已验证候选零byte差异、相对接管1ad3659 frozen零diff。TURBO_FORCE check五阶段9/16/16/9/8全成功、全0cached/exit0；Web531/API112/APIcontract67/local156/domain196/client28/mock58/ui43/extension77。
+- check后build:e2e exit0，默认Chromium147.0.7727.15完整39文件172项（无grep、默认1worker/retry0、未新增skip/xfail/timeout修改），exit0/7.3m。JSON与逐case确认 **171普通通过+T21a一个原有预期失败**，0skip/0unexpected/0flaky。原T19/T28、A01/A02/A03、原B02 offline2及全部直接相关项均在main通过，B02正式PASS / REVIEWED / MERGED / CLOSED。不把CLI的172 passed当172普通产品绿。
+- 本机硬性能预算：DOM20样本P95 13.3ms≤100；双页PDF warm11样本68ms≤250；1000投递20样本34.3ms≤200全部绿。M3 JSON环境字符串是历史固定cloud sandbox，本次实际Windows/headless，M4环境win32/24CPU已记录。
+- 实际Fastify/ZIP/Schema五助手7/7组合、HTTP实际27calls、smoke10（6本地上游call）、官方生产audit172依赖/全severity0皆exit0。日志.qa-final-{contracts,check,build-e2e,chromium,chromium-result,real-http,smoke,security-audit,m3-perf,m4-perf}.log均ignored保存。完整JSON在根另存，后续Playwright正常清理不会丢失；两份由测试自动重写的旧M4 perf/PNG已先保全temp/final-qa再精确恢复，main clean，原三处旧dirty树未动。
+- 正在最后stable Chrome/Edge原offline-restore2×2增量，随后最终产物MV3复核与中文报告/本地合成试用入口收口。goal仍active，未push/部署/发布/真实付费调用；没有遗留A阻塞，不提前称公开发布通过。
