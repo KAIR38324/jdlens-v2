@@ -57,7 +57,7 @@
 
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
-| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | RS3 `6d61d43`、UAT-A01 `b76d8cc`；后续状态提交以实时 Git 为准 | 新任 GPT 项目主持人 / Director / 集成总负责人 | UAT-A01 已关闭；QA1-A01 仍开放；按用户最新授权主持三条 Luna 并行测试线，真实试用延后 | 集成文档、经批准的阶段准备 | 未经批准的功能扩展、push、部署或发布 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | RS3 `6d61d43`、UAT-A01 `b76d8cc`、QA1-A01 `4a06930`；后续状态提交以实时 Git 为准 | 新任 GPT 项目主持人 / Director / 集成总负责人 | QA1-A01 定向修复已合入并在主线复测；Luna C 的 T21 仍进行中，完整试用前门禁尚未裁决 | 集成文档、经批准的阶段准备 | 未经批准的功能扩展、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m4` | `codex/frontend-m4` | `d227f56` | 历史 Kimi K3 功能会话 | Frontend M4 已合并；Git 实况中保留的只读历史工作树，HEAD `6a3af07` | 无新任务 | 禁止继续开发或启动 M5 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `0bf67f9` | 历史 Kimi K3 功能会话 | Frontend M5 已合并；只读历史工作树，HEAD `2adf937` | 无新任务 | 禁止继续开发、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `2adf937` | GPT 项目主持人 / 独立复审 | R3 最终定向复审已完成；只读证据树，HEAD `2adf937` | 无新任务 | 禁止作为功能开发树；删除需用户授权 |
@@ -71,7 +71,7 @@
 | `C:\Users\KAIR\.codex\worktrees\pre-uat-luna-suite\JDLENS-V2` | `codex/pre-uat-luna-suite` | `main@0fd41014959e7ffaa3c7379f096031519f3f15b7` | Luna A 子 agent | T01–T12 本地简历测试独占树；冻结离线依赖已安装，派发前干净 | 自有 `pre-uat-local-*` 测试、合成夹具与自有报告 | 禁止生产代码、旧测试、配置、契约、main、merge、push、部署或发布 |
 | `C:\Users\KAIR\.codex\worktrees\pre-uat-luna-api\JDLENS-V2` | `codex/pre-uat-luna-api` | `main@a81a53a1d5f2e696219a52cd0fa80992d909e1bf` | Luna B 子 agent | T13–T17、T24–T29、T32 API/数据安全测试独占树；冻结离线依赖已安装，派发前干净 | 自有 `pre-uat-api-*` 测试、合成夹具与自有报告 | 禁止生产代码、旧测试、配置、契约、main、merge、push、部署或发布 |
 | `C:\Users\KAIR\.codex\worktrees\pre-uat-luna-workflow\JDLENS-V2` | `codex/pre-uat-luna-workflow` | `main@a81a53a1d5f2e696219a52cd0fa80992d909e1bf` | Luna C 子 agent | T18–T23、T30–T31 投递/面试/扩展/无障碍测试独占树；冻结离线依赖已安装，派发前干净 | 自有 `pre-uat-workflow-*` 测试、合成夹具与自有报告 | 禁止生产代码、旧测试、配置、契约、main、merge、push、部署或发布 |
-| `C:\Users\KAIR\.codex\worktrees\qa1-a01-unsaved-leave\JDLENS-V2` | `codex/qa1-a01-unsaved-leave` | `main@1f2b97c0235aae9b1e4e1b7e309a7918f97fe8e5` | QA1-A01 前端专项修复 agent | 仅关闭未保存编辑器的普通导航与站内 Link 离开无提示，起点干净、冻结离线依赖已安装 | 授权范围内的 `apps/web/**` 编辑器实现和必要定向测试、自有修复报告 | 禁止改 Luna 已提交红测、契约、后端、其他共享包、main、merge、push、部署或发布 |
+| `C:\Users\KAIR\.codex\worktrees\qa1-a01-unsaved-leave\JDLENS-V2` | `codex/qa1-a01-unsaved-leave` | `main@1f2b97c`，最终候选 `720d08f` | QA1-A01 前端专项修复 agent | 候选已以 `4a06930` 合入 main，原工作树干净并转只读历史 | 无新任务 | 禁止改 Luna 已提交红测、契约、后端、其他共享包、main、merge、push、部署或发布 |
 | `C:\Users\KAIR\.codex\worktrees\rs3-review\JDLENS-V2` | detached `341dac0` | 固定 R2 候选 `341dac0` | GPT 集成负责人 / 独立复审 | 隔离评审树；强制根门禁、Chromium 35/35 与 PDF 阴性探针已运行；仅保留未提交 `rs3-review-pdf-parity.test.ts` | 评审探针与本地证据 | 禁止作为功能交付树、合并目标或交给 Sol 写入 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs1` | `codex/review-resume-studio-rs1` | 候选 `7b3b8d3` + 主持人测试提交，HEAD `dbb8198` | GPT 项目主持人 / 独立复审 | A01/A02 定向复审已完成；干净证据树，不作为功能交付或合并目标 | 无新任务 | 禁止让 Kimi 在此开发、改写原候选、合并或 push |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2` | `codex/review-resume-studio-rs2` | 原候选 `868035b` + 主持人阴性探针 + R1 候选，HEAD `6c4570f` | GPT 项目主持人 / 独立复审 | A01/A02 定向复审完成；干净证据树，不作为功能交付或合并目标 | 只读证据/本地用户预览 | 禁止让 Terra 在此开发、改写原候选、合并或 push |
@@ -107,9 +107,9 @@
 | Resume Studio RS2 | **PASS / REVIEWED / USER VISUAL APPROVED / MERGED / FEATURE-COMPLETE** | 用户于 2026-09-21 确认 UX R2 手感，主持人将 Terra 候选 `7ad5002` 以 merge commit `9eb226a` 本地合入 main。合并后冻结契约 12/107/118、`TURBO_FORCE=true pnpm run check` 全阶段成功且 0 cached、RS1/RS2/视觉无障碍 Chromium 27/27、`git diff --check` 与主工作区清洁全部通过。见 `RS2-Resume-Studio-Integration-Review-R3.md`。RS3 可从该已验证基线启动；UAT-A01 后端阻塞仍独立待办。 |
 | Resume Studio RS3 | **PASS / REVIEWED / USER VISUAL APPROVED / MERGED / FEATURE-COMPLETE** | 用户于 2026-09-30 确认正式生产视觉；Sol 最终候选 `341dac0` 关闭 A01/B01/B02，以 merge commit `6d61d43` 本地合入 main。first-parent diff 仅 Web 与 RS3 自有报告。合并后真实 main 冻结契约 12/107/118、强制无缓存根门禁五阶段零缓存、`build:e2e` 和 RS1/RS2/RS3/视觉无障碍 Chromium 35/35 全部通过；主工作区干净。见 `RS3-Resume-Studio-Integration-Review-R2.md`。RS4 尚未启动；未 push、部署或发布。 |
 | UAT-A01 跨域 SSE CORS | **PASS / REVIEWED / MERGED / CLOSED** | 原修复 `9533ebc` 以 `88f4011` 合入；E1 定向返修 `56da57f` 以 `b76d8cc` 合入。主持人独立真实 JD 页面与双 Origin 浏览器反例通过，允许来源 JS 可读契约版本并呈现 `PROVIDER_UNAVAILABLE`，拒绝来源仍被拦截。真实 main 冻结契约、强制零缓存根门禁五阶段和 real API smoke 通过。见 `UAT-A01-Backend-Integration-Review.md`。 |
-| 试用前 Luna 专项测试 | **A/B/C 测试候选已合入 / QA1-A01 OPEN** | B `86259c9`→`99c3b11`、C `f6a6e14`→`d17ca4c`、A `63e2762`→`1f2b97c` 均只合入新增测试和报告。主线独立生产 E2E 构建通过，9 条新增 Chromium 测试 7 PASS/2 FAIL：仅 T07 普通导航与站内 Link 离开无提示，两条均为已知 A 类；T08 双标签/配额失败重试、T11 PDF 503→200 重试、T15 真实 API 跨域、T18/T22/T30 均通过。B 的三条 T25 隐私哨兵在合入主线后独立重跑通过。全量主线根门禁/Chromium 尚待专项修复后执行，不能宣称整体 QA PASS。T19/T20/T21/T23/T25/T30/T31 等部分/未测范围仍待裁决；用户试用继续延后。 |
+| 试用前 Luna 专项测试 | **A/B/C 首轮测试已合入 / QA1-A01 定向关闭 / 整体 QA 待裁决** | A/B/C 首轮分别以 `1f2b97c`、`99c3b11`、`d17ca4c` 合入；B 的 T26 二轮以 `1c85fd7` 合入并在 main 独立复跑 2/2。QA1-A01 `720d08f` 已以 `4a06930` 合入；原 T07 两条由主线红变绿，合并后主线生产 E2E 构建及 T07/T08/T11/正向离开 8/8 通过。C 的 T21 二轮仍进行中。全量主线根门禁/Chromium 与剩余部分覆盖裁决未完成，不能宣称整体 QA PASS 或邀请用户试用。 |
 
-RS3 的独立技术复审、用户视觉确认与真实 `main` 合并后复测均已完成；UAT-A01 已关闭，QA1-A01 仍为试用前 A 类阻塞。用户真实试用暂缓至新 Luna T01–T32 执行、QA1-A01 和任何新 A 类专项修复、直接回归与主线验证完成；`FEATURE-COMPLETE` 仍不等于 `RELEASE-READY`。
+RS3 的独立技术复审、用户视觉确认与真实 `main` 合并后复测均已完成；UAT-A01 已关闭，QA1-A01 的已登记两条离开路径已关闭。用户真实试用暂缓至 Luna 剩余测试和覆盖裁决、任何新 A 类专项修复、直接回归与主线全量验证完成；`FEATURE-COMPLETE` 仍不等于 `RELEASE-READY`。
 
 ## 5. 已验证的基线
 
@@ -601,7 +601,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] UAT-A01 原候选 `9533ebc` 九路径 HTTP 与 Chromium 双 Origin 正反例通过，已以 `88f4011` 合入；真实 main 零缓存根门禁和真实 API smoke 通过。但随后真实 JD 页面复现 E1，不能据此关闭 A 类。
 - [x] UAT-A01-E1：Sol 候选 `56da57f` 独立真实 JD 页面与拒绝 Origin 浏览器反例通过，已以 `b76d8cc` 合入；主线冻结契约、强制零缓存根门禁、real API smoke 通过，A 类关闭。
 - [ ] 按用户最新授权由主持人直接派发三名 Luna 子 agent：A `codex/pre-uat-luna-suite` 执行 T01–T12，B `codex/pre-uat-luna-api` 执行 T13–T17/T24–T29/T32，C `codex/pre-uat-luna-workflow` 执行 T18–T23/T30–T31。遵守 `PRE-UAT-Luna-Parallel-Plan.md`：固定端口的浏览器测试 A→B→C 串行，三线候选提交后由主持人整合与全量回归。原 `codex/pre-uat-qa` agent/树已中断保留，不再续写或合并。
-- [ ] 在独立前端专项工作树关闭 QA1-A01 未保存离开无提示、末次输入可静默丢失；主持人独立复现并在真实主线重跑 QA-1 直接回归。已确认保存数据持久化对照须保持通过。
+- [x] 在独立前端专项工作树关闭 QA1-A01 的普通导航与站内 Link 未保存离开无提示；主持人独立复现旧版两红、候选和真实主线各 8/8 通过，已保存离开无误提示。主线 merge `4a06930`；完整试用前门禁仍待执行。
 - [ ] 主持人复审新 Luna 候选、独立复现缺陷并分派独立专项修复；QA1-A01 与其他 A 类关闭后在更新的主线重跑跨域真实 API、直接回归与全量门禁。这些完成前不邀请用户真实试用。
 - [x] Kimi K3 在 `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` 提交 D1 设计候选 `dabae9b` 后停止；未进入生产代码。
 - [x] 用户观看 D1 总览与压力场景并明确批准审美；主持人核对正式证据与禁区、完成本地文档合并 `81bc603`，合并后契约和强制无缓存根门禁通过；RS1～RS4 实现路线已拆分，尚未启动生产实现。
@@ -976,3 +976,4 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 从 `main@1f2b97c` 创建独立前端专项树 `codex/qa1-a01-unsaved-leave` / `C:\Users\KAIR\.codex\worktrees\qa1-a01-unsaved-leave\JDLENS-V2`，`pnpm install --frozen-lockfile --offline` 成功且树干净。只授权关闭 QA1-A01 两条离开路径，Luna 已合入红测为不可削弱的修复验收基线；候选仍需主持人独立复审、主线合并和全量回归。
 - 主持人派发独立前端 worker 专项修复 QA1-A01；在它独占浏览器时段期间，B 继续补 T26 合成关联图的真实 ZIP 备份/新库恢复，C 继续补 T21 无回答证据、虚构经历或招聘概率的 UI 负例。两名 Luna 仍只写各自原 QA 树中的新测试/报告，不占 3100/4010，不把原候选已经合入误当本轮新 PASS。第二轮候选待提交、复审与合并。
 - B 的第二轮干净候选 `33fd379` 补 T26 四实体关联图导出 ZIP/新数据库恢复与 T25/T26 解包后真实 Key 哨兵扫描；主持人指出压缩字节直接搜索的盲点，B 修正为逐 entry 解码，并用业务正文标记验证扫描确实生效。相对上一合入候选仅自有 local-data 测试和报告，基线 diff-check 通过；以 `1c85fd7` 合入 main 后，主持人独立定向重跑 local-data 2/2 通过。C 的 T21 浏览器负例尚待浏览器时段；QA1-A01 修复仍进行中。
+- QA1-A01 前端专项干净候选 `720d08f` 仅修改编辑器并新增定向 E2E 与自有报告，冻结契约/后端/旧 Luna 红测零改动。主持人独立复查 diff/PRD §7.5/TRD §7.3，并在候选上复跑 T07 原两红、T08/T11 直接回归及三条正向用例 8/8 通过；以 `4a06930` 本地合入 main，first-parent diff 与候选一致。合并后的真实主线生产 E2E 构建成功、同组 8/8 再通过，QA1-A01 已登记的两条离开路径关闭。全量根门禁/Chromium 与 C 的 T21 二轮仍待完成，不据此宣称整体试用前 QA PASS。
