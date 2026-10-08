@@ -1037,3 +1037,13 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - root主线已注册实际Chrome/Edge20项复用断言计划并list确认，尚未实跑不记PASS。pdftotext/pdfinfo可用；docker可执行未找到，容器尚NOT RUN。人工读屏与真实付费Provider未授权/未跑。
 - 新增 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a08` / `codex/qa1-a08-extension-expiry` / 起点53422ea，冻结离线依赖安装中，准备独立扩展修复，未派发不得写；现在27棵登记树。root探针已按实际异步启动轮询真实alarm注册，仍5秒默认，不降低过期正文清除断言。
 - 浏览器固定时段已从root释放并授予A07作者，拟运行原数据/离线3+自有2+原import6；A06生产候选最终门禁在跑，主体新增26项正反绿，包括root指出的“你有清晰表达结构”普通评语误拒修订，报告未交付前仍candidate。
+
+### 2026-10-08 A06/A07交付、A09独立复现与最新所有权
+
+- 恢复逐一核验主线 `db989a1` / main / clean 及28棵登记工作树。原三处历史未提交证据只读保全；A08仅获派扩展域进行中；其余树干净。历史§3原22行只表示原登记，当前本段及实时Git为本轮最新所有权，不按旧任务栏继续开发。
+- A06干净最终候选 `a1fc638`（生产 `17c9487`）由 `/root/fix_t28` 交付停止，原树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a06` / `codex/qa1-a06-report-facts` 只读复审；root独立 `TURBO_FORCE=true pnpm run check` exit0，五阶段全部0cached，API112、API contract67均通过，尚待最终范围/事实边界裁决与主线回归。
+- A07干净最终候选 `d5da072`（生产 `3d54540`）由 `/root/fix_t19` 交付停止，原树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a07` / `codex/qa1-a07-offline-import` 只读复审。作者原数据/离线3+自有2+旧import6共11/11，Web499通过；原基线根check仅A06已登记API事实红，不能当完整门禁PASS。root尚未独立裁决或合并。
+- A08 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a08` / `codex/qa1-a08-extension-expiry` / 基线53422ea 已安装冻结依赖并交 `/root/architecture_audit` 独占，仅扩展最小alarms权限/audit/自有测试报告/对应ADR；原架构测试树 `1e20ff6` clean转只读。作者实跑root真实MV3原红测复现权限缺失和重启后过期正文残留；生产修复仍进行中，不能按77项自有/旧单测绿先关闭。
+- **QA1-A09 / A / OPEN**：真实Fastify正向链测试候选 `83c6fe8` 和docs `1e20ff6` 经范围审阅分别以 `d7ab407` / `db989a1` 接收到main。root独立真实main重跑两条浏览器链 **1绿1红、exit1**：API06/09/10/11/12面试闭环绿；API06/07/08匹配合法完成后UI无法审核，DB仍rewrite/proposals空而partial有1。入参/响应版本/事件及source/version断言通过，不是Provider拒绝或夹具错误。测试作者不能写生产修复。
+- 新建并冻结离线安装成功 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a09` / `codex/qa1-a09-rewrite-completion` / 基线db989a1，clean；释放A07后的 `/root/fix_t19` 现仅拥有此树，锁定Web匹配终局/持久化竞态和自有有限正反回归。禁止改原真实API红测/Providerhelper、API/契约/main及加延时掩盖。固定浏览器端口当前由root保留复审，A09作者先非浏览器工作。
+- A04/A05已CLOSED，不重复；A06/A07/A08/A09仍开放，完整试用门槛未达成。没有push、部署或发布。
