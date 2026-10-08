@@ -57,7 +57,8 @@ test("T29 real SW offline search/filter four views, one local event, AI/URL zero
   await expect(page.getByText(OFFLINE, { exact: true })).toBeVisible();
   await page.getByLabel("搜索投递", { exact: true }).fill("离线目标");
   await page.getByRole("button", { name: "筛选", exact: true }).click();
-  await page.getByRole("checkbox", { name: "已投递", exact: true }).check();
+  await page.getByRole("group", { name: "状态", exact: true }).getByText("已投递", { exact: true }).click();
+  await expect(page.getByRole("checkbox", { name: "已投递", exact: true })).toBeChecked();
   await page.getByRole("button", { name: "筛选（1）", exact: true }).click();
   const wanted = applications.slice(0, 2);
   const excluded = applications.slice(2);
