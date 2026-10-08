@@ -29,3 +29,11 @@
 - 合并后 `git diff --check` 和主工作区清洁；未 push、部署或发布。
 
 上述门禁只能证明已提交代码本身没有破坏根构建和 HTTP 回归，不能覆盖真实浏览器对非简单响应头的读取。UAT-A01-E1 是原 A 类阻塞的直接残留，须补精确允许来源的 `Access-Control-Expose-Headers`，保持拒绝来源 fail closed，并重放同一 JD 页面反例。后续只复核 E1 和直接回归，不扩大到无关范围。用户真实试用继续延期。
+
+## R2：UAT-A01-E1 定向关闭（2026-10-08）
+
+Sol 在原干净工作树交付 `56da57fab2a618825e009f084a2af614d44368c2`。相对首候选只在 `apps/api/src/app.ts` 的精确 allowlist CORS 头集合增加 `Access-Control-Expose-Headers: X-Contract-Version, X-Request-Id`，扩充原 `uat-a01-cors.test.ts` 的允许/拒绝来源与 JSON/SSE 断言，并提交自有 E1 报告；Web、冻结契约、共享包、根清单与锁文件零改动。
+
+主持人将隔离评审树固定到该精确候选，重跑原真实 JD 页面探针：网络原始与浏览器 JS 可读的 `X-Contract-Version` 均为 `2.0.0`；页面收到 API-06 `failed/PROVIDER_UNAVAILABLE`，显示结构化供应商失败，不再显示 `NETWORK` 或 `CONTRACT_VERSION_MISMATCH`。另一真实 Chromium 双 Origin 探针确认允许来源读取 SSE，拒绝来源仍被浏览器拦截；原真实 HTTP 正反例 2/2 通过。两条独立脚本只保存在隔离评审树，不属于候选或主线。
+
+裁决 `PASS / REVIEWED` 后，从干净主线本地 `--no-ff` 合并为 `b76d8ccd71c1bda89ac43bdd239205063308c70d`。first-parent diff 仅上述 API 实现、测试和自有报告。真实主线冻结契约 12 APIs/107 schemas/118 fixtures 与 breaking check 通过；`TURBO_FORCE=true pnpm run check` 的 lint、typecheck、test、test:contract、build 五阶段全部退出 0 且 0 cached；`smoke:real-api` PASS，覆盖真实 API 与本地确定性上游。UAT-A01-E1 和原 UAT-A01 A 类阻塞正式关闭。QA1-A01 与新一轮完整试用前测试仍开放，故尚不邀请用户真实试用；未 push、部署或发布。

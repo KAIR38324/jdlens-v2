@@ -1,6 +1,6 @@
 # JDLens V2 集成状态与恢复记录
 
-> 最后更新：2026-09-30（Asia/Shanghai）
+> 最后更新：2026-10-08（Asia/Shanghai）
 > 维护者：JDLens V2 集成负责人  
 > 用途：这是会话压缩、窗口切换或模型更换后的**单一项目恢复入口**。它记录事实状态，但不覆盖 PRD、批准的决策日志或冻结契约。
 
@@ -57,7 +57,7 @@
 
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
-| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | RS3 合并 `6d61d43`、UAT-A01 原修复合并 `88f4011`；后续状态提交以实时 Git 为准 | 新任 GPT 项目主持人 / Director / 集成总负责人 | UAT-A01-E1 与 QA1-A01 两条 A 类阻塞仍开放；QA-1 测试候选由 Luna 收窄返修，用户真实试用延后 | 集成文档、经批准的阶段准备 | 未经批准的功能扩展、push、部署或发布 |
+| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | RS3 `6d61d43`、UAT-A01 原修复 `88f4011`、E1 修复 `b76d8cc`；后续状态提交以实时 Git 为准 | 新任 GPT 项目主持人 / Director / 集成总负责人 | UAT-A01 已关闭；QA1-A01 仍开放，新 Luna 专项测试尚待用户新对话执行，真实试用延后 | 集成文档、经批准的阶段准备 | 未经批准的功能扩展、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m4` | `codex/frontend-m4` | `d227f56` | 历史 Kimi K3 功能会话 | Frontend M4 已合并；Git 实况中保留的只读历史工作树，HEAD `6a3af07` | 无新任务 | 禁止继续开发或启动 M5 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `0bf67f9` | 历史 Kimi K3 功能会话 | Frontend M5 已合并；只读历史工作树，HEAD `2adf937` | 无新任务 | 禁止继续开发、push、部署或发布 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `2adf937` | GPT 项目主持人 / 独立复审 | R3 最终定向复审已完成；只读证据树，HEAD `2adf937` | 无新任务 | 禁止作为功能开发树；删除需用户授权 |
@@ -65,15 +65,16 @@
 | `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs1` | `codex/resume-studio-rs1` | `b936d27` | 历史 Kimi K3 前端功能会话 | RS1 `7b3b8d3` 已以 `4863527` 合入 main；工作树干净、转为只读历史 | 无新任务 | 不得在此启动 RS2/RS3、push、部署、发布；删除需用户授权 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs2` | `codex/resume-studio-rs2` | `659f09d` | 历史 GPT 5.6 Terra RS2 功能会话 | 用户视觉批准后，候选 `7ad5002` 已以 `9eb226a` 合入 main；工作树干净、转只读历史 | 无新任务 | 禁止继续开发、push、部署或发布；删除需用户授权 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs3` | `codex/resume-studio-rs3` | RS3 起点 `0a022e7`；最终候选 `341dac0` | 历史 GPT-6 Sol 专用功能对话 `01a0eb35-875a-7a03-9ff8-2cd9aa9d1132` | RS3 已以 `6d61d43` 合入 main；原功能树 `341dac0` 干净，转为只读历史 | 无新任务 | 禁止在此启动 RS4、改写候选、push、部署或发布 |
-| `C:\Users\KAIR\.codex\worktrees\uat-a01-sse-cors\JDLENS-V2` | `codex/uat-a01-sse-cors` | 原候选 `9533ebc` 已以 `88f4011` 合入 main；E1 返修起点仍为干净 `9533ebc` | GPT-6 Sol 原专用功能对话 `01a0efe4-664a-7a42-bd7a-09d34550b894` | 同一 UAT-A01 的 E1 直接残留定向返修；保持原 branch/worktree，不重置或改写已合并候选；新候选尚未交付 | 仅 `apps/api/**` 与 E1 自有交付报告 | 禁止 Web、共享包、契约、main、merge、push、部署/发布及启动 QA-2 |
-| `C:\Users\KAIR\.codex\worktrees\uat-a01-review\JDLENS-V2` | detached `9533ebc` | 固定 UAT-A01 原候选 `9533ebc` | GPT 集成负责人 / 独立复审 | 浏览器双 Origin 探针通过；真实 JD 页面探针复现 E1，保留两条未提交独立复审脚本 | 评审探针与本地证据 | 禁止作为功能交付树或让 Sol/Luna 写入 |
-| `C:\Users\KAIR\.codex\worktrees\pre-uat-qa\JDLENS-V2` | `codex/pre-uat-qa` | 起点 `main@08370dc`；首候选 `e6020c9` | GPT-6 Luna QA-1 专项 agent | 首候选新增高风险场景与全量回归，主持人独立确认 QA1-A01；测试侧正在收窄过宽的强制关闭断言，最终干净候选待交付 | 仅新建的 `pre-uat-*` 测试文件、测试 helper 和 QA-1 自有交付报告 | 禁止生产代码、现有测试、后端、冻结契约、配置、锁文件、主持人文档、main、merge、push、部署/发布 |
+| `C:\Users\KAIR\.codex\worktrees\uat-a01-sse-cors\JDLENS-V2` | `codex/uat-a01-sse-cors` | E1 最终候选 `56da57f` 已以 `b76d8cc` 合入 main | GPT-6 Sol 原专用功能对话 `01a0efe4-664a-7a42-bd7a-09d34550b894` | 工作树干净，转只读历史；UAT-A01 已关闭 | 无新任务 | 禁止继续开发、merge、push、部署或发布 |
+| `C:\Users\KAIR\.codex\worktrees\uat-a01-review\JDLENS-V2` | detached `56da57f` | 固定 UAT-A01 E1 候选 `56da57f` | GPT 集成负责人 / 独立复审 | 浏览器双 Origin 与真实 JD 页面 E1 正反例通过；保留两条未提交独立复审脚本 | 评审探针与本地证据 | 禁止作为功能交付树或让 Sol/Luna 写入 |
+| `C:\Users\KAIR\.codex\worktrees\pre-uat-qa\JDLENS-V2` | `codex/pre-uat-qa` | 起点 `main@08370dc`；首候选 `e6020c9` | 已中断的 GPT-6 Luna QA-1 agent | 因用户澄清改为新对话专项测试，原 agent 已停止；两处未提交的测试/报告修改保留作历史证据，不是干净候选 | 只读保全 | 禁止新 Luna 共写、清理、直接合并或把旧自报当新测试结果 |
+| `C:\Users\KAIR\.codex\worktrees\pre-uat-luna-suite\JDLENS-V2` | `codex/pre-uat-luna-suite` | `main@0fd41014959e7ffaa3c7379f096031519f3f15b7` | 用户将新开 GPT-6 Luna 对话 | 新专项测试独占树；冻结离线依赖已安装、HEAD/分支/状态干净；按 T01–T32 执行后提交候选并停下 | 自有 `pre-uat-*` 测试、合成夹具与自有交付报告 | 禁止生产代码、旧测试、配置、契约、主线、merge、push、部署或发布 |
 | `C:\Users\KAIR\.codex\worktrees\rs3-review\JDLENS-V2` | detached `341dac0` | 固定 R2 候选 `341dac0` | GPT 集成负责人 / 独立复审 | 隔离评审树；强制根门禁、Chromium 35/35 与 PDF 阴性探针已运行；仅保留未提交 `rs3-review-pdf-parity.test.ts` | 评审探针与本地证据 | 禁止作为功能交付树、合并目标或交给 Sol 写入 |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs1` | `codex/review-resume-studio-rs1` | 候选 `7b3b8d3` + 主持人测试提交，HEAD `dbb8198` | GPT 项目主持人 / 独立复审 | A01/A02 定向复审已完成；干净证据树，不作为功能交付或合并目标 | 无新任务 | 禁止让 Kimi 在此开发、改写原候选、合并或 push |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2` | `codex/review-resume-studio-rs2` | 原候选 `868035b` + 主持人阴性探针 + R1 候选，HEAD `6c4570f` | GPT 项目主持人 / 独立复审 | A01/A02 定向复审完成；干净证据树，不作为功能交付或合并目标 | 只读证据/本地用户预览 | 禁止让 Terra 在此开发、改写原候选、合并或 push |
 | `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2-ux` | `codex/review-resume-studio-rs2-ux` | UX R2 候选 `7ad5002` | GPT 项目主持人 / 独立复审 | UX R2 定向复审完成；干净证据树，3102 端口暂供用户验收 | 只读证据/本地用户预览 | 禁止功能开发、改写候选、合并或 push |
 
-实时 `git worktree list` 登记上述十五个工作树。`codex/frontend-m1`、`codex/frontend-m2`、`codex/frontend-m3`、`codex/backend-m3`、`codex/backend-m4`、`codex/backend-m5` 等历史分支仍可存在，但其旧目录已不再是登记工作树；不得把历史分支误判为活跃任务。
+实时 `git worktree list` 登记上述十六个工作树。`codex/frontend-m1`、`codex/frontend-m2`、`codex/frontend-m3`、`codex/backend-m3`、`codex/backend-m4`、`codex/backend-m5` 等历史分支仍可存在，但其旧目录已不再是登记工作树；不得把历史分支误判为活跃任务。
 
 所有权规则：
 
@@ -102,10 +103,10 @@
 | Resume Studio RS1 | **PASS / REVIEWED / MERGED / FEATURE-COMPLETE** | R1 候选 `7b3b8d3` 关闭 A01/A02，以 merge commit `4863527` 本地合入 main；合并后冻结契约、强制无缓存根门禁（0 cached）、RS1 Chromium 15/15 及主工作区清洁均通过。加载期短暂版式闪动记为非阻断 RS1-B01。见 `RS1-Resume-Studio-Integration-Review-R2.md`。RS2 已准备，RS3 尚未启动；UAT-A01 后端阻塞仍独立存在。 |
 | Resume Studio RS2 | **PASS / REVIEWED / USER VISUAL APPROVED / MERGED / FEATURE-COMPLETE** | 用户于 2026-09-21 确认 UX R2 手感，主持人将 Terra 候选 `7ad5002` 以 merge commit `9eb226a` 本地合入 main。合并后冻结契约 12/107/118、`TURBO_FORCE=true pnpm run check` 全阶段成功且 0 cached、RS1/RS2/视觉无障碍 Chromium 27/27、`git diff --check` 与主工作区清洁全部通过。见 `RS2-Resume-Studio-Integration-Review-R3.md`。RS3 可从该已验证基线启动；UAT-A01 后端阻塞仍独立待办。 |
 | Resume Studio RS3 | **PASS / REVIEWED / USER VISUAL APPROVED / MERGED / FEATURE-COMPLETE** | 用户于 2026-09-30 确认正式生产视觉；Sol 最终候选 `341dac0` 关闭 A01/B01/B02，以 merge commit `6d61d43` 本地合入 main。first-parent diff 仅 Web 与 RS3 自有报告。合并后真实 main 冻结契约 12/107/118、强制无缓存根门禁五阶段零缓存、`build:e2e` 和 RS1/RS2/RS3/视觉无障碍 Chromium 35/35 全部通过；主工作区干净。见 `RS3-Resume-Studio-Integration-Review-R2.md`。RS4 尚未启动；未 push、部署或发布。 |
-| UAT-A01 跨域 SSE CORS | **OPEN / A / E1 CHANGES_REQUIRED** | Sol 原候选 `9533ebc` 以 `88f4011` 合入 main，原 raw SSE 头缺失已修复，九条路径 HTTP 和主线门禁通过；但主持人真实 JD 页面发现允许来源 JS 读取不到 `X-Contract-Version`，显示 `CONTRACT_VERSION_MISMATCH`。需定向补 `Access-Control-Expose-Headers` 后复测同一页面。见 `UAT-A01-Backend-Integration-Review.md`。 |
-| QA-1 / QA-2 试用前专项测试 | **QA-1 CANDIDATE / QA1-A01 OPEN; QA-2 NOT STARTED** | Luna 测试候选 `e6020c9` 范围仅新 E2E 与报告；冻结契约、零缓存根门禁通过，Chromium 原全量 137/138，一条未保存编辑关闭反例失败。主持人独立重跑确认无离开提示且末次输入可丢，已保存对照通过；按 PRD §7.5 登记 QA1-A01 为 A 类。测试候选第一条“强制关闭必然恢复”超出明确验收，Luna 正在收窄到真实离开提示门槛，故 QA-1 尚未裁决 PASS。QA-2 须等 UAT-A01-E1 与 QA1-A01 修复及新基线。 |
+| UAT-A01 跨域 SSE CORS | **PASS / REVIEWED / MERGED / CLOSED** | 原修复 `9533ebc` 以 `88f4011` 合入；E1 定向返修 `56da57f` 以 `b76d8cc` 合入。主持人独立真实 JD 页面与双 Origin 浏览器反例通过，允许来源 JS 可读契约版本并呈现 `PROVIDER_UNAVAILABLE`，拒绝来源仍被拦截。真实 main 冻结契约、强制零缓存根门禁五阶段和 real API smoke 通过。见 `UAT-A01-Backend-Integration-Review.md`。 |
+| 试用前 Luna 专项测试 | **新测试方案 READY / 执行未开始 / QA1-A01 OPEN** | 用户澄清要自己新开 Luna 对话执行完整专项测试；原 QA-1 agent 已停止，旧树两处未提交修改保留、不作为交付。主持人已提交 T01–T32 真实流程用例，准备干净 `codex/pre-uat-luna-suite@0fd4101` 和新对话 prompt。QA1-A01 已独立复现，仍需修复与新基线复测；新一轮测试结果、其他缺陷与 QA-2 均待执行。 |
 
-RS3 的独立技术复审、用户视觉确认与真实 `main` 合并后复测均已完成；UAT-A01-E1 与 QA1-A01 均为试用前 A 类阻塞。用户真实试用暂缓至这两条关闭、QA-1/QA-2 复测及登记专项修复完成；`FEATURE-COMPLETE` 仍不等于 `RELEASE-READY`。
+RS3 的独立技术复审、用户视觉确认与真实 `main` 合并后复测均已完成；UAT-A01 已关闭，QA1-A01 仍为试用前 A 类阻塞。用户真实试用暂缓至新 Luna T01–T32 执行、QA1-A01 和任何新 A 类专项修复、直接回归与主线验证完成；`FEATURE-COMPLETE` 仍不等于 `RELEASE-READY`。
 
 ## 5. 已验证的基线
 
@@ -595,10 +596,10 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] `codex/frontend-m5@2adf937` 已以 merge commit `051cdec` 本地合入 `main`；真实 main 冻结契约、真实 API smoke、强制无缓存根门禁、Web standalone 与 Playwright 101/101 通过。至此前后端全部功能里程碑已合并，项目进入 `FEATURE-COMPLETE`。
 - [x] 从 RS3 已验证 `main@38070b2` 建立 `codex/uat-a01-sse-cors` 独立后端返修树，安装冻结依赖，编写锁定范围提示词并创建 GPT-6 Sol 中等思考专用对话；功能模型已开始，尚未交付候选。
 - [x] UAT-A01 原候选 `9533ebc` 九路径 HTTP 与 Chromium 双 Origin 正反例通过，已以 `88f4011` 合入；真实 main 零缓存根门禁和真实 API smoke 通过。但随后真实 JD 页面复现 E1，不能据此关闭 A 类。
-- [ ] Sol 定向关闭 UAT-A01-E1：允许跨域 JS 读取 `X-Contract-Version`，主持人重放真实 JD 页面并确认结构化 `PROVIDER_UNAVAILABLE`，再决定关闭与主线合并。
-- [ ] Luna 在独立 `codex/pre-uat-qa` 工作树完成 QA-1 新增测试、冻结契约、强制根门禁和全量 E2E 回归。首个干净候选 `e6020c9` 与主持人独立复测确认 QA1-A01；Luna 正在将过宽的强制关闭持久化断言收窄为 PRD §7.5 离开提示门槛，最终测试候选仍待复审。
+- [x] UAT-A01-E1：Sol 候选 `56da57f` 独立真实 JD 页面与拒绝 Origin 浏览器反例通过，已以 `b76d8cc` 合入；主线冻结契约、强制零缓存根门禁、real API smoke 通过，A 类关闭。
+- [ ] 用户新开 GPT-6 Luna 对话，将 `PRE-UAT-Luna-New-Chat-Prompt.md` 全文交给它；仅在干净 `codex/pre-uat-luna-suite@0fd4101` 执行 `PRE-UAT-TEST-CASES.md` T01–T32、缺口自动化和完整回归。原 `codex/pre-uat-qa` agent/树已中断并保留，不再续写或合并。
 - [ ] 在独立前端专项工作树关闭 QA1-A01 未保存离开无提示、末次输入可静默丢失；主持人独立复现并在真实主线重跑 QA-1 直接回归。已确认保存数据持久化对照须保持通过。
-- [ ] UAT-A01-E1 关闭后，在更新的主线执行 QA-2 跨域真实 API 与 QA-1 直接回归；其他 A 类缺陷按专项工作树返修和定向复测。这些完成前不邀请用户真实试用。
+- [ ] 主持人复审新 Luna 候选、独立复现缺陷并分派独立专项修复；QA1-A01 与其他 A 类关闭后在更新的主线重跑跨域真实 API、直接回归与全量门禁。这些完成前不邀请用户真实试用。
 - [x] Kimi K3 在 `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` 提交 D1 设计候选 `dabae9b` 后停止；未进入生产代码。
 - [x] 用户观看 D1 总览与压力场景并明确批准审美；主持人核对正式证据与禁区、完成本地文档合并 `81bc603`，合并后契约和强制无缓存根门禁通过；RS1～RS4 实现路线已拆分，尚未启动生产实现。
 - [x] Kimi 在独占 `JDLENS-V2-resume-studio-rs1` 交付 R1 干净候选 `7b3b8d3`；主持人关闭 A01/A02，并以 `4863527` 本地合入 main。合并后冻结契约、强制根门禁（0 cached）、RS1 Chromium 15/15、工作区清洁均通过。RS1 正式 `PASS / MERGED / FEATURE-COMPLETE`；RS2/RS3 尚未启动，下一阶段须从最新干净 main 新建专属工作树并另行派发给 Kimi。
@@ -958,3 +959,9 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 随后主持人进一步跑真实 Web production build 的 JD 页面：粘贴创建 JD、在本地秘密库写合成 Kimi 配置、点击「开始分析」。网络响应 HTTP 200 SSE 且原始 `X-Contract-Version=2.0.0`，浏览器 JS 却读取为 null，页面显示 `分析失败（CONTRACT_VERSION_MISMATCH）`；同一 API 的 SSE 正文可读。登记原 A 类直接残留 `UAT-A01-E1`，根因是允许来源响应未暴露冻结契约头。原合并保留但不关闭 UAT-A01；生成最小返修提示词，后续只复核 E1 与直接回归。QA-1 Luna 测试仍进行中，QA-2 尚未开始，用户真实试用继续延期；未 push、部署或发布。
 - 同一 Sol 原工作树 `codex/uat-a01-sse-cors@9533ebc` 干净，故 E1 作为原问题直接返修继续由原所有者在原 branch/worktree 实施，不建第二棵功能树，也不重置/改写已合入候选。`UAT-A01-E1-Expose-Headers-Rework-Prompt.md` 已补精确路径、分支和起点；候选尚未交付。
 - Luna QA-1 首个干净测试候选 `codex/pre-uat-qa@e6020c9` 只新增 E2E 与报告；冻结契约、零缓存根门禁通过，初次 Chromium 全量 137/138，一条即时关页反例失败。主持人独立重跑同一浏览器三项定向：未保存即时关页输入为空、`runBeforeUnload:true` 无 dialog 且重开为空，等待“已保存”后关页重开正常。按 PRD §7.5 登记 QA1-A01 为 A 类（离开未保存编辑无提示），不把未确认保存强制关闭误称为 F05-AC02 已保存数据丢失。原测试另含过宽的“强制关闭必然恢复”验收断言，已请 Luna 在原测试树收窄为离开提示红测后重新跑全量。QA-1 尚未 PASS，QA-2 未开始。
+
+### 2026-10-08
+
+- 用户澄清其意图是主持人先交付完整、真实、可靠的测试用例文档和 prompt，由用户自己新开 GPT-6 Luna 对话执行专项测试。主持人已中断原 Luna QA-1 agent；`codex/pre-uat-qa@e6020c9` 的两处未提交修改保留为历史工作，不是干净候选，不交新 Luna 共写。
+- UAT-A01-E1 定向候选 `56da57f` 在隔离评审树通过原真实 JD 页面与双 Origin 浏览器反例：浏览器 JS 可读 `X-Contract-Version=2.0.0`，页面呈现结构化 `PROVIDER_UNAVAILABLE`，拒绝来源仍不能读取 SSE。主持人以 `b76d8cc` 本地合入，first-parent diff 仅 API 实现、HTTP 测试、自有报告。真实 main 冻结契约 12/107/118 和 breaking check、`TURBO_FORCE=true pnpm run check` 五阶段 0 cached、`smoke:real-api` 全通过；UAT-A01 正式 `PASS / REVIEWED / MERGED / CLOSED`。原功能树干净转历史，独立探针保留评审树。未 push、部署或发布。
+- 提交 `PRE-UAT-TEST-CASES.md`：T01–T32 覆盖首次上手、建档/导入、编辑与 PDF、JD/匹配、投递/面试/扩展、备份/隐私/离线/安全；每项给操作、预期与证据。由 `main@0fd4101` 创建 managed `codex/pre-uat-luna-suite` / `C:\Users\KAIR\.codex\worktrees\pre-uat-luna-suite\JDLENS-V2`，主持人建立同名分支，`pnpm install --frozen-lockfile --offline` 成功，HEAD/分支/工作区干净。新 prompt `PRE-UAT-Luna-New-Chat-Prompt.md` 只授权测试与报告，用户新对话尚未启动；QA1-A01 仍开放，不邀请用户真实试用。
