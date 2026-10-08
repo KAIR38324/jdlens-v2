@@ -39,7 +39,7 @@
 
 - 路径：`C:\Users\KAIR\Desktop\JDLENS-V2`
 - 分支：`main`
-- 最近专项集成代码点：`319c5f6`（A04至A09直接缺陷已独立复审、合并及主线关闭；A10安全修复与B01无障碍修复待独立收口。测试增量运行HEAD `4e9bb99`；最终全项目门禁尚未完成）
+- 最近专项集成代码点：`b6e0c67`（A04至A10与B01直接缺陷已独立复审、合并及主线关闭；直接14项运行HEAD `d95c38d`。T16/T17、T27/T29增量及B02离线按钮候选尚待收口；最终全项目门禁尚未完成）
 - 当前 HEAD：以 `git rev-parse HEAD` 为准；状态记录提交会位于上述代码基线之后
 - 远端：`origin -> https://github.com/KAIR38324/jdlens-v2.git`（**私有**，2026-09-04 经用户授权由主持人用 gh 创建；仅推送 `main`，用于网页端 Kimi 远端 agent 开发 Frontend M3+；禁止推送功能分支以外的内容前须经授权，旧仓库 `jd_lens` 与 V2 无关且禁止参考）
 - 当前状态：干净
@@ -1111,3 +1111,9 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - T16/T17作者最终clean候选b37f773（测试329e8c4，默认60秒、1worker、retry0、2/2真实浏览器exit0），已结束作者所有权。root在该停止树组合最新main形成ba5c82b并独立frozen install/五阶段强制check进行中；候选浏览器与5次真实HTTP仍需root独立执行，不提前PASS。
 - T27/T29作者仅拥有offline-restore树，当前397c7c8 clean，独占3100/4010继续两条实际测试。T27已重复完成dependency-only非法包零写和晚applicationEvents真实put配额失败全图/index/task/meta回滚；T29 searchbox/可见checkbox label/OFFLINE消息定位错误已明确排为harness，不记录产品故障。真实离线四视图与状态event已完成，configured AI按钮enabled而actual guard拒绝仍为待完整有效复跑的有限UX候选，不据局部软断言提前关闭或派生产。
 - main官方prod audit172依赖/全severity0、实际API smoke10检查、3组合真实HTTP22calls均exit0；main build:e2e源码b6e0c67 exit0。最终主线根门禁/完整Chromium/稳定ChromeEdge/中文验收报告尚未完成，goal active，不push/部署/发布。
+
+## A10/B01：真实主线关闭（2026-10-09）
+
+main源码b6e0c67、运行HEADd95c38d，安全补丁与图谱生产组合重新build:e2e后，实际运行 six specs（full-qa-real-import-url、full-qa-real-api-positive、pre-uat-local-t04-t06、pre-uat-api-cors、rs3-templates、full-qa-graph-roundtrip），grep `real|T04|T06|T24 deleting|allowed Web|PDF 真实导出|T12|T26`：**14/14 exit0、1.2m、无skip/expected-fail**。包括真实API03/04/05/06–12、DOCX、配置删除后本地PDF/ZIP、允许拒绝CORS及完整图谱三项，原axe不过滤。日志 `.qa-main-a10-b01-regression.log`。
+
+结合root候选各自零缓存全仓门禁与责任边界复审、main官方生产audit172依赖/全severity0、smoke10检查/HTTP3组合22calls exit0，QA1-A10与QA1-B01正式 **PASS / REVIEWED / MERGED / CLOSED**。Docker/Linux与人工读屏仍NOT RUN，不由此范围推出可公开发布；最新主线最终五阶段零缓存、完整Chromium及跨浏览器仍须执行。
