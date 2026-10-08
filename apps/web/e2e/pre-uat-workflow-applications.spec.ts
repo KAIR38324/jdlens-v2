@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const APP_ID = "a0000018-0000-4000-8000-000000000018";
 const COMPANY = "Luna 合成投递";
+const CALENDAR_DATE_LABEL = /^\d{4}-\d{2}-\d{2}：设定下一步$/;
 
 async function seedApplication(page: Page) {
   const now = new Date().toISOString();
@@ -106,6 +107,17 @@ async function tabUntil(page: Page, target: string) {
   throw new Error(`Tab traversal did not reach ${target}`);
 }
 
+async function firstVisibleCalendarDate(page: Page) {
+  const button = page.getByRole("grid", { name: "投递日历" })
+    .getByRole("button", { name: CALENDAR_DATE_LABEL }).first();
+  await expect(button).toBeVisible();
+  const label = await button.getAttribute("aria-label");
+  if (!label || !CALENDAR_DATE_LABEL.test(label)) {
+    throw new Error(`Visible calendar date button has unexpected accessible name: ${label ?? "<missing>"}`);
+  }
+  return { button, date: label.slice(0, 10), label };
+}
+
 test("T18: calendar next step is shared across views and refresh without duplicate events", async ({ page }) => {
   await page.goto("/app");
   await seedApplication(page);
@@ -113,8 +125,8 @@ test("T18: calendar next step is shared across views and refresh without duplica
   await expect(page.getByLabel("搜索投递")).toBeVisible();
 
   await page.getByRole("tab", { name: "日历" }).click();
-  const date = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
-  await page.getByRole("button", { name: `${date}：设定下一步` }).focus();
+  const { button, date } = await firstVisibleCalendarDate(page);
+  await button.focus();
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog", { name: `设定下一步（${date}）` });
   await dialog.getByRole("combobox", { name: "投递" }).selectOption(APP_ID);
@@ -137,7 +149,7 @@ test("T18: calendar next step is shared across views and refresh without duplica
   expect(stored.events.filter((event) => event.type === "follow_up" && event.title === "设定下一步：interview")).toHaveLength(1);
 });
 
-test("T30: keyboard-only calendar next-step creation persists the application event", async ({ page }) => {
+test("T30: keyboard calendar next-step creation persists the application event", async ({ page }) => {
   await page.goto("/app");
   await seedApplication(page);
   await page.goto("/app/applications");
@@ -145,8 +157,8 @@ test("T30: keyboard-only calendar next-step creation persists the application ev
 
   await page.getByRole("tab", { name: "日历" }).focus();
   await page.keyboard.press("Enter");
-  const date = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
-  await tabUntil(page, `${date}：设定下一步`);
+  const { date, label } = await firstVisibleCalendarDate(page);
+  await tabUntil(page, label);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog", { name: `设定下一步（${date}）` })).toBeVisible();
 
