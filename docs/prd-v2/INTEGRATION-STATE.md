@@ -56,7 +56,7 @@
 
 ## 3. 当前工作树与所有权
 
-本节原表为接管时的历史登记；**最新有效所有权见日志末段**。当前共34棵树，已交付作者不得按原表恢复旧树写入。
+本节原表为接管时的历史登记；**最新有效所有权见日志末段**。当前共35棵树，已交付作者不得按原表恢复旧树写入。
 
 | 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
 |---|---|---|---|---|---|---|
@@ -1120,3 +1120,7 @@ main源码b6e0c67、运行HEADd95c38d，安全补丁与图谱生产组合重新b
 
 - T16/T17测试候选b37f773，root组合ba5c82b独立强制全仓check五阶段9/16/16/9/8全0cached/exit0（Web527/API112/contract67），独立真实HTTP2复合test/5calls、build:e2e exit0；实际browser2/2 exit0（19.5s、默认60s/retry0），JSON expected2/unexpected0/flaky0/skipped0。全部原Resume/JD字节结构未动、三partial显式恢复、逐条编辑拒绝恢复/刷新后真实快速双click只建一完整版本。只四自有文件、冻结/生产/旧tests零改，已以4d825d3接收到main；main同生产build浏览器直接2项进行中。不是合成Provider对应真实厂商连通声明。
 - T27/T29测试作者397c7c8在完整有效两轮（29.0s/24.9s）均T27绿、T29唯一offline configured AI按钮disabled软红；所有SW/四视图/事件/APIattempt0/task无新增/刷新联网raw相等硬断言完成。按有限影响登记QA1-B02（离线交互提示/按钮未禁用），不升级为已证明的数据/外传故障；root独立复现及不同生产作者修复尚待。第二轮物理trace保存temp，第一轮被Playwright正常覆盖只存日志，不伪称两轮trace。没有全项目PASS。
+
+- T16/T17 main4d825d3直接2/2 exit0（20.9s）；root已独立满足候选有限语义/零缓存/真实HTTP/UI/main闭环，最终全Chromium仍会覆盖。
+- B02 root组合0aab286独立原offline两条 **1绿1红/exit1（25.7s）**：T27真实晚applicationEvents.put回滚绿，T29唯一disabled软红；末尾offline-completed附件实际到达（资源89e49bb1586bf35e539ab37b17abcde623776c48），0APIattempt/task不增/13stores刷新联网深等全部硬完成。确认B交互缺陷，原断言不削弱；独立生产修复在新第35树C:/Users/KAIR/Desktop/JDLENS-V2-qa1-b02 / codex/qa1-b02-offline-jd / clean基线0aab286 / frozenoffline exit0，交已结束A10的/root/fix_t19独占Web JD详情与有限自有测试报告。原offline作者6927eda clean停止，root独立复审树不共写；禁止旧红测/契约/API/lock/config/state变更或自裁合并。
+- root主线2f5edba当前独占3100/4010，已list确认Chrome/Edge实际channel复用22项（每种11，含完整新context图谱/真实CORS/DOCX/保存/CAS/quota/离开/PDF/清空），真实执行中；不是仅list PASS。跨浏览器后仍需最终改动组合全项目门禁。目标active，未push/部署/发布。
