@@ -81,6 +81,21 @@ async function readApplication(page: Page) {
   }, APP_ID);
 }
 
+async function tabUntil(page: Page, target: string) {
+  for (let count = 0; count < 120; count += 1) {
+    const focused = await page.evaluate(() => {
+      const active = document.activeElement as HTMLElement | null;
+      if (!active) return [];
+      const labels = (active as HTMLInputElement).labels;
+      return [active.getAttribute("aria-label"), active.textContent?.trim(), ...(labels ? Array.from(labels, (label) => label.textContent?.trim()) : [])]
+        .filter((value): value is string => Boolean(value));
+    });
+    if (focused.some((value) => value === target || value.includes(target))) return;
+    await page.keyboard.press("Tab");
+  }
+  throw new Error(`Tab traversal did not reach ${target}`);
+}
+
 test("T18: calendar next step is shared across views and refresh without duplicate events", async ({ page }) => {
   await page.goto("/app");
   await seedApplication(page);
@@ -110,4 +125,30 @@ test("T18: calendar next step is shared across views and refresh without duplica
   stored = await readApplication(page);
   expect(stored.nextStepAt?.slice(0, 10)).toBe(date);
   expect(stored.events.filter((event) => event.type === "follow_up" && event.title === "设定下一步：interview")).toHaveLength(1);
+});
+
+test("T30: keyboard-only calendar next-step creation persists the application event", async ({ page }) => {
+  await page.goto("/app");
+  await seedApplication(page);
+  await page.goto("/app/applications");
+  await expect(page.getByLabel("搜索投递")).toBeVisible();
+
+  await tabUntil(page, "日历");
+  await page.keyboard.press("Enter");
+  const date = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+  await tabUntil(page, `${date}：设定下一步`);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: `设定下一步（${date}）` })).toBeVisible();
+
+  await tabUntil(page, "投递");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await tabUntil(page, "保存");
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByRole("status").filter({ hasText: "已设定下一步" })).toBeVisible();
+  const stored = await readApplication(page);
+  expect(stored.nextStepAt?.slice(0, 10)).toBe(date);
+  expect(stored.nextStepType).toBe("follow_up");
+  expect(stored.events.filter((event) => event.type === "follow_up")).toHaveLength(1);
 });
