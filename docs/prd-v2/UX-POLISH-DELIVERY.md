@@ -1,6 +1,6 @@
 # UX 专项生产候选交付
 
-日期：2026-10-09。状态：**CANDIDATE / 待独立复审**；本文不作集成 PASS、合并或发布裁决。
+日期：2026-10-10（初轮及 R1/R2 为 2026-10-09）。状态：**CANDIDATE / 待独立复审**；本文不作集成 PASS、合并或发布裁决。
 
 ## 身份与范围
 
@@ -9,7 +9,8 @@
 - 起点：`11d7c8004a5fe2998804fbded93c77a3a4eb34ea`。
 - 生产及自有单测提交：`b90fe9f48f9d16564c84d81b3e82a5fe85f1ec76`。
 - 有限 R1 生产增量：`9626ea0e260d5d107b9fcc613d42fa2ac27d6363`；详见文末。
-- 当前 R2 生产增量：`bf199fc1e02c3973faf26209e0abba0397491944`；撤回 Preview 的首绘测量预防与 R1 unscale，保留手机 R1。此前相应测量说明为历史候选，不代表最终实现。
+- R2 生产增量：`bf199fc1e02c3973faf26209e0abba0397491944`；撤回 Preview 的首绘测量预防与 R1 unscale，保留手机 R1。
+- 当前 R3 生产及自有单测增量：`023b7de92efc577826818f4d87db955b7b2cb3d0`；ZoomedSheets 完整恢复原生产，稳定 gutter 限定普通页面，Dialog 使用实际 gutter 判断。此前相应纸张预防及 SSR 单测说明为历史候选，不代表最终实现。
 - 写入仅为 `apps/web/**` 与本报告。未升级依赖，未改冻结契约、API、domain、local-data、contract-client、extension、锁文件、旧测试断言或主持人记录。
 
 实现前分块阅读 AGENTS、PRD、Frontend TRD、契约冻结报告、批准的 D1 视觉规则与 RS2 UX 规则；交付时只读核对主持手册和集成状态。路由/layout/loading 变更依据安装的 Next **16.3.8** 文档：layouts-and-pages、loading、linking-and-navigating、use-link-status、use-router。库页历史项使用官方 `router.bfcacheId`，没有改写 Next 私有 history 状态。
@@ -25,18 +26,18 @@
 | 24 母版长库 scrollY900 时主导航和辅助导航均滚出视口 | 桌面侧栏 sticky、固定视口高度，主导航内部可滚；main 加 min-w-0，移动底栏和 toast 纳入 safe-area 留位。 |
 | 简历库 master 筛选→预览→浏览器返回，筛选变 all、scroll2045 变 0 | 按原历史项缓存 query/type/archive/scroll 四类轻量 UI 状态，最多 20 项；返回等本地读取和搜索 debounce 结果稳定后恢复位置。文档刷新清空缓存，不缓存实体、正文或 Key。 |
 | reduce 模式下定位动作仍多帧平滑滚动 | 去掉 html 全局 smooth；明确定位动作读取当前 reduce 偏好，使用 auto/smooth。CSS reduce 停止动画、过渡和平滑滚动，路由 WAAPI 也跳过或即时取消。 |
-| Dialog 打开后背景 wheel 使 scrollY1198 到 1898 | 开启时计数锁定 root/body overflow，保留 scrollbar gutter；旧引擎补偿宽度。最后一个弹窗关闭时准确还原原内联样式，焦点进入/返回 preventScroll。 |
+| Dialog 打开后背景 wheel 使 scrollY1198 到 1898 | 开启时计数锁定 root/body overflow；实际有 stable gutter 时沿用，无预留时按实际 scrollbar 宽度补偿。最后一个弹窗关闭时准确还原原内联样式，焦点进入/返回 preventScroll。 |
 
 其他一致性处理：
 
 - 页面抵达提供 140ms、仅透明度的反馈；不延迟导航、不加 pathname key、不重挂载页面，也不在输入时重播。导航 pending 点只延迟显示 120ms，导航本身不延迟。
 - Dialog/toast 进入为 140–160ms，微小 4px 位移仅用于这些局部反馈；弹窗自身可滚动、层级高于编辑器。按钮 busy 提示放在原按钮内部，保存状态预留宽度。
 - RS2 工作台用 flex 分配真实剩余高度，toolbar/提示占实际空间，三个 pane 独立滚动；移动工具栏两行稳定布局。保留原模板、密度、打印/PDF 引擎及业务操作。
-- 初次 fit 测量移到 layout effect；ZoomedSheets SSR/首绘至少预留一整页 A4/Letter 高度，后续由 ResizeObserver 测量。**这些是源码风险预防，不是已验证的基线可见纸张缺陷**；audit 本轮纸宽保持 448.99px。
+- Workbench 初次 fit 测量使用 layout effect。Preview fit/default measurement caller 与 ZoomedSheets 完整沿用原生产；最初新增的纸张 SSR 高度和 ZoomedSheets layout effect 已在 R2/R3 撤回。**本轮没有已验证的基线可见纸张缺陷**；audit 基线纸宽保持 448.99px。
 - Dialog 的 onClose/dismissible 使用最新 ref，避免父组件重渲染触发焦点清理。这也是预防性稳定处理；独立基线逐键输入、焦点和返回用例原本通过，不能称其为已复现缺陷。
 - 总览底部按已实现的投递/面试导航说明；侧栏仅展示 v2.0.0，移除历史开发里程碑 M4。
 
-## 作者验证
+## 初轮作者验证（历史候选）
 
 | 检查 | 实际结果 |
 | --- | --- |
@@ -55,7 +56,7 @@
 
 ## 复审边界与停止点
 
-作者浏览器/E2E/截图：**NOT RUN**，固定 3100/4010 始终由独立 audit/主持人独占。独立基线最终 9 项为 6 红 / 3 绿；候选实际浏览器结果、三视口/键盘/保存/CAS/离开/后退/hash/打印/PDF 回归及必要截图由主持人隔离 review 树完成，本文不提前记绿。
+初轮与 R1/R2 作者浏览器/E2E/截图：**NOT RUN**，固定 3100/4010 当时由独立 audit/主持人独占。独立基线最终 9 项为 6 红 / 3 绿；候选实际浏览器结果、三视口/键盘/保存/CAS/离开/后退/hash/打印/PDF 回归及必要截图由主持人隔离 review 树完成。R3 仅按主持人授权运行下述三组限定的旧用例对照，不代替最终独立复审。
 
 生产候选保持未保存离开确认、CAS、错误和真实保存状态，未写入业务存储规则。UI 记忆仅当前文档内有效，刷新后按本地真实数据重新读取。没有真实用户数据、Key、付费 Provider、push、合并、部署或发布。
 
@@ -84,3 +85,29 @@ R1 代码与报告提交后再次停止写入，保持干净候选，不自行�
 R2 仅一个生产文件（3 行增加、4 行删除）；未触及 ZoomedSheets/Workbench、模板、算法、PDF engine、共享包或任何测试。作者 Web lint/typecheck、47 文件/540 tests、正常 production build、diff-check 均 exit 0，禁止路径和旧断言零 diff。ignored 日志 `ux-polish-r2-{test,build}.log` 保留；没有移用初候选全仓 0 cached 结果，也没有重复浏览器。两条旧用例、后续完整 RS3/9 UX 与最终无缓存门禁由主持人重新构建后独立复核。
 
 R2 代码和报告提交后再次停写，保持干净候选，等待有限独立裁决。
+
+## 有限 R3：预览宽度与弹窗实际 gutter（2026-10-10）
+
+主持人正确重建 R2 后的 17 项结果仍为 **16 通过 / 1 失败**：portfolio-folio 多页 PDF 一致性已通过，旧双语镜像第三页右栏长度再次为 18（原断言 >20），9 UX 均通过。证据位于主持人 review 树 `temp/ux-review-r2`。本轮继续只处理这两条原分页/PDF 回归，不扩展引擎、纯分页算法、模板或密度规则。
+
+主持人释放 3100/4010，明确授权作者最多三组、只运行原 `rs3-templates.spec.ts` 的“同衡双语镜像”及“同衡与作品辑多页真实”两条用例；每组均正确 `build:e2e` 后执行原断言，未改旧测试、skip、超时、配置或增加模糊场景。三个有效对照如下：
+
+| 有效对照 | 唯一生产对照变量 | 实际结果 |
+| --- | --- | --- |
+| 组 1 | ZoomedSheets 从 layout effect 恢复 useEffect，其余首绘预留仍在 | 1 通过 / 1 失败，12.3s；双语第三页右栏仍 18，多页真实 PDF 通过 |
+| 组 2 | ZoomedSheets 整体恢复 `11d7c800` 原实现（包括首次高度、依赖和 flex 属性） | 1 通过 / 1 失败，12.1s；双语仍 18，PDF 通过 |
+| 组 3 | 保持组 2，仅撤去 html 全局 stable gutter | 2 通过 / 0 失败，10.0s；JSON expected 2 / unexpected 0 / skipped 0 / flaky 0 / errors [] |
+
+组 1/2 阴性表明只撤回测量生命周期/SSR 预留不足以关闭该回归；组 3 的有限对照支持**全局 gutter 改变预览可用宽度，影响其既有 fit/视觉尺度测量**的判断。没有把这一结果推演为全面纸张缺陷修复，也没有调 fit 数值迎合断言。先前怀疑的纸张首绘风险未获可见基线实证，故 ZoomedSheets 最终完整恢复原实现，`git diff 11d7c800 -- ZoomedSheets.tsx` 为零。
+
+最终代码依主持人限定收口：普通工作台继续使用 stable gutter；RouteSurface 根据**当前 pathname**标记独立 Preview，CSS `html:has(.jd-route-preview)` 仅对它使用 auto gutter，加载与 ready 同范围，不受 Next 保留的旧页面子树影响。不增加 key、不重挂载、不修改预览 fit、测量 caller 或分页事实。Dialog 读取 `getComputedStyle(root).scrollbar-gutter`，实际未预留且 scrollbarWidth >0 时补 paddingRight，关闭后精确还原；不再用 CSS.supports 误认为支持即已启用。背景滚动锁、原位置和焦点行为保留。
+
+最终范围撤回了作者自己新增的 A4/Letter SSR 高度两项单测，因为对应预防已经撤回；新增 auto/stable 两项实际 gutter 单测，即使 CSS.supports 返回 true，auto 仍需要真实宽度补偿。自有有限测试仍为 2 文件 / 9 项，全 Web 仍为 47 文件 / 540 项；没有修改旧回归测试或独立 9 UX 的纸张宽高断言。
+
+三个有效组的 build/browser/JSON 日志在作者工作树根 `ux-polish-r3-group{1,2,3}-{build,browser,result}.log`，各组 test-results、原失败 trace/error-context 和纸张截图在 `temp/ux-r3-group{1,2,3}/test-results`，均为 ignored 本地证据。组 1 首次命令的 reporter 参数曾被 PowerShell 逗号解析，执行前报 `Cannot find module 'list json'`；正确引用后才运行有效组 1。该错误单列 `ux-polish-r3-group1-reporter-argument.log`，没有执行测试，不计产品失败或第四组。
+
+三组作者对照结束后检查 3100/4010 listener 数量为 0，并已交还主持人；不再运行第四组。最后的限定 Preview CSS 与实际 Dialog 补偿没有继续作者浏览器测试，须由主持人正确重建后独立验证两条旧用例、完整 RS3/9 UX、横向几何阴性 probe 和最终全仓无缓存门禁。组 3 的 2/2 不能移作最终候选浏览器结论。
+
+R3 代码提交为 `023b7de92efc577826818f4d87db955b7b2cb3d0`，5 文件 37 行增加 / 35 行删除。作者最终范围的自有 9 项、Web lint/typecheck、47 文件/540 tests、正常 production build、contracts:check、diff-check 均 exit 0；构建编译、类型和 19/19 页面生成通过，契约 12 APIs / 107 schemas / 118 fixtures 及 2.0.0 breaking baseline 不变。ignored 日志 `ux-polish-r3-{test,build,contract}.log` 保留。没有移用初候选全仓 0 cached 结果。无共享包、锁、旧断言、业务规则、真实用户数据、Key、付费调用、push、merge 或发布。
+
+代码与本报告提交后停止全部写入，工作树保持干净，端口已释放，等待主持人独立复审；生产作者不裁决 PASS、不合并。
