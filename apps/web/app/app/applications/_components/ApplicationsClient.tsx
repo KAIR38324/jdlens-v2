@@ -1,5 +1,7 @@
 "use client";
 
+import { PageSkeleton } from "../../_components/PageSkeleton";
+
 /**
  * F10 投递管理主控：一份共享 ApplicationQuery 驱动表格/看板/日历/统计四个
  * 视图（F10-AC01：切换视图不改变记录集）；所有状态变更都经过领域命令
@@ -762,21 +764,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   // ------------------------------------------------------------------
 
   if (loading) {
-    return (
-      <div className="mx-auto max-w-7xl px-4 py-10 md:px-6" aria-busy="true">
-        <span className="jd-skeleton h-8 w-48" />
-        <div className="mt-6 flex gap-2">
-          <span className="jd-skeleton h-9 w-40" />
-          <span className="jd-skeleton h-9 w-24" />
-          <span className="jd-skeleton h-9 w-24" />
-        </div>
-        <div className="mt-6 grid gap-2">
-          <span className="jd-skeleton h-10 w-full" />
-          <span className="jd-skeleton h-10 w-full" />
-          <span className="jd-skeleton h-10 w-full" />
-        </div>
-      </div>
-    );
+    return <PageSkeleton kind="applications" />;
   }
 
   if (loadError) {

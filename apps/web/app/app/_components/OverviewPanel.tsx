@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import type { Resume } from "@jdlens/contract-client/generated";
 import { getBusinessGateway } from "../_lib/runtime";
 import { ContinuePanel } from "../../_components/ContinuePanel";
+import { PageSkeleton } from "./PageSkeleton";
 
 /**
  * Workbench overview (F01/F04): real counts from the local gateway only —
@@ -17,6 +18,13 @@ export function OverviewPanel() {
     archived: number;
     lastBackupAt: string | null;
   } | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [continueReady, setContinueReady] = useState(false);
+  const [retryToken, setRetryToken] = useState(0);
+  const handleContinueSettled = useCallback((successful: boolean) => {
+    setContinueReady(true);
+    if (!successful) setLoadError("上次任务读取失败");
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -40,20 +48,25 @@ export function OverviewPanel() {
         });
       })
       .catch(() => {
-        if (!cancelled) setStats(null);
+        if (!cancelled) setLoadError("本地统计读取失败");
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [retryToken]);
+
+  const loading = !loadError && (!stats || !continueReady);
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-10">
+    <>
+      {loading ? <PageSkeleton kind="overview" /> : null}
+      {loadError ? <div className="mx-auto max-w-5xl px-6 py-10"><p className="jd-eyebrow">Overview</p><h1 className="mt-2 font-display text-2xl font-semibold tracking-tight">总览</h1><div className="jd-alert mt-6" data-tone="danger" role="alert"><span className="jd-alert__label">{loadError}</span><p>数据仍在本设备上，未被修改。请重新读取。</p></div><button type="button" className="jd-btn jd-btn--secondary mt-4" onClick={() => { setStats(null); setContinueReady(false); setLoadError(null); setRetryToken((value) => value + 1); }}>重试</button></div> : null}
+    <div className="mx-auto max-w-5xl px-6 py-10" hidden={loading || !!loadError}>
       <p className="jd-eyebrow">Overview</p>
       <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight">总览</h1>
 
       <div className="mt-6">
-        <ContinuePanel />
+        <ContinuePanel onSettled={handleContinueSettled} retryToken={retryToken} />
       </div>
 
       <dl className="mt-8 grid gap-px overflow-hidden rounded-[var(--radius)] border border-hairline bg-hairline sm:grid-cols-3">
@@ -74,9 +87,9 @@ export function OverviewPanel() {
       </dl>
 
       <p className="mt-4 text-sm text-ink-soft">
-        {stats?.lastBackupAt
+        {stats ? stats.lastBackupAt
           ? `上次本地备份：${new Date(stats.lastBackupAt).toLocaleString("zh-CN")}`
-          : "还没有本地备份。建议完成母版后导出一份备份文件。"}
+          : "还没有本地备份。建议完成母版后导出一份备份文件。" : ""}
       </p>
 
       <div className="mt-8 flex flex-wrap gap-3">
@@ -98,8 +111,9 @@ export function OverviewPanel() {
       </div>
 
       <p className="mt-10 text-xs text-ink-soft">
-        投递追踪与面试准备属于后续里程碑（M3+），入口到时会出现在这里；现有数据始终留在本设备。
+        投递追踪与面试准备可从主导航进入；现有数据始终留在本设备。
       </p>
     </div>
+    </>
   );
 }

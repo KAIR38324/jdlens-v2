@@ -66,12 +66,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-16 z-[60] flex flex-col items-center gap-2 px-4 md:bottom-6">
+      <div className="jd-toast-stack pointer-events-none fixed inset-x-0 z-[600] flex flex-col items-center gap-2 px-4">
         {toasts.map((toast) => (
           <div
             key={toast.id}
             role={toast.tone === "danger" ? "alert" : "status"}
-            className="jd-alert pointer-events-auto flex max-w-md items-center gap-3"
+            className="jd-toast jd-alert pointer-events-auto flex max-w-md items-center gap-3"
             data-tone={toast.tone}
           >
             <span className="text-sm">{toast.message}</span>

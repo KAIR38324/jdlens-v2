@@ -1,5 +1,7 @@
 "use client";
 
+import { PageSkeleton } from "../../../_components/PageSkeleton";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -396,15 +398,7 @@ export function WizardClient() {
   }, [gateway, corrupt, reloadResumable, toast]);
 
   if (phase === "loading") {
-    return (
-      <div className="mx-auto max-w-3xl px-6 py-16" aria-busy="true">
-        <span className="jd-skeleton h-8 w-64" />
-        <span className="jd-skeleton mt-6 h-40 w-full" />
-        <p className="mt-6 text-sm text-ink-soft" role="status">
-          正在检查可恢复的草稿…
-        </p>
-      </div>
-    );
+    return <PageSkeleton kind="wizard" />;
   }
 
   if (phase === "choosing") {

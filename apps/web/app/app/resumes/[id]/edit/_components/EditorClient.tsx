@@ -1,5 +1,7 @@
 "use client";
 
+import { PageSkeleton } from "../../../../_components/PageSkeleton";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -331,15 +333,7 @@ export function EditorClient() {
   // ------------------------------------------------------------------
 
   if (loadState === "loading") {
-    return (
-      <div className="mx-auto max-w-6xl px-6 py-10" aria-busy="true">
-        <span className="jd-skeleton h-8 w-72" />
-        <div className="mt-8 grid gap-6 lg:grid-cols-2">
-          <span className="jd-skeleton h-96 w-full" />
-          <span className="jd-skeleton hidden h-96 w-full lg:block" />
-        </div>
-      </div>
-    );
+    return <PageSkeleton kind="editor" />;
   }
 
   if (loadState === "not-found" || loadState === "error") {

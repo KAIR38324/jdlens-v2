@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 
 /**
@@ -24,13 +24,18 @@ export function NavLink({
     <Link
       href={href}
       aria-current={isActive ? "page" : undefined}
-      className={`block border-t-2 px-4 py-2.5 text-center text-sm transition-colors duration-150 md:border-t-0 md:border-l-2 md:py-2 md:text-left ${
+      className={`jd-nav-link relative block border-t-2 px-4 py-2.5 text-center text-sm transition-colors duration-150 md:border-t-0 md:border-l-2 md:py-2 md:text-left ${
         isActive
           ? "border-accent bg-paper font-medium text-ink"
           : "border-transparent text-ink-soft hover:border-ink-soft hover:text-ink"
       }`}
     >
-      {label}
+      {label}<PendingHint />
     </Link>
   );
+}
+
+function PendingHint() {
+  const { pending } = useLinkStatus();
+  return <span className="jd-nav-hint" data-pending={pending || undefined} aria-hidden="true" />;
 }

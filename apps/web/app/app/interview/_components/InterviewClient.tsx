@@ -1,5 +1,7 @@
 "use client";
 
+import { PageSkeleton } from "../../_components/PageSkeleton";
+
 /**
  * F11 面试准备主界面（/app/interview）：上下文栏 + 三个标签页
  * （题库 / 自我介绍 / 模拟面试），共享同一份 JD/简历/投递上下文
@@ -229,13 +231,7 @@ export function InterviewClient({
   // ------------------------------------------------------------------
 
   if (loading) {
-    return (
-      <div className="mx-auto max-w-6xl px-6 py-10" aria-busy="true">
-        <span className="jd-skeleton h-8 w-64" />
-        <span className="jd-skeleton mt-8 h-24 w-full" />
-        <span className="jd-skeleton mt-4 h-96 w-full" />
-      </div>
-    );
+    return <PageSkeleton kind="interview" />;
   }
 
   if (loadError) {

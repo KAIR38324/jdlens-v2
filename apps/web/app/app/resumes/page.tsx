@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { ResumesClient } from "./_components/ResumesClient";
+import { ResumesRoute } from "./_components/ResumesRoute";
 
 export const metadata: Metadata = {
   title: "简历资产库",
 };
 
 export default function ResumesPage() {
-  return <ResumesClient />;
+  return <ResumesRoute />;
 }
