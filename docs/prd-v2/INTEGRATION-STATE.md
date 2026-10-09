@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新时间：2026-10-09。集成负责人：本对话 `/root`。历史记录完整保存在 [集成历史归档](INTEGRATION-STATE-ARCHIVE-2026-10-09.md)，不得据归档中的旧任务、未勾选项或旧写权重启已关闭工作。
+更新时间：2026-10-10。集成负责人：本对话 `/root`。历史记录完整保存在 [集成历史归档](INTEGRATION-STATE-ARCHIVE-2026-10-09.md)，不得据归档中的旧任务、未勾选项或旧写权重启已关闭工作。
 
 ## 0. 权威、角色与恢复协议
 
@@ -43,7 +43,7 @@
 | uat-a01-review | detached / 56da57f | 历史只读；保留两条 uat-a01-host/jd-page 探针 |
 | uat-a01-sse-cors | codex/uat-a01-sse-cors / 56da57f | 已合入主线的历史只读树；clean |
 
-浏览器固定 3100/4010 由 root 串行调度，当前已释放给生产作者作最多3组、仅双语/多页PDF两原例的正确build:e2e对照；交候选停写后释放给root独立复审。测试作者仍停写，其他树不得并发占端。作者无长期试用服务启动权。managed UX 作者/复审树已附着本对话；测试树通过 Git worktree 建立。
+浏览器固定 3100/4010 由 root 串行调度；作者三组有限对照已结束并交回root，正在最后非browser候选整理。测试作者仍停写，其他树不得并发占端。作者无长期试用服务启动权。managed UX 作者/复审树已附着本对话；测试树通过 Git worktree 建立。
 
 ## 3. 已完成基线和当前剩余边界
 
@@ -87,6 +87,7 @@
 - root原生产对照同一RS3双语用例1/1PASS（8.2s）；正确build:e2e、同端口/视口/旧断言，基线apps/web/app与11d7零diff。故本轮候选直接回归确未达到原门槛，不能当无关旧阻塞。证据temp/ux-review-rs3-baseline；实验结束已精确restore HEAD全部apps/web/app，review源树clean，只有ignored evidence/build。生产作者在有限返修，root继续保持浏览器端口所有权。
 - R1 clean候选03bf745（增量9626ea0）：Preview caller沿用Workbench现有measurementScale=1抵消视觉缩放，手机按钮nowrap/不收缩/紧凑32px；仅2生产文件，不改模板/分页算法/旧tests。root复审增量、正确build:e2e后组合8bca33ec7a809daef151e9821889dd4648d7eb02重跑全RS3+9UX **17项16PASS/1FAIL（44.5s）**。原双语右栏、其他十五模板矩阵/Letter/A4/可提取PDF以及9UX通过；唯一原rs3:645作品辑PDF页数预览4/导出3（664断言）失败。不是最终PASS，R1全仓门禁尚未重跑；证据temp/ux-review-r1。root第二次返修仅锁此直接PDF一致性回归，生产作者继续本树非browser，端口root；不得弱断言/增加skip/扩大模板业务修改。手机动作截图已确认横排、全部动作可见且无页面横溢。
 - R2 clean候选cce3a89（bf199fc）收回Preview未实证fit layout effect与unscale，保留loading/reduce及手机；root独立正确build后组合1bb65f65648b32f563cb46afbf369b3bc9320ac2全RS3+9UX **17项16PASS/1FAIL（44.0s）**：作品辑PDF已通过，原双语第三页right18重新失败；其他16通过。证据temp/ux-review-r2，未改原断言，未合主线，最终强制门禁待。root明确释放无listener的3100/4010给作者，最多3组两原例有限对照（双语、同衡/作品辑多页真实PDF），先核shared ZoomedSheets layoutEffect setState提前flush父fit/fonts的时序；可收回未实证预防，不能动模板/purepaginate/engine/旧tests，不能人工补页/删事实。若收回SSR预防，相应作者新增2个SSR单测可随范围撤回且报告，原独立9UX几何断言仍只读。作者不能自裁，clean候选和释放端口后root独立重跑。
+- 作者有效三组已结束：仅恢复Zoomed lifecycle1绿1红/12.3s；完整Zoomed原组件（与11d7零diff）1绿1红/12.1s；完整Zoomed原组件且只去掉全局gutter，两原例2/2绿/exit0（10.0s、0unexpected/skip/flaky/errors）。前三组证据保全作者temp/ux-r3-group{1,2,3}。对照支持全局gutter缩窄Preview使其原视觉measure尺度改变，不能把layout生命周期称唯一根因。作者已交回浏览器端口，仅非browser收口候选：普通html stable、RouteSurface明确当前预览path class使预览loading/ready用原auto gutter（不误匹配Next隐藏缓存）、Dialog依实际computed gutter/padding补偿；撤回未实证Zoomed/SSR两自有测试，补实际auto/stable宽度锁两单测，不改旧断言/模板/算法/engine。最终clean候选/root独立原17+横向几何/最终门禁仍待，不自裁PASS。
 
 ### 下一步与完成门槛
 
