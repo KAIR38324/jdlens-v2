@@ -1,6 +1,6 @@
 # UX 专项独立集成复审
 
-日期：2026-10-10。裁决：**R3候选 PASS / REVIEWED / MERGED；主线完整回归有2项未过，有限R4待独立复审**。主持人 `/root` 独立复审；生产R4已交clean停写，测试作者只修指定测试初始化前提。
+日期：2026-10-10。裁决：**R4候选 PASS / REVIEWED / 可本地合并；持续目标待主线最终验收**。主持人 `/root` 独立复审；生产/测试作者均已交clean停写。
 
 这轮关闭了六个实际复现的体验问题：加载结构突然变换、总览内容下移、长页导航滚出视口、预览返回丢失上下文、弹窗背景继续滚动，以及减少动效设置下仍持续平滑滚动。保留现有纸/墨/朱砂风格；导航只提供 140ms 透明度反馈，不等待动效完成，不重挂载内容或重播输入。
 
@@ -72,3 +72,13 @@ T14旧URL导入失败准确为`full-qa-real-import-url.spec.ts:156`读取jds的n
 原`m3-perf`双页PDF warm P95为285ms，原门槛250ms；十二样本415/270/249/282/246/252/246/251/285/251/249/283。计时开始于Dialog footer click之前；整面板160ms/4px入场移动可能增加点击几何稳定等待。生产R4候选7c6af18、代码4da3378仅CSS2+/1−改Dialog为纯透明度反馈，保留Toast局部位移及焦点/锁/业务；没有改PDF算法、模板、旧测试或门槛。root已读精确diff，作者Web540/lint/type/正常build通过只作证据输入，改后性能与最终门禁待独立验证。DOM P95 12.3ms/1000投递34.1ms已达原预算，其余9UX、8RS3、T19/T28及真实API/备份核心流程均通过。
 
 R4须clean候选精确复审、正确E2E构建有限重放、独立强制0cache及契约串行门禁，通过后分别合入main，再主线完整门禁/181项/正常构建/clean交付；不得移用R3门禁宣称新代码目标完成。
+
+## R4 独立裁决
+
+生产clean候选`7c6af18ddb59cd0e2c3d7a642ff3b22f46aed9ac`（代码4da3378）与测试clean候选`3b8bd3b131b9e5d961313ecaab338235c40775cf`，由root审读完整增量后在独占review树组合为`731f167ab2aa7c1b05e974d9b3bb9047c438109b`。增量严格限定globals.css、旧spec的prepare/rows及两作者自有报告；旧spec其余全部内容经换行归一逐字相等，所有五个业务test body未改，原9UX SHA不变，337冻结tree与11d7c800相同，API/共享包/扩展/锁/配置零diff。
+
+root串行contracts:check PASS；在精确731f167上完整TURBO_FORCE=true pnpm run check exit0，五阶段9/16/16/9/8全部0cached，Web47文件540、API112/契约67及全部其他包通过。正确build:e2e exit0后，4文件24项全部普通PASS，63.396s，0unexpected/skip/flaky/errors[]：原5条真实文件/URL导入、原2条DOM/PDF性能、原8条RS3及9条独立UX。原T14完整成功，原PDF预算P95 **76ms≤250**（十二样本174/50/76/56/48/52/49/52/66/66/67/64），DOM P95 12.4ms≤100；十五模板、A4/Letter、双语续栏、作品辑及Preview/PDF页数/事实一致全部通过。没有改变预算、业务断言、skip或timeout。
+
+root另从candidate TypeScript AST提取真实rows函数并固定spec SHA `76FCCE18B871BF93C6907126856827E802738A26427E0B96CAF7529671640699`，在实际Chromium隔离合成origin独立验证缺库失败且未创建、缺表失败/现有记录原样、inventory/open之间删除传播AbortError且未重建，exit0。仅为helper阴性证据，正式suite计数为0；不混入24或181。首轮root probe匹配custom错误消息失败，实际非runner错误只有Received state；源码/log原件保全后只修自有错误文字匹配，生产和原断言未动。
+
+原件统一保存在review树`temp/ux-review-r4`，包括check/contract/e2e-build/browser/result、readonly-inspection-result及首轮probe源码/log。测试结束review731f167 clean/diffcheck0，旧9UX SHA及冻结/禁区再次核验不变。root独立裁决两有限候选 **PASS / REVIEWED / 可本地合并**；原主线181项首轮失败证据继续保留，最终main完整检查、浏览器和正常构建仍待，goal仍ACTIVE。

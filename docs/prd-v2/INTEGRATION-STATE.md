@@ -30,7 +30,7 @@
 | 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 2fe1b8d之后记录 | R3强制门禁PASS；首轮完整181项有2unexpected，有限R4待独立复审 |
 | ux-polish | codex/ux-polish / 7c6af18 | R4仅Dialog透明度入场候选，代码4da3378；clean/停写，待root独立复测 |
 | ux-stability-tests | codex/ux-stability-tests / 3b8bd3b | R4仅旧URL导入prepare/rows及自有报告；clean/停写，待root独立全链复测 |
-| ux-polish-review | codex/review-ux-polish / 731f167 | root 独占R4组合clean；精确边界/冻结核验、串行contracts及全仓0cache已PASS，正确E2E构建中 |
+| ux-polish-review | codex/review-ux-polish / 731f167 | root R4精确组合clean；边界/冻结/串行contracts/全仓0cache/24真实浏览器均PASS，独立可合并 |
 | pre-uat-luna-api | codex/pre-uat-luna-api / 935010d | 历史只读；clean |
 | pre-uat-luna-suite | codex/pre-uat-luna-suite / 0a0b3a4 | 历史只读；clean |
 | pre-uat-luna-workflow | codex/pre-uat-luna-workflow / 651f729 | 历史只读；clean |
@@ -103,7 +103,7 @@ R3主线首轮完整 Chromium 实际已结束：受测2fe1b8d（生产6e1dbb）�
 
 1. 已完成：作者clean候选停写、root精确边界/源码独立审查、review组合，不写作者树。
 2. 已完成：独立原基线/六缺陷关闭、正式17条回归和另两阴性probe、三视口真实图、契约与最终候选五阶段0cache，已本地合入生产/正式测试。
-3. 当前：root已审读clean生产7c6af18与测试3b8bd3b，组合731f167；仅CSS/prepare/rows/各自报告改动，prepare/rows之外旧spec逐字相等，9UX SHA及337冻结Git tree相同，禁区零diff。串行contracts及完整强制check已PASS，五阶段9/16/16/9/8全部0cached，Web540/API112/契约67及全包通过。root从candidate AST提取精确rows，在实际Chromium隔离合成origin独立阴性验证缺库不创建、缺表不返回数据/原记录不变、inventory/open之间删除传播AbortError且不重建均exit0；只作helper证据，不计正式181项。首轮probe仅错误文案匹配失败（预期custom-message在非test runner下未出现在实际错误），保全首轮源码/log后只修root自有文案匹配，生产/原断言未动；temp/ux-review-r4/readonly-inspection-{first.log,result.json}原件可复核。正在正确build:e2e，随后重放4文件24项（全部5条URL/导入、原PDF预算2、9UX/8RS3），独立PASS后才合main，再完整0cache与181项；不重复关闭的深审或baseline。
+3. 当前：R4组合731f167已独立PASS / REVIEWED / 可本地合并。clean生产7c6af18与测试3b8bd3b严格仅CSS/prepare/rows/各自报告，旧spec其余逐字相等，9UX SHA及337冻结Git tree相同，禁区零diff；串行contracts及完整强制check PASS，五阶段9/16/16/9/8全部0cached，Web540/API112/契约67及全包通过。正确build:e2e后4文件24项全部普通PASS，63.396s，0unexpected/skip/flaky/errors[]，原5导入/2性能/8RS3/9UX全部通过；PDF P95 76ms≤250，DOM12.4ms≤100。root实际Chromium隔离origin阴性验证精确rows的缺库不创建/缺表不返回数据/原记录不变/删除race AbortError不重建exit0，单列helper证据不计正式suite。首轮自有probe错误文字匹配失败原件保留后仅修文字匹配，生产/原断言未动；temp/ux-review-r4全部原件可复核。下一步分别本地合入候选，再main完整0cache与181项；不重复关闭的深审或baseline。
 4. 全部浏览器结束后清除E2E NEXT_PUBLIC开关、正常production build，更新中文交付/状态/main clean；才将持续goal complete。未到门槛不宣称目标完成。
 
 ## 5. 审查治理与停止规则
