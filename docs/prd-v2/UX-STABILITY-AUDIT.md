@@ -77,3 +77,33 @@ Offline frozen install、依赖构建、`build:e2e`、专项 ESLint、web lint/t
 ## 最终交付记录
 
 主检查：`pnpm run check` exit 0；各阶段 successful tasks 为 lint 9/9、typecheck 16/16、test 16/16、test:contract 9/9、build 8/8，部分结果来自 Turbo 缓存。实际完整日志：`C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\.ux-stability-check.log`。`git diff --check` 无异常，工作树只包含本报告和自有新 spec。浏览器 3100/4010 服务由现有 harness 自动退出，第三轮结束后检查无 Listen，并已通知 integration owner 释放端口。测试作者不进行生产修复或集成裁决。
+
+## 2026-10-10 T14 有限测试脚手架补证候选
+
+integration owner 重新授权从 clean `a1f8985fd6e93581dba557334a2c7c4047596820` 继续，只修 `full-qa-real-import-url.spec.ts` 的 `prepare` / `rows` 就绪前提并补本报告。原九项 UX spec、其他旧测试、生产/共享包/冻结契约/配置/锁只读。此补证不覆盖生产 PDF 收口，也不裁决主线通过；作者不启动浏览器、不占固定端口、不改任何业务断言。
+
+主线首次完整 Chromium 的准确输入口径为 **181 项 = 178 普通通过 + 旧 T21a 预期失败 1 + unexpected 2**，不是 180 普通通过。原始证据根目录：`C:\Users\KAIR\Desktop\JDLENS-V2\temp\ux-polish-main\full-first`。本次实际读取其 `browser.log`、`result.json` 信息、T14 `error-context.md`，并解开 T14 `trace.zip` 的 `test.trace`、`0-trace.trace`、`0-trace.network`。
+
+### 精确失败位置与原因
+
+原源码 `full-qa-real-import-url.spec.ts:156:16` 的失败是 **URL 抓取确认 UI 后读取 `jds` / `jdlens-business-v2`**，不是初次读取 secrets：
+
+- `call@2349`：`goto('/app')` 在 trace time 77802.601 结束。
+- `call@2353`：`rows(providerConfigs, jdlens-secrets-v2)` 正常返回 `[]`。
+- `call@2355`：在 77839.536 开始跳到 `/app/jds/new?tab=url`，距总览 goto 结束约 **36.935ms**。
+- API-05 resource 记录为 **HTTP 200**，`确认抓取结果` 的可见性检查已完成。
+- `call@2366`：参数明确为 `tableName: jds, dbName: jdlens-business-v2`，随后 `db.transaction` 抛 `NotFoundError`；对应 step `pw:api@38` 与原测试 line 156。
+
+`StorageGate` 的能力检测是另一个 probe DB，导航 load 事件不能证明 React 的总览统计或 business schema 已就绪。`OverviewPanel` 的 effect 才经业务 gateway 读取本地统计，`BusinessDatabase.open` 有异步存在性 / migration 检查，secrets 则由 sidebar 独立读取。快速跳离总览可能中断尚未开始的业务库初始化；JD 抓取确认在保存前也不要求 business 实体已存在。旧 `rows` 在数据库尚不存在时使用无 `onupgradeneeded` 保护的裸 `indexedDB.open`，可由检查自身提交空数据库，然后 transaction 因无表失败。
+
+trace 没有在 open 前记录完整数据库 inventory，不能仅凭该异常断言产品删除了表。本次确证的是测试没有等待初始化，而且 inspection 本身具备创建空库的副作用。对从源码抽出的原 `rows` callback 使用 **内存 fake-indexeddb 非浏览器 probe**，在库不存在时复现 `NotFoundError`，并实测检查后出现一个新空数据库。这支持脚手架根因，不替代 root 的真实 Chromium 重放。
+
+### 候选修改与保留门槛
+
+`prepare` 现在等待真实总览 heading 可见，并等待本地统计首个 `dd` 为数字后才离开。`rows` 使用现有默认 `expect.poll` 等待 schema/table：先 `indexedDB.databases()` 确认目标已存在，缺库不 open；已有库无指定表时返回明确的未就绪状态，不能返回数据或 `[]`。存在性检查后若库消失，`onupgradeneeded` 中 abort 并 close，禁止检查提交新库，错误继续 reject。已就绪时只用 `readonly` transaction，等整个 transaction complete 才返回真实 getAll 数据；request / transaction error 与 abort 均失败。
+
+没有 timeout override、catch-success、skip、xfail、生产 hook 或额外业务写入。原 T04/T05、T14、T24、T03 五个完整 test body 与提交 `a1f8985` 经换行归一后逐字相同，HTTP 403、零 AI 请求、Key 排除、记录数和正文断言均保留。原九项 UX SHA256 仍为 `B07F1973D280CF5B4E9948843D5631E082428E98B355D1EA79378C7CF1291F0C`。
+
+非浏览器静态 probe exit 0：旧 inspection 创建空库并报 NotFoundError；新 helper 缺库不创建、缺表不返回数据；真实空表合法返回 `[]`、已有合成记录完整返回；存在性/open 之间消失的库触发 AbortError 且未提交创建。代码抽取采用 TypeScript AST，执行的是候选 `page.evaluate` callback；它只验证 helper 语义，不声称浏览器重跑成功。
+
+本次包级 `pnpm --filter @jdlens/web run lint` / `typecheck` 均 exit 0，`git diff --check` 无异常；业务/browser 全链重放由 integration owner 独占端口执行。静态 probe 日志为 `C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\.ux-t14-scaffold-static.log`；检查日志为相邻 `.ux-t14-scaffold-lint.log` / `.ux-t14-scaffold-typecheck.log`。本补证候选不重用前一节的历史门禁来证明新 helper 已通过真实 E2E。
