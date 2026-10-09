@@ -1,6 +1,6 @@
 # UX 专项独立集成复审
 
-日期：2026-10-10。裁决：**R4候选 PASS / REVIEWED / MERGED；持续目标待主线最终验收**。主持人 `/root` 独立复审；生产/测试作者均已交clean停写。
+日期：2026-10-10。裁决：**PASS / REVIEWED / MERGED / LOCAL TRIAL READY；UX持续目标完成**。主持人 `/root` 独立复审；生产/测试作者均已交clean停写。当前结论以末节主线最终验收为准，之前失败和待办为准确的历史检查点。
 
 这轮关闭了六个实际复现的体验问题：加载结构突然变换、总览内容下移、长页导航滚出视口、预览返回丢失上下文、弹窗背景继续滚动，以及减少动效设置下仍持续平滑滚动。保留现有纸/墨/朱砂风格；导航只提供 140ms 透明度反馈，不等待动效完成，不重挂载内容或重播输入。
 
@@ -10,9 +10,9 @@
 |---|---|---|
 | 原生产 | `11d7c8004a5fe2998804fbded93c77a3a4eb34ea` | 已合入 main 的原始生产基线 |
 | 独立测试 | `a1f8985fd6e93581dba557334a2c7c4047596820` | ux_behavior_audit，只写新增 spec/report，未实施生产修复 |
-| 最终生产与报告 | `f268efdb182497af8c57fcd30c72dea138a7ac36`，代码 `023b7de92efc577826818f4d87db955b7b2cb3d0` | ux_polish_author，独占 codex/ux-polish |
-| 主持人隔离组合 | `2827741c3d57d3ef3575b5ac5e863283f194aa7a`，受测代码与 `1856af2` 相同 | root，codex/review-ux-polish；最终推进仅报告 |
-| 主线生产合并/受测代码 | `6e1dbb291b295a6a34fa7f708200acd92f77680c`；测试先合并 `99861abf797b50d00d646211b30533ae81dde9f1` | root 独立批准后在 clean main 本地合并 |
+| 最终生产与报告 | `7c6af18ddb59cd0e2c3d7a642ff3b22f46aed9ac`，R4代码 `4da3378b4ae039a498c0ea1d9fc88e1d548936fe` | ux_polish_author，独占 codex/ux-polish |
+| 主持人隔离组合 | `731f167ab2aa7c1b05e974d9b3bb9047c438109b`，独立测试R4 `3b8bd3b131b9e5d961313ecaab338235c40775cf` | root，codex/review-ux-polish；精确组合并独立实测 |
+| 主线生产合并/受测代码 | `a68ee8cafd62a807b4928e25cfaecbeeb3b79ffe`；测试先合并 `2ec9ef4` | root 独立批准后在 clean main 本地合并 |
 
 作者候选是证据输入，本文的独立验证及 main 验收才作集成结论。未写作者工作树；没有推送、部署、发布或真实 Key/付费模型调用。
 
@@ -86,3 +86,11 @@ root另从candidate TypeScript AST提取真实rows函数并固定spec SHA `76FCC
 独立裁决16daab6提交后，root重新核main/两作者clean exact HEAD，分别本地合入测试`2ec9ef4`、生产`a68ee8cafd62a807b4928e25cfaecbeeb3b79ffe`，无冲突、合后clean；main apps/packages/锁/配置与受测review731f167零diff，first-parent生产增量只CSS及自有报告。候选状态PASS / REVIEWED / MERGED，主线最终门禁仍待；本次主线证据独立保存在`temp/ux-polish-main/r4`。
 
 R4主线`7153b14802ab37fe03d61091e8c72b87ae4b67bf`（生产a68ee8c）串行contracts:check及完整TURBO_FORCE根check已exit0，五阶段9/16/16/9/8全部0cached，Web540/API112/契约67及全部包通过。337冻结tracked文件逐SHA与独立受测review731f167相同/different0，apps/packages/锁/配置零diff；原件check.log/contract.log/frozen-sha256.json保全于主线r4目录。正在正确build:e2e，随后完整181项及最后正常构建仍待，不提前裁决goal完成。
+
+## 主线最终验收与停止
+
+正确build:e2e exit0后，主线eae073d/生产a68ee8c完整 Chromium 40文件181项已exit0，369.016s：**180普通PASS + 原T21a预期失败1**，unexpected0/skip0/flaky0/errors[]。逐test JSON核验为passed/passed/expected180、failed/failed/expected1；原预期失败准确为pre-uat-workflow-interview的T21a Web trust-boundary probe，不能计普通PASS。T19历史快照、T28清空确认、T14全URL抓取/403/粘贴降级及其余全流程通过。主线DOM P95 15.4ms≤100，PDF warm P95 68ms≤250（样本176/68/63/50/49/49/51/50/49/51/49/52），1000投递34.1ms≤200。
+
+完整result.json/browser.log/test-results及四份生成的M4 perf/PNG保全于主线r4目录，逐SHA核对拷贝后仅restore四份本轮生成的tracked文件；未复原历史dirty或修改测试断言。随后清除两NEXT_PUBLIC E2E变量，主线ebbf44d正常pnpm --filter @jdlens/web run build exit0、19/19页；normal-build.log保全，编译浏览器资源查无4010测试API地址。3100/4010/3103/4012检查无Listen；没有虚报长期试用服务已启动。
+
+受测应用、测试、配置及锁文件在候选731f167、主线a68ee8c和后续文档HEAD一致，337冻结文件不变、9UX SHA不变。独立视觉及主线三视口/键盘/axe/减少动效证据齐全。原QA的T21a/ARCH-SSE-01和NOT RUN试用边界继续保留，没有推送/部署/发布/真实Key或付费调用。当前裁决 **PASS / REVIEWED / MERGED / LOCAL TRIAL READY，专项目标完成**；停止本轮检查，不再扩展已关闭审查。面向产品经理的结果见[中文试用验收](UX-POLISH-TRIAL-ACCEPTANCE.md)。

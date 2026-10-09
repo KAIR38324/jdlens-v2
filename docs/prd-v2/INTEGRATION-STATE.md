@@ -17,7 +17,7 @@
 - V2 主仓：`C:/Users/KAIR/Desktop/JDLENS-V2` / `main`。当前 HEAD 以 git rev-parse HEAD 为准；最新R4生产合并及待最终主线门禁代码HEAD为 `a68ee8cafd62a807b4928e25cfaecbeeb3b79ffe`，测试先合2ec9ef4，记录前clean。状态记录提交会推进文档HEAD，不改变受测代码。
 - origin：私有 `https://github.com/KAIR38324/jdlens-v2.git`。当前本地大量领先 origin；最新授权禁止再次 push。
 - 旧 `C:/Users/KAIR/Desktop/JDLENS`、`JDLENS项目` 只保留资料，不作为 V2 实现来源。
-- 当前持续 goal：整体 UX 生硬、页面跳转僵硬和画面跳动，专项优化，克制而优雅；**ACTIVE / 尚未完成**。原全项目 QA goal 已达到本地合成试用门槛并完成，不重启旧 QA。
+- 本轮持续 goal：整体 UX 生硬、页面跳转僵硬和画面跳动，专项优化，克制而优雅；**COMPLETE / 2026-10-10达到本机合成试用门槛**。中文结果见UX-POLISH-TRIAL-ACCEPTANCE.md。原全项目 QA goal 亦已达到本地合成试用门槛并完成，不重启已关闭QA/UX审查。
 
 ## 2. 当前工作树与所有权（15 棵）
 
@@ -27,10 +27,10 @@
 
 | 工作树 | 分支 / HEAD | 当前所有权与状态 |
 |---|---|---|
-| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / a68ee8c之后记录 | R4最终主线串行contracts/完整0cache/正确E2E构建PASS，完整181项运行中 |
-| ux-polish | codex/ux-polish / 7c6af18 | R4仅Dialog透明度入场候选，代码4da3378；clean/停写，待root独立复测 |
-| ux-stability-tests | codex/ux-stability-tests / 3b8bd3b | R4仅旧URL导入prepare/rows及自有报告；clean/停写，待root独立全链复测 |
-| ux-polish-review | codex/review-ux-polish / 731f167 | root R4精确组合clean；边界/冻结/串行contracts/全仓0cache/24真实浏览器均PASS，独立可合并 |
+| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / a68ee8c之后记录 | 最终串行contracts/完整0cache/181项/正常构建PASS，源码clean，UX完成 |
+| ux-polish | codex/ux-polish / 7c6af18 | 独立PASS并已合入；clean/停写/历史只读 |
+| ux-stability-tests | codex/ux-stability-tests / 3b8bd3b | 独立PASS并已合入；clean/停写/历史只读 |
+| ux-polish-review | codex/review-ux-polish / 731f167 | root精确组合全部独立复审完成；clean/历史只读，ignored证据保留 |
 | pre-uat-luna-api | codex/pre-uat-luna-api / 935010d | 历史只读；clean |
 | pre-uat-luna-suite | codex/pre-uat-luna-suite / 0a0b3a4 | 历史只读；clean |
 | pre-uat-luna-workflow | codex/pre-uat-luna-workflow / 651f729 | 历史只读；clean |
@@ -66,12 +66,12 @@
 
 | UX 用例 | 原生产基线实证 | 当前判断 |
 |---|---|---|
-| UX02 编辑器 loading | 4xCPU捕获7帧旧两栏占位，再进入三栏 | 最终独立三栏PASS；待main |
-| UX03 总览 | 续作卡加载使dl.y128.5→270，下移141.5px | 最终独立可见统计y恒270；待main |
-| UX04 长库导航 | 24母版scroll900后主nav.y=-831、辅助bottom2902.5超视口900 | 最终独立nav69/辅助bottom812在900内；待main |
-| UX05 preview后Back | master→all，scroll2045→0；同条目y306.5→2351.5 | 最终独立master/2045/306.5均保留；待main |
-| UX06 Dialog | 长库真实wheel700使背景1198→1898 | 最终独立1198→1198及原焦点闭环PASS；待main |
-| UX07 reduced motion | 首个移动9px，两帧后40，末尾4862，仍差4822 | 最终独立首次移动4880后恒4880；待main |
+| UX02 编辑器 loading | 4xCPU捕获7帧旧两栏占位，再进入三栏 | 独立三栏PASS；main原断言亦PASS/CLOSED |
+| UX03 总览 | 续作卡加载使dl.y128.5→270，下移141.5px | 独立可见统计y恒270；main原断言亦PASS/CLOSED |
+| UX04 长库导航 | 24母版scroll900后主nav.y=-831、辅助bottom2902.5超视口900 | 独立nav69/辅助bottom812在900内；main亦PASS/CLOSED |
+| UX05 preview后Back | master→all，scroll2045→0；同条目y306.5→2351.5 | 独立master/2045/306.5保留；main亦PASS/CLOSED |
+| UX06 Dialog | 长库真实wheel700使背景1198→1898 | 独立1198→1198/焦点闭环PASS；main亦PASS/CLOSED |
+| UX07 reduced motion | 首个移动9px，两帧后40，末尾4862，仍差4822 | 独立首次移动4880后恒4880；main亦PASS/CLOSED |
 | UX01/08/09 | 九路由/真实Link键盘返回、输入/模板、三视口reduce几何可用 | 有限绿，不代替原业务/PDF回归或独立视觉裁决 |
 
 纸张风险必须区分：69可见帧宽恒448.992431640625、可见outer<100帧0；默认fit/zero-height源码风险 **未复现可见故障**，不得宣称已修已证。测试首轮label/PowerShell reporter错误已纠正，不作产品失败；最终无harness错误。
@@ -95,7 +95,7 @@
 - main首次强制check前三阶段9/16/16成功且0cache，但第四阶段API契约62/67通过、5项失败（ConnectionTestRequest Schema unavailable），第五阶段未执行，整体exit1。root查证自身编排错误：同时另跑contracts:check；其check先generate，generate-contracts.mjs:25-29删除/重写schemas等目录，而API ContractValidator每次buildApp均现场readdir/read。已保全check-first.log，契约生成完成后核337冻结源码无diff，未改生产/测试；取消跨进程并行，从头串行重跑完整TURBO_FORCE根check，不能拼接旧部分结果或称首次PASS。main独立contracts:check已PASS12/107/118/breaking；最终main门禁/浏览器/正常构建仍待。
 - main从头串行强制check已完整exit0，五阶段9/16/16/9/8全部0cached，Web47文件540/API112/契约67及全包通过；原失败67组完整重放全绿。check.log保全，不移用首轮partial。337冻结tracked文件逐SHA256与最终独立候选全部相等（different0），frozen-sha256.json已保全；apps/packages/锁/配置与review2827741仍零diff。正式浏览器list为40文件181项，主持两probe已移除；正在正确build:e2e准备main完整Chromium，之后还须最后正常构建/清洁交付，goal仍ACTIVE。
 
-### 下一步与完成门槛
+### 最终检查点与停止
 
 R3主线首轮完整 Chromium 实际已结束：受测2fe1b8d（生产6e1dbb），40文件181项，**178普通PASS + 原T21a预期失败1 + unexpected2**，0skip/flaky/errors[]，406.420s/exit1。完整JSON/log/trace及四份生成的M4证据已保全于temp/ux-polish-main/full-first；随后仅精确restore四份已证明本轮生成的tracked M4证据，main clean。未达到完成门槛。
 
@@ -105,7 +105,7 @@ R3主线首轮完整 Chromium 实际已结束：受测2fe1b8d（生产6e1dbb）�
 2. 已完成：独立原基线/六缺陷关闭、正式17条回归和另两阴性probe、三视口真实图、契约与最终候选五阶段0cache，已本地合入生产/正式测试。
 3. 当前：R4组合731f167已独立PASS / REVIEWED并分别合入main：测试merge2ec9ef4、生产mergea68ee8c，无冲突/合后clean，apps/packages/锁/配置与受测review零diff。clean生产7c6af18与测试3b8bd3b严格仅CSS/prepare/rows/各自报告，旧spec其余逐字相等，9UX SHA及337冻结Git tree相同，禁区零diff；串行contracts及完整强制check PASS，五阶段9/16/16/9/8全部0cached，Web540/API112/契约67及全包通过。正确build:e2e后4文件24项全部普通PASS，63.396s，0unexpected/skip/flaky/errors[]，原5导入/2性能/8RS3/9UX全部通过；PDF P95 76ms≤250，DOM12.4ms≤100。root实际Chromium隔离origin阴性验证精确rows的缺库不创建/缺表不返回数据/原记录不变/删除race AbortError不重建exit0，单列helper证据不计正式suite。首轮自有probe错误文字匹配失败原件保留后仅修文字匹配，生产/原断言未动；temp/ux-review-r4全部原件可复核。下一步main串行contracts/完整0cache与181项，证据temp/ux-polish-main/r4；不重复关闭的深审或baseline。
 4. R4主线7153b14（生产a68ee8c）串行contracts:check和从头完整TURBO_FORCE check已exit0，五阶段9/16/16/9/8全部0cached，Web540/API112/契约67及全包通过；temp/ux-polish-main/r4/check.log/contract.log保全。337冻结tracked逐SHA与review731f167相同/different0，frozen-sha256.json保全，apps/packages/锁/配置仍零diff。正确build:e2e已exit0，主线eae073d/生产a68ee8c完整181项运行中，browser.log/result.json同r4目录，不称最终浏览器已PASS。
-5. 全部浏览器结束后清除E2E NEXT_PUBLIC开关、正常production build，更新中文交付/状态/main clean；才将持续goal complete。未到门槛不宣称目标完成。
+5. **最终已完成**：主线eae073d/生产a68ee8c完整Chromium40文件181项exit0，369.016s，180普通PASS+原T21a预期失败1，unexpected/skip/flaky均0、errors[]；JSON逐test分类已核。T19/T28/T14、9UX/全模板/PDF及全链通过。主线DOM15.4ms/PDF68ms/1000投递34.1ms均达原预算。完整结果/trace/截图及四份生成M4证据保全于r4目录，拷贝SHA一致后仅restore本轮四份tracked输出，源码clean。清除两E2E NEXT_PUBLIC变量后ebbf44d正常build exit0、19/19页，normal-build.log保全，静态产物无4010测试API地址；3100/4010/3103/4012无Listen，不虚报长期服务已启动。已更新中文试用验收/独立复审/计划；裁决PASS / REVIEWED / MERGED / LOCAL TRIAL READY，本轮goal完成，停止扩展复审。新事项须按用户后续指令，不重新启动原QA/UX。
 
 ## 5. 审查治理与停止规则
 
@@ -124,12 +124,12 @@ R3主线首轮完整 Chromium 实际已结束：受测2fe1b8d（生产6e1dbb）�
 - 长期本地trial API启动曾被自动审批审查拒绝，仅返回blocked by policy、无具体原因；没有换命令路径绕过，不能当项目A或声称已启动。当前3103/4012无已确认长期监听。
 - 桌面 `C:/Users/KAIR/Desktop/启动 JDLens V2.cmd` 调主仓scripts/start-local-trial.ps1，用户自行双击；静态PS解析通过，实际启动NOT RUN。启动127.0.0.1:4012 API/3103正常Web，隐藏窗口，检查健康后开设置页；不停止未知占端进程、不填Key、不调用模型。
 - 用户启动后设置→API服务覆盖http://127.0.0.1:4012→保存覆盖→检查服务健康。UX主线更新后须正常production build再试，不能保留mock E2E构建给用户。
-- Codex新窗口配置加载已单独自检：本地config.toml及global-state JSON解析正常；2026-10-09 22:35启动的当前进程45次config/read均errorCode=null，未有cloudflare_challenge，但当前durable远端WebSocket反复1006/open_timeout。旧会话曾有403/cloudflare_challenge。安装程序源码确认报错为远端账号workspace settings/policy发送门禁，不是本地项目配置；当前没有捕获该报错的独一请求，不能把旧403当本次已确认唯一根因。保存的workspace roots及四个trusted project paths均实际存在，活动项目元数据仍为旧JDLENS，只核路径存在未读旧代码，后续需选V2。已告知重试/同账号网页验证/重新打开；未改配置、登录或缓存，不纳入UX业务缺陷。
+- Codex新窗口配置加载已单独自检：本地config.toml及global-state JSON解析正常；2026-10-09 22:35启动的当前进程本轮至少46次config/read成功/未见错误，未有cloudflare_challenge，但当前durable远端WebSocket反复1006/open_timeout。旧会话曾有403/cloudflare_challenge。安装程序源码确认报错为远端账号workspace settings/policy发送门禁，不是本地项目配置；当前没有捕获该报错的独一请求，不能把旧403当本次已确认唯一根因。保存的workspace roots及四个trusted project paths均实际存在，活动项目元数据仍为旧JDLENS，只核路径存在未读旧代码，后续需选V2。已告知重试/同账号网页验证/重新打开；未改配置、登录或缓存，不纳入UX业务缺陷，不宣称Codex已修复。
 
 ## 7. 当前文件索引与历史
 
 - 规则/主持：AGENTS.md；AI-PROJECT-HOST-HANDBOOK.md；本文。产品：PRD-V2.0-P00.md；TRD-Frontend-V2.0.md / TRD-Backend-V2.0.md；M0-Contract-Freeze-Report.md。
-- UX：UX-POLISH-PLAN.md；UX-STABILITY-AUDIT.md（测试候选，已在隔离review树）；UX-POLISH-DELIVERY.md（生产作者最终候选已交，root独立审查中）。
+- UX：UX-POLISH-PLAN.md；UX-STABILITY-AUDIT.md；UX-POLISH-DELIVERY.md；UX-POLISH-INTEGRATION-REVIEW.md（独立PASS/主线验收完成）；UX-POLISH-TRIAL-ACCEPTANCE.md（面向产品经理的中文交付）。
 - 原QA：FULL-QA-TRIAL-ACCEPTANCE-REPORT.md；FULL-QA-TRACEABILITY-MATRIX.md；FULL-QA-INTEGRATION-REVIEWS.md；FULL-QA-GOAL-HANDOFF-PROMPT.md（旧goal已完成）。
 - 设计：docs/design/resume-studio/EDITOR-UX-SPEC.md / DESIGN-TOKENS.md；docs/plans/2026-09-17-resume-studio-implementation.md；RS3-Resume-Studio-Integration-Review-R2.md。
 - 清理：WORKTREE-CLEANUP-2026-10-09.md。全部过去逐日日志、旧候选/任务/分工、完整历史索引保留在INTEGRATION-STATE-ARCHIVE-2026-10-09.md；需核某历史结论时再读对应报告，不按归档旧权限续写。
