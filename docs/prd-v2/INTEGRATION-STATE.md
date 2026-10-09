@@ -56,7 +56,7 @@
 
 ## 3. 当前工作树与所有权
 
-2026-10-09 经用户授权，桌面23个已完成开发/修复/复审工作树已移除。当前实时登记为 **12棵（主仓 + `.codex/worktrees` 内11棵）**，均无活跃功能作者；三个历史dirty证据树原样保留。以下表格为清理后核验结果，旧桌面目录不得按历史日志重新续写。
+2026-10-09 经用户授权，桌面23个已完成开发/修复/复审工作树已移除。清理完成时为 **12棵（主仓 + `.codex/worktrees` 内11棵）**；随后用户启动 UX 专项目标，新增两个独占工作树，目前 **14棵**，新所有权见末段 UX 专项日志。三个历史dirty证据树原样保留。以下表格为清理后历史核验结果，旧桌面目录不得按历史日志重新续写。
 
 移除清单、原分支/HEAD和恢复方式见 `WORKTREE-CLEANUP-2026-10-09.md`。所有原分支和tag仍保留；ignored测试证据与Git bundle已归档到主仓 `temp/worktree-cleanup-20261009/`，未提交缓存或证据原件。
 
@@ -1171,3 +1171,12 @@ main源码b6e0c67、运行HEADd95c38d，安全补丁与图谱生产组合重新b
 - 按验收报告直接执行HOST127.0.0.1/PORT4012/CORS3103的API启动命令，再次被自动审批审查拒绝，仅返回“blocked by policy”，未提供具体原因。没有换命令/路径执行被拒动作，没有启动依赖的Web进程。当前两个端口仍无监听，不能声称已启动。
 - 为用户准备桌面 `C:/Users/KAIR/Desktop/启动 JDLens V2.cmd`，调用主仓 `scripts/start-local-trial.ps1`；仅供用户自行双击，未由工具执行。脚本已通过PowerShell静态语法解析；实际启动仍NOT RUN。
 - 用户双击后，脚本只启动127.0.0.1:4012 API与127.0.0.1:3103正常Web，隐藏后台窗口、记录temp/local-trial日志/启动PID，检查live/ready/Web HTTP200后打开设置页。端口已占用则不停止未知进程；不构建/修改数据、不填Key、不调用模型、不push/部署/发布。设置→API服务需保存覆盖地址http://127.0.0.1:4012，再点检查服务健康。
+
+### 2026-10-09 新持续目标：全项目 UX 优化
+
+- 当前 goal 工具实际 objective 为“整体UX生硬、页面跳转僵硬且部分画面跳动，专项优化，克制但优雅”，active；这是新的体验专项，原全项目QA本地试用门槛已完成，不重启已关闭缺陷。
+- 完整恢复规则、主持手册/状态并逐一核对原12树branch/HEAD/status：main `11d7c8004a5fe2998804fbded93c77a3a4eb34ea` clean，三个历史dirty证据树未动；当前无本地试用服务监听。主线尚无本轮UX生产改动。
+- 新建managed `C:/Users/KAIR/.codex/worktrees/ux-polish/JDLENS-V2`，随后从detached基线建立 `codex/ux-polish`，交 `/root/ux_polish_author` 独占Web UI/必要tokens；离线冻结依赖安装进行中。禁止写main/原测试/契约/API/持久化/锁/主持状态，不自审合并。
+- 新建 `C:/Users/KAIR/.codex/worktrees/ux-stability-tests/JDLENS-V2` / `codex/ux-stability-tests`，同基线，交 `/root/ux_behavior_audit` 独占新增自有专项浏览器测试和审计报告，生产只读；初始3100/4010浏览器时段归该作者。每人一个分支/工作树，root主仓只做独立集成。
+- `UX-POLISH-PLAN.md` 定义UX-01至UX-07及完整证据门槛。代码初查发现编辑器旧两栏加载占位、纸张缩放/高度在effect后建立、弹窗/长短页滚动几何等需真实核验，尚不据静态推断宣布缺陷关闭。
+- root负责独立视觉/行为复审、候选门禁、本地合并和完整主线回归。未push、部署、发布、使用真实Key或调用付费AI；持续goal未完成。
