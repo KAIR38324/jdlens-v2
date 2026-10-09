@@ -9,6 +9,7 @@
 - 起点：`11d7c8004a5fe2998804fbded93c77a3a4eb34ea`。
 - 生产及自有单测提交：`b90fe9f48f9d16564c84d81b3e82a5fe85f1ec76`。
 - 有限 R1 生产增量：`9626ea0e260d5d107b9fcc613d42fa2ac27d6363`；详见文末。
+- 当前 R2 生产增量：`bf199fc1e02c3973faf26209e0abba0397491944`；撤回 Preview 的首绘测量预防与 R1 unscale，保留手机 R1。此前相应测量说明为历史候选，不代表最终实现。
 - 写入仅为 `apps/web/**` 与本报告。未升级依赖，未改冻结契约、API、domain、local-data、contract-client、extension、锁文件、旧测试断言或主持人记录。
 
 实现前分块阅读 AGENTS、PRD、Frontend TRD、契约冻结报告、批准的 D1 视觉规则与 RS2 UX 规则；交付时只读核对主持手册和集成状态。路由/layout/loading 变更依据安装的 Next **16.3.8** 文档：layouts-and-pages、loading、linking-and-navigating、use-link-status、use-router。库页历史项使用官方 `router.bfcacheId`，没有改写 Next 私有 history 状态。
@@ -71,3 +72,15 @@
 R1 只改两个生产文件（17 行增加、2 行删除），未新增或修改测试。实际作者检查：Web lint、typecheck、47 文件/540 tests、正常 production build、contracts:check、diff-check 全部 exit 0；禁止路径和旧断言仍零 diff。ignored 日志 `ux-polish-r1-{test,contract,build}.log` 保留。本增量没有重跑作者全仓强制门禁；前述五阶段 0 cached 是初候选证据，不能移作 R1 结果。作者仍未占用浏览器端口，R1 浏览器和手机成品截图 **待主持人独立复核**。
 
 R1 代码与报告提交后再次停止写入，保持干净候选，不自行裁决或合并。
+
+## 有限 R2：保留已验证的预览分页基线（2026-10-09）
+
+主持人正确重建后 R1 的 17 项实际浏览器结果为 **16 通过 / 1 失败**：9 UX 全绿，原双语第三页右栏断言通过，十五模板/Letter/长文/网格/单语/A4-Letter PDF 通过。唯一新回归为旧 `rs3-templates.spec.ts:645` 多页真实 PDF 的第 664 行原断言：portfolio-folio 预览 4 页、PDF 3 页；前一个 bilingual PDF 场景通过。原证据保全在独立 review 树 `temp/ux-review-r1`，旧断言未改动。
+
+只读调查确认失败时预览最终仍为“自动（当前：舒展）”及“第 1 / 4 页”，并非捕获页数后变为 3 的测试漂移。Preview 会话密度参与 DOM 测量和自动密度输入；导出只向既有 PDF engine 传 RenderModel/accent，engine 使用自身固定边距/度量，不接收该会话密度。R1 的全量 unscale 改变测量输入，使这条既有独立边界形成直接回归。本轮不扩展引擎、密度、模板或分页规则，也不人工补页、删正文或替换分页事实。
+
+经主持人明确批准，撤回**未有基线可见缺陷证据**的 Preview fit layout effect 预防，恢复其原 useEffect，并撤回 R1 的 measurementScale=1 caller，保持 Preview 原测量调用。相对原生产，Preview 最终只增加共享加载与 reduced-motion 定位行为；手机 R1 和六项 UX 修复保留。此次撤回不称为修复已实测纸宽缺陷，纸宽首绘风险本轮没有成立实证。
+
+R2 仅一个生产文件（3 行增加、4 行删除）；未触及 ZoomedSheets/Workbench、模板、算法、PDF engine、共享包或任何测试。作者 Web lint/typecheck、47 文件/540 tests、正常 production build、diff-check 均 exit 0，禁止路径和旧断言零 diff。ignored 日志 `ux-polish-r2-{test,build}.log` 保留；没有移用初候选全仓 0 cached 结果，也没有重复浏览器。两条旧用例、后续完整 RS3/9 UX 与最终无缓存门禁由主持人重新构建后独立复核。
+
+R2 代码和报告提交后再次停写，保持干净候选，等待有限独立裁决。
