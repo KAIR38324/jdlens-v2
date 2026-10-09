@@ -197,5 +197,19 @@ body {
 .rs2-preview-toolbar, .rs2-preview-footer, .rs2-mobile-hint { flex-shrink: 0; }
 @media (min-width: 768px) { .rs2-shell { height: 100dvh; } }
 @media (max-width: 1279px) { .rs2-workspace { height: auto; min-height: 0; }.rs2-outline-layer { width: auto; } }
-@media (max-width: 767px) { .rs2-toolbar { flex-direction: column; gap: 8px; }.rs2-toolbar__identity, .rs2-toolbar__actions { width: 100%; }.rs2-toolbar__actions { justify-content: flex-start; }.rs2-resume-name { width: min(180px, 42vw); } }
+@media (max-width: 767px) {
+  .rs2-toolbar { flex-direction: column; gap: 8px; }
+  .rs2-toolbar__identity, .rs2-toolbar__actions { width: 100%; }
+  .rs2-toolbar__actions { justify-content: flex-start; gap: 6px; }
+  /* Keep labels on one line. Narrow screens scroll the action row instead of
+     shrinking Chinese words into vertical text or widening the page. */
+  .rs2-toolbar__actions > * { flex-shrink: 0; white-space: nowrap; }
+  .rs2-toolbar__actions .jd-btn, .rs2-toolbar__actions .rs2-tablet-control {
+    min-height: 32px;
+    padding: 5px 9px;
+    font-size: 12px;
+    line-height: 20px;
+  }
+  .rs2-resume-name { width: min(180px, 42vw); }
+}
 @media print { .jd-app-main { padding: 0; }.rs2-shell { display: block; height: auto; overflow: visible; }.rs2-workspace { height: auto; overflow: visible; } }

@@ -406,7 +406,8 @@ export function PreviewClient() {
           tabIndex={0}
         >
           <div ref={stageRef} className="flex justify-center">
-            <ZoomedSheets model={model} scale={scale} densityMode={densityMode} onLayout={handleLayout} />
+            {/* Physical measurements must stay independent of the viewport fit/zoom. */}
+            <ZoomedSheets model={model} scale={scale} measurementScale={1} densityMode={densityMode} onLayout={handleLayout} />
           </div>
         </div>
 
