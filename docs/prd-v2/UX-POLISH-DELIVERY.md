@@ -8,6 +8,7 @@
 - 独占工作树：`C:/Users/KAIR/.codex/worktrees/ux-polish/JDLENS-V2`。
 - 起点：`11d7c8004a5fe2998804fbded93c77a3a4eb34ea`。
 - 生产及自有单测提交：`b90fe9f48f9d16564c84d81b3e82a5fe85f1ec76`。
+- 有限 R1 生产增量：`9626ea0e260d5d107b9fcc613d42fa2ac27d6363`；详见文末。
 - 写入仅为 `apps/web/**` 与本报告。未升级依赖，未改冻结契约、API、domain、local-data、contract-client、extension、锁文件、旧测试断言或主持人记录。
 
 实现前分块阅读 AGENTS、PRD、Frontend TRD、契约冻结报告、批准的 D1 视觉规则与 RS2 UX 规则；交付时只读核对主持手册和集成状态。路由/layout/loading 变更依据安装的 Next **16.3.8** 文档：layouts-and-pages、loading、linking-and-navigating、use-link-status、use-router。库页历史项使用官方 `router.bfcacheId`，没有改写 Next 私有 history 状态。
@@ -58,3 +59,15 @@
 生产候选保持未保存离开确认、CAS、错误和真实保存状态，未写入业务存储规则。UI 记忆仅当前文档内有效，刷新后按本地真实数据重新读取。没有真实用户数据、Key、付费 Provider、push、合并、部署或发布。
 
 实现和报告提交后停止写入，等待主持人独立复审；若收到锁定返修范围，仅在本分支和本工作树续作。
+
+## 有限 R1：预览测量与手机动作（2026-10-09）
+
+主持人独立反馈：原候选 9 项 UX 加 2 个阴性 probe 通过，六个基线 UX 问题关闭；11 spec / 48 case 的直接回归为 **47 通过 / 1 失败**。唯一失败为旧 `rs3-templates.spec.ts:477` 同衡双语镜像，实际第 525 行原断言要求每页右栏正文长度 >20，候选第三页为 18。主持人在正确重建的原生产 `11d7c800` 对同一旧用例得到 **1/1 通过**，确认本轮回归；作者只读其保全 JSON/error-context/纸张与手机截图。
+
+源码边界明确：PaginatedPaper 的容量为未缩放 CSS px，DOM 高度来自 getBoundingClientRect。Workbench 既有 caller 显式使用 measurementScale=1；Preview caller 原来默认跟随视觉 fit/zoom。候选把 fit 移到 layout effect 后，子测量与父 fit 的时序更易暴露这个尺度耦合，分页签名又不随视觉 scale 重测。本次仅让 **Preview caller 同样显式 measurementScale=1**，通过既有反向 transform 抵消屏幕缩放，不改纯分页算法、模板、字体、正文或 PDF 引擎。浏览器旧失败用例是否关闭仍由主持人重建后独立确认，不用单位测试冒充真实几何证据。
+
+手机截图确认撤销/重做等文本竖排、导出 PDF 换行拥挤。原动作区 nowrap，但子 flex 项默认收缩；共享按钮默认 padding 又优先于 Tailwind 的紧凑工具类。本次在 ≤767px 限定动作不收缩、文字单行，统一 32px 最小高度、12px 字号和紧凑 padding，保留原窄屏水平滚动与全部可访问名称，避免撑宽页面。原手机基线更差，此项按 UX 收口，不描述为新增核心业务故障。
+
+R1 只改两个生产文件（17 行增加、2 行删除），未新增或修改测试。实际作者检查：Web lint、typecheck、47 文件/540 tests、正常 production build、contracts:check、diff-check 全部 exit 0；禁止路径和旧断言仍零 diff。ignored 日志 `ux-polish-r1-{test,contract,build}.log` 保留。本增量没有重跑作者全仓强制门禁；前述五阶段 0 cached 是初候选证据，不能移作 R1 结果。作者仍未占用浏览器端口，R1 浏览器和手机成品截图 **待主持人独立复核**。
+
+R1 代码与报告提交后再次停止写入，保持干净候选，不自行裁决或合并。
