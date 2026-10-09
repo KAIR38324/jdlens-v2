@@ -1164,3 +1164,10 @@ main源码b6e0c67、运行HEADd95c38d，安全补丁与图谱生产组合重新b
 - 原所有本地branch/tag refs逐项完全一致，未删除独立阴性测试/复审分支。先归档564份ignored证据共112.44MiB并逐文件SHA256验证；额外Git bundle62.14MiB验证通过。位置temp/worktree-cleanup-20261009，清单/恢复方式见WORKTREE-CLEANUP-2026-10-09.md。
 - Git因Windows长路径/目录残余未能单独完成目录删除：先确认已解除worktree登记、无.git、精确目标是已批准桌面目录，再用原生PowerShell去除依赖链接本身并清理残余，未跨shell组合删除、未跟随链接删除其他目录。
 - 只更新集成记录，不更改生产/测试/冻结契约；原本地试用PASS保持，不重复功能QA。无push/部署/发布。
+
+### 2026-10-09 用户请求启动本地试用
+
+- 用户明确要求主持人启动本地试用。核对main5699ddf干净、12棵登记树身份以及3103/4012无监听；正常production构建保留。
+- 按验收报告直接执行HOST127.0.0.1/PORT4012/CORS3103的API启动命令，再次被自动审批审查拒绝，仅返回“blocked by policy”，未提供具体原因。没有换命令/路径执行被拒动作，没有启动依赖的Web进程。当前两个端口仍无监听，不能声称已启动。
+- 为用户准备桌面 `C:/Users/KAIR/Desktop/启动 JDLens V2.cmd`，调用主仓 `scripts/start-local-trial.ps1`；仅供用户自行双击，未由工具执行。脚本已通过PowerShell静态语法解析；实际启动仍NOT RUN。
+- 用户双击后，脚本只启动127.0.0.1:4012 API与127.0.0.1:3103正常Web，隐藏后台窗口、记录temp/local-trial日志/启动PID，检查live/ready/Web HTTP200后打开设置页。端口已占用则不停止未知进程；不构建/修改数据、不填Key、不调用模型、不push/部署/发布。设置→API服务需保存覆盖地址http://127.0.0.1:4012，再点检查服务健康。
