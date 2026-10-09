@@ -27,9 +27,9 @@
 
 | 工作树 | 分支 / HEAD | 当前所有权与状态 |
 |---|---|---|
-| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 6e1dbb2之后记录 | root 已合入生产/测试；主线串行强制门禁PASS；正确E2E构建中 |
-| ux-polish | codex/ux-polish / f268efd | 最终代码023b7de及报告已独立审过合入；clean/停写/历史只读 |
-| ux-stability-tests | codex/ux-stability-tests / a1f8985 | 独立测试/报告已审过合入；clean/停写/历史只读 |
+| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 2fe1b8d之后记录 | R3强制门禁PASS；首轮完整181项有2unexpected，有限R4待独立复审 |
+| ux-polish | codex/ux-polish / 7c6af18 | R4仅Dialog透明度入场候选，代码4da3378；clean/停写，待root独立复测 |
+| ux-stability-tests | codex/ux-stability-tests / a1f8985之后 | 独占R4旧URL导入测试初始化/原生只读DB检查前提；进行中，禁止生产修改及自裁 |
 | ux-polish-review | codex/review-ux-polish / 2827741 | root 独占隔离复审已PASS候选/clean；最终R3组合；两probe证据保全并已移除，不交付 |
 | pre-uat-luna-api | codex/pre-uat-luna-api / 935010d | 历史只读；clean |
 | pre-uat-luna-suite | codex/pre-uat-luna-suite / 0a0b3a4 | 历史只读；clean |
@@ -43,7 +43,7 @@
 | uat-a01-review | detached / 56da57f | 历史只读；保留两条 uat-a01-host/jd-page 探针 |
 | uat-a01-sse-cors | codex/uat-a01-sse-cors / 56da57f | 已合入主线的历史只读树；clean |
 
-浏览器固定 3100/4010 由 root 串行调度；作者三组有限对照已结束并交回root，最终代码与报告均已交clean停写。测试作者仍停写，其他树不得并发占端。作者无长期试用服务启动权。managed UX 作者/复审树已附着本对话；测试树通过 Git worktree 建立。
+浏览器固定 3100/4010 由 root 串行调度；两作者R4均无browser写权，生产已交clean停写、测试只写指定初始化前提及自有报告，其他树不得并发占端。作者无长期试用服务启动权。managed UX 作者/复审树已附着本对话；测试树通过 Git worktree 建立。
 
 ## 3. 已完成基线和当前剩余边界
 
@@ -97,9 +97,13 @@
 
 ### 下一步与完成门槛
 
+R3主线首轮完整 Chromium 实际已结束：受测2fe1b8d（生产6e1dbb），40文件181项，**178普通PASS + 原T21a预期失败1 + unexpected2**，0skip/flaky/errors[]，406.420s/exit1。完整JSON/log/trace及四份生成的M4证据已保全于temp/ux-polish-main/full-first；随后仅精确restore四份已证明本轮生成的tracked M4证据，main clean。未达到完成门槛。
+
+有限R4只关闭这两项：T14旧URL导入在抓取200/确认UI已成功、secrets检查已[]后，line156读取jds抛nativeDB NotFoundError；trace证明旧prepare未等业务DB真实初始化，检查用indexedDB.open有提前创建空库的风险。测试作者只修真实统计就绪及无创建/只读store就绪，不改业务/HTTP403/无Key/无AI/条数/正文断言、旧9UX SHA或超时。另原m3-perf warm PDF P95为285ms，原250ms预算不改，十二样本415/270/249/282/246/252/246/251/285/251/249/283；计时从Dialog footer click前开始，整面板160ms/4px位移带来点击几何稳定等待。生产clean R4候选7c6af18（代码4da3378）仅CSS2+/1−取消Dialog transform、保留透明度；作者Web540/lint/type/build通过，未跑browser或自行裁决。root读精确diff，改后预算仍待独立正确build:e2e实证。原其余179预期项、9UX/8RS3/T19/T28/备份/真实API链已通过；DOM P95 12.3ms、1000投递34.1ms通过。后续新代码须重新候选/主线完整门禁，不能移用R3门禁当R4最终证据。
+
 1. 已完成：作者clean候选停写、root精确边界/源码独立审查、review组合，不写作者树。
 2. 已完成：独立原基线/六缺陷关闭、正式17条回归和另两阴性probe、三视口真实图、契约与最终候选五阶段0cache，已本地合入生产/正式测试。
-3. 当前：main完整0cache根check已PASS；正确build:e2e及完整Chromium（清单181项，保留原T21a准确口径）待完成；不重复关闭的深审或baseline。
+3. 当前：R4两作者分别独占有限修复；root精确审读clean候选后在隔离树组合，正确build:e2e重放URL导入/原PDF预算/9UX/8RS3及候选0cache门禁，独立PASS后才合main，再完整0cache与181项；不重复关闭的深审或baseline。
 4. 全部浏览器结束后清除E2E NEXT_PUBLIC开关、正常production build，更新中文交付/状态/main clean；才将持续goal complete。未到门槛不宣称目标完成。
 
 ## 5. 审查治理与停止规则
@@ -119,7 +123,7 @@
 - 长期本地trial API启动曾被自动审批审查拒绝，仅返回blocked by policy、无具体原因；没有换命令路径绕过，不能当项目A或声称已启动。当前3103/4012无已确认长期监听。
 - 桌面 `C:/Users/KAIR/Desktop/启动 JDLens V2.cmd` 调主仓scripts/start-local-trial.ps1，用户自行双击；静态PS解析通过，实际启动NOT RUN。启动127.0.0.1:4012 API/3103正常Web，隐藏窗口，检查健康后开设置页；不停止未知占端进程、不填Key、不调用模型。
 - 用户启动后设置→API服务覆盖http://127.0.0.1:4012→保存覆盖→检查服务健康。UX主线更新后须正常production build再试，不能保留mock E2E构建给用户。
-- Codex新窗口配置加载已单独自检：本地config.toml及global-state JSON解析正常；2026-10-09 22:35启动的当前进程45次config/read均errorCode=null，未有cloudflare_challenge，但当前durable远端WebSocket反复1006/open_timeout。旧会话曾有403/cloudflare_challenge。安装程序源码确认报错为远端账号workspace settings/policy发送门禁，不是本地项目配置；当前没有捕获该报错的独一请求，不能把旧403当本次已确认唯一根因。已告知重试/同账号网页验证/重新打开；未改配置、登录或缓存，不纳入UX业务缺陷。
+- Codex新窗口配置加载已单独自检：本地config.toml及global-state JSON解析正常；2026-10-09 22:35启动的当前进程45次config/read均errorCode=null，未有cloudflare_challenge，但当前durable远端WebSocket反复1006/open_timeout。旧会话曾有403/cloudflare_challenge。安装程序源码确认报错为远端账号workspace settings/policy发送门禁，不是本地项目配置；当前没有捕获该报错的独一请求，不能把旧403当本次已确认唯一根因。保存的workspace roots及四个trusted project paths均实际存在，活动项目元数据仍为旧JDLENS，只核路径存在未读旧代码，后续需选V2。已告知重试/同账号网页验证/重新打开；未改配置、登录或缓存，不纳入UX业务缺陷。
 
 ## 7. 当前文件索引与历史
 

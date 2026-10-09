@@ -1,6 +1,6 @@
 # UX 专项独立集成复审
 
-日期：2026-10-10。裁决：**候选 PASS / REVIEWED / MERGED；持续目标待主线验收**。主持人 `/root` 独立复审；生产作者、测试作者均已停止写入。
+日期：2026-10-10。裁决：**R3候选 PASS / REVIEWED / MERGED；主线完整回归有2项未过，有限R4待独立复审**。主持人 `/root` 独立复审；生产R4已交clean停写，测试作者只修指定测试初始化前提。
 
 这轮关闭了六个实际复现的体验问题：加载结构突然变换、总览内容下移、长页导航滚出视口、预览返回丢失上下文、弹窗背景继续滚动，以及减少动效设置下仍持续平滑滚动。保留现有纸/墨/朱砂风格；导航只提供 140ms 透明度反馈，不等待动效完成，不重挂载内容或重播输入。
 
@@ -62,3 +62,13 @@
 主线首次门禁的编排失败单列 `temp/ux-polish-main/check-first.log`：前三阶段成功/0cache，API契约62/67，其余5条中途读不到ConnectionTestRequest，整体exit1，后续构建门禁未执行。root当时误将独立contracts:check与API测试并行；check会先运行generate-contracts.mjs，删除并重写schemas目录，API构造validator现场读取，因此不能与消费者并发。root承担该编排错误，生成结束确认冻结源码无diff后，从头串行重跑完整强制check，不拼接部分结果，不修改生产或旧测试。独立main contracts:check本身已PASS12/107/118/breaking；串行完整门禁及浏览器仍待最终结果。
 
 主线从头串行重跑已完整PASS/exit0，五阶段9/16/16/9/8全部0cached，全部67API契约全绿；原失败记录仍保留，不隐藏或混作产品PASS。`temp/ux-polish-main/check.log`与`contract.log`、`frozen-sha256.json`为原件。正式浏览器清单181项/40文件，正在正确E2E构建后完整重放；不提前记录浏览器或最终正常构建通过。
+
+## 主线首轮完整回归与有限R4
+
+受测main2fe1b8d（生产6e1dbb）完整Chromium已完成，40文件181项：178普通PASS、原T21a预期失败1、unexpected2，0skip/flaky/errors[]，406.420s/exit1。完整原件保存在`temp/ux-polish-main/full-first`；四份本轮生成的tracked M4 perf/截图保全后已精确restore，main clean。
+
+T14旧URL导入失败准确为`full-qa-real-import-url.spec.ts:156`读取jds的native IndexedDB NotFoundError；先前secrets已[]、真实URL抓取200且确认UI可见。trace与源码表明prepare跳离总览前未等业务库初始化，原检查helper直接indexedDB.open可能先创建空v1库。有限测试修复只可等待真实统计/只读schema-store就绪且中止新库创建，所有业务、HTTP403、无Key/无AI、正文/条数及原9UX SHA不变；仍需root独立实证，不把missing-store当空数组成功。
+
+原`m3-perf`双页PDF warm P95为285ms，原门槛250ms；十二样本415/270/249/282/246/252/246/251/285/251/249/283。计时开始于Dialog footer click之前；整面板160ms/4px入场移动可能增加点击几何稳定等待。生产R4候选7c6af18、代码4da3378仅CSS2+/1−改Dialog为纯透明度反馈，保留Toast局部位移及焦点/锁/业务；没有改PDF算法、模板、旧测试或门槛。root已读精确diff，作者Web540/lint/type/正常build通过只作证据输入，改后性能与最终门禁待独立验证。DOM P95 12.3ms/1000投递34.1ms已达原预算，其余9UX、8RS3、T19/T28及真实API/备份核心流程均通过。
+
+R4须clean候选精确复审、正确E2E构建有限重放、独立强制0cache及契约串行门禁，通过后分别合入main，再主线完整门禁/181项/正常构建/clean交付；不得移用R3门禁宣称新代码目标完成。
