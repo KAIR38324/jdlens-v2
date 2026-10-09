@@ -1188,3 +1188,5 @@ main源码b6e0c67、运行HEADd95c38d，安全补丁与图谱生产组合重新b
 - 七核心路由及data当前导航/无横溢/键盘返回绿；已有数据未采到空态闪现。实际首个可见纸张width恒448.99px、height未采到0，因此默认fit/零height源码风险不能当已复现的可见故障。UX08 label冲突是测试定位错误；Dialog焦点首轮绿但背景页不足够长，需长库重测滚动锁，不伪称充分通过。测试作者正修自有harness并准备完整第二轮，不削弱红断言。
 - root独立源码复核发现总览读取前先宣称无备份、读取失败持续ellipsis，以及底部仍称投递/面试是未来里程碑；要求生产作者有限修正真实加载/失败/重试与当前功能说明。生产只候选，作者不得自审合并；下一步测试候选、root独立视觉/行为审阅和组合门禁。
 - 新建managed `C:/Users/KAIR/.codex/worktrees/ux-polish-review/JDLENS-V2` / `codex/review-ux-polish` / 基线fca8ffa，由root独占隔离复审；冻结离线安装进行中。原两作者仍只拥有各自树，root不写其生产/测试草稿。复审树目前没有功能合入或候选结论，不能将基线安装当候选门禁。现在15棵；浏览器仍测试作者独占。
+- 测试作者最终clean候选 `a1f8985fd6e93581dba557334a2c7c4047596820` 已停写，仅新增自有spec/report；spec SHA256 `B07F1973D280CF5B4E9948843D5631E082428E98B355D1EA79378C7CF1291F0C`。最终9项38.234s：3普通通过/6真实UX失败，0skip/0flaky；新增Dialog逐键焦点和help、三视口reduce组合均有效，背景wheel1198→1898仍红。作者Web531、lint/typecheck/build:e2e/根check exit0（部分Turbo缓存，不误称零缓存）。root独立读取spec、完整JSON及已归档真实截图，确认红点类型/边界和未复现纸张风险；生产候选尚未交付。
+- root隔离review树frozen offline install与原生产基线build:e2e均exit0，当前独占3100/4010，用只读复制的上述稳定spec独立重放原生产基线。复制文件尚未提交、不会写作者树；结果和与最终候选SHA对照后，再组合已停止的测试/生产候选。生产作者仍只在专属树进行非浏览器验证，禁止同端口共跑；全项目目标未完成。
