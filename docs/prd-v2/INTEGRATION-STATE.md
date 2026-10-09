@@ -56,41 +56,34 @@
 
 ## 3. 当前工作树与所有权
 
-本节原表为接管时的历史登记；**最新有效所有权见日志末段**。当前共35棵树，已交付作者不得按原表恢复旧树写入。
+2026-10-09 经用户授权，桌面23个已完成开发/修复/复审工作树已移除。当前实时登记为 **12棵（主仓 + `.codex/worktrees` 内11棵）**，均无活跃功能作者；三个历史dirty证据树原样保留。以下表格为清理后核验结果，旧桌面目录不得按历史日志重新续写。
 
-| 路径 | 分支 | 起点 | 所有者 | 当前任务 | 允许写入 | 禁止写入 |
-|---|---|---|---|---|---|---|
-| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | QA1-A01/A02/A03 修复和 T19/T28 红测已合入；后续状态提交以实时 Git 为准 | GPT-6.1 Sol 当前 `/goal` 主持人 / 集成负责人（2026-10-08 已接任） | 所有已登记A类及B01/B02关闭；本地合成试用技术验收完成，文档恢复维护/用户试用 | 集成文档、经批准的阶段准备 | 未经批准的功能扩展、push、部署或发布 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m4` | `codex/frontend-m4` | `d227f56` | 历史 Kimi K3 功能会话 | Frontend M4 已合并；Git 实况中保留的只读历史工作树，HEAD `6a3af07` | 无新任务 | 禁止继续开发或启动 M5 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `0bf67f9` | 历史 Kimi K3 功能会话 | Frontend M5 已合并；只读历史工作树，HEAD `2adf937` | 无新任务 | 禁止继续开发、push、部署或发布 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | 候选 `2adf937` | GPT 项目主持人 / 独立复审 | R3 最终定向复审已完成；只读证据树，HEAD `2adf937` | 无新任务 | 禁止作为功能开发树；删除需用户授权 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` | `codex/resume-studio-design` | `b0beedd` | 历史 Kimi K3 设计会话 | D1 已获用户审美批准并以 `81bc603` 合入 main；原候选 `dabae9b` 工作树保持干净、只读 | 无新任务 | 禁止继续开发、改写原候选、push；删除需用户授权 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs1` | `codex/resume-studio-rs1` | `b936d27` | 历史 Kimi K3 前端功能会话 | RS1 `7b3b8d3` 已以 `4863527` 合入 main；工作树干净、转为只读历史 | 无新任务 | 不得在此启动 RS2/RS3、push、部署、发布；删除需用户授权 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs2` | `codex/resume-studio-rs2` | `659f09d` | 历史 GPT 5.6 Terra RS2 功能会话 | 用户视觉批准后，候选 `7ad5002` 已以 `9eb226a` 合入 main；工作树干净、转只读历史 | 无新任务 | 禁止继续开发、push、部署或发布；删除需用户授权 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs3` | `codex/resume-studio-rs3` | RS3 起点 `0a022e7`；最终候选 `341dac0` | 历史 GPT-6 Sol 专用功能对话 `01a0eb35-875a-7a03-9ff8-2cd9aa9d1132` | RS3 已以 `6d61d43` 合入 main；原功能树 `341dac0` 干净，转为只读历史 | 无新任务 | 禁止在此启动 RS4、改写候选、push、部署或发布 |
-| `C:\Users\KAIR\.codex\worktrees\uat-a01-sse-cors\JDLENS-V2` | `codex/uat-a01-sse-cors` | E1 最终候选 `56da57f` 已以 `b76d8cc` 合入 main | GPT-6 Sol 原专用功能对话 `01a0efe4-664a-7a42-bd7a-09d34550b894` | 工作树干净，转只读历史；UAT-A01 已关闭 | 无新任务 | 禁止继续开发、merge、push、部署或发布 |
-| `C:\Users\KAIR\.codex\worktrees\uat-a01-review\JDLENS-V2` | detached `56da57f` | 固定 UAT-A01 E1 候选 `56da57f` | GPT 集成负责人 / 独立复审 | 浏览器双 Origin 与真实 JD 页面 E1 正反例通过；保留两条未提交独立复审脚本 | 评审探针与本地证据 | 禁止作为功能交付树或让 Sol/Luna 写入 |
-| `C:\Users\KAIR\.codex\worktrees\pre-uat-qa\JDLENS-V2` | `codex/pre-uat-qa` | 起点 `main@08370dc`；首候选 `e6020c9` | 已中断的 GPT-6 Luna QA-1 agent | 因用户澄清改为新对话专项测试，原 agent 已停止；两处未提交的测试/报告修改保留作历史证据，不是干净候选 | 只读保全 | 禁止新 Luna 共写、清理、直接合并或把旧自报当新测试结果 |
-| `C:\Users\KAIR\.codex\worktrees\pre-uat-luna-suite\JDLENS-V2` | `codex/pre-uat-luna-suite` | `main@0fd41014959e7ffaa3c7379f096031519f3f15b7` | Luna A 子 agent | T01–T12 本地简历测试独占树；冻结离线依赖已安装，派发前干净 | 自有 `pre-uat-local-*` 测试、合成夹具与自有报告 | 禁止生产代码、旧测试、配置、契约、main、merge、push、部署或发布 |
-| `C:\Users\KAIR\.codex\worktrees\pre-uat-luna-api\JDLENS-V2` | `codex/pre-uat-luna-api` | `main@a81a53a1d5f2e696219a52cd0fa80992d909e1bf` | Luna B 子 agent | T13–T17、T24–T29、T32 API/数据安全测试独占树；冻结离线依赖已安装，派发前干净 | 自有 `pre-uat-api-*` 测试、合成夹具与自有报告 | 禁止生产代码、旧测试、配置、契约、main、merge、push、部署或发布 |
-| `C:\Users\KAIR\.codex\worktrees\pre-uat-luna-workflow\JDLENS-V2` | `codex/pre-uat-luna-workflow` | `main@a81a53a1d5f2e696219a52cd0fa80992d909e1bf` | Luna C 子 agent | T18–T23、T30–T31 投递/面试/扩展/无障碍测试独占树；冻结离线依赖已安装，派发前干净 | 自有 `pre-uat-workflow-*` 测试、合成夹具与自有报告 | 禁止生产代码、旧测试、配置、契约、main、merge、push、部署或发布 |
-| `C:\Users\KAIR\.codex\worktrees\qa1-a01-unsaved-leave\JDLENS-V2` | `codex/qa1-a01-unsaved-leave` | `main@1f2b97c`，最终候选 `720d08f` | QA1-A01 前端专项修复 agent | 候选已以 `4a06930` 合入 main，原工作树干净并转只读历史 | 无新任务 | 禁止改 Luna 已提交红测、契约、后端、其他共享包、main、merge、push、部署或发布 |
-| `C:\Users\KAIR\.codex\worktrees\qa1-a02-api04-uuid-facts\JDLENS-V2` | `codex/qa1-a02-api04-uuid-facts` | `main@0a3ca93` | QA1-A02 后端专项修复 agent | 候选 `e26cd894` 已以 `94e47c3` 合入 main；实时工作树干净，转只读历史 | `apps/api/**` 与自有报告 | 禁止 Web、契约、main、其他工作树、merge、push、部署 |
-| `C:\Users\KAIR\.codex\worktrees\qa1-a03-interview-partial-recovery\JDLENS-V2` | `codex/qa1-a03-interview-partial-recovery` | `main@a3ef76d` | QA1-A03 前端专项修复 agent | 候选 `834e674` 已以 `e7a89fe` 合入 main；实时工作树干净，转只读历史 | `apps/web/**` 面试恢复与自有报告 | 禁止后端、契约、Luna 原红测、main、其他工作树、merge、push、部署 |
-| `C:\Users\KAIR\.codex\worktrees\qa1-a04-application-history\JDLENS-V2` | `codex/qa1-a04-application-history` | 新主持人核验 clean 后快进至 `main@1ad3659`；依赖已安装 | 当前 `/root/fix_t19` 独立前端修复 agent | T19 关联 JD 删除后历史快照 UI 被误显为“未关联” | 仅获派发后才可写 Web 投递历史实现/自有测试报告 | 禁止改 Luna 原红测、后端、契约、main、merge、push、部署 |
-| `C:\Users\KAIR\.codex\worktrees\rs3-review\JDLENS-V2` | detached `341dac0` | 固定 R2 候选 `341dac0` | GPT 集成负责人 / 独立复审 | 隔离评审树；强制根门禁、Chromium 35/35 与 PDF 阴性探针已运行；仅保留未提交 `rs3-review-pdf-parity.test.ts` | 评审探针与本地证据 | 禁止作为功能交付树、合并目标或交给 Sol 写入 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs1` | `codex/review-resume-studio-rs1` | 候选 `7b3b8d3` + 主持人测试提交，HEAD `dbb8198` | GPT 项目主持人 / 独立复审 | A01/A02 定向复审已完成；干净证据树，不作为功能交付或合并目标 | 无新任务 | 禁止让 Kimi 在此开发、改写原候选、合并或 push |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2` | `codex/review-resume-studio-rs2` | 原候选 `868035b` + 主持人阴性探针 + R1 候选，HEAD `6c4570f` | GPT 项目主持人 / 独立复审 | A01/A02 定向复审完成；干净证据树，不作为功能交付或合并目标 | 只读证据/本地用户预览 | 禁止让 Terra 在此开发、改写原候选、合并或 push |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2-ux` | `codex/review-resume-studio-rs2-ux` | UX R2 候选 `7ad5002` | GPT 项目主持人 / 独立复审 | UX R2 定向复审完成；干净证据树，3102 端口暂供用户验收 | 只读证据/本地用户预览 | 禁止功能开发、改写候选、合并或 push |
+移除清单、原分支/HEAD和恢复方式见 `WORKTREE-CLEANUP-2026-10-09.md`。所有原分支和tag仍保留；ignored测试证据与Git bundle已归档到主仓 `temp/worktree-cleanup-20261009/`，未提交缓存或证据原件。
 
-实时 `git worktree list` 登记上述二十二个工作树。`codex/frontend-m1`、`codex/frontend-m2`、`codex/frontend-m3`、`codex/backend-m3`、`codex/backend-m4`、`codex/backend-m5` 等历史分支仍可存在，但其旧目录已不再是登记工作树；不得把历史分支误判为活跃任务。
+| 路径 | 分支 | HEAD | 当前状态 |
+|---|---|---|---|
+| `C:/Users/KAIR/Desktop/JDLENS-V2` | `main` | `95f31a2` | 清理核验基线；文档提交后HEAD以Git为准；本地试用版本 |
+| `C:/Users/KAIR/.codex/worktrees/pre-uat-luna-api/JDLENS-V2` | `codex/pre-uat-luna-api` | `935010d` | 已完成的只读历史工作树；干净；无活跃功能写权 |
+| `C:/Users/KAIR/.codex/worktrees/pre-uat-luna-suite/JDLENS-V2` | `codex/pre-uat-luna-suite` | `0a0b3a4` | 已完成的只读历史工作树；干净；无活跃功能写权 |
+| `C:/Users/KAIR/.codex/worktrees/pre-uat-luna-workflow/JDLENS-V2` | `codex/pre-uat-luna-workflow` | `651f729` | 已完成的只读历史工作树；干净；无活跃功能写权 |
+| `C:/Users/KAIR/.codex/worktrees/pre-uat-qa/JDLENS-V2` | `codex/pre-uat-qa` | `e6020c9` | 只读历史证据；原有未提交内容保全 |
+| `C:/Users/KAIR/.codex/worktrees/qa1-a01-unsaved-leave/JDLENS-V2` | `codex/qa1-a01-unsaved-leave` | `720d08f` | 已完成的只读历史工作树；干净；无活跃功能写权 |
+| `C:/Users/KAIR/.codex/worktrees/qa1-a02-api04-uuid-facts/JDLENS-V2` | `codex/qa1-a02-api04-uuid-facts` | `e26cd89` | 已完成的只读历史工作树；干净；无活跃功能写权 |
+| `C:/Users/KAIR/.codex/worktrees/qa1-a03-interview-partial-recovery/JDLENS-V2` | `codex/qa1-a03-interview-partial-recovery` | `834e674` | 已完成的只读历史工作树；干净；无活跃功能写权 |
+| `C:/Users/KAIR/.codex/worktrees/qa1-a04-application-history/JDLENS-V2` | `codex/qa1-a04-application-history` | `1a8df51` | 已完成的只读历史工作树；干净；无活跃功能写权 |
+| `C:/Users/KAIR/.codex/worktrees/rs3-review/JDLENS-V2` | `HEAD` | `341dac0` | 只读历史证据；原有未提交内容保全 |
+| `C:/Users/KAIR/.codex/worktrees/uat-a01-review/JDLENS-V2` | `HEAD` | `56da57f` | 只读历史证据；原有未提交内容保全 |
+| `C:/Users/KAIR/.codex/worktrees/uat-a01-sse-cors/JDLENS-V2` | `codex/uat-a01-sse-cors` | `56da57f` | 已完成的只读历史工作树；干净；无活跃功能写权 |
 
 所有权规则：
 
-- 一个模型只拥有一个分支和一个工作树。
-- 功能模型不得切换分支、操作 `main`、创建额外工作树、push 或合并。
-- 功能模型完成后只提交报告和原子提交，由集成负责人复审、返修和合并。
-- 两个功能分支都可能合法修改 `pnpm-lock.yaml`；第二个被合并的分支必须由集成负责人基于最新 `main` 重新生成并验证锁文件，不能盲目选择任一侧版本。
+- 一名功能作者只拥有一个分支和一个工作树；后续新任务使用新的独立工作树。
+- 主仓由当前项目主持人/集成负责人独占维护；本次只更新清理与集成文档，不授权新功能扩展、push、部署或发布。
+- 功能模型不得切换分支、操作main、创建额外工作树、push或合并；交付后只提交候选和报告，由集成负责人独立裁决。
+- 历史树只读，不据旧候选或旧权限自动恢复开发。
+- 原测试作者与生产修复作者分离，仅集成负责人独立复审并在main记录PASS/合并。
+- 并行分支若同时改pnpm-lock.yaml，第二个合并由集成负责人依据组合manifest重新生成验证，不盲选任一侧版本。
+- 今后新增过程工作树优先放在 `.codex/worktrees`，避免再次堆积桌面。
 
 ## 4. 里程碑状态
 
@@ -517,8 +510,8 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 ## 9. 已知运维事实与风险
 
 - V2 仓库远端 `origin`（私有仓库 `KAIR38324/jdlens-v2`）于 2026-09-04 经用户授权建立。用户于 2026-09-14 明确授权同步最新 `main`；主持人已将远端从 `0bf67f9` 推进至本地设计准备基线 `8196986`，并将本条状态记录随后的提交一并同步。设计分支和历史功能分支均未推送。后续再次 push、部署或发布仍需用户明确授权。
-- `C:\Users\KAIR\Desktop\JDLENS-V2-frontend`、`C:\Users\KAIR\Desktop\JDLENS-V2-backend` 和 `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m2` 已不在 `git worktree list`，只是 Windows 删除失败后的非 Git 残余目录，可由用户通过资源管理器删除。
-- 不得误用已关闭的历史分支或 `JDLENS-V2-frontend-m4` 只读工作树；清理前保持只读。
+- `JDLENS-V2-frontend`、`JDLENS-V2-backend` 和 `JDLENS-V2-backend-m2` 曾是Windows删除失败后的非Git残余目录；2026-10-09实时桌面盘点已无这三个目录，不再作为待清理项。
+- 不得误用已关闭的历史分支。桌面23棵历史工作树已于2026-10-09经用户授权清理，原branch/HEAD与ignored证据已保全；恢复方式见清理报告。
 - 旧救援仓库 `JDLENS` 有 GitHub remote，但不能因此把它当作 V2 发布仓库。
 - Backend M2、Backend M3 与 Frontend M1 均已合并；Frontend M1 合并时已根据组合后的 package manifests 重新生成锁文件并验证，不是选择任一侧旧锁文件。
 - Backend M5 与 Frontend M2 已于 2026-09-04 合并（`cb564cf`、`c667793`）；两分支均未改 `pnpm-lock.yaml`，合并无冲突。2026-09-10 Git 实况显示这些历史工作树已不再登记，仅 Frontend M4 历史工作树仍保留；未经用户授权不删除。
@@ -627,7 +620,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [x] 用户查看十五套正式生产模板的长文 A4 联系表与代表 PDF，并于 2026-09-30 明确确认“可以合并”。
 - [x] 主持人在最新干净 `main` 本地合并 `codex/resume-studio-rs3@341dac0` 为 `6d61d43`；真实主线冻结契约、强制无缓存根门禁、`build:e2e` 及 RS1/RS2/RS3/视觉无障碍 Chromium 35/35 通过，RS3 升级为 `PASS / MERGED`。未 push、部署或发布。
 - [ ] RS4 尚未启动；下一阶段须从已验证的最新干净 `main` 创建独立工作树和执行提示词，不复用 RS3 历史功能树。
-- [ ] 用户处置不再用于本地 M5 的远端 PAT（建议立即 Revoke）；`JDLENS-V2-frontend-m4` 历史只读工作树清理仍需用户授权。
+- [ ] 用户处置不再用于本地 M5 的远端 PAT（历史待办）；`JDLENS-V2-frontend-m4` 等23棵桌面过程树已于2026-10-09经用户授权清理。
 - [x] 预生成 `M4-Frontend-Execution-Prompt.md`（F10 投递管理纯本地 + F11 面试准备 API-09~12 对 Mock），登记索引；待 M3 合并、main 前进后派发给远端 agent。
 - [ ] `RELEASE-READY` 前置：在有 Docker 的环境执行 Backend M5 容器 smoke（镜像构建、Compose、只读 rootfs、tmpfs、SSE、SIGTERM）。
 
@@ -1162,3 +1155,12 @@ main源码b6e0c67、运行HEADd95c38d，安全补丁与图谱生产组合重新b
 - 再逐一核对全部35树HEAD/status/branch，只有原pre-uat-qa/rs3-review/uat-a01-review三处历史dirty证据原样，其余clean、无活跃功能写权。完整审计存.qa-final-git-audit.log。验收报告/矩阵/架构收口/状态提交后main必须clean，337frozen相对接管零diff；缓存/env/Key/build/runtime日志无提交。
 - FULL-QA-TRIAL-ACCEPTANCE-REPORT.md包含中文红绿表、精确Q/C/H/S/X/extension/build身份、171普通+1预期失败真实含义、剩余B的影响/哨兵/试用裁决、NOT RUN发布条件与最短合成数据试用。FULL-QA-TRACEABILITY-MATRIX.md完整32T/14F/12NFR逐项对应实际断言/命令/HEAD/结果/缺陷/未跑边界。
 - 主持人最终裁决：**PASS / REVIEWED / LOCAL TRIAL READY**。所有已登记A类及B01/B02关闭，没有已知未闭合A；T21a与ARCH-SSE-01等已明示B纵深风险只接受受信本机API有限试用，不能计普通绿。真实厂商/用户真实数据或Key、Docker、人工扩展/外站/读屏/打印、额外浏览器仍NOT RUN；不等于RELEASE-READY。仅本地提交/合并，未push、部署、发布、付费调用。持续goal达到本地试用完成门槛，工具完成登记为最后步骤。
+
+
+### 2026-10-09 桌面过程工作树清理完成
+
+- 用户明确授权删除无用桌面过程目录。恢复完整AGENTS/主持手册/本文，逐一核对main95f31a2和原35棵工作树branch/HEAD/status；桌面23棵均clean，无活跃作者或占用进程，未触碰旧项目实现。
+- 23棵桌面开发/修复/复审树已全部移除，当前12棵登记树（main+11棵隐藏历史树）逐一复核，保留树HEAD/status/branch与原快照完全一致。原三个dirty历史证据树不变；旧JDLENS与JDLENS项目保留。
+- 原所有本地branch/tag refs逐项完全一致，未删除独立阴性测试/复审分支。先归档564份ignored证据共112.44MiB并逐文件SHA256验证；额外Git bundle62.14MiB验证通过。位置temp/worktree-cleanup-20261009，清单/恢复方式见WORKTREE-CLEANUP-2026-10-09.md。
+- Git因Windows长路径/目录残余未能单独完成目录删除：先确认已解除worktree登记、无.git、精确目标是已批准桌面目录，再用原生PowerShell去除依赖链接本身并清理残余，未跨shell组合删除、未跟随链接删除其他目录。
+- 只更新集成记录，不更改生产/测试/冻结契约；原本地试用PASS保持，不重复功能QA。无push/部署/发布。
