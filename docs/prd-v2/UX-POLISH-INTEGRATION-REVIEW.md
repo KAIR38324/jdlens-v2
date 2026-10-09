@@ -58,3 +58,5 @@
 此前全QA的 T21a 预期失败、ARCH-SSE-01 纵深风险和真实付费厂商、Docker/Linux、人工扩展外部站点、NVDA/VoiceOver等 NOT RUN 继续按原试用验收边界，不升级为公开发布结论。UX专项完成须 main 强制全仓门禁、完整 Chromium 原断言、正常 production build 和清洁交付全部通过。
 
 可复核证据：review 树 `.ux-review-r3-{build,browser,result,check,contract}.log`、`.ux-review-r3-probes-{browser,result}.log` 和上述 temp 目录；原基线为 `temp/ux-review-baseline`，有限返修为 `temp/ux-review-direct`、`temp/ux-review-rs3-baseline`、`temp/ux-review-r1`、`temp/ux-review-r2`。作者有限对照证据见 UX-POLISH-DELIVERY.md 的准确目录。运行日志与构建产物不提交 Git。
+
+主线首次门禁的编排失败单列 `temp/ux-polish-main/check-first.log`：前三阶段成功/0cache，API契约62/67，其余5条中途读不到ConnectionTestRequest，整体exit1，后续构建门禁未执行。root当时误将独立contracts:check与API测试并行；check会先运行generate-contracts.mjs，删除并重写schemas目录，API构造validator现场读取，因此不能与消费者并发。root承担该编排错误，生成结束确认冻结源码无diff后，从头串行重跑完整强制check，不拼接部分结果，不修改生产或旧测试。独立main contracts:check本身已PASS12/107/118/breaking；串行完整门禁及浏览器仍待最终结果。
