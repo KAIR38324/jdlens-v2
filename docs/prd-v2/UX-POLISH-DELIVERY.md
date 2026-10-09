@@ -10,7 +10,8 @@
 - 生产及自有单测提交：`b90fe9f48f9d16564c84d81b3e82a5fe85f1ec76`。
 - 有限 R1 生产增量：`9626ea0e260d5d107b9fcc613d42fa2ac27d6363`；详见文末。
 - R2 生产增量：`bf199fc1e02c3973faf26209e0abba0397491944`；撤回 Preview 的首绘测量预防与 R1 unscale，保留手机 R1。
-- 当前 R3 生产及自有单测增量：`023b7de92efc577826818f4d87db955b7b2cb3d0`；ZoomedSheets 完整恢复原生产，稳定 gutter 限定普通页面，Dialog 使用实际 gutter 判断。此前相应纸张预防及 SSR 单测说明为历史候选，不代表最终实现。
+- R3 生产及自有单测增量：`023b7de92efc577826818f4d87db955b7b2cb3d0`；ZoomedSheets 完整恢复原生产，稳定 gutter 限定普通页面，Dialog 使用实际 gutter 判断。此前相应纸张预防及 SSR 单测说明为历史候选，不代表最终实现。
+- 当前 R4 生产增量：`4da3378b4ae039a498c0ea1d9fc88e1d548936fe`；仅取消 Dialog 整面板入场位移，保留透明度反馈，详见文末。
 - 写入仅为 `apps/web/**` 与本报告。未升级依赖，未改冻结契约、API、domain、local-data、contract-client、extension、锁文件、旧测试断言或主持人记录。
 
 实现前分块阅读 AGENTS、PRD、Frontend TRD、契约冻结报告、批准的 D1 视觉规则与 RS2 UX 规则；交付时只读核对主持手册和集成状态。路由/layout/loading 变更依据安装的 Next **16.3.8** 文档：layouts-and-pages、loading、linking-and-navigating、use-link-status、use-router。库页历史项使用官方 `router.bfcacheId`，没有改写 Next 私有 history 状态。
@@ -31,7 +32,7 @@
 其他一致性处理：
 
 - 页面抵达提供 140ms、仅透明度的反馈；不延迟导航、不加 pathname key、不重挂载页面，也不在输入时重播。导航 pending 点只延迟显示 120ms，导航本身不延迟。
-- Dialog/toast 进入为 140–160ms，微小 4px 位移仅用于这些局部反馈；弹窗自身可滚动、层级高于编辑器。按钮 busy 提示放在原按钮内部，保存状态预留宽度。
+- Dialog 进入为 140–160ms，仅透明度反馈；toast 保留 160ms、微小 4px 的局部位移。弹窗自身可滚动、层级高于编辑器。按钮 busy 提示放在原按钮内部，保存状态预留宽度。
 - RS2 工作台用 flex 分配真实剩余高度，toolbar/提示占实际空间，三个 pane 独立滚动；移动工具栏两行稳定布局。保留原模板、密度、打印/PDF 引擎及业务操作。
 - Workbench 初次 fit 测量使用 layout effect。Preview fit/default measurement caller 与 ZoomedSheets 完整沿用原生产；最初新增的纸张 SSR 高度和 ZoomedSheets layout effect 已在 R2/R3 撤回。**本轮没有已验证的基线可见纸张缺陷**；audit 基线纸宽保持 448.99px。
 - Dialog 的 onClose/dismissible 使用最新 ref，避免父组件重渲染触发焦点清理。这也是预防性稳定处理；独立基线逐键输入、焦点和返回用例原本通过，不能称其为已复现缺陷。
@@ -111,3 +112,15 @@ R2 代码和报告提交后再次停写，保持干净候选，等待有限独�
 R3 代码提交为 `023b7de92efc577826818f4d87db955b7b2cb3d0`，5 文件 37 行增加 / 35 行删除。作者最终范围的自有 9 项、Web lint/typecheck、47 文件/540 tests、正常 production build、contracts:check、diff-check 均 exit 0；构建编译、类型和 19/19 页面生成通过，契约 12 APIs / 107 schemas / 118 fixtures 及 2.0.0 breaking baseline 不变。ignored 日志 `ux-polish-r3-{test,build,contract}.log` 保留。没有移用初候选全仓 0 cached 结果。无共享包、锁、旧断言、业务规则、真实用户数据、Key、付费调用、push、merge 或发布。
 
 代码与本报告提交后停止全部写入，工作树保持干净，端口已释放，等待主持人独立复审；生产作者不裁决 PASS、不合并。
+
+## 有限 R4：弹窗入场与动作几何稳定（2026-10-10）
+
+主持人在主线 `6e1dbb` 的完整 181 项回归得到 178 普通通过、原 T21a 预期失败 1 项及 2 项 unexpected。其一为旧 `m3-perf.spec.ts:194` 的复杂双页 PDF 导出：原 250ms 门槛实测 warm P95 为 **285ms**，十二次样本为 415、270、249、282、246、252、246、251、285、251、249、283ms。此为主持人实际证据，作者未占浏览器重复测量。另一 unexpected 的 nativeDB store 读取就绪问题由主持人另行交测试作者诊断，不属于本次生产返修。
+
+只读原性能测试确认计时在 Dialog footer 的“导出” click 之前开始，随后等待对话框关闭。原 UX 候选 Dialog 整面板使用 160ms、translateY(4px) 的入场动画，会同步移动 footer 按钮几何；这与 Playwright 点击前等待稳定几何的行为形成直接延时风险。该定位解释了 UI 入场为何进入导出耗时样本，不能据此把 285ms 归咎于 PDF 生成算法，也不能提前声称移除动画后必然满足预算。
+
+本轮仅 `globals.css` 2 行增加 / 1 行删除：Dialog 使用独立 `jd-dialog-arrive`，维持 160ms、opacity .8→1 的克制反馈，完全取消整面板入场 transform；overlay 仍使用透明度，toast 的局部 4px 位移保留。未延迟按钮启用或增加交互等待，原焦点、滚动锁、reduced-motion、a11y 语义和所有业务操作保持。未改 PDF engine、模板、分页、旧 250ms 断言、测试配置或任何测试文件。
+
+这次纯 CSS 几何收口没有新增会镜像实现的单测；作者重新运行原 Web 包 lint/typecheck、47 文件/540 tests 及正常 production build，均 exit 0，编译/类型和 19/19 页面生成通过。`git diff --check` exit 0，相对 R4 起点 `f268efdb` 的旧测试/禁区零 diff；此次增量仅 CSS 和本报告。ignored 日志 `ux-polish-r4-{lint,typecheck,test,build}.log` 保留；没有重跑或移用初候选全仓无缓存门禁。
+
+生产提交 `4da3378b4ae039a498c0ea1d9fc88e1d548936fe`。浏览器、性能预算改善和集成结论仍由主持人使用正确构建独立验证，3100/4010 始终由主持人保留，作者未运行浏览器。代码与本报告提交后停止全部写入，保持干净候选，不合并、不 push、不裁决 PASS。
