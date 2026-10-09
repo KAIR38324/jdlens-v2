@@ -28,9 +28,9 @@
 | 工作树 | 分支 / HEAD | 当前所有权与状态 |
 |---|---|---|
 | 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 424ba66之后状态提交 | root 集成记录；clean；禁止功能共写 |
-| ux-polish | codex/ux-polish / 4146d829 | ux_polish_author 已交候选并停写；clean；生产实现 b90fe9f，待 root 独立复审 |
+| ux-polish | codex/ux-polish / 03bf745 | ux_polish_author 在第二次有限返修；R1生产9626ea0，原PDF直接回归待关闭 |
 | ux-stability-tests | codex/ux-stability-tests / a1f8985 | ux_behavior_audit 已提交并停写；clean；测试/报告候选，只读 |
-| ux-polish-review | codex/review-ux-polish / 1f9a1a1 | root 独占隔离复审；已组合新测试、生产候选和最新main记录；自有临时阴性探针，不交付 |
+| ux-polish-review | codex/review-ux-polish / 8bca33e | root 独占隔离复审；R1组合候选，source clean；临时阴性探针已保全后移除 |
 | pre-uat-luna-api | codex/pre-uat-luna-api / 935010d | 历史只读；clean |
 | pre-uat-luna-suite | codex/pre-uat-luna-suite / 0a0b3a4 | 历史只读；clean |
 | pre-uat-luna-workflow | codex/pre-uat-luna-workflow / 651f729 | 历史只读；clean |
@@ -85,6 +85,7 @@
 - root同9专项及两临时阴性探针11/11通过（26.466s，0unexpected/skip/flaky/errors）；原六缺陷实测关闭：3栏loading、统计270→270、导航69/辅助812在900视口、Back2045→2045且同卡306.5→306.5、Dialog1198→1198、reduce首个定位4880后恒4880。searched/archive/keyboard返回一致且fresh导航/刷新不带旧状态、实际WAAPI无位移和live reduce取消通过；纸宽425.9929恒定。已看桌面/平板/手机真实图。
 - 首次有限直接回归11spec/48case为47PASS/1FAIL（2.2m）：RS3双语镜像第三页右正文18字符不满足原>20断言（rs3-templates.spec.ts:525），验收未通过，需根因对照；没有改旧断言/skip。另手机390图动作按钮仍竖排拥挤，列为有限视觉收口。root已锁定两项返修给生产作者，作者只能本树/非浏览器。证据保全temp/ux-review-direct、temp/ux-review-candidate；临时probe源码保全SHA一致后从测试目录移除。root在自己review树将apps/web/app精确恢复11d7原生产作单例对照，HEAD不动、与原生产diff零，结束后精确恢复HEAD候选；这是独立对照实验，非交付修改。未合main/未PASS。
 - root原生产对照同一RS3双语用例1/1PASS（8.2s）；正确build:e2e、同端口/视口/旧断言，基线apps/web/app与11d7零diff。故本轮候选直接回归确未达到原门槛，不能当无关旧阻塞。证据temp/ux-review-rs3-baseline；实验结束已精确restore HEAD全部apps/web/app，review源树clean，只有ignored evidence/build。生产作者在有限返修，root继续保持浏览器端口所有权。
+- R1 clean候选03bf745（增量9626ea0）：Preview caller沿用Workbench现有measurementScale=1抵消视觉缩放，手机按钮nowrap/不收缩/紧凑32px；仅2生产文件，不改模板/分页算法/旧tests。root复审增量、正确build:e2e后组合8bca33ec7a809daef151e9821889dd4648d7eb02重跑全RS3+9UX **17项16PASS/1FAIL（44.5s）**。原双语右栏、其他十五模板矩阵/Letter/A4/可提取PDF以及9UX通过；唯一原rs3:645作品辑PDF页数预览4/导出3（664断言）失败。不是最终PASS，R1全仓门禁尚未重跑；证据temp/ux-review-r1。root第二次返修仅锁此直接PDF一致性回归，生产作者继续本树非browser，端口root；不得弱断言/增加skip/扩大模板业务修改。手机动作截图已确认横排、全部动作可见且无页面横溢。
 
 ### 下一步与完成门槛
 
