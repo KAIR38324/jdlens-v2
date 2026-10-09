@@ -84,3 +84,5 @@ root另从candidate TypeScript AST提取真实rows函数并固定spec SHA `76FCC
 原件统一保存在review树`temp/ux-review-r4`，包括check/contract/e2e-build/browser/result、readonly-inspection-result及首轮probe源码/log。测试结束review731f167 clean/diffcheck0，旧9UX SHA及冻结/禁区再次核验不变。root独立裁决两有限候选 **PASS / REVIEWED / 可本地合并**；原主线181项首轮失败证据继续保留，最终main完整检查、浏览器和正常构建仍待，goal仍ACTIVE。
 
 独立裁决16daab6提交后，root重新核main/两作者clean exact HEAD，分别本地合入测试`2ec9ef4`、生产`a68ee8cafd62a807b4928e25cfaecbeeb3b79ffe`，无冲突、合后clean；main apps/packages/锁/配置与受测review731f167零diff，first-parent生产增量只CSS及自有报告。候选状态PASS / REVIEWED / MERGED，主线最终门禁仍待；本次主线证据独立保存在`temp/ux-polish-main/r4`。
+
+R4主线`7153b14802ab37fe03d61091e8c72b87ae4b67bf`（生产a68ee8c）串行contracts:check及完整TURBO_FORCE根check已exit0，五阶段9/16/16/9/8全部0cached，Web540/API112/契约67及全部包通过。337冻结tracked文件逐SHA与独立受测review731f167相同/different0，apps/packages/锁/配置零diff；原件check.log/contract.log/frozen-sha256.json保全于主线r4目录。正在正确build:e2e，随后完整181项及最后正常构建仍待，不提前裁决goal完成。
