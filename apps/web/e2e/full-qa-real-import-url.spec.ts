@@ -40,15 +40,44 @@ test.afterAll(async () => {
 async function prepare(page: Page) {
   await page.addInitScript((base) => { localStorage.setItem("jdlens.apiBaseOverride", base); localStorage.removeItem("jdlens.mockScenario"); }, apiBase);
   await page.goto("/app");
+  // Navigation load does not imply React's lazy business database is open.
+  await expect(page.getByRole("heading", { name: "总览", exact: true })).toBeVisible();
+  await expect(page.locator("#main dl dd").first()).toHaveText(/^\d+$/);
 }
 async function rows<T>(page: Page, table: string, database = "jdlens-business-v2"): Promise<T[]> {
-  return page.evaluate(async ({ tableName, dbName }) => {
-    const db = await new Promise<IDBDatabase>((done, reject) => {
-      const request = indexedDB.open(dbName); request.onsuccess = () => done(request.result); request.onerror = () => reject(request.error);
-    });
-    try { return await new Promise<unknown[]>((done, reject) => { const request = db.transaction(tableName, "readonly").objectStore(tableName).getAll(); request.onsuccess = () => done(request.result); request.onerror = () => reject(request.error); }); }
-    finally { db.close(); }
-  }, { tableName: table, dbName: database }) as Promise<T[]>;
+  let snapshot: T[] | undefined;
+  await expect.poll(async () => {
+    const result = await page.evaluate(async ({ tableName, dbName }) => {
+      // Inspect existence first; a bare open() would create an empty database.
+      if (!(await indexedDB.databases()).some((db) => db.name === dbName)) return { state: "database absent" };
+      const db = await new Promise<IDBDatabase>((done, reject) => {
+        const request = indexedDB.open(dbName);
+        // Guard deletion between the existence check and open: never commit a
+        // new database/schema, and propagate the aborted open as a failure.
+        request.onupgradeneeded = () => { request.transaction!.abort(); request.result.close(); };
+        request.onsuccess = () => done(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      try {
+        if (!db.objectStoreNames.contains(tableName)) return { state: `store absent (installed: ${[...db.objectStoreNames].join(", ")})` };
+        const data = await new Promise<unknown[]>((done, reject) => {
+          const tx = db.transaction(tableName, "readonly");
+          const request = tx.objectStore(tableName).getAll();
+          let records: unknown[];
+          request.onsuccess = () => { records = request.result; };
+          request.onerror = () => reject(request.error);
+          tx.oncomplete = () => done(records);
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error);
+        });
+        return { state: "ready", data };
+      } finally { db.close(); }
+    }, { tableName: table, dbName: database });
+    if (result.state === "ready") snapshot = result.data as T[];
+    return result.state;
+  }, { message: `Read-only inspection requires initialized ${database}/${table}` }).toBe("ready");
+  if (snapshot === undefined) throw new Error(`No read-only snapshot for ${database}/${table}`);
+  return snapshot;
 }
 async function seedProvider(page: Page) {
   await page.evaluate(async () => {
