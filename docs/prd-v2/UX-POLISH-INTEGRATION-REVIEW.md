@@ -50,8 +50,8 @@
 | 门禁 | 独立候选 | 主线合并后 |
 |---|---|---|
 | 最终源码/禁区/冻结身份 | 已核：337冻结tracked文件Git tree相同；API/共享包/扩展/锁/配置零diff；旧e2e只新增独立UX文件；Zoomed原身份相同 | main所有apps/packages/锁/配置与受测review零diff；合并无冲突 |
-| contracts:check | PASS：12 APIs/107 schemas/118 fixtures，2.0.0 breaking baseline不变 | 待验收 |
-| TURBO_FORCE=true pnpm run check | 最终2827741独立PASS/exit0；五阶段9/16/16/9/8全部0cached；Web47文件540、API112/契约67、local156/domain196/client28/mock58/ui43/extension77 | 待验收 |
+| contracts:check | PASS：12 APIs/107 schemas/118 fixtures，2.0.0 breaking baseline不变 | PASS，337 tracked文件逐SHA与review相等，different0 |
+| TURBO_FORCE=true pnpm run check | 最终2827741独立PASS/exit0；五阶段9/16/16/9/8全部0cached；Web47文件540、API112/契约67、local156/domain196/client28/mock58/ui43/extension77 | 从头串行完整PASS/exit0，五阶段9/16/16/9/8全部0cached，同全部包计数 |
 | 专项及原分页/PDF | 最终正式17项PASS；另两自有probe单独PASS，准确分开计数 | 待完整 Chromium |
 | 正常 production build | 最终候选独立根门禁正常构建PASS/19页面；主线最后还须清除E2E开关再构建 | 待清除E2E开关后构建 |
 
@@ -60,3 +60,5 @@
 可复核证据：review 树 `.ux-review-r3-{build,browser,result,check,contract}.log`、`.ux-review-r3-probes-{browser,result}.log` 和上述 temp 目录；原基线为 `temp/ux-review-baseline`，有限返修为 `temp/ux-review-direct`、`temp/ux-review-rs3-baseline`、`temp/ux-review-r1`、`temp/ux-review-r2`。作者有限对照证据见 UX-POLISH-DELIVERY.md 的准确目录。运行日志与构建产物不提交 Git。
 
 主线首次门禁的编排失败单列 `temp/ux-polish-main/check-first.log`：前三阶段成功/0cache，API契约62/67，其余5条中途读不到ConnectionTestRequest，整体exit1，后续构建门禁未执行。root当时误将独立contracts:check与API测试并行；check会先运行generate-contracts.mjs，删除并重写schemas目录，API构造validator现场读取，因此不能与消费者并发。root承担该编排错误，生成结束确认冻结源码无diff后，从头串行重跑完整强制check，不拼接部分结果，不修改生产或旧测试。独立main contracts:check本身已PASS12/107/118/breaking；串行完整门禁及浏览器仍待最终结果。
+
+主线从头串行重跑已完整PASS/exit0，五阶段9/16/16/9/8全部0cached，全部67API契约全绿；原失败记录仍保留，不隐藏或混作产品PASS。`temp/ux-polish-main/check.log`与`contract.log`、`frozen-sha256.json`为原件。正式浏览器清单181项/40文件，正在正确E2E构建后完整重放；不提前记录浏览器或最终正常构建通过。

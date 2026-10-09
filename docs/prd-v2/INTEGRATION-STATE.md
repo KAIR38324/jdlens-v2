@@ -27,7 +27,7 @@
 
 | 工作树 | 分支 / HEAD | 当前所有权与状态 |
 |---|---|---|
-| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 6e1dbb2之后记录 | root 已合入独立通过的生产/测试候选；主线强制门禁运行中 |
+| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 6e1dbb2之后记录 | root 已合入生产/测试；主线串行强制门禁PASS；正确E2E构建中 |
 | ux-polish | codex/ux-polish / f268efd | 最终代码023b7de及报告已独立审过合入；clean/停写/历史只读 |
 | ux-stability-tests | codex/ux-stability-tests / a1f8985 | 独立测试/报告已审过合入；clean/停写/历史只读 |
 | ux-polish-review | codex/review-ux-polish / 2827741 | root 独占隔离复审已PASS候选/clean；最终R3组合；两probe证据保全并已移除，不交付 |
@@ -93,12 +93,13 @@
 - 两自有probe最终单独2/2PASS（11.240s，0unexpected/skip/flaky/errors[]）：实际native gap15px，stable/auto/Dialog/恢复/短页主体均x240/width1185，宽度与位置差0；auto Dialog补paddingRight15px，关闭准确恢复。searched/archive/keyboard返回同卡同位，fresh/reload回默认23；18实采动效帧中有正向透明度，transform始终none，live reduce即时取消。证据temp/ux-review-r3-probes保全源码SHA一致后移除临时spec，review树clean。root最终2827741强制根五阶段9/16/16/9/8全部0cached、exit0；Web47文件540、API112/契约67及其他包全部绿。contracts:check 12/107/118及2.0.0 breaking PASS；门禁后再次核337冻结Git tree、禁区/旧e2e/Zoomed原身份无变，专项SHA不变；已看最终三视口真实图。根独立裁决**候选PASS / REVIEWED / 可本地合并**，持续goal仍ACTIVE，下一步合入正式测试与生产候选、main强制门禁/完整Chromium/正常构建。详见UX-POLISH-INTEGRATION-REVIEW.md。
 - root在main05326cd提交独立裁决后，重新核main/两作者树clean与精确身份，分别本地合并正式测试a1f8985→99861abf797b50d00d646211b30533ae81dde9f1、生产f268efd→6e1dbb291b295a6a34fa7f708200acd92f77680c。合并无冲突；main所有apps/packages/锁/配置与受测review2827741零diff，first-parent生产diff仅31Web实现/自有测试及作者报告。**PASS / REVIEWED / MERGED候选**；main强制0cache根check已启动，仍待完整Chromium及最后正常production build，不宣告goal完成。主线证据统一保存在temp/ux-polish-main。
 - main首次强制check前三阶段9/16/16成功且0cache，但第四阶段API契约62/67通过、5项失败（ConnectionTestRequest Schema unavailable），第五阶段未执行，整体exit1。root查证自身编排错误：同时另跑contracts:check；其check先generate，generate-contracts.mjs:25-29删除/重写schemas等目录，而API ContractValidator每次buildApp均现场readdir/read。已保全check-first.log，契约生成完成后核337冻结源码无diff，未改生产/测试；取消跨进程并行，从头串行重跑完整TURBO_FORCE根check，不能拼接旧部分结果或称首次PASS。main独立contracts:check已PASS12/107/118/breaking；最终main门禁/浏览器/正常构建仍待。
+- main从头串行强制check已完整exit0，五阶段9/16/16/9/8全部0cached，Web47文件540/API112/契约67及全包通过；原失败67组完整重放全绿。check.log保全，不移用首轮partial。337冻结tracked文件逐SHA256与最终独立候选全部相等（different0），frozen-sha256.json已保全；apps/packages/锁/配置与review2827741仍零diff。正式浏览器list为40文件181项，主持两probe已移除；正在正确build:e2e准备main完整Chromium，之后还须最后正常构建/清洁交付，goal仍ACTIVE。
 
 ### 下一步与完成门槛
 
 1. 已完成：作者clean候选停写、root精确边界/源码独立审查、review组合，不写作者树。
 2. 已完成：独立原基线/六缺陷关闭、正式17条回归和另两阴性probe、三视口真实图、契约与最终候选五阶段0cache，已本地合入生产/正式测试。
-3. 当前：main再完整0cache根check（正在运行）、正确build:e2e及完整Chromium（预期181项，保留原T21a准确口径）；适当main证据，不重复关闭的深审或baseline。
+3. 当前：main完整0cache根check已PASS；正确build:e2e及完整Chromium（清单181项，保留原T21a准确口径）待完成；不重复关闭的深审或baseline。
 4. 全部浏览器结束后清除E2E NEXT_PUBLIC开关、正常production build，更新中文交付/状态/main clean；才将持续goal complete。未到门槛不宣称目标完成。
 
 ## 5. 审查治理与停止规则
@@ -113,6 +114,7 @@
 ## 6. 运行事实
 
 - 本机默认HTTP_PROXY/HTTPS_PROXY/ALL_PROXY=127.0.0.1:7897会劫持Playwright loopback readiness；跑测试前清全部三项，CI=1，NO_PROXY=127.0.0.1,localhost。配置内NO_PROXY只作用child，不能代替清parent。
+- contracts:check的check含generate（删除/重写冻结生成目录后检查），必须与pnpm run check/API/浏览器消费者串行；不能误视为纯只读任务并行。2026-10-10 root一次并行编排导致短暂Schema缺失，原日志保全、串行完整重跑通过，未改生产或断言。
 - 所有固定浏览器使用现有production harness，1worker/retry0/默认60s；不加skip/xfail/timeout掩盖故障。测试生成旧M4 tracked PNG/perf时先保全新证据，再精确恢复旧跟踪文件；不得复原他人dirty。
 - 长期本地trial API启动曾被自动审批审查拒绝，仅返回blocked by policy、无具体原因；没有换命令路径绕过，不能当项目A或声称已启动。当前3103/4012无已确认长期监听。
 - 桌面 `C:/Users/KAIR/Desktop/启动 JDLens V2.cmd` 调主仓scripts/start-local-trial.ps1，用户自行双击；静态PS解析通过，实际启动NOT RUN。启动127.0.0.1:4012 API/3103正常Web，隐藏窗口，检查健康后开设置页；不停止未知占端进程、不填Key、不调用模型。
