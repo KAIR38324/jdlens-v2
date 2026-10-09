@@ -30,7 +30,7 @@
 | 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 424ba66之后状态提交 | root 集成记录；clean；禁止功能共写 |
 | ux-polish | codex/ux-polish / 4146d829 | ux_polish_author 已交候选并停写；clean；生产实现 b90fe9f，待 root 独立复审 |
 | ux-stability-tests | codex/ux-stability-tests / a1f8985 | ux_behavior_audit 已提交并停写；clean；测试/报告候选，只读 |
-| ux-polish-review | codex/review-ux-polish / b3bc860 | root 独占隔离复审；仅组合新测试，原生产未改；clean |
+| ux-polish-review | codex/review-ux-polish / 1f9a1a1 | root 独占隔离复审；已组合新测试、生产候选和最新main记录；自有临时阴性探针，不交付 |
 | pre-uat-luna-api | codex/pre-uat-luna-api / 935010d | 历史只读；clean |
 | pre-uat-luna-suite | codex/pre-uat-luna-suite / 0a0b3a4 | 历史只读；clean |
 | pre-uat-luna-workflow | codex/pre-uat-luna-workflow / 651f729 | 历史只读；clean |
@@ -81,6 +81,7 @@
 - 独立重放原件保存在review树 temp/ux-review-baseline 和 .ux-review-baseline-{build,browser,result}.log。临时复制spec在确认SHA/未tracked后移除，再仅合入正式测试候选，review HEAD b3bc860b40b1362a005bc74e4c2eedf58c94c2e7；没有生产改动。
 - 生产作者交付 clean 候选4146d82979fb12cbea4ef9d89781556342d0d3da（实现b90fe9f48f9d16564c84d81b3e82a5fe85f1ec76），已停写：sticky/min-width、统一loading、总览读完一次呈现/失败重试、Dialog背景锁和焦点稳定、reduce显式scroll、纸张测量、轻量反馈和仅内存history-entry UI快照。32个Web文件与自有报告、旧tests/禁区零diff。作者强制根五阶段9/16/16/9/8全0cache、Web540/新9单测、contract及正常生产build通过；末次仅移除sidebar旧M4提示后再lint通过。这些为候选作者证据，浏览器NOT RUN，root尚未裁决PASS。
 - root另核对总览旧备份空态/永远ellipsis/未来M3+文案并要求真实加载/失败/重试；sidebar旧M4阶段提示移除。列表 UI 快照只query/filter/scroll，不缓存实体/Key/正文，不写URL或业务库；已核对Next16.3.8正式bfcacheId文档/source。生产尚未独立审完或合入。
+- root在隔离树精确审阅33文件变更及受影响上下文后组合候选1f9a1a116e0f128d0f00308fe204322b57ab34f3；337冻结tracked文件Git身份与基线一致、旧测试/禁区零改。独立TURBO_FORCE全仓五阶段9/16/16/9/8全部0cached、exit0，Web47files/540、API112/contract67通过。正在正确build:e2e后重跑原9专项、原高风险直接回归；另有root自有临时两探针验证searched/archive/keyboard历史边界与live reduce，不得计入正式181项或冒充已通过。尚未裁决UX PASS。
 
 ### 下一步与完成门槛
 
