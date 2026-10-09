@@ -14,7 +14,7 @@
 
 ## 1. 仓库与实时身份
 
-- V2 主仓：`C:/Users/KAIR/Desktop/JDLENS-V2` / `main`。当前 HEAD 以 git rev-parse HEAD 为准；整理本文前为 `424ba66`，clean。状态记录提交会推进 HEAD。
+- V2 主仓：`C:/Users/KAIR/Desktop/JDLENS-V2` / `main`。当前 HEAD 以 git rev-parse HEAD 为准；本次记录前为 `a735bc1`，clean。状态记录提交会推进 HEAD。
 - origin：私有 `https://github.com/KAIR38324/jdlens-v2.git`。当前本地大量领先 origin；最新授权禁止再次 push。
 - 旧 `C:/Users/KAIR/Desktop/JDLENS`、`JDLENS项目` 只保留资料，不作为 V2 实现来源。
 - 当前持续 goal：整体 UX 生硬、页面跳转僵硬和画面跳动，专项优化，克制而优雅；**ACTIVE / 尚未完成**。原全项目 QA goal 已达到本地合成试用门槛并完成，不重启旧 QA。
@@ -27,10 +27,10 @@
 
 | 工作树 | 分支 / HEAD | 当前所有权与状态 |
 |---|---|---|
-| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 424ba66之后状态提交 | root 集成记录；clean；禁止功能共写 |
-| ux-polish | codex/ux-polish / 023b7de代码之后报告 | ux_polish_author 最终代码已交clean并停写，仅非browser报告收口；3100/4010已交回root |
+| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / a735bc1之后状态提交 | root 集成记录；clean；禁止功能共写 |
+| ux-polish | codex/ux-polish / f268efd | ux_polish_author 最终代码023b7de及报告已交clean，全部停写；3100/4010已交回root |
 | ux-stability-tests | codex/ux-stability-tests / a1f8985 | ux_behavior_audit 已提交并停写；clean；测试/报告候选，只读 |
-| ux-polish-review | codex/review-ux-polish / 1856af2 | root 独占隔离复审；最终R3组合代码，独占浏览器端口；自有临时两probe不交付 |
+| ux-polish-review | codex/review-ux-polish / 2827741 | root 独占隔离复审；最终R3代码及报告组合，独占浏览器端口；自有临时两probe不交付 |
 | pre-uat-luna-api | codex/pre-uat-luna-api / 935010d | 历史只读；clean |
 | pre-uat-luna-suite | codex/pre-uat-luna-suite / 0a0b3a4 | 历史只读；clean |
 | pre-uat-luna-workflow | codex/pre-uat-luna-workflow / 651f729 | 历史只读；clean |
@@ -43,7 +43,7 @@
 | uat-a01-review | detached / 56da57f | 历史只读；保留两条 uat-a01-host/jd-page 探针 |
 | uat-a01-sse-cors | codex/uat-a01-sse-cors / 56da57f | 已合入主线的历史只读树；clean |
 
-浏览器固定 3100/4010 由 root 串行调度；作者三组有限对照已结束并交回root，正在最后非browser候选整理。测试作者仍停写，其他树不得并发占端。作者无长期试用服务启动权。managed UX 作者/复审树已附着本对话；测试树通过 Git worktree 建立。
+浏览器固定 3100/4010 由 root 串行调度；作者三组有限对照已结束并交回root，最终代码与报告均已交clean停写。测试作者仍停写，其他树不得并发占端。作者无长期试用服务启动权。managed UX 作者/复审树已附着本对话；测试树通过 Git worktree 建立。
 
 ## 3. 已完成基线和当前剩余边界
 
@@ -89,6 +89,7 @@
 - R2 clean候选cce3a89（bf199fc）收回Preview未实证fit layout effect与unscale，保留loading/reduce及手机；root独立正确build后组合1bb65f65648b32f563cb46afbf369b3bc9320ac2全RS3+9UX **17项16PASS/1FAIL（44.0s）**：作品辑PDF已通过，原双语第三页right18重新失败；其他16通过。证据temp/ux-review-r2，未改原断言，未合主线，最终强制门禁待。root明确释放无listener的3100/4010给作者，最多3组两原例有限对照（双语、同衡/作品辑多页真实PDF），先核shared ZoomedSheets layoutEffect setState提前flush父fit/fonts的时序；可收回未实证预防，不能动模板/purepaginate/engine/旧tests，不能人工补页/删事实。若收回SSR预防，相应作者新增2个SSR单测可随范围撤回且报告，原独立9UX几何断言仍只读。作者不能自裁，clean候选和释放端口后root独立重跑。
 - 作者有效三组已结束：仅恢复Zoomed lifecycle1绿1红/12.3s；完整Zoomed原组件（与11d7零diff）1绿1红/12.1s；完整Zoomed原组件且只去掉全局gutter，两原例2/2绿/exit0（10.0s、0unexpected/skip/flaky/errors）。前三组证据保全作者temp/ux-r3-group{1,2,3}。对照支持全局gutter缩窄Preview使其原视觉measure尺度改变，不能把layout生命周期称唯一根因。作者已交回浏览器端口，仅非browser收口候选：普通html stable、RouteSurface明确当前预览path class使预览loading/ready用原auto gutter（不误匹配Next隐藏缓存）、Dialog依实际computed gutter/padding补偿；撤回未实证Zoomed/SSR两自有测试，补实际auto/stable宽度锁两单测，不改旧断言/模板/算法/engine。最终clean候选/root独立原17+横向几何/最终门禁仍待，不自裁PASS。
 - R3代码clean候选023b7de92efc577826818f4d87db955b7b2cb3d0已停代码写：5文件37+/35−，Zoomed完整组件与11d7零diff；SSR预防两自有项随范围撤回，补CSS.supports=true但computed auto/stable两宽度锁测试，自有9项/全Web540继续通过。root读精确diff并核禁区/旧tests/Zoomed原身份，组合1856af2068577376df1ddf8019421db7192c1831；等待正确build:e2e后原17+两独立probe（history/live-motion及实际stable/auto滚动条/模态宽度、普通短长页几何），新增部分是有限阴性控制且不交付、不改9专项SHA。仍待独立结果/最终root和main门禁。
+- 作者最终clean报告f268efdb182497af8c57fcd30c72dea138a7ac36已交、全部停写；root审读报告精确增量，核生产与已组合R3零diff、337冻结身份相同、旧e2e/禁区未改，组合2827741c3d57d3ef3575b5ac5e863283f194aa7a（仅报告推进）。root正确build:e2e后的首轮19项为17普通PASS/2自有probe失败，50.942s、0skip/flaky/errors[]：全部原8RS3及独立9UX已通过，包括两原分页/PDF回归。额外probe在测量前提失败：Playwright headless默认--hide-scrollbars使auto实际gap0；动效probe在首个RAF前切reduce导致没有正向动画样本。原件/trace/源码SHA已保全temp/ux-review-r3-first；只修root自有probe（移除该浏览器默认隐藏参数、先实测动画帧再切reduce），正在单独重放两项。不得称首轮19项全绿，不改生产/原断言，最终强制全仓和main门禁仍待。
 
 ### 下一步与完成门槛
 
@@ -113,12 +114,12 @@
 - 长期本地trial API启动曾被自动审批审查拒绝，仅返回blocked by policy、无具体原因；没有换命令路径绕过，不能当项目A或声称已启动。当前3103/4012无已确认长期监听。
 - 桌面 `C:/Users/KAIR/Desktop/启动 JDLens V2.cmd` 调主仓scripts/start-local-trial.ps1，用户自行双击；静态PS解析通过，实际启动NOT RUN。启动127.0.0.1:4012 API/3103正常Web，隐藏窗口，检查健康后开设置页；不停止未知占端进程、不填Key、不调用模型。
 - 用户启动后设置→API服务覆盖http://127.0.0.1:4012→保存覆盖→检查服务健康。UX主线更新后须正常production build再试，不能保留mock E2E构建给用户。
-- Codex新窗口配置加载此前本地读取正常，日志403/cloudflare_challenge指账号/设置远端校验；已单独答复网络出口/验证状态边界，没有改配置或登录信息，不纳入UX业务缺陷。
+- Codex新窗口配置加载已单独自检：本地config.toml及global-state JSON解析正常；2026-10-09 22:35启动的当前进程45次config/read均errorCode=null，未有cloudflare_challenge，但当前durable远端WebSocket反复1006/open_timeout。旧会话曾有403/cloudflare_challenge。安装程序源码确认报错为远端账号workspace settings/policy发送门禁，不是本地项目配置；当前没有捕获该报错的独一请求，不能把旧403当本次已确认唯一根因。已告知重试/同账号网页验证/重新打开；未改配置、登录或缓存，不纳入UX业务缺陷。
 
 ## 7. 当前文件索引与历史
 
 - 规则/主持：AGENTS.md；AI-PROJECT-HOST-HANDBOOK.md；本文。产品：PRD-V2.0-P00.md；TRD-Frontend-V2.0.md / TRD-Backend-V2.0.md；M0-Contract-Freeze-Report.md。
-- UX：UX-POLISH-PLAN.md；UX-STABILITY-AUDIT.md（测试候选，已在隔离review树）；UX-POLISH-DELIVERY.md（生产作者待交）。
+- UX：UX-POLISH-PLAN.md；UX-STABILITY-AUDIT.md（测试候选，已在隔离review树）；UX-POLISH-DELIVERY.md（生产作者最终候选已交，root独立审查中）。
 - 原QA：FULL-QA-TRIAL-ACCEPTANCE-REPORT.md；FULL-QA-TRACEABILITY-MATRIX.md；FULL-QA-INTEGRATION-REVIEWS.md；FULL-QA-GOAL-HANDOFF-PROMPT.md（旧goal已完成）。
 - 设计：docs/design/resume-studio/EDITOR-UX-SPEC.md / DESIGN-TOKENS.md；docs/plans/2026-09-17-resume-studio-implementation.md；RS3-Resume-Studio-Integration-Review-R2.md。
 - 清理：WORKTREE-CLEANUP-2026-10-09.md。全部过去逐日日志、旧候选/任务/分工、完整历史索引保留在INTEGRATION-STATE-ARCHIVE-2026-10-09.md；需核某历史结论时再读对应报告，不按归档旧权限续写。
