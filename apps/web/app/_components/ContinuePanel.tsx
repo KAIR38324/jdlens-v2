@@ -17,7 +17,7 @@ import {
  * ever happens after an explicit click. Renders nothing for first-time
  * visitors (no drafts, no resumes).
  */
-export function ContinuePanel() {
+export function ContinuePanel({ onSettled, retryToken = 0 }: { onSettled?: (successful: boolean) => void; retryToken?: number }) {
   const [state, setState] = useState<{
     drafts: ResumableDraft[];
     recent: Resume | null;
@@ -33,14 +33,15 @@ export function ContinuePanel() {
           .filter((r) => r.status === "active" && !r.meta.archivedAt)
           .sort((a, b) => b.meta.updatedAt.localeCompare(a.meta.updatedAt));
         setState({ drafts: items, recent: active[0] ?? null });
+        onSettled?.(true);
       })
       .catch(() => {
-        if (!cancelled) setState({ drafts: [], recent: null });
+        if (!cancelled) { setState({ drafts: [], recent: null }); onSettled?.(false); }
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [onSettled, retryToken]);
 
   if (!state || (state.drafts.length === 0 && !state.recent)) return null;
 

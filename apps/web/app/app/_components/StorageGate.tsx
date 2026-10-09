@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { detectStorageCapability, type StorageCapability } from "../_lib/storage";
+import { RouteLoading } from "./RouteLoading";
 
 /**
  * Workbench storage gate (F01-AC05): checks IndexedDB before any workbench
@@ -21,14 +22,7 @@ export function StorageGate({ children }: { children: React.ReactNode }) {
   }, []);
 
   if (capability === null) {
-    return (
-      <div className="mx-auto max-w-3xl px-6 py-16" aria-busy="true">
-        <span className="jd-skeleton h-4 w-32" />
-        <span className="jd-skeleton mt-4 h-8 w-64" />
-        <span className="jd-skeleton mt-6 h-24 w-full" />
-        <p className="mt-6 text-sm text-ink-soft">正在检测本地存储能力…</p>
-      </div>
-    );
+    return <RouteLoading message="正在检测本地存储能力…" />;
   }
 
   if (!capability.available) {

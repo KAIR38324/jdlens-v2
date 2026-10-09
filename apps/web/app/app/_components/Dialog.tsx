@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef } from "react";
+import { useCallback, useLayoutEffect, useId, useRef } from "react";
+import { lockDocumentScroll } from "../_lib/scroll-lock";
 
 /**
  * Accessible modal dialog (WCAG 2.2 APG pattern):
@@ -29,13 +30,18 @@ export function Dialog({
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  const dismissibleRef = useRef(dismissible);
+  onCloseRef.current = onClose;
+  dismissibleRef.current = dismissible;
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
       if (!open) return;
-      if (event.key === "Escape" && dismissible) {
+      if (event.key === "Escape" && dismissibleRef.current) {
+        event.preventDefault();
         event.stopPropagation();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key !== "Tab") return;
@@ -60,11 +66,12 @@ export function Dialog({
         first.focus();
       }
     },
-    [open, dismissible, onClose],
+    [open],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
+    const unlock = lockDocumentScroll();
     restoreFocusRef.current = document.activeElement as HTMLElement | null;
     document.addEventListener("keydown", handleKeyDown, true);
     // Move focus into the dialog: first focusable, else the panel itself.
@@ -73,10 +80,11 @@ export function Dialog({
       panel?.querySelector<HTMLElement>(
         'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
       ) ?? panel;
-    target?.focus();
+    target?.focus({ preventScroll: true });
     return () => {
       document.removeEventListener("keydown", handleKeyDown, true);
-      restoreFocusRef.current?.focus?.();
+      unlock();
+      if (restoreFocusRef.current?.isConnected) restoreFocusRef.current.focus({ preventScroll: true });
       restoreFocusRef.current = null;
     };
   }, [open, handleKeyDown]);
@@ -85,7 +93,7 @@ export function Dialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="jd-dialog-overlay fixed inset-0 z-[500] flex items-center justify-center p-4"
       style={{ backgroundColor: "rgb(25 28 31 / 0.32)" }}
       onMouseDown={(event) => {
         if (dismissible && event.target === event.currentTarget) onClose();
@@ -97,7 +105,7 @@ export function Dialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="w-full max-w-lg rounded-md border border-hairline bg-surface p-6 shadow-[var(--shadow-popover)] outline-none"
+        className="jd-dialog-panel w-full max-w-lg rounded-md border border-hairline bg-surface p-6 shadow-[var(--shadow-popover)] outline-none"
       >
         <h2 id={titleId} className="font-display text-xl font-semibold tracking-tight">
           {title}

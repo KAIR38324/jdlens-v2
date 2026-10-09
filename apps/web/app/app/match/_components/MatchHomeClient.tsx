@@ -1,5 +1,7 @@
 "use client";
 
+import { PageSkeleton } from "../../_components/PageSkeleton";
+
 /**
  * F09 匹配首页：创建匹配任务（选母版简历 + JD）与任务列表。
  * 任务行来自本地 taskStates（kind "matchTask"），stage 即行 status；
@@ -156,15 +158,7 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
   };
 
   if (loading) {
-    return (
-      <div className="mx-auto max-w-5xl px-6 py-10" aria-busy="true">
-        <span className="jd-skeleton h-8 w-48" />
-        <div className="mt-8 grid gap-4">
-          <span className="jd-skeleton h-24 w-full" />
-          <span className="jd-skeleton h-24 w-full" />
-        </div>
-      </div>
-    );
+    return <PageSkeleton kind="match" />;
   }
 
   if (loadError) {

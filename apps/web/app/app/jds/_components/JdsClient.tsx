@@ -1,5 +1,7 @@
 "use client";
 
+import { PageSkeleton } from "../../_components/PageSkeleton";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { JD } from "@jdlens/contract-client/generated";
@@ -246,15 +248,7 @@ export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } =
   // ------------------------------------------------------------------
 
   if (loading) {
-    return (
-      <div className="mx-auto max-w-5xl px-6 py-10" aria-busy="true">
-        <span className="jd-skeleton h-8 w-48" />
-        <div className="mt-8 grid gap-4">
-          <span className="jd-skeleton h-24 w-full" />
-          <span className="jd-skeleton h-24 w-full" />
-        </div>
-      </div>
-    );
+    return <PageSkeleton kind="jds" />;
   }
 
   if (loadError) {

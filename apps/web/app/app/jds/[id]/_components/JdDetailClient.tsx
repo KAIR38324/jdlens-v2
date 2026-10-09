@@ -1,5 +1,7 @@
 "use client";
 
+import { PageSkeleton } from "../../../_components/PageSkeleton";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -353,12 +355,7 @@ export function JdDetailClient({
   // ------------------------------------------------------------------
 
   if (loading) {
-    return (
-      <div className="mx-auto max-w-4xl px-6 py-10" aria-busy="true">
-        <span className="jd-skeleton h-8 w-64" />
-        <span className="jd-skeleton mt-6 h-48 w-full" />
-      </div>
-    );
+    return <PageSkeleton kind="jd-detail" />;
   }
 
   if (notFound || !jd) {

@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { LayoutIssue, Resume } from "@jdlens/contract-client/generated";
 import { analyzeLayout, createPaperCommand, createTemplateCommand, summarizeLayoutIssues } from "@jdlens/domain";
 import type { RevisionConflict } from "@jdlens/local-data";
 import { atsRiskNotice, getTemplate, resolveTemplateId, templateMetaLine, TEMPLATES } from "../../../../_lib/templates";
 import { buildRenderModel } from "../../../../_lib/render/model";
+import { preferredScrollBehavior } from "../../../../_lib/motion";
 import { type DensityMode, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
 import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
 import { Dialog } from "../../../../_components/Dialog";
@@ -79,7 +80,7 @@ export function EditorWorkbench({
   const previewStageRef = useRef<HTMLDivElement>(null);
   const preferenceLoaded = useRef(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     try {
       const storage = window.localStorage as Partial<Storage>;
       if (typeof storage.getItem === "function") {
@@ -117,7 +118,7 @@ export function EditorWorkbench({
   const pageCount = layout?.pageCount ?? 1;
   const scale = zoom === "fit" ? fitScale : zoom === "actual" ? 1 : zoom;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const stage = previewStageRef.current;
     if (!stage || zoom !== "fit") return;
     const update = () => setFitScale(Math.min(1, Math.max(0.35, stage.clientWidth / (PAPER_WIDTH_MM[model.paper] * MM_TO_PX))));
@@ -142,7 +143,7 @@ export function EditorWorkbench({
       const target = sectionId === "summary"
         ? document.querySelector<HTMLElement>('[data-editor-path="/content/basics/summary"]')
         : document.getElementById(`editor-section-${cardId}`);
-      target?.scrollIntoView({ behavior: "smooth", block: "center" });
+      target?.scrollIntoView({ behavior: preferredScrollBehavior(), block: "center" });
       if (sectionId === "summary") target?.focus({ preventScroll: true });
     }, 40);
     window.setTimeout(() => setFocusedSectionId(null), 1450);
@@ -166,7 +167,7 @@ export function EditorWorkbench({
   const goToPage = (page: number) => {
     const target = Math.min(Math.max(1, page), pageCount);
     setCurrentPage(target);
-    previewScrollRef.current?.scrollTo({ top: (target - 1) * sheetHeight, behavior: "smooth" });
+    previewScrollRef.current?.scrollTo({ top: (target - 1) * sheetHeight, behavior: preferredScrollBehavior() });
   };
   const handlePreviewScroll = () => {
     const scroll = previewScrollRef.current;

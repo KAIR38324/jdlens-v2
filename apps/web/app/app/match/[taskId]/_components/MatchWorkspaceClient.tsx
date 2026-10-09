@@ -1,5 +1,7 @@
 "use client";
 
+import { PageSkeleton } from "../../../_components/PageSkeleton";
+
 /**
  * F09 匹配工作区（/app/match/[taskId]）。
  *
@@ -342,12 +344,7 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
   // ------------------------------------------------------------------
 
   if (loadState === "loading") {
-    return (
-      <div className="mx-auto max-w-6xl px-6 py-10" aria-busy="true">
-        <span className="jd-skeleton h-8 w-64" />
-        <span className="jd-skeleton mt-8 h-96 w-full" />
-      </div>
-    );
+    return <PageSkeleton kind="match-task" />;
   }
 
   if (taskCorrupted) {

@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PageSkeleton } from "../../../../_components/PageSkeleton";
+
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import type { LayoutIssue, Resume } from "@jdlens/contract-client/generated";
@@ -14,6 +16,7 @@ import {
   templateMetaLine,
 } from "../../../../_lib/templates";
 import { buildRenderModel } from "../../../../_lib/render/model";
+import { preferredScrollBehavior } from "../../../../_lib/motion";
 import {
   defaultExportFileName,
   finalizeExportFileName,
@@ -135,7 +138,7 @@ export function PreviewClient() {
     resume && presentation && (previewPaper ?? resume.presentation.paper) !== presentation.paper;
 
   // 适宽：跟随舞台宽度（缩放只改观察尺寸，不改排版与 PDF）。
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (zoom !== "fit") return;
     const stage = stageRef.current;
     if (!stage) return;
@@ -163,7 +166,7 @@ export function PreviewClient() {
     if (!container) return;
     const target = Math.min(Math.max(1, page), pageCount);
     setCurrentPage(target);
-    container.scrollTo({ top: (target - 1) * sheetHeightPx, behavior: "smooth" });
+    container.scrollTo({ top: (target - 1) * sheetHeightPx, behavior: preferredScrollBehavior() });
   };
 
   const handleLayout = useCallback((info: PaperLayoutInfo) => {
@@ -220,12 +223,7 @@ export function PreviewClient() {
   };
 
   if (loadState === "loading") {
-    return (
-      <div className="mx-auto max-w-5xl px-6 py-10" aria-busy="true">
-        <span className="jd-skeleton h-8 w-64" />
-        <span className="jd-skeleton mt-8 h-96 w-full" />
-      </div>
-    );
+    return <PageSkeleton kind="preview" />;
   }
 
   if (loadState !== "ready" || !resume || !model || !presentation) {

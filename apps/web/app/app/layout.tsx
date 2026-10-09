@@ -5,6 +5,7 @@ import { NavLink } from "./_components/NavLink";
 import { NetworkBootstrap } from "./_components/NetworkBootstrap";
 import { NetworkIndicator } from "./_components/NetworkIndicator";
 import { StorageGate } from "./_components/StorageGate";
+import { RouteSurface } from "./_components/RouteSurface";
 import { ToastProvider } from "./_components/Toast";
 
 export const metadata: Metadata = {
@@ -30,11 +31,11 @@ export default function AppLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <div className="min-h-screen bg-paper text-ink md:flex">
+    <div className="jd-app-shell min-h-screen bg-paper text-ink md:flex">
       {/* F14：SW 注册（仅生产）+ 三态网络监控绑定，渲染为空 */}
       <NetworkBootstrap />
       {/* 左侧导航壳（移动端收为底部栏） */}
-      <aside className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-surface md:static md:flex md:min-h-screen md:w-60 md:shrink-0 md:flex-col md:border-t-0 md:border-r">
+      <aside className="jd-app-sidebar no-print fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-surface md:sticky md:top-0 md:flex md:h-dvh md:w-60 md:shrink-0 md:flex-col md:self-start md:border-t-0 md:border-r">
         <div className="hidden items-baseline justify-between border-b border-hairline px-4 py-4 md:flex">
           <Link
             href="/"
@@ -49,7 +50,7 @@ export default function AppLayout({
 
         <nav
           aria-label="工作台主导航"
-          className="flex overflow-x-auto md:mt-2 md:block md:flex-1 md:overflow-visible"
+          className="flex overflow-x-auto md:mt-2 md:block md:min-h-0 md:flex-1 md:overflow-y-auto"
         >
           <ul className="flex w-full md:block md:space-y-0.5">
             {primaryNav.map((item) => (
@@ -82,15 +83,17 @@ export default function AppLayout({
             本地优先 · 数据保存在本设备
           </p>
           <p className="mt-1 font-mono text-[10px] tracking-widest text-ink-soft">
-            v2.0.0 · M4
+            v2.0.0
           </p>
         </div>
       </aside>
 
       {/* 移动端为底部导航栏留出空间 */}
-      <main id="main" className="flex-1 pb-16 md:pb-0">
+      <main id="main" className="jd-app-main min-w-0 flex-1 md:pb-0">
         <ToastProvider>
-          <StorageGate>{children}</StorageGate>
+          <RouteSurface>
+            <StorageGate>{children}</StorageGate>
+          </RouteSurface>
         </ToastProvider>
       </main>
     </div>

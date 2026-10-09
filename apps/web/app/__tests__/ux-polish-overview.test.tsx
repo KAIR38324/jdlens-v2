@@ -1,0 +1,53 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const stubs = vi.hoisted(() => ({
+  fail: false,
+  backup: Promise.resolve<unknown>(null),
+  drafts: Promise.resolve({ items: [] }),
+}));
+
+vi.mock("../app/_lib/runtime", () => ({ getBusinessGateway: () => ({
+  list: async (collection: string) => {
+    if (stubs.fail) throw new Error("unavailable");
+    return collection === "resumes" ? [{ name: "Synthetic resume", status: "active", meta: { id: "synthetic", archivedAt: null, updatedAt: "2026-10-01T00:00:00Z" } }] : [];
+  },
+  getMeta: () => stubs.backup,
+}) }));
+vi.mock("../app/resumes/new/_lib/draft-storage", () => ({ loadResumableDrafts: () => stubs.drafts, discardDraft: vi.fn() }));
+
+import { OverviewPanel } from "../app/_components/OverviewPanel";
+
+beforeEach(() => { stubs.fail = false; stubs.backup = Promise.resolve(null); stubs.drafts = Promise.resolve({ items: [] }); });
+afterEach(cleanup);
+
+describe("overview loading truthfulness", () => {
+  it("waits for both summary and continuation before revealing the final layout", async () => {
+    let resolveDrafts!: (value: { items: [] }) => void;
+    stubs.drafts = new Promise((resolve) => { resolveDrafts = resolve; });
+    stubs.backup = Promise.resolve("2026-10-01T00:00:00Z");
+    render(<OverviewPanel />);
+    await act(async () => { await Promise.resolve(); });
+    expect(screen.queryByRole("heading", { name: "总览" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "继续上次任务" })).toBeNull();
+    expect(screen.queryByText(/还没有本地备份/)).toBeNull();
+    await act(async () => { resolveDrafts({ items: [] }); });
+    await screen.findByRole("heading", { name: "总览" });
+    expect(screen.getByRole("region", { name: "继续上次任务" })).toBeTruthy();
+    expect(screen.getByText(/上次本地备份/)).toBeTruthy();
+  });
+
+  it("keeps a read error visible and retries without inventing an empty overview", async () => {
+    stubs.fail = true;
+    render(<OverviewPanel />);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("读取失败");
+    expect(screen.queryByText(/还没有本地备份/)).toBeNull();
+    stubs.fail = false;
+    fireEvent.click(screen.getByRole("button", { name: "重试" }));
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    expect(await screen.findByRole("region", { name: "继续上次任务" })).toBeTruthy();
+    expect(screen.queryByText(/后续里程碑/)).toBeNull();
+  });
+});

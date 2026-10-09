@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PageSkeleton } from "../../_components/PageSkeleton";
+
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type {
   Resume,
@@ -25,6 +27,7 @@ import { Dialog } from "../../_components/Dialog";
 import { Field, inputClassName } from "../../_components/Field";
 import { ResumeThumbnail } from "../../_components/ResumeThumbnail";
 import { useToast } from "../../_components/Toast";
+import { readLibraryView, rememberLibraryView, type ResumeLibraryView } from "../_lib/library-view";
 
 type Item =
   | { kind: "master"; id: string; name: string; resume: Resume }
@@ -44,7 +47,7 @@ interface DeleteTargetState {
 
 const TYPE_LABEL: Record<Item["kind"], string> = { master: "母版", variant: "定向" };
 
-export function ResumesClient() {
+export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}) {
   const toast = useToast();
   const gatewayRef = useRef<BusinessGateway | null>(null);
   const gateway = (gatewayRef.current ??= getBusinessGateway());
@@ -53,10 +56,56 @@ export function ResumesClient() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [resumes, setResumes] = useState<Resume[]>([]);
   const [variants, setVariants] = useState<ResumeVariant[]>([]);
-  const [query, setQuery] = useState("");
+  const initialView = useRef(navigationKey ? readLibraryView(navigationKey) : undefined);
+  const [query, setQuery] = useState(initialView.current?.query ?? "");
   const [searchHits, setSearchHits] = useState<Set<string> | null>(null);
-  const [typeFilter, setTypeFilter] = useState<"all" | "master" | "variant">("all");
-  const [showArchived, setShowArchived] = useState(false);
+  const [searchPending, setSearchPending] = useState(!!initialView.current?.query.trim());
+  const [typeFilter, setTypeFilter] = useState<"all" | "master" | "variant">(initialView.current?.typeFilter ?? "all");
+  const [showArchived, setShowArchived] = useState(initialView.current?.showArchived ?? false);
+  const restoreScrollRef = useRef(initialView.current?.scrollY);
+  const restoreViewRef = useRef(initialView.current);
+  const entryRef = useRef(navigationKey);
+  const viewRef = useRef<ResumeLibraryView>({ query, typeFilter, showArchived, scrollY: initialView.current?.scrollY ?? 0 });
+  viewRef.current = { ...viewRef.current, query, typeFilter, showArchived };
+
+  useLayoutEffect(() => {
+    if (entryRef.current === navigationKey) return;
+    entryRef.current = navigationKey;
+    const view = navigationKey ? readLibraryView(navigationKey) : undefined;
+    setQuery(view?.query ?? "");
+    setTypeFilter(view?.typeFilter ?? "all");
+    setShowArchived(view?.showArchived ?? false);
+    setSearchHits(null);
+    setSearchPending(!!view?.query.trim());
+    restoreScrollRef.current = view?.scrollY;
+    restoreViewRef.current = view;
+    viewRef.current.scrollY = view?.scrollY ?? 0;
+  }, [navigationKey]);
+
+  useLayoutEffect(() => {
+    if (navigationKey) rememberLibraryView(navigationKey, viewRef.current);
+  }, [navigationKey, query, typeFilter, showArchived]);
+
+  useLayoutEffect(() => {
+    if (!navigationKey) return;
+    const capture = () => {
+      viewRef.current.scrollY = window.scrollY;
+      rememberLibraryView(navigationKey, viewRef.current);
+    };
+    window.addEventListener("scroll", capture, { passive: true });
+    // Capture before Link navigation can reset the document position.
+    document.addEventListener("click", capture, true);
+    return () => { window.removeEventListener("scroll", capture); document.removeEventListener("click", capture, true); };
+  }, [navigationKey]);
+
+  useLayoutEffect(() => {
+    if (loading || searchPending || restoreScrollRef.current === undefined) return;
+    const expected = restoreViewRef.current;
+    if (expected && (query !== expected.query || typeFilter !== expected.typeFilter || showArchived !== expected.showArchived)) return;
+    const top = restoreScrollRef.current;
+    restoreScrollRef.current = undefined;
+    window.scrollTo({ top, behavior: "instant" });
+  }, [loading, searchPending, navigationKey, query, typeFilter, showArchived]);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTargetState | null>(null);
   const [renameTarget, setRenameTarget] = useState<Item | null>(null);
   const [busy, setBusy] = useState(false);
@@ -87,8 +136,10 @@ export function ResumesClient() {
     const trimmed = query.trim();
     if (!trimmed) {
       setSearchHits(null);
+      setSearchPending(false);
       return;
     }
+    setSearchPending(true);
     let cancelled = false;
     const timer = setTimeout(() => {
       void gateway
@@ -99,10 +150,11 @@ export function ResumesClient() {
         .then((hits) => {
           if (!cancelled) {
             setSearchHits(new Set(hits.map((hit) => `${hit.collection}:${hit.entity.meta.id}`)));
+            setSearchPending(false);
           }
         })
         .catch(() => {
-          if (!cancelled) setSearchHits(new Set());
+          if (!cancelled) { setSearchHits(new Set()); setSearchPending(false); }
         });
     }, 250);
     return () => {
@@ -353,16 +405,8 @@ export function ResumesClient() {
   // Render
   // ------------------------------------------------------------------
 
-  if (loading) {
-    return (
-      <div className="mx-auto max-w-5xl px-6 py-10" aria-busy="true">
-        <span className="jd-skeleton h-8 w-48" />
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          <span className="jd-skeleton h-40 w-full" />
-          <span className="jd-skeleton h-40 w-full" />
-        </div>
-      </div>
-    );
+  if (loading || (restoreScrollRef.current !== undefined && searchPending)) {
+    return <PageSkeleton kind="resumes" />;
   }
 
   if (loadError) {
