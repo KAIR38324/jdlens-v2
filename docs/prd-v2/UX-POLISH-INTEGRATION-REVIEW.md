@@ -1,0 +1,59 @@
+# UX 专项独立集成复审
+
+日期：2026-10-10。裁决：**候选 PASS / REVIEWED / 可本地合并；持续目标待主线验收**。主持人 `/root` 独立复审；生产作者、测试作者均已停止写入。
+
+这轮关闭了六个实际复现的体验问题：加载结构突然变换、总览内容下移、长页导航滚出视口、预览返回丢失上下文、弹窗背景继续滚动，以及减少动效设置下仍持续平滑滚动。保留现有纸/墨/朱砂风格；导航只提供 140ms 透明度反馈，不等待动效完成，不重挂载内容或重播输入。
+
+## 受测身份与职责
+
+| 对象 | 精确身份 | 所有权 |
+|---|---|---|
+| 原生产 | `11d7c8004a5fe2998804fbded93c77a3a4eb34ea` | 已合入 main 的原始生产基线 |
+| 独立测试 | `a1f8985fd6e93581dba557334a2c7c4047596820` | ux_behavior_audit，只写新增 spec/report，未实施生产修复 |
+| 最终生产与报告 | `f268efdb182497af8c57fcd30c72dea138a7ac36`，代码 `023b7de92efc577826818f4d87db955b7b2cb3d0` | ux_polish_author，独占 codex/ux-polish |
+| 主持人隔离组合 | `2827741c3d57d3ef3575b5ac5e863283f194aa7a`，受测代码与 `1856af2` 相同 | root，codex/review-ux-polish；最终推进仅报告 |
+
+作者候选是证据输入，本文的独立验证及 main 验收才作集成结论。未写作者工作树；没有推送、部署、发布或真实 Key/付费模型调用。
+
+## 基线与最终浏览器证据
+
+测试作者原 9 项为 3 通过/6 失败；主持人同一原生产独立重放仍为 3 通过/6 失败，50.529s，0 skip/flaky/errors。正式 spec 的 SHA256 始终为 `B07F1973D280CF5B4E9948843D5631E082428E98B355D1EA79378C7CF1291F0C`。
+
+| 实际问题 | 原生产实测 | 最终 R3 主持人实测 |
+|---|---|---|
+| 编辑器 loading 突变 | 7 帧两栏后切三栏 | 所有可见加载结构均为三栏 |
+| 总览续作区加载下移 | 统计 y128.5→270，下移141.5px | 所有可见统计 y 恒270 |
+| 长库导航不可达 | 滚动900后主导航 y−831，辅助底部2902.5超出900 | 主导航 y69，辅助底部812，均在视口 |
+| 返回丢筛选/位置 | master→all，滚动2045→0，同卡 y306.5→2351.5 | master 保留，滚动2045→2045，同卡 y306.5→306.5 |
+| 弹窗背景滚动 | 实际 wheel700 后1198→1898 | 1198→1198；原键盘/焦点闭环继续通过 |
+| 减少动效仍平滑滚动 | 两移动帧40，最终4862，仍差4822 | 首次移动直接4880，后续恒4880 |
+
+最后的正确 `build:e2e` 后，全部原 8 条 RS3 和独立 9 条 UX 均通过，50.942s。该次命令同时含主持人两条临时 probe，整体结果实际为 **17 PASS/2 probe FAIL**，不是19项全绿；trace、JSON、源码均保全于 review 树 `temp/ux-review-r3-first`。
+
+两条 probe 缺少测量前提：headless 默认 `--hide-scrollbars` 使 auto 实际 gap 为0；动效在首个 RAF 前被 reduce 取消，未建立正向动画样本。仅修正主持人自有 probe，保留生产和所有旧断言：移除该浏览器默认隐藏参数，先捕获真实动画帧再切 reduce。单独重放 **2/2 PASS，11.240s，0unexpected/skip/flaky/errors**；源码、trace/JSON 保全于 `temp/ux-review-r3-probes`，SHA256 `440595F50CDAF9E0D61F971801CB01FC83F45DD394CC9317BBA4D1349758443B`，核对复制一致后从 e2e 目录移除，未提交或混入完整正式回归。
+
+独立补证：真实 scrollbar gap15px 的 long/stable、stable/Dialog、auto/Dialog、关闭恢复及短页主体均 x240/width1185，差0px；auto Dialog 真实补 paddingRight15px，关闭恢复空内联样式。搜索/母版/已归档/键盘进入后返回同卡同位置，新导航与刷新均回到默认23条活动简历；无实体、正文或 Key 快照。实采18动效帧含正向透明度动画，全部 transform=none；live reduce 取消与后续导航无动画通过。
+
+已查看最终 desktop 1440×900、tablet1024×900、phone390×844 的真实截图，手机动作按钮横排且全部可达，完整预览与编辑器无页面横溢。纸宽在最终 Workbench 实测恒425.993px；原基线纸宽恒448.992px，未复现可见纸张首绘缺陷，不把源码预防包装为已修 bug。
+
+## 有限返修与最终范围
+
+- 首轮原48条直接回归47通过/1失败：双语第三页右栏18字不满足原>20。主持人原生产同用例独立对照通过，确认本轮引入。
+- R1 全RS3+9UX为16/17：双语关闭，但作品辑 Preview4页/PDF3页。R2撤回Preview测量预防后PDF关闭，双语重新失败；均未放行或弱化旧断言。
+- 三组授权作者对照：仅恢复Zoomed lifecycle、完整恢复原Zoomed各1绿1红；完整原Zoomed再去全局gutter为2绿。最后限定普通页面 stable gutter、当前 Preview 路径 auto gutter；Dialog依据实际computed值补宽，不以CSS.supports代替实际启用。
+- ZoomedSheets 完整恢复原生产，Preview fit/default measurement caller 沿用原实现，不改模板、纯分页算法、PDF engine 或事实内容。对应作者新增SSR两项随范围撤回，补实际auto/stable两项；自有仍9项，全Web仍540项，原测试只读。
+- 统一真实 loading/error/retry；桌面sticky导航、主区min-width、手机安全区及工具栏；focus ref和背景计数锁；action-time reduce；仅内存的最多20个history-entry UI状态；按钮内等待提示及保存标签留位。
+
+## 门禁与边界
+
+| 门禁 | 独立候选 | 主线合并后 |
+|---|---|---|
+| 最终源码/禁区/冻结身份 | 已核：337冻结tracked文件Git tree相同；API/共享包/扩展/锁/配置零diff；旧e2e只新增独立UX文件；Zoomed原身份相同 | 待验收 |
+| contracts:check | PASS：12 APIs/107 schemas/118 fixtures，2.0.0 breaking baseline不变 | 待验收 |
+| TURBO_FORCE=true pnpm run check | 最终2827741独立PASS/exit0；五阶段9/16/16/9/8全部0cached；Web47文件540、API112/契约67、local156/domain196/client28/mock58/ui43/extension77 | 待验收 |
+| 专项及原分页/PDF | 最终正式17项PASS；另两自有probe单独PASS，准确分开计数 | 待完整 Chromium |
+| 正常 production build | 最终候选独立根门禁正常构建PASS/19页面；主线最后还须清除E2E开关再构建 | 待清除E2E开关后构建 |
+
+此前全QA的 T21a 预期失败、ARCH-SSE-01 纵深风险和真实付费厂商、Docker/Linux、人工扩展外部站点、NVDA/VoiceOver等 NOT RUN 继续按原试用验收边界，不升级为公开发布结论。UX专项完成须 main 强制全仓门禁、完整 Chromium 原断言、正常 production build 和清洁交付全部通过。
+
+可复核证据：review 树 `.ux-review-r3-{build,browser,result,check,contract}.log`、`.ux-review-r3-probes-{browser,result}.log` 和上述 temp 目录；原基线为 `temp/ux-review-baseline`，有限返修为 `temp/ux-review-direct`、`temp/ux-review-rs3-baseline`、`temp/ux-review-r1`、`temp/ux-review-r2`。作者有限对照证据见 UX-POLISH-DELIVERY.md 的准确目录。运行日志与构建产物不提交 Git。

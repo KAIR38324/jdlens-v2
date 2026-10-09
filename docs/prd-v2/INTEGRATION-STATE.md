@@ -14,7 +14,7 @@
 
 ## 1. 仓库与实时身份
 
-- V2 主仓：`C:/Users/KAIR/Desktop/JDLENS-V2` / `main`。当前 HEAD 以 git rev-parse HEAD 为准；本次记录前为 `a735bc1`，clean。状态记录提交会推进 HEAD。
+- V2 主仓：`C:/Users/KAIR/Desktop/JDLENS-V2` / `main`。当前 HEAD 以 git rev-parse HEAD 为准；本次记录前为 `71ce601`，clean。状态记录提交会推进 HEAD。
 - origin：私有 `https://github.com/KAIR38324/jdlens-v2.git`。当前本地大量领先 origin；最新授权禁止再次 push。
 - 旧 `C:/Users/KAIR/Desktop/JDLENS`、`JDLENS项目` 只保留资料，不作为 V2 实现来源。
 - 当前持续 goal：整体 UX 生硬、页面跳转僵硬和画面跳动，专项优化，克制而优雅；**ACTIVE / 尚未完成**。原全项目 QA goal 已达到本地合成试用门槛并完成，不重启旧 QA。
@@ -27,10 +27,10 @@
 
 | 工作树 | 分支 / HEAD | 当前所有权与状态 |
 |---|---|---|
-| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / a735bc1之后状态提交 | root 集成记录；clean；禁止功能共写 |
+| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 71ce601之后状态提交 | root 集成记录；clean；禁止功能共写 |
 | ux-polish | codex/ux-polish / f268efd | ux_polish_author 最终代码023b7de及报告已交clean，全部停写；3100/4010已交回root |
 | ux-stability-tests | codex/ux-stability-tests / a1f8985 | ux_behavior_audit 已提交并停写；clean；测试/报告候选，只读 |
-| ux-polish-review | codex/review-ux-polish / 2827741 | root 独占隔离复审；最终R3代码及报告组合，独占浏览器端口；自有临时两probe不交付 |
+| ux-polish-review | codex/review-ux-polish / 2827741 | root 独占隔离复审已PASS候选/clean；最终R3组合；两probe证据保全并已移除，不交付 |
 | pre-uat-luna-api | codex/pre-uat-luna-api / 935010d | 历史只读；clean |
 | pre-uat-luna-suite | codex/pre-uat-luna-suite / 0a0b3a4 | 历史只读；clean |
 | pre-uat-luna-workflow | codex/pre-uat-luna-workflow / 651f729 | 历史只读；clean |
@@ -66,12 +66,12 @@
 
 | UX 用例 | 原生产基线实证 | 当前判断 |
 |---|---|---|
-| UX02 编辑器 loading | 4xCPU捕获7帧旧两栏占位，再进入三栏 | 真实UX失败，未关闭 |
-| UX03 总览 | 续作卡加载使dl.y128.5→270，下移141.5px | 真实UX失败，未关闭 |
-| UX04 长库导航 | 24母版scroll900后主nav.y=-831、辅助bottom2902.5超视口900 | 真实UX失败，未关闭 |
-| UX05 preview后Back | master→all，scroll2045→0；同条目y306.5→2351.5 | 真实UX失败，未关闭 |
-| UX06 Dialog | 长库真实wheel700使背景1198→1898 | 真实UX失败；逐键焦点/Tab/Escape返回基线绿 |
-| UX07 reduced motion | 首个移动9px，两帧后40，末尾4862，仍差4822 | 真实UX失败，未关闭 |
+| UX02 编辑器 loading | 4xCPU捕获7帧旧两栏占位，再进入三栏 | 最终独立三栏PASS；待main |
+| UX03 总览 | 续作卡加载使dl.y128.5→270，下移141.5px | 最终独立可见统计y恒270；待main |
+| UX04 长库导航 | 24母版scroll900后主nav.y=-831、辅助bottom2902.5超视口900 | 最终独立nav69/辅助bottom812在900内；待main |
+| UX05 preview后Back | master→all，scroll2045→0；同条目y306.5→2351.5 | 最终独立master/2045/306.5均保留；待main |
+| UX06 Dialog | 长库真实wheel700使背景1198→1898 | 最终独立1198→1198及原焦点闭环PASS；待main |
+| UX07 reduced motion | 首个移动9px，两帧后40，末尾4862，仍差4822 | 最终独立首次移动4880后恒4880；待main |
 | UX01/08/09 | 九路由/真实Link键盘返回、输入/模板、三视口reduce几何可用 | 有限绿，不代替原业务/PDF回归或独立视觉裁决 |
 
 纸张风险必须区分：69可见帧宽恒448.992431640625、可见outer<100帧0；默认fit/zero-height源码风险 **未复现可见故障**，不得宣称已修已证。测试首轮label/PowerShell reporter错误已纠正，不作产品失败；最终无harness错误。
@@ -90,6 +90,7 @@
 - 作者有效三组已结束：仅恢复Zoomed lifecycle1绿1红/12.3s；完整Zoomed原组件（与11d7零diff）1绿1红/12.1s；完整Zoomed原组件且只去掉全局gutter，两原例2/2绿/exit0（10.0s、0unexpected/skip/flaky/errors）。前三组证据保全作者temp/ux-r3-group{1,2,3}。对照支持全局gutter缩窄Preview使其原视觉measure尺度改变，不能把layout生命周期称唯一根因。作者已交回浏览器端口，仅非browser收口候选：普通html stable、RouteSurface明确当前预览path class使预览loading/ready用原auto gutter（不误匹配Next隐藏缓存）、Dialog依实际computed gutter/padding补偿；撤回未实证Zoomed/SSR两自有测试，补实际auto/stable宽度锁两单测，不改旧断言/模板/算法/engine。最终clean候选/root独立原17+横向几何/最终门禁仍待，不自裁PASS。
 - R3代码clean候选023b7de92efc577826818f4d87db955b7b2cb3d0已停代码写：5文件37+/35−，Zoomed完整组件与11d7零diff；SSR预防两自有项随范围撤回，补CSS.supports=true但computed auto/stable两宽度锁测试，自有9项/全Web540继续通过。root读精确diff并核禁区/旧tests/Zoomed原身份，组合1856af2068577376df1ddf8019421db7192c1831；等待正确build:e2e后原17+两独立probe（history/live-motion及实际stable/auto滚动条/模态宽度、普通短长页几何），新增部分是有限阴性控制且不交付、不改9专项SHA。仍待独立结果/最终root和main门禁。
 - 作者最终clean报告f268efdb182497af8c57fcd30c72dea138a7ac36已交、全部停写；root审读报告精确增量，核生产与已组合R3零diff、337冻结身份相同、旧e2e/禁区未改，组合2827741c3d57d3ef3575b5ac5e863283f194aa7a（仅报告推进）。root正确build:e2e后的首轮19项为17普通PASS/2自有probe失败，50.942s、0skip/flaky/errors[]：全部原8RS3及独立9UX已通过，包括两原分页/PDF回归。额外probe在测量前提失败：Playwright headless默认--hide-scrollbars使auto实际gap0；动效probe在首个RAF前切reduce导致没有正向动画样本。原件/trace/源码SHA已保全temp/ux-review-r3-first；只修root自有probe（移除该浏览器默认隐藏参数、先实测动画帧再切reduce），正在单独重放两项。不得称首轮19项全绿，不改生产/原断言，最终强制全仓和main门禁仍待。
+- 两自有probe最终单独2/2PASS（11.240s，0unexpected/skip/flaky/errors[]）：实际native gap15px，stable/auto/Dialog/恢复/短页主体均x240/width1185，宽度与位置差0；auto Dialog补paddingRight15px，关闭准确恢复。searched/archive/keyboard返回同卡同位，fresh/reload回默认23；18实采动效帧中有正向透明度，transform始终none，live reduce即时取消。证据temp/ux-review-r3-probes保全源码SHA一致后移除临时spec，review树clean。root最终2827741强制根五阶段9/16/16/9/8全部0cached、exit0；Web47文件540、API112/契约67及其他包全部绿。contracts:check 12/107/118及2.0.0 breaking PASS；门禁后再次核337冻结Git tree、禁区/旧e2e/Zoomed原身份无变，专项SHA不变；已看最终三视口真实图。根独立裁决**候选PASS / REVIEWED / 可本地合并**，持续goal仍ACTIVE，下一步合入正式测试与生产候选、main强制门禁/完整Chromium/正常构建。详见UX-POLISH-INTEGRATION-REVIEW.md。
 
 ### 下一步与完成门槛
 
