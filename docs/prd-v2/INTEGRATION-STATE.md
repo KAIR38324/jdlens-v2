@@ -29,8 +29,8 @@
 |---|---|---|
 | 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 2fe1b8d之后记录 | R3强制门禁PASS；首轮完整181项有2unexpected，有限R4待独立复审 |
 | ux-polish | codex/ux-polish / 7c6af18 | R4仅Dialog透明度入场候选，代码4da3378；clean/停写，待root独立复测 |
-| ux-stability-tests | codex/ux-stability-tests / a1f8985之后 | 独占R4旧URL导入测试初始化/原生只读DB检查前提；进行中，禁止生产修改及自裁 |
-| ux-polish-review | codex/review-ux-polish / 2827741 | root 独占隔离复审已PASS候选/clean；最终R3组合；两probe证据保全并已移除，不交付 |
+| ux-stability-tests | codex/ux-stability-tests / 3b8bd3b | R4仅旧URL导入prepare/rows及自有报告；clean/停写，待root独立全链复测 |
+| ux-polish-review | codex/review-ux-polish / 731f167 | root 独占R4组合clean；精确diff/旧断言/冻结身份核验，串行contracts已PASS，强制门禁中 |
 | pre-uat-luna-api | codex/pre-uat-luna-api / 935010d | 历史只读；clean |
 | pre-uat-luna-suite | codex/pre-uat-luna-suite / 0a0b3a4 | 历史只读；clean |
 | pre-uat-luna-workflow | codex/pre-uat-luna-workflow / 651f729 | 历史只读；clean |
@@ -43,7 +43,7 @@
 | uat-a01-review | detached / 56da57f | 历史只读；保留两条 uat-a01-host/jd-page 探针 |
 | uat-a01-sse-cors | codex/uat-a01-sse-cors / 56da57f | 已合入主线的历史只读树；clean |
 
-浏览器固定 3100/4010 由 root 串行调度；两作者R4均无browser写权，生产已交clean停写、测试只写指定初始化前提及自有报告，其他树不得并发占端。作者无长期试用服务启动权。managed UX 作者/复审树已附着本对话；测试树通过 Git worktree 建立。
+浏览器固定 3100/4010 由 root 串行调度；两作者R4均已交clean/停写且未跑browser，其他树不得并发占端。作者无长期试用服务启动权。managed UX 作者/复审树已附着本对话；测试树通过 Git worktree 建立。
 
 ## 3. 已完成基线和当前剩余边界
 
@@ -103,7 +103,7 @@ R3主线首轮完整 Chromium 实际已结束：受测2fe1b8d（生产6e1dbb）�
 
 1. 已完成：作者clean候选停写、root精确边界/源码独立审查、review组合，不写作者树。
 2. 已完成：独立原基线/六缺陷关闭、正式17条回归和另两阴性probe、三视口真实图、契约与最终候选五阶段0cache，已本地合入生产/正式测试。
-3. 当前：R4两作者分别独占有限修复；root精确审读clean候选后在隔离树组合，正确build:e2e重放URL导入/原PDF预算/9UX/8RS3及候选0cache门禁，独立PASS后才合main，再完整0cache与181项；不重复关闭的深审或baseline。
+3. 当前：root已审读clean生产7c6af18与测试3b8bd3b，组合731f167；仅CSS/prepare/rows/各自报告改动，prepare/rows之外旧spec逐字相等，9UX SHA及337冻结Git tree相同，禁区零diff。串行contracts已PASS，强制0cache根check中，随后正确build:e2e重放全部5条URL/导入、原PDF预算、9UX/8RS3，独立PASS后才合main，再完整0cache与181项；不重复关闭的深审或baseline。
 4. 全部浏览器结束后清除E2E NEXT_PUBLIC开关、正常production build，更新中文交付/状态/main clean；才将持续goal complete。未到门槛不宣称目标完成。
 
 ## 5. 审查治理与停止规则
