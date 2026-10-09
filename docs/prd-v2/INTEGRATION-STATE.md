@@ -28,9 +28,9 @@
 | 工作树 | 分支 / HEAD | 当前所有权与状态 |
 |---|---|---|
 | 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 424ba66之后状态提交 | root 集成记录；clean；禁止功能共写 |
-| ux-polish | codex/ux-polish / 03bf745 | ux_polish_author 在第二次有限返修；R1生产9626ea0，原PDF直接回归待关闭 |
+| ux-polish | codex/ux-polish / cce3a89 | ux_polish_author 有限测量时序返修；R2生产bf199fc；独占3100/4010，仅两原回归有限对照 |
 | ux-stability-tests | codex/ux-stability-tests / a1f8985 | ux_behavior_audit 已提交并停写；clean；测试/报告候选，只读 |
-| ux-polish-review | codex/review-ux-polish / 8bca33e | root 独占隔离复审；R1组合候选，source clean；临时阴性探针已保全后移除 |
+| ux-polish-review | codex/review-ux-polish / 1bb65f6 | root 独占隔离复审；R2组合候选，source clean；浏览器端口已交作者有限对照 |
 | pre-uat-luna-api | codex/pre-uat-luna-api / 935010d | 历史只读；clean |
 | pre-uat-luna-suite | codex/pre-uat-luna-suite / 0a0b3a4 | 历史只读；clean |
 | pre-uat-luna-workflow | codex/pre-uat-luna-workflow / 651f729 | 历史只读；clean |
@@ -43,7 +43,7 @@
 | uat-a01-review | detached / 56da57f | 历史只读；保留两条 uat-a01-host/jd-page 探针 |
 | uat-a01-sse-cors | codex/uat-a01-sse-cors / 56da57f | 已合入主线的历史只读树；clean |
 
-浏览器固定 3100/4010 由 root 串行调度，当前 root 独占；作者不得并发占用。作者无长期试用服务启动权。managed UX 作者/复审树已附着本对话；测试树通过 Git worktree 建立。
+浏览器固定 3100/4010 由 root 串行调度，当前已释放给生产作者作最多3组、仅双语/多页PDF两原例的正确build:e2e对照；交候选停写后释放给root独立复审。测试作者仍停写，其他树不得并发占端。作者无长期试用服务启动权。managed UX 作者/复审树已附着本对话；测试树通过 Git worktree 建立。
 
 ## 3. 已完成基线和当前剩余边界
 
@@ -86,6 +86,7 @@
 - 首次有限直接回归11spec/48case为47PASS/1FAIL（2.2m）：RS3双语镜像第三页右正文18字符不满足原>20断言（rs3-templates.spec.ts:525），验收未通过，需根因对照；没有改旧断言/skip。另手机390图动作按钮仍竖排拥挤，列为有限视觉收口。root已锁定两项返修给生产作者，作者只能本树/非浏览器。证据保全temp/ux-review-direct、temp/ux-review-candidate；临时probe源码保全SHA一致后从测试目录移除。root在自己review树将apps/web/app精确恢复11d7原生产作单例对照，HEAD不动、与原生产diff零，结束后精确恢复HEAD候选；这是独立对照实验，非交付修改。未合main/未PASS。
 - root原生产对照同一RS3双语用例1/1PASS（8.2s）；正确build:e2e、同端口/视口/旧断言，基线apps/web/app与11d7零diff。故本轮候选直接回归确未达到原门槛，不能当无关旧阻塞。证据temp/ux-review-rs3-baseline；实验结束已精确restore HEAD全部apps/web/app，review源树clean，只有ignored evidence/build。生产作者在有限返修，root继续保持浏览器端口所有权。
 - R1 clean候选03bf745（增量9626ea0）：Preview caller沿用Workbench现有measurementScale=1抵消视觉缩放，手机按钮nowrap/不收缩/紧凑32px；仅2生产文件，不改模板/分页算法/旧tests。root复审增量、正确build:e2e后组合8bca33ec7a809daef151e9821889dd4648d7eb02重跑全RS3+9UX **17项16PASS/1FAIL（44.5s）**。原双语右栏、其他十五模板矩阵/Letter/A4/可提取PDF以及9UX通过；唯一原rs3:645作品辑PDF页数预览4/导出3（664断言）失败。不是最终PASS，R1全仓门禁尚未重跑；证据temp/ux-review-r1。root第二次返修仅锁此直接PDF一致性回归，生产作者继续本树非browser，端口root；不得弱断言/增加skip/扩大模板业务修改。手机动作截图已确认横排、全部动作可见且无页面横溢。
+- R2 clean候选cce3a89（bf199fc）收回Preview未实证fit layout effect与unscale，保留loading/reduce及手机；root独立正确build后组合1bb65f65648b32f563cb46afbf369b3bc9320ac2全RS3+9UX **17项16PASS/1FAIL（44.0s）**：作品辑PDF已通过，原双语第三页right18重新失败；其他16通过。证据temp/ux-review-r2，未改原断言，未合主线，最终强制门禁待。root明确释放无listener的3100/4010给作者，最多3组两原例有限对照（双语、同衡/作品辑多页真实PDF），先核shared ZoomedSheets layoutEffect setState提前flush父fit/fonts的时序；可收回未实证预防，不能动模板/purepaginate/engine/旧tests，不能人工补页/删事实。若收回SSR预防，相应作者新增2个SSR单测可随范围撤回且报告，原独立9UX几何断言仍只读。作者不能自裁，clean候选和释放端口后root独立重跑。
 
 ### 下一步与完成门槛
 
