@@ -1,6 +1,6 @@
 # UX 专项独立集成复审
 
-日期：2026-10-10。裁决：**候选 PASS / REVIEWED / 可本地合并；持续目标待主线验收**。主持人 `/root` 独立复审；生产作者、测试作者均已停止写入。
+日期：2026-10-10。裁决：**候选 PASS / REVIEWED / MERGED；持续目标待主线验收**。主持人 `/root` 独立复审；生产作者、测试作者均已停止写入。
 
 这轮关闭了六个实际复现的体验问题：加载结构突然变换、总览内容下移、长页导航滚出视口、预览返回丢失上下文、弹窗背景继续滚动，以及减少动效设置下仍持续平滑滚动。保留现有纸/墨/朱砂风格；导航只提供 140ms 透明度反馈，不等待动效完成，不重挂载内容或重播输入。
 
@@ -12,6 +12,7 @@
 | 独立测试 | `a1f8985fd6e93581dba557334a2c7c4047596820` | ux_behavior_audit，只写新增 spec/report，未实施生产修复 |
 | 最终生产与报告 | `f268efdb182497af8c57fcd30c72dea138a7ac36`，代码 `023b7de92efc577826818f4d87db955b7b2cb3d0` | ux_polish_author，独占 codex/ux-polish |
 | 主持人隔离组合 | `2827741c3d57d3ef3575b5ac5e863283f194aa7a`，受测代码与 `1856af2` 相同 | root，codex/review-ux-polish；最终推进仅报告 |
+| 主线生产合并/受测代码 | `6e1dbb291b295a6a34fa7f708200acd92f77680c`；测试先合并 `99861abf797b50d00d646211b30533ae81dde9f1` | root 独立批准后在 clean main 本地合并 |
 
 作者候选是证据输入，本文的独立验证及 main 验收才作集成结论。未写作者工作树；没有推送、部署、发布或真实 Key/付费模型调用。
 
@@ -48,7 +49,7 @@
 
 | 门禁 | 独立候选 | 主线合并后 |
 |---|---|---|
-| 最终源码/禁区/冻结身份 | 已核：337冻结tracked文件Git tree相同；API/共享包/扩展/锁/配置零diff；旧e2e只新增独立UX文件；Zoomed原身份相同 | 待验收 |
+| 最终源码/禁区/冻结身份 | 已核：337冻结tracked文件Git tree相同；API/共享包/扩展/锁/配置零diff；旧e2e只新增独立UX文件；Zoomed原身份相同 | main所有apps/packages/锁/配置与受测review零diff；合并无冲突 |
 | contracts:check | PASS：12 APIs/107 schemas/118 fixtures，2.0.0 breaking baseline不变 | 待验收 |
 | TURBO_FORCE=true pnpm run check | 最终2827741独立PASS/exit0；五阶段9/16/16/9/8全部0cached；Web47文件540、API112/契约67、local156/domain196/client28/mock58/ui43/extension77 | 待验收 |
 | 专项及原分页/PDF | 最终正式17项PASS；另两自有probe单独PASS，准确分开计数 | 待完整 Chromium |

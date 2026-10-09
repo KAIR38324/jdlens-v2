@@ -14,7 +14,7 @@
 
 ## 1. 仓库与实时身份
 
-- V2 主仓：`C:/Users/KAIR/Desktop/JDLENS-V2` / `main`。当前 HEAD 以 git rev-parse HEAD 为准；本次记录前为 `71ce601`，clean。状态记录提交会推进 HEAD。
+- V2 主仓：`C:/Users/KAIR/Desktop/JDLENS-V2` / `main`。当前 HEAD 以 git rev-parse HEAD 为准；最新生产合并及主线门禁受测代码HEAD为 `6e1dbb291b295a6a34fa7f708200acd92f77680c`，记录前clean。状态记录提交会推进文档HEAD，不改变受测代码。
 - origin：私有 `https://github.com/KAIR38324/jdlens-v2.git`。当前本地大量领先 origin；最新授权禁止再次 push。
 - 旧 `C:/Users/KAIR/Desktop/JDLENS`、`JDLENS项目` 只保留资料，不作为 V2 实现来源。
 - 当前持续 goal：整体 UX 生硬、页面跳转僵硬和画面跳动，专项优化，克制而优雅；**ACTIVE / 尚未完成**。原全项目 QA goal 已达到本地合成试用门槛并完成，不重启旧 QA。
@@ -27,9 +27,9 @@
 
 | 工作树 | 分支 / HEAD | 当前所有权与状态 |
 |---|---|---|
-| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 71ce601之后状态提交 | root 集成记录；clean；禁止功能共写 |
-| ux-polish | codex/ux-polish / f268efd | ux_polish_author 最终代码023b7de及报告已交clean，全部停写；3100/4010已交回root |
-| ux-stability-tests | codex/ux-stability-tests / a1f8985 | ux_behavior_audit 已提交并停写；clean；测试/报告候选，只读 |
+| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 6e1dbb2之后记录 | root 已合入独立通过的生产/测试候选；主线强制门禁运行中 |
+| ux-polish | codex/ux-polish / f268efd | 最终代码023b7de及报告已独立审过合入；clean/停写/历史只读 |
+| ux-stability-tests | codex/ux-stability-tests / a1f8985 | 独立测试/报告已审过合入；clean/停写/历史只读 |
 | ux-polish-review | codex/review-ux-polish / 2827741 | root 独占隔离复审已PASS候选/clean；最终R3组合；两probe证据保全并已移除，不交付 |
 | pre-uat-luna-api | codex/pre-uat-luna-api / 935010d | 历史只读；clean |
 | pre-uat-luna-suite | codex/pre-uat-luna-suite / 0a0b3a4 | 历史只读；clean |
@@ -91,12 +91,13 @@
 - R3代码clean候选023b7de92efc577826818f4d87db955b7b2cb3d0已停代码写：5文件37+/35−，Zoomed完整组件与11d7零diff；SSR预防两自有项随范围撤回，补CSS.supports=true但computed auto/stable两宽度锁测试，自有9项/全Web540继续通过。root读精确diff并核禁区/旧tests/Zoomed原身份，组合1856af2068577376df1ddf8019421db7192c1831；等待正确build:e2e后原17+两独立probe（history/live-motion及实际stable/auto滚动条/模态宽度、普通短长页几何），新增部分是有限阴性控制且不交付、不改9专项SHA。仍待独立结果/最终root和main门禁。
 - 作者最终clean报告f268efdb182497af8c57fcd30c72dea138a7ac36已交、全部停写；root审读报告精确增量，核生产与已组合R3零diff、337冻结身份相同、旧e2e/禁区未改，组合2827741c3d57d3ef3575b5ac5e863283f194aa7a（仅报告推进）。root正确build:e2e后的首轮19项为17普通PASS/2自有probe失败，50.942s、0skip/flaky/errors[]：全部原8RS3及独立9UX已通过，包括两原分页/PDF回归。额外probe在测量前提失败：Playwright headless默认--hide-scrollbars使auto实际gap0；动效probe在首个RAF前切reduce导致没有正向动画样本。原件/trace/源码SHA已保全temp/ux-review-r3-first；只修root自有probe（移除该浏览器默认隐藏参数、先实测动画帧再切reduce），正在单独重放两项。不得称首轮19项全绿，不改生产/原断言，最终强制全仓和main门禁仍待。
 - 两自有probe最终单独2/2PASS（11.240s，0unexpected/skip/flaky/errors[]）：实际native gap15px，stable/auto/Dialog/恢复/短页主体均x240/width1185，宽度与位置差0；auto Dialog补paddingRight15px，关闭准确恢复。searched/archive/keyboard返回同卡同位，fresh/reload回默认23；18实采动效帧中有正向透明度，transform始终none，live reduce即时取消。证据temp/ux-review-r3-probes保全源码SHA一致后移除临时spec，review树clean。root最终2827741强制根五阶段9/16/16/9/8全部0cached、exit0；Web47文件540、API112/契约67及其他包全部绿。contracts:check 12/107/118及2.0.0 breaking PASS；门禁后再次核337冻结Git tree、禁区/旧e2e/Zoomed原身份无变，专项SHA不变；已看最终三视口真实图。根独立裁决**候选PASS / REVIEWED / 可本地合并**，持续goal仍ACTIVE，下一步合入正式测试与生产候选、main强制门禁/完整Chromium/正常构建。详见UX-POLISH-INTEGRATION-REVIEW.md。
+- root在main05326cd提交独立裁决后，重新核main/两作者树clean与精确身份，分别本地合并正式测试a1f8985→99861abf797b50d00d646211b30533ae81dde9f1、生产f268efd→6e1dbb291b295a6a34fa7f708200acd92f77680c。合并无冲突；main所有apps/packages/锁/配置与受测review2827741零diff，first-parent生产diff仅31Web实现/自有测试及作者报告。**PASS / REVIEWED / MERGED候选**；main强制0cache根check已启动，仍待完整Chromium及最后正常production build，不宣告goal完成。主线证据统一保存在temp/ux-polish-main。
 
 ### 下一步与完成门槛
 
-1. 生产作者交干净候选/report并停写；root核对所有权/禁区/精确diff，在review树组合正式测试与生产候选，不写作者树。
-2. root独立同9项实测、实际视觉图、原编辑/纸张/PDF/未保存/CAS/数据清空/备份/离线直接回归，适当阴性证据；查有无新UX/数据/焦点回归。
-3. 冻结契约检查及候选五阶段强制0cache根check；满足有限审查后本地合并；main再完整0cache根check、正确build:e2e及完整Chromium（预期181项，保留原T21a准确口径），三视口/reduce真实证据。
+1. 已完成：作者clean候选停写、root精确边界/源码独立审查、review组合，不写作者树。
+2. 已完成：独立原基线/六缺陷关闭、正式17条回归和另两阴性probe、三视口真实图、契约与最终候选五阶段0cache，已本地合入生产/正式测试。
+3. 当前：main再完整0cache根check（正在运行）、正确build:e2e及完整Chromium（预期181项，保留原T21a准确口径）；适当main证据，不重复关闭的深审或baseline。
 4. 全部浏览器结束后清除E2E NEXT_PUBLIC开关、正常production build，更新中文交付/状态/main clean；才将持续goal complete。未到门槛不宣称目标完成。
 
 ## 5. 审查治理与停止规则
