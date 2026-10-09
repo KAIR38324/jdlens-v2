@@ -9,7 +9,7 @@
 | 对象 | 精确身份 | 所有权 |
 |---|---|---|
 | 原生产 | `11d7c8004a5fe2998804fbded93c77a3a4eb34ea` | 已合入 main 的原始生产基线 |
-| 独立测试 | `a1f8985fd6e93581dba557334a2c7c4047596820` | ux_behavior_audit，只写新增 spec/report，未实施生产修复 |
+| 独立测试 | 九项基线 `a1f8985fd6e93581dba557334a2c7c4047596820`，有限脚手架候选 `3b8bd3b131b9e5d961313ecaab338235c40775cf` | ux_behavior_audit，仅自有spec/report及授权旧prepare/rows，未实施生产修复 |
 | 最终生产与报告 | `7c6af18ddb59cd0e2c3d7a642ff3b22f46aed9ac`，R4代码 `4da3378b4ae039a498c0ea1d9fc88e1d548936fe` | ux_polish_author，独占 codex/ux-polish |
 | 主持人隔离组合 | `731f167ab2aa7c1b05e974d9b3bb9047c438109b`，独立测试R4 `3b8bd3b131b9e5d961313ecaab338235c40775cf` | root，codex/review-ux-polish；精确组合并独立实测 |
 | 主线生产合并/受测代码 | `a68ee8cafd62a807b4928e25cfaecbeeb3b79ffe`；测试先合并 `2ec9ef4` | root 独立批准后在 clean main 本地合并 |
@@ -49,11 +49,11 @@
 
 | 门禁 | 独立候选 | 主线合并后 |
 |---|---|---|
-| 最终源码/禁区/冻结身份 | 已核：337冻结tracked文件Git tree相同；API/共享包/扩展/锁/配置零diff；旧e2e只新增独立UX文件；Zoomed原身份相同 | main所有apps/packages/锁/配置与受测review零diff；合并无冲突 |
-| contracts:check | PASS：12 APIs/107 schemas/118 fixtures，2.0.0 breaking baseline不变 | PASS，337 tracked文件逐SHA与review相等，different0 |
-| TURBO_FORCE=true pnpm run check | 最终2827741独立PASS/exit0；五阶段9/16/16/9/8全部0cached；Web47文件540、API112/契约67、local156/domain196/client28/mock58/ui43/extension77 | 从头串行完整PASS/exit0，五阶段9/16/16/9/8全部0cached，同全部包计数 |
-| 专项及原分页/PDF | 最终正式17项PASS；另两自有probe单独PASS，准确分开计数 | 待完整 Chromium |
-| 正常 production build | 最终候选独立根门禁正常构建PASS/19页面；主线最后还须清除E2E开关再构建 | 待清除E2E开关后构建 |
+| 最终源码/禁区/冻结身份 | 已核：337冻结tree相同；API/共享包/扩展/锁/配置零diff；9UX SHA不变，旧业务断言未改，有限旧spec只修prepare/rows；Zoomed原身份相同 | main所有apps/packages/锁/配置与受测review731f167零diff；合并无冲突 |
+| contracts:check | PASS：12 APIs/107 schemas/118 fixtures，2.0.0 breaking baseline不变；串行运行 | PASS，337 tracked文件逐SHA与review相等，different0 |
+| TURBO_FORCE=true pnpm run check | 最终731f167独立PASS/exit0；五阶段9/16/16/9/8全部0cached；Web47文件540、API112/契约67、local156/domain196/client28/mock58/ui43/extension77 | 最终7153b14从头串行完整PASS/exit0，五阶段9/16/16/9/8全部0cached，同全部包计数 |
+| 专项及原分页/PDF | 最终24项普通PASS/63.396s；helper阴性证据另列不混计 | 完整181项：180普通PASS+原T21a预期失败1，369.016s，0unexpected/skip/flaky/errors |
+| 正常 production build | 最终候选独立根门禁正常构建PASS/19页面 | 清除两E2E开关后ebbf44d正常构建PASS/19页面，浏览器产物无测试API地址 |
 
 此前全QA的 T21a 预期失败、ARCH-SSE-01 纵深风险和真实付费厂商、Docker/Linux、人工扩展外部站点、NVDA/VoiceOver等 NOT RUN 继续按原试用验收边界，不升级为公开发布结论。UX专项完成须 main 强制全仓门禁、完整 Chromium 原断言、正常 production build 和清洁交付全部通过。
 
