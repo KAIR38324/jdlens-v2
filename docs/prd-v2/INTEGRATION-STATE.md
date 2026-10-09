@@ -14,7 +14,7 @@
 
 ## 1. 仓库与实时身份
 
-- V2 主仓：`C:/Users/KAIR/Desktop/JDLENS-V2` / `main`。当前 HEAD 以 git rev-parse HEAD 为准；最新生产合并及主线门禁受测代码HEAD为 `6e1dbb291b295a6a34fa7f708200acd92f77680c`，记录前clean。状态记录提交会推进文档HEAD，不改变受测代码。
+- V2 主仓：`C:/Users/KAIR/Desktop/JDLENS-V2` / `main`。当前 HEAD 以 git rev-parse HEAD 为准；最新R4生产合并及待最终主线门禁代码HEAD为 `a68ee8cafd62a807b4928e25cfaecbeeb3b79ffe`，测试先合2ec9ef4，记录前clean。状态记录提交会推进文档HEAD，不改变受测代码。
 - origin：私有 `https://github.com/KAIR38324/jdlens-v2.git`。当前本地大量领先 origin；最新授权禁止再次 push。
 - 旧 `C:/Users/KAIR/Desktop/JDLENS`、`JDLENS项目` 只保留资料，不作为 V2 实现来源。
 - 当前持续 goal：整体 UX 生硬、页面跳转僵硬和画面跳动，专项优化，克制而优雅；**ACTIVE / 尚未完成**。原全项目 QA goal 已达到本地合成试用门槛并完成，不重启旧 QA。
@@ -27,7 +27,7 @@
 
 | 工作树 | 分支 / HEAD | 当前所有权与状态 |
 |---|---|---|
-| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 2fe1b8d之后记录 | R3强制门禁PASS；首轮完整181项有2unexpected，有限R4待独立复审 |
+| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / a68ee8c之后记录 | 独立PASS后的R4测试/生产已分别本地合入，最终主线串行门禁/181项待 |
 | ux-polish | codex/ux-polish / 7c6af18 | R4仅Dialog透明度入场候选，代码4da3378；clean/停写，待root独立复测 |
 | ux-stability-tests | codex/ux-stability-tests / 3b8bd3b | R4仅旧URL导入prepare/rows及自有报告；clean/停写，待root独立全链复测 |
 | ux-polish-review | codex/review-ux-polish / 731f167 | root R4精确组合clean；边界/冻结/串行contracts/全仓0cache/24真实浏览器均PASS，独立可合并 |
@@ -103,7 +103,7 @@ R3主线首轮完整 Chromium 实际已结束：受测2fe1b8d（生产6e1dbb）�
 
 1. 已完成：作者clean候选停写、root精确边界/源码独立审查、review组合，不写作者树。
 2. 已完成：独立原基线/六缺陷关闭、正式17条回归和另两阴性probe、三视口真实图、契约与最终候选五阶段0cache，已本地合入生产/正式测试。
-3. 当前：R4组合731f167已独立PASS / REVIEWED / 可本地合并。clean生产7c6af18与测试3b8bd3b严格仅CSS/prepare/rows/各自报告，旧spec其余逐字相等，9UX SHA及337冻结Git tree相同，禁区零diff；串行contracts及完整强制check PASS，五阶段9/16/16/9/8全部0cached，Web540/API112/契约67及全包通过。正确build:e2e后4文件24项全部普通PASS，63.396s，0unexpected/skip/flaky/errors[]，原5导入/2性能/8RS3/9UX全部通过；PDF P95 76ms≤250，DOM12.4ms≤100。root实际Chromium隔离origin阴性验证精确rows的缺库不创建/缺表不返回数据/原记录不变/删除race AbortError不重建exit0，单列helper证据不计正式suite。首轮自有probe错误文字匹配失败原件保留后仅修文字匹配，生产/原断言未动；temp/ux-review-r4全部原件可复核。下一步分别本地合入候选，再main完整0cache与181项；不重复关闭的深审或baseline。
+3. 当前：R4组合731f167已独立PASS / REVIEWED并分别合入main：测试merge2ec9ef4、生产mergea68ee8c，无冲突/合后clean，apps/packages/锁/配置与受测review零diff。clean生产7c6af18与测试3b8bd3b严格仅CSS/prepare/rows/各自报告，旧spec其余逐字相等，9UX SHA及337冻结Git tree相同，禁区零diff；串行contracts及完整强制check PASS，五阶段9/16/16/9/8全部0cached，Web540/API112/契约67及全包通过。正确build:e2e后4文件24项全部普通PASS，63.396s，0unexpected/skip/flaky/errors[]，原5导入/2性能/8RS3/9UX全部通过；PDF P95 76ms≤250，DOM12.4ms≤100。root实际Chromium隔离origin阴性验证精确rows的缺库不创建/缺表不返回数据/原记录不变/删除race AbortError不重建exit0，单列helper证据不计正式suite。首轮自有probe错误文字匹配失败原件保留后仅修文字匹配，生产/原断言未动；temp/ux-review-r4全部原件可复核。下一步main串行contracts/完整0cache与181项，证据temp/ux-polish-main/r4；不重复关闭的深审或baseline。
 4. 全部浏览器结束后清除E2E NEXT_PUBLIC开关、正常production build，更新中文交付/状态/main clean；才将持续goal complete。未到门槛不宣称目标完成。
 
 ## 5. 审查治理与停止规则

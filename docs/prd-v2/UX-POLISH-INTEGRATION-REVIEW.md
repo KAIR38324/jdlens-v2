@@ -1,6 +1,6 @@
 # UX 专项独立集成复审
 
-日期：2026-10-10。裁决：**R4候选 PASS / REVIEWED / 可本地合并；持续目标待主线最终验收**。主持人 `/root` 独立复审；生产/测试作者均已交clean停写。
+日期：2026-10-10。裁决：**R4候选 PASS / REVIEWED / MERGED；持续目标待主线最终验收**。主持人 `/root` 独立复审；生产/测试作者均已交clean停写。
 
 这轮关闭了六个实际复现的体验问题：加载结构突然变换、总览内容下移、长页导航滚出视口、预览返回丢失上下文、弹窗背景继续滚动，以及减少动效设置下仍持续平滑滚动。保留现有纸/墨/朱砂风格；导航只提供 140ms 透明度反馈，不等待动效完成，不重挂载内容或重播输入。
 
@@ -82,3 +82,5 @@ root串行contracts:check PASS；在精确731f167上完整TURBO_FORCE=true pnpm 
 root另从candidate TypeScript AST提取真实rows函数并固定spec SHA `76FCCE18B871BF93C6907126856827E802738A26427E0B96CAF7529671640699`，在实际Chromium隔离合成origin独立验证缺库失败且未创建、缺表失败/现有记录原样、inventory/open之间删除传播AbortError且未重建，exit0。仅为helper阴性证据，正式suite计数为0；不混入24或181。首轮root probe匹配custom错误消息失败，实际非runner错误只有Received state；源码/log原件保全后只修自有错误文字匹配，生产和原断言未动。
 
 原件统一保存在review树`temp/ux-review-r4`，包括check/contract/e2e-build/browser/result、readonly-inspection-result及首轮probe源码/log。测试结束review731f167 clean/diffcheck0，旧9UX SHA及冻结/禁区再次核验不变。root独立裁决两有限候选 **PASS / REVIEWED / 可本地合并**；原主线181项首轮失败证据继续保留，最终main完整检查、浏览器和正常构建仍待，goal仍ACTIVE。
+
+独立裁决16daab6提交后，root重新核main/两作者clean exact HEAD，分别本地合入测试`2ec9ef4`、生产`a68ee8cafd62a807b4928e25cfaecbeeb3b79ffe`，无冲突、合后clean；main apps/packages/锁/配置与受测review731f167零diff，first-parent生产增量只CSS及自有报告。候选状态PASS / REVIEWED / MERGED，主线最终门禁仍待；本次主线证据独立保存在`temp/ux-polish-main/r4`。
