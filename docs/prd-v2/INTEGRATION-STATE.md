@@ -84,6 +84,7 @@
 - root在隔离树精确审阅33文件变更及受影响上下文后组合候选1f9a1a116e0f128d0f00308fe204322b57ab34f3；337冻结tracked文件Git身份与基线一致、旧测试/禁区零改。独立TURBO_FORCE全仓五阶段9/16/16/9/8全部0cached、exit0，Web47files/540、API112/contract67通过。正在正确build:e2e后重跑原9专项、原高风险直接回归；另有root自有临时两探针验证searched/archive/keyboard历史边界与live reduce，不得计入正式181项或冒充已通过。尚未裁决UX PASS。
 - root同9专项及两临时阴性探针11/11通过（26.466s，0unexpected/skip/flaky/errors）；原六缺陷实测关闭：3栏loading、统计270→270、导航69/辅助812在900视口、Back2045→2045且同卡306.5→306.5、Dialog1198→1198、reduce首个定位4880后恒4880。searched/archive/keyboard返回一致且fresh导航/刷新不带旧状态、实际WAAPI无位移和live reduce取消通过；纸宽425.9929恒定。已看桌面/平板/手机真实图。
 - 首次有限直接回归11spec/48case为47PASS/1FAIL（2.2m）：RS3双语镜像第三页右正文18字符不满足原>20断言（rs3-templates.spec.ts:525），验收未通过，需根因对照；没有改旧断言/skip。另手机390图动作按钮仍竖排拥挤，列为有限视觉收口。root已锁定两项返修给生产作者，作者只能本树/非浏览器。证据保全temp/ux-review-direct、temp/ux-review-candidate；临时probe源码保全SHA一致后从测试目录移除。root在自己review树将apps/web/app精确恢复11d7原生产作单例对照，HEAD不动、与原生产diff零，结束后精确恢复HEAD候选；这是独立对照实验，非交付修改。未合main/未PASS。
+- root原生产对照同一RS3双语用例1/1PASS（8.2s）；正确build:e2e、同端口/视口/旧断言，基线apps/web/app与11d7零diff。故本轮候选直接回归确未达到原门槛，不能当无关旧阻塞。证据temp/ux-review-rs3-baseline；实验结束已精确restore HEAD全部apps/web/app，review源树clean，只有ignored evidence/build。生产作者在有限返修，root继续保持浏览器端口所有权。
 
 ### 下一步与完成门槛
 
