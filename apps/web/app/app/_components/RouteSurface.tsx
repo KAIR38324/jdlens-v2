@@ -21,5 +21,6 @@ export function RouteSurface({ children }: { children: React.ReactNode }) {
     preference?.addEventListener("change", stop);
     return () => { animation.cancel(); preference?.removeEventListener("change", stop); };
   }, [pathname]);
-  return <div ref={surfaceRef} className="jd-route-surface">{children}</div>;
+  const preview = /^\/app\/resumes\/[^/]+\/preview$/.test(pathname);
+  return <div ref={surfaceRef} className={`jd-route-surface${preview ? " jd-route-preview" : ""}`}>{children}</div>;
 }

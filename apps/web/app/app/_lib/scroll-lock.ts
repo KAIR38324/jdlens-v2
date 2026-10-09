@@ -9,12 +9,13 @@ export function lockDocumentScroll(): () => void {
     const rootOverflow = root.style.overflow;
     const bodyOverflow = body.style.overflow;
     const rootPadding = root.style.paddingRight;
-    // scrollbar-gutter holds the width in current browsers. Older engines need
-    // the removed scrollbar width as padding instead.
-    const supportsGutter = typeof CSS !== "undefined" && CSS.supports?.("scrollbar-gutter: stable");
+    // Feature support does not mean this route has reserved a gutter. Preview
+    // uses its established width, so compensate its actual scrollbar instead.
+    const rootStyle = getComputedStyle(root);
+    const hasStableGutter = rootStyle.getPropertyValue("scrollbar-gutter").includes("stable");
     const scrollbarWidth = Math.max(0, window.innerWidth - root.clientWidth);
-    if (!supportsGutter && scrollbarWidth > 0) {
-      root.style.paddingRight = `${(parseFloat(getComputedStyle(root).paddingRight) || 0) + scrollbarWidth}px`;
+    if (!hasStableGutter && scrollbarWidth > 0) {
+      root.style.paddingRight = `${(parseFloat(rootStyle.paddingRight) || 0) + scrollbarWidth}px`;
     }
     root.style.overflow = "hidden";
     body.style.overflow = "hidden";

@@ -7,6 +7,10 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* The paper preview retains its established fit/measurement width. The route
+   marker follows the current pathname, including its loading surface. */
+html:has(.jd-route-preview) { scrollbar-gutter: auto; }
+
 body {
   background-color: var(--paper);
   color: var(--ink);
