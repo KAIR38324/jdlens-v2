@@ -28,9 +28,9 @@
 | 工作树 | 分支 / HEAD | 当前所有权与状态 |
 |---|---|---|
 | 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 424ba66之后状态提交 | root 集成记录；clean；禁止功能共写 |
-| ux-polish | codex/ux-polish / cce3a89 | ux_polish_author 有限测量时序返修；R2生产bf199fc；独占3100/4010，仅两原回归有限对照 |
+| ux-polish | codex/ux-polish / 023b7de代码之后报告 | ux_polish_author 最终代码已交clean并停写，仅非browser报告收口；3100/4010已交回root |
 | ux-stability-tests | codex/ux-stability-tests / a1f8985 | ux_behavior_audit 已提交并停写；clean；测试/报告候选，只读 |
-| ux-polish-review | codex/review-ux-polish / 1bb65f6 | root 独占隔离复审；R2组合候选，source clean；浏览器端口已交作者有限对照 |
+| ux-polish-review | codex/review-ux-polish / 1856af2 | root 独占隔离复审；最终R3组合代码，独占浏览器端口；自有临时两probe不交付 |
 | pre-uat-luna-api | codex/pre-uat-luna-api / 935010d | 历史只读；clean |
 | pre-uat-luna-suite | codex/pre-uat-luna-suite / 0a0b3a4 | 历史只读；clean |
 | pre-uat-luna-workflow | codex/pre-uat-luna-workflow / 651f729 | 历史只读；clean |
@@ -88,6 +88,7 @@
 - R1 clean候选03bf745（增量9626ea0）：Preview caller沿用Workbench现有measurementScale=1抵消视觉缩放，手机按钮nowrap/不收缩/紧凑32px；仅2生产文件，不改模板/分页算法/旧tests。root复审增量、正确build:e2e后组合8bca33ec7a809daef151e9821889dd4648d7eb02重跑全RS3+9UX **17项16PASS/1FAIL（44.5s）**。原双语右栏、其他十五模板矩阵/Letter/A4/可提取PDF以及9UX通过；唯一原rs3:645作品辑PDF页数预览4/导出3（664断言）失败。不是最终PASS，R1全仓门禁尚未重跑；证据temp/ux-review-r1。root第二次返修仅锁此直接PDF一致性回归，生产作者继续本树非browser，端口root；不得弱断言/增加skip/扩大模板业务修改。手机动作截图已确认横排、全部动作可见且无页面横溢。
 - R2 clean候选cce3a89（bf199fc）收回Preview未实证fit layout effect与unscale，保留loading/reduce及手机；root独立正确build后组合1bb65f65648b32f563cb46afbf369b3bc9320ac2全RS3+9UX **17项16PASS/1FAIL（44.0s）**：作品辑PDF已通过，原双语第三页right18重新失败；其他16通过。证据temp/ux-review-r2，未改原断言，未合主线，最终强制门禁待。root明确释放无listener的3100/4010给作者，最多3组两原例有限对照（双语、同衡/作品辑多页真实PDF），先核shared ZoomedSheets layoutEffect setState提前flush父fit/fonts的时序；可收回未实证预防，不能动模板/purepaginate/engine/旧tests，不能人工补页/删事实。若收回SSR预防，相应作者新增2个SSR单测可随范围撤回且报告，原独立9UX几何断言仍只读。作者不能自裁，clean候选和释放端口后root独立重跑。
 - 作者有效三组已结束：仅恢复Zoomed lifecycle1绿1红/12.3s；完整Zoomed原组件（与11d7零diff）1绿1红/12.1s；完整Zoomed原组件且只去掉全局gutter，两原例2/2绿/exit0（10.0s、0unexpected/skip/flaky/errors）。前三组证据保全作者temp/ux-r3-group{1,2,3}。对照支持全局gutter缩窄Preview使其原视觉measure尺度改变，不能把layout生命周期称唯一根因。作者已交回浏览器端口，仅非browser收口候选：普通html stable、RouteSurface明确当前预览path class使预览loading/ready用原auto gutter（不误匹配Next隐藏缓存）、Dialog依实际computed gutter/padding补偿；撤回未实证Zoomed/SSR两自有测试，补实际auto/stable宽度锁两单测，不改旧断言/模板/算法/engine。最终clean候选/root独立原17+横向几何/最终门禁仍待，不自裁PASS。
+- R3代码clean候选023b7de92efc577826818f4d87db955b7b2cb3d0已停代码写：5文件37+/35−，Zoomed完整组件与11d7零diff；SSR预防两自有项随范围撤回，补CSS.supports=true但computed auto/stable两宽度锁测试，自有9项/全Web540继续通过。root读精确diff并核禁区/旧tests/Zoomed原身份，组合1856af2068577376df1ddf8019421db7192c1831；等待正确build:e2e后原17+两独立probe（history/live-motion及实际stable/auto滚动条/模态宽度、普通短长页几何），新增部分是有限阴性控制且不交付、不改9专项SHA。仍待独立结果/最终root和main门禁。
 
 ### 下一步与完成门槛
 
