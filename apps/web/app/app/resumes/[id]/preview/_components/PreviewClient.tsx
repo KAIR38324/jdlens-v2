@@ -2,7 +2,7 @@
 
 import { PageSkeleton } from "../../../../_components/PageSkeleton";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import type { LayoutIssue, Resume } from "@jdlens/contract-client/generated";
@@ -138,7 +138,7 @@ export function PreviewClient() {
     resume && presentation && (previewPaper ?? resume.presentation.paper) !== presentation.paper;
 
   // 适宽：跟随舞台宽度（缩放只改观察尺寸，不改排版与 PDF）。
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (zoom !== "fit") return;
     const stage = stageRef.current;
     if (!stage) return;
@@ -406,8 +406,7 @@ export function PreviewClient() {
           tabIndex={0}
         >
           <div ref={stageRef} className="flex justify-center">
-            {/* Physical measurements must stay independent of the viewport fit/zoom. */}
-            <ZoomedSheets model={model} scale={scale} measurementScale={1} densityMode={densityMode} onLayout={handleLayout} />
+            <ZoomedSheets model={model} scale={scale} densityMode={densityMode} onLayout={handleLayout} />
           </div>
         </div>
 
