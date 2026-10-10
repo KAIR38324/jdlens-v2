@@ -32,9 +32,9 @@
 | resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | /root/resume_assembly_contract_audit有限只读调查已完成，报告已合main；clean/停止，不改生产/契约/测试 |
 | resume-assembly-contract | codex/resume-assembly-contract / 4ae0034 | 精确R3已root PASS/REVIEWED并纳main；clean停写，历史只读 |
 | resume-assembly-client | codex/resume-assembly-client / 7805f6b | fresh作者最终报告+代码clean停写；仅候选，不提前Task3 |
-| ccr13-client-review | codex/review-ccr13-client / aeaa073 | root精确组合e84+仅主持文档，六有限transport例/111旧generated与契约tree身份实核通过；串行最终门禁中 |
+| ccr13-client-review | codex/review-ccr13-client / 77d999f | root精确候选串行contracts27与完整五阶段0cache通过，六transport/身份/两gen通过；仅报告推进、clean，独立审查待 |
 | ccr13-client-spec | codex/review-ccr13-client-spec / 123125d | fresh /root/ccr13_client_spec_review已启动，只自有报告/ignored探针；完整候选零生产diff |
-| ccr13-client-quality | codex/review-ccr13-client-quality / 候选预组合 | 仅准备完整7805f6b候选，冻结offline install exit0/42.3s；规格通过前不派审查者 |
+| ccr13-client-quality | codex/review-ccr13-client-quality / 61d8447 | 仅准备完整7805f6b候选，冻结offline install exit0/42.3s；规格通过前不派审查者 |
 | resume-assembly-review | codex/review-resume-assembly / df05f70 | root正式freeze/两gen零写/冻结完整27通过，clean；已纳main，主线最终门禁运行 |
 | ccr13-spec-review | codex/review-ccr13-spec / ab0f23f | R3定向元数据/规格符合；报告已doc-only纳main，clean/停写；不重复深审 |
 | ccr13-quality-review | codex/review-ccr13-quality / 8bff22e | R3七例登记项实证符合、A01/B01关闭；报告已纳main，clean停写，不重复深审 |
@@ -256,3 +256,5 @@ Task4–9独立规格/质量有限派工文本亦已准备（DATA/ASSET/ASSEMBLY
 Task2代码精确提交e84bd82ac5120f7f757d9e199ded8f652e8839ed已核HEAD/status clean，报告尚在作者收口。root读取全部手写增量/新测试、核旧生成/契约及禁区零diff，仅自己review组合→aeaa073dc2cfe5b38968d49a286d8a7b178e3d38（apps/packages/锁对作者零diff）。独立111旧generated SHA全部相同、双冻结contracts tree仍a289d77；root自有注入fetch-only六例实际通过：JSON路线/固定大小写requestId/模式错配/2.0与未知2.2 header/预取消/读取body时取消。只标transport实证，不冒充真实HTTP/业务事实。串行drift已exit0，determinism→contracts→强制完整根门禁进行中，证据temp/ccr13-client-review/gates；独立规格待完整报告，质量未派，Task3–9仍未实施，不PASS/不合main。
 
 Task2最终clean候选7805f6b1767032cb534f993a4fd94fe76eb0ab2f完整报告已root读/核唯一doc增量，作者已全部停写。root自有determinism244件/两gen/零diff实际exit0，串行contracts完整27/27 exit0；强制完整根门禁仍运行，不能提前PASS。spec新树精确组合123125d6c69d340acf1f03401df8f4c77704ebec并核clean/生产对作者零diff，已派fresh独立规格审查者；quality仅预组合同7805f6b，未派工。root新增CCR13-CLIENT-INTEGRATION-REVIEW明确各自实跑/NOT RUN与后续门槛，AS01–20尚未实际跑，未合main生产。
+
+Task2 root精确aeaa073完整TURBO_FORCE check实际结束exit0/532.943s，五阶段9/16/17/9/8全0cached；Web540/API112/contract67/domain196/local156/client49/mock71/UI43/ext77与正常Web19页构建通过。门禁后111旧generated SHA different0、双冻结tree a289d77相等/源树clean。root随后仅报告组合→77d999f877b9c51526b922840822a4f001631bc4，apps/packages/锁对受测代码及最终作者7805f6b零diff。完整证据保全gates；独立规格仍进行中，quality61d8447只准备/未派工，因此不PASS/不合main、不提前Task3，AS01–20仍NOT RUN。

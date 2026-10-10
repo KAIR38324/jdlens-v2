@@ -14,7 +14,9 @@ root独占ccr13-client-review/codex/review-ccr13-client，精确代码组合aeaa
 
 自有ignored client-probe.mts实跑六例全部符合：精确POST/JSON与caller固定requestId大小写保护；合法另一mode拒绝；API13收到2.0或未知2.2 header拒绝；预取消零fetch；body读取期间取消不能成功。此为注入fetch-only transport测试，不计真实HTTP、业务事实或浏览器通过。实际drift和determinism exit0，后者真实两次生成/244文件逐字相同并git零diff；串行完整contracts check27/27 exit0，显式旧baseline兼容通过。证据temp/ccr13-client-review/gates/results.json及分步日志、transport-result.json、identity-result.json；源码均ignored，不提交。
 
-TURBO_FORCE全仓五阶段门禁仍运行，独立规格尚未结束，质量尚未派工。作者49 client/71 mock及20副本阴性是证据输入，不替代root/独立审查结果。固定3100/4010无此任务服务，未跑实际后端API13/厂商/UI或AS矩阵。
+root精确aeaa073的TURBO_FORCE完整全仓门禁实际exit0，五阶段9/16/17/9/8全部0cached；Web540/API112/API契约67/domain196/local156/client49/mock71/UI43/extension77及正常Web19页构建通过。完整根check532.943s；所有分步exit0，门禁后身份重新核验通过且源树clean。随后仅组合最新主持记录与作者最终报告→77d999f877b9c51526b922840822a4f001631bc4，apps/packages/锁/根配置对受测代码和作者最终候选零diff，无生产推进。初次report fast-forward因review分支已组合主持文档而拒绝，无工作内容变化；改用明确本树report-only merge完成，不是产品失败。
+
+独立规格尚未结束，质量尚未派工，尚无集成PASS。作者49 client/71 mock及20副本阴性是证据输入，不替代root/独立审查结果。固定3100/4010无此任务服务，未跑实际后端API13/厂商/UI或AS矩阵。
 
 ## 尚需完成
 
