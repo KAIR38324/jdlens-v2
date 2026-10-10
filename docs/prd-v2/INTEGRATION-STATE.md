@@ -30,10 +30,10 @@
 | 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / cc16b70之后主持记录 | 首页/QA/UX保持COMPLETE；已同步GitHub，主持新功能记录 |
 | resume-assembly-plan | codex/resume-assembly-plan / d79d35f | root独占规格/CCR/计划，文档已合main；clean/停止写入，无生产改动 |
 | resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | /root/resume_assembly_contract_audit有限只读调查已完成，报告已合main；clean/停止，不改生产/契约/测试 |
-| resume-assembly-contract | codex/resume-assembly-contract / ea286f9 | /root/resume_assembly_contract_author已交R2 clean并停写；23项作者测试，两次生成clean，真实正式2.1/approval不存在；仍非独立PASS |
+| resume-assembly-contract | codex/resume-assembly-contract / ea286f9之后R3 | 首次质量A登记后有限返原作者：精确registry绑定与partial新文件B回滚；真实freeze禁止，依赖功能未放行 |
 | resume-assembly-review | codex/review-resume-assembly / 4c8ed26 | root核本轮生成与R1字节相同、保全patch后恢复自己输出并组合R1；clean，尚未PASS |
 | ccr13-spec-review | codex/review-ccr13-spec / 7e6c6e6 | 有限R1/R2规格复核符合；报告已doc-only纳main，clean/停写；不重复首轮深审 |
-| ccr13-quality-review | codex/review-ccr13-quality / 5dbd96b | fresh /root/ccr13_quality_review独占报告写权；精确R2+完成规格组合clean/已安装，质量源审进行中；禁止真实冻结 |
+| ccr13-quality-review | codex/review-ccr13-quality / 5dbd96b | 首次有限源审实证registry批准绑定A/partial新文件B，已给root；仅自有报告收口，禁止真实freeze/生产修复 |
 | homepage-showcase | codex/homepage-showcase / fa4e7dd8 | 有限样例生产b038174；独立PASS并合入，clean/停写/历史只读 |
 | homepage-review | codex/review-homepage-showcase / a044a58b | root独立PASS / REVIEWED；33浏览器/视觉/契约/完整0cache通过，clean/历史只读，ignored证据保留 |
 | ux-polish | codex/ux-polish / 7c6af18 | 独立PASS并已合入；clean/停写/历史只读 |
@@ -220,3 +220,5 @@ R1 clean新候选0a25fef9f15a2c3c6cb235227743134fc4788053已交（同步573bb7e/
 恢复实核main e2806dc与全部23树HEAD/status，作者最新ea286f955669e0cee3cfa494683371b8cc155b56 clean/已停写；历史三dirty原样保留。root完整读R2报告和实际release-lifecycle/freeze/generator；实现6fd481a仅既定B01身份去重及I02受控批准/冻结后零写校验，作者23 tests、327旧哈希、两次clean生成均为候选证据，真实正式2.1/approval不存在。精确candidate SHA为8c8f12e05ac30824185fa806c39b3b221bf215a1788f4e24f0fafb6aa2c81d09。已授权原spec reviewer先保全本轮generated输出，再精确组合该HEAD，仅复核I01/B01/I02，不重启深审；fresh质量/root最后门禁及真实批准仍待，Task2–9未启动。Task4数据与Task5通用编辑派工文本CCR13-DATA-IMPLEMENTATION-PROMPT.md / CCR13-ASSET-IMPLEMENTATION-PROMPT.md已准备；Task2另要求响应mode绑定请求mode及调用者预固定requestId，均未提前写消费者。
 
 R1/R2规格复核报告7e6c6e68884fd6c78224360ee658a8e669b18fe1已clean提交停写；root完整读取56行追加并核doc-only，仅cherry-pick报告纳main2810b08。I01/B01关闭、I02机制符合；本树实跑23项、两次151文件SHA一致/clean、27有限独立结果（24拒绝均整repo零写），真实冻结未执行。质量树先组合ea286f9再完成spec报告→5dbd96b7d6ce37b19616280396f311f3c4a0c143，contracts对作者零diff/clean，已派fresh质量reviewer仅自有报告/有限临时阴性，不重做完整规格探针。root review组合2efbd27，完整contracts check实际exit0、327旧哈希different0，独立三组实际CLI拒绝（重复批准参数/旧Schema漂移/缺正式baseline）全部exit1整repo零写；完整强制根五阶段仍运行，最终裁决/真实2.1冻结/main门禁待。Task6事实UI/Task7 API/Task8可选AI/Task9独立QA完整派工已PREPARED，所有依赖实施仍未启动。新功能AS01–20尚NOT RUN。
+
+root精确R2强制全仓门禁已完整exit0，五阶段9/16/17/9/8均0cache（新contracts tests使test阶段17），Web540/API112/契约67及其他包通过，root树clean。最新主持文档组合→c425f042b238d37662e33fef2ef319296ea623c5，所有apps/packages/锁仍对受审候选零diff。首次fresh质量源审发现一个实际A：未哈希绑定的registry把API13 responseVersion改2.0仍能在相同candidate SHA下approve/冻结验证/lint通过；root已在自有复制repo独立同一CLI重现（真实树零写），不能冻结/合并。另新approval partial写32字节后ENOSPC残留为维护B，无原工件损坏/fail closed，小范围并入返修。已显式返原作者有限R3，写域与验收见CCR13-CONTRACT-REWORK-R3.md；质量作者只交自有报告，不修生产/自裁。R3需新精确SHA/登记项复核及最后门禁，不移用R2通过结论，Task2–9仍未启动。

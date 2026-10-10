@@ -1,6 +1,6 @@
 # CCR-13 Task1 集成复审
 
-日期：2026-10-10。负责人：/root。状态：**规格符合；root候选门禁通过；fresh质量审查与正式冻结待完成，尚不可合main**。这是共享契约阶段，AS01–20用户流程和Tasks2–9尚未实现/验收。
+日期：2026-10-10。负责人：/root。状态：**规格符合；R2 root候选门禁通过，但首次质量审查发现精确注册表绑定A，已返原作者有限R3；尚不可冻结/合main**。这是共享契约阶段，AS01–20用户流程和Tasks2–9尚未实现/验收。
 
 ## 精确范围
 
@@ -26,6 +26,8 @@ root读取有限R2实际lifecycle/CLI/generator/lint/test源码与精确diff，�
 
 ## 待收口
 
-fresh质量审查树组合5dbd96b7d6ce37b19616280396f311f3c4a0c143，/root/ccr13_quality_review只写自有报告；结论尚待。没有执行真实批准或写正式2.1/approval，精确获审candidate SHA为8c8f12e05ac30824185fa806c39b3b221bf215a1788f4e24f0fafb6aa2c81d09。质量通过后root在自己review用同一实际CLI显式批准；核只改发布元数据、旧原件与Schema/API语义相同、两次frozen generate零写和完整check，再独立提交正式冻结。
+fresh质量审查树组合5dbd96b7d6ce37b19616280396f311f3c4a0c143，/root/ccr13_quality_review只写自有报告。其首次有限源审发现A：candidate SHA不绑定manifest.operationVersions.responseVersion；只改API13为2.0时，同SHA实际批准/冻结生成/lint均通过，receipt把未经审查注册表纳入批准。root在自身独立复制树同一CLI重现实证，日志registry-probe-result.json，真实契约零写。另新approval partial写32字节后ENOSPC残留文件为B维护，原工件不损坏/失败封闭；小范围并入有限R3。已返原契约作者按CCR13-CONTRACT-REWORK-R3.md修复，不合未审候选。
+
+没有执行真实批准或写正式2.1/approval，R2 candidate SHA为8c8f12e05ac30824185fa806c39b3b221bf215a1788f4e24f0fafb6aa2c81d09，R3会有新身份，旧门禁不可称R3最终证据。有限登记项收口与独立复核通过后root在自己review显式批准；核只改发布元数据、旧原件与Schema/API语义相同、两次frozen generate零写和完整check，再独立提交正式冻结。
 
 候选接受和本地merge之后真实main串行验证；通过才放行Task2。浏览器、真实业务事务/旧库ZIP/PDF、方向Provider/用户流程全部属于后续Tasks，当前NOT RUN。旧已完成QA/UX/Home不重启；本批不push、GitHub Release或部署。
