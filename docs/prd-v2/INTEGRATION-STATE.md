@@ -31,9 +31,9 @@
 | resume-assembly-plan | codex/resume-assembly-plan / d79d35f | root独占规格/CCR/计划，文档已合main；clean/停止写入，无生产改动 |
 | resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | /root/resume_assembly_contract_audit有限只读调查已完成，报告已合main；clean/停止，不改生产/契约/测试 |
 | resume-assembly-contract | codex/resume-assembly-contract / 4ae0034 | R3 clean已停写；candidateRegistry SHA绑定/排他open后登记ownership回滚，作者27项/两gen clean；仍非rootPASS |
-| resume-assembly-review | codex/review-resume-assembly / 4c8ed26 | root核本轮生成与R1字节相同、保全patch后恢复自己输出并组合R1；clean，尚未PASS |
-| ccr13-spec-review | codex/review-ccr13-spec / 7e6c6e6 | 有限R1/R2规格复核符合；报告已doc-only纳main，clean/停写；不重复首轮深审 |
-| ccr13-quality-review | codex/review-ccr13-quality / 6205001 | 首次有限源审报告已doc-only纳main/clean停写；registry批准绑定A/partial新文件B已返原作者R3，后续仅登记项复核 |
+| resume-assembly-review | codex/review-resume-assembly / aa7aaef | root精确R3独立contracts27通过、两个registry漂移拒绝零写；完整强制根门禁运行，尚未PASS |
+| ccr13-spec-review | codex/review-ccr13-spec / ab0f23f | R3定向元数据/规格符合；报告已doc-only纳main，clean/停写；不重复深审 |
+| ccr13-quality-review | codex/review-ccr13-quality / 6d76651 | 已预组合精确R3并核clean；规格收口后正式启动仅A01/B01机制复核，不扩大审查 |
 | homepage-showcase | codex/homepage-showcase / fa4e7dd8 | 有限样例生产b038174；独立PASS并合入，clean/停写/历史只读 |
 | homepage-review | codex/review-homepage-showcase / a044a58b | root独立PASS / REVIEWED；33浏览器/视觉/契约/完整0cache通过，clean/历史只读，ignored证据保留 |
 | ux-polish | codex/ux-polish / 7c6af18 | 独立PASS并已合入；clean/停写/历史只读 |
@@ -226,3 +226,5 @@ root精确R2强制全仓门禁已完整exit0，五阶段9/16/17/9/8均0cache（�
 质量报告6205001eff5c9eee7babcde0af4337a3032698a9已clean独立提交，root完整读76行/核唯一报告路径后仅cherry-pick到main。正式有限结论CHANGES_REQUIRED仅A01，另B01不阻塞但已授权cheap同机制修复；23项check与四独立例实跑，真实契约无写入。作者R3已明确派工/进行中；root不实际approve、不合生产、不启动Task2。质量后续只复核A/B登记项与必要源哈希/直接回归，不再完整深审/扩fuzz。
 
 R3精确clean交付4ae0034f57b61117a844f7f5f97cf9d554ab8574（实现ee418d69de4b655264eecb409fd822ed16db8f55）已停写，root完整读报告追加和实际四手写源diff，登记candidate SHA ea1c33d4005d829867ed46057f3e8595957f6683a2d8cb85688008f921fe36ed。完整manifest深拷贝candidateRegistry入候选SHA，lifecycle/lint共用exact比较；冻结只固定发布字段。新文件先排他open取得ownership再fd写，partial异常清自身文件/原件回滚/竞争不删他人；真实红→绿，作者27项check/327哈希/官方2.0比较及两gen clean只是输入。root自有review先精确组合实现→f32d94ac893f40a1fbcd48c11f1f76fe2984beaa，独立复测API13和原API08响应版本漂移均exit1整repo零写，完整contracts check进行中。已派原spec仅R3来源/registry快照/127Schema及API语义无变/两gen元数据复核，质量树仅预组合新4ae0034，尚未启动有限A/B复核。真实formal/approval不存在；不approve/不合main/Task2仍未放行。
+
+恢复实核main eb7eafd及全部23树HEAD/status，三历史dirty保留，作者4ae0034仍clean停写。R3规格报告ab0f23f74cbe781f2b7f9fa776270dd9cca1a325已完整读追加并核doc-only后纳main2bc5960：完整registry=R2原registry、127Schema/API业务语义无变，23实际源/327旧工件SHA相同、两gen151文件SHA同且clean；只定向规格符合。root review补完整作者报告→aa7aaefd80edf82dd9aa1c0d1925f0d9314a44b1，精确R3完整contracts check27/27实际exit0，日志temp/resume-assembly-review/r3/contracts.log；强制全仓TURBO_FORCE check串行启动，不能移用R2门禁。已正式继续原quality reviewer仅A01/B01：实际批准/冻结篡改拒绝零写，fd-aware真实partial写回滚及竞争文件不误删；预组合6d76651起点clean/精确author相等。质量与最终门禁仍待，真实formal/approval未创建，Task2–9未放行。
