@@ -28,7 +28,7 @@
 | ccr13-spec-review | codex/review-ccr13-spec / ab0f23f | Task1规格完成，clean停止 |
 | ccr13-quality-review | codex/review-ccr13-quality / 8bff22e | Task1质量登记项关闭，clean停止 |
 | resume-assembly-client | codex/resume-assembly-client / 7805f6b | fresh Task2作者接受合入，clean停止 |
-| resume-assembly-domain | codex/resume-assembly-domain / 2569296 | fresh /root/resume_assembly_domain_author；仅domain三路径tracked/untracked实施中，IN PROGRESS，未交clean候选 |
+| resume-assembly-domain | codex/resume-assembly-domain / f087e73 | 作者生产a63bd3e+报告已交clean候选、停写；尚未裁决 |
 | ccr13-domain-review | codex/review-ccr13-domain / e5b19cb | root专属新复审树，install exit0/clean，仅ignored gate准备，未跑Task3候选 |
 | ccr13-domain-spec | codex/review-ccr13-domain-spec / ee5f7d0 | fresh独立规格树install29.5s exit0/clean，仅准备/未派审查 |
 | ccr13-domain-quality | codex/review-ccr13-domain-quality / fa6cdb4 | fresh独立质量树install31.6s exit0/clean，仅准备/未派审查 |
@@ -121,3 +121,5 @@ root已准备RESUME-ASSEMBLY-TRACEABILITY-MATRIX.md，逐AS01–20列真实流�
 2026-10-10本次恢复：完整AGENTS/本文/主持手册已读，实核main bee3b17 clean与全部31树branch/HEAD/status；只有原三历史dirty及活跃Task3作者三许可domain路径实施，其他树clean。作者报告实际正式rewrite fixture红与问句升格漏洞红后有限修正56/56绿，后续summary/custom扩展64/65，首次typecheck exit2已保全并按生成tuple/locator边界修正；均是作者证据、未交付/未独立审查，不PASS。root核正式AllowedTarget/Proposal originalText min1与ResumeContent summary min0及批准PRD，准许空summary如实留在snapshot但不生成可改target；只有已有非空文本可表达，不伪造原文/方向事实，不改冻结定义。正式bullet min1空串应拒绝；合法空details同样不开放空原文target。无可改目标须明确AI不可改并保留主动事实生成入口，不自动伪装成功。该有限实现边界需作者测试/报告与独立复核，Task4仍不启动。
 
 Task3作者后报最终65自有/261总测试及四包gate各exit0，root实核生产a63bd3ecf65f55292e70302d0d248c13207cd276 clean，交付报告尚无文件，因此仍未交候选。08:54UTC核协调器interrupt返回原状态pending_init，已followup同一作者仅恢复报告收尾（同树/分支/责任、不改生产或扩测试、不换修复作者）。root新独立复审树/规格/质量仍准备，未开审；新页面未接入/AS01–20仍NOT RUN。ResumeAssemblyFieldMapping正式仅summary与既有bullet叶可改，details/keywords/机构岗位日期始终保护；rewrite allowedTargets min1，全无可改文本明确拒AI并提供主动事实入口，未改冻结契约。
+
+Task3最终作者候选f087e73350c2cbe611a945e116ddab679a9c6f2d（生产a63bd3ecf65f55292e70302d0d248c13207cd276）已clean停写。root完整读取报告、331行新模块、384行65项自有测试、index20行导出及真实包日志；对2569296只有3许可源+报告，apps/contracts/client/local-data/mock/UI/锁/旧工具/旧tests零diff，diffcheck通过。实现为严格snapshot映射/原文独立clone/先全验证后应用，合法技术与客户重点为完整独立分句重排和正式fixture E2限定句式；未知同义/翻译/概括误杀是显式有限B界限，不等于广泛NL理解。现准备组合root新复审树和fresh规格树，以精确源实际独立测试；未PASS/merge，质量待规格收口，Task4未启动。
