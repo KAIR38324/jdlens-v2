@@ -1,6 +1,6 @@
 # CCR-13 Task1 集成复审
 
-日期：2026-10-10。负责人：/root。状态：**精确R3候选 PASS / REVIEWED；root已受控正式冻结2.1并完成冻结后校验，可本地合入，main门禁待执行**。这是共享契约阶段，AS01–20用户流程和Tasks2–9尚未实现/验收。以下R2记录为原始证据，最新裁决见末节。
+日期：2026-10-10。负责人：/root。状态：**Task1 PASS / REVIEWED / MERGED；正式2.1冻结及main最终串行门禁通过，Task2可启动**。这是共享契约阶段，AS01–20用户流程和Tasks2–9尚未实现/验收。以下R2记录为原始证据，最新裁决见末节。
 
 ## 精确范围
 
@@ -60,3 +60,11 @@ root在自身review先组合上述main主持记录→90a8557，再实际执行�
 两次串行frozen generate均exit0且全部contracts字节零写；冻结后的完整contracts check实际exit0，27/27，0fail/skip/cancel，原fixtures/262原payload、显式正式2.0与四处增量比较全部通过，检查亦零写。独立Conventional冻结提交 `df05f705f1b5244e527c1cf20e92097aeb00d17e` 只有上述六文件，root review clean；真实批准和新正式baseline已经存在，不再沿用前文NOT RUN状态。证据在root review `temp/resume-assembly-review/r3/freeze-actual.log`、`frozen-contracts.log` 与 `freeze-*.json`。
 
 裁决**正式冻结 PASS / REVIEWED，可本地合入**。main完整串行门禁与Task2仍待，用户流程/真实业务/浏览器仍NOT RUN。
+
+## 主线最终验收与停止
+
+main在独立裁决之后无冲突合作者4ae0034→997e58a，再仅纳正式六文件冻结df05f70→9f9bc406652019ac11aaf933171a37af9168c402。合后与review的apps/packages/锁/根配置零diff；正式批准指纹/版本/23源/152文件再次实核相同，327旧原件对预先清单different0。
+
+主线受测9f9bc40（文档推进至8ebe8c1）串行完整contracts check实际exit0、27/27/0skip；随后完整TURBO_FORCE check实际exit0，五阶段9/16/17/9/8全部0cached，Web540/API112/contract67及全部包通过，正常Web19页构建成功。证据 `C:/Users/KAIR/Desktop/JDLENS-V2/temp/resume-assembly-main/task1/contracts.log`、`root-check.log`、`legacy.json`；检查后main clean、生产/契约对受审冻结组合仍零diff。
+
+**裁决Task1 PASS / REVIEWED / MERGED，正式2.1与原2.0并行冻结，可从最新已验证main派Task2新作者/独占树。** 本阶段未改UI，未重复旧全项目浏览器；AS01–20、新业务事务/备份/PDF/可选AI真实功能均NOT RUN，留后续任务实际验收。停止Task1深审，不push/Release/部署。
