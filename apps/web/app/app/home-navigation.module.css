@@ -1,6 +1,6 @@
 /* Reserve only the new, in-flow 40px mobile home entry. These unlayered rules
    outrank the global shell rule; print keeps the established natural height. */
-.content :global(.rs2-shell) { height: calc(100dvh - 88px); }
+.content :global(.rs2-shell) { height: calc(100dvh - var(--mobile-nav-height, 48px) - 40px); }
 @media (min-width: 768px) {
   .content :global(.rs2-shell) { height: 100dvh; }
 }
