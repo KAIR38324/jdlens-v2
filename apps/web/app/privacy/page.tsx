@@ -153,7 +153,7 @@ export default function PrivacyPage() {
           <ul className="mt-4 list-disc space-y-2 pl-6 text-sm leading-relaxed text-ink-soft">
             <li>没有账号体系，没有遥测上报，没有第三方分析脚本。</li>
             <li>
-              AI 请求直连你自己配置的模型服务（BYO Key），JDLens 不做中间转发。
+              AI 请求经 JDLens 服务临时处理并转发至你配置的模型服务（BYO Key）；JDLens 不保存业务正文或 API Key。
             </li>
             <li>备份文件由你显式导出；API Key 等敏感项永不进入备份。</li>
           </ul>

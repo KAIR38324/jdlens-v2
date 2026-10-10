@@ -7,6 +7,7 @@ import { NetworkIndicator } from "./_components/NetworkIndicator";
 import { StorageGate } from "./_components/StorageGate";
 import { RouteSurface } from "./_components/RouteSurface";
 import { ToastProvider } from "./_components/Toast";
+import homeNavigation from "./home-navigation.module.css";
 
 export const metadata: Metadata = {
   title: "工作台",
@@ -32,6 +33,11 @@ export default function AppLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <div className="jd-app-shell min-h-screen bg-paper text-ink md:flex">
+      <div className="no-print flex h-10 items-center border-b border-hairline bg-surface px-4 md:hidden">
+        <Link href="/" className="flex items-baseline gap-2 font-display text-base font-semibold" aria-label="JDLens · 首页">
+          JDLens <span className="font-sans text-xs font-normal text-ink-soft">· 首页</span>
+        </Link>
+      </div>
       {/* F14：SW 注册（仅生产）+ 三态网络监控绑定，渲染为空 */}
       <NetworkBootstrap />
       {/* 左侧导航壳（移动端收为底部栏） */}
@@ -39,9 +45,11 @@ export default function AppLayout({
         <div className="hidden items-baseline justify-between border-b border-hairline px-4 py-4 md:flex">
           <Link
             href="/"
-            className="font-display text-lg font-semibold tracking-tight"
+            className="flex items-baseline gap-2 font-display text-lg font-semibold tracking-tight"
+            aria-label="JDLens · 首页"
           >
             JDLens
+            <span className="font-sans text-xs font-normal tracking-normal text-accent-ink">首页</span>
           </Link>
           <span className="font-mono text-[10px] tracking-widest text-ink-soft">
             校样台
@@ -89,7 +97,7 @@ export default function AppLayout({
       </aside>
 
       {/* 移动端为底部导航栏留出空间 */}
-      <main id="main" className="jd-app-main min-w-0 flex-1 md:pb-0">
+      <main id="main" className={`jd-app-main min-w-0 flex-1 md:pb-0 ${homeNavigation.content}`}>
         <ToastProvider>
           <RouteSurface>
             <StorageGate>{children}</StorageGate>
