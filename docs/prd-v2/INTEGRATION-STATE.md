@@ -19,7 +19,7 @@
 - 旧 `C:/Users/KAIR/Desktop/JDLENS`、`JDLENS项目` 只保留资料，不作为 V2 实现来源。
 - 本轮持续 goal：整体 UX 生硬、页面跳转僵硬和画面跳动，专项优化，克制而优雅；**COMPLETE / 2026-10-10达到本机合成试用门槛**。中文结果见UX-POLISH-TRIAL-ACCEPTANCE.md。原全项目 QA goal 亦已达到本地合成试用门槛并完成，不重启已关闭QA/UX审查。
 
-## 2. 当前工作树与所有权（19 棵）
+## 2. 当前工作树与所有权（20 棵）
 
 桌面 23 棵已完成过程树于 2026-10-09 经用户授权移除；分支/tag 和 ignored 证据保全。详见 WORKTREE-CLEANUP-2026-10-09.md；564 份证据 112.44MiB 与 Git bundle62.14MiB 在主仓 temp/worktree-cleanup-20261009。三个历史 dirty 树原样保留。
 
@@ -30,6 +30,7 @@
 | 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / cc16b70之后主持记录 | 首页/QA/UX保持COMPLETE；已同步GitHub，主持新功能记录 |
 | resume-assembly-plan | codex/resume-assembly-plan / d79d35f | root独占规格/CCR/计划，文档已合main；clean/停止写入，无生产改动 |
 | resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | /root/resume_assembly_contract_audit有限只读调查已完成，报告已合main；clean/停止，不改生产/契约/测试 |
+| resume-assembly-contract | codex/resume-assembly-contract / a5a26ee起点 | /root/resume_assembly_contract_author独占Task1批准契约/生成链/本次authority增补；不改消费者/测试/锁/main，不自审/合并/推送 |
 | homepage-showcase | codex/homepage-showcase / fa4e7dd8 | 有限样例生产b038174；独立PASS并合入，clean/停写/历史只读 |
 | homepage-review | codex/review-homepage-showcase / a044a58b | root独立PASS / REVIEWED；33浏览器/视觉/契约/完整0cache通过，clean/历史只读，ignored证据保留 |
 | ux-polish | codex/ux-polish / 7c6af18 | 独立PASS并已合入；clean/停写/历史只读 |
@@ -194,3 +195,5 @@ main 95021d3（首页生产69a03b0）串行contracts:check及完整TURBO_FORCE c
 root本地仅合入四份开发前置文档，两次merge后main e03e19a52a0ab90137f1734bb0418b9ecc258738；与cc16b70相比生产/契约/锁/脚本零diff，diff --check通过。20类场景是待执行门槛，不是已通过测试；本轮不因纯文档重复旧全仓门禁/浏览器。**状态：规格与调查完成，CCR-13待产品负责人明确批准；新功能未实现、未试用验收。** 产品审批是冻结规则要求的具体新增实体/无JD API/自动保存表达方案，不重复请求窗口或一般开发授权。批准后按计划依次派唯一契约作者、消费者/生产作者和独立测试作者；未批不得改冻结目录或依赖新DTO实现。当前main仅本地前进，尚未推送本轮文档。
 
 **最新裁决覆盖上段待批准状态：2026-10-10产品负责人已明确回复“批准，按这个方案开发（推荐）”，root亦批准CCR-13技术范围。** 已在CCR/规格/实施计划记录，Task1可开始；无需再索取一般开发/窗口/同一CCR批准。恢复实核main000393a clean、全部19树身份与三个旧dirty保留；新生产契约作者从批准记录提交后的main独立建树。仍未授权本批push/Release/部署；精确候选须按计划先规格后质量独立复审及root门禁，完成后再启动依赖任务。20类测试尚未执行，功能未实现/未验收。
+
+批准记录main a5a26ee8234f8ed5054c496e8a97dd8016588276后，新建/附着managed resume-assembly-contract，核clean精确起点并显式切独占codex分支。Task1写权与完整任务见CCR13-CONTRACT-IMPLEMENTATION-PROMPT.md；author仅契约及本次authority增补/自有报告，不改消费者/锁/旧断言/main，不启动服务或浏览器，不自行裁决/合并。root当前等待精确契约候选，期间准备独立复审和后续有限任务；旧阶段不重启。
