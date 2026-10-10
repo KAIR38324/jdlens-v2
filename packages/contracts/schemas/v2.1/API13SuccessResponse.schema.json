@@ -54,7 +54,7 @@
     "docs/prd-v2/TRD-Frontend-V2.0.md": "e8842fbfb5e7ce748671348638f10e20711a631e09eb3a67c0d82303e648558e",
     "docs/prd-v2/TRD-Backend-V2.0.md": "a4b80c073d0213070cacebf0177bbffc00e6db6b87299b37b08b624470c76e12",
     "docs/prd-v2/M0-Contract-Decision-Log.md": "c66ebd4100692dffb54b75c9db7642ccaf25f443483bad4ee21f305b6c164cf2",
-    "docs/prd-v2/RESUME-ASSEMBLY-PRD.md": "e13af7b26a2a3f93c74fb5362284a814b4bc97a19fc113bd6f9ee6176379474f",
+    "docs/prd-v2/RESUME-ASSEMBLY-PRD.md": "fe6c80d752f62107314bb723be415c1d0042ee87c3dedff5aab16ccc854fedad",
     "docs/prd-v2/RESUME-ASSEMBLY-CCR13.md": "07690b7cc5faa0734151d4644460ae48d5fe3e896c80d54ddf04967f21299b62",
     "packages/contracts/scripts/contract-source.mjs": "e6606b8a44755926609af58ffabd06f209e0b1a102cfdb0464952d0cf7bd16ae",
     "packages/contracts/scripts/contract-source-2.1.mjs": "515de7a540d0f09472ab224b226f0c7e6ce8798cc8292678e4b5f6d29898faa2",
