@@ -34,7 +34,7 @@
 | resume-assembly-client | codex/resume-assembly-client / bf5d36a | fresh /root/resume_assembly_client_author已正式启动；冻结offline install exit0/41.7s，独占client+mock，不提前Task3 |
 | ccr13-client-review | codex/review-ccr13-client / 1350237 | Task2 root独占新review树，clean/冻结offline install exit0/40.4s；预先111旧generated SHA保全，仅准备 |
 | ccr13-client-spec | codex/review-ccr13-client-spec / 1350237 | Task2新独立规格树已建/附着/核clean，冻结offline install exit0/37.7s；候选前未派审查者 |
-| ccr13-client-quality | codex/review-ccr13-client-quality / 1350237 | Task2新独立质量树已建/附着/设分支/核起点，offline安装准备；规格通过前不派审查者 |
+| ccr13-client-quality | codex/review-ccr13-client-quality / 1350237 | Task2新独立质量树已建/附着/核clean，冻结offline install exit0/42.3s；规格通过前不派审查者 |
 | resume-assembly-review | codex/review-resume-assembly / df05f70 | root正式freeze/两gen零写/冻结完整27通过，clean；已纳main，主线最终门禁运行 |
 | ccr13-spec-review | codex/review-ccr13-spec / ab0f23f | R3定向元数据/规格符合；报告已doc-only纳main，clean/停写；不重复深审 |
 | ccr13-quality-review | codex/review-ccr13-quality / 8bff22e | R3七例登记项实证符合、A01/B01关闭；报告已纳main，clean停写，不重复深审 |
@@ -246,3 +246,5 @@ Task1主线最终实证：受测9f9bc40/文档推进8ebe8c1串行完整contracts
 Task1主线验收提交bf5d36ad7b15b03208f47ea858cd0d411692b2b2 clean后，新建并附着managed resume-assembly-client，创建完成后核detached精确HEAD/status并显式设独占codex/resume-assembly-client。Task2完整派工已从准备稿改为具体树/分支/起点，root明确本地提交/串行生成/有限包门禁授权；offline冻结安装正准备。写域client+mock+自有报告，contracts及其他生产/旧断言/锁/main禁写；新作者负责实施，另两fresh审查者后续独占树顺序规格→质量，root最终裁决。全部新目录隐藏在.codex/worktrees，未新增桌面过程目录；原三dirty保留。
 
 Task2 fresh作者 /root/resume_assembly_client_author已正式派工在bf5d36a独占client树，offline install41.7s exit0/clean；不复用Task1作者、不共写树。root新review与新独立spec/quality三棵managed树均从精确1350237创建附着并显式设独占codex分支，root/spec安装分别40.4s/37.7s exit0/clean，quality安装正准备；当前只环境准备，不提前派审查或PASS。root于实际main预先保全111份旧generated逐SHA，再在新review独立核different0；双冻结contracts tree为a289d77a3dae28e11ba0c3f4c4360fe66dbdf728。Task2作者尚未交候选/其余Tasks3–9未启动，新AS01–20仍NOT RUN。固定3100/4010留root串行，所有新目录隐藏，历史三dirty不改。
+
+Task2作者实报已完成完整必读并保全独立before指纹，有限真实红基线client10/10因current入口/compose不存在失败、mock4/4因新路由/fixtures未接线失败；原日志ignored保留。这是新功能缺失的预期红，不是已修PASS。作者拟固定./generated/current和显式versioned/current validators，root确认有限布局/旧API公开身份保全，并强调caller requestId大小写覆盖/取消和API13错误2.1，动态事实留Task3/7。quality环境offline冻结install42.3s exit0/clean；全部27树HEAD/status再次核，只有作者两个自有新tests in progress及三历史dirty，未合新客户端生产。计划标Task2 IN PROGRESS，AS01–20仍NOT RUN。
