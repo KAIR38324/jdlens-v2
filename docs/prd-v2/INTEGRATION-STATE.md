@@ -28,8 +28,8 @@
 | 工作树 | 分支 / HEAD | 当前所有权与状态 |
 |---|---|---|
 | 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / cc16b70之后主持记录 | 首页/QA/UX保持COMPLETE；已同步GitHub，主持新功能记录 |
-| resume-assembly-plan | codex/resume-assembly-plan / cc16b70 | root独占产品规格、CCR草案和开发计划；尚无生产改动 |
-| resume-assembly-contract-audit | codex/resume-assembly-contract-audit / cc16b70 | /root/resume_assembly_contract_audit独占，只读契约/数据/API调查和自有报告；不改生产、契约、测试 |
+| resume-assembly-plan | codex/resume-assembly-plan / d79d35f | root独占规格/CCR/计划，文档已合main；clean/停止写入，无生产改动 |
+| resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | /root/resume_assembly_contract_audit有限只读调查已完成，报告已合main；clean/停止，不改生产/契约/测试 |
 | homepage-showcase | codex/homepage-showcase / fa4e7dd8 | 有限样例生产b038174；独立PASS并合入，clean/停写/历史只读 |
 | homepage-review | codex/review-homepage-showcase / a044a58b | root独立PASS / REVIEWED；33浏览器/视觉/契约/完整0cache通过，clean/历史只读，ignored证据保留 |
 | ux-polish | codex/ux-polish / 7c6af18 | 独立PASS并已合入；clean/停写/历史只读 |
@@ -136,6 +136,7 @@ R3主线首轮完整 Chromium 实际已结束：受测2fe1b8d（生产6e1dbb）�
 - UX：UX-POLISH-PLAN.md；UX-STABILITY-AUDIT.md；UX-POLISH-DELIVERY.md；UX-POLISH-INTEGRATION-REVIEW.md（独立PASS/主线验收完成）；UX-POLISH-TRIAL-ACCEPTANCE.md（面向产品经理的中文交付）。
 - 首页：HOMEPAGE-SHOWCASE-PLAN.md；HOMEPAGE-SHOWCASE-DELIVERY.md；HOMEPAGE-SHOWCASE-INTEGRATION-REVIEW.md（最终主线验收完成）。
 - 更新与方案：UPDATE-SUMMARY-2026-10-10.md；../plans/2026-10-10-resume-custom-assembly-design.md（仅用户确认产品决策，尚未实现）。
+- 自由组装开发前置：RESUME-ASSEMBLY-PRD.md；RESUME-ASSEMBLY-CCR13.md（待产品批准）；RESUME-ASSEMBLY-CONTRACT-AUDIT.md（有限调查）；../plans/2026-10-10-resume-assembly-implementation.md（九项实施计划，尚未执行生产任务）。
 - 原QA：FULL-QA-TRIAL-ACCEPTANCE-REPORT.md；FULL-QA-TRACEABILITY-MATRIX.md；FULL-QA-INTEGRATION-REVIEWS.md；FULL-QA-GOAL-HANDOFF-PROMPT.md（旧goal已完成）。
 - 设计：docs/design/resume-studio/EDITOR-UX-SPEC.md / DESIGN-TOKENS.md；docs/plans/2026-09-17-resume-studio-implementation.md；RS3-Resume-Studio-Integration-Review-R2.md。
 - 清理：WORKTREE-CLEANUP-2026-10-09.md。全部过去逐日日志、旧候选/任务/分工、完整历史索引保留在INTEGRATION-STATE-ARCHIVE-2026-10-09.md；需核某历史结论时再读对应报告，不按归档旧权限续写。
@@ -187,3 +188,7 @@ main 95021d3（首页生产69a03b0）串行contracts:check及完整TURBO_FORCE c
 启动核验：main cc16b70a57d9312e58515e32733cfe9c4a3642f5 clean、origin/main一致；原17树HEAD/status逐一核对，三个历史dirty未动。从精确cc16b70新建并附着两棵managed树，创建后HEAD/status核对、显式设独占codex分支，上表登记；main只更新主持记录。两树路径均在C:/Users/KAIR/.codex/worktrees，不新增桌面过程文件夹。
 
 当前执行的是开发前置规格与契约调查，非功能已实现：root按已确认设计制定精确任务和验收；独立调查员查ResumeVariant必填targetJdId与generationMeta、旧备份/迁移/编辑/PDF/投递依赖，以及方向AI的合法API边界。默认先交付无JD/无AI的事实组装和原子自动保存，再接可选方向改写/建议；只是执行顺序，不削减已确认范围。冻结contracts仍只读，确有缺口时先给产品负责人具体CCR方案审批；未批准不伪造JD、不手写共享DTO、不借私有字段绕过。最终测试作者与生产修复作者分离，root独立复审、主线回归；完成一批后主动问是否推送，本轮尚无新的push/release/deploy授权。
+
+开发前置已收口：root规格/CCR-13/九项实施计划候选d79d35ff637f2df76c122ad6acea92aa9bed2cdf、独立有限调查d4319a513450aee7e29861a8a08d7b595664cfc2已读取并核doc-only/禁区零diff，两作者树clean停写。root接受调查的有限修正：新增CustomResume而非放宽旧Variant；任务使用taskStates的新kind与生成payload、不新建第二任务表；证据基于本次不可变原文请求快照，稳定section/item定位映射source/snapshot/target路径；首版不顺带扩展面试/旧JD改写输入；原子要求覆盖实体/索引/任务、不新增活动审计。2.1增量显式保留2.0产物/fixtures/旧包校验、原API/health身份；生成器不得覆盖M0历史，不将缺baseline的skip计PASS。
+
+root本地仅合入四份开发前置文档，两次merge后main e03e19a52a0ab90137f1734bb0418b9ecc258738；与cc16b70相比生产/契约/锁/脚本零diff，diff --check通过。20类场景是待执行门槛，不是已通过测试；本轮不因纯文档重复旧全仓门禁/浏览器。**状态：规格与调查完成，CCR-13待产品负责人明确批准；新功能未实现、未试用验收。** 产品审批是冻结规则要求的具体新增实体/无JD API/自动保存表达方案，不重复请求窗口或一般开发授权。批准后按计划依次派唯一契约作者、消费者/生产作者和独立测试作者；未批不得改冻结目录或依赖新DTO实现。当前main仅本地前进，尚未推送本轮文档。
