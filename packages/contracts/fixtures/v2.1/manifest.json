@@ -1,6 +1,6 @@
 {
   "contractVersion": "2.1.0",
-  "status": "approved-scope-candidate",
+  "status": "frozen",
   "generatedAt": "2026-10-10T00:00:00Z",
   "sourceHashes": {
     "docs/prd-v2/PRD-V2.0-P00.md": "4d9da824723da88f428ace84aeb1a880247294bfd2979627821b8bdabb38790f",

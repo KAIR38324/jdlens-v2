@@ -26,7 +26,7 @@
       ]
     },
     "2.1.0": {
-      "status": "approved-scope-candidate",
+      "status": "frozen",
       "schemaDirectory": "schemas/v2.1",
       "openapi": "openapi/jdlens-api.v2.1.yaml",
       "fixtureManifest": "fixtures/v2.1/manifest.json",
@@ -45,7 +45,11 @@
         "activities",
         "viewConfigs",
         "customResumes"
-      ]
+      ],
+      "baseline": "baselines/jdlens-api.2.1.0.json",
+      "approval": "releases/2.1.0/approval.json",
+      "approvedCandidateSha256": "ea1c33d4005d829867ed46057f3e8595957f6683a2d8cb85688008f921fe36ed",
+      "baselineSha256": "d11321910e4b988d9c0470595c460c57e5c2190146ca41ee808fe508bb826f4c"
     }
   },
   "operationVersions": {

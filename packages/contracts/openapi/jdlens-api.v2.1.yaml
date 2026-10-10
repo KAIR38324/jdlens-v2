@@ -4,8 +4,8 @@
   "info": {
     "title": "JDLens V2.1 compatible API bundle",
     "version": "2.1.0",
-    "description": "CCR-13 candidate. Original API-01..12 and health remain 2.0.0; only API-13 is 2.1.0. No server business persistence.",
-    "x-contract-status": "approved-scope-candidate",
+    "description": "CCR-13 frozen release. Original API-01..12 and health remain 2.0.0; only API-13 is 2.1.0. No server business persistence.",
+    "x-contract-status": "frozen",
     "x-source-hashes": {
       "docs/prd-v2/PRD-V2.0-P00.md": "4d9da824723da88f428ace84aeb1a880247294bfd2979627821b8bdabb38790f",
       "docs/prd-v2/TRD-Frontend-V2.0.md": "e8842fbfb5e7ce748671348638f10e20711a631e09eb3a67c0d82303e648558e",

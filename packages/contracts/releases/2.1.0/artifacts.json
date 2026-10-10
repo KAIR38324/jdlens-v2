@@ -1,6 +1,6 @@
 {
   "contractVersion": "2.1.0",
-  "status": "approved-scope-candidate",
+  "status": "frozen",
   "sourceHashes": {
     "docs/prd-v2/PRD-V2.0-P00.md": "4d9da824723da88f428ace84aeb1a880247294bfd2979627821b8bdabb38790f",
     "docs/prd-v2/TRD-Frontend-V2.0.md": "e8842fbfb5e7ce748671348638f10e20711a631e09eb3a67c0d82303e648558e",
@@ -35,7 +35,7 @@
     "fixtures/v2.1/compose-validation-error.json": "e4f38a9ff7e156fe1ba3d8f16c68c4d3b0fcc4db9333405bb8ada6294ef57c97",
     "fixtures/v2.1/custom-direction-ai.json": "ce83a5376296b848456720c90bfc3c620301e2978975080b5f609ff3e07d4569",
     "fixtures/v2.1/custom-facts.json": "83179dbc0a6b03e0f1f77a6be128531c68d8b97b4764919ed7d777542db70785",
-    "fixtures/v2.1/manifest.json": "61e961fcf338b25b4aa1874850a198a3fb6040915da099abd6e026254ab947f3",
+    "fixtures/v2.1/manifest.json": "2cdaf2dca1283af9571f69cc528213eb7fb214ae35cba41343a939002491f92b",
     "fixtures/v2.1/rewrite.request.json": "b2968bf22f13371276c3af618bae085b6dbf544bc4656b28419cf6760a6eaf3a",
     "fixtures/v2.1/rewrite.response.json": "b472dcb5c7def87ffbddf1c62e0721a23fc10b8dcb9ad748a6077e93d1309623",
     "fixtures/v2.1/suggestions.request.json": "510f69c333f0d519ef6fb825ec9c17cca3910df285f341d05511da893713093e",
@@ -47,7 +47,7 @@
     "fixtures/v2.1/task-generating.json": "0e2e9a77b38fcf00f04c6bc8cb7d5f61e82de6603c8c73ddb9354430333dbbc4",
     "fixtures/v2.1/task-saving.json": "fe2d9657194a3a721870f14178fc7df0b35cd997b2c0824faede9bac2c662a88",
     "fixtures/v2.1/task-validating.json": "fec2e12f1defa9a7d78d72cd5a22ff0e2e72bda2e42f882bb3739c8ab66a49d0",
-    "openapi/jdlens-api.v2.1.yaml": "ec874f8b2ced912b6dd706d61eadaace9cf1de60d8e0fac52880031d4c73f966",
+    "openapi/jdlens-api.v2.1.yaml": "1e3821d6f822cf245e0e4131ca84caeb0550584c228bde6d6316ed4239439ecf",
     "schemas/v2.1/AIProviderConfigPublic.schema.json": "d120684a21d5c80d11ad6b9ae37d2b86d4782a3f8a2767e581cda713e7b2c48c",
     "schemas/v2.1/API01SuccessResponse.schema.json": "b54b1d86670d968b170cbfff8d85a1465f7b4b3738ab149223b78ec3a8829baa",
     "schemas/v2.1/API02PartialData.schema.json": "b516a0ce2ea1ac53553e5952a19cfa596581c50f94cc2e74185d5eeb9022efd7",
