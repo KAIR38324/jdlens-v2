@@ -27,7 +27,7 @@
 
 | 工作树 | 分支 / HEAD | 当前所有权与状态 |
 |---|---|---|
-| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 69a03b0之后主持记录 | 首页候选已独立通过并本地合入，最终主线门禁中 |
+| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 69a03b0之后主持记录 | 首页已独立通过并合入，主线0cache全通过，最后浏览器/正常build中 |
 | homepage-showcase | codex/homepage-showcase / fa4e7dd8 | 有限样例生产b038174；独立PASS并合入，clean/全部停写 |
 | homepage-review | codex/review-homepage-showcase / a044a58b | root独立PASS / REVIEWED；33浏览器/视觉/契约/完整0cache全通过，clean；3100/4010所有权 |
 | ux-polish | codex/ux-polish / 7c6af18 | 独立PASS并已合入；clean/停写/历史只读 |
@@ -161,3 +161,5 @@ root独立原首页基线：review5902e14冻结离线install/build:e2e exit0，�
 最终a044a58b串行contracts:check及完整TURBO_FORCE根check实际exit0，五阶段9/16/16/9/8全部0cached，Web540/API112/契约67及全包通过；不是旧eb25门禁移用。337冻结tracked逐SHA与main相等/different0，Git tree相同，frozen-sha256.json保全；launcher AST errors0。root复核作者/review clean停写、完整生产与作者零diff、禁区/旧tests零diff后裁决 **候选PASS / REVIEWED / 可本地合并**，独立报告HOMEPAGE-SHOWCASE-INTEGRATION-REVIEW.md。下一步仅本地合入fa4e7dd并main串行契约/完整0cache及同33直接浏览器、最后正常build；新事项未完成，不重启原QA/UX深审。
 
 main 5a49c10提交独立裁决后核主仓/两新树clean，root本地无冲突合入fa4e7dd→69a03b08d1d716e59787ed1050d1b2f4b56a20d8。合后apps/packages/scripts/锁/配置与受测review a044a58b零diff、main clean；PASS / REVIEWED / MERGED候选。主线串行contracts→完整TURBO_FORCE check已启动，统一证据temp/homepage-showcase/main；仍待最终主线门禁/同33浏览器/正常build，不宣布新事项完成，未push/部署/发布。
+
+main 95021d3（首页生产69a03b0）串行contracts:check及完整TURBO_FORCE check实际exit0，五阶段9/16/16/9/8全部成功且0cached；Web540/API112/契约67及全部工作包通过。最终337冻结tracked逐SHA与review相同/different0，frozen-sha256.json保全；apps/packages/scripts/锁/配置与独立受测a044a58b零diff，main clean。已启动正确build:e2e→同33有限直接浏览器→清两E2E标志正常build的串行最终收口，证据temp/homepage-showcase/main；结果尚待，不称长期服务已启动或新事项已完成。

@@ -45,6 +45,8 @@ root 精确源审发现首个候选 `.home-hero h1` 同时命中真实纸张姓�
 
 main 5a49c10记录裁决后，在主仓/作者/review clean状态由root本地合入最终作者fa4e7dd→69a03b08d1d716e59787ed1050d1b2f4b56a20d8，无冲突。合后全部apps/packages/scripts/锁/配置与受测review零diff；**PASS / REVIEWED / MERGED候选**。main最终检查正在执行，证据temp/homepage-showcase/main；未push/部署/发布。
 
+main 95021d3（生产69a03b0）最终串行contracts与完整TURBO_FORCE根check已实际exit0，五阶段9/16/16/9/8全成功且0cached，Web540/API112/契约67及所有包通过。337冻结tracked逐SHA与review相同/different0，main frozen-sha256.json保全；main源码/脚本/锁/配置与独立受测组合仍零diff。最后正确build:e2e、同33浏览器和正常build正在串行执行，结果待验。
+
 ## 结论边界
 
 首页说明按实际实现明确本地持久保存与请求期间临时处理、AI 经服务转发到配置 Provider；无客户背书、成绩保证或真实用户数据。样例明确虚构并使用真实 ResumePaper。启动脚本 AST 解析 errors0，静态两条就绪打开目标均 `/`；本次改后没有运行长期 launcher，不声称长期服务已启动。保留原试用验收的真实付费 Provider、Docker/Linux、人工外站扩展、屏幕阅读器/人工打印及安全B级边界，不扩大为公开发布通过。
