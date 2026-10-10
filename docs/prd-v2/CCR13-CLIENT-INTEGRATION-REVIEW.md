@@ -1,6 +1,6 @@
 # CCR-13 Task2 集成审查
 
-日期2026-10-10，集成负责人/root。状态：IN PROGRESS / 未裁决PASS、未合main。Task1已正式冻结并通过主线验收，本报告只评估客户端与Mock接线；Tasks3–9与AS01–20完整浏览器尚未运行。
+日期2026-10-10，集成负责人/root。状态：候选 PASS / REVIEWED / 可本地合并，主线最终回归待。Task1已正式冻结并通过主线验收，本报告只评估客户端与Mock接线；Tasks3–9与AS01–20完整浏览器尚未运行。
 
 ## 精确候选与职责
 
@@ -20,6 +20,8 @@ root精确aeaa073的TURBO_FORCE完整全仓门禁实际exit0，五阶段9/16/17/
 
 fresh /root/ccr13_client_quality_review已独占ccr13-client-quality/codex/review-ccr13-client-quality，预组合eb44bed71ae6ef5b60ab480f9de5e6c4f1edf6c9，完整作者/规格报告/当前root记录，生产对作者零diff、clean。只做有限质量反例和自有报告，不重复规格矩阵/root全仓。尚无集成PASS；质量最终和main回归待。固定3100/4010无此任务服务，未跑实际后端API13/厂商/UI或AS矩阵。
 
-## 尚需完成
+## 独立质量与最终候选裁决
 
-规格→质量有限审查和必要登记项返修；root最终精确候选强制完整门禁/责任边界裁决；接受后本地合main并串行实际主线回归。只有这些完成才放行Task3新作者，不沿用Task1门禁作Task2验收。本批未push/Release/部署。
+质量最终报告9c9328a3079f42ddefc6c8474b3e4e9c1c422059已clean交付停写，root完整读取78行报告、实际probes.mjs/drift-probes.mjs与逐例JSON/包gate/617原件身份结果，并核report-only与生产对作者零diff。六个有限主题符合：current-first双Ajv隔离；严格成功/错误信封；等待token期间不可变输入与header-only合成Key；token/fetch/body三阶段取消不能成功；实际port0 Mock两条错误HTTP；四个源/产物闭集CLI阴性exit1与前后正控exit0。没有A/B登记或返修要求；不把注入fetch、Mock或副本CLI当作真实API13/浏览器/业务事务。
+
+root结合完整源码/责任边界审阅、原111生成及正式契约身份、独立规格与质量、六例自有transport和精确aeaa073完整零缓存全仓实证，裁决精确7805f6b候选 PASS / REVIEWED。测试后全部生产源码仍相同；后续报告提交不要求重复关闭的深审或候选门禁。准许root本地合入精确作者候选，随后在clean main串行contracts与完整TURBO_FORCE门禁及111旧generated/冻结tree核验。主线最终验收前不启动Task3；新用户流程与AS01–20仍NOT RUN，本批未push/Release/部署。

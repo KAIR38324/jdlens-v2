@@ -32,9 +32,9 @@
 | resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | /root/resume_assembly_contract_audit有限只读调查已完成，报告已合main；clean/停止，不改生产/契约/测试 |
 | resume-assembly-contract | codex/resume-assembly-contract / 4ae0034 | 精确R3已root PASS/REVIEWED并纳main；clean停写，历史只读 |
 | resume-assembly-client | codex/resume-assembly-client / 7805f6b | fresh作者最终报告+代码clean停写；仅候选，不提前Task3 |
-| ccr13-client-review | codex/review-ccr13-client / 77d999f | root精确候选串行contracts27与完整五阶段0cache通过，六transport/身份/两gen通过；仅报告推进、clean，独立审查待 |
+| ccr13-client-review | codex/review-ccr13-client / 46ae31e | root精确候选串行contracts27与完整五阶段0cache通过，六transport/身份/两gen通过；clean，候选已PASS/REVIEWED |
 | ccr13-client-spec | codex/review-ccr13-client-spec / 4826972 | 独立规格报告已doc-only纳main，10包gate/15例/三阴性符合，无A/B；clean停写，不重复深审 |
-| ccr13-client-quality | codex/review-ccr13-client-quality / eb44bed | fresh /root/ccr13_client_quality_review已派有限质量源审/阴性，唯一自有报告写权；生产对作者零diff |
+| ccr13-client-quality | codex/review-ccr13-client-quality / 9c9328a | 有限六主题/四CLI阴性符合、无A/B；report-only纳main，clean停写 |
 | resume-assembly-review | codex/review-resume-assembly / df05f70 | root正式freeze/两gen零写/冻结完整27通过，clean；已纳main，主线最终门禁运行 |
 | ccr13-spec-review | codex/review-ccr13-spec / ab0f23f | R3定向元数据/规格符合；报告已doc-only纳main，clean/停写；不重复深审 |
 | ccr13-quality-review | codex/review-ccr13-quality / 8bff22e | R3七例登记项实证符合、A01/B01关闭；报告已纳main，clean停写，不重复深审 |
@@ -260,3 +260,5 @@ Task2最终clean候选7805f6b1767032cb534f993a4fd94fe76eb0ab2f完整报告已roo
 Task2 root精确aeaa073完整TURBO_FORCE check实际结束exit0/532.943s，五阶段9/16/17/9/8全0cached；Web540/API112/contract67/domain196/local156/client49/mock71/UI43/ext77与正常Web19页构建通过。门禁后111旧generated SHA different0、双冻结tree a289d77相等/源树clean。root随后仅报告组合→77d999f877b9c51526b922840822a4f001631bc4，apps/packages/锁对受测代码及最终作者7805f6b零diff。完整证据保全gates；独立规格仍进行中，quality61d8447只准备/未派工，因此不PASS/不合main、不提前Task3，AS01–20仍NOT RUN。
 
 Task2规格报告482697205a8ed7a5b833fa744e3e9b00751a7abc已clean交付停写，root完整读82行并核唯一报告增量后doc-only cherry-pick到main85b19db；另完整读实际行为harness/15结果和副本CLI/五结果，规格符合、无A/B。10包门禁exit0、15有限行为（含真实HTTP两mode/错误路由）、三个drift预期失败/两正控、111旧/503contracts逐Git blob一致；首轮仅结果标签harness问题保全，非产品失败。quality树预组合作者+该规格报告/主线root记录→eb44bed71ae6ef5b60ab480f9de5e6c4f1edf6c9 clean，已派fresh质量审查者，仅有限源审/高风险阴性/自有报告，不重复已关闭深审或完整矩阵。仍未集成PASS/合main，Task3–9未启动，AS01–20尚NOT RUN。
+
+恢复实核main56d9c5b与全部27树HEAD/status/branches，三个历史dirty原样保留。Task2质量最终9c9328a已clean停写，root完整读78行报告、实际两个harness和五运行时主题/四CLI阴性及gate/617 Git blob结果，核report-only和生产零diff后仅cherry-pick报告纳main。规格与质量均无A/B；root精确源码、责任边界、111旧generated/正式tree、自有六transport和aeaa073完整五阶段零cache均已通过，裁决精确作者7805f6b候选PASS/REVIEWED，可本地合并。主线最终真实串行门禁尚待，Task3–9不得提前；AS01–20和新UI仍NOT RUN，本批未push/Release/部署。停止Task2已关闭独立深审，只续main回归。
