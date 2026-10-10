@@ -29,7 +29,7 @@
 |---|---|---|
 | 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 5902e14之后主持记录 | 已完成原QA/UX；当前只主持首页有限改进 |
 | homepage-showcase | codex/homepage-showcase / fa4e7dd8 | 有限样例生产b038174；clean/全部停写，待独立裁决 |
-| homepage-review | codex/review-homepage-showcase / a044a58b | root精确组合；最终33浏览器全绿/视觉通过，最终强制根check中；3100/4010所有权 |
+| homepage-review | codex/review-homepage-showcase / a044a58b | root独立PASS / REVIEWED；33浏览器/视觉/契约/完整0cache全通过，clean；3100/4010所有权 |
 | ux-polish | codex/ux-polish / 7c6af18 | 独立PASS并已合入；clean/停写/历史只读 |
 | ux-stability-tests | codex/ux-stability-tests / 3b8bd3b | 独立PASS并已合入；clean/停写/历史只读 |
 | ux-polish-review | codex/review-ux-polish / 731f167 | root精确组合全部独立复审完成；clean/历史只读，ignored证据保留 |
@@ -157,3 +157,5 @@ root独立原首页基线：review5902e14冻结离线install/build:e2e exit0，�
 有限样例最终生产b038174eed2d0feb2daebb961942a3305292c729：相对首轮7ab仅sample十行新增，四条具体工作/项目方法与英语技术阅读/沟通；可选languages类型首轮失败已显式初始化修正，作者失败日志保留。最终报告fa4e7dd89049b96513a8ed381770b7fe1c18ca9b仅报告推进，作者540/lint/type/正常build exit0、clean/全部停写；不自称密度或浏览器PASS。root核精确增量和报告后组合a044a58b11a758b0f70f8c6d210bda1ab97ee2e5，apps/packages/scripts/锁与作者最终生产零diff；b210组合正确build:e2e exit0。恢复后main/全部17树实时身份已核，三个历史dirty未变；原四probe SHA一致复制，正在同33复测，结果待验。即便浏览器通过仍需最终候选串行contracts/完整0cache根check及main直接回归，旧eb25门禁不能替代b038最终门禁。
 
 最终候选a044a58b同33实际全部普通PASS，82.803s/exit0、0unexpected/skip/flaky/errors[]，原29与同SHA四probe全部执行通过。真实纸张填充率桌面0.712294/手机0.716140、正文无出界；desktop top135.5在首屏。正常字号全文、FAQ键盘、样例resumes/jds计数0、六主导航/首页键盘、dirty取消/保存离开/主动续作与壳height900/812及模拟safe-area784均通过；模拟不冒充人工iOS。DOM P95 14.4ms≤100、warm PDF74ms≤250；原十五模板/真实PDF/9UX/未保存回归通过。root已看1440首屏及1280/390全页实际图，视觉通过；完整JSON/log/截图/probe保全temp/homepage-review/final，SHA确认后只移除未tracked临时spec，review clean。最终串行contracts:check已exit0，TURBO_FORCE完整根check正在执行；未裁决整体候选PASS/未合main。
+
+最终a044a58b串行contracts:check及完整TURBO_FORCE根check实际exit0，五阶段9/16/16/9/8全部0cached，Web540/API112/契约67及全包通过；不是旧eb25门禁移用。337冻结tracked逐SHA与main相等/different0，Git tree相同，frozen-sha256.json保全；launcher AST errors0。root复核作者/review clean停写、完整生产与作者零diff、禁区/旧tests零diff后裁决 **候选PASS / REVIEWED / 可本地合并**，独立报告HOMEPAGE-SHOWCASE-INTEGRATION-REVIEW.md。下一步仅本地合入fa4e7dd并main串行契约/完整0cache及同33直接浏览器、最后正常build；新事项未完成，不重启原QA/UX深审。

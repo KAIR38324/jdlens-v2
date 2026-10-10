@@ -25,4 +25,4 @@
 
 root审全部diff和事实/禁区，真实观察旧版与候选390/1280/1440三视口，原Landing axe/JS-off/键盘及工作台导航/未保存确认/编辑预览PDF直接回归。串行contracts check及强制根check；独立通过后本地合入，main重放受影响浏览器/强制门禁，清除E2E标志后正常生产构建。保持旧失败证据，不弱化断言。完成后停止本事项，不重启旧深审，不push/部署/发布。
 
-状态：IN PROGRESS，作者尚未交付候选。
+状态：IN PROGRESS；作者fa4e7dd8 / 最终生产b038174 clean停写。root组合a044a58b独立33浏览器/三视口视觉、串行契约与完整0cache根check均通过，PASS / REVIEWED / 可本地合并；main最终检查尚待完成，详见HOMEPAGE-SHOWCASE-INTEGRATION-REVIEW.md。
