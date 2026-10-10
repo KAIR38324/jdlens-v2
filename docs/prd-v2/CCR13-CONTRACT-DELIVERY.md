@@ -61,3 +61,14 @@ API-13 是无 SSE 的严格 selection-suggestions/rewrite 联合。建议有 sco
 Task1 只交共享契约与有限可执行规格。assembly-invariants 是 fixture 用的身份/映射/证据及数字 token 检查，不是生产自然语言事实安全引擎；后续 backend/domain 仍须验证机构、角色、日期、专名、数字量纲关系和新增事实。备份 ZIP 安全读取/真实图/故障回滚、CAS 原子落库、UI/PDF、取消/迟到响应和完整 AS-01–20 都由后续消费者实现与独立验收。
 
 未运行 `pnpm run check` 全仓门禁：/root 规定本 Task1 不运行生成消费者或其他工作树门禁，后续 Task2 才接新 manifest 与 2.1 类型/validators/API-13。没有修改旧公开 107 validator 断言或默认 2.0 消费者，也没有将尚未执行的消费者检查报告为通过或具体失败。现交精确 clean candidate 后停写，供独立规格/质量审核及 /root gate。
+
+## R1：批准产品文档的源哈希精确同步
+
+2026-10-10，/root 与独立规格 reviewer 完整 contracts check 均成功后，登记了组合分支中批准产品文档 SHA 的同步项。/root 显式授权本树额外有限写入 RESUME-ASSEMBLY-PRD.md，运行 `git restore --source 6d7586f63750e740afa0ee237bf0273c952e6852 -- docs/prd-v2/RESUME-ASSEMBLY-PRD.md`，只同步主动勾选原隐藏条目/段落必须在成品可见的已批准一句规则。
+
+- 独立返修提交：`573bb7ee83cf847ec197f89415dd46ed4de6eae8`，`fix(contracts): sync approved assembly PRD source hash`；前一候选 HEAD 为 `c77f865202840f2c7cd22fe67f0328586c8480da`。
+- 产品文件与批准 commit 的对应 blob 逐字节相同。其 SHA 从 `e13af7b26a2a3f93c74fb5362284a814b4bc97a19fc113bd6f9ee6176379474f` 更新为 `fe6c80d752f62107314bb723be415c1d0042ee87c3dedff5aab16ccc854fedad`。
+- 使用正式 generator 重生成原 current 候选。132 个变更文件仅为批准产品文档、127 个 Schema 的该 source-hash 注解、current OpenAPI/fixture manifest 的同项、派生 artifact hash 和现有 candidate baseline 中连带哈希。逐个 JSON 递归比对，仅移除该批准来源键并独立验证派生文件哈希后，与 c77 内容完全相等；契约语义差异 0。没有修改生成源码、测试断言、Schema 规则、原 2.0 原件或其他权威记录。
+- R1 再次完整运行 `pnpm --filter @jdlens/contracts run check`，exit 0：107/118 legacy、127/19 current、262 原合法 payload/events、17 tests、327 原工件 SHA 与显式正式 2.0 baseline 比较均实跑成功；无 skipped/failed tests。兼容差异仍仅原批准 4 项；required/enums/const/旧 headers 差异仍 0。
+- 返修提交后再次连续运行正式 generate 两次，每次 exit 0 且立即 Git status clean。`git diff --check` 成功；原源码/测试/2.0 工件相对 c77 的 diff 为零。之后只追加本 R1 报告并单独提交，交新 clean HEAD 后停写。
+- 没有扩测试主题、启动消费者/全仓门禁、实施冻结或创建另一 baseline。现有 2.1 baseline 仍为 candidate-not-frozen，独立规格/质量审核、精确冻结与集成结论仍由 /root 作出。
