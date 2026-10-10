@@ -11,7 +11,7 @@
 
 ---
 
-状态：**CCR APPROVED / Tasks1–3 PASS/REVIEWED/MERGED且真实主线完整零缓存门禁通过，放行Task4，Tasks4–9尚未启动**。产品流程与CCR-13已于2026-10-10获产品负责人明确批准。Task1精确作者4ae0034，正式冻结df05f70/main9f9bc40，详见CCR13-CONTRACT-INTEGRATION-REVIEW。Task2作者7805f6b/main受测ce98287已验收。Task3作者f087e73、fresh规格22cf178/质量59fa5ee与root五探针/全仓0cache核证已收口；main merge92eb4c9/受测922d950完整contracts86.246s、根check525.070s全exit0/五phase0cached、sourceidentity符合。安全同义误杀B01及后续真实AI核心门槛见CCR13-DOMAIN-INTEGRATION-REVIEW。正式字段、版本策略与目录布局以冻结manifest为准，不据计划手写共享DTO。已完成旧QA/UX/首页验收不重新深审；AS01–20新用户流程仍NOT RUN。
+状态：**CCR APPROVED / Tasks1–3 PASS/REVIEWED/MERGED且真实主线完整零缓存门禁通过，Task4 fresh作者实施中，Tasks5–9尚未启动**。产品流程与CCR-13已于2026-10-10获产品负责人明确批准。Task1精确作者4ae0034，正式冻结df05f70/main9f9bc40，详见CCR13-CONTRACT-INTEGRATION-REVIEW。Task2作者7805f6b/main受测ce98287已验收。Task3作者f087e73、fresh规格22cf178/质量59fa5ee与root五探针/全仓0cache核证已收口；main merge92eb4c9/受测922d950完整contracts86.246s、根check525.070s全exit0/五phase0cached、sourceidentity符合。Task4从验收e1ce529新建resume-assembly-data/独占codex分支，冻结offline安装exit0后已全文派工。安全同义误杀B01及后续真实AI核心门槛见CCR13-DOMAIN-INTEGRATION-REVIEW。正式字段、版本策略与目录布局以冻结manifest为准，不据计划手写共享DTO。已完成旧QA/UX/首页验收不重新深审；AS01–20新用户流程仍NOT RUN。
 
 ## 0. 输入、工作树与停止点
 
