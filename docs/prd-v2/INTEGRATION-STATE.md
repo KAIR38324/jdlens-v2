@@ -147,3 +147,5 @@ R3主线首轮完整 Chromium 实际已结束：受测2fe1b8d（生产6e1dbb）�
 root独立原首页基线：review5902e14冻结离线install/build:e2e exit0，原Landing三视口axe/横溢/截图、键盘、reduce、JS-off共6项全部PASS（11.9s）；真实1440全页图显示Hero约y607结束、简历约y787开始，样例微小且下半页大片空白，工程绿不代替设计达标。源码确认脚本两处开设置页，工作台品牌返回主页但无明确首页文字且手机隐藏。证据保全review树temp/homepage-baseline（日志/JSON/三图），端口已释放；作者正在新树非browser实现，尚无可审候选。追加有限privacy原则一句与原临时透传矩阵一致，详情计划；不重启旧QA。
 
 首页生产候选158fd7b8a7a7c2f1b0582f9fee64806baf8e83b9已clean交付、8文件；作者仅最终包门禁与自有报告。root已读完整首页/样例/展示组件/CSS及精确layout/launcher/privacy增量，核禁区零diff，提出一项直接返修：home-hero h1后代选择器命中真实ResumePaper姓名标题，须仅限定hero-heading，不修改纸张模板；尚未PASS/合main。明确手机正常流40px入口与六底栏保持，允许专用CSS module对编辑壳高度有限补偿（mobile原视口减88px/desktop原100dvh/print原auto）；root将实测几何。准备四项独立临时probe验证纸张无裁字/密度、示例不写业务库、首页键盘导航、dirty取消与主动续作；临时probe不计正式suite、不交付旧tests。下一步只针对这一样式返修及直接回归/门禁，不扩大审查。
+
+最终生产eb25d7a0ba9e0194c851fcb78ae0f37929033548 clean/停代码写；相对158仅5e131f3三处Hero选择器限定与eb25d7a一行恢复既有mobile-nav-height安全区变量，desktop/print原高度不变。root精确核增量并组合review ebb27feaf62eaa759aa7e4ec50da6dd46db7422b，禁区/旧tests/锁零diff，PowerShell AST解析errors0。正在串行contracts check→TURBO_FORCE完整根check；之后正确build:e2e及原27+性能2/四项独立probe、三视口真实图。作者仅包验证与自有报告；未PASS/未合main，不扩大已关闭QA/UX。
