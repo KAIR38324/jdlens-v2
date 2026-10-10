@@ -93,7 +93,10 @@ export function validateComposeExchange(request, result) {
       for (const ref of suggestion.evidenceRefs) errors.push(...evidenceErrors(ref, input, suggestion.locator));
     }
   } else {
+    const proposalIds = new Set();
     for (const proposal of result.proposals) {
+      if (proposalIds.has(proposal.proposalId)) errors.push('duplicate proposalId');
+      proposalIds.add(proposal.proposalId);
       const target = input.allowedTargets.find((entry) => entry.targetId === proposal.targetId);
       if (ids.has(proposal.targetId)) errors.push('duplicate proposed target');
       ids.add(proposal.targetId);

@@ -4,6 +4,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { buildSchemaBodies } from './contract-source-2.1.mjs';
 import { root, readJson } from './current-validator.mjs';
+import { hasFrozenRelease, verifyFrozenRelease } from './release-lifecycle.mjs';
+if (hasFrozenRelease(root)) verifyFrozenRelease(root);
 const sha = (value) => createHash('sha256').update(value).digest('hex');
 const manifest = readJson('manifest.json');
 assert.equal(manifest.current, '2.1.0'); assert.deepEqual(manifest.legacy, ['2.0.0']);
@@ -26,7 +28,7 @@ const walk = (value) => {
 };
 for (const file of files) { const schema = readJson(`schemas/v2.1/${file}`); assert.equal(schema['x-jdlens-contract-version'], '2.1.0'); walk(schema); }
 const current = readJson('openapi/jdlens-api.v2.1.yaml'), legacy = readJson('openapi/jdlens-api.v2.yaml');
-assert.equal(current.info.version, '2.1.0'); assert.equal(current.info['x-contract-status'], 'approved-scope-candidate');
+assert.equal(current.info.version, '2.1.0'); assert.equal(current.info['x-contract-status'], manifest.versions['2.1.0'].status);
 for (const [path, operation] of Object.entries(legacy.paths)) assert.deepEqual(current.paths[path], operation, `old HTTP drift ${path}`);
 const compose = current.paths['/api/v2/ai/resumes:compose'].post;
 assert.deepEqual(compose.security, [{ bearerAuth: [] }]);

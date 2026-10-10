@@ -1,9 +1,10 @@
-# JDLens contracts: frozen 2.0 and CCR-13 2.1 candidate
+# JDLens contracts: frozen 2.0 and CCR-13 2.1 lifecycle
 
 The machine-readable version registry is [manifest.json](manifest.json).
 The original M0 `2.0.0` release remains frozen and byte-preserved at its existing
-paths. CCR-13's `2.1.0` increment is an approved-scope candidate pending the
-integration owner's independent review; its baseline is **not frozen**.
+paths. CCR-13's `2.1.0` increment starts as an approved-scope candidate pending
+the integration owner's independent review. The registry records whether its
+exact reviewed release is still a candidate or has received explicit approval.
 
 | Bundle | Source / Schema | OpenAPI / fixtures |
 | --- | --- | --- |
@@ -23,7 +24,7 @@ Ajv instance, validates new fixtures and checks original valid payloads under
 current. Missing official baseline or unapproved shape changes fail. Current
 candidate comparison against itself is never the compatibility gate.
 
-`generate` writes only current outputs, its own hashes/fixture manifest and
+Before approval, `generate` writes only current outputs, its own hashes/fixture manifest and
 `baselines/jdlens-api.2.1.0-candidate.json`. It never rewrites original release
 files, old authority sourceHashes, M0 reports or approval history. A finite
 output inventory rejects stale schema files rather than deleting directories.
@@ -51,7 +52,26 @@ fact-safety engine. API and domain consumers must implement all approved fact
 checks, including organizations, roles, dates, numeric relationships and new
 claims; schema/number-token validation alone cannot prove truthfulness.
 
-The original `freeze:baseline -- --approve` command refuses to overwrite the
-existing official 2.0 baseline. The candidate 2.1 baseline is supplied for review
-and must not be presented as an independently approved release. This package
-contains no backend business implementation or local persistence implementation.
+The controlled approval command is
+`pnpm --filter @jdlens/contracts run freeze:baseline --approve --version 2.1.0 --expected-candidate-sha256 <reviewed-64-hex-sha>`.
+Only the integration owner runs it after independent review and gates. It rejects
+missing approval/version/hash, hash mismatch, unknown or duplicate arguments,
+source/artifact/closed-set drift, and any existing formal baseline or approval.
+It never approves or rewrites 2.0. The author tests this command only in isolated
+temporary copies; the real candidate remains unapproved until root instructs it.
+
+Approval preserves the exact candidate as an archive and creates a distinct
+`baselines/jdlens-api.2.1.0.json` plus `releases/2.1.0/approval.json`. The registry
+then names the formal baseline and frozen status. The receipt binds the reviewed
+candidate SHA, final baseline, artifact manifest, every final artifact, registry,
+approval time and fixed source fingerprints. Only publication status/approval
+metadata changes; Schema/API semantics remain identical to the candidate.
+
+After approval, default generate verifies the formal baseline, approval binding,
+all original 327 hashes, every approved file, source fingerprints and closed sets
+without rewriting anything. Authority/source changes, missing files or extra
+files fail explicitly. The package command manifest and all 16 contract scripts,
+including the lifecycle, CLI, generator and validation controls, belong to the fixed source set. Default check
+still executes legacy/current lint, validation, finite negatives and the official
+2.0 compatibility comparison; frozen verification is not a skipped gate.
+This package contains no backend or local persistence business implementation.

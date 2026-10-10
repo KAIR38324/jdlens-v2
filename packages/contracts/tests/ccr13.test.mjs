@@ -82,6 +82,26 @@ test('ambiguous scoped selections and unselected targets fail without global mot
   assert.notEqual(invariant.validateComposeInput(mismatch).length, 0);
 });
 
+test('different valid targets cannot reuse a proposalId', async () => {
+  await setup();
+  const request = fixture('rewrite.request'), result = fixture('rewrite.response').data;
+  request.input.snapshot.work[0].bullets.push(request.input.snapshot.work[0].bullets[0]);
+  const target = copy(request.input.allowedTargets[0]);
+  target.targetId = '13000000-0000-4000-8000-000000000090';
+  for (const path of ['sourceFieldPath', 'snapshotFieldPath', 'targetFieldPath']) target.mapping[path] = target.mapping[path].replace(/\/0$/u, '/1');
+  request.input.allowedTargets.push(target);
+  const second = copy(result.proposals[0]);
+  second.targetId = target.targetId; second.mapping = copy(target.mapping);
+  second.evidenceRefs[0].fieldPath = target.mapping.snapshotFieldPath;
+  second.proposalId = '13000000-0000-4000-8000-000000000091';
+  result.proposals.push(second);
+  assert.equal(valid('ResumeComposeRequest', request), true);
+  assert.equal(valid('ResumeComposeResult', result), true);
+  assert.deepEqual(invariant.validateComposeExchange(request, result), []);
+  second.proposalId = result.proposals[0].proposalId;
+  assert.ok(invariant.validateComposeExchange(request, result).includes('duplicate proposalId'));
+});
+
 test('task stages require identities and completed commit, never accept unknown states', async () => {
   await setup();
   const task = fixture('assembly-task'); assert.equal(valid('ResumeAssemblyTask', task), true);

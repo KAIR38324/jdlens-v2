@@ -5,20 +5,19 @@ import { fileURLToPath } from 'node:url';
 import { API_DEFINITIONS } from './contract-source.mjs';
 import { API13, CONTRACT_VERSION, buildSchemaBodies, makeSchemaDocument } from './contract-source-2.1.mjs';
 import { buildAssemblyFixtures } from './assembly-fixtures.mjs';
+import { SOURCE_PATHS, hasFrozenRelease, verifyFrozenRelease } from './release-lifecycle.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+if (hasFrozenRelease(root)) {
+  const approval = verifyFrozenRelease(root);
+  console.log(`verified frozen ${approval.contractVersion}: source fingerprints, file closed sets, approved artifacts and original 327 hashes; no regeneration`);
+} else {
 const repo = resolve(root, '../..');
 const sha = (value) => createHash('sha256').update(value).digest('hex');
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 const read = (path) => JSON.parse(readFileSync(join(root, path), 'utf8').replace(/^\uFEFF/u, ''));
 const write = (path, value) => { const absolute = join(root, path); mkdirSync(dirname(absolute), { recursive: true }); writeFileSync(absolute, json(value), 'utf8'); };
-const sourcePaths = [
-  'docs/prd-v2/PRD-V2.0-P00.md', 'docs/prd-v2/TRD-Frontend-V2.0.md', 'docs/prd-v2/TRD-Backend-V2.0.md',
-  'docs/prd-v2/M0-Contract-Decision-Log.md', 'docs/prd-v2/RESUME-ASSEMBLY-PRD.md', 'docs/prd-v2/RESUME-ASSEMBLY-CCR13.md',
-  'packages/contracts/scripts/contract-source.mjs', 'packages/contracts/scripts/contract-source-2.1.mjs',
-  'packages/contracts/scripts/assembly-fixtures.mjs', 'packages/contracts/scripts/generate-current.mjs',
-];
-const sourceHashes = Object.fromEntries(sourcePaths.map((path) => [path, sha(readFileSync(join(repo, path)))]));
+const sourceHashes = Object.fromEntries(SOURCE_PATHS.map((path) => [path, sha(readFileSync(join(repo, path)))]));
 const schemas = buildSchemaBodies();
 const expected = new Set(Object.keys(schemas).map((name) => `${name}.schema.json`));
 try { for (const file of readdirSync(join(root, 'schemas/v2.1'))) if (!expected.has(file)) throw new Error(`Unexpected current schema file: ${file}`); } catch (error) { if (error.code !== 'ENOENT') throw error; }
@@ -65,3 +64,4 @@ const files = ['openapi/jdlens-api.v2.1.yaml', 'fixtures/v2.1/manifest.json', ..
 write('releases/2.1.0/artifacts.json', { contractVersion: CONTRACT_VERSION, status: 'approved-scope-candidate', sourceHashes, files: Object.fromEntries(files.sort().map((path) => [path, sha(readFileSync(join(root, path)))])) });
 write('baselines/jdlens-api.2.1.0-candidate.json', { format: 'jdlens-contract-baseline/v1', contractVersion: CONTRACT_VERSION, status: 'candidate-not-frozen', comparisonBase: 'baselines/jdlens-api.2.0.0.json', openapi: oas, schemas: Object.fromEntries(Object.keys(schemas).sort().map((name) => [`${name}.schema.json`, read(`schemas/v2.1/${name}.schema.json`)])), errors: read('errors/error-codes.v2.json'), warnings: read('warnings/warning-codes.v2.json'), fixtureManifest: read('fixtures/v2.1/manifest.json') });
 console.log(`generated CCR-13 candidate: ${Object.keys(schemas).length} current schemas, ${entries.length} new fixtures; original 2.0 artifacts untouched`);
+}

@@ -22,9 +22,22 @@
     "docs/prd-v2/M0-Contract-Decision-Log.md": "c66ebd4100692dffb54b75c9db7642ccaf25f443483bad4ee21f305b6c164cf2",
     "docs/prd-v2/RESUME-ASSEMBLY-PRD.md": "fe6c80d752f62107314bb723be415c1d0042ee87c3dedff5aab16ccc854fedad",
     "docs/prd-v2/RESUME-ASSEMBLY-CCR13.md": "07690b7cc5faa0734151d4644460ae48d5fe3e896c80d54ddf04967f21299b62",
+    "packages/contracts/package.json": "203cb289523bcc606c8dc3e487d3204729fefd5b9bade1d3ab54798818dee2cd",
     "packages/contracts/scripts/contract-source.mjs": "e6606b8a44755926609af58ffabd06f209e0b1a102cfdb0464952d0cf7bd16ae",
     "packages/contracts/scripts/contract-source-2.1.mjs": "515de7a540d0f09472ab224b226f0c7e6ce8798cc8292678e4b5f6d29898faa2",
     "packages/contracts/scripts/assembly-fixtures.mjs": "c1bb85b306d084bda2317d7d31539aafda2c16b4401c35a25c3ae8213264fa7a",
-    "packages/contracts/scripts/generate-current.mjs": "11095e691fb94d30dd9faeab7b2ff5520ef09797cca42727f758e2d074f28e76"
+    "packages/contracts/scripts/assembly-invariants.mjs": "96b73fb9869c03e6d656b52376aa542f133975ac432bec70bf7b7248e291f490",
+    "packages/contracts/scripts/generate-contracts.mjs": "74b37a1615be1362cd15e990cb3d7db4c3b6f46fee1852ba88ae7cb8fd60208c",
+    "packages/contracts/scripts/generate-current.mjs": "246845cbe80ab35c453aab97cbf2160adf6576aa5faa52a08eca0573feb88a95",
+    "packages/contracts/scripts/release-lifecycle.mjs": "c3fc7665ad02b9c59632d515c5166c3cccabd6ee0d08f54cd23e5b31068281e1",
+    "packages/contracts/scripts/freeze-baseline.mjs": "905bada6272e10e711e2ad95d1b079661ee2fb53453293a6968f266c969c4257",
+    "packages/contracts/scripts/lint-current.mjs": "734b02d02f8a0fbf3795456ebbc2661671233c13ba4385fe310a30a31b7016bf",
+    "packages/contracts/scripts/lint-contracts.mjs": "b54fc263f5bc8f13597537dd3b3b86106e4cc2c1c77de66964d579b52835e587",
+    "packages/contracts/scripts/current-validator.mjs": "a538149542eeaaa143ffdcc77f0f1a47c0e4799117d5aef1d6c643da07c99996",
+    "packages/contracts/scripts/validate-current.mjs": "c3a1d08a3b0a7715c03e719e11c680689bc00fa5f0043dc0c542ca3c64e43455",
+    "packages/contracts/scripts/validate-contracts.mjs": "0aa0fa9e822c68cd1171b94d9f96dc3c8754ab7475d1c308dafe7c32222fe714",
+    "packages/contracts/scripts/compare-compatibility.mjs": "30eaf858bcf4a505775e5ae9435711a938d3f84013c19f2c955ac866f1086e66",
+    "packages/contracts/scripts/check-current-compatibility.mjs": "9146b4ee9ac2e6ebee158598a41836ba871c4845461d856a709a771e15d69698",
+    "packages/contracts/scripts/check-breaking.mjs": "1fe1497603afe857289d60229cb76e73744509795b14845a2a3ad566fd056844"
   }
 }

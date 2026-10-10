@@ -11,7 +11,7 @@
     "lint": "npm run lint:legacy && node scripts/lint-current.mjs",
     "validate:legacy": "node scripts/validate-contracts.mjs",
     "validate": "npm run validate:legacy && node scripts/validate-current.mjs",
-    "test": "node --test tests/ccr13.test.mjs",
+    "test": "node --test tests/*.test.mjs",
     "check:breaking:legacy": "node scripts/check-breaking.mjs --base baselines/jdlens-api.2.0.0.json",
     "check:breaking": "npm run check:breaking:legacy && node scripts/check-current-compatibility.mjs",
     "freeze:baseline": "node scripts/freeze-baseline.mjs",
