@@ -66,7 +66,7 @@
 **Steps:**
 1. 用现有合成母版夹具写有限测试：只选一段工作和一个项目；隐藏条目可主动选择；自定义条目保留section归属；未知/重复ID/空选择拒绝；summary不选时移除；所有输出独立clone，源对象不变。
 2. `pnpm --filter @jdlens/domain exec vitest run src/__tests__/resume-assembly.test.ts`，预期新模块缺失失败，记录真实基线。
-3. 实现纯筛选函数：以内容类别/可选sectionId/itemId定位过滤，保持原顺序，拒绝本任务歧义定位；姓名和联系方式原文保持，未选条目不进入结果。创建source/snapshot/target路径映射，测试母版work3变请求work0的引用；隐藏/顺序元数据按选中集合整理，不改变母版。
+3. 实现纯筛选函数：以内容类别/可选sectionId/itemId定位过滤，保持原顺序，拒绝本任务歧义定位；姓名和联系方式原文保持，未选条目不进入结果。创建source/snapshot/target路径映射，测试母版work3变请求work0的引用；主动勾选的隐藏条目/段落必须在成品可见，隐藏/顺序元数据按选中集合整理，不改变母版。
 4. 写表达应用测试：originalText、目标fieldPath、稳定来源定位、证据和不可变request snapshot必须一致；证据相对于请求快照验证，本地追溯创建时母版。只允许已选文本表达字段，拒绝组织/数字/日期/职位/学校变动及越界字段；用户可整份生成，系统校验不能跳过。
 5. 实现先验证全部提案再应用到clone；不顺序应用一半后失败；E3问题与E4陈述不得进成品。必要时复用已验证事实工具，domain仍不得依赖HTTP/React/IndexedDB。
 6. 定向测试通过后执行 domain lint/typecheck/test/build，独立提交并停clean候选。
@@ -109,11 +109,12 @@ it("原文组装不改变母版并且只包含所选条目", () => {
 - Create: apps/web/app/app/resumes/_lib/resume-asset.ts。
 - Modify: apps/web/app/app/resumes/[id]/edit/_components/EditorClient.tsx、相关EditorWorkbench持久化接口。
 - Modify: apps/web/app/app/resumes/[id]/preview/_components/PreviewClient.tsx。
+- Modify: packages/domain/src/commands.ts 和编辑器 _lib/paths.ts、BasicsEditor/SectionPanels 的必要内容/样式接口适配；通用接口从生成类型Pick/泛型导出，不cast成母版或伪造母版字段。
 - Test: apps/web/app/__tests__/editor相关现有tests及新 resume-asset.test.ts。
 
 **Steps:**
 1. 当前Editor只读取/更新resumes，先写CustomResume加载/保存和原母版编辑不回归测试；不要假设新版本自然能编辑。
-2. 实现统一资产读取和按kind正确CAS保存，保留每种资产自己的来源/方向/生成元数据；编辑命令只对content/presentation工作。
+2. 实现统一资产读取和按kind正确CAS保存，保留每种资产自己的来源/方向/生成元数据；编辑命令只对content/presentation工作，泛型返回保留原资产其余字段。新资产不能cast成Resume后插入母版集合；复制新版本时保持来源/原文追溯，使用新的实体ID，不重解释为母版。
 3. 将preview/导出按同一资产适配加载，renderer/pure分页/PDF引擎不改，保证新类型与母版内容切换不丢字段。
 4. 实测CustomResume改写后的保存/重开/冲突与原母版/岗位版本路由，类型check、组件测试通过后提交。若原岗位版本需要适配，限定为共用加载保存路径，不启动旧编辑器全面重构。
 

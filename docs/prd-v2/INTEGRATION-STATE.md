@@ -200,3 +200,5 @@ root本地仅合入四份开发前置文档，两次merge后main e03e19a52a0ab90
 批准记录main a5a26ee8234f8ed5054c496e8a97dd8016588276后，新建/附着managed resume-assembly-contract，核clean精确起点并显式切独占codex分支。Task1写权与完整任务见CCR13-CONTRACT-IMPLEMENTATION-PROMPT.md；author仅契约及本次authority增补/自有报告，不改消费者/锁/旧断言/main，不启动服务或浏览器，不自行裁决/合并。root当前等待精确契约候选，期间准备独立复审和后续有限任务；旧阶段不重启。
 
 作者已给有限版本布局，root技术认可后实施中：schemas/v2.1、openapi/jdlens-api.v2.1.yaml、fixtures/v2.1、releases/2.1.0独立当前bundle；原v2产物/fixtures/catalog/review/正式baseline逐字保留，默认generate只生成新版本，legacy仍实校验；新candidate baseline不代替旧正式baseline比较，不自称冻结。只有已批准的Application/Backup增量可改变旧shape，其余原required/enums/API/health保持。root从main132ef135b6f4cb5a734ca65c83e710e940ce34d4另建managed review树，核精确起点/独占分支，冻结offline install实际exit0（30.4s），不变锁/源码；后续候选门禁仍NOT RUN。当前Task1进行中，不是交付。
+
+root已在review树实际运行旧契约lint/validate/显式官方baseline breaking均exit0：12API/107Schema/118fixtures；未运行旧generate、未重写历史或生产。327份需保全的旧产物+M0冻结报告逐SHA原件清单在review temp/resume-assembly-review/legacy-before.json，review源码clean；这只是独立环境旧基线，不是新契约PASS。root已完整读安装Next16的page、layouts-and-pages、server-and-client-components指南，准备后续路由复审。有限规格澄清已补：主动勾选母版隐藏内容在成品必须可见；Task5包含commands/编辑组件的生成类型通用接口适配，禁止将新实体伪装母版保存。
