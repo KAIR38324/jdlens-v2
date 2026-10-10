@@ -250,3 +250,5 @@ Task2 fresh作者 /root/resume_assembly_client_author已正式派工在bf5d36a�
 Task2作者实报已完成完整必读并保全独立before指纹，有限真实红基线client10/10因current入口/compose不存在失败、mock4/4因新路由/fixtures未接线失败；原日志ignored保留。这是新功能缺失的预期红，不是已修PASS。作者拟固定./generated/current和显式versioned/current validators，root确认有限布局/旧API公开身份保全，并强调caller requestId大小写覆盖/取消和API13错误2.1，动态事实留Task3/7。quality环境offline冻结install42.3s exit0/clean；全部27树HEAD/status再次核，只有作者两个自有新tests in progress及三历史dirty，未合新客户端生产。计划标Task2 IN PROGRESS，AS01–20仍NOT RUN。
 
 恢复实核main6bcbff4与全部27树HEAD/status/branches；三历史dirty保持，Task2作者仍bf5d36a未提交，实际client生成链/validator/compose及mock接线已有工作内容，只能标IN PROGRESS，不称交付。root新review仅ignored有限transport探针准备，未运行候选门禁；两个Task2独立审查者尚未派工。Task3规格/质量有限复核文本已准备（CCR13-DOMAIN-SPEC-REVIEW-PROMPT / QUALITY），不提前启动；仍须Task2独立验收后才派新领域作者。冻结源/生成契约未改，本批未push/Release/部署。
+
+Task4–9独立规格/质量有限派工文本亦已准备（DATA/ASSET/ASSEMBLY-UI/DIRECTION-API/AI-UI/QA的SPEC-REVIEW-PROMPT与QUALITY-REVIEW-PROMPT），这里只是root顺序验收准备，没有启动这些作者/审查者、没有新增生产交付或测试通过。每项仍fresh author→独立规格→独立质量→root裁决/main回归；浏览器授权一次一树，最终完整AS01–20与旧181+新增及0cache门禁仍待。
