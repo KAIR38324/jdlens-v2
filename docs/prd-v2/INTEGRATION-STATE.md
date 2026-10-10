@@ -19,7 +19,7 @@
 - 旧 `C:/Users/KAIR/Desktop/JDLENS`、`JDLENS项目` 只保留资料，不作为 V2 实现来源。
 - 本轮持续 goal：整体 UX 生硬、页面跳转僵硬和画面跳动，专项优化，克制而优雅；**COMPLETE / 2026-10-10达到本机合成试用门槛**。中文结果见UX-POLISH-TRIAL-ACCEPTANCE.md。原全项目 QA goal 亦已达到本地合成试用门槛并完成，不重启已关闭QA/UX审查。
 
-## 2. 当前工作树与所有权（23 棵）
+## 2. 当前工作树与所有权（24 棵）
 
 桌面 23 棵已完成过程树于 2026-10-09 经用户授权移除；分支/tag 和 ignored 证据保全。详见 WORKTREE-CLEANUP-2026-10-09.md；564 份证据 112.44MiB 与 Git bundle62.14MiB 在主仓 temp/worktree-cleanup-20261009。三个历史 dirty 树原样保留。
 
@@ -27,10 +27,11 @@
 
 | 工作树 | 分支 / HEAD | 当前所有权与状态 |
 |---|---|---|
-| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / cc16b70之后主持记录 | 首页/QA/UX保持COMPLETE；已同步GitHub，主持新功能记录 |
+| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / bf5d36a之后主持记录 | Task1已正式冻结/合入并通过main门禁；新功能后续实施中，本批未push |
 | resume-assembly-plan | codex/resume-assembly-plan / d79d35f | root独占规格/CCR/计划，文档已合main；clean/停止写入，无生产改动 |
 | resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | /root/resume_assembly_contract_audit有限只读调查已完成，报告已合main；clean/停止，不改生产/契约/测试 |
 | resume-assembly-contract | codex/resume-assembly-contract / 4ae0034 | 精确R3已root PASS/REVIEWED并纳main；clean停写，历史只读 |
+| resume-assembly-client | codex/resume-assembly-client / bf5d36a | Task2新树已建/附着并核精确起点，独占新作者；offline冻结安装准备，不提前Task3 |
 | resume-assembly-review | codex/review-resume-assembly / df05f70 | root正式freeze/两gen零写/冻结完整27通过，clean；已纳main，主线最终门禁运行 |
 | ccr13-spec-review | codex/review-ccr13-spec / ab0f23f | R3定向元数据/规格符合；报告已doc-only纳main，clean/停写；不重复深审 |
 | ccr13-quality-review | codex/review-ccr13-quality / 8bff22e | R3七例登记项实证符合、A01/B01关闭；报告已纳main，clean停写，不重复深审 |
@@ -238,3 +239,5 @@ root精确R3 aa7aaefd完整TURBO_FORCE check实际exit0，五阶段9/16/17/9/8�
 main在abd2f48正式冻结记录之后，本地无冲突merge精确作者4ae0034，再仅cherry-pick根正式冻结df05f70→9f9bc406652019ac11aaf933171a37af9168c402。合后main clean，apps/packages/锁/根配置对独立受测冻结review零diff。共享契约已PASS/REVIEWED/MERGED候选；main实际串行完整contracts→TURBO_FORCE全仓门禁已启动，统一证据temp/resume-assembly-main/task1，不与本树生成链并发。主线门禁结束前Task2不启动；新功能AS01–20仍NOT RUN，不称UI已实现或Release通过。
 
 Task1主线最终实证：受测9f9bc40/文档推进8ebe8c1串行完整contracts check27/27实际exit0，完整TURBO_FORCE check五阶段9/16/17/9/8全部0cached/exit0；Web540/API112/contract67及全部工作包、正常Web19页构建通过。门禁后main clean，apps/packages/锁/根配置对受审冻结df05f70零diff，327预先旧指纹different0；verifyFrozenRelease再次实核精确candidate/formal、23源/152批准工件。Task1 PASS/REVIEWED/MERGED，计划和root最终审查已同步；停止该有限审查，放行从最新已验证main的新Task2作者/独占树。AS01–20与真实新功能/浏览器仍NOT RUN，本批仍未push/Release/部署。
+
+Task1主线验收提交bf5d36ad7b15b03208f47ea858cd0d411692b2b2 clean后，新建并附着managed resume-assembly-client，创建完成后核detached精确HEAD/status并显式设独占codex/resume-assembly-client。Task2完整派工已从准备稿改为具体树/分支/起点，root明确本地提交/串行生成/有限包门禁授权；offline冻结安装正准备。写域client+mock+自有报告，contracts及其他生产/旧断言/锁/main禁写；新作者负责实施，另两fresh审查者后续独占树顺序规格→质量，root最终裁决。全部新目录隐藏在.codex/worktrees，未新增桌面过程目录；原三dirty保留。
