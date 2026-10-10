@@ -3,6 +3,26 @@
  * No React, HTTP, or IndexedDB imports are allowed in this package.
  */
 export {
+  ResumeAssemblyError,
+  applyAssemblyRewrite,
+  assembleResume,
+  assemblyExpressionSafety,
+  buildCustomResume,
+  prepareAssemblyRewrite,
+} from "./resume-assembly.js";
+export type {
+  AppliedAssemblyRewrite,
+  ApplyAssemblyRewriteInput,
+  AssembledResume,
+  AssembleResumeInput,
+  AssemblyEvidenceTrace,
+  AssemblyRewriteRequest,
+  AssemblyRewriteResult,
+  BuildCustomResumeInput,
+  BuiltCustomResume,
+  PrepareAssemblyRewriteInput,
+} from "./resume-assembly.js";
+export {
   BACKUP_EXCLUSIONS,
   buildBackupPackage,
   canonicalStringify,
