@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-10。永久集成负责人：本对话 `/root`。唯一工作为已获批CCR-13自由组装九项顺序实施；Tasks1/2已PASS/REVIEWED/MERGED并通过真实main完整零缓存门禁，Task3作者与两独立审查已交clean候选，root最终核证中，Tasks4–9未实施。当前状态覆盖历史归档旧任务/权限/未勾选项。
+更新：2026-10-10。永久集成负责人：本对话 `/root`。唯一工作为已获批CCR-13自由组装九项顺序实施；Tasks1/2已PASS/REVIEWED/MERGED并通过真实main完整零缓存门禁，Task3已PASS/REVIEWED/MERGED、实际main门禁待完成，Tasks4–9未实施。当前状态覆盖历史归档旧任务/权限/未勾选项。
 
 ## 0. 权威、授权与恢复
 
@@ -20,7 +20,7 @@
 
 | 工作树 | 分支 / HEAD | 所有权与状态 |
 |---|---|---|
-| 主仓 | main / cdda7dc之后集成记录 | root；Task2已合且main gate完整通过，Task3生产尚未合 |
+| 主仓 | main / Task3 merge92eb4c9之后集成记录 | root；Tasks1/2 main gate完整通过，Task3已合/main gate待完成 |
 | resume-assembly-plan | codex/resume-assembly-plan / d79d35f | root规格/计划，clean停止 |
 | resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | 独立调查完成，clean只读 |
 | resume-assembly-contract | codex/resume-assembly-contract / 4ae0034 | Task1作者已接受合入，clean停止 |
@@ -28,7 +28,7 @@
 | ccr13-spec-review | codex/review-ccr13-spec / ab0f23f | Task1规格完成，clean停止 |
 | ccr13-quality-review | codex/review-ccr13-quality / 8bff22e | Task1质量登记项关闭，clean停止 |
 | resume-assembly-client | codex/resume-assembly-client / 7805f6b | fresh Task2作者接受合入，clean停止 |
-| resume-assembly-domain | codex/resume-assembly-domain / f087e73 | 作者生产a63bd3e+报告clean停写；root候选PASS/REVIEWED，待main合并/实际门禁 |
+| resume-assembly-domain | codex/resume-assembly-domain / f087e73 | 作者生产a63bd3e+报告clean停写；root PASS/REVIEWED/MERGED，实际main门禁待完成 |
 | ccr13-domain-review | codex/review-ccr13-domain / faa7f93 | root专属；五主题实际probe及完整串行contracts/强制全仓五阶段0cache均通过，clean |
 | ccr13-domain-spec | codex/review-ccr13-domain-spec / 22cf178 | fresh规格符合、仅报告提交/clean停写；七实际主题/17拒绝控制，报告已main |
 | ccr13-domain-quality | codex/review-ccr13-domain-quality / 59fa5ee | fresh八主题质量报告clean停写；root核实际证据符合，report-only已main |
@@ -84,7 +84,7 @@ main merge997e58a+freeze cherry→9f9bc406652019ac11aaf933171a37af9168c402，实
 
 ## 5. 后续任务与有限门槛
 
-九项计划 docs/plans/2026-10-10-resume-assembly-implementation.md；具体CCR13-<名称>-IMPLEMENTATION-PROMPT.md为CONTRACT/CLIENT/DOMAIN/DATA/ASSET/ASSEMBLY-UI/DIRECTION-API/AI-UI/QA。Task3作者/规格/质量已交clean候选、root最终核证中；Tasks4–9和对应复审均PREPARED/NOT STARTED。给新作者全文、唯一树/分支/精确HEAD/写权/必读/有限验收/停写；不是独占仓库、不回滚别人。Task3只domain新模块/index/自有test/报告；必要改旧工具先root理由裁决。
+九项计划 docs/plans/2026-10-10-resume-assembly-implementation.md；具体CCR13-<名称>-IMPLEMENTATION-PROMPT.md为CONTRACT/CLIENT/DOMAIN/DATA/ASSET/ASSEMBLY-UI/DIRECTION-API/AI-UI/QA。Task3已候选PASS/REVIEWED/MERGED、实际main gate待完成；Tasks4–9和对应复审均PREPARED/NOT STARTED。给新作者全文、唯一树/分支/精确HEAD/写权/必读/有限验收/停写；不是独占仓库、不回滚别人。Task4必须等Task3实际main完整通过。
 
 Task3完整card筛选/作用域歧义/clone/隐藏可见/source3→snapshot0映射，originalText/目标/证据与固定snapshot绑定、先全验证再应用。仅保留旧数字不能放行新指标/单位/方向/日期/组织/岗位/资格/保证；有限技术/销售正控、明确阴性，不无限词表。Task4 source查在TX内/AbortSignal取消未完成TX/CAS/稳定ID/重试/手动编辑保护/旧checksum-first+新2.1闭集/关系/原子恢复。后续不伪Custom为mother/按parent猜类型、不改模板/purepaginate、不锁死人工内容。
 
@@ -131,3 +131,5 @@ Task3 fresh规格最终22cf1782249fb7eceb6e87e4d0571bf627009f08 clean停写，ro
 Task3 root实际候选完整门禁已结束session91644 exit0，无pending root exec：精确faa7f932aac27d8143a3108cf1bfe50de4ccb811，identity前后/实际domain四gate/完整contracts27（90.204s）/强制根check（546.978s）全部exit0。五phase9/16/17/9/8全部0cached，正常Web19页，source对作者零diff/只有3许可domain源增量、a289正式contracts/client/mock/旧源零变、全树clean；五root实际probe与受测HEAD同，结果/日志/identity/五cache解析保全temp/ccr13-domain-review/gates/summary.json。仍待fresh质量实际输出与root裁决，未生产合main；Task4不能提前，AS01–20仍NOT RUN。
 
 Task3质量59fa5ee clean停写已全文/实际探针与mutation/identity/audit/日志核证，root实际读两轮36记录、10证据SHA/18字节身份，四domain gate0/261，八独立主题11严重同数变事实拒绝/两种distinct整份拒绝成立。真实副本移除唯一guard后同一营收编造被接受，副本字节重构相同；非生产接纳。首8断言绿但recorder引用记录被故意clone修改，仅两记录行修正后同8补跑绿，原firstSHA保全/结果不扩数；最终不可变JSON核对。root登记CCR13-DOMAIN-B01安全“对接→沟通”误杀，限定纯facts基础/有限方向重点可接受，Tasks7–9普通真实API/UI核心有用性仍必须证明，不能据本B豁免核心失败。quality report-only已main；root候选PASS/REVIEWED批准本地f087精确合并，实际main完整门禁尚待，Task4不提前。
+
+Task3 root清洁/精确身份核验后实际main no-ff merge92eb4c90b35d013c6add6c96e3ec7ebfd57216de，first-parent仅3许可domain路径+作者报告，合后源码对受测faa7f93零diff。候选PASS/REVIEWED/MERGED；实际main完整串行contracts→TURBO_FORCE全仓→111旧生成SHA/a289/clean身份尚待，脚本已准备，不先启动Task4或声称完整页面可用。

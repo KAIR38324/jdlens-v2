@@ -1,6 +1,6 @@
 # CCR-13 Task3 集成复审
 
-状态：候选 PASS / REVIEWED。root 已完成完整源码读取、有限独立实证、候选全仓零缓存门禁及两 fresh 审查核证；有限范围内未发现未关闭 A。批准本地合入精确作者 f087e73，实际主线门禁通过后才放行 Task4。本报告不是完整新功能验收。
+状态：候选 PASS / REVIEWED / MERGED。root 已完成完整源码读取、有限独立实证、候选全仓零缓存门禁及两 fresh 审查核证；有限范围内未发现未关闭 A。精确作者 f087e73 已本地合入 main，实际主线门禁通过后才放行 Task4。本报告不是完整新功能验收。
 
 ## 精确范围
 
@@ -34,4 +34,6 @@ summary空串仍保留事实，正式target/proposal原文min1只开放非空已
 
 表达防线明确只支持有限格式与完整独立分句重排、正式batch-duration E2限定句式；未知安全同义、翻译或概括可能拒绝。root登记CCR13-DOMAIN-B01：独立实际“对接企业客户需求”→“沟通企业客户需求”事实不变却被fact-change拒绝。纯事实基础与实际技术/销售分句重点正控可用，本项记有限B，不阻断Task3；不能推断广泛AI改写可用性。真实方向接口与页面AS06必须在Tasks7–9继续证明普通有效表达成功范围/失败反馈/主动事实入口；若核心AI流程实际不可用按当期影响登记A，不沿用本B免验收。没有无限词表/fuzz要求。
 
-剩余：本地生产合main及真实main串行完整门禁。AS01–20、UI入口、自动保存/IndexedDB/CAS、真实API13/Provider、PDF/浏览器均NOT RUN。没有push、部署或Release。
+root核main/作者clean、精确HEAD后实际no-ff合并92eb4c90b35d013c6add6c96e3ec7ebfd57216de。first-parent只有3许可domain源+作者报告，对受测root faa7f93的apps/packages/scripts/锁/根配置零diff，没有合入复审副本或build产物。
+
+剩余：真实main串行contracts/完整强制零缓存check及身份门禁。AS01–20、UI入口、自动保存/IndexedDB/CAS、真实API13/Provider、PDF/浏览器均NOT RUN。没有push、部署或Release。
