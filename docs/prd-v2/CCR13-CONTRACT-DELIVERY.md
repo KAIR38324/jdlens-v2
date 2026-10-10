@@ -87,3 +87,17 @@ Task1 只交共享契约与有限可执行规格。assembly-invariants 是 fixtu
 - 实现提交后真实连续 generate 两次，每次 exit 0 且 Git clean；文件边界与 git diff --check 成功。真实树 formal baseline 与 approval 文件都不存在，当前仍是 candidate-not-frozen，精确 candidate SHA 为 `8c8f12e05ac30824185fa806c39b3b221bf215a1788f4e24f0fafb6aa2c81d09`。
 
 冻结机制已可审查；真实 2.1 批准命令仍待 /root 对精确 R1/R2 候选完成规格、fresh 质量和门禁后另行授权。作者只交 clean candidate 并停写，没有自行裁决 PASS、实际冻结、合并、push 或启动其他消费者。
+
+## R3：质量 A-01 注册表绑定与 B-01 部分写入回滚
+
+2026-10-10，/root 在有限派工 CCR13-CONTRACT-REWORK-R3.md 中授权修复质量首次深审登记的两个机制项；独立 quality probe 和 /root 自有复现均作为只读证据。实现提交：`ee418d69de4b655264eecb409fd822ed16db8f55`，`fix(contracts): bind reviewed registry and roll back partial approval writes`；返修起点为 R2 clean `ea286f955669e0cee3cfa494683371b8cc155b56`。
+
+- A-01 真实复现：只改 registry.API-13.responseVersion 为 2.0.0，原 candidate SHA 不变，旧 CLI 仍可批准；冻结后改 registry 并同步 receipt 的 manifest hash，也未阻断生成。新有限测试先实跑失败，确认精确身份绑定缺口。
+- generator 将同一次构建的完整 manifest 深拷贝成候选 baseline.candidateRegistry，使获审 candidate SHA 绑定所有版本目录/集合、操作闭集、request/result/responseVersion/supportedResponseVersions、catalog 与 schemaIdentityPolicy。actual manifest 和 snapshot 的全部语义精确相等，没有新手写半张表。lifecycle 与 lint 共用 exact compare；冻结时只允许固定的 frozen 状态、正式 baseline/approval 路径及精确 SHA 发布字段，其余 core 及对象闭集仍逐项精确匹配。改写 receipt hash 不能补批未经审查的 core。
+- B-01 真实复现：对新 receipt 写 32 字节后抛 ENOSPC，旧实现留下残文件。现在先 `openSync('wx')` 独占成功，再立即登记 ownedNew，按 fd 写并 finally close；发生部分写入只移除本调用确实创建的文件，原有工件按原字节完整恢复。独占失败没有预登记/删除他人审批，原有文件的部分写入回滚保留。
+- 隔离实际 CLI 红→绿：R3 四项新增 tests 首跑为 1 绿/3 红，修复后 4 绿。注册表测试覆盖固定 10 项变更（API-13 响应版本、任意 2.x 白名单、request/result、两版目录、集合、catalog、身份政策与额外操作）且 candidate SHA 不变时全部拒绝零写；frozen core 即使 receipt hash 被改写仍拒绝零写。fault preload 对 openSync 建 fd→path 映射，真正向新 receipt/原 OpenAPI 写入 32 字节再抛 ENOSPC，验证全部原字节和不存在的新文件恢复；EEXIST 竞争控制保留他人文件并回滚自身文件。原 probe 的新文件故障复核需使用 fd-aware 注入。
+- 完整 `pnpm --filter @jdlens/contracts run check` exit 0：27 passed、0 failed/skipped/cancelled（18 契约 + 9 冻结 tests），原 107 Schema/118 fixtures、新 127/19、262 原合法 payload/events、327 原工件 SHA 与显式正式 2.0 baseline 比较均真实执行。兼容仍仅原批准 4 项，required/enums/const/旧 HTTP headers 差异为零。
+- 相对 R2 的实际语义审计：完整 candidateRegistry 与 actual manifest/原 manifest 相同；去除来源哈希和本次允许新增的 candidateRegistry 后，127 Schema、API 操作和 candidate baseline 业务语义精确相同。源与发布链维持固定 23 项指纹；获批产品 PRD 的原 SHA 不变。没有改业务 Schema/source、原 fixtures/断言、authority 文档、消费者或其他树。
+- 实现提交后两次正式 generate 均 exit 0 且逐次 Git clean；git diff --check 和文件边界校验成功。真实 `baselines/jdlens-api.2.1.0.json` / `releases/2.1.0/approval.json` 仍不存在。本次候选 SHA：`ea1c33d4005d829867ed46057f3e8595957f6683a2d8cb85688008f921fe36ed`。
+
+本 R3 是已登记 A/B 的有限返修，未扩测试主题、版本业务语义或功能范围。报告单独提交后停在 clean candidate；真实批准、质量复核/集成结论及后续 Task2 仍由 /root 决定，作者没有自行 PASS、freeze、merge 或 push。
