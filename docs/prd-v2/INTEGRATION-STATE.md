@@ -4,7 +4,7 @@
 
 ## 0. 权威、角色与恢复协议
 
-- 用户任命的项目主持人/集成负责人角色跨压缩、更换模型和暂停持续有效；只有用户明确改派才改变。用户已授权独立子 agent、本地提交和独立复审后的合并；2026-10-10最新明确授权本批次同步GitHub main。未来每批重要交付完成后主动询问是否推送，不能沿用本次授权自动推未来批次；部署/发布/真实Key与数据/付费Provider仍未授权。
+- 用户任命的项目主持人/集成负责人角色跨压缩、更换模型和暂停持续有效；只有用户明确改派才改变。用户已授权独立子 agent、本地提交和独立复审后的合并；2026-10-10本批次GitHub main同步已完成，随后用户明确授权启动自由组装新功能开发。未来每批重要交付完成后主动询问是否推送，不能沿用上批授权自动推未来批次；部署/发布/真实Key与数据/付费Provider仍未授权，冻结契约变更仍需明确批准CCR。
 - 权威：PRD > 已批准决策日志 > 冻结共享契约 > TRD > 已验证实现 > 本状态 > 聊天摘要。读 AGENTS、PRD、对应 TRD、冻结报告；集成/恢复另读主持手册和本文。禁止以旧 JDLENS 代码实现 V2。
 - 压缩/恢复：进入 `C:/Users/KAIR/Desktop/JDLENS-V2`，完整读 AGENTS/本文；核对 main HEAD/status、git worktree list、git branch -vv、每棵树 status/HEAD；先对账，再续最后检查点。历史详细证据按所需里程碑读取归档和独立报告，不重复已关闭审查。
 - 未提交工作是进行中；交付摘要只是候选。只有 root 独立复审才能写 PASS / REVIEWED 或合并。测试作者不得实施或裁决自己的生产修复；每位作者独占一分支/工作树。
@@ -19,7 +19,7 @@
 - 旧 `C:/Users/KAIR/Desktop/JDLENS`、`JDLENS项目` 只保留资料，不作为 V2 实现来源。
 - 本轮持续 goal：整体 UX 生硬、页面跳转僵硬和画面跳动，专项优化，克制而优雅；**COMPLETE / 2026-10-10达到本机合成试用门槛**。中文结果见UX-POLISH-TRIAL-ACCEPTANCE.md。原全项目 QA goal 亦已达到本地合成试用门槛并完成，不重启已关闭QA/UX审查。
 
-## 2. 当前工作树与所有权（17 棵）
+## 2. 当前工作树与所有权（19 棵）
 
 桌面 23 棵已完成过程树于 2026-10-09 经用户授权移除；分支/tag 和 ignored 证据保全。详见 WORKTREE-CLEANUP-2026-10-09.md；564 份证据 112.44MiB 与 Git bundle62.14MiB 在主仓 temp/worktree-cleanup-20261009。三个历史 dirty 树原样保留。
 
@@ -27,7 +27,9 @@
 
 | 工作树 | 分支 / HEAD | 当前所有权与状态 |
 |---|---|---|
-| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 69a03b0之后主持记录 | 首页事项COMPLETE；主线0cache/33浏览器/正常build通过，clean |
+| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / cc16b70之后主持记录 | 首页/QA/UX保持COMPLETE；已同步GitHub，主持新功能记录 |
+| resume-assembly-plan | codex/resume-assembly-plan / cc16b70 | root独占产品规格、CCR草案和开发计划；尚无生产改动 |
+| resume-assembly-contract-audit | codex/resume-assembly-contract-audit / cc16b70 | /root/resume_assembly_contract_audit独占，只读契约/数据/API调查和自有报告；不改生产、契约、测试 |
 | homepage-showcase | codex/homepage-showcase / fa4e7dd8 | 有限样例生产b038174；独立PASS并合入，clean/停写/历史只读 |
 | homepage-review | codex/review-homepage-showcase / a044a58b | root独立PASS / REVIEWED；33浏览器/视觉/契约/完整0cache通过，clean/历史只读，ignored证据保留 |
 | ux-polish | codex/ux-polish / 7c6af18 | 独立PASS并已合入；clean/停写/历史只读 |
@@ -177,3 +179,11 @@ main 95021d3（首页生产69a03b0）串行contracts:check及完整TURBO_FORCE c
 已新增UPDATE-SUMMARY-2026-10-10.md，总结编辑器/十五模板、数据保护修复、UX稳定、新首页和准确测试范围。2026-10-10普通快进推送main成功：远端2e8f970→c4a91d55594ca6b7121bbc4bdfd03d71db8ef7cc，包含此前276个本地提交及1个本次文档提交。push exit0后，独立ls-remote实核与本地HEAD完全相等，origin/main比较0behind/0ahead、main clean。本记录提交一并纳入同一已授权批次，最终同步HEAD以实时Git为准；未推其他分支/tag，未强制覆盖、部署或发布。
 
 新自由组装方案只记录为产品决策：母版只存事实、不预存方向表达；按JD定制和无JD自由组装并行；经历卡片点选、先整份生成，方向/AI/预览调整都可跳过，生成成功自动保存新的独立简历。详见docs/plans/2026-10-10-resume-custom-assembly-design.md。尚未实施、未批准CCR，不能声称新功能已可用；后续先制定正式规格/必要契约裁决，不据此次推送启动生产实现。
+
+## 11. 当前新事项：自由组装与自动保存独立版本
+
+2026-10-10用户明确“新功能开始开发吧”，并请主持人决定窗口组织。选定本对话持续主持，功能任务用独占分支/隐藏managed工作树的子agent；无需新建用户对话。旧QA/UX/首页保持COMPLETE，不重启旧审查，也不创建新的持续goal（用户本轮未要求/goal）。
+
+启动核验：main cc16b70a57d9312e58515e32733cfe9c4a3642f5 clean、origin/main一致；原17树HEAD/status逐一核对，三个历史dirty未动。从精确cc16b70新建并附着两棵managed树，创建后HEAD/status核对、显式设独占codex分支，上表登记；main只更新主持记录。两树路径均在C:/Users/KAIR/.codex/worktrees，不新增桌面过程文件夹。
+
+当前执行的是开发前置规格与契约调查，非功能已实现：root按已确认设计制定精确任务和验收；独立调查员查ResumeVariant必填targetJdId与generationMeta、旧备份/迁移/编辑/PDF/投递依赖，以及方向AI的合法API边界。默认先交付无JD/无AI的事实组装和原子自动保存，再接可选方向改写/建议；只是执行顺序，不削减已确认范围。冻结contracts仍只读，确有缺口时先给产品负责人具体CCR方案审批；未批准不伪造JD、不手写共享DTO、不借私有字段绕过。最终测试作者与生产修复作者分离，root独立复审、主线回归；完成一批后主动问是否推送，本轮尚无新的push/release/deploy授权。
