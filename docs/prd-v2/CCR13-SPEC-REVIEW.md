@@ -2,6 +2,8 @@
 
 日期：2026-10-10。审查者：`/root/ccr13_spec_review`。角色：第一道独立规格审查，不是契约作者或集成裁决者。
 
+**最新停止点见第 7 节：R1/R2 有限复核符合；I-01 与 B-01 已收口，I-02 工具机制已验证，真实正式冻结仍由 root 执行。** 第 1–6 节保留首轮候选与当时 dirty 状态的历史证据，不表示它们仍是当前停止点。
+
 **有限结论：受审候选的实体/API/兼容规格符合 Task1，未发现新的 A 类核心规格阻塞；建议进入已登记项收口与主持验收。** 一项 B 类 fixture 校验一致性观察见第 3 节。产品文档哈希同步与受控正式冻结分别是第 4 节的待完成集成步骤。本报告不宣布全项目 PASS、功能完成、契约冻结或合并许可。
 
 ## 1. 身份、权威与写入边界
@@ -71,3 +73,57 @@ NOT RUN：根 check、消费者生成/包测试/生产 build、真实 API route/
 审查只对 `61877fbf07d4a81277decbed66e4df44d3eb6a8f` 的精确组合及上述已实证 metadata-only 生成结果负责，不声称已审作者后续 R1。后续只核 I-01 精确同步增量、B-01（若本阶段修订）和 I-02 控制步骤，不新增审查主题。
 
 本报告以 Conventional Commit 独立提交；提交 hash 由交付消息及 `git log -1 --format=%H -- docs/prd-v2/CCR13-SPEC-REVIEW.md` 查核，避免把报告自身 hash 写入自身内容。报告提交不包含 generated dirty。当前工作区保留 I-01 的 131 个 generated 输出，故此停止点**不是 clean 源码候选**；待 root 核证并另行授权精确恢复或组合同步候选。不修改 main / INTEGRATION-STATE / handbook；停写交回 root。
+
+## 7. R1/R2 登记项有限复核（2026-10-10）
+
+**有限建议：精确 R2 候选符合本次登记的规格收口要求。I-01 与 B-01 已关闭，I-02 的受控冻结机制已具备并通过有限独立 CLI 实证；真实正式冻结待 root 完成其余验收、接受精确候选后执行。** 未发现这三项中的 A 类阻塞，不宣布全项目 PASS、冻结完成或合并许可。沿用首轮 8 组规格探针结果，本轮没有再次全量深审、扩展词表/fuzz/消费者/UI 或新增语义主题。
+
+### 7.1 精确身份、保全与组合
+
+- 作者 clean/stopped HEAD：`ea286f955669e0cee3cfa494683371b8cc155b56`；R2 实现提交：`6fd481ad1ac1d0fbf73fe8cc6e2c44cc7c9cb7f8`。
+- 受审候选 baseline SHA-256：`8c8f12e05ac30824185fa806c39b3b221bf215a1788f4e24f0fafb6aa2c81d09`；实际文件哈希与 root 派工精确值相等。
+- 先保全首轮 131 个自有 generated dirty 的二进制 patch/逐文件 SHA；其 `packages/contracts` 实际内容与 R1 `0a25fef9f15a2c3c6cb235227743134fc4788053` 零 diff。patch SHA-256 为 `67e1a06fc81b47e84fccd8750f3e5ed4ab282bb683ab261b5bb10b1835ba2439`，证据 `temp/ccr13-spec-review/before-r2-generated.patch`、`before-r2-generated.json`。
+- 仅在上述确认之后，按 root 本轮明确授权执行 `git restore --source=HEAD -- packages/contracts`，确认 clean，再在本审查树 `git merge --no-ff ea286f955669e0cee3cfa494683371b8cc155b56 -m "chore(review): compose CCR13 R2 specification candidate"`。没有恢复其他 dirty 或触碰其他树。
+- 精确审查组合 HEAD：`982b0f00dcc20a44abcc08c29daecb48c86e81e6`；组合后及验证结束时 `git diff --name-only ea286f955669e0cee3cfa494683371b8cc155b56 HEAD -- packages/contracts` 均为空。最终只新增本文报告更新的独立 Conventional Commit。
+
+### 7.2 I-01：批准 PRD 与 clean generation 已收口
+
+实际批准 PRD bytes 与 R1 blob 相等，SHA-256 为 `fe6c80d752f62107314bb723be415c1d0042ee87c3dedff5aab16ccc854fedad`，与候选的该 sourceHash 一致。R2 将源指纹扩展到固定 23 个实际 authority/生成/校验/生命周期源文件；完整 candidate baseline 递归对比 R1，仅去除 `sourceHashes`、`x-source-hashes`、`x-jdlens-source-hashes` 三种源指纹 map 后深度相等，Schema/API 语义差异 0。
+
+完整 contracts check 与随后两次独立串行 generate 均 exit0。每次生成后 151 个 current 输出 SHA 与运行前精确候选相同，`git status --short` 均为空；首轮仅幂等但不 clean 的状态已收口。证据 `r2-generation-before.json`、`r2-generation-first.json`、`r2-generation-second.json`。最初自有归一化探针漏去 `x-jdlens-source-hashes`，导致比较断言失败；仅修正 ignored harness 后重新实证，初版留在 `r2-generation-first-harness.mjs`，没有改生产或旧断言。
+
+### 7.3 B-01：重复 proposalId 已准确拒绝
+
+实际修订 `packages/contracts/scripts/assembly-invariants.mjs:96`、`:98`、`:99` 建立 proposalId 集合。独立探针沿用首轮 work/customSections 两个 scoped 合法目标、相同 itemId 的输入：请求/结果 Schema 合法，唯一 proposalId 的正向 exchange 返回 `[]`；仅将第二项 proposalId 改成第一项后，Schema 仍合法，exchange 精确返回 `["duplicate proposalId"]`。未知目标等首轮检查未扩展或重做。作者新增有限断言在 `packages/contracts/tests/ccr13.test.mjs:85`。
+
+### 7.4 I-02：实际受控 CLI 与冻结后拒写机制
+
+完整亲读 `release-lifecycle.mjs`、`freeze-baseline.mjs`、`generate-current.mjs` 和隔离测试，未以作者报告代替证据。`release-lifecycle.mjs:102` 的参数解析要求明确 `--approve --version 2.1.0 --expected-candidate-sha256 <精确 SHA>`，拒绝重复/未知参数；`:117` 核实际候选 SHA、全部实际源/工件/目录闭集后才准备写入，正式 baseline 和 receipt 使用 `wx` 防覆盖。`:82` 校验真实 frozen 发布记录与已批准文件字节。`generate-current.mjs:11` 检测任何持久 frozen 标记后只验证，无法以不完整标记回落重生成 candidate。
+
+独立复制树位于本审查树 ignored `temp/ccr13-spec-review/r2-isolated-cli/`；每次复制、CLI 调用前均验证绝对解析路径位于自有 temp 范围并且不同于真实 contracts，未递归删除临时证据。执行的是复制出来的同一实际 CLI 文件，无替代冻结实现或生产代码修复。实际调用形式为 `node <isolated-root>/scripts/freeze-baseline.mjs --approve --version 2.1.0 --expected-candidate-sha256 8c8f12e05ac30824185fa806c39b3b221bf215a1788f4e24f0fafb6aa2c81d09`，默认生成调用实际 `scripts/generate-contracts.mjs`。
+
+| 隔离实际输入 / 命令 | 真实结果 |
+|---|---|
+| 缺 approve、缺 version、旧 2.0 version、缺 SHA、错误 SHA、重复 approve | 6 次 exit1；每次复制 repo 所有文件 SHA 与调用前完全相等。 |
+| 未冻结 candidate 实际 Schema 字节漂移后 approve | exit1，指出 artifact drift；整棵复制 repo 零写。 |
+| 正确三参数 approve | exit0；新增独立正式 2.1 baseline/receipt、manifest frozen 身份，实际绑定精确 candidate SHA、23 源 hash、152 批准文件 hash；candidate bytes 不变，旧 327 工件 hash 全保留。 |
+| 相同参数重复 approve | exit1，明确拒绝覆盖；整棵复制 repo 零写。 |
+| 完整隔离 frozen 发布后两次默认 generate | 两次 exit0，输出 verified frozen；复制 repo 全部 509 文件 SHA 不变，没有覆回 candidate。 |
+| 冻结后的 PRD/package/freeze CLI 实际源漂移、额外源文件、Schema 字节漂移、额外/缺失 fixture、缺正式 baseline、缺 receipt、receipt candidate SHA 错误 | 10 次 exit1；每次实际调用前后的整棵复制 repo SHA 完全相等。 |
+| 只留单个 formal/receipt/registry/artifact manifest/OpenAPI/fixture manifest 的 frozen 标记，发布记录不完整 | 6 次默认 generate 均 exit1，全部零写；没有回落候选重生成。 |
+
+共 27 条独立结果通过（包含 B-01）；其中 24 个 CLI 拒绝输入全部 exit1 且文件闭集/哈希零写。各输入、诊断、文件数见 `r2-limited-result.json`；隔离前后真实 contracts SHA 集完全相等，真实树不存在正式 2.1 baseline/approval。机制符合本次有限收口，**真实冻结仍未执行且不可据隔离结果宣告已冻结**。
+
+### 7.5 本轮检查、NOT RUN 与最终停止点
+
+| 命令 / 核验 | 实际结果 |
+|---|---|
+| `pnpm --filter @jdlens/contracts run check` | exit0；12 旧 API、107/118 旧 Schema/fixtures、127/19 current、262 旧 payload/events；23/23 tests、0 skip/cancel；正式 2.0 baseline 实际比较通过，只有已批准 4 增量和 20 新定义。日志 `r2-check.log`。 |
+| `pnpm --filter @jdlens/contracts run generate` 两次串行 | 均 exit0，每次精确输出 SHA 151/151 相同且 clean。日志 `r2-generate-first.log`、`r2-generate-second.log`。 |
+| `pnpm exec node temp/ccr13-spec-review/r2-generation-evidence.mjs capture/first/second` | 最终均 exit0；精确 PRD/candidate SHA、R1→R2 Schema/API 无语义差异和连续生成证据。 |
+| `pnpm exec node temp/ccr13-spec-review/r2-limited-probe.mjs` | exit0；B-01 和仅 I-02 的隔离实际 CLI 复核；真实树零变化。日志 `r2-limited-probe.log`，结果 `r2-limited-result.json`。 |
+| 组合 contracts 对精确作者 HEAD；`git diff --check` | 零 diff；exit0。报告更新是本轮唯一自主 tracked 写入。 |
+
+NOT RUN：第 5 节后续 Tasks/根门禁/消费者/UI/真实业务持久化范围依然未跑；未跑真实契约树正式 freeze、未写真实审批记录。root 另行提供的门禁与独立 CLI 结果只用于对账，本表全为本树实际结果。旧 8 组探针作为已完成首轮证据沿用，未标作本轮重跑。
+
+本轮报告独立 Conventional Commit 后以 clean HEAD 停写，准确提交 hash 由交付消息及报告 `git log -1` 提供。原 131 dirty 已按 root 授权保全/精确恢复，并已由精确作者 R2 组合替代；没有待提交 generated diff。只有 root 能接受精确候选、执行真实正式冻结、记录全项目 PASS 或合并主线。
