@@ -28,8 +28,8 @@
 | 工作树 | 分支 / HEAD | 当前所有权与状态 |
 |---|---|---|
 | 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 5902e14之后主持记录 | 已完成原QA/UX；当前只主持首页有限改进 |
-| homepage-showcase | codex/homepage-showcase / 5902e14 | ux_polish_author新事项专属；起点clean，首页候选进行中 |
-| homepage-review | codex/review-homepage-showcase / 5902e14 | root独立复审专属；起点clean，3100/4010浏览器所有权 |
+| homepage-showcase | codex/homepage-showcase / 7ab06054 | 最终生产eb25d7a；clean/全部停写，待独立裁决 |
+| homepage-review | codex/review-homepage-showcase / d6beb904 | root精确组合；强制根check通过，浏览器待验；3100/4010所有权 |
 | ux-polish | codex/ux-polish / 7c6af18 | 独立PASS并已合入；clean/停写/历史只读 |
 | ux-stability-tests | codex/ux-stability-tests / 3b8bd3b | 独立PASS并已合入；clean/停写/历史只读 |
 | ux-polish-review | codex/review-ux-polish / 731f167 | root精确组合全部独立复审完成；clean/历史只读，ignored证据保留 |
@@ -149,3 +149,5 @@ root独立原首页基线：review5902e14冻结离线install/build:e2e exit0，�
 首页生产候选158fd7b8a7a7c2f1b0582f9fee64806baf8e83b9已clean交付、8文件；作者仅最终包门禁与自有报告。root已读完整首页/样例/展示组件/CSS及精确layout/launcher/privacy增量，核禁区零diff，提出一项直接返修：home-hero h1后代选择器命中真实ResumePaper姓名标题，须仅限定hero-heading，不修改纸张模板；尚未PASS/合main。明确手机正常流40px入口与六底栏保持，允许专用CSS module对编辑壳高度有限补偿（mobile原视口减88px/desktop原100dvh/print原auto）；root将实测几何。准备四项独立临时probe验证纸张无裁字/密度、示例不写业务库、首页键盘导航、dirty取消与主动续作；临时probe不计正式suite、不交付旧tests。下一步只针对这一样式返修及直接回归/门禁，不扩大审查。
 
 最终生产eb25d7a0ba9e0194c851fcb78ae0f37929033548 clean/停代码写；相对158仅5e131f3三处Hero选择器限定与eb25d7a一行恢复既有mobile-nav-height安全区变量，desktop/print原高度不变。root精确核增量并组合review ebb27feaf62eaa759aa7e4ec50da6dd46db7422b，禁区/旧tests/锁零diff，PowerShell AST解析errors0。正在串行contracts check→TURBO_FORCE完整根check；之后正确build:e2e及原27+性能2/四项独立probe、三视口真实图。作者仅包验证与自有报告；未PASS/未合main，不扩大已关闭QA/UX。
+
+独立review ebb27fe串行contracts:check与完整强制根check均exit0，五阶段9/16/16/9/8全部0cached；Web540、API112/contract67、local156/domain196/client28/mock58/ui43/ext77通过。作者最终报告7ab06054f1103a4a17f937a40fe587ff1179620d clean/全部停写，root读75行自有报告并核仅报告推进，组合d6beb904ba60d56c6abceedabbbb2b1dcd9b2621，apps/packages/scripts/锁与作者生产零diff。正在正确build:e2e准备33项有限直接浏览器（原29+root临时4），未称浏览器或视觉PASS。root四probe含真实模板姓名字号保留、纸面范围/密度/首屏、正常字号全文、FAQ键盘、样例不写库、六导航/首页键盘、两视口dirty取消与主动续作，以及手机安全区变量模拟（不冒充真实iOS人工测试）。
