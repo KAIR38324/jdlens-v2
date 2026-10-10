@@ -1,6 +1,6 @@
 # CCR-13 Task2 集成审查
 
-日期2026-10-10，集成负责人/root。状态：候选 PASS / REVIEWED / 可本地合并，主线最终回归待。Task1已正式冻结并通过主线验收，本报告只评估客户端与Mock接线；Tasks3–9与AS01–20完整浏览器尚未运行。
+日期2026-10-10，集成负责人/root。状态：Task2 PASS / REVIEWED / MERGED / 主线最终回归通过。Task1已正式冻结并通过主线验收，本报告只评估客户端与Mock接线；Tasks3–9与AS01–20完整浏览器尚未运行。
 
 ## 精确候选与职责
 
@@ -25,3 +25,9 @@ fresh /root/ccr13_client_quality_review已独占ccr13-client-quality/codex/revie
 质量最终报告9c9328a3079f42ddefc6c8474b3e4e9c1c422059已clean交付停写，root完整读取78行报告、实际probes.mjs/drift-probes.mjs与逐例JSON/包gate/617原件身份结果，并核report-only与生产对作者零diff。六个有限主题符合：current-first双Ajv隔离；严格成功/错误信封；等待token期间不可变输入与header-only合成Key；token/fetch/body三阶段取消不能成功；实际port0 Mock两条错误HTTP；四个源/产物闭集CLI阴性exit1与前后正控exit0。没有A/B登记或返修要求；不把注入fetch、Mock或副本CLI当作真实API13/浏览器/业务事务。
 
 root结合完整源码/责任边界审阅、原111生成及正式契约身份、独立规格与质量、六例自有transport和精确aeaa073完整零缓存全仓实证，裁决精确7805f6b候选 PASS / REVIEWED。测试后全部生产源码仍相同；后续报告提交不要求重复关闭的深审或候选门禁。准许root本地合入精确作者候选，随后在clean main串行contracts与完整TURBO_FORCE门禁及111旧generated/冻结tree核验。主线最终验收前不启动Task3；新用户流程与AS01–20仍NOT RUN，本批未push/Release/部署。
+
+## 主线最终接受与停止
+
+root核main/作者clean及精确7805f6b后本地无冲突merge→ea7046d02cfc87640bc1b8e3745427bcacf8fcb2。受测main ce9828763760d03329f984f9ecf878eb445e46e3，后续仅归档主持状态/明确Task3生成类型名推进8aff7ac，全部生产与独立受测46ae31e零diff。实际串行完整contracts27/27 exit0（79.786s）→完整TURBO_FORCE根check exit0（514.940s），五phase9/16/17/9/8全0cached；Web540/API112/contract67/domain196/local156/client49/mock71/UI43/ext77及正常Web19页构建通过。末次111预先旧generated SHA different0、正式contracts tree a289d77相同，main clean。证据主仓temp/resume-assembly-main/task2/main-gates完整logs/results/identity/tested-head；不能移用作者或候选门禁充当主线实跑。
+
+**Task2 PASS / REVIEWED / MERGED。** 停止本项有限审查，放行从最新已验证main的新Task3领域作者/独占树；不重复Task1/2深审。全新用户功能、AS01–20/UI/真实API13/Provider/事务/备份/PDF仍NOT RUN，整功能尚未达到试用门槛。本批未push/Release/部署。

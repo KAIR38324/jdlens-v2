@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-10。永久集成负责人：本对话 `/root`。唯一工作为已获批CCR-13自由组装九项顺序实施；Task1完成，Task2候选已独立接受合main，主线门禁运行，Tasks3–9未启动。当前状态覆盖历史归档旧任务/权限/未勾选项。
+更新：2026-10-10。永久集成负责人：本对话 `/root`。唯一工作为已获批CCR-13自由组装九项顺序实施；Tasks1/2已PASS/REVIEWED/MERGED并通过真实main完整零缓存门禁，Task3新作者准备，Tasks3–9未实施。当前状态覆盖历史归档旧任务/权限/未勾选项。
 
 ## 0. 权威、授权与恢复
 
@@ -20,7 +20,7 @@
 
 | 工作树 | 分支 / HEAD | 所有权与状态 |
 |---|---|---|
-| 主仓 | main / ce98287之后文档 | root；Task2已合，main gate运行 |
+| 主仓 | main / 8aff7ac之后文档 | root；Task2已合且main gate完整通过 |
 | resume-assembly-plan | codex/resume-assembly-plan / d79d35f | root规格/计划，clean停止 |
 | resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | 独立调查完成，clean只读 |
 | resume-assembly-contract | codex/resume-assembly-contract / 4ae0034 | Task1作者已接受合入，clean停止 |
@@ -68,15 +68,15 @@ CustomResume与JD必填旧ResumeVariant并行；API13仅JSON两mode/AbortSignal/
 
 main merge997e58a+freeze cherry→9f9bc406652019ac11aaf933171a37af9168c402，实际串行contracts27/完整TURBO_FORCE9/16/17/9/8均0cached/正常Web19页通过，327旧different0、对df05源码相等；验收bf5d36ad7b15b03208f47ea858cd0d411692b2b2。Task1 PASS/REVIEWED/MERGED/正式冻结。当前contracts tree a289d77a3dae28e11ba0c3f4c4360fe66dbdf728，原2.0不变/仅获批Application/Backup增量；assembly-invariants.mjs是fixture helper，不能代生产NL事实guard。
 
-## 4. Task2当前检查点：main gate运行
+## 4. Task2完成：停止深审
 
 - 作者7805f6b1767032cb534f993a4fd94fe76eb0ab2f（生产e84bd82ac5120f7f757d9e199ded8f652e8839ed）clean停止。145包路径仅client/mock+报告，旧111生成/原tests/正式契约/其他生产/锁零变。显式current127/legacy107分开；244输出/242源与producer hash/闭集、determinism先drift/HEAD再两Buffer生成；预awaitclone/固定ID/严格JSON/mode/ID/版本/header/取消；Mock13routes/API13两mode和错误2.1/旧API-health-SSE2.0。
 - root完整手写源/新tests/交付报告读取，review精确aeaa073dc2cfe5b38968d49a286d8a7b178e3d38六注入fetch-only transport符合；drift/determ两gen244件相等clean；contracts27完整，强制根五phase9/16/17/9/8全0cached、532.943s/exit0，Web540/API112/contract67/domain196/local156/client49/mock71/UI43/ext77及正常Web19页通过。预先111旧SHA different0/contracts tree相同。后续46ae31e仅文档，对作者生产零diff，证据review temp/ccr13-client-review/gates及probe/identity。
 - fresh规格482697205a8ed7a5b833fa744e3e9b00751a7abc：root完整读82行+实际harness/JSON，十包gate/15行为（clone/ID/mode/版本/E4/取消，含两mode与错误实际MockHTTP）、三CLI阴性/正控、111+503 Git blob符合，无A/B；report-only已main85b19db。首轮标签harness问题保全，非产品失败/不加例数。
 - fresh质量9c9328a3079f42ddefc6c8474b3e4e9c1c422059：root完整读78行+实际两harness/JSON/gate/617身份，六主题（current-first隔离、非法成功/错误、clone/header-only合成Key、三阶段deferred取消、port0两实际错误HTTP、四闭集CLI阴性/正控）符合，无A/B；report-only main4948566。注入fetch/Mock/副本CLI非真实API13/浏览器/事务；不重复矩阵。
 - root候选接受3ff2997，核main/作者clean/精确身份实际无冲突merge→ea7046d02cfc87640bc1b8e3745427bcacf8fcb2；合后apps/packages/锁/根配置对受测46ae零diff。候选PASS/REVIEWED/MERGED，main最终尚待。
-- 当前root exec session33722实跑主仓 temp/resume-assembly-main/task2/run-main-gates.ps1，受测ce9828763760d03329f984f9ecf878eb445e46e3，串行contracts→完整TURBO_FORCE→111旧generated/冻结tree/clean；同目录main-gates日志/results/identity/tested-head。不并发本树生成链/消费者，不把未完当PASS；文档推进代码不变。
-- 完成后核真实五phase0cached/111与a289身份/clean/对46ae源码相等，更新Task2报告/计划/main记录，再从最新已验证main建Task3。AS01–20、新UI、真实API13服务/Provider/PDF/备份/事务仍NOT RUN，全功能未交付。
+- root主线session33722已结束exit0，受测ce9828763760d03329f984f9ecf878eb445e46e3，后续文档8aff7ac代码不变；真实串行contracts27/27 exit0（79.786s）→完整TURBO_FORCE exit0（514.940s），五phase9/16/17/9/8均0cached。Web540/API112/contract67/domain196/local156/client49/mock71/UI43/ext77/正常Web19页通过；111旧SHA different0、a289冻结tree相同、main clean/生产对46ae相等。主仓temp/resume-assembly-main/task2/main-gates完整日志/results/identity/tested-head保全，无本项pending session。
+- Task2 PASS/REVIEWED/MERGED/主线验收通过，停止该项深审，放行最新已验证main的新Task3作者/独占树。AS01–20、新UI、真实API13服务/Provider/PDF/备份/事务仍NOT RUN，全功能未交付，本批未push/Release/部署。
 
 ## 5. 后续任务与有限门槛
 
