@@ -15,7 +15,7 @@
 ## 1. 仓库与实时身份
 
 - V2 主仓：`C:/Users/KAIR/Desktop/JDLENS-V2` / `main`。当前 HEAD 以 git rev-parse HEAD 为准；最新首页生产合并为 `69a03b08d1d716e59787ed1050d1b2f4b56a20d8`，原UX R4生产a68ee8c已完成。状态记录提交会推进文档HEAD，不改变受测代码。
-- origin：私有 `https://github.com/KAIR38324/jdlens-v2.git`。用户已于2026-10-10授权本批次推送；执行前fetch/ls-remote核远端main为2e8f970，主仓f39b2ab领先276提交且behind0。本批次状态详见第10节；未来批次需主动询问并获授权。
+- origin：私有 `https://github.com/KAIR38324/jdlens-v2.git`。2026-10-10用户授权的本批次main同步已成功，首次推送后ls-remote实核远端与本地均为c4a91d55594ca6b7121bbc4bdfd03d71db8ef7cc，ahead/behind均0；本记录提交一并纳入本批次同步，最终HEAD以实时Git为准。详见第10节；未来批次需主动询问并获授权。
 - 旧 `C:/Users/KAIR/Desktop/JDLENS`、`JDLENS项目` 只保留资料，不作为 V2 实现来源。
 - 本轮持续 goal：整体 UX 生硬、页面跳转僵硬和画面跳动，专项优化，克制而优雅；**COMPLETE / 2026-10-10达到本机合成试用门槛**。中文结果见UX-POLISH-TRIAL-ACCEPTANCE.md。原全项目 QA goal 亦已达到本地合成试用门槛并完成，不重启已关闭QA/UX审查。
 
@@ -174,6 +174,6 @@ main 95021d3（首页生产69a03b0）串行contracts:check及完整TURBO_FORCE c
 
 执行前主仓f39b2ab clean、全部17树HEAD/status再核，三个历史dirty原样保留。fetch后远端main2e8f970、0behind/276ahead，确为main祖先；冻结契约tree与远端相同。待推历史路径核验无env/cache/build/local-review输出，repo无tracked GitHub workflows；生产源码与已独立验收a044a58b组合零diff，本次只补文档，不重复已关闭全仓审查。
 
-已新增UPDATE-SUMMARY-2026-10-10.md，总结编辑器/十五模板、数据保护修复、UX稳定、新首页和准确测试范围；同步执行结果待远端验证。
+已新增UPDATE-SUMMARY-2026-10-10.md，总结编辑器/十五模板、数据保护修复、UX稳定、新首页和准确测试范围。2026-10-10普通快进推送main成功：远端2e8f970→c4a91d55594ca6b7121bbc4bdfd03d71db8ef7cc，包含此前276个本地提交及1个本次文档提交。push exit0后，独立ls-remote实核与本地HEAD完全相等，origin/main比较0behind/0ahead、main clean。本记录提交一并纳入同一已授权批次，最终同步HEAD以实时Git为准；未推其他分支/tag，未强制覆盖、部署或发布。
 
 新自由组装方案只记录为产品决策：母版只存事实、不预存方向表达；按JD定制和无JD自由组装并行；经历卡片点选、先整份生成，方向/AI/预览调整都可跳过，生成成功自动保存新的独立简历。详见docs/plans/2026-10-10-resume-custom-assembly-design.md。尚未实施、未批准CCR，不能声称新功能已可用；后续先制定正式规格/必要契约裁决，不据此次推送启动生产实现。
