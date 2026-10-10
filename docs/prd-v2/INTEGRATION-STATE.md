@@ -16,11 +16,13 @@
 
 主仓C:/Users/KAIR/Desktop/JDLENS-V2/main，最新已验收生产merge92eb4c90b35d013c6add6c96e3ec7ebfd57216de，Task3真实受测922d950fdbb6e3aa4e4e2cd0c4d222d0bd4ef083；验收记录e1ce529d031f21070911e95dae88aa3285669c7e及之后文档提交生产不变。实时HEAD以Git为准。
 
-隐藏树统一C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2。最新完整恢复main cdda7dc/31树，只有以下三历史dirty；Task3四树现均clean停止。Task4 managed作者创建operation58a11c88-42bd-48a4-87db-997bec110d39已completed附着，核精确e1ce529/clean并指定独占codex/resume-assembly-data，冻结offline安装exit0后全文派工。root新review树operation43af68af-4fb4-440e-a517-a166b287c0d5创建中，等final路径不猜用；作者32树已确认。
+隐藏树统一C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2。最新完整恢复main cdda7dc/31树，只有以下三历史dirty；Task3四树现均clean停止。Task4作者managed58a11c88已completed/安装0后全文派工；root新review43af68af已completed/安装0，spec3f8a36a6已completed/安装中。均核精确HEAD/clean并指定独占codex分支；当前34树。
 
 | 树 | 分支后缀 / HEAD | owner与状态 |
 | --- | --- | --- |
 | resume-assembly-data | resume-assembly-data / e1ce529起点 | fresh /root/resume_assembly_data_author 独占实施；安装exit0/完整派工，未交候选 |
+| ccr13-data-review | review-ccr13-data / 8b9b579 | root独占环境准备；安装0/clean、36旧tests+2保护源与旧V1 literal baseline保全，未运行候选门禁 |
+| ccr13-data-spec | review-ccr13-data-spec / 69a4bc6 | fresh规格树环境准备/安装中，未派审查 |
 | resume-assembly-plan | resume-assembly-plan / d79d35f | root规格计划，clean停止 |
 | resume-assembly-contract-audit | resume-assembly-contract-audit / d4319a5 | 独立调查，clean停止 |
 | resume-assembly-contract | resume-assembly-contract / 4ae0034 | Task1作者已接受，clean停止 |
@@ -69,7 +71,7 @@ CCR13-DOMAIN-B01：实际安全“对接企业客户需求”→“沟通企业�
 
 ## 4. 唯一下一动作：Task4作者实施与root准备复审环境
 
-Task4 managed作者创建58a11c88-42bd-48a4-87db-997bec110d39已completed，唯一树C:/Users/KAIR/.codex/worktrees/resume-assembly-data/JDLENS-V2、精确已验收e1ce529/clean、独占codex/resume-assembly-data；冻结offline安装session97275完成exit0。fresh /root/resume_assembly_data_author 已全文13任务/写域/必读/提交与停写派工，仅local-data允许文件/新tests、domain必要types/dependencies/search/backup/applicationhelper、自有DATA-DELIVERY。root/main只写运营记录/之后独占新review树；root树创建43af68af进行中，spec/quality仅准备，clean候选交付前不派审查。模板PREPARED不覆盖本次明确启动授权。
+Task4作者58a11c88已completed，唯一树C:/Users/KAIR/.codex/worktrees/resume-assembly-data/JDLENS-V2、精确已验收e1ce529/clean、独占codex/resume-assembly-data；安装session97275完成exit0。fresh /root/resume_assembly_data_author 已全文13任务/写域/必读/提交与停写派工，仅local-data允许文件/新tests、domain必要types/dependencies/search/backup/applicationhelper、自有DATA-DELIVERY。root树43af68af已completed/8b9b579/独占review分支，安装session68128 exit0/clean；实际native baseline保存36旧tests/Task3模块/锁共38SHA及旧V1 literal/a289，未借作者证据或跑候选门禁。spec树3f8a36a6已completed/69a4bc6/独占spec分支，安装中；spec/quality仅准备，clean候选前不派审查。root不写作者树/main生产，模板PREPARED不覆盖本次启动授权。
 
 必须真实全旧集合V1升级，immutable旧V1索引；generated strict task payload/CAS/稳定IDs；source事务内查与更新继续旧快照/重载明确；取消暂停保存事务回滚、幂等/后编辑保护/故障/Quota/clear迟到写；原2.0 checksum-first与新2.1混旧实体闭集/图/atomic restore；Custom搜索/依赖/归档恢复撤销清空/Application独立快照。不得提前改Task3guard/apps/contracts/client/锁/旧断言。旧精确合法版本/集合断言若必改，给root旧行/实际red/新更强断言，由root有限裁决。
 
