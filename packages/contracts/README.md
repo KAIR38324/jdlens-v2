@@ -66,6 +66,14 @@ then names the formal baseline and frozen status. The receipt binds the reviewed
 candidate SHA, final baseline, artifact manifest, every final artifact, registry,
 approval time and fixed source fingerprints. Only publication status/approval
 metadata changes; Schema/API semantics remain identical to the candidate.
+The candidate baseline embeds `candidateRegistry`, a complete snapshot of the
+same generated manifest, so its reviewed SHA binds every version path/collection,
+operation request/result/response version whitelist, catalog, identity policy and
+object closed set. Approval and lint compare this entire snapshot; frozen checks
+allow only the explicitly added publication metadata. A rewritten receipt file
+hash cannot approve changed registry semantics. New approval files are opened
+exclusively and recorded as owned before writing; partial write failure removes
+only this invocation's created files and restores all original existing bytes.
 
 After approval, default generate verifies the formal baseline, approval binding,
 all original 327 hashes, every approved file, source fingerprints and closed sets

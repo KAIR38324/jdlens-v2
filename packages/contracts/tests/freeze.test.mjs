@@ -32,14 +32,14 @@ function withSandbox(run) {
     artifacts.status = 'approved-scope-candidate';
     for (const path of Object.keys(artifacts.files)) artifacts.files[path] = sha(readFileSync(join(root, path)));
     write(join(root, 'releases/2.1.0/artifacts.json'), artifacts);
-    const registry = json(join(root, 'manifest.json'));
+    const registry = candidate.candidateRegistry ?? json(join(root, 'manifest.json'));
     registry.versions['2.1.0'].status = 'approved-scope-candidate';
     for (const key of ['baseline', 'approval', 'approvedCandidateSha256', 'baselineSha256']) delete registry.versions['2.1.0'][key];
     write(join(root, 'manifest.json'), registry);
     for (const path of ['baselines/jdlens-api.2.1.0.json', 'releases/2.1.0/approval.json']) if (existsSync(join(root, path))) unlinkSync(join(root, path));
     const candidateSha = sha(readFileSync(join(root, 'baselines/jdlens-api.2.1.0-candidate.json')));
-    const cli = args => spawnSync(process.execPath, [join(root, 'scripts/freeze-baseline.mjs'), ...args], { cwd: repo, encoding: 'utf8' });
-    const approve = () => cli(['--approve', '--version', '2.1.0', '--expected-candidate-sha256', candidateSha]);
+    const cli = (args, options = {}) => spawnSync(process.execPath, [...(options.preload ? ['--require', options.preload] : []), join(root, 'scripts/freeze-baseline.mjs'), ...args], { cwd: repo, encoding: 'utf8' });
+    const approve = options => cli(['--approve', '--version', '2.1.0', '--expected-candidate-sha256', candidateSha], options);
     const generate = () => spawnSync(process.execPath, [join(root, 'scripts/generate-contracts.mjs')], { cwd: repo, encoding: 'utf8' });
     run({ root, repo, candidateSha, cli, approve, generate });
   } finally {
@@ -106,4 +106,77 @@ test('frozen source, artifact, receipt, missing file and extra file drift fail w
 test('candidate drift is refused before approval without creating a formal release', () => withSandbox(({ root, approve }) => {
   writeFileSync(join(root, 'schemas/v2.1/CustomResume.schema.json'), '\n', { flag: 'a' });
   const before = snapshot(root); assert.notEqual(approve().status, 0); assert.deepEqual(snapshot(root), before);
+}));
+
+test('candidate SHA binds the complete exact registry before approval', () => {
+  for (const mutate of [
+    r => { r.operationVersions['API-13'].responseVersion = '2.0.0'; },
+    r => { r.operationVersions['API-13'].supportedResponseVersions = ['2.x']; },
+    r => { r.operationVersions['API-13'].request = 'ResumeRewriteRequest'; },
+    r => { r.operationVersions['API-13'].result = 'ResumeRewriteResult'; },
+    r => { r.versions['2.1.0'].schemaDirectory = 'schemas/v2'; },
+    r => { r.versions['2.0.0'].fixtureManifest = 'fixtures/v2.1/manifest.json'; },
+    r => { r.versions['2.1.0'].collectionKeys.pop(); },
+    r => { r.catalogs.warnings = r.catalogs.errors; },
+    r => { r.schemaIdentityPolicy = 'any 2.x accepted'; },
+    r => { r.operationVersions['API-14'] = { responseVersion: '2.1.0' }; },
+  ]) withSandbox(({ root, candidateSha, approve }) => {
+    const path = join(root, 'manifest.json'), registry = json(path); mutate(registry); write(path, registry);
+    assert.equal(sha(readFileSync(join(root, 'baselines/jdlens-api.2.1.0-candidate.json'))), candidateSha);
+    const before = snapshot(root); assert.notEqual(approve().status, 0); assert.deepEqual(snapshot(root), before);
+  });
+});
+
+test('frozen registry core cannot drift even if receipt manifest hash is updated', () => withSandbox(({ root, approve, generate }) => {
+  success(approve());
+  const path = join(root, 'manifest.json'), registry = json(path);
+  registry.operationVersions['API-13'].responseVersion = '2.0.0'; write(path, registry);
+  const receiptPath = join(root, 'releases/2.1.0/approval.json'), receipt = json(receiptPath);
+  receipt.approvedFiles['manifest.json'] = sha(readFileSync(path)); write(receiptPath, receipt);
+  const before = snapshot(root); assert.notEqual(generate().status, 0); assert.deepEqual(snapshot(root), before);
+}));
+
+function injectWriteFailure({ repo, root }, target, mode) {
+  const preload = join(repo, 'freeze-fault.cjs');
+  writeFileSync(preload, `const fs = require('node:fs');
+const {syncBuiltinESMExports} = require('node:module');
+const {resolve} = require('node:path');
+const target = ${JSON.stringify(join(root, target))};
+const mode = ${JSON.stringify(mode)};
+const originalWrite = fs.writeFileSync, originalOpen = fs.openSync, paths = new Map(); let injected = false;
+const fail = code => { const error = new Error('isolated freeze fault '+code); error.code=code; throw error; };
+fs.openSync = function(path, flags, ...rest) {
+  if (!injected && mode === 'collision' && resolve(String(path)) === target && flags === 'wx') {
+    injected=true; originalWrite(target, 'other invocation approval', {flag:'wx'}); fail('EEXIST');
+  }
+  const fd = originalOpen.call(fs, path, flags, ...rest); paths.set(fd, resolve(String(path))); return fd;
+};
+fs.writeFileSync = function(path, data, options) {
+  const resolved = typeof path === 'number' ? paths.get(path) : resolve(String(path));
+  if (!injected && resolved === target) {
+    injected=true;
+    if(mode === 'collision') { originalWrite(target, 'other invocation approval', {flag:'wx'}); fail('EEXIST'); }
+    const buffer=Buffer.isBuffer(data)?data:Buffer.from(data); originalWrite.call(fs,path,buffer.subarray(0,32),options); fail('ENOSPC');
+  }
+  return originalWrite.call(fs,path,data,options);
+};
+syncBuiltinESMExports();
+`);
+  return { preload };
+}
+
+test('real partial writes roll back owned new files and original existing bytes', () => {
+  for (const target of ['releases/2.1.0/approval.json', 'openapi/jdlens-api.v2.1.yaml']) withSandbox(context => {
+    const fault = injectWriteFailure(context, target, 'partial'), before = snapshot(context.root);
+    const result = context.approve(fault); assert.notEqual(result.status, 0); assert.match(result.stderr, /ENOSPC/u);
+    assert.deepEqual(snapshot(context.root), before);
+  });
+});
+
+test('failed wx acquisition preserves another invocation file while rolling back owned files', () => withSandbox(context => {
+  const target = 'releases/2.1.0/approval.json', fault = injectWriteFailure(context, target, 'collision');
+  const before = snapshot(context.root), result = context.approve(fault);
+  assert.notEqual(result.status, 0); assert.match(result.stderr, /EEXIST/u);
+  assert.equal(readFileSync(join(context.root, target), 'utf8'), 'other invocation approval');
+  assert.deepEqual(snapshot(context.root), { ...before, [target]: sha('other invocation approval') });
 }));

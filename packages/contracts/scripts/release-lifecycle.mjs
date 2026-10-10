@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 export const SOURCE_PATHS = [
@@ -34,6 +34,17 @@ const publishOpenapi = candidate => {
   return result;
 };
 const publishFixtures = candidate => ({ ...structuredClone(candidate), status: 'frozen' });
+const expectedRegistry = (root, candidate, frozen) => {
+  assert.ok(candidate.candidateRegistry && typeof candidate.candidateRegistry === 'object', 'Exact reviewed candidate registry is required');
+  const registry = structuredClone(candidate.candidateRegistry);
+  if (frozen) Object.assign(registry.versions[VERSION], {
+    status: 'frozen', baseline: FORMAL, approval: APPROVAL,
+    approvedCandidateSha256: sha(readFileSync(join(root, CANDIDATE))),
+    baselineSha256: sha(readFileSync(join(root, FORMAL))),
+  });
+  return registry;
+};
+export const verifyCandidateRegistry = root => assert.deepEqual(read(root, 'manifest.json'), expectedRegistry(root, read(root, CANDIDATE), false), 'Registry differs from the exact reviewed candidate');
 export const hasFrozenRelease = root => existsSync(join(root, FORMAL)) || existsSync(join(root, APPROVAL))
   || read(root, 'manifest.json').versions[VERSION].status === 'frozen'
   || (existsSync(join(root, ARTIFACTS)) && read(root, ARTIFACTS).status === 'frozen')
@@ -74,8 +85,7 @@ function verifyArtifacts(root, frozen) {
   assert.equal(Object.keys(legacy.files).length, 327);
   for (const [path, expected] of Object.entries(legacy.files)) assert.equal(sha(readFileSync(join(root, path))), expected, `original 2.0 drift: ${path}`);
   const registry = read(root, 'manifest.json');
-  assert.equal(registry.current, VERSION); assert.deepEqual(registry.legacy, ['2.0.0']);
-  assert.equal(registry.versions[VERSION].status, frozen ? 'frozen' : 'approved-scope-candidate');
+  assert.deepEqual(registry, expectedRegistry(root, candidate, frozen), 'Registry differs beyond allowed publication metadata from the exact reviewed candidate');
   return { candidate, artifacts, registry, expectedFiles, sourceHashes };
 }
 
@@ -137,13 +147,18 @@ export function approveCurrentRelease(root, args) {
   const written = [];
   try {
     for (const path of [FORMAL, APPROVAL, ...[...plans.keys()].filter(path => path !== FORMAL && path !== APPROVAL)]) {
-      if (originals.get(path)) written.push(path);
-      writeFileSync(join(root, path), plans.get(path), { flag: path === FORMAL || path === APPROVAL ? 'wx' : 'w' });
-      if (!originals.get(path)) written.push(path);
+      if (path === FORMAL || path === APPROVAL) {
+        const descriptor = openSync(join(root, path), 'wx');
+        written.push({ path, ownedNew: true });
+        try { writeFileSync(descriptor, plans.get(path)); } finally { closeSync(descriptor); }
+      } else {
+        written.push({ path, ownedNew: false });
+        writeFileSync(join(root, path), plans.get(path));
+      }
     }
     verifyFrozenRelease(root);
   } catch (error) {
-    for (const path of written.reverse()) if (originals.get(path)) writeFileSync(join(root, path), originals.get(path)); else if (existsSync(join(root, path))) unlinkSync(join(root, path));
+    for (const { path, ownedNew } of written.reverse()) if (!ownedNew) writeFileSync(join(root, path), originals.get(path)); else if (existsSync(join(root, path))) unlinkSync(join(root, path));
     throw error;
   }
   return approval;
