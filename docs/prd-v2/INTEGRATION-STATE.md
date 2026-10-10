@@ -262,3 +262,5 @@ Task2 root精确aeaa073完整TURBO_FORCE check实际结束exit0/532.943s，五�
 Task2规格报告482697205a8ed7a5b833fa744e3e9b00751a7abc已clean交付停写，root完整读82行并核唯一报告增量后doc-only cherry-pick到main85b19db；另完整读实际行为harness/15结果和副本CLI/五结果，规格符合、无A/B。10包门禁exit0、15有限行为（含真实HTTP两mode/错误路由）、三个drift预期失败/两正控、111旧/503contracts逐Git blob一致；首轮仅结果标签harness问题保全，非产品失败。quality树预组合作者+该规格报告/主线root记录→eb44bed71ae6ef5b60ab480f9de5e6c4f1edf6c9 clean，已派fresh质量审查者，仅有限源审/高风险阴性/自有报告，不重复已关闭深审或完整矩阵。仍未集成PASS/合main，Task3–9未启动，AS01–20尚NOT RUN。
 
 恢复实核main56d9c5b与全部27树HEAD/status/branches，三个历史dirty原样保留。Task2质量最终9c9328a已clean停写，root完整读78行报告、实际两个harness和五运行时主题/四CLI阴性及gate/617 Git blob结果，核report-only和生产零diff后仅cherry-pick报告纳main。规格与质量均无A/B；root精确源码、责任边界、111旧generated/正式tree、自有六transport和aeaa073完整五阶段零cache均已通过，裁决精确作者7805f6b候选PASS/REVIEWED，可本地合并。主线最终真实串行门禁尚待，Task3–9不得提前；AS01–20和新UI仍NOT RUN，本批未push/Release/部署。停止Task2已关闭独立深审，只续main回归。
+
+root提交3ff2997候选裁决后，再核main/作者clean及精确7805f6b，实际本地无冲突merge作者→受测HEAD以tested-head.txt为准。合后main全部apps/packages/锁/根配置对独立受测46ae31e零diff，候选PASS/REVIEWED/MERGED；现执行temp/resume-assembly-main/task2/run-main-gates.ps1串行contracts→完整TURBO_FORCE→111旧generated/冻结tree/clean身份。不得与本树生成链并发；主线最终结果待，仍不启动Task3，不宣布新用户功能完成。
