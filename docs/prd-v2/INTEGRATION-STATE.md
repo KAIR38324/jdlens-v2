@@ -29,7 +29,7 @@
 |---|---|---|
 | 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 5902e14之后主持记录 | 已完成原QA/UX；当前只主持首页有限改进 |
 | homepage-showcase | codex/homepage-showcase / fa4e7dd8 | 有限样例生产b038174；clean/全部停写，待独立裁决 |
-| homepage-review | codex/review-homepage-showcase / a044a58b | root精确组合；最终33浏览器复测中，最终强制根check待；3100/4010所有权 |
+| homepage-review | codex/review-homepage-showcase / a044a58b | root精确组合；最终33浏览器全绿/视觉通过，最终强制根check中；3100/4010所有权 |
 | ux-polish | codex/ux-polish / 7c6af18 | 独立PASS并已合入；clean/停写/历史只读 |
 | ux-stability-tests | codex/ux-stability-tests / 3b8bd3b | 独立PASS并已合入；clean/停写/历史只读 |
 | ux-polish-review | codex/review-ux-polish / 731f167 | root精确组合全部独立复审完成；clean/历史只读，ignored证据保留 |
@@ -155,3 +155,5 @@ root独立原首页基线：review5902e14冻结离线install/build:e2e exit0，�
 首轮d6beb904正确build:e2e exit0，33项浏览器实际31普通PASS/2FAIL，84.209s、0skip/flaky/errors[]：原29全部通过，另两dirty取消/保存后离开/主动续作及编辑壳高度/安全区模拟通过；两个首页probe在纸张密度断言提前失败，后面的正常字号全文/FAQ/业务库阴性尚未执行，不能计通过。实际填充率0.585769<要求>.6；姓名真实模板字号保留、纸面无出界已通过。root已看1440全页图，确认下方仍约40%空白，用户信息量要求尚未收口；只返修sample-resume.ts补充不重复、有用的职业方法/职责/项目细节，目标舒适约70%，不得改字体/纸尺寸/渲染或弱断言。原JSON/log/trace/图与probe SHA8A5B5DBA7595973B16DEE2E8EC2AE4E6E38E17F21EC6661B25233D108A5B81D7已保全review temp/homepage-review/first，确认临时复制文件SHA一致且未tracked后仅移除该文件，review源码clean；无main生产合并，作者仅登记范围有限返修，不再扩展源审。
 
 有限样例最终生产b038174eed2d0feb2daebb961942a3305292c729：相对首轮7ab仅sample十行新增，四条具体工作/项目方法与英语技术阅读/沟通；可选languages类型首轮失败已显式初始化修正，作者失败日志保留。最终报告fa4e7dd89049b96513a8ed381770b7fe1c18ca9b仅报告推进，作者540/lint/type/正常build exit0、clean/全部停写；不自称密度或浏览器PASS。root核精确增量和报告后组合a044a58b11a758b0f70f8c6d210bda1ab97ee2e5，apps/packages/scripts/锁与作者最终生产零diff；b210组合正确build:e2e exit0。恢复后main/全部17树实时身份已核，三个历史dirty未变；原四probe SHA一致复制，正在同33复测，结果待验。即便浏览器通过仍需最终候选串行contracts/完整0cache根check及main直接回归，旧eb25门禁不能替代b038最终门禁。
+
+最终候选a044a58b同33实际全部普通PASS，82.803s/exit0、0unexpected/skip/flaky/errors[]，原29与同SHA四probe全部执行通过。真实纸张填充率桌面0.712294/手机0.716140、正文无出界；desktop top135.5在首屏。正常字号全文、FAQ键盘、样例resumes/jds计数0、六主导航/首页键盘、dirty取消/保存离开/主动续作与壳height900/812及模拟safe-area784均通过；模拟不冒充人工iOS。DOM P95 14.4ms≤100、warm PDF74ms≤250；原十五模板/真实PDF/9UX/未保存回归通过。root已看1440首屏及1280/390全页实际图，视觉通过；完整JSON/log/截图/probe保全temp/homepage-review/final，SHA确认后只移除未tracked临时spec，review clean。最终串行contracts:check已exit0，TURBO_FORCE完整根check正在执行；未裁决整体候选PASS/未合main。
