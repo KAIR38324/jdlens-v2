@@ -12,7 +12,7 @@
 - 原2.0冻结12APIs/107Schema/118fixtures/M0共327原件不变；获批CCR-13正式新增冻结2.1并行bundle（127Schema/19新增fixtures/API13）。未获新CCR不得编辑contracts/23冻结source authority；共享DTO显式对应生成版本，API无状态不存正文/Key/业务数据。
 - Next路由/layout/loading/config/build修改前读安装Next16指南。root/main只写集成，不写活跃作者树；作者主持文件/main只读，不自审/合并/启动依赖。每阶段fresh作者/新树；历史只读。
 
-## 1. 仓库与工作树（29棵）
+## 1. 仓库与工作树（30棵）
 
 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` / main。实时HEAD以Git为准；Task2生产merge ea7046d02cfc87640bc1b8e3745427bcacf8fcb2，主线门禁受测文档HEAD ce9828763760d03329f984f9ecf878eb445e46e3。私有origin `https://github.com/KAIR38324/jdlens-v2.git`，本轮未push。
 
@@ -29,7 +29,8 @@
 | ccr13-quality-review | codex/review-ccr13-quality / 8bff22e | Task1质量登记项关闭，clean停止 |
 | resume-assembly-client | codex/resume-assembly-client / 7805f6b | fresh Task2作者接受合入，clean停止 |
 | resume-assembly-domain | codex/resume-assembly-domain / 2569296 | fresh /root/resume_assembly_domain_author已派完整任务，独占新树/分支，install exit0，IN PROGRESS |
-| ccr13-domain-review | codex/review-ccr13-domain / e5b19cb | root专属新复审树，环境安装中，未跑Task3候选 |
+| ccr13-domain-review | codex/review-ccr13-domain / e5b19cb | root专属新复审树，install exit0/clean，仅ignored gate准备，未跑Task3候选 |
+| ccr13-domain-spec | codex/review-ccr13-domain-spec / ee5f7d0 | fresh独立规格树环境安装中，仅准备/未派审查 |
 | ccr13-client-review | codex/review-ccr13-client / 46ae31e | root；aeaa073完整0cache/六probe通过，clean只读 |
 | ccr13-client-spec | codex/review-ccr13-client-spec / 4826972 | fresh规格符合无A/B，report已main，clean停止 |
 | ccr13-client-quality | codex/review-ccr13-client-quality / 9c9328a | fresh质量六主题/四CLI阴性符合无A/B，report已main，clean停止 |
@@ -107,3 +108,5 @@ Task9独立测试作者只写三新增resume-assembly*.spec/报告，真实AS01�
 Task2验收提交2569296a764a6ed1cb2041a72aa1ae2242e4dcc9 clean后，新建/附着managed resume-assembly-domain（operation84a22e51已completed）；核精确HEAD/clean并显式设独占codex/resume-assembly-domain。Task3完整派工已指定唯一树/起点/写权/Conventional提交/停止点，offline冻结安装中。root只main运营记录/之后独占新复审树，不写活跃作者内容；fresh作者随后派工，不提前启动Task4–9，AS01–20仍NOT RUN。原27树与三dirty保留；新目录隐藏，不新增桌面过程文件夹。
 
 Task3 fresh作者/root/resume_assembly_domain_author已完整派工，作者offline冻结install exit0，精确2569296独占树；只写domain新模块/index/新tests/报告，独立审查与生产裁决分离。root新managed ccr13-domain-review已创建附着（operation1e6ee14e completed），核精确e5b19cb/clean并设codex/review-ccr13-domain；offline安装中，仅环境准备，spec/quality未派、候选未交，不PASS。
+
+Task3 root新review offline冻结install exit0/clean，ignored identity/gates仅PREPARED未运行；新managed独立spec树从ee5f7d0创建附着（operatione0cc1dca completed），核clean/精确HEAD并设codex/review-ccr13-domain-spec，offline安装中。作者仍纯领域实施，未交clean候选；不提前派spec/quality、不启动Task4。
