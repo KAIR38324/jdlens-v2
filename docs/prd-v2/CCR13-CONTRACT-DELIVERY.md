@@ -72,3 +72,18 @@ Task1 只交共享契约与有限可执行规格。assembly-invariants 是 fixtu
 - R1 再次完整运行 `pnpm --filter @jdlens/contracts run check`，exit 0：107/118 legacy、127/19 current、262 原合法 payload/events、17 tests、327 原工件 SHA 与显式正式 2.0 baseline 比较均实跑成功；无 skipped/failed tests。兼容差异仍仅原批准 4 项；required/enums/const/旧 headers 差异仍 0。
 - 返修提交后再次连续运行正式 generate 两次，每次 exit 0 且立即 Git status clean。`git diff --check` 成功；原源码/测试/2.0 工件相对 c77 的 diff 为零。之后只追加本 R1 报告并单独提交，交新 clean HEAD 后停写。
 - 没有扩测试主题、启动消费者/全仓门禁、实施冻结或创建另一 baseline。现有 2.1 baseline 仍为 candidate-not-frozen，独立规格/质量审核、精确冻结与集成结论仍由 /root 作出。
+
+## R2：提案身份与受控 2.1 发布机制
+
+2026-10-10，/root 只授权补登记的 proposalId 去重和可运行的受控 2.1 冻结路径。独立实现提交：`6fd481ad1ac1d0fbf73fe8cc6e2c44cc7c9cb7f8`，`fix(contracts): enforce proposal identities and controlled release approval`；来源为 R1 clean HEAD `0a25fef9f15a2c3c6cb235227743134fc4788053`。本 R2 没有改新旧 Schema/API 业务语义、获批 PRD/TRD、母版事实规则或其他包，没有开始 Task2。
+
+- proposalId：真实构造两个不同合法 allowedTarget，正例的两个不同 proposalId 通过；将第二个 ID 改成第一个时测试先实际失败，再为 validateComposeExchange 增加独立 proposalIds Set，修复后通过。原 targetId 去重与其他规则保留，不修改旧断言或 fixtures。
+- 冻结入口：`freeze:baseline --approve --version 2.1.0 --expected-candidate-sha256 <精确获审64位SHA>`。CLI 拒缺明确批准/版本/预期 SHA、错版本、哈希不符、未知/重复参数及任何已有正式基线/审批；审批前验证来源、candidate/工件一致性、闭集及原 327 哈希。2.0 没有可改写路径。README 提供完整 pnpm 命令，作者没有在真实树运行批准。
+- 精确身份：候选原件保留在原 candidate 路径。批准后创建独立 `baselines/jdlens-api.2.1.0.json` 与 `releases/2.1.0/approval.json`；registry 明示 frozen、正式 baseline/审批路径、获审 candidate SHA 与正式 baseline SHA。审批记录绑定时间、candidate、正式 baseline、artifact manifest、全部 152 个最终文件身份与来源指纹。发布只改状态/说明及审批元数据，Schema 原件不写；正式 baseline 除允许发布元数据外须与精确候选相等。
+- 冻结后的 generator：检测正式基线/审批/registry 或任何发布工件的 frozen 标记即进入共用 verifyFrozenRelease；验证正式基线与审批绑定、来源、每个获审文件、source/schema/fixture/release/baseline/OpenAPI 闭集及原 327 SHA，成功零写，漂移明确失败零重写。即使 formal/receipt 丢失并错误回退 registry 的 candidate 状态，剩余 frozen 标记也不能触发重生成。default check 仍串行执行旧校验和官方 2.0 比较，不以“跳过生成”代替验证。
+- 来源防线：固定 23 项指纹为 6 个获批权威文档、16 个完整契约脚本与 package.json 命令清单；包含新增 lifecycle、freeze CLI、generator wrapper、invariants 与所有验证控制。脚本目录额外文件也拒绝。批准产品 PRD SHA 仍是 R1 的 `fe6c80d752f62107314bb723be415c1d0042ee87c3dedff5aab16ccc854fedad`。
+- 隔离真实 CLI：新增 freeze.test.mjs，在受控 OS 临时复制树执行同一生产脚本，核批准正例、缺批准/错版本/缺 SHA/错 SHA/未知参数、重复批准拒绝、两次 frozen generate 不写、12 类来源/工件/审批/缺失/额外文件/受损冻结标记漂移失败零写，以及 candidate 工件漂移审批拒绝。原冻结 CLI 首次实跑为 2 绿/3 红，新增机制后 5 绿；脚本闭集、包命令来源及受损冻结标记的额外有限阴性也分别先红再修复为绿。
+- 最终实跑：`pnpm --filter @jdlens/contracts run check` exit 0；23 passed、0 failed/skipped/cancelled（18 契约 + 5 隔离冻结 tests），原 107 Schema/118 fixtures、新 127/19、262 原合法 payload/events、327 原字节哈希和正式 2.0 baseline 比较全部执行。仍仅原批准 4 项兼容增量，required/enums/const/旧 headers 差异为零。相对 R1 递归去除来源哈希注解后，127 Schema、OpenAPI 和候选 baseline 语义精确相同；本次连带工件变化只有来源/派生哈希。
+- 实现提交后真实连续 generate 两次，每次 exit 0 且 Git clean；文件边界与 git diff --check 成功。真实树 formal baseline 与 approval 文件都不存在，当前仍是 candidate-not-frozen，精确 candidate SHA 为 `8c8f12e05ac30824185fa806c39b3b221bf215a1788f4e24f0fafb6aa2c81d09`。
+
+冻结机制已可审查；真实 2.1 批准命令仍待 /root 对精确 R1/R2 候选完成规格、fresh 质量和门禁后另行授权。作者只交 clean candidate 并停写，没有自行裁决 PASS、实际冻结、合并、push 或启动其他消费者。
