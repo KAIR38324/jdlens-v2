@@ -11,7 +11,7 @@
 
 ---
 
-状态：**CCR APPROVED / Tasks1/2 PASS、合main且主线门禁通过；Task3候选PASS/REVIEWED，待合并及实际main门禁，Tasks4–9尚未启动**。产品流程与CCR-13已于2026-10-10获产品负责人明确批准。Task1精确作者4ae0034，正式冻结df05f70/main9f9bc40，独立规格/质量/根门禁及main串行五阶段0cache已通过，详见CCR13-CONTRACT-INTEGRATION-REVIEW。Task2 fresh作者独占resume-assembly-client，从已验证main bf5d36a启动；准确任务见CCR13-CLIENT-IMPLEMENTATION-PROMPT。Task3作者f087e73、fresh规格22cf178/质量59fa5ee与root五探针/全仓0cache核证已收口；安全同义误杀B01及后续真实AI核心门槛见CCR13-DOMAIN-INTEGRATION-REVIEW。正式字段、版本策略与目录布局以冻结manifest为准，不据计划手写共享DTO。已完成旧QA/UX/首页验收不重新深审；AS01–20新用户流程仍NOT RUN。
+状态：**CCR APPROVED / Tasks1–3 PASS/REVIEWED/MERGED且真实主线完整零缓存门禁通过，放行Task4，Tasks4–9尚未启动**。产品流程与CCR-13已于2026-10-10获产品负责人明确批准。Task1精确作者4ae0034，正式冻结df05f70/main9f9bc40，详见CCR13-CONTRACT-INTEGRATION-REVIEW。Task2作者7805f6b/main受测ce98287已验收。Task3作者f087e73、fresh规格22cf178/质量59fa5ee与root五探针/全仓0cache核证已收口；main merge92eb4c9/受测922d950完整contracts86.246s、根check525.070s全exit0/五phase0cached、sourceidentity符合。安全同义误杀B01及后续真实AI核心门槛见CCR13-DOMAIN-INTEGRATION-REVIEW。正式字段、版本策略与目录布局以冻结manifest为准，不据计划手写共享DTO。已完成旧QA/UX/首页验收不重新深审；AS01–20新用户流程仍NOT RUN。
 
 ## 0. 输入、工作树与停止点
 

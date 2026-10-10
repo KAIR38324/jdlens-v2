@@ -1,6 +1,6 @@
 # CCR-13 Task3 集成复审
 
-状态：候选 PASS / REVIEWED / MERGED。root 已完成完整源码读取、有限独立实证、候选全仓零缓存门禁及两 fresh 审查核证；有限范围内未发现未关闭 A。精确作者 f087e73 已本地合入 main，实际主线门禁通过后才放行 Task4。本报告不是完整新功能验收。
+状态：PASS / REVIEWED / MERGED / 实际主线验收通过。root 已完成完整源码读取、有限独立实证、候选全仓零缓存门禁及两 fresh 审查核证；有限范围内未发现未关闭 A。精确作者 f087e73 已本地合入 main，真实主线完整零缓存门禁通过，放行 Task4。本报告不是完整新功能验收；停止 Task3 深审。
 
 ## 精确范围
 
@@ -36,4 +36,6 @@ summary空串仍保留事实，正式target/proposal原文min1只开放非空已
 
 root核main/作者clean、精确HEAD后实际no-ff合并92eb4c90b35d013c6add6c96e3ec7ebfd57216de。first-parent只有3许可domain源+作者报告，对受测root faa7f93的apps/packages/scripts/锁/根配置零diff，没有合入复审副本或build产物。
 
-剩余：真实main串行contracts/完整强制零缓存check及身份门禁。AS01–20、UI入口、自动保存/IndexedDB/CAS、真实API13/Provider、PDF/浏览器均NOT RUN。没有push、部署或Release。
+真实main受测922d950fdbb6e3aa4e4e2cd0c4d222d0bd4ef083，session69366完成exit0。串行contracts完整27项exit0/86.246s→TURBO_FORCE全仓check exit0/525.070s→身份exit0，五阶段9/16/17/9/8全0cached、正常Web19页/domain261/Web540/API112及67契约/原local156等通过。111旧生成SHA different0、a289正式冻结tree/全树clean、受测main对独立faa7f93生产源码零diff。主仓temp/resume-assembly-main/task3/main-gates的完整logs/results/identity/tested-head/summary.json保全，实际parser断言上述身份与缓存；后续集成文档提交不改生产，不重跑已关闭项。
+
+放行从最新已验证main新建Task4作者/独占树。AS01–20、UI入口、自动保存/IndexedDB/CAS、真实API13/Provider、PDF/浏览器均NOT RUN，完整新功能未交付。没有push、部署或Release。
