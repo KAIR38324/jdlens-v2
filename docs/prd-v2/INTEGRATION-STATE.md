@@ -19,7 +19,7 @@
 - 旧 `C:/Users/KAIR/Desktop/JDLENS`、`JDLENS项目` 只保留资料，不作为 V2 实现来源。
 - 本轮持续 goal：整体 UX 生硬、页面跳转僵硬和画面跳动，专项优化，克制而优雅；**COMPLETE / 2026-10-10达到本机合成试用门槛**。中文结果见UX-POLISH-TRIAL-ACCEPTANCE.md。原全项目 QA goal 亦已达到本地合成试用门槛并完成，不重启已关闭QA/UX审查。
 
-## 2. 当前工作树与所有权（15 棵）
+## 2. 当前工作树与所有权（17 棵）
 
 桌面 23 棵已完成过程树于 2026-10-09 经用户授权移除；分支/tag 和 ignored 证据保全。详见 WORKTREE-CLEANUP-2026-10-09.md；564 份证据 112.44MiB 与 Git bundle62.14MiB 在主仓 temp/worktree-cleanup-20261009。三个历史 dirty 树原样保留。
 
@@ -27,7 +27,9 @@
 
 | 工作树 | 分支 / HEAD | 当前所有权与状态 |
 |---|---|---|
-| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / a68ee8c之后记录 | 最终串行contracts/完整0cache/181项/正常构建PASS，源码clean，UX完成 |
+| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 5902e14之后主持记录 | 已完成原QA/UX；当前只主持首页有限改进 |
+| homepage-showcase | codex/homepage-showcase / 5902e14 | ux_polish_author新事项专属；起点clean，首页候选进行中 |
+| homepage-review | codex/review-homepage-showcase / 5902e14 | root独立复审专属；起点clean，3100/4010浏览器所有权 |
 | ux-polish | codex/ux-polish / 7c6af18 | 独立PASS并已合入；clean/停写/历史只读 |
 | ux-stability-tests | codex/ux-stability-tests / 3b8bd3b | 独立PASS并已合入；clean/停写/历史只读 |
 | ux-polish-review | codex/review-ux-polish / 731f167 | root精确组合全部独立复审完成；clean/历史只读，ignored证据保留 |
@@ -122,7 +124,7 @@ R3主线首轮完整 Chromium 实际已结束：受测2fe1b8d（生产6e1dbb）�
 - contracts:check的check含generate（删除/重写冻结生成目录后检查），必须与pnpm run check/API/浏览器消费者串行；不能误视为纯只读任务并行。2026-10-10 root一次并行编排导致短暂Schema缺失，原日志保全、串行完整重跑通过，未改生产或断言。
 - 所有固定浏览器使用现有production harness，1worker/retry0/默认60s；不加skip/xfail/timeout掩盖故障。测试生成旧M4 tracked PNG/perf时先保全新证据，再精确恢复旧跟踪文件；不得复原他人dirty。
 - 长期本地trial API启动曾被自动审批审查拒绝，仅返回blocked by policy、无具体原因；没有换命令路径绕过，不能当项目A或声称已启动。当前3103/4012无已确认长期监听。
-- 桌面 `C:/Users/KAIR/Desktop/启动 JDLens V2.cmd` 调主仓scripts/start-local-trial.ps1，用户自行双击；静态PS解析通过，实际启动NOT RUN。启动127.0.0.1:4012 API/3103正常Web，隐藏窗口，检查健康后开设置页；不停止未知占端进程、不填Key、不调用模型。
+- 桌面cmd调用主仓scripts/start-local-trial.ps1，用户实际启动日志已核：2026-10-10 07:39本地Web3103 Ready360ms/API4012子进程启动，API于07:47退出1073807364，当前无四端口Listen，退出原因未确认，不能称长期启动PASS。两条就绪路径实际均打开设置页，用户澄清问题为首页入口/简历展示弱；新首页事项只改目标URL，不扩展进程或配置诊断。
 - 用户启动后设置→API服务覆盖http://127.0.0.1:4012→保存覆盖→检查服务健康。UX主线更新后须正常production build再试，不能保留mock E2E构建给用户。
 - Codex新窗口配置加载已单独自检：本地config.toml及global-state JSON解析正常；2026-10-09 22:35启动的当前进程本轮至少46次config/read成功/未见错误，未有cloudflare_challenge，但当前durable远端WebSocket反复1006/open_timeout。旧会话曾有403/cloudflare_challenge。安装程序源码确认报错为远端账号workspace settings/policy发送门禁，不是本地项目配置；当前没有捕获该报错的独一请求，不能把旧403当本次已确认唯一根因。保存的workspace roots及四个trusted project paths均实际存在，活动项目元数据仍为旧JDLENS，只核路径存在未读旧代码，后续需选V2。已告知重试/同账号网页验证/重新打开；未改配置、登录或缓存，不纳入UX业务缺陷，不宣称Codex已修复。
 
@@ -137,3 +139,7 @@ R3主线首轮完整 Chromium 实际已结束：受测2fe1b8d（生产6e1dbb）�
 ## 8. 本次快照整理说明
 
 2026-10-09 root完整恢复原203KB+状态和全部15树，完成测试候选源码/JSON/截图审阅及独立基线重放后，将旧全文原样复制为归档，本文收敛为当前状态、所有权、真实门禁、治理和下一步。未删除旧证据、分支/tag、报告或治理；不改生产/旧tests/契约，不宣布UX完成。
+
+## 9. 当前新事项：首页入口与简历展示
+
+2026-10-10用户明确首页入口存在感弱、简历展示信息少。新事项IN PROGRESS；唯一执行范围与门槛见HOMEPAGE-SHOWCASE-PLAN.md。原QA/UX保持COMPLETE。两新managed树从5902e14建立并附着，已分别创建专属分支；全部17树HEAD/status已核，三个原dirty未动。作者独占homepage-showcase，root独占homepage-review和main主持记录；作者交clean候选后停止，root独立三视口/JS-off/a11y/导航未保存确认/直接编辑PDF回归及门禁裁决，再本地合入并main重放。不得push/发布。
