@@ -79,12 +79,12 @@ export function sampleResumeContent(): ResumeContent {
     { itemId: "sample-skill-2", title: "工程与质量", subtitle: "组件设计 · Vitest · Playwright · 可访问性", bullets: [] },
     { itemId: "sample-skill-3", title: "协作与交付", subtitle: "需求拆解 · 接口协作 · Git · 技术文档", bullets: [] },
   );
-  content.languages.push({
+  content.languages = [{
     itemId: "sample-language-1",
     title: "英语",
     subtitle: "技术文档阅读与书面沟通",
     bullets: ["阅读框架文档、版本说明与问题讨论，能够整理英文复现步骤，并结合示例验证技术方案。"],
-  });
+  }];
   return content;
 }
 
