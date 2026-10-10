@@ -20,7 +20,7 @@
 
 | 工作树 | 分支 / HEAD | 所有权与状态 |
 |---|---|---|
-| 主仓 | main / 8aff7ac之后文档 | root；Task2已合且main gate完整通过 |
+| 主仓 | main / bee3b17之后集成记录 | root；Task2已合且main gate完整通过 |
 | resume-assembly-plan | codex/resume-assembly-plan / d79d35f | root规格/计划，clean停止 |
 | resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | 独立调查完成，clean只读 |
 | resume-assembly-contract | codex/resume-assembly-contract / 4ae0034 | Task1作者已接受合入，clean停止 |
@@ -28,7 +28,7 @@
 | ccr13-spec-review | codex/review-ccr13-spec / ab0f23f | Task1规格完成，clean停止 |
 | ccr13-quality-review | codex/review-ccr13-quality / 8bff22e | Task1质量登记项关闭，clean停止 |
 | resume-assembly-client | codex/resume-assembly-client / 7805f6b | fresh Task2作者接受合入，clean停止 |
-| resume-assembly-domain | codex/resume-assembly-domain / 2569296 | fresh /root/resume_assembly_domain_author已派完整任务，独占新树/分支，install exit0，IN PROGRESS |
+| resume-assembly-domain | codex/resume-assembly-domain / 2569296 | fresh /root/resume_assembly_domain_author；仅domain三路径tracked/untracked实施中，IN PROGRESS，未交clean候选 |
 | ccr13-domain-review | codex/review-ccr13-domain / e5b19cb | root专属新复审树，install exit0/clean，仅ignored gate准备，未跑Task3候选 |
 | ccr13-domain-spec | codex/review-ccr13-domain-spec / ee5f7d0 | fresh独立规格树install29.5s exit0/clean，仅准备/未派审查 |
 | ccr13-domain-quality | codex/review-ccr13-domain-quality / fa6cdb4 | fresh独立质量树install31.6s exit0/clean，仅准备/未派审查 |
@@ -84,7 +84,7 @@ main merge997e58a+freeze cherry→9f9bc406652019ac11aaf933171a37af9168c402，实
 
 ## 5. 后续任务与有限门槛
 
-九项计划 docs/plans/2026-10-10-resume-assembly-implementation.md；具体CCR13-<名称>-IMPLEMENTATION-PROMPT.md为CONTRACT/CLIENT/DOMAIN/DATA/ASSET/ASSEMBLY-UI/DIRECTION-API/AI-UI/QA。Tasks3–9和对应SPEC-REVIEW-PROMPT/QUALITY-REVIEW-PROMPT均PREPARED/NOT STARTED。给新作者全文、唯一树/分支/精确HEAD/写权/必读/有限验收/停写；不是独占仓库、不回滚别人。Task3只domain新模块/index/自有test/报告；必要改旧工具先root理由裁决。
+九项计划 docs/plans/2026-10-10-resume-assembly-implementation.md；具体CCR13-<名称>-IMPLEMENTATION-PROMPT.md为CONTRACT/CLIENT/DOMAIN/DATA/ASSET/ASSEMBLY-UI/DIRECTION-API/AI-UI/QA。Task3作者IN PROGRESS、规格/质量仅PREPARED；Tasks4–9和对应复审均PREPARED/NOT STARTED。给新作者全文、唯一树/分支/精确HEAD/写权/必读/有限验收/停写；不是独占仓库、不回滚别人。Task3只domain新模块/index/自有test/报告；必要改旧工具先root理由裁决。
 
 Task3完整card筛选/作用域歧义/clone/隐藏可见/source3→snapshot0映射，originalText/目标/证据与固定snapshot绑定、先全验证再应用。仅保留旧数字不能放行新指标/单位/方向/日期/组织/岗位/资格/保证；有限技术/销售正控、明确阴性，不无限词表。Task4 source查在TX内/AbortSignal取消未完成TX/CAS/稳定ID/重试/手动编辑保护/旧checksum-first+新2.1闭集/关系/原子恢复。后续不伪Custom为mother/按parent猜类型、不改模板/purepaginate、不锁死人工内容。
 
@@ -117,3 +117,5 @@ Task3作者已实际核树/完整必读，确认custom按正式/customSections/<
 Task3四棵新树环境全部已完成/clean（作者及root安装exit0，spec29.5s/quality31.6s exit0），没有pending managed创建或root exec。main c0b1d7a实核全部31树branch/HEAD/status并保全temp/ccr13-domain-main/worktrees-before.json与branches-before.txt，只有原三历史dirty，作者当时尚未写tracked内容。Task3作者active实施；spec/quality仅准备不得自动派，root候选/主线脚本未运行。
 
 root已准备RESUME-ASSEMBLY-TRACEABILITY-MATRIX.md，逐AS01–20列真实流程/断言/计划证据，全部NOT RUN；不把Task1/2门禁或Task3作者8例核心绿当用户流程通过。Task9作者后续按实际test/head/raw结果补证，root裁决；新功能仍未交付。Task3作者实报模块缺失红exit1、核心8/8绿exit0，仅候选输入且未交提交；正在有限阴性/包门禁，并已要求正式rewrite fixture正控保持可用，未知同义误杀须明确限制，不无限词表。
+
+2026-10-10本次恢复：完整AGENTS/本文/主持手册已读，实核main bee3b17 clean与全部31树branch/HEAD/status；只有原三历史dirty及活跃Task3作者三许可domain路径实施，其他树clean。作者报告实际正式rewrite fixture红与问句升格漏洞红后有限修正56/56绿，后续summary/custom扩展64/65，首次typecheck exit2已保全并按生成tuple/locator边界修正；均是作者证据、未交付/未独立审查，不PASS。root核正式AllowedTarget/Proposal originalText min1与ResumeContent summary min0及批准PRD，准许空summary如实留在snapshot但不生成可改target；只有已有非空文本可表达，不伪造原文/方向事实，不改冻结定义。正式bullet min1空串应拒绝；合法空details同样不开放空原文target。无可改目标须明确AI不可改并保留主动事实生成入口，不自动伪装成功。该有限实现边界需作者测试/报告与独立复核，Task4仍不启动。
