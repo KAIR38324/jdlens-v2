@@ -11,7 +11,7 @@
 
 ---
 
-状态：**CCR APPROVED / Task1 PASS、正式2.1冻结并合main、主线门禁通过；Task2 PASS/REVIEWED/MERGED且主线门禁通过，Tasks3–9尚未启动**。产品流程与CCR-13已于2026-10-10获产品负责人明确批准。Task1精确作者4ae0034，正式冻结df05f70/main9f9bc40，独立规格/质量/根门禁及main串行五阶段0cache已通过，详见CCR13-CONTRACT-INTEGRATION-REVIEW。Task2 fresh作者独占resume-assembly-client，从已验证main bf5d36a启动；准确任务见CCR13-CLIENT-IMPLEMENTATION-PROMPT。正式字段、版本策略与目录布局以冻结manifest为准，不据计划手写共享DTO。已完成旧QA/UX/首页验收不重新深审；AS01–20新用户流程仍NOT RUN。
+状态：**CCR APPROVED / Task1 PASS、正式2.1冻结并合main、主线门禁通过；Task2 PASS/REVIEWED/MERGED且主线门禁通过，Task3 IN PROGRESS，Tasks4–9尚未启动**。产品流程与CCR-13已于2026-10-10获产品负责人明确批准。Task1精确作者4ae0034，正式冻结df05f70/main9f9bc40，独立规格/质量/根门禁及main串行五阶段0cache已通过，详见CCR13-CONTRACT-INTEGRATION-REVIEW。Task2 fresh作者独占resume-assembly-client，从已验证main bf5d36a启动；准确任务见CCR13-CLIENT-IMPLEMENTATION-PROMPT。正式字段、版本策略与目录布局以冻结manifest为准，不据计划手写共享DTO。已完成旧QA/UX/首页验收不重新深审；AS01–20新用户流程仍NOT RUN。
 
 ## 0. 输入、工作树与停止点
 
