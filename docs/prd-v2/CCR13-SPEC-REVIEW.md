@@ -2,7 +2,7 @@
 
 日期：2026-10-10。审查者：`/root/ccr13_spec_review`。角色：第一道独立规格审查，不是契约作者或集成裁决者。
 
-**最新停止点见第 7 节：R1/R2 有限复核符合；I-01 与 B-01 已收口，I-02 工具机制已验证，真实正式冻结仍由 root 执行。** 第 1–6 节保留首轮候选与当时 dirty 状态的历史证据，不表示它们仍是当前停止点。
+**最新停止点见第 8 节：R3 定向元数据/规格复核符合；R3 质量机制阴性仍由原独立质量审查者复核，真实正式冻结仍由 root 验收后执行。** 第 1–7 节保留首轮与 R1/R2 当时状态的历史证据，不表示它们仍是当前停止点。
 
 **有限结论：受审候选的实体/API/兼容规格符合 Task1，未发现新的 A 类核心规格阻塞；建议进入已登记项收口与主持验收。** 一项 B 类 fixture 校验一致性观察见第 3 节。产品文档哈希同步与受控正式冻结分别是第 4 节的待完成集成步骤。本报告不宣布全项目 PASS、功能完成、契约冻结或合并许可。
 
@@ -127,3 +127,27 @@ NOT RUN：根 check、消费者生成/包测试/生产 build、真实 API route/
 NOT RUN：第 5 节后续 Tasks/根门禁/消费者/UI/真实业务持久化范围依然未跑；未跑真实契约树正式 freeze、未写真实审批记录。root 另行提供的门禁与独立 CLI 结果只用于对账，本表全为本树实际结果。旧 8 组探针作为已完成首轮证据沿用，未标作本轮重跑。
 
 本轮报告独立 Conventional Commit 后以 clean HEAD 停写，准确提交 hash 由交付消息及报告 `git log -1` 提供。原 131 dirty 已按 root 授权保全/精确恢复，并已由精确作者 R2 组合替代；没有待提交 generated diff。只有 root 能接受精确候选、执行真实正式冻结、记录全项目 PASS 或合并主线。
+
+## 8. R3 仅元数据/规格定向复核（2026-10-10）
+
+**有限建议：精确 R3 候选的完整 registry 快照绑定、源指纹及契约业务语义保全符合本次定向规格要求。** 本轮没有重开已完成的实体/API 规格深审或首轮 8 组、R1/R2 27 条探针；R3 的质量 A/B 机制阴性由原质量审查者另行复核。本结论不替代该质量结论、root 门禁或正式冻结，不宣布全项目 PASS。
+
+- 作者 clean HEAD：`4ae0034f57b61117a844f7f5f97cf9d554ab8574`；R3 实现：`ee418d69de4b655264eecb409fd822ed16db8f55`；对比 R2：`ea286f955669e0cee3cfa494683371b8cc155b56`。
+- 从本树 `7e6c6e68884fd6c78224360ee658a8e669b18fe1` clean 出发，按 root 本轮明确授权执行精确 `git merge --no-ff 4ae0034f57b61117a844f7f5f97cf9d554ab8574 -m "chore(review): compose CCR13 R3 specification candidate"`；组合 HEAD 为 `f9680291da953113725084e6fa24441089cb9c05`，clean，`packages/contracts` 与作者零 diff。
+- candidate baseline 实际 SHA-256：`ea1c33d4005d829867ed46057f3e8595957f6683a2d8cb85688008f921fe36ed`，与 root 派工精确值一致。
+- 已读 R3 delivery 和全部四个实际代码/测试差异：`generate-current.mjs`、`lint-current.mjs`、`release-lifecycle.mjs`、`freeze.test.mjs`。generator 将同次完整 manifest 深拷贝为 baseline.candidateRegistry；lifecycle 对 candidate/frozen registry 做完整对象相等比较，lint 共用候选校验；部分写入机制的源差异已读，但本轮未运行故障注入或裁定其质量关闭。
+
+独立 ignored `r3-metadata-evidence.mjs` 使用实际文件与 R2 Git 原件比较：新增 candidateRegistry 与完整当前 manifest、R2 原 manifest 深度相等；当前 manifest bytes 也与 R2 完全相等，因此版本路径/集合、操作闭集、request/result/responseVersion/supportedResponseVersions、catalog/身份政策均无额外增量。完整 candidate baseline 仅去除允许的三种源 hash map 和新增 candidateRegistry 后与 R2 深度相等；127 个实际 Schema、完整 OpenAPI 和 fixture manifest 也逐对象无业务语义变化。
+
+源集合仍精确 23 项，各实际文件 SHA 与候选一致；获批 PRD SHA 仍为 `fe6c80d752f62107314bb723be415c1d0042ee87c3dedff5aab16ccc854fedad`。旧 2.0 artifact manifest bytes 与 R2 相等，其 327 个原工件实际 SHA 全部匹配；current release manifest 的全部实际文件 hash 亦匹配。真实树正式 2.1 baseline/approval 始终不存在，未创建冻结记录。
+
+| 本轮真实命令 / 核验 | 结果 |
+|---|---|
+| `pnpm exec node temp/ccr13-spec-review/r3-metadata-evidence.mjs capture/first/second` | 三次均 exit0；精确 candidate/PRD SHA、registry 全相等、127 Schema/API/其他 baseline 语义保全、23 源/327 旧工件真实 hash；每次检查 clean 及 contracts 对作者零 diff。结果 `r3-metadata-capture.json`、`r3-metadata-first.json`、`r3-metadata-second.json`。 |
+| `pnpm exec node packages/contracts/scripts/lint-current.mjs` | exit0；127 Schema、API13 JSON-only、327 原 hash 与所有旧 HTTP 操作保全、完整 candidate registry 相等。日志 `r3-current-lint.log`。 |
+| `pnpm --filter @jdlens/contracts run generate` 连续两次串行 | 均 exit0，151 个 current 输出 SHA 与生成前完全相等，每次 `git status --short` 为空，candidate SHA 保持精确值。日志 `r3-generate-first.log`、`r3-generate-second.log`；初始 SHA 清单 `r3-generation-before.json`。 |
+| `git diff --check`；组合 contracts 对精确作者 | exit0；零 diff。除明确授权组合之外，仅本文为自主 tracked 写入，证据全部 ignored。 |
+
+NOT RUN：本轮完整 contracts check/根 check、既有 8/27 探针重跑、注册表篡改/receipt 改 hash/ENOSPC/EEXIST 等机制阴性与故障注入、消费者/UI/后续 Tasks、真实 freeze。作者/root 的完整 check 与阴性证据只用于对账，没有冒充本树实跑；原质量审查者按 root 派工另行复核 R3 机制。
+
+本轮仅追加本文并独立 Conventional Commit，以 clean 报告 HEAD 停写交回 root；精确提交见交付消息/报告 `git log -1`。不写 main/state/锁/真实审批，不碰其他树，不合主线或 push；正式冻结仍须 root 完成质量与门禁并接受精确候选后执行。
