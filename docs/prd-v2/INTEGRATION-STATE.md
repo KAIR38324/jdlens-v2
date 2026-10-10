@@ -143,3 +143,5 @@ R3主线首轮完整 Chromium 实际已结束：受测2fe1b8d（生产6e1dbb）�
 ## 9. 当前新事项：首页入口与简历展示
 
 2026-10-10用户明确首页入口存在感弱、简历展示信息少。新事项IN PROGRESS；唯一执行范围与门槛见HOMEPAGE-SHOWCASE-PLAN.md。原QA/UX保持COMPLETE。两新managed树从5902e14建立并附着，已分别创建专属分支；全部17树HEAD/status已核，三个原dirty未动。作者独占homepage-showcase，root独占homepage-review和main主持记录；作者交clean候选后停止，root独立三视口/JS-off/a11y/导航未保存确认/直接编辑PDF回归及门禁裁决，再本地合入并main重放。不得push/发布。
+
+root独立原首页基线：review5902e14冻结离线install/build:e2e exit0，原Landing三视口axe/横溢/截图、键盘、reduce、JS-off共6项全部PASS（11.9s）；真实1440全页图显示Hero约y607结束、简历约y787开始，样例微小且下半页大片空白，工程绿不代替设计达标。源码确认脚本两处开设置页，工作台品牌返回主页但无明确首页文字且手机隐藏。证据保全review树temp/homepage-baseline（日志/JSON/三图），端口已释放；作者正在新树非browser实现，尚无可审候选。追加有限privacy原则一句与原临时透传矩阵一致，详情计划；不重启旧QA。
