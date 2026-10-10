@@ -19,7 +19,7 @@
 - 旧 `C:/Users/KAIR/Desktop/JDLENS`、`JDLENS项目` 只保留资料，不作为 V2 实现来源。
 - 本轮持续 goal：整体 UX 生硬、页面跳转僵硬和画面跳动，专项优化，克制而优雅；**COMPLETE / 2026-10-10达到本机合成试用门槛**。中文结果见UX-POLISH-TRIAL-ACCEPTANCE.md。原全项目 QA goal 亦已达到本地合成试用门槛并完成，不重启已关闭QA/UX审查。
 
-## 2. 当前工作树与所有权（22 棵）
+## 2. 当前工作树与所有权（23 棵）
 
 桌面 23 棵已完成过程树于 2026-10-09 经用户授权移除；分支/tag 和 ignored 证据保全。详见 WORKTREE-CLEANUP-2026-10-09.md；564 份证据 112.44MiB 与 Git bundle62.14MiB 在主仓 temp/worktree-cleanup-20261009。三个历史 dirty 树原样保留。
 
@@ -30,9 +30,10 @@
 | 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / cc16b70之后主持记录 | 首页/QA/UX保持COMPLETE；已同步GitHub，主持新功能记录 |
 | resume-assembly-plan | codex/resume-assembly-plan / d79d35f | root独占规格/CCR/计划，文档已合main；clean/停止写入，无生产改动 |
 | resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | /root/resume_assembly_contract_audit有限只读调查已完成，报告已合main；clean/停止，不改生产/契约/测试 |
-| resume-assembly-contract | codex/resume-assembly-contract / c77f865 | /root/resume_assembly_contract_author已交Task1 clean候选并停写；待独立复审，不自审/合并/推送 |
+| resume-assembly-contract | codex/resume-assembly-contract / c77f865之后R1 | /root/resume_assembly_contract_author仅已登记PRD源哈希同步返修；不改Schema语义，不自审/合并/推送 |
 | resume-assembly-review | codex/review-resume-assembly / 7300cd0 | root独占集成门禁，候选contract check exit0/旧327指纹相同；current源哈希同步产生本轮dirty，证据已保全，尚未PASS |
 | ccr13-spec-review | codex/review-ccr13-spec / 61877fb | /root/ccr13_spec_review独占规格复审与自有报告；契约/生产/测试只读，不自行修复或裁决/合并 |
+| ccr13-quality-review | codex/review-ccr13-quality / 9ef1c9b起点 | 已附着/核clean/设分支；冻结offline安装中，仅准备，质量审查者未启动 |
 | homepage-showcase | codex/homepage-showcase / fa4e7dd8 | 有限样例生产b038174；独立PASS并合入，clean/停写/历史只读 |
 | homepage-review | codex/review-homepage-showcase / a044a58b | root独立PASS / REVIEWED；33浏览器/视觉/契约/完整0cache通过，clean/历史只读，ignored证据保留 |
 | ux-polish | codex/ux-polish / 7c6af18 | 独立PASS并已合入；clean/停写/历史只读 |
@@ -209,3 +210,5 @@ root已在review树实际运行旧契约lint/validate/显式官方baseline break
 Task1作者clean候选c77f865202840f2c7cd22fe67f0328586c8480da（契约实现0c6a9f7）已交且停写。root实核HEAD/status、完整读63行报告与文件范围；仅170份获批契约/authority增量及独立报告，禁区无变。作者最终contracts check为旧107/118、current127/19、17 tests、原262payload/events、显式官方2.0比较；两次提交后generate均clean，均仅作者证据。root仅在spec树组合→61877fbf07d4a81277decbed66e4df44d3eb6a8f，核clean与作者contracts零diff，已派独立规格审查者，写权仅自有报告；第一道规格审查尚未结束，质量/root门禁未开始，2.1未冻结/main生产未合入。Task3纯领域完整文本CCR13-DOMAIN-IMPLEMENTATION-PROMPT.md亦PREPARED/NOT STARTED，不提前启动依赖任务。
 
 root在独占review树同步最新主持输入并组合精确作者→7300cd07d73fdbaf2b7c338e4cb6e4c6370094a9，串行完整contracts check实际exit0（17tests/旧107+118/current127+19/262/官方baseline），327旧产物与预先独立指纹different0。日志、哈希结果与源哈希同步patch保全temp/resume-assembly-review。检查后current生成产物有本轮可解释dirty：root6d7586f给RESUME-ASSEMBLY-PRD补主动隐藏勾选可见规则后，该文件hash与作者a5起点不同；Schema语义不变，需在作者后续有限返修同步已批文档并重生成。已通知spec审查者统一登记，不自修作者树，不以check exit0掩盖组合生成漂移；独立规格审查仍进行中，质量/root最终/main门禁和正式2.1冻结未完成。
+
+spec审查者独立同完整check亦exit0并复现131份current源哈希/连带hash drift，按只读派工保留未提交生成diff，不擅自restore。root已将唯一登记同步项返契约作者R1，显式允许本树精确restore main6d7586f的RESUME-ASSEMBLY-PRD文件并正式重生成/独立提交，不扩大Schema语义或编辑root运营记录；一次spec语义审查继续原c77，待R1精确复核，不自批冻结。另从main9ef1c9b新建managed质量树并核精确起点/clean/独占分支；仅环境准备，不提前启动质量审查或Task2。全部新树隐藏目录，未新建桌面过程文件夹。
