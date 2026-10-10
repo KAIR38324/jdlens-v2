@@ -14,7 +14,7 @@
 2. 保留不可变旧V1 schema/index定义；新增Dexie版本与customResumes集合，不重写旧实体ID/版本/正文。旧数据库已打开/升级失败有明确可恢复错误。使用现taskStates新kind=assemblyTask及严格generated payload，不建第二task表/私有持久DTO。
 3. 把CustomResume与必要Application新可选字段纳入collection/type/schema分发，显式支持已批版本，未知实体/包版本拒绝。包版本与实体版本分开；升级旧Application以使用新引用时元数据版本处理须明确，不能把新字段塞进仍按2.0严格验证的实体。保留真正旧合法实体不批改版本。
 4. taskId/resultId首次任务稳定，草稿允许未填完整；source母版/full本地捕获快照与selected原文snapshot独立clone；选择/方向变化推进inputRevision及请求失效，恢复时不混用两个revision。取消/失效/已过期request不能提交；AI截断或未验证结果不能成为完整资产。
-5. 原子提交helper复用既有gateway架构，在同一Dexie事务校验task状态/请求身份/CAS、来源仍存在及更新处理、完整结果，创建稳定ID资产、搜索索引、task completed/commit。来源检查不能放在事务外后凭旧读写入。任何步骤throw全部回滚，保留可重试草稿/已验证结果；不要求新增Activity审计，更不能伪装旧assetType。
+5. 原子提交helper复用既有gateway架构，在同一Dexie事务校验task状态/请求身份/CAS、来源仍存在及更新处理、完整结果，创建稳定ID资产、搜索索引、task completed/commit。来源检查不能放在事务外后凭旧读写入。提交可接收非持久化AbortSignal：输入变更/取消发生于保存事务尚未完成时须使该事务回滚，不仅将下一笔任务revision更新排队等待旧保存完成；事务结束释放监听。任何步骤throw全部回滚，保留可重试草稿/已验证结果；不要求新增Activity审计，更不能伪装旧assetType。
 6. 对来源更新提供明确继续原快照或重载重选的调用决策，事务内绑定用户已确认的当前source revision；更新/删除race要拒绝，不偷用最新母版或默默混合。默认来源选择排除归档，归档与保存期间来源变化有明确处理。
 7. 注入并行同task提交、重复完成/刷新重试/连点只得一份；不同任务同名可得两份。已成功后再编辑的内容不能被迟到提交重写，任务终态不能倒退。注入中途失败/QuotaExceeded/无source/陈旧task与重试，证明资产/索引/终态无半套，保存失败不丢草稿。
 8. 备份按包版本选择Schema、集合/文件闭集、count/hash/checksum/依赖检查。旧2.0原始字节/闭集/签名先验证，通过后才在内存补customResumes=[]；不得先normalize再重新计算旧checksum把损坏包变合法。新版2.1包含新集合且允许真正旧2.0实体。旧客户端明确拒未知格式；任务/Key/vendor临时响应不进业务备份。
