@@ -9,7 +9,7 @@
 - 压缩/恢复：进入 `C:/Users/KAIR/Desktop/JDLENS-V2`，完整读 AGENTS/本文；核对 main HEAD/status、git worktree list、git branch -vv、每棵树 status/HEAD；先对账，再续最后检查点。历史详细证据按所需里程碑读取归档和独立报告，不重复已关闭审查。
 - 未提交工作是进行中；交付摘要只是候选。只有 root 独立复审才能写 PASS / REVIEWED 或合并。测试作者不得实施或裁决自己的生产修复；每位作者独占一分支/工作树。
 - root 维护 main 的运营记录并在隔离树复审；不写活跃作者树。功能作者不写本文/主持手册/main，不切换其他分支、不自审、不合并。历史树只读。
-- 冻结契约 2.0.0，337 tracked 文件；12 APIs / 107 schemas / 118 fixtures。无批准 CCR 不改 contracts；共享 DTO 从冻结契约生成；API 无状态，不保存正文/Key/用户业务数据。
+- 原M0冻结契约2.0.0的12 APIs / 107 schemas / 118 fixtures保持，327原件逐SHA保全；获批CCR-13已新增并正式冻结2.1.0（127Schema/19新增fixtures/API13），与2.0并行。无批准CCR不改contracts；共享DTO从对应冻结版本生成；API无状态，不保存正文/Key/用户业务数据。
 - 修改 Next 路由/layout/loading/config/build 前读安装的 Next16 对应指南；根命令 pnpm。Conventional Commits；不提交 env/Key/cache/build/本地运行日志。
 
 ## 1. 仓库与实时身份
@@ -30,8 +30,8 @@
 | 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / cc16b70之后主持记录 | 首页/QA/UX保持COMPLETE；已同步GitHub，主持新功能记录 |
 | resume-assembly-plan | codex/resume-assembly-plan / d79d35f | root独占规格/CCR/计划，文档已合main；clean/停止写入，无生产改动 |
 | resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | /root/resume_assembly_contract_audit有限只读调查已完成，报告已合main；clean/停止，不改生产/契约/测试 |
-| resume-assembly-contract | codex/resume-assembly-contract / 4ae0034 | R3 clean已停写；candidateRegistry SHA绑定/排他open后登记ownership回滚，作者27项/两gen clean；仍非rootPASS |
-| resume-assembly-review | codex/review-resume-assembly / aa7aaef | root精确R3独立contracts27/强制五阶段0cache通过；候选PASS/REVIEWED，下一步受控freeze/main门禁 |
+| resume-assembly-contract | codex/resume-assembly-contract / 4ae0034 | 精确R3已root PASS/REVIEWED并纳main；clean停写，历史只读 |
+| resume-assembly-review | codex/review-resume-assembly / df05f70 | root正式freeze/两gen零写/冻结完整27通过，clean；已纳main，主线最终门禁运行 |
 | ccr13-spec-review | codex/review-ccr13-spec / ab0f23f | R3定向元数据/规格符合；报告已doc-only纳main，clean/停写；不重复深审 |
 | ccr13-quality-review | codex/review-ccr13-quality / 8bff22e | R3七例登记项实证符合、A01/B01关闭；报告已纳main，clean停写，不重复深审 |
 | homepage-showcase | codex/homepage-showcase / fa4e7dd8 | 有限样例生产b038174；独立PASS并合入，clean/停写/历史只读 |
@@ -234,3 +234,5 @@ R3精确clean交付4ae0034f57b61117a844f7f5f97cf9d554ab8574（实现ee418d69de4b
 root精确R3 aa7aaefd完整TURBO_FORCE check实际exit0，五阶段9/16/17/9/8全部0cached，Web540/API112/contract67及全部工作包和正常Web19页构建通过。门禁后核clean、contracts对精确author4ae0034零diff，独立327原件指纹和127Schema/candidate SHA仍全相等。结合已读取的规格ab0f23f/质量8bff22e与root两个实际CLI阴性，裁决候选PASS / REVIEWED，详见CCR13-CONTRACT-INTEGRATION-REVIEW末节。现在只放行root自己review对精确ea1c33d4005d829867ed46057f3e8595957f6683a2d8cb85688008f921fe36ed的正式freeze与冻结后校验；不是全功能PASS，不提前Task2，不push/release/部署。须随后main真实串行完整门禁才启动依赖。
 
 正式2.1冻结已由root自己review实际精确批准，exit0，候选ea1c33...36ed不变，formal SHA d11321910e4b988d9c0470595c460c57e5c2190146ca41ee808fe508bb826f4c。freeze-proof五阶段独立核127Schema/327原件字节无变，23源/152批准工件绑定，六文件仅发布元数据；连续两frozen generate与完整冻结contracts check27/27 exit0且全字节零写。已独立提交df05f705f1b5244e527c1cf20e92097aeb00d17e，review clean。裁决正式冻结PASS/REVIEWED，可本地纳main；真实freeze不再NOT RUN，但main最终串行门禁/Task2仍待，不宣告功能完成。
+
+main在abd2f48正式冻结记录之后，本地无冲突merge精确作者4ae0034，再仅cherry-pick根正式冻结df05f70→9f9bc406652019ac11aaf933171a37af9168c402。合后main clean，apps/packages/锁/根配置对独立受测冻结review零diff。共享契约已PASS/REVIEWED/MERGED候选；main实际串行完整contracts→TURBO_FORCE全仓门禁已启动，统一证据temp/resume-assembly-main/task1，不与本树生成链并发。主线门禁结束前Task2不启动；新功能AS01–20仍NOT RUN，不称UI已实现或Release通过。
