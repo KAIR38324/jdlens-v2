@@ -74,3 +74,39 @@ NOT RUN：根无缓存 check（root在其独占树负责，未挪用为本树结
 ## 5. 停止点
 
 本次有限质量审查已结束。本文以独立 Conventional Commit 提交；报告自身 hash 由交付消息和 `git log -1 --format=%H -- docs/prd-v2/CCR13-QUALITY-REVIEW.md` 查核，不写入自身。提交后仅核 clean HEAD、contracts 对作者零 diff、真实 formal/approval不存在，然后停写。等待 root 对 A-01 的有限返修派工；不自行修生产、不启动 Task2 或重新全量审查。
+
+## 6. R3：仅登记 A-01/B-01 的有限质量复核（2026-10-10）
+
+**最新有限建议：精确 R3 候选质量符合本次登记项要求，A-01 与 B-01 已关闭。** 本节是当前停止点；第1–5节保留首轮 CHANGES_REQUIRED 与旧红证据，不表示缺陷在 R3 仍未修复。本轮没有重新深审实体/API/自然语言/后续业务，没有重跑首轮8组、规格27条或完整门禁。真实冻结、PASS和主线合并仍只能由 root 在其独立门禁及精确候选接受后决定。
+
+### 6.1 精确身份与源审
+
+- 本树启动 HEAD：`6d76651ec2f98093bde4010dffbeb64c7b19a86b`，分支仍为 `codex/review-ccr13-quality`，clean；contracts 对作者 R3 `4ae0034f57b61117a844f7f5f97cf9d554ab8574` 零 diff。
+- 按 root 本轮明确授权，在本树合入精确规格报告 `ab0f23f74cbe781f2b7f9fa776270dd9cca1a325`；组合 HEAD：`6a76a7c26a1489e3f5f35ae793e676744afe782f`。merge 只带入规格报告第8节，源码/契约无变化，组合后 clean。
+- 作者 R3 实现提交：`ee418d69de4b655264eecb409fd822ed16db8f55`；对照 R2：`ea286f955669e0cee3cfa494683371b8cc155b56`。新 candidate 实际 SHA-256：`ea1c33d4005d829867ed46057f3e8595957f6683a2d8cb85688008f921fe36ed`，与派工一致。
+- 阅读 R3 delivery、规格第8节及四处完整实际差异：generator、lint、release lifecycle、freeze tests。`generate-current.mjs:65` 将同次完整 registry 放入 candidateRegistry；`release-lifecycle.mjs:37` 构造精确期望 registry，`:47` 与 `:88` 逐对象比较候选/冻结注册表；`lint-current.mjs:8` 共用该校验。冻结只增加固定发布状态及审批字段，其余目录/集合/能力/版本/DTO/对象闭集由获审 SHA 绑定。
+- `release-lifecycle.mjs:151` 先排他 open 成功，`:152` 立即记录 ownedNew，`:153` 使用 fd 写并 finally close；`:161` 回滚仅删除本调用成功取得所有权的新文件，已有工件按原字节恢复。没有以作者测试报告替代本轮实际 CLI 证据。
+
+### 6.2 七例独立实际 CLI / 故障证据
+
+唯一 harness 命令：`pnpm exec node temp/ccr13-quality-review/r3-limited-probe.mjs`，实际 **exit0**。复制的是本树精确 R3 contracts，执行复制后的原生产 CLI；所有审批调用都显式使用新版本、approve 和上述精确 candidate SHA。每次复制和调用前校验解析绝对路径在自有 `temp/ccr13-quality-review/r3-isolated-cli/` 范围内且不同于真实 contracts，不递归删除旧红证据。
+
+| 独立输入 / 直接机制 | 实际结果 |
+|---|---|
+| 精确候选正向批准，再 frozen generate / current lint | 三条均 exit0；generate/lint 前后整棵复制 repo 文件 SHA 集完全相同。 |
+| candidate 只改 API-13.responseVersion 为2.0.0，candidate SHA不变 | 同一 SHA 的 approve exit1，current lint exit1，均指出 Registry differs；调用前后整个复制 repo 零写，没有正式 baseline/approval。 |
+| candidate 只改原 API-08.responseVersion 为2.1.0，candidate SHA不变 | approve/current lint 均 exit1，Registry differs；整棵复制 repo 零写。证明原 API 身份也受精确绑定。 |
+| 正向冻结后改 API-13.responseVersion 为2.0.0，并同步 receipt.approvedFiles 的 manifest hash | frozen generate/current lint 均 exit1，Registry differs；调用前后整棵复制 repo 零写。改 receipt hash不能补批 core 漂移。 |
+| 新 receipt 实际 fd 部分写入32字节后抛 ENOSPC | approve exit1；遥测记录 handleType=number、fdMapped=true、实际文件大小32；整个复制 repo 完全恢复，新 formal/receipt 均不存在。 |
+| 已有 OpenAPI 实际部分写入32字节后抛 ENOSPC | approve exit1；遥测记录 handleType=string、实际文件大小32；整棵复制 repo 全文件 SHA 完全恢复，新 formal/receipt 均不存在。 |
+| receipt 的 wx 获取前竞争者真实创建文件，原 openSync 产生 EEXIST | approve exit1；本调用已创建的 formal被回滚，竞争者文件原文 other invocation approval保留。完整 SHA 差异精确只有该竞争者新增文件，其他文件全相等。 |
+
+本轮故障 harness 独立保存在 `r3-fd-write-fault.cjs`：给 openSync 建 fd→path 映射，通过原 writeFileSync 真正写入前32字节，并以 fstat/stat 记录实际大小后才抛 ENOSPC；EEXIST由原 openSync 的 wx竞争真实产生。旧 `partial-write-fault.cjs` 的仅 path 注入及首轮结果完整保留，没有拿旧脚本未命中新版 fd的执行称为有效注入。遥测和 result中的错误堆栈可区分故障确已注入与普通校验失败。
+
+证据：`temp/ccr13-quality-review/r3-limited-probe.mjs`、`r3-limited-probe.log`、`r3-limited-result.json`、`r3-fd-write-fault.cjs`、三个 `r3-fault-*.jsonl`。JSON逐例保留真实 exit/stdout/stderr、SHA变化与 fault事件。整个有限 harness结束时，真实 contracts 全文件 SHA与开始完全相同；真实正式2.1 baseline/approval仍均不存在。
+
+### 6.3 本轮范围与停止点
+
+NOT RUN：完整 contracts/root check、原8/27探针重跑、额外 registry词表或故障fuzz、消费者生成/其他包build、后续 Tasks/UI/浏览器/PDF/真实业务安全防线、真实 formal freeze。root的 R3完整27tests/无缓存全仓门禁及规格审查的23源/327旧SHA/两次clean generate只用于对账，不记作本轮实跑。
+
+仅自有本文追加为本轮自主 tracked写入，ignored脚本/复制树未提交。独立 Conventional报告提交后核 clean HEAD、contracts对精确作者零diff及真实formal/approval不存在，立即停写。A/B已按上述有限反例关闭，建议质量符合；不自行扩大审查、执行真实冻结或启动Task2。
