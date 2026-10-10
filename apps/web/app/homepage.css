@@ -11,7 +11,7 @@
 .homepage .home-nav-links .jd-btn, .homepage .home-actions .jd-btn { white-space: nowrap; }
 .homepage .home-hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); align-items: center; gap: 64px; padding-block: 32px 48px; }
 .homepage .home-hero-copy { padding-block: 20px; }
-.homepage .home-hero h1 { margin-top: 20px; font-family: var(--font-display); font-size: clamp(36px, 3.8vw, 52px); font-weight: 600; line-height: 1.3; letter-spacing: -.035em; }
+.homepage .home-hero-copy > h1 { margin-top: 20px; font-family: var(--font-display); font-size: clamp(36px, 3.8vw, 52px); font-weight: 600; line-height: 1.3; letter-spacing: -.035em; }
 .homepage .home-lead { max-width: 30em; margin-top: 24px; font-size: 18px; line-height: 1.85; color: var(--ink-soft); }
 .homepage .home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px; }
 .homepage .home-start-note { margin-top: 14px; font-size: 12px; line-height: 1.7; color: var(--ink-soft); }
@@ -106,7 +106,7 @@
   .homepage .home-nav-detail { display: none; }
   .homepage .home-hero { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 28px 36px; }
   .homepage .home-hero-copy { padding-block: 0; }
-  .homepage .home-hero h1 { margin-top: 16px; font-size: 36px; }
+  .homepage .home-hero-copy > h1 { margin-top: 16px; font-size: 36px; }
   .homepage .home-lead { margin-top: 20px; font-size: 16px; }
   .homepage .home-actions { margin-top: 24px; }
   .homepage .home-first-trust { margin-top: 24px; gap: 10px; padding-top: 16px; }
@@ -125,6 +125,6 @@
   .homepage .home-trust-grid, .homepage .home-capabilities { gap: 28px; }
 }
 @media (max-width: 359px) {
-  .homepage .home-hero h1 { font-size: 32px; }
+  .homepage .home-hero-copy > h1 { font-size: 32px; }
   .homepage .home-flow { grid-template-columns: minmax(0, 1fr); }
 }
