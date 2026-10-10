@@ -14,7 +14,7 @@
 
 ## 1. 仓库与实时身份
 
-- V2 主仓：`C:/Users/KAIR/Desktop/JDLENS-V2` / `main`。当前 HEAD 以 git rev-parse HEAD 为准；最新R4生产合并及待最终主线门禁代码HEAD为 `a68ee8cafd62a807b4928e25cfaecbeeb3b79ffe`，测试先合2ec9ef4，记录前clean。状态记录提交会推进文档HEAD，不改变受测代码。
+- V2 主仓：`C:/Users/KAIR/Desktop/JDLENS-V2` / `main`。当前 HEAD 以 git rev-parse HEAD 为准；最新首页生产合并为 `69a03b08d1d716e59787ed1050d1b2f4b56a20d8`，原UX R4生产a68ee8c已完成。状态记录提交会推进文档HEAD，不改变受测代码。
 - origin：私有 `https://github.com/KAIR38324/jdlens-v2.git`。当前本地大量领先 origin；最新授权禁止再次 push。
 - 旧 `C:/Users/KAIR/Desktop/JDLENS`、`JDLENS项目` 只保留资料，不作为 V2 实现来源。
 - 本轮持续 goal：整体 UX 生硬、页面跳转僵硬和画面跳动，专项优化，克制而优雅；**COMPLETE / 2026-10-10达到本机合成试用门槛**。中文结果见UX-POLISH-TRIAL-ACCEPTANCE.md。原全项目 QA goal 亦已达到本地合成试用门槛并完成，不重启已关闭QA/UX审查。
@@ -27,8 +27,8 @@
 
 | 工作树 | 分支 / HEAD | 当前所有权与状态 |
 |---|---|---|
-| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 5902e14之后主持记录 | 已完成原QA/UX；当前只主持首页有限改进 |
-| homepage-showcase | codex/homepage-showcase / fa4e7dd8 | 有限样例生产b038174；clean/全部停写，待独立裁决 |
+| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 69a03b0之后主持记录 | 首页候选已独立通过并本地合入，最终主线门禁中 |
+| homepage-showcase | codex/homepage-showcase / fa4e7dd8 | 有限样例生产b038174；独立PASS并合入，clean/全部停写 |
 | homepage-review | codex/review-homepage-showcase / a044a58b | root独立PASS / REVIEWED；33浏览器/视觉/契约/完整0cache全通过，clean；3100/4010所有权 |
 | ux-polish | codex/ux-polish / 7c6af18 | 独立PASS并已合入；clean/停写/历史只读 |
 | ux-stability-tests | codex/ux-stability-tests / 3b8bd3b | 独立PASS并已合入；clean/停写/历史只读 |
@@ -159,3 +159,5 @@ root独立原首页基线：review5902e14冻结离线install/build:e2e exit0，�
 最终候选a044a58b同33实际全部普通PASS，82.803s/exit0、0unexpected/skip/flaky/errors[]，原29与同SHA四probe全部执行通过。真实纸张填充率桌面0.712294/手机0.716140、正文无出界；desktop top135.5在首屏。正常字号全文、FAQ键盘、样例resumes/jds计数0、六主导航/首页键盘、dirty取消/保存离开/主动续作与壳height900/812及模拟safe-area784均通过；模拟不冒充人工iOS。DOM P95 14.4ms≤100、warm PDF74ms≤250；原十五模板/真实PDF/9UX/未保存回归通过。root已看1440首屏及1280/390全页实际图，视觉通过；完整JSON/log/截图/probe保全temp/homepage-review/final，SHA确认后只移除未tracked临时spec，review clean。最终串行contracts:check已exit0，TURBO_FORCE完整根check正在执行；未裁决整体候选PASS/未合main。
 
 最终a044a58b串行contracts:check及完整TURBO_FORCE根check实际exit0，五阶段9/16/16/9/8全部0cached，Web540/API112/契约67及全包通过；不是旧eb25门禁移用。337冻结tracked逐SHA与main相等/different0，Git tree相同，frozen-sha256.json保全；launcher AST errors0。root复核作者/review clean停写、完整生产与作者零diff、禁区/旧tests零diff后裁决 **候选PASS / REVIEWED / 可本地合并**，独立报告HOMEPAGE-SHOWCASE-INTEGRATION-REVIEW.md。下一步仅本地合入fa4e7dd并main串行契约/完整0cache及同33直接浏览器、最后正常build；新事项未完成，不重启原QA/UX深审。
+
+main 5a49c10提交独立裁决后核主仓/两新树clean，root本地无冲突合入fa4e7dd→69a03b08d1d716e59787ed1050d1b2f4b56a20d8。合后apps/packages/scripts/锁/配置与受测review a044a58b零diff、main clean；PASS / REVIEWED / MERGED候选。主线串行contracts→完整TURBO_FORCE check已启动，统一证据temp/homepage-showcase/main；仍待最终主线门禁/同33浏览器/正常build，不宣布新事项完成，未push/部署/发布。

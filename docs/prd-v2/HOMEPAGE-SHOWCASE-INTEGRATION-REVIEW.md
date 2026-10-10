@@ -43,6 +43,8 @@ root 精确源审发现首个候选 `.home-hero h1` 同时命中真实纸张姓�
 
 337冻结tracked文件逐SHA256与main未变契约相同（different0），Git tree仍5de6d5403b8ba503e248be18dd74299b4a1bdd96；frozen-sha256.json保全。门禁后review/作者树clean，候选与作者完整生产零diff，旧测试/预算/禁区零diff。独立裁决 **PASS / REVIEWED / 可本地合并**。主线还须重放完整零缓存门禁、同有限浏览器并最终清两E2E标志正常构建；没有提前宣布新事项完成。
 
+main 5a49c10记录裁决后，在主仓/作者/review clean状态由root本地合入最终作者fa4e7dd→69a03b08d1d716e59787ed1050d1b2f4b56a20d8，无冲突。合后全部apps/packages/scripts/锁/配置与受测review零diff；**PASS / REVIEWED / MERGED候选**。main最终检查正在执行，证据temp/homepage-showcase/main；未push/部署/发布。
+
 ## 结论边界
 
 首页说明按实际实现明确本地持久保存与请求期间临时处理、AI 经服务转发到配置 Provider；无客户背书、成绩保证或真实用户数据。样例明确虚构并使用真实 ResumePaper。启动脚本 AST 解析 errors0，静态两条就绪打开目标均 `/`；本次改后没有运行长期 launcher，不声称长期服务已启动。保留原试用验收的真实付费 Provider、Docker/Linux、人工外站扩展、屏幕阅读器/人工打印及安全B级边界，不扩大为公开发布通过。
