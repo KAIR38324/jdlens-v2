@@ -1,284 +1,164 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildRenderModel } from "./app/_lib/render/model";
-import { ResumePaper } from "./app/_components/ResumePaper";
+import { TEMPLATES } from "./app/_lib/templates";
 import { ContinuePanel } from "./_components/ContinuePanel";
-import {
-  SAMPLE_PRESENTATION,
-  SAMPLE_PRESENTATION_ENGINEERING,
-  sampleResumeContent,
-} from "./_lib/sample-resume";
+import { HomeResumeShowcase } from "./_components/HomeResumeShowcase";
+import { SAMPLE_PRESENTATION, sampleResumeContent } from "./_lib/sample-resume";
+import "./homepage.css";
 
 export const metadata: Metadata = {
   title: "JDLens — 本地优先的 AI 求职工作台",
+  description: "从真实简历母版出发，完成岗位理解、定向改写、投递管理与面试准备。无需账号，本地保存，使用自己的 AI Key，可开源自托管。",
 };
 
-const trustItems = [
-  {
-    title: "本地优先",
-    body: "简历、JD、投递与面试记录默认保存在你浏览器的 IndexedDB 中，不经过我们的服务器；可随时导出为本地备份文件。",
-  },
-  {
-    title: "BYO Key",
-    body: "AI 调用使用你自己的 API Key。密钥保存在本机密钥库，仅在你发起 AI 请求时随该请求发送，可随时删除。",
-  },
-  {
-    title: "开源",
-    body: "全部代码以 MIT 许可公开，可审计每一行数据处理逻辑，也可以自托管属于你自己的实例。",
-  },
+const templateChoices = [
+  { id: "inkline-ats", task: "网申与通用投递", body: "单栏、清楚的阅读顺序。优先考虑机器读取时，从墨线 ATS 开始。" },
+  { id: "stack-ledger", task: "技术与工程岗位", body: "技能清单与经历分栏。先展示技术栈，再用工作和项目解释实际应用。" },
+  { id: "bilingual-twin", task: "中英双语表达", body: "左右镜像对照。双栏有中等 ATS 风险，使用前检查阅读顺序与投递渠道。" },
 ] as const;
 
 const steps = [
-  {
-    no: "01",
-    title: "母版",
-    body: "建立唯一可信的母版简历，它是所有定制版本的基准校样。",
-  },
-  {
-    no: "02",
-    title: "JD",
-    body: "导入职位描述，系统分析岗位要求与关键词，每一处结论都标注依据。",
-  },
-  {
-    no: "03",
-    title: "投递",
-    body: "按 JD 生成定制简历，记录每一次投递的去向与状态。",
-  },
-  {
-    no: "04",
-    title: "面试",
-    body: "沉淀问答与自我介绍，围绕真实投递准备面试。",
-  },
+  { no: "01", title: "母版", detail: "把职业事实整理好", body: "用七步向导建立母版，或导入 PDF / DOCX 后逐项校对。工作、项目与技能成为后续版本的共同来源。" },
+  { no: "02", title: "JD", detail: "看清岗位，也看清依据", body: "保存岗位原文，查看要求与匹配证据。逐条采纳、编辑或拒绝改写候选，生成独立的定向版本。" },
+  { no: "03", title: "投递", detail: "让版本和进度对得上", body: "将 JD 与投递简历关联到记录，用表格、看板、日历和统计管理同一批机会，留下状态与下一步。" },
+  { no: "04", title: "面试", detail: "围绕这一个岗位准备", body: "整理岗位题库、编辑自我介绍，进行文字模拟面试。回看回答证据与改进建议，再将题目加入复习。" },
+] as const;
+
+const trustItems = [
+  { title: "本地优先", body: "简历、JD、投递与面试记录保存在当前浏览器中。本地编辑、检索、台账与浏览器 PDF 导出不依赖 AI；记得定期导出备份，清除站点数据会删除本地记录。" },
+  { title: "BYO Key", body: "使用自己的 API Key 与模型额度。Key 保存在独立的本机密钥库，不进入业务备份；你发起 AI 请求时，JDLens 服务临时接收所需上下文与凭证，并转发至你配置的模型服务。" },
+  { title: "MIT 开源 · 可自托管", body: "可以阅读与审计代码，也可以按部署文档运行自己的 Web 与 API。无需注册账号；服务端不建立用户档案，不持久保存业务正文、导入文件或 API Key。" },
 ] as const;
 
 const faqs = [
-  {
-    q: "我的数据存在哪里？",
-    a: "默认全部存储在你浏览器的 IndexedDB 中，不上传到任何服务器。详见隐私说明中的数据矩阵。",
-  },
-  {
-    q: "AI 调用花的是谁的额度？",
-    a: "你自己的。JDLens 采用 BYO Key 模式，AI 请求直接由你的密钥发出，我们不经手、不计费。",
-  },
-  {
-    q: "离线能用吗？",
-    a: "浏览、编辑、检索等全部本地功能离线可用；仅 AI 生成类功能需要联网调用你自己的模型服务。",
-  },
-  {
-    q: "如何备份或彻底删除数据？",
-    a: "工作台内的「本地数据与备份」提供一键导出与清除；API Key 等敏感项不进入备份文件。",
-  },
+  { q: "不配置 AI，也能开始吗？", a: "可以。创建和编辑简历、切换模板、导出 PDF、保存 JD、记录投递以及整理已有面试内容都能手动完成。需要生成或分析时，再到设置配置自己的 Key。" },
+  { q: "本地保存，是否代表数据从不离开设备？", a: "不是。AI 请求会发送本次所需内容至 JDLens 服务，再转发到你配置的模型服务；文件导入发送至解析接口，链接抓取由服务端即时处理。服务端不持久保存这些正文或文件，具体发送范围可查看隐私说明。" },
+  { q: "模板切换会改变我的经历吗？", a: "不会。十五套模板使用同一份内容，支持 A4 / Letter；模板改变版式，不改写正文。导出前可以查看分页与版式检查，双语或作品型模板还需留意 ATS 风险。" },
+  { q: "AI 可以直接替我改完简历吗？", a: "AI 返回分析或改写候选，你逐条查看原文与证据，再决定采纳、编辑或拒绝。生成的定向版本与来源母版分开保存；建议仍需你核对，不代表招聘结果。" },
+  { q: "可以离线使用吗？", a: "已访问的工作台可使用缓存与本地记录完成编辑、检索、投递管理和浏览器 PDF 导出。AI、链接抓取与服务端文件解析需要联网，不会在离线时排队上传。" },
+  { q: "如何备份或删除？", a: "工作台的「本地数据与备份」可导出、校验和恢复备份，也可明确确认后清空业务数据。API Key 与原始导入文件不进入业务备份；更换浏览器或设备前请先导出。" },
 ] as const;
 
 export default function LandingPage() {
-  const sampleContent = sampleResumeContent();
+  const model = buildRenderModel(sampleResumeContent(), SAMPLE_PRESENTATION);
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="homepage min-h-screen bg-paper text-ink">
       <noscript>
-        <p className="border-b border-hairline bg-surface px-6 py-3 text-center text-sm">
-          当前浏览器已禁用 JavaScript：产品介绍、隐私说明与部署文档均可正常阅读；进入工作台需要启用
-          JavaScript（数据仍只保存在你自己的设备上）。
-        </p>
+        <p className="home-noscript">当前浏览器已禁用 JavaScript：产品介绍、示例全文、隐私说明与部署文档仍可阅读；进入工作台需要启用 JavaScript。</p>
       </noscript>
-      {/* 细线顶部导航 */}
-      <header className="border-b border-hairline">
-        <nav
-          aria-label="主导航"
-          className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4"
-        >
-          <Link
-            href="/"
-            className="font-display text-xl font-semibold tracking-tight"
-          >
-            JDLens
-          </Link>
-          <div className="flex items-center gap-6 text-sm">
-            <a href="#trust" className="hidden text-ink-soft hover:text-ink md:inline">
-              信任保证
-            </a>
-            <a href="#flow" className="hidden text-ink-soft hover:text-ink md:inline">
-              四步闭环
-            </a>
-            <a href="#faq" className="hidden text-ink-soft hover:text-ink md:inline">
-              常见问题
-            </a>
-            <Link href="/privacy" className="hidden text-ink-soft hover:text-ink md:inline">
-              隐私
-            </Link>
-            <Link href="/docs" className="hidden text-ink-soft hover:text-ink md:inline">
-              文档
-            </Link>
-            <Link href="/app" className="jd-btn jd-btn--primary whitespace-nowrap">
-              立即开始
-            </Link>
+      <header className="home-header">
+        <nav aria-label="主导航" className="home-width home-nav">
+          <Link href="/" className="home-brand">JDLens<span>求职工作台</span></Link>
+          <div className="home-nav-links">
+            <a href="#templates" className="home-nav-detail">模板</a>
+            <a href="#flow" className="home-nav-detail">四步闭环</a>
+            <Link href="/privacy" className="home-nav-detail">隐私</Link>
+            <Link href="/docs" className="home-nav-detail">文档</Link>
+            <Link href="/app" className="jd-btn jd-btn--primary">立即开始</Link>
           </div>
         </nav>
       </header>
 
       <main id="main">
-        {/* Hero */}
-        <section className="mx-auto max-w-5xl px-6 pt-24 pb-20">
-          <div className="max-w-5xl">
-            <ContinuePanel />
+        <section className="home-width home-hero" aria-labelledby="hero-heading">
+          <div className="home-hero-copy">
+            <p className="jd-eyebrow">Proof Desk · 你的求职校样台</p>
+            <h1 id="hero-heading">一份真实母版，<br />做好每一次投递。</h1>
+            <p className="home-lead">为每个岗位准备有据可查的简历，管理投递，准备面试。内容、版本与进度，在一处理清。</p>
+            <div className="home-actions">
+              <Link href="/app" className="jd-btn jd-btn--primary">立即开始<span aria-hidden="true"> →</span></Link>
+              <Link href="/docs#self-host" className="jd-btn jd-btn--secondary">查看开源部署</Link>
+            </div>
+            <p className="home-start-note">无需账号 · 手动创建，或导入已有简历</p>
+            <dl className="home-first-trust">
+              <div><dt>本地优先</dt><dd>记录保存在浏览器</dd></div>
+              <div><dt>BYO Key</dt><dd>自己的 Key 与模型</dd></div>
+              <div><dt>MIT 开源</dt><dd>可审计，可自托管</dd></div>
+            </dl>
+            <p className="home-request-note">AI、导入与链接抓取按请求临时处理。<Link href="/privacy">了解数据如何发送</Link></p>
           </div>
-          <p className="jd-eyebrow mt-10">Proof Desk · 校样台</p>
-          <h1 className="mt-4 max-w-3xl font-display text-5xl leading-tight font-semibold tracking-tight">
-            把每一次投递，当作一次有依据的校对。
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft">
-            从一份母版简历出发，为每个 JD 生成有据可依的定制简历，追踪投递、准备面试——全部数据留在你自己的设备上。
-          </p>
-          <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Link href="/app" className="jd-btn jd-btn--primary">
-              立即开始
-            </Link>
-            <Link href="/docs#self-host" className="jd-btn jd-btn--secondary">
-              查看开源部署
-            </Link>
-          </div>
+          <HomeResumeShowcase model={model} />
         </section>
 
-        {/* 真实产品预览：与工作台完全相同的渲染管线，非截图、非营销图 */}
-        <section
-          aria-labelledby="preview-heading"
-          className="border-t border-hairline"
-        >
-          <div className="mx-auto max-w-5xl px-6 py-16">
-            <h2 id="preview-heading" className="jd-eyebrow">
-              真实产品预览
-            </h2>
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-soft">
-              以下两份示例简历由工作台的真实渲染管线直接生成（同一份内容、两种模板），不是截图。模板只改变排版，正文不需要重复录入。
-            </p>
-            <div className="mt-8 grid gap-8 md:grid-cols-2">
-              <figure>
-                <div className="overflow-hidden rounded-[var(--radius)] border border-hairline bg-white shadow-[var(--shadow-popover)]">
-                  <ResumePaper
-                    model={buildRenderModel(sampleContent, SAMPLE_PRESENTATION)}
-                    mode="page"
-                    scale={0.42}
-                    className="origin-top-left"
-                  />
-                </div>
-                <figcaption className="mt-3 text-xs text-ink-soft">
-                  示例 · 墨线 ATS（ATS 友好，文本提取顺序与视觉一致）
-                </figcaption>
-              </figure>
-              <figure>
-                <div className="overflow-hidden rounded-[var(--radius)] border border-hairline bg-white shadow-[var(--shadow-popover)]">
-                  <ResumePaper
-                    model={buildRenderModel(sampleContent, SAMPLE_PRESENTATION_ENGINEERING)}
-                    mode="page"
-                    scale={0.42}
-                    className="origin-top-left"
-                  />
-                </div>
-                <figcaption className="mt-3 text-xs text-ink-soft">
-                  示例 · 技档清单（信息密度更高，适合技术研发岗位）
-                </figcaption>
-              </figure>
+        <div className="home-width home-continue"><ContinuePanel /></div>
+
+        <section id="templates" className="home-section" aria-labelledby="templates-heading">
+          <div className="home-width">
+            <div className="home-section-heading">
+              <div><p className="jd-eyebrow">模板与成品</p><h2 id="templates-heading">十五种模板，一份职业事实。</h2></div>
+              <p>预览与导出使用同一版式。选择适合岗位与阅读方式的模板，正文不必重复录入。</p>
+            </div>
+            <div className="home-template-choices">
+              {templateChoices.map((choice, index) => {
+                const template = TEMPLATES.find((item) => item.id === choice.id)!;
+                return <article key={choice.id}>
+                  <p className="home-template-task"><span aria-hidden="true">0{index + 1}</span>{choice.task}</p>
+                  <h3>{template.name}</h3>
+                  <p>{choice.body}</p>
+                  <p className="home-template-meta">{template.columns} 栏 · ATS 风险{template.atsRisk === "low" ? "低" : "中"} · A4 / Letter</p>
+                </article>;
+              })}
+            </div>
+            <div className="home-template-catalog">
+              <p>从网申、技术研发、管理咨询到校招、学术与双语，工作台提供全部 {TEMPLATES.length} 套模板：</p>
+              <ul>{TEMPLATES.map((template) => <li key={template.id}>{template.name}</li>)}</ul>
+              <Link href="/app/resumes" className="home-text-link">进入简历库选择模板<span aria-hidden="true"> →</span></Link>
             </div>
           </div>
         </section>
 
-        {/* 信任带：三栏事实性说明 */}
-        <section
-          id="trust"
-          aria-labelledby="trust-heading"
-          className="border-t border-hairline"
-        >
-          <div className="mx-auto max-w-5xl px-6 py-16">
-            <h2 id="trust-heading" className="jd-eyebrow">
-              信任保证
-            </h2>
-            <dl className="mt-8 grid gap-px overflow-hidden rounded-md border border-hairline bg-hairline md:grid-cols-3">
-              {trustItems.map((item) => (
-                <div key={item.title} className="bg-surface p-6">
-                  <dt className="font-display text-lg font-semibold">
-                    {item.title}
-                  </dt>
-                  <dd className="mt-3 text-sm leading-relaxed text-ink-soft">
-                    {item.body}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-
-        {/* 四步闭环 */}
-        <section
-          id="flow"
-          aria-labelledby="flow-heading"
-          className="border-t border-hairline"
-        >
-          <div className="mx-auto max-w-5xl px-6 py-16">
-            <h2 id="flow-heading" className="jd-eyebrow">
-              四步闭环
-            </h2>
-            <ol className="mt-8 divide-y divide-hairline border-y border-hairline">
-              {steps.map((step) => (
-                <li key={step.no} className="flex items-baseline gap-6 py-5">
-                  <span
-                    aria-hidden="true"
-                    className="font-mono text-sm text-accent"
-                  >
-                    {step.no}
-                  </span>
-                  <h3 className="w-20 shrink-0 font-display text-xl font-semibold">
-                    {step.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-ink-soft">
-                    {step.body}
-                  </p>
-                </li>
-              ))}
+        <section id="flow" className="home-section" aria-labelledby="flow-heading">
+          <div className="home-width">
+            <div className="home-section-heading">
+              <div><p className="jd-eyebrow">从职业事实，到下一步行动</p><h2 id="flow-heading">四步闭环</h2></div>
+              <p>每次定制都有来源，每份投递都能回到当时的岗位和版本，面试准备也沿用这份上下文。</p>
+            </div>
+            <ol className="home-flow">
+              {steps.map((step) => <li key={step.no}>
+                <span className="home-step-number" aria-hidden="true">{step.no}</span>
+                <h3>{step.title}</h3><p className="home-step-detail">{step.detail}</p><p>{step.body}</p>
+              </li>)}
             </ol>
+            <div className="home-capabilities">
+              <div><h3>编辑时看成品</h3><p>结构化内容编辑、撤销与重做、真实纸张预览、模板切换与 PDF 导出。</p></div>
+              <div><h3>建议先审核</h3><p>原文、改写候选和事实证据一起看，确认后生成新的定向简历，不覆盖母版。</p></div>
+              <div><h3>记录可带走</h3><p>备份与恢复包含业务记录和关联关系，换设备前导出，清理数据前先校验。</p></div>
+            </div>
           </div>
         </section>
 
-        {/* FAQ 简版 */}
-        <section
-          id="faq"
-          aria-labelledby="faq-heading"
-          className="border-t border-hairline"
-        >
-          <div className="mx-auto max-w-5xl px-6 py-16">
-            <h2 id="faq-heading" className="jd-eyebrow">
-              常见问题
-            </h2>
-            <dl className="mt-8 grid gap-x-12 gap-y-8 md:grid-cols-2">
-              {faqs.map((faq) => (
-                <div key={faq.q}>
-                  <dt className="font-medium">{faq.q}</dt>
-                  <dd className="mt-2 text-sm leading-relaxed text-ink-soft">
-                    {faq.a}
-                  </dd>
-                </div>
-              ))}
+        <section id="trust" className="home-section home-trust-section" aria-labelledby="trust-heading">
+          <div className="home-width">
+            <div className="home-section-heading">
+              <div><p className="jd-eyebrow">信任保证</p><h2 id="trust-heading">自己保存，清楚发送，按需使用。</h2></div>
+              <p>本地持久保存与请求期间的临时处理，是两件不同的事。你决定何时使用联网能力。</p>
+            </div>
+            {/* 业务本地存储使用 IndexedDB，独立本机密钥库保存 Key。 */}
+            <dl className="home-trust-grid">
+              {trustItems.map((item) => <div key={item.title}><dt>{item.title}</dt><dd>{item.body}</dd></div>)}
             </dl>
+            <div className="home-provider-note">
+              <p>可配置 Kimi、DeepSeek、Qwen、GLM 或自定义 OpenAI-compatible 服务，模型与调用费用由你选择的服务决定。</p>
+              <div><Link href="/privacy" className="home-text-link">阅读隐私说明</Link><Link href="/docs#self-host" className="home-text-link">查看自托管步骤</Link></div>
+            </div>
           </div>
+        </section>
+
+        <section id="faq" className="home-section" aria-labelledby="faq-heading">
+          <div className="home-width home-faq-layout">
+            <div><p className="jd-eyebrow">开始前，你可能想知道</p><h2 id="faq-heading">常见问题</h2></div>
+            <div className="home-faq-list">{faqs.map((faq) => <details key={faq.q}><summary>{faq.q}</summary><p>{faq.a}</p></details>)}</div>
+          </div>
+        </section>
+        <section className="home-width home-final-action" aria-label="开始使用">
+          <div><h2>从你已有的经历开始。</h2><p>先整理一份母版，再为下一个岗位做好准备。</p></div>
+          <Link href="/app" className="jd-btn jd-btn--primary">立即开始</Link>
         </section>
       </main>
 
-      <footer className="border-t border-hairline">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-ink-soft">
-          <p>
-            <span className="font-display font-semibold text-ink">JDLens</span>
-            {" · 版本 2.0.0 · MIT 开源"}
-          </p>
-          <nav aria-label="页脚导航" className="flex items-center gap-6">
-            <Link href="/privacy" className="hover:text-ink">
-              隐私
-            </Link>
-            <Link href="/docs" className="hover:text-ink">
-              文档
-            </Link>
-            <Link href="/app" className="hover:text-ink">
-              进入工作台
-            </Link>
-          </nav>
-        </div>
+      <footer className="home-footer">
+        <div className="home-width"><p><span className="home-footer-brand">JDLens</span> · 版本 2.0.0 · MIT 开源</p><nav aria-label="页脚导航"><Link href="/privacy">隐私</Link><Link href="/docs">文档</Link><Link href="/app">进入工作台</Link></nav></div>
       </footer>
     </div>
   );

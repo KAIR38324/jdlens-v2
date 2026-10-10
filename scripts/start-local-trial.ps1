@@ -32,8 +32,8 @@ $taskApiUrl = 'http://127.0.0.1:4012'
 if ((Test-Path -LiteralPath $taskSessionPath) -and
     (Test-TrialEndpoint "$taskApiUrl/health/ready") -and
     (Test-TrialEndpoint $taskWebUrl)) {
-    Write-Host 'JDLens V2 is already running.'
-    Start-Process "$taskWebUrl/app/settings"
+    Write-Host 'JDLens V2 is already running. Opening the homepage.'
+    Start-Process "$taskWebUrl/"
     exit 0
 }
 
@@ -82,6 +82,6 @@ if (-not $taskReady) {
     Write-Host 'No unrelated process was stopped. Ask the project host to inspect the logs.'
     exit 1
 }
-Write-Host "Ready: $taskWebUrl"
+Write-Host "Ready: $taskWebUrl/ - opening the homepage."
 Write-Host "Settings > API service: save override $taskApiUrl, then check service health."
-Start-Process "$taskWebUrl/app/settings"
+Start-Process "$taskWebUrl/"
