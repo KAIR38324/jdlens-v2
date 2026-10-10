@@ -1,0 +1,14 @@
+{
+  "requestId": "13000000-0000-4000-8000-000000000008",
+  "error": {
+    "code": "VALIDATION_SCHEMA",
+    "message": "合成字段校验错误",
+    "retryable": false,
+    "details": [
+      {
+        "path": "/input/allowedTargets",
+        "reason": "unknown-target"
+      }
+    ]
+  }
+}

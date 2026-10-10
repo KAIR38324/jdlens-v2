@@ -1,0 +1,174 @@
+{
+  "format": "jdlens-contract-versions/v1",
+  "current": "2.1.0",
+  "legacy": [
+    "2.0.0"
+  ],
+  "versions": {
+    "2.0.0": {
+      "status": "frozen",
+      "schemaDirectory": "schemas/v2",
+      "openapi": "openapi/jdlens-api.v2.yaml",
+      "fixtureManifest": "fixtures/v2/manifest.json",
+      "artifactManifest": "releases/2.0.0/artifacts.json",
+      "baseline": "baselines/jdlens-api.2.0.0.json",
+      "collectionKeys": [
+        "resumes",
+        "resumeVariants",
+        "jds",
+        "applications",
+        "applicationEvents",
+        "questions",
+        "selfIntroDrafts",
+        "mockInterviewSessions",
+        "activities",
+        "viewConfigs"
+      ]
+    },
+    "2.1.0": {
+      "status": "approved-scope-candidate",
+      "schemaDirectory": "schemas/v2.1",
+      "openapi": "openapi/jdlens-api.v2.1.yaml",
+      "fixtureManifest": "fixtures/v2.1/manifest.json",
+      "artifactManifest": "releases/2.1.0/artifacts.json",
+      "candidateBaseline": "baselines/jdlens-api.2.1.0-candidate.json",
+      "source": "scripts/contract-source-2.1.mjs",
+      "collectionKeys": [
+        "resumes",
+        "resumeVariants",
+        "jds",
+        "applications",
+        "applicationEvents",
+        "questions",
+        "selfIntroDrafts",
+        "mockInterviewSessions",
+        "activities",
+        "viewConfigs",
+        "customResumes"
+      ]
+    }
+  },
+  "operationVersions": {
+    "API-01": {
+      "responseVersion": "2.0.0",
+      "supportedResponseVersions": [
+        "2.0.0"
+      ],
+      "request": "ConnectionTestRequest",
+      "result": "ConnectionTestResult"
+    },
+    "API-02": {
+      "responseVersion": "2.0.0",
+      "supportedResponseVersions": [
+        "2.0.0"
+      ],
+      "request": "ResumeFieldAssistRequest",
+      "result": "ResumeFieldAssistResult"
+    },
+    "API-03": {
+      "responseVersion": "2.0.0",
+      "supportedResponseVersions": [
+        "2.0.0"
+      ],
+      "request": "FileParseRequest",
+      "result": "FileParseResult"
+    },
+    "API-04": {
+      "responseVersion": "2.0.0",
+      "supportedResponseVersions": [
+        "2.0.0"
+      ],
+      "request": "ResumeStructureRequest",
+      "result": "ResumeStructureResult"
+    },
+    "API-05": {
+      "responseVersion": "2.0.0",
+      "supportedResponseVersions": [
+        "2.0.0"
+      ],
+      "request": "JdFetchRequest",
+      "result": "JdFetchResult"
+    },
+    "API-06": {
+      "responseVersion": "2.0.0",
+      "supportedResponseVersions": [
+        "2.0.0"
+      ],
+      "request": "JdAnalyzeRequest",
+      "result": "JdAnalysisResult"
+    },
+    "API-07": {
+      "responseVersion": "2.0.0",
+      "supportedResponseVersions": [
+        "2.0.0"
+      ],
+      "request": "MatchReportRequest",
+      "result": "MatchReport"
+    },
+    "API-08": {
+      "responseVersion": "2.0.0",
+      "supportedResponseVersions": [
+        "2.0.0"
+      ],
+      "request": "ResumeRewriteRequest",
+      "result": "ResumeRewriteResult"
+    },
+    "API-09": {
+      "responseVersion": "2.0.0",
+      "supportedResponseVersions": [
+        "2.0.0"
+      ],
+      "request": "QuestionGenerateRequest",
+      "result": "QuestionGenerateResult"
+    },
+    "API-10": {
+      "responseVersion": "2.0.0",
+      "supportedResponseVersions": [
+        "2.0.0"
+      ],
+      "request": "SelfIntroGenerateRequest",
+      "result": "SelfIntroGenerateResult"
+    },
+    "API-11": {
+      "responseVersion": "2.0.0",
+      "supportedResponseVersions": [
+        "2.0.0"
+      ],
+      "request": "InterviewNextTurnRequest",
+      "result": "InterviewNextTurnResult"
+    },
+    "API-12": {
+      "responseVersion": "2.0.0",
+      "supportedResponseVersions": [
+        "2.0.0"
+      ],
+      "request": "InterviewReportRequest",
+      "result": "InterviewReportResult"
+    },
+    "API-13": {
+      "responseVersion": "2.1.0",
+      "supportedResponseVersions": [
+        "2.1.0"
+      ],
+      "request": "ResumeComposeRequest",
+      "result": "ResumeComposeResult"
+    },
+    "healthLive": {
+      "responseVersion": "2.0.0",
+      "supportedResponseVersions": [
+        "2.0.0"
+      ]
+    },
+    "healthReady": {
+      "responseVersion": "2.0.0",
+      "supportedResponseVersions": [
+        "2.0.0"
+      ]
+    }
+  },
+  "catalogs": {
+    "errors": "errors/error-codes.v2.json",
+    "warnings": "warnings/warning-codes.v2.json"
+  },
+  "schemaIdentityPolicy": "Same $id across versions uses separate Ajv instances. Entity meta.schemaVersion and archive package schemaVersion are independent. Explicit supported version dispatch; never any 2.x."
+}

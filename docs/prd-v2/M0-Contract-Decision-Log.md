@@ -37,3 +37,13 @@ The reviewed `2.0.0-draft.1` candidate passed the frontend consumer delta review
 - No item is marked `rejected` or `PRODUCT_DECISION_REQUIRED`; P0 and Chapter 15 boundaries are unchanged.
 - CCR-08 remains modified because health endpoints must not imply that external AI providers are healthy.
 - Breaking changes now require the PRD/TRD change process and explicit product/integration approval.
+
+## CCR-13 approved increment (2026-10-10)
+
+Product owner explicitly approved “批准，按这个方案开发（推荐）”; integration owner /root approved the concrete RESUME-ASSEMBLY-CCR13.md scope. Historical M0 2.0.0 freeze above remains unchanged. New 2.1.0 artifacts are an **approved-scope candidate, not independently reviewed or frozen** until root accepts the exact delivery.
+
+Approved: new CustomResume full independent asset with selected original facts/source revision/mappings, truthful facts or direction-ai metadata, stable task/result IDs; generated ResumeAssemblyTask payload for taskStates.kind=assemblyTask; JSON-only API-13 compose with strict suggestions/rewrite modes and immutable request evidence; optional Application customResumeId (only new live custom reference exclusive with live variant) and separate full customResumeSnapshot; optional BackupPackage.entities.customResumes and explicit bundle/entity version dispatch. User's active direction-generation click authorizes validated E1/E2 auto-save for this flow; old JD per-proposal review stays.
+
+Compatibility decision: retain original 2.0 Schema/OpenAPI/catalog/fixture/baseline artifacts and sourceHashes verbatim; independent 2.1 source/manifest/output/Ajv. API-01–12/health keep exact 2.0 identity/shape, only API-13 responds 2.1, consumers use exact operation version whitelists. Original Resume/Variant required fields/enums and legacy linkedAssetSnapshots.assetType stay. Old backup original checksum/hash/schema/graph validates before normalizing empty customResumes. New package may contain old entities. No new task store, fabricated JD/provider, handwritten shared DTO, custom resume interview/JD re-entry, activity audit expansion or other breaking change is approved. Exact structural diff must compare official 2.0 baseline; a new candidate baseline cannot substitute for it.
+
+Implementation paths: packages/contracts/manifest.json; schemas/v2.1; openapi/jdlens-api.v2.1.yaml; fixtures/v2.1; releases/2.1.0; baselines/jdlens-api.2.1.0-candidate.json. Original M0 files remain in their original paths. This entry records prior product/integration authorization, not an author PASS/merge/push/release decision.

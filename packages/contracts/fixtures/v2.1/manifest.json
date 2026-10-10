@@ -1,0 +1,153 @@
+{
+  "contractVersion": "2.1.0",
+  "status": "approved-scope-candidate",
+  "generatedAt": "2026-10-10T00:00:00Z",
+  "sourceHashes": {
+    "docs/prd-v2/PRD-V2.0-P00.md": "4d9da824723da88f428ace84aeb1a880247294bfd2979627821b8bdabb38790f",
+    "docs/prd-v2/TRD-Frontend-V2.0.md": "e8842fbfb5e7ce748671348638f10e20711a631e09eb3a67c0d82303e648558e",
+    "docs/prd-v2/TRD-Backend-V2.0.md": "a4b80c073d0213070cacebf0177bbffc00e6db6b87299b37b08b624470c76e12",
+    "docs/prd-v2/M0-Contract-Decision-Log.md": "c66ebd4100692dffb54b75c9db7642ccaf25f443483bad4ee21f305b6c164cf2",
+    "docs/prd-v2/RESUME-ASSEMBLY-PRD.md": "e13af7b26a2a3f93c74fb5362284a814b4bc97a19fc113bd6f9ee6176379474f",
+    "docs/prd-v2/RESUME-ASSEMBLY-CCR13.md": "07690b7cc5faa0734151d4644460ae48d5fe3e896c80d54ddf04967f21299b62",
+    "packages/contracts/scripts/contract-source.mjs": "e6606b8a44755926609af58ffabd06f209e0b1a102cfdb0464952d0cf7bd16ae",
+    "packages/contracts/scripts/contract-source-2.1.mjs": "515de7a540d0f09472ab224b226f0c7e6ce8798cc8292678e4b5f6d29898faa2",
+    "packages/contracts/scripts/assembly-fixtures.mjs": "c1bb85b306d084bda2317d7d31539aafda2c16b4401c35a25c3ae8213264fa7a",
+    "packages/contracts/scripts/generate-current.mjs": "11095e691fb94d30dd9faeab7b2ff5520ef09797cca42727f758e2d074f28e76"
+  },
+  "fixtures": [
+    {
+      "id": "rewrite.request",
+      "file": "rewrite.request.json",
+      "schemaId": "ResumeComposeRequest",
+      "source": "synthetic",
+      "sha256": "b2968bf22f13371276c3af618bae085b6dbf544bc4656b28419cf6760a6eaf3a"
+    },
+    {
+      "id": "rewrite.response",
+      "file": "rewrite.response.json",
+      "schemaId": "API13SuccessResponse",
+      "source": "synthetic",
+      "sha256": "b472dcb5c7def87ffbddf1c62e0721a23fc10b8dcb9ad748a6077e93d1309623"
+    },
+    {
+      "id": "suggestions.request",
+      "file": "suggestions.request.json",
+      "schemaId": "ResumeComposeRequest",
+      "source": "synthetic",
+      "sha256": "510f69c333f0d519ef6fb825ec9c17cca3910df285f341d05511da893713093e"
+    },
+    {
+      "id": "suggestions.response",
+      "file": "suggestions.response.json",
+      "schemaId": "API13SuccessResponse",
+      "source": "synthetic",
+      "sha256": "8ea06300b9e5a14ae4d63d646f980ab1f18a7106605028240ac44dbdd0fce38c"
+    },
+    {
+      "id": "custom-facts",
+      "file": "custom-facts.json",
+      "schemaId": "CustomResume",
+      "source": "synthetic",
+      "sha256": "83179dbc0a6b03e0f1f77a6be128531c68d8b97b4764919ed7d777542db70785"
+    },
+    {
+      "id": "custom-direction-ai",
+      "file": "custom-direction-ai.json",
+      "schemaId": "CustomResume",
+      "source": "synthetic",
+      "sha256": "ce83a5376296b848456720c90bfc3c620301e2978975080b5f609ff3e07d4569"
+    },
+    {
+      "id": "assembly-task",
+      "file": "assembly-task.json",
+      "schemaId": "ResumeAssemblyTask",
+      "source": "synthetic",
+      "sha256": "97247b218ed16813224ce155bed307671c31c7a61c626d83a705b0c8ed3c6037"
+    },
+    {
+      "id": "application-custom",
+      "file": "application-custom.json",
+      "schemaId": "Application",
+      "source": "synthetic",
+      "sha256": "3f8873578eda02ff44a78db53739ad83c328e81c8bc57684c0ec3616d5b80f09"
+    },
+    {
+      "id": "backup-mixed",
+      "file": "backup-mixed.json",
+      "schemaId": "BackupPackage",
+      "source": "synthetic",
+      "sha256": "e8d4acc17168171c74aaa4cda7b80ef5fb8b70b950b656517e7e490db734de7b"
+    },
+    {
+      "id": "backup-original-2.0",
+      "file": "backup-original-2.0.json",
+      "schemaId": "BackupPackage",
+      "source": "synthetic",
+      "sha256": "d9bfb63c1ca5fb5911f127a5c97396d77629c0c9917842bae8398d1b5d30f00a"
+    },
+    {
+      "id": "compose-validation-error",
+      "file": "compose-validation-error.json",
+      "schemaId": "ErrorEnvelope",
+      "source": "synthetic",
+      "sha256": "e4f38a9ff7e156fe1ba3d8f16c68c4d3b0fcc4db9333405bb8ada6294ef57c97"
+    },
+    {
+      "id": "compose-provider-error",
+      "file": "compose-provider-error.json",
+      "schemaId": "ErrorEnvelope",
+      "source": "synthetic",
+      "sha256": "7cf67751a8e50f5327ec9d8a40ac97638d08a7bc66f9cd653cb911a7c30df26c"
+    },
+    {
+      "id": "task-draft",
+      "file": "task-draft.json",
+      "schemaId": "ResumeAssemblyTask",
+      "source": "synthetic",
+      "sha256": "97247b218ed16813224ce155bed307671c31c7a61c626d83a705b0c8ed3c6037"
+    },
+    {
+      "id": "task-generating",
+      "file": "task-generating.json",
+      "schemaId": "ResumeAssemblyTask",
+      "source": "synthetic",
+      "sha256": "0e2e9a77b38fcf00f04c6bc8cb7d5f61e82de6603c8c73ddb9354430333dbbc4"
+    },
+    {
+      "id": "task-validating",
+      "file": "task-validating.json",
+      "schemaId": "ResumeAssemblyTask",
+      "source": "synthetic",
+      "sha256": "fec2e12f1defa9a7d78d72cd5a22ff0e2e72bda2e42f882bb3739c8ab66a49d0"
+    },
+    {
+      "id": "task-saving",
+      "file": "task-saving.json",
+      "schemaId": "ResumeAssemblyTask",
+      "source": "synthetic",
+      "sha256": "fe2d9657194a3a721870f14178fc7df0b35cd997b2c0824faede9bac2c662a88"
+    },
+    {
+      "id": "task-completed",
+      "file": "task-completed.json",
+      "schemaId": "ResumeAssemblyTask",
+      "source": "synthetic",
+      "sha256": "6166c6dc13a6ad66a575b89247cdaaae530c788ab39afdda004ac3d84b4e43d9"
+    },
+    {
+      "id": "task-failed",
+      "file": "task-failed.json",
+      "schemaId": "ResumeAssemblyTask",
+      "source": "synthetic",
+      "sha256": "fc20bc515655ba63519955621dd782715d02a5ebb41cbff78338ffe548525262"
+    },
+    {
+      "id": "task-cancelled",
+      "file": "task-cancelled.json",
+      "schemaId": "ResumeAssemblyTask",
+      "source": "synthetic",
+      "sha256": "61083b705595916290f6d92c0cab5393c7b7809499c0f63b83324a3ae5cd88f8"
+    }
+  ],
+  "legacyFixtureManifest": "../v2/manifest.json"
+}

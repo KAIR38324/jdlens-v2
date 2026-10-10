@@ -1,0 +1,57 @@
+{
+  "requestId": "13000000-0000-4000-8000-000000000008",
+  "data": {
+    "mode": "rewrite",
+    "assemblyTaskId": "13000000-0000-4000-8000-000000000001",
+    "resultId": "13000000-0000-4000-8000-000000000002",
+    "inputRevision": 0,
+    "snapshotId": "13000000-0000-4000-8000-000000000004",
+    "proposals": [
+      {
+        "proposalId": "13000000-0000-4000-8000-000000000006",
+        "targetId": "13000000-0000-4000-8000-000000000005",
+        "mapping": {
+          "locator": {
+            "kind": "item",
+            "category": "work",
+            "itemId": "13000000-0000-4000-8000-000000000003"
+          },
+          "sourceFieldPath": "/work/3/bullets/0",
+          "snapshotFieldPath": "/work/0/bullets/0",
+          "targetFieldPath": "/work/0/bullets/0"
+        },
+        "originalText": "将批处理耗时从 30 分钟降至 12 分钟。",
+        "suggestedText": "优化批处理，将耗时从 30 分钟降至 12 分钟。",
+        "reason": "按技术方向调整语序，保持事实。",
+        "evidenceRefs": [
+          {
+            "entityType": "resume",
+            "entityId": "22222222-2222-4222-8222-222222222222",
+            "itemId": "13000000-0000-4000-8000-000000000003",
+            "fieldPath": "/work/0/bullets/0",
+            "quote": "将批处理耗时从 30 分钟降至 12 分钟。"
+          }
+        ],
+        "evidenceLevel": "E2"
+      }
+    ],
+    "missingQuestions": [
+      {
+        "questionId": "13000000-0000-4000-8000-000000000007",
+        "evidenceLevel": "E3",
+        "question": "是否还有可提供的直接事实证据？",
+        "locator": {
+          "kind": "item",
+          "category": "work",
+          "itemId": "13000000-0000-4000-8000-000000000003"
+        }
+      }
+    ],
+    "rejectedE4Count": 1,
+    "warnings": []
+  },
+  "warnings": [],
+  "provider": "kimi",
+  "model": "synthetic-model",
+  "promptVersion": "resume-compose/1.0.0"
+}

@@ -3,15 +3,19 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "JDLens V2.0 frozen shared contract",
+  "description": "JDLens frozen 2.0 contracts and approved CCR-13 2.1 candidate",
   "license": "MIT",
   "scripts": {
     "generate": "node scripts/generate-contracts.mjs",
-    "lint": "node scripts/lint-contracts.mjs",
-    "validate": "node scripts/validate-contracts.mjs",
-    "check:breaking": "node scripts/check-breaking.mjs",
+    "lint:legacy": "node scripts/lint-contracts.mjs",
+    "lint": "npm run lint:legacy && node scripts/lint-current.mjs",
+    "validate:legacy": "node scripts/validate-contracts.mjs",
+    "validate": "npm run validate:legacy && node scripts/validate-current.mjs",
+    "test": "node --test tests/ccr13.test.mjs",
+    "check:breaking:legacy": "node scripts/check-breaking.mjs --base baselines/jdlens-api.2.0.0.json",
+    "check:breaking": "npm run check:breaking:legacy && node scripts/check-current-compatibility.mjs",
     "freeze:baseline": "node scripts/freeze-baseline.mjs",
-    "check": "npm run generate && npm run lint && npm run validate && npm run check:breaking"
+    "check": "npm run generate && npm run lint && npm run validate && npm run test && npm run check:breaking"
   },
   "devDependencies": {
     "ajv": "8.17.1",

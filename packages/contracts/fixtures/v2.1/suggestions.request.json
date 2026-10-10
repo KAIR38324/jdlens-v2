@@ -1,0 +1,67 @@
+{
+  "mode": "selection-suggestions",
+  "provider": {
+    "providerId": "kimi",
+    "model": "synthetic-model"
+  },
+  "outputLanguage": "zh-CN",
+  "input": {
+    "assemblyTaskId": "13000000-0000-4000-8000-000000000001",
+    "resultId": "13000000-0000-4000-8000-000000000002",
+    "inputRevision": 0,
+    "snapshotId": "13000000-0000-4000-8000-000000000004",
+    "source": {
+      "resumeId": "22222222-2222-4222-8222-222222222222",
+      "sourceResumeVersion": 17,
+      "sourceSchemaVersion": "2.0.0"
+    },
+    "snapshot": {
+      "basics": {
+        "fullName": "林示例",
+        "headline": "后端工程师",
+        "email": "synthetic@example.invalid",
+        "phone": null,
+        "location": "上海",
+        "summary": "负责软件系统维护。",
+        "links": []
+      },
+      "targetRoles": [
+        "后端工程师"
+      ],
+      "work": [
+        {
+          "itemId": "13000000-0000-4000-8000-000000000003",
+          "title": "合成科技",
+          "subtitle": "软件工程师",
+          "bullets": [
+            "将批处理耗时从 30 分钟降至 12 分钟。"
+          ]
+        }
+      ],
+      "projects": [],
+      "education": [],
+      "skills": [],
+      "certifications": [],
+      "awards": [],
+      "languages": [],
+      "customSections": []
+    },
+    "direction": {
+      "functionCategory": "技术",
+      "role": "软件工程师",
+      "industry": "互联网"
+    },
+    "availableItems": [
+      {
+        "locator": {
+          "kind": "item",
+          "category": "work",
+          "itemId": "13000000-0000-4000-8000-000000000003"
+        },
+        "sourcePath": "/work/3",
+        "snapshotPath": "/work/0",
+        "targetPath": "/work/0"
+      }
+    ]
+  }
+}

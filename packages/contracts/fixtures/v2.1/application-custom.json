@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "id": "13000000-0000-4000-8000-000000000020",
+    "schemaVersion": "2.1.0",
+    "revision": 1,
+    "createdAt": "2026-08-14T08:00:00Z",
+    "updatedAt": "2026-08-14T08:00:00Z",
+    "archivedAt": null
+  },
+  "company": "合成招聘公司",
+  "position": "软件工程师",
+  "location": null,
+  "salary": null,
+  "source": null,
+  "url": null,
+  "jdId": null,
+  "resumeVariantId": null,
+  "status": "saved",
+  "appliedAt": null,
+  "nextStepAt": null,
+  "nextStepType": null,
+  "priority": "medium",
+  "contactName": null,
+  "contactRole": null,
+  "contactInfo": null,
+  "notes": "",
+  "tags": [],
+  "customFields": {},
+  "events": [],
+  "linkedAssetSnapshots": [],
+  "customResumeId": "13000000-0000-4000-8000-000000000002",
+  "customResumeSnapshot": {
+    "assetId": "13000000-0000-4000-8000-000000000002",
+    "deleted": false,
+    "capturedAt": "2026-10-10T08:00:00Z",
+    "resume": {
+      "meta": {
+        "id": "13000000-0000-4000-8000-000000000002",
+        "schemaVersion": "2.1.0",
+        "revision": 0,
+        "createdAt": "2026-10-10T08:00:00Z",
+        "updatedAt": "2026-10-10T08:00:00Z",
+        "archivedAt": null
+      },
+      "resultId": "13000000-0000-4000-8000-000000000002",
+      "assemblyTaskId": "13000000-0000-4000-8000-000000000001",
+      "name": "技术方向事实版本",
+      "language": "zh-CN",
+      "parentResumeId": "22222222-2222-4222-8222-222222222222",
+      "sourceResumeVersion": 17,
+      "selection": {
+        "includeSummary": true,
+        "items": [
+          {
+            "locator": {
+              "kind": "item",
+              "category": "work",
+              "itemId": "13000000-0000-4000-8000-000000000003"
+            },
+            "sourcePath": "/work/3",
+            "snapshotPath": "/work/0",
+            "targetPath": "/work/0"
+          }
+        ]
+      },
+      "sourceContentSnapshot": {
+        "basics": {
+          "fullName": "林示例",
+          "headline": "后端工程师",
+          "email": "synthetic@example.invalid",
+          "phone": null,
+          "location": "上海",
+          "summary": "负责软件系统维护。",
+          "links": []
+        },
+        "targetRoles": [
+          "后端工程师"
+        ],
+        "work": [
+          {
+            "itemId": "13000000-0000-4000-8000-000000000003",
+            "title": "合成科技",
+            "subtitle": "软件工程师",
+            "bullets": [
+              "将批处理耗时从 30 分钟降至 12 分钟。"
+            ]
+          }
+        ],
+        "projects": [],
+        "education": [],
+        "skills": [],
+        "certifications": [],
+        "awards": [],
+        "languages": [],
+        "customSections": []
+      },
+      "content": {
+        "basics": {
+          "fullName": "林示例",
+          "headline": "后端工程师",
+          "email": "synthetic@example.invalid",
+          "phone": null,
+          "location": "上海",
+          "summary": "负责软件系统维护。",
+          "links": []
+        },
+        "targetRoles": [
+          "后端工程师"
+        ],
+        "work": [
+          {
+            "itemId": "13000000-0000-4000-8000-000000000003",
+            "title": "合成科技",
+            "subtitle": "软件工程师",
+            "bullets": [
+              "将批处理耗时从 30 分钟降至 12 分钟。"
+            ]
+          }
+        ],
+        "projects": [],
+        "education": [],
+        "skills": [],
+        "certifications": [],
+        "awards": [],
+        "languages": [],
+        "customSections": []
+      },
+      "presentation": {
+        "templateId": "ats-minimal",
+        "paper": "A4",
+        "appearance": {},
+        "sectionOrder": [
+          "basics",
+          "work",
+          "education",
+          "skills"
+        ],
+        "hiddenSections": []
+      },
+      "creationMeta": {
+        "method": "facts",
+        "generatedAt": "2026-10-10T08:00:00Z",
+        "authorizedAt": "2026-10-10T08:00:00Z",
+        "snapshotHash": "becd3b6ed9aa60c2092443536e146025476249749aaaf4d312b5af0afc47ce17"
+      },
+      "exportHistory": []
+    }
+  }
+}

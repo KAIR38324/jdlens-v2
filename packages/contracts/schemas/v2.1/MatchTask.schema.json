@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.jdlens.local/v2/MatchTask.schema.json",
+  "title": "MatchTask",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "taskId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "resumeId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "jdId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "inputRevisions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "resumeRevision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "jdRevision": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "resumeRevision",
+        "jdRevision"
+      ]
+    },
+    "stage": {
+      "enum": [
+        "report",
+        "rewrite",
+        "review",
+        "completed",
+        "failed",
+        "cancelled",
+        "unknown"
+      ]
+    },
+    "report": {
+      "anyOf": [
+        {
+          "$ref": "https://schemas.jdlens.local/v2/MatchReport.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reportPartial": {
+      "anyOf": [
+        {
+          "$ref": "https://schemas.jdlens.local/v2/API07PartialData.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "proposals": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.jdlens.local/v2/ChangeProposal.schema.json"
+      },
+      "minItems": 0,
+      "maxItems": 200
+    },
+    "rewritePartial": {
+      "anyOf": [
+        {
+          "$ref": "https://schemas.jdlens.local/v2/API08PartialData.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "proposalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+          },
+          "decision": {
+            "enum": [
+              "pending",
+              "accepted",
+              "accepted-edited",
+              "rejected",
+              "restored"
+            ]
+          },
+          "editedText": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 12000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decidedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "proposalId",
+          "decision",
+          "editedText",
+          "decidedAt"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 200
+    },
+    "reviewedChangeIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+      },
+      "minItems": 0,
+      "maxItems": 1000
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "taskId",
+    "resumeId",
+    "jdId",
+    "inputRevisions",
+    "stage",
+    "report",
+    "reportPartial",
+    "proposals",
+    "rewritePartial",
+    "decisions",
+    "reviewedChangeIds",
+    "expiresAt",
+    "updatedAt"
+  ],
+  "x-jdlens-contract-version": "2.1.0",
+  "x-jdlens-source-hashes": {
+    "docs/prd-v2/PRD-V2.0-P00.md": "4d9da824723da88f428ace84aeb1a880247294bfd2979627821b8bdabb38790f",
+    "docs/prd-v2/TRD-Frontend-V2.0.md": "e8842fbfb5e7ce748671348638f10e20711a631e09eb3a67c0d82303e648558e",
+    "docs/prd-v2/TRD-Backend-V2.0.md": "a4b80c073d0213070cacebf0177bbffc00e6db6b87299b37b08b624470c76e12",
+    "docs/prd-v2/M0-Contract-Decision-Log.md": "c66ebd4100692dffb54b75c9db7642ccaf25f443483bad4ee21f305b6c164cf2",
+    "docs/prd-v2/RESUME-ASSEMBLY-PRD.md": "e13af7b26a2a3f93c74fb5362284a814b4bc97a19fc113bd6f9ee6176379474f",
+    "docs/prd-v2/RESUME-ASSEMBLY-CCR13.md": "07690b7cc5faa0734151d4644460ae48d5fe3e896c80d54ddf04967f21299b62",
+    "packages/contracts/scripts/contract-source.mjs": "e6606b8a44755926609af58ffabd06f209e0b1a102cfdb0464952d0cf7bd16ae",
+    "packages/contracts/scripts/contract-source-2.1.mjs": "515de7a540d0f09472ab224b226f0c7e6ce8798cc8292678e4b5f6d29898faa2",
+    "packages/contracts/scripts/assembly-fixtures.mjs": "c1bb85b306d084bda2317d7d31539aafda2c16b4401c35a25c3ae8213264fa7a",
+    "packages/contracts/scripts/generate-current.mjs": "11095e691fb94d30dd9faeab7b2ff5520ef09797cca42727f758e2d074f28e76"
+  }
+}

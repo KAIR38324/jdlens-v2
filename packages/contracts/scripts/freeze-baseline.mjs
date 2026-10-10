@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CONTRACT_VERSION } from "./contract-source.mjs";
@@ -24,5 +24,6 @@ const baseline = {
   fixtureManifest: readJson(join(root, "fixtures", "v2", "manifest.json")),
 };
 const output = join(root, "baselines", `jdlens-api.${CONTRACT_VERSION}.json`);
+if (existsSync(output)) throw new Error(`Refusing to overwrite original approved baseline: ${output}. CCR-13 uses a separate candidate baseline; only the integration owner may approve its exact release.`);
 writeFileSync(output, `${JSON.stringify(baseline, null, 2)}\n`, "utf8");
 console.log(`baseline frozen: ${output}`);
