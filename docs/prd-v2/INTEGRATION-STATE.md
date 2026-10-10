@@ -31,7 +31,7 @@
 | resume-assembly-plan | codex/resume-assembly-plan / d79d35f | root独占规格/CCR/计划，文档已合main；clean/停止写入，无生产改动 |
 | resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | /root/resume_assembly_contract_audit有限只读调查已完成，报告已合main；clean/停止，不改生产/契约/测试 |
 | resume-assembly-contract | codex/resume-assembly-contract / c77f865 | /root/resume_assembly_contract_author已交Task1 clean候选并停写；待独立复审，不自审/合并/推送 |
-| resume-assembly-review | codex/review-resume-assembly / 132ef13起点 | root独占新功能独立集成复审；冻结离线安装exit0、源码clean，尚无候选组合/功能测试结果 |
+| resume-assembly-review | codex/review-resume-assembly / 7300cd0 | root独占集成门禁，候选contract check exit0/旧327指纹相同；current源哈希同步产生本轮dirty，证据已保全，尚未PASS |
 | ccr13-spec-review | codex/review-ccr13-spec / 61877fb | /root/ccr13_spec_review独占规格复审与自有报告；契约/生产/测试只读，不自行修复或裁决/合并 |
 | homepage-showcase | codex/homepage-showcase / fa4e7dd8 | 有限样例生产b038174；独立PASS并合入，clean/停写/历史只读 |
 | homepage-review | codex/review-homepage-showcase / a044a58b | root独立PASS / REVIEWED；33浏览器/视觉/契约/完整0cache通过，clean/历史只读，ignored证据保留 |
@@ -207,3 +207,5 @@ root已在review树实际运行旧契约lint/validate/显式官方baseline break
 恢复实核main0a593f1 clean、全部22树HEAD/status，三处历史dirty原样保留。新增managed ccr13-spec-review从精确0a593f1创建/附着/核clean并显式设独占codex分支；仅准备，待作者clean候选后按规格→质量顺序派独立审查者。Task1作者仍未提交、状态IN PROGRESS；其有限自测报告127 Schema/16新fixtures/262旧合法payload及13项通过只能作为证据输入，不是root PASS。草稿语义已明确：draft可保存空名/无母版/空选择，活动生成阶段须完整有效输入，resultId首次任务固定；无需私有草稿DTO或第二store。Task2完整派工文本CCR13-CLIENT-IMPLEMENTATION-PROMPT.md已准备但NOT STARTED：保留旧107公共Schema/默认2.0客户端身份，新增显式2.1生成/验证入口及逐操作版本，依赖Task1独立验收后启动。
 
 Task1作者clean候选c77f865202840f2c7cd22fe67f0328586c8480da（契约实现0c6a9f7）已交且停写。root实核HEAD/status、完整读63行报告与文件范围；仅170份获批契约/authority增量及独立报告，禁区无变。作者最终contracts check为旧107/118、current127/19、17 tests、原262payload/events、显式官方2.0比较；两次提交后generate均clean，均仅作者证据。root仅在spec树组合→61877fbf07d4a81277decbed66e4df44d3eb6a8f，核clean与作者contracts零diff，已派独立规格审查者，写权仅自有报告；第一道规格审查尚未结束，质量/root门禁未开始，2.1未冻结/main生产未合入。Task3纯领域完整文本CCR13-DOMAIN-IMPLEMENTATION-PROMPT.md亦PREPARED/NOT STARTED，不提前启动依赖任务。
+
+root在独占review树同步最新主持输入并组合精确作者→7300cd07d73fdbaf2b7c338e4cb6e4c6370094a9，串行完整contracts check实际exit0（17tests/旧107+118/current127+19/262/官方baseline），327旧产物与预先独立指纹different0。日志、哈希结果与源哈希同步patch保全temp/resume-assembly-review。检查后current生成产物有本轮可解释dirty：root6d7586f给RESUME-ASSEMBLY-PRD补主动隐藏勾选可见规则后，该文件hash与作者a5起点不同；Schema语义不变，需在作者后续有限返修同步已批文档并重生成。已通知spec审查者统一登记，不自修作者树，不以check exit0掩盖组合生成漂移；独立规格审查仍进行中，质量/root最终/main门禁和正式2.1冻结未完成。
