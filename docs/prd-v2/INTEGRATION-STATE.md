@@ -145,3 +145,5 @@ R3主线首轮完整 Chromium 实际已结束：受测2fe1b8d（生产6e1dbb）�
 2026-10-10用户明确首页入口存在感弱、简历展示信息少。新事项IN PROGRESS；唯一执行范围与门槛见HOMEPAGE-SHOWCASE-PLAN.md。原QA/UX保持COMPLETE。两新managed树从5902e14建立并附着，已分别创建专属分支；全部17树HEAD/status已核，三个原dirty未动。作者独占homepage-showcase，root独占homepage-review和main主持记录；作者交clean候选后停止，root独立三视口/JS-off/a11y/导航未保存确认/直接编辑PDF回归及门禁裁决，再本地合入并main重放。不得push/发布。
 
 root独立原首页基线：review5902e14冻结离线install/build:e2e exit0，原Landing三视口axe/横溢/截图、键盘、reduce、JS-off共6项全部PASS（11.9s）；真实1440全页图显示Hero约y607结束、简历约y787开始，样例微小且下半页大片空白，工程绿不代替设计达标。源码确认脚本两处开设置页，工作台品牌返回主页但无明确首页文字且手机隐藏。证据保全review树temp/homepage-baseline（日志/JSON/三图），端口已释放；作者正在新树非browser实现，尚无可审候选。追加有限privacy原则一句与原临时透传矩阵一致，详情计划；不重启旧QA。
+
+首页生产候选158fd7b8a7a7c2f1b0582f9fee64806baf8e83b9已clean交付、8文件；作者仅最终包门禁与自有报告。root已读完整首页/样例/展示组件/CSS及精确layout/launcher/privacy增量，核禁区零diff，提出一项直接返修：home-hero h1后代选择器命中真实ResumePaper姓名标题，须仅限定hero-heading，不修改纸张模板；尚未PASS/合main。明确手机正常流40px入口与六底栏保持，允许专用CSS module对编辑壳高度有限补偿（mobile原视口减88px/desktop原100dvh/print原auto）；root将实测几何。准备四项独立临时probe验证纸张无裁字/密度、示例不写业务库、首页键盘导航、dirty取消与主动续作；临时probe不计正式suite、不交付旧tests。下一步只针对这一样式返修及直接回归/门禁，不扩大审查。
