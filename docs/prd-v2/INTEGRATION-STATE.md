@@ -31,9 +31,9 @@
 | resume-assembly-plan | codex/resume-assembly-plan / d79d35f | root独占规格/CCR/计划，文档已合main；clean/停止写入，无生产改动 |
 | resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | /root/resume_assembly_contract_audit有限只读调查已完成，报告已合main；clean/停止，不改生产/契约/测试 |
 | resume-assembly-contract | codex/resume-assembly-contract / 4ae0034 | R3 clean已停写；candidateRegistry SHA绑定/排他open后登记ownership回滚，作者27项/两gen clean；仍非rootPASS |
-| resume-assembly-review | codex/review-resume-assembly / aa7aaef | root精确R3独立contracts27通过、两个registry漂移拒绝零写；完整强制根门禁运行，尚未PASS |
+| resume-assembly-review | codex/review-resume-assembly / aa7aaef | root精确R3独立contracts27/强制五阶段0cache通过；候选PASS/REVIEWED，下一步受控freeze/main门禁 |
 | ccr13-spec-review | codex/review-ccr13-spec / ab0f23f | R3定向元数据/规格符合；报告已doc-only纳main，clean/停写；不重复深审 |
-| ccr13-quality-review | codex/review-ccr13-quality / 6d76651 | 已预组合精确R3并核clean；规格收口后正式启动仅A01/B01机制复核，不扩大审查 |
+| ccr13-quality-review | codex/review-ccr13-quality / 8bff22e | R3七例登记项实证符合、A01/B01关闭；报告已纳main，clean停写，不重复深审 |
 | homepage-showcase | codex/homepage-showcase / fa4e7dd8 | 有限样例生产b038174；独立PASS并合入，clean/停写/历史只读 |
 | homepage-review | codex/review-homepage-showcase / a044a58b | root独立PASS / REVIEWED；33浏览器/视觉/契约/完整0cache通过，clean/历史只读，ignored证据保留 |
 | ux-polish | codex/ux-polish / 7c6af18 | 独立PASS并已合入；clean/停写/历史只读 |
@@ -230,3 +230,5 @@ R3精确clean交付4ae0034f57b61117a844f7f5f97cf9d554ab8574（实现ee418d69de4b
 恢复实核main eb7eafd及全部23树HEAD/status，三历史dirty保留，作者4ae0034仍clean停写。R3规格报告ab0f23f74cbe781f2b7f9fa776270dd9cca1a325已完整读追加并核doc-only后纳main2bc5960：完整registry=R2原registry、127Schema/API业务语义无变，23实际源/327旧工件SHA相同、两gen151文件SHA同且clean；只定向规格符合。root review补完整作者报告→aa7aaefd80edf82dd9aa1c0d1925f0d9314a44b1，精确R3完整contracts check27/27实际exit0，日志temp/resume-assembly-review/r3/contracts.log；强制全仓TURBO_FORCE check串行启动，不能移用R2门禁。已正式继续原quality reviewer仅A01/B01：实际批准/冻结篡改拒绝零写，fd-aware真实partial写回滚及竞争文件不误删；预组合6d76651起点clean/精确author相等。质量与最终门禁仍待，真实formal/approval未创建，Task2–9未放行。
 
 原quality R3有限报告8bff22ec0426f0f812a6e4edbcf1cd1f7adb619f已clean提交停写，root完整读第6节、实际自有harness/preload及逐例遥测，核报告-only后纳main。A01/B01关闭建议符合：实际正控approve/gen/lint成功且冻结零写；candidate新/旧API版本漂移和frozen同步receipt hash三阴性全部拒绝整repo零写；新receipt fdMapped true先真写32bytes再ENOSPC与已有OpenAPI部分写均全字节回滚；原wx真EEXIST保留竞争者原文，仅其新增文件不同。真实契约无变化，无formal/approval。本轮只登记项，不重复深审/原8或27/全check；root R3完整强制门禁仍运行，结束后才最终接受并在自己review正式freeze，不移用作者/审查者证据为root实跑。Task2–9仍NOT STARTED。
+
+root精确R3 aa7aaefd完整TURBO_FORCE check实际exit0，五阶段9/16/17/9/8全部0cached，Web540/API112/contract67及全部工作包和正常Web19页构建通过。门禁后核clean、contracts对精确author4ae0034零diff，独立327原件指纹和127Schema/candidate SHA仍全相等。结合已读取的规格ab0f23f/质量8bff22e与root两个实际CLI阴性，裁决候选PASS / REVIEWED，详见CCR13-CONTRACT-INTEGRATION-REVIEW末节。现在只放行root自己review对精确ea1c33d4005d829867ed46057f3e8595957f6683a2d8cb85688008f921fe36ed的正式freeze与冻结后校验；不是全功能PASS，不提前Task2，不push/release/部署。须随后main真实串行完整门禁才启动依赖。

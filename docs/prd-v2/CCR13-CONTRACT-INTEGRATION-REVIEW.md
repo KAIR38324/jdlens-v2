@@ -1,6 +1,6 @@
 # CCR-13 Task1 集成复审
 
-日期：2026-10-10。负责人：/root。状态：**规格符合；R2 root候选门禁通过，但首次质量审查发现精确注册表绑定A，已返原作者有限R3；尚不可冻结/合main**。这是共享契约阶段，AS01–20用户流程和Tasks2–9尚未实现/验收。
+日期：2026-10-10。负责人：/root。状态：**精确R3候选 PASS / REVIEWED；独立规格/质量登记项均闭合，root最终强制门禁通过；可由root受控冻结，正式冻结与main门禁待执行**。这是共享契约阶段，AS01–20用户流程和Tasks2–9尚未实现/验收。以下R2记录为原始证据，最新裁决见末节。
 
 ## 精确范围
 
@@ -31,3 +31,22 @@ fresh质量审查树组合5dbd96b7d6ce37b19616280396f311f3c4a0c143，/root/ccr13
 没有执行真实批准或写正式2.1/approval，R2 candidate SHA为8c8f12e05ac30824185fa806c39b3b221bf215a1788f4e24f0fafb6aa2c81d09，R3会有新身份，旧门禁不可称R3最终证据。有限登记项收口与独立复核通过后root在自己review显式批准；核只改发布元数据、旧原件与Schema/API语义相同、两次frozen generate零写和完整check，再独立提交正式冻结。
 
 候选接受和本地merge之后真实main串行验证；通过才放行Task2。浏览器、真实业务事务/旧库ZIP/PDF、方向Provider/用户流程全部属于后续Tasks，当前NOT RUN。旧已完成QA/UX/Home不重启；本批不push、GitHub Release或部署。
+
+## R3最终候选裁决
+
+接受作者精确clean/stopped HEAD `4ae0034f57b61117a844f7f5f97cf9d554ab8574`（实现ee418d69de4b655264eecb409fd822ed16db8f55）。root审查组合 `aa7aaefd80edf82dd9aa1c0d1925f0d9314a44b1` 与作者contracts逐Git bytes零diff；完整实际四源/test增量已审阅，不写作者树。候选SHA为 `ea1c33d4005d829867ed46057f3e8595957f6683a2d8cb85688008f921fe36ed`。
+
+R3完整candidateRegistry被同次候选SHA绑定，候选/冻结使用同一完整对象比较；冻结只能追加固定发布字段。新文件排他open成功后立即登记本次所有权、fd写入及异常回滚。不会因失败前尚未写完而遗留新审批文件，也不会清除竞争者文件。
+
+| 精确R3证据 | 实际结果 |
+|---|---|
+| 独立规格ab0f23f，已读/report-only纳main | 127Schema/API业务语义保全、完整registry=R2原件，23源/327旧工件实SHA相同；两gen151输出字节相同/逐次clean。 |
+| 独立质量8bff22e，已读实际harness/preload/结果/report-only纳main | 七例真实CLI：正控成功，candidate新旧API漂移与frozen同步receipt hash均拒绝零写；有效32bytes新receipt fd/旧OpenAPI写故障完整回滚；真实wx竞争仅保留他人新文件。登记A01/B01关闭。 |
+| root本树独立实际CLI | 新API13→2.0和旧API08→2.1均在同一精确SHA下拒绝，复制repo全SHA零写、无审批文件，真实树无变化。 |
+| root最终完整contracts check | exit0，27/27（18核心+9冻结机制），0fail/skip/cancel；旧107/118、current127/19、262原合法payload/events、显式正式2.0/精确4处兼容差异全部实跑。 |
+| root最终TURBO_FORCE完整check | exit0，五阶段9/16/17/9/8全部0cached；Web540/API112/契约67及其他包通过，正常Web19页构建成功。不是R2门禁移用。 |
+| root独立原件/范围核验 | legacy-before.json预先327指纹逐文件全相同；127Schema与精确候选相同，candidate SHA精确相同，工作区clean，禁区/apps/其他packages/锁/根配置零作者增量。 |
+
+日志与root独立脚本保全于review树 `temp/resume-assembly-review/r3/` 和 `r2/registry-r3-result.json`。root自有freeze-proof初次相对import多一级导致预检模块找不到，仅修该ignored脚本后capture通过，真实契约无写入；不当产品失败或PASS证据。首轮R2红例原件保留。
+
+**裁决：R3候选 PASS / REVIEWED，可由root执行上述精确SHA的真实2.1冻结。** 正式freeze后须逐字核127Schema/候选归档/327旧原件，只有六份发布文件变化；两次frozen generate零写、冻结完整check后独立提交。然后本地纳main并串行完整主线门禁，通过才放行Task2。真实冻结和主线门禁目前尚NOT RUN；该裁决只共享契约，不表示新功能已可用、用户流程通过或发布。
