@@ -1,6 +1,6 @@
 # CCR-13 Task1 集成复审
 
-日期：2026-10-10。负责人：/root。状态：**精确R3候选 PASS / REVIEWED；独立规格/质量登记项均闭合，root最终强制门禁通过；可由root受控冻结，正式冻结与main门禁待执行**。这是共享契约阶段，AS01–20用户流程和Tasks2–9尚未实现/验收。以下R2记录为原始证据，最新裁决见末节。
+日期：2026-10-10。负责人：/root。状态：**精确R3候选 PASS / REVIEWED；root已受控正式冻结2.1并完成冻结后校验，可本地合入，main门禁待执行**。这是共享契约阶段，AS01–20用户流程和Tasks2–9尚未实现/验收。以下R2记录为原始证据，最新裁决见末节。
 
 ## 精确范围
 
@@ -50,3 +50,13 @@ R3完整candidateRegistry被同次候选SHA绑定，候选/冻结使用同一完
 日志与root独立脚本保全于review树 `temp/resume-assembly-review/r3/` 和 `r2/registry-r3-result.json`。root自有freeze-proof初次相对import多一级导致预检模块找不到，仅修该ignored脚本后capture通过，真实契约无写入；不当产品失败或PASS证据。首轮R2红例原件保留。
 
 **裁决：R3候选 PASS / REVIEWED，可由root执行上述精确SHA的真实2.1冻结。** 正式freeze后须逐字核127Schema/候选归档/327旧原件，只有六份发布文件变化；两次frozen generate零写、冻结完整check后独立提交。然后本地纳main并串行完整主线门禁，通过才放行Task2。真实冻结和主线门禁目前尚NOT RUN；该裁决只共享契约，不表示新功能已可用、用户流程通过或发布。
+
+## 正式冻结实证
+
+root在自身review先组合上述main主持记录→90a8557，再实际执行精确批准命令：`pnpm --filter @jdlens/contracts run freeze:baseline --approve --version 2.1.0 --expected-candidate-sha256 ea1c33d4005d829867ed46057f3e8595957f6683a2d8cb85688008f921fe36ed`，exit0。正式baseline SHA为 `d11321910e4b988d9c0470595c460c57e5c2190146ca41ee808fe508bb826f4c`。
+
+独立freeze-proof before/after/gen1/gen2/check均exit0：127Schema与批准前逐字相等，候选归档SHA不变，预先327旧原件逐SHA相等；批准receipt准确绑定23源和152工件。变化闭集只有正式baseline/approval新增与manifest、OpenAPI、fixture manifest、artifacts四份固定发布元数据。业务语义由实际verifyFrozenRelease逐对象验证。
+
+两次串行frozen generate均exit0且全部contracts字节零写；冻结后的完整contracts check实际exit0，27/27，0fail/skip/cancel，原fixtures/262原payload、显式正式2.0与四处增量比较全部通过，检查亦零写。独立Conventional冻结提交 `df05f705f1b5244e527c1cf20e92097aeb00d17e` 只有上述六文件，root review clean；真实批准和新正式baseline已经存在，不再沿用前文NOT RUN状态。证据在root review `temp/resume-assembly-review/r3/freeze-actual.log`、`frozen-contracts.log` 与 `freeze-*.json`。
+
+裁决**正式冻结 PASS / REVIEWED，可本地合入**。main完整串行门禁与Task2仍待，用户流程/真实业务/浏览器仍NOT RUN。
