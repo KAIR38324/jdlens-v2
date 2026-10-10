@@ -16,10 +16,11 @@
 
 主仓C:/Users/KAIR/Desktop/JDLENS-V2/main，最新已验收生产merge92eb4c90b35d013c6add6c96e3ec7ebfd57216de，Task3真实受测922d950fdbb6e3aa4e4e2cd0c4d222d0bd4ef083；验收记录e1ce529d031f21070911e95dae88aa3285669c7e及之后文档提交生产不变。实时HEAD以Git为准。
 
-隐藏树统一C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2。最新完整恢复main cdda7dc/31树，只有以下三历史dirty；Task3四树现均clean停止。新Task4 managed作者创建operation58a11c88-42bd-48a4-87db-997bec110d39尚待final path/身份核验，不重复create、不用猜路径。
+隐藏树统一C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2。最新完整恢复main cdda7dc/31树，只有以下三历史dirty；Task3四树现均clean停止。Task4 managed作者创建operation58a11c88-42bd-48a4-87db-997bec110d39已completed附着，核精确e1ce529/clean并指定独占codex/resume-assembly-data，冻结offline安装进行中；当前32树。
 
 | 树 | 分支后缀 / HEAD | owner与状态 |
 | --- | --- | --- |
+| resume-assembly-data | resume-assembly-data / e1ce529 | Task4 fresh作者树环境准备/冻结offline安装中，尚未派实施 |
 | resume-assembly-plan | resume-assembly-plan / d79d35f | root规格计划，clean停止 |
 | resume-assembly-contract-audit | resume-assembly-contract-audit / d4319a5 | 独立调查，clean停止 |
 | resume-assembly-contract | resume-assembly-contract / 4ae0034 | Task1作者已接受，clean停止 |
@@ -68,7 +69,7 @@ CCR13-DOMAIN-B01：实际安全“对接企业客户需求”→“沟通企业�
 
 ## 4. 唯一下一动作：Task4环境与作者
 
-Task4 managed作者创建58a11c88-42bd-48a4-87db-997bec110d39进行中，ref精确已验收e1ce529。等final路径→核clean/HEAD→指定codex/resume-assembly-data→冻结offline安装→fresh作者全文派工，仅local-data允许文件/新tests、domain必要types/dependencies/search/backup/applicationhelper、自有DATA-DELIVERY。root/main只写运营记录/之后独占新review树；spec/quality仅准备，clean候选交付前不派审查。
+Task4 managed作者创建58a11c88-42bd-48a4-87db-997bec110d39已completed，唯一树C:/Users/KAIR/.codex/worktrees/resume-assembly-data/JDLENS-V2、精确已验收e1ce529/clean、独占codex/resume-assembly-data；冻结offline安装进行中。安装exit0后fresh作者全文派工，仅local-data允许文件/新tests、domain必要types/dependencies/search/backup/applicationhelper、自有DATA-DELIVERY。root/main只写运营记录/之后独占新review树；spec/quality仅准备，clean候选交付前不派审查。
 
 必须真实全旧集合V1升级，immutable旧V1索引；generated strict task payload/CAS/稳定IDs；source事务内查与更新继续旧快照/重载明确；取消暂停保存事务回滚、幂等/后编辑保护/故障/Quota/clear迟到写；原2.0 checksum-first与新2.1混旧实体闭集/图/atomic restore；Custom搜索/依赖/归档恢复撤销清空/Application独立快照。不得提前改Task3guard/apps/contracts/client/锁/旧断言。旧精确合法版本/集合断言若必改，给root旧行/实际red/新更强断言，由root有限裁决。
 
