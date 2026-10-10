@@ -1,0 +1,35 @@
+{
+  "requestId": "13000000-0000-4000-8000-000000000008",
+  "data": {
+    "mode": "selection-suggestions",
+    "assemblyTaskId": "13000000-0000-4000-8000-000000000001",
+    "resultId": "13000000-0000-4000-8000-000000000002",
+    "inputRevision": 0,
+    "snapshotId": "13000000-0000-4000-8000-000000000004",
+    "suggestions": [
+      {
+        "suggestionId": "13000000-0000-4000-8000-000000000009",
+        "locator": {
+          "kind": "item",
+          "category": "work",
+          "itemId": "13000000-0000-4000-8000-000000000003"
+        },
+        "reason": "直接证据适合该方向。",
+        "evidenceRefs": [
+          {
+            "entityType": "resume",
+            "entityId": "22222222-2222-4222-8222-222222222222",
+            "itemId": "13000000-0000-4000-8000-000000000003",
+            "fieldPath": "/work/0/bullets/0",
+            "quote": "将批处理耗时从 30 分钟降至 12 分钟。"
+          }
+        ]
+      }
+    ],
+    "warnings": []
+  },
+  "warnings": [],
+  "provider": "kimi",
+  "model": "synthetic-model",
+  "promptVersion": "resume-compose/1.0.0"
+}

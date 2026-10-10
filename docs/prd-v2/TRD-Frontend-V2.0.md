@@ -612,3 +612,35 @@ Kimi K3 最终必须交付：
 - 不以移动端、离线、无障碍或异常态为由删减 P0。
 - 不把 AI partial 或候选自动提交为事实。
 - 不把原始文件放入备份，不让扩展后台采集或发送未确认正文。
+
+## 14. CCR-13 / 2.1.0 自定义简历与多版本增量
+
+本章依据 PRD §22 与 2026-10-10 已批准 CCR-13，覆盖此前“所有 AI 候选必须逐条审核”的本次组装流程例外；原 JD/向导流程保持。共享字段以 `packages/contracts/scripts/contract-source-2.1.mjs` 生成 Schema 为唯一来源，消费者不得手写 CustomResume、任务或新 API DTO。
+
+### 14.1 版本注册与消费
+
+`packages/contracts/manifest.json` 明定 current=2.1.0 与 legacy=2.0.0、各 Schema/OpenAPI/fixture 路径与每能力响应版本白名单。旧原件保留 `schemas/v2` / `fixtures/v2` / `openapi/jdlens-api.v2.yaml`；新 bundle 位于 `schemas/v2.1` / `fixtures/v2.1` / `openapi/jdlens-api.v2.1.yaml`。相同 `$id` 的不同版必须使用独立 Ajv，不能混注册。原 API-01–12/health 只接受 2.0.0；API-13 只接受 2.1.0，旧服务新能力提示升级。EntityMeta 的旧形状和旧实体版本不批改；新 CustomResume 与新增引用的 Application 标记 2.1.0。新 baseline 是 candidate-not-frozen，需 root 精确审核；生成器不改 M0 决策/冻结报告及旧 sourceHashes。
+
+### 14.2 本地集合、来源与任务事务
+
+新增 customResumes 业务集合，索引至少覆盖 parentResumeId、updatedAt、archivedAt、language。编辑/模板/PDF 直接消费生成的内容/排版类型，不 cast 为 Resume、不改母版。任务用现 taskStates 新 kind=assemblyTask 与 ResumeAssemblyTask validator，保留旧 task kind 与 AiTaskState。组装草稿允许临时清空选择；生成/成品至少一个非基本信息条目。任务记录捕获母版 sourceContentSnapshot、选中 selectedContentSnapshot、sourcePresentationSnapshot、inputRevision、snapshotId、稳定 resultId；成品只保留选中原文 sourceContentSnapshot。sourceResumeVersion 是整数 CAS revision，与 sourceSchemaVersion/包格式版本不同。
+
+首次草稿即固定 taskId/resultId/inputRevision/snapshotId/更新时间与期限，draft 可持久化空名称、未选母版和空选择，failed/cancelled 也保留不完整输入；active generating/validating/saving/completed 才要求完整名称、母版/快照/排版与非空选择。该判别联合由同一 ResumeAssemblyTask Schema 生成，不新增私有草稿 DTO，用户刷新不会因成品门槛丢失半填表单。
+
+类别/sectionId/itemId 是本次稳定来源身份，sourcePath / snapshotPath / targetPath 为创建时固定路径，已保存后不按这些数组索引回写编辑结果。本次涉及的重复或歧义定位失败，不增加旧母版全局 ID 唯一新约束。切母版/选择/方向使旧请求失效，输入 revision 增加并重分 snapshotId；requestId 重试可变，resultId 不变。母版更新明确选择 use-captured 或 reload-required；不混两个 revision。主动选用的原隐藏条目/段落须在新 presentation 中可见，不改母版 presentation。
+
+最终保存单事务覆盖 customResumes、searchDocuments、taskStates，事务内读母版存在/revision 决策、检查任务 CAS/inputRevision，写同 resultId 与 commitId。saving 失败保留 validatedResult，completed 重试返回原资产；取消/迟到响应不落库。生成 payload 有 requestSnapshot（无 Key）与请求身份、完整 validatedResult 和 commit，不新增第二持久化 DTO/表或活动审计要求。
+
+### 14.3 API-13 与事实安全
+
+JSON 两 mode：selection-suggestions 发必要母版事实、availableItems 与方向，结果仅建议显示；rewrite 发 selected 原文 snapshot、selection、方向及 allowedTargets。每 target 有 targetId、mapping（locator/sourceFieldPath/snapshotFieldPath/targetFieldPath）和 originalText；可写目标限简介和已存在的 bullet 字符串，事实字段不开放。证据 entityId 为创建母版，fieldPath **只解析本次 input.snapshot**，再由本地捕获快照映射追溯母版；不得把此语义代入旧 API-08。消费者核 request/mode/inputRevision/snapshotId/resultId、目标闭集、原文、scoped item、quote/range、数字/日期/机构/角色/学校/专名与事实关系，完整系统校验后才应用 E1/E2 并原子保存。E3 只显示问题，E4/未知目标拒绝，核心不完整整体失败；未改写可选目标保持原文并明确提示。事实校验不能只由数字 token 或 Schema 替代。
+
+### 14.4 投递、版本备份与迁移
+
+Application 保留全部旧 required 与 linkedAssetSnapshots.assetType 枚举，只新增可选 customResumeId、customResumeSnapshot；非 null customResumeId 与非 null resumeVariantId 不得同时存在。customResumeSnapshot 包含完整生成 CustomResume；删除活资产后清空 live ID并保存历史，依赖/搜索/清空/复制/恢复均接入新集合。旧面试/MatchTask 来源保持 resumes。
+
+备份 `schemaVersion` 是包格式，实体 `meta.schemaVersion` 独立：2.1 包可包含原 2.0 实体。受资源预算保护读取 ZIP 后先安全解析 manifest 中支持版本，再选集合与文件闭集。2.0 只允许 manifest.json 加原十个 `entities/{collection}.json`；2.1 格式最多增加 customResumes，十个旧集合仍必填，新集合可选，缺省时其文件/数量/hash也不得伪声明。新版导出总是显式包含空或非空 customResumes及文件。文件 hash仍用 counts 的 `fileSha256.{collection}`；包 checksum 继续按原 canonical manifest 规则，不能先补集合再核 checksum。按原始包验证哈希、文件/manifest一致、Schema、每实体精确支持版本和依赖图成功后，**才**在内存为旧包/可选缺集合补 customResumes=[]，形成恢复计划。未知格式/实体版本、额外文件/集合、悬挂关系在写入前失败，检查零写；合并/替换沿用事务/检查点回滚。taskStates、请求草稿、原始 AI 响应和 Key 不进备份。
+
+### 14.5 验证要求
+
+当前/legacy 都真实执行 Schema/fixture 验证并用独立 Ajv；原 118 fixture 的已有阴性按原断言执行。2.1 的真实有限阴性覆盖 mode、额外字段、目标越界/歧义、work/3→snapshot/work/0、原文/证据错绑、任务终态身份和新引用互斥。默认契约 check 串行运行且显式比较正式 2.0 baseline，补 required 删除/enum 增加/const/header 差异；缺 baseline 不可 skip 成功。契约通过不代替 AS-01–20、浏览器/PDF/备份故障注入和主线验收。

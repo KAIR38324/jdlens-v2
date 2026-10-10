@@ -683,3 +683,26 @@ GPT 5.6 Terra 最终必须交付：
 - 不执行文档宏、脚本、嵌入对象或远程资源。
 - 不把 partial、Schema 失败或无证据 AI 输出包装成成功。
 - 不用 `INTERNAL_ERROR` 掩盖已定义错误分类，不以 Provider 差异改变产品语义。
+
+## 18. CCR-13 / 2.1.0 无 JD 方向表达增量
+
+依据 PRD §22、RESUME-ASSEMBLY-PRD.md 与已批准 CCR-13，新增 `POST /api/v2/ai/resumes:compose`（API-13），首版仅 JSON 完整结果，无 SSE/partial、服务端任务表、成品保存、缓存或后台队列。旧 API-01–12 和 health 的路径、DTO、2.0.0 header/HealthStatus const 保持；API-13 成功与错误响应头为 2.1.0。`packages/contracts/manifest.json` 是有限版本/路径/操作身份来源，相同 `$id` 的 v2/v2.1 以独立 Ajv校验，不全局放开任意2.x。旧 catalogs 继续原件，新2.1 baseline仅候选，不重写M0历史。
+
+### 18.1 输入和完整结果
+
+- 两严格 mode：selection-suggestions 包含当前必要母版原文 snapshot、source母版 ID/revision、snapshotId/inputRevision/taskId/resultId、方向、availableItems；rewrite 只包含 selected 原文 snapshot、selection、方向和 allowedTargets。方向不是 JD/事实，不接受私有 jdRequirement。
+- 继续 ProviderInvocation、Authorization Bearer Key、可选 X-Request-Id、outputLanguage、promptVersion 和原错误/Warning政策。无事实组装不调用本端点，后端不伪造 provider。JSON body/AI timeout/并发/SSRF/限流沿原资源边界；不能静默截断证据或关键事实成成功。
+- mapping 严格区分 mother sourceFieldPath、不可变 request snapshotFieldPath、初始 result targetFieldPath，locator 为类别与 custom sectionId/itemId或受控 summary。allowedTargets 的 targetId、mapping与 originalText 必须存在且唯一，目标只允许简介及现有 bullet 字符串；标题/角色/机构/学校/联系方式/日期/details/keywords不能成为表达写入目标。
+- selection-suggestions 返回稳定条目 locator、理由与至少一条证据，只是建议，服务端不输出勾选/保存指令。rewrite 返回 E1/E2 结构化提案（targetId、mapping、originalText、suggestedText、reason、evidenceRefs）、E3 missingQuestions 和 rejectedE4Count。每结果回显固定输入身份；结构/事实校验后完整返回，失败/取消/截断没有部分成功资产。
+
+### 18.2 证据、目标与事实防线
+
+API-13 EvidenceRef 的 entityId 是捕获母版 ID，fieldPath 相对于本次 input.snapshot；rewrite 不依赖实时母版索引。`source /work/3 → snapshot /work/0 → target /work/0` 时先解析快照，再核 locator/绑定/目标；母版原路径由本地捕获快照校验追溯，后端不能无依据声明已验证未发送的完整母版。重复/歧义的本次 selected identity 或未知/越界 target 入口失败，但不施加旧母版全局 itemId 唯一新要求。
+
+Provider 调用前校验两 mode/原文/目标身份/快照所选闭集；输出后核原文逐字相等、quote/Unicode半开range可解析、itemId匹配、提案只落允许目标、重复 target/proposal ID/建议定位拒绝。source/snapshot/target的 leaf位置一一对应，不能从quote碰巧存在推定正确条目。复用现事实安全模块验证数字及量纲关系、日期、公司、角色、学校、专名、技能/资质和新增事实，不能以Schema或简单数字token检查替代事实防线。E3只进问题，E4拒绝；可选未改写目标保留原文并解释，核心不完整则 PROVIDER_RESPONSE_INVALID，未知输入/目标为 VALIDATION_SCHEMA，沿原code/retryable/status。
+
+请求结束/取消即释放Key/正文/Provider响应，日志仍只白名单结构。后端不保存或提交CustomResume/ResumeAssemblyTask；客户端系统校验后依据本次主动生成授权在本地提交E1/E2，原JD逐条审核保持。新的类型与validators只能从正式2.1 Schema生成，不手写少一个jdRequirement的ChangeProposal副本。
+
+### 18.3 有限验证与兼容
+
+默认契约check串行执行保留的2.0原118fixtures/107Schema/官方baseline，以及2.1新增fixtures/严格编译/目标证据阴性/精确结构diff。原required/enums/Health const/header不得变化，sourceHash与版本注解单独列为2.1生成信息。新fixture/目录不得替代原2.0实证；baseline缺失为失败。后续API实现须补真实route负例与防线移除mutation、取消和隐私隔离，契约候选自检不等于功能或发布验收。

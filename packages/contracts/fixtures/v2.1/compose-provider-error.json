@@ -1,0 +1,13 @@
+{
+  "requestId": "13000000-0000-4000-8000-000000000008",
+  "error": {
+    "code": "PROVIDER_RESPONSE_INVALID",
+    "message": "合成完整响应校验失败",
+    "retryable": true,
+    "details": [
+      {
+        "reason": "schema"
+      }
+    ]
+  }
+}

@@ -1795,3 +1795,18 @@ partial 不能被前端视为最终合法实体；只有 completed 且通过 Sch
 | 产品实体关系 | `figures/product-entity-relationships.mmd` |
 
 PNG 仅作为渲染验证与不支持 Mermaid 的阅读环境备用；PRD 中的 Mermaid 源是语义权威。
+
+## 22. 已批准增量：CCR-13 自由组装与独立自定义简历（2.1.0）
+
+2026-10-10 产品负责人明确批准“批准，按这个方案开发（推荐）”；集成负责人 /root 同时批准 RESUME-ASSEMBLY-CCR13.md 的具体增量范围。本章是原 2.0 产品基线之外的获批增加，不追改 M0 历史，不表示功能已经交付。详细流程和 AS-01–20 验收沿用 RESUME-ASSEMBLY-PRD.md。
+
+- Resume 继续作为唯一事实母版；ResumeVariant 继续要求真实 JD 和真实 AI generationMeta。新增 CustomResume 表达无 JD 的独立完整简历，拥有名称、完整内容/排版、来源母版 ID/revision、所选原文快照与稳定来源定位、可选方向、真实 facts/direction-ai 创建方式、组装 task/result 身份和导出历史。
+- 简历库提供自由组装入口。用户命名、选一个母版并按完整经历卡片/已有技能条目勾选；姓名与联系方式保持母版原文。默认选择可见条目，主动选用隐藏条目后成品须可见。至少选一个非基本信息条目，原顺序保持；只选择方向不触发网络请求。不填方向、不使用 AI、断网都可按原文组装并自动保存。
+- 方向是职能大类与具体岗位，行业可选；它是表达目标，不是事实或 JD。可选字段建议只有可解析证据和理由，用户不操作前不改变选择。可选方向表达只改已选原文的简介/既有 bullet 文本，不改变名称、公司、职位、学校、日期、数字、量纲关系、资质等事实；不回写母版。
+- **仅本次组装流程的授权例外**：用户点击“按方向生成并保存”授权当前输入的一次 E1/E2 表达，经完整结构、证据、目标和事实校验后自动保存新的独立资产；预览和逐条调整均可跳过。§7.5、§11.2 和 §15 的用户确认原则在此以本次主动生成动作实现；F09 的 JD 逐条审核完全保留。E3 只输出问题，E4 拒绝，失败/取消/截断/未验证结果不落库、不自动降级成假成功。
+- 创建任务先固定 taskId/resultId、输入 revision 和不可变原文 snapshot。稳定定位按类别、custom sectionId、itemId 组合；母版 sourcePath、请求 snapshotPath 和初始成品 targetPath 分开。母版 `/work/3` 过滤为快照 `/work/0` 时仍可正确追溯，不能猜实时母版数组索引，也不追改旧母版为全局 itemId 唯一约束。
+- ResumeAssemblyTask 作为现 taskStates 的 kind=assemblyTask 生成 payload，阶段为 draft/generating/validating/saving/completed/failed/cancelled；不扩旧 AiTaskState.capability、不增加任务表。反复点击、迟到响应、刷新与提交重试只创建同一 resultId。实体/搜索索引/任务已提交状态同事务；事务内检查来源存在和 revision 处理。保存失败保留可重试已验证草稿，不能显示已保存。
+- 自定义版本支持库管理、独立编辑、预览、模板/PDF、搜索、归档/恢复、复制、删除、依赖提示与业务备份。投递新增可选 customResumeId，与真实 resumeVariantId 互斥；删除后用独立完整 customResumeSnapshot 保留历史。首版不把自定义资产作为既有面试或 JD 改写的母版输入。
+- 2.0 冻结原件/fixtures/正式 baseline 保持；2.1 使用显式独立源/manifest/工件/校验。API-01–12 和 health 保持 2.0 身份与形状，仅 JSON API-13 `/api/v2/ai/resumes:compose` 使用 2.1。备份包格式版本与每实体版本分离，旧备份先以原 hash/checksum/Schema/图完整验证，再在内存补空 customResumes；未知版本不得静默吞掉内容。Key、原始 AI 响应和任务不进业务备份。
+
+本次影响 F04/F05/F09 之外新增组装/F10/F13 的资产与本地数据接入，以及新增 API-13；本地优先、无状态、BYO Key、模板质量、隐私和原 P0 不削减。契约候选需独立规格/质量审核及集成门禁，AS-01–20 仍是后续功能验收门槛。
