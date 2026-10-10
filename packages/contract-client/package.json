@@ -6,7 +6,8 @@
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts",
-    "./generated": "./src/generated/schemas/index.ts"
+    "./generated": "./src/generated/schemas/index.ts",
+    "./generated/current": "./src/generated/current/schemas/index.ts"
   },
   "scripts": {
     "generate": "node scripts/generate.mjs",

@@ -47,12 +47,17 @@ function snapshot(dir) {
 }
 
 function main() {
+  // Refuse missing/dirty/untracked artifacts before generation can repair them.
+  execFileSync(process.execPath, [path.join(PACKAGE_ROOT, "scripts", "check-drift.mjs")], { cwd: PACKAGE_ROOT, stdio: "inherit" });
+  assertCommitted();
   console.log("[check:determinism] generate run 1/2 …");
   runGenerate();
+  assertCommitted();
   const first = snapshot(OUT_DIR);
 
   console.log("[check:determinism] generate run 2/2 …");
   runGenerate();
+  assertCommitted();
   const second = snapshot(OUT_DIR);
 
   const problems = [];
@@ -88,6 +93,11 @@ function main() {
     process.exit(1);
   }
   console.log("[check:determinism] OK — git diff for src/generated is empty after rerun.");
+}
+
+function assertCommitted() {
+  const status = execFileSync("git", ["status", "--porcelain", "--untracked-files=all", "--", "packages/contract-client/src/generated"], { cwd: REPO_ROOT, encoding: "utf8" }).trim();
+  if (status) throw new Error("generated artifacts must be committed and clean before and after each run:\n" + status);
 }
 
 main();

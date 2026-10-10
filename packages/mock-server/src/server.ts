@@ -4,6 +4,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import Busboy from "busboy";
 import {
   API_ROUTES,
+  COMPOSE_ROUTE,
   CONTRACT_VERSION,
   HEALTH_ROUTES,
   MAX_UPLOAD_BYTES,
@@ -61,7 +62,7 @@ export function createMockServer(options: MockServerOptions = {}): MockServer {
   const handle: MockServer = {
     server: undefined as unknown as Server,
     contracts,
-    routes: API_ROUTES,
+    routes: [...API_ROUTES, COMPOSE_ROUTE],
     port: requestedPort,
     listen() {
       return new Promise<number>((resolve, reject) => {
@@ -84,11 +85,13 @@ export function createMockServer(options: MockServerOptions = {}): MockServer {
     void handleRequest(contracts, req, res).catch((err: unknown) => {
       // Last-resort guard: never leak a stack trace; answer with a contract envelope.
       if (!res.headersSent) {
-        sendError(res, req, makeError(contracts, requestIdFor(req), "INTERNAL_ERROR"));
+        sendError(res, req, makeError(contracts, requestIdFor(req), "INTERNAL_ERROR"), new URL(req.url ?? "/", "http://localhost").pathname === COMPOSE_ROUTE.path ? contracts.responseVersion("API-13") : CONTRACT_VERSION);
       } else if (!res.writableEnded) {
         res.end();
       }
-      console.error("[jdlens-mock] unhandled error:", err);
+      // Error objects can contain JSON parser input; do not log them.
+      void err;
+      console.error("[jdlens-mock] unhandled error");
     });
   });
 
@@ -101,12 +104,12 @@ function requestIdFor(req: IncomingMessage): string {
   return value && UUID_V4.test(value) ? value : randomUUID();
 }
 
-function baseHeaders(req: IncomingMessage): Record<string, string> {
+function baseHeaders(req: IncomingMessage, version = CONTRACT_VERSION, assignedRequestId?: string): Record<string, string> {
   const incoming = req.headers["x-request-id"];
   const echo = Array.isArray(incoming) ? incoming[0] : incoming;
   return {
-    "X-Contract-Version": CONTRACT_VERSION,
-    "X-Request-Id": echo && echo.length > 0 ? echo : requestIdFor(req),
+    "X-Contract-Version": version,
+    "X-Request-Id": assignedRequestId ?? (echo && echo.length > 0 ? echo : requestIdFor(req)),
     // The mock exists so a browser frontend on another loopback port can call
     // it during development and E2E; permissive CORS is intentional here.
     "Access-Control-Allow-Origin": "*",
@@ -118,16 +121,16 @@ function baseHeaders(req: IncomingMessage): Record<string, string> {
   };
 }
 
-function sendJson(res: ServerResponse, req: IncomingMessage, status: number, body: string): void {
+function sendJson(res: ServerResponse, req: IncomingMessage, status: number, body: string, version = CONTRACT_VERSION, assignedRequestId?: string): void {
   res.writeHead(status, {
-    ...baseHeaders(req),
+    ...baseHeaders(req, version, assignedRequestId),
     "Content-Type": "application/json; charset=utf-8",
   });
   res.end(body);
 }
 
-function sendError(res: ServerResponse, req: IncomingMessage, error: ContractError): void {
-  sendJson(res, req, error.httpStatus, JSON.stringify(error.envelope));
+function sendError(res: ServerResponse, req: IncomingMessage, error: ContractError, version = CONTRACT_VERSION): void {
+  sendJson(res, req, error.httpStatus, JSON.stringify(error.envelope), version, version === CONTRACT_VERSION ? undefined : error.envelope.requestId);
 }
 
 async function handleRequest(
@@ -141,8 +144,13 @@ async function handleRequest(
 
   // Browser preflight for cross-origin dev/E2E calls.
   if (method === "OPTIONS") {
-    res.writeHead(204, baseHeaders(req));
+    res.writeHead(204, baseHeaders(req, pathname === COMPOSE_ROUTE.path ? contracts.responseVersion("API-13") : CONTRACT_VERSION));
     res.end();
+    return;
+  }
+
+  if (pathname === COMPOSE_ROUTE.path) {
+    await handleCompose(contracts, req, res);
     return;
   }
 
@@ -278,6 +286,38 @@ async function handleRequest(
     fixture.expectedStatus,
     api06ResponseBody ?? readFileSync(contracts.fixturePath(fixture.responseFile), "utf8"),
   );
+}
+
+/** Replays complete formal JSON fixtures. Dynamic evidence/fact rules belong to domain/API delivery. */
+async function handleCompose(contracts: Contracts, req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const version = contracts.responseVersion("API-13");
+  const requestId = requestIdFor(req);
+  const fail = (code: string, details: Parameters<typeof makeError>[4] = []) => sendError(res, req, makeError(contracts, requestId, code, undefined, details), version);
+  if (req.method !== "POST") { fail("VALIDATION_SCHEMA", [{ reason: "unsupported-method", stage: "ingress" }]); return; }
+  let body: unknown;
+  const raw = await readBody(req);
+  try { body = JSON.parse(raw); } catch { fail("VALIDATION_SCHEMA", [{ reason: "invalid-json", stage: "ingress" }]); return; }
+  const validate = contracts.current.validator(COMPOSE_ROUTE.requestSchema);
+  if (!validate(body)) { fail("VALIDATION_SCHEMA", ajvDetails(validate.errors)); return; }
+  const record = body as { mode: string };
+  const incoming = req.headers["x-mock-scenario"];
+  const scenario = Array.isArray(incoming) ? incoming[0] : incoming;
+  const defaultId = record.mode === "rewrite" ? "rewrite.response" : "suggestions.response";
+  const id = scenario || defaultId;
+  const fixture = contracts.current.manifest.fixtures.find((entry) => entry.id === id);
+  if (!fixture || ![defaultId, "compose-provider-error", "compose-validation-error"].includes(id)) { fail("VALIDATION_SCHEMA", [{ reason: "unknown-or-mismatched-scenario", stage: "ingress" }]); return; }
+  const payload = JSON.parse(readFileSync(contracts.current.fixturePath(fixture.file), "utf8")) as Record<string, unknown>;
+  payload.requestId = requestId;
+  let status = 200;
+  if (fixture.schemaId === "ErrorEnvelope") {
+    const error = payload.error as { code: string };
+    const def = contracts.errorCodes.get(error.code);
+    if (!def) { fail("INTERNAL_ERROR"); return; }
+    status = def.httpStatus;
+  }
+  const check = contracts.current.validator(fixture.schemaId);
+  if (!check(payload)) { fail("INTERNAL_ERROR"); return; }
+  sendJson(res, req, status, JSON.stringify(payload), version, requestId);
 }
 
 function readBody(req: IncomingMessage): Promise<string> {
