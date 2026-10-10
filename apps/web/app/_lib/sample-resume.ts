@@ -28,6 +28,7 @@ export function sampleResumeContent(): ResumeContent {
       "负责订单中心与售后工作台，梳理订单状态、权限和异常路径，维护 React 与 TypeScript 组件。",
       "与产品、设计和后端协作拆分业务模块，为查询、审核与批量操作建立一致的交互规范。",
       "补充组件测试与端到端用例，完善错误监控、灰度发布和回滚检查，记录关键变更的验证步骤。",
+      "处理查询竞态、重复提交与失效会话，约定请求取消和状态回收方式，让异常后的下一步操作清楚可见。",
     ],
   });
   content.work.push({
@@ -39,6 +40,7 @@ export function sampleResumeContent(): ResumeContent {
     bullets: [
       "开发财务对账与费用审批模块，处理长表格、筛选状态和表单校验，支持业务人员日常核对。",
       "整理通用表单和数据展示组件，协同后端定义接口边界，为遗留流程补充测试与使用说明。",
+      "跟随财务同事核对业务流程，将金额精度、审批退回和跨期查询整理为验收场景，参与需求评审与交付演示。",
     ],
   });
   content.projects.push({
@@ -50,6 +52,7 @@ export function sampleResumeContent(): ResumeContent {
     bullets: [
       "将订单事件与状态关系整理为可检索的时间线，提供异常节点定位和原始记录查看。",
       "设计空态、加载与错误反馈，并为键盘操作、长文本和边界状态编写测试用例。",
+      "与后端确认事件标识、时间顺序与分页规则，采用只读查询和按需展开，帮助排查人员核对同一订单的上下文。",
     ],
   });
   content.projects.push({
@@ -60,6 +63,7 @@ export function sampleResumeContent(): ResumeContent {
     endDate: { year: 2023, month: 2 },
     bullets: [
       "整理表单、筛选器和通知组件的使用示例，记录交互约定、可访问名称与常见错误处理。",
+      "为组件补充参数边界、组合场景和升级说明，在代码评审中同步文档变更，维护新成员可复现的本地示例。",
     ],
   });
   content.education.push({
@@ -75,6 +79,12 @@ export function sampleResumeContent(): ResumeContent {
     { itemId: "sample-skill-2", title: "工程与质量", subtitle: "组件设计 · Vitest · Playwright · 可访问性", bullets: [] },
     { itemId: "sample-skill-3", title: "协作与交付", subtitle: "需求拆解 · 接口协作 · Git · 技术文档", bullets: [] },
   );
+  content.languages.push({
+    itemId: "sample-language-1",
+    title: "英语",
+    subtitle: "技术文档阅读与书面沟通",
+    bullets: ["阅读框架文档、版本说明与问题讨论，能够整理英文复现步骤，并结合示例验证技术方案。"],
+  });
   return content;
 }
 
