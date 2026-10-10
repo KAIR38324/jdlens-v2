@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-10。永久集成负责人：本对话 `/root`。唯一工作为已获批CCR-13自由组装九项顺序实施；Tasks1/2已PASS/REVIEWED/MERGED并通过真实main完整零缓存门禁，Task3作者IN PROGRESS，Tasks4–9未实施。当前状态覆盖历史归档旧任务/权限/未勾选项。
+更新：2026-10-10。永久集成负责人：本对话 `/root`。唯一工作为已获批CCR-13自由组装九项顺序实施；Tasks1/2已PASS/REVIEWED/MERGED并通过真实main完整零缓存门禁，Task3作者与两独立审查已交clean候选，root最终核证中，Tasks4–9未实施。当前状态覆盖历史归档旧任务/权限/未勾选项。
 
 ## 0. 权威、授权与恢复
 
@@ -16,11 +16,11 @@
 
 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` / main。实时HEAD以Git为准；Task2生产merge ea7046d02cfc87640bc1b8e3745427bcacf8fcb2，主线门禁受测文档HEAD ce9828763760d03329f984f9ecf878eb445e46e3。私有origin `https://github.com/KAIR38324/jdlens-v2.git`，本轮未push。
 
-隐藏树统一 `C:/Users/KAIR/.codex/worktrees/<名称>/JDLENS-V2`。表为核验点，实时Git优先；本次恢复完整main56d9c5b/27树，合并前再核main/作者clean/源码零diff；三历史dirty保留。
+隐藏树统一 `C:/Users/KAIR/.codex/worktrees/<名称>/JDLENS-V2`。表为核验点，实时Git优先；最新恢复完整main cdda7dc/31树、分支/HEAD/status，只有三历史dirty，合并前再核main/作者clean/源码零diff；三历史dirty保留。
 
 | 工作树 | 分支 / HEAD | 所有权与状态 |
 |---|---|---|
-| 主仓 | main / bee3b17之后集成记录 | root；Task2已合且main gate完整通过 |
+| 主仓 | main / cdda7dc之后集成记录 | root；Task2已合且main gate完整通过，Task3生产尚未合 |
 | resume-assembly-plan | codex/resume-assembly-plan / d79d35f | root规格/计划，clean停止 |
 | resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | 独立调查完成，clean只读 |
 | resume-assembly-contract | codex/resume-assembly-contract / 4ae0034 | Task1作者已接受合入，clean停止 |
@@ -31,7 +31,7 @@
 | resume-assembly-domain | codex/resume-assembly-domain / f087e73 | 作者生产a63bd3e+报告已交clean候选、停写；尚未裁决 |
 | ccr13-domain-review | codex/review-ccr13-domain / faa7f93 | root专属；五主题实际probe及完整串行contracts/强制全仓五阶段0cache均通过，clean |
 | ccr13-domain-spec | codex/review-ccr13-domain-spec / 22cf178 | fresh规格符合、仅报告提交/clean停写；七实际主题/17拒绝控制，报告已main |
-| ccr13-domain-quality | codex/review-ccr13-domain-quality / ae26105 | fresh /root/ccr13_domain_quality_review已全文派工，独占report/ignored有限事实阴性，质量审查进行中 |
+| ccr13-domain-quality | codex/review-ccr13-domain-quality / 59fa5ee | fresh八主题质量报告已交clean停写；有限严重事实阴性及副本mutation，root核实际证据中 |
 | ccr13-client-review | codex/review-ccr13-client / 46ae31e | root；aeaa073完整0cache/六probe通过，clean只读 |
 | ccr13-client-spec | codex/review-ccr13-client-spec / 4826972 | fresh规格符合无A/B，report已main，clean停止 |
 | ccr13-client-quality | codex/review-ccr13-client-quality / 9c9328a | fresh质量六主题/四CLI阴性符合无A/B，report已main，clean停止 |
@@ -84,7 +84,7 @@ main merge997e58a+freeze cherry→9f9bc406652019ac11aaf933171a37af9168c402，实
 
 ## 5. 后续任务与有限门槛
 
-九项计划 docs/plans/2026-10-10-resume-assembly-implementation.md；具体CCR13-<名称>-IMPLEMENTATION-PROMPT.md为CONTRACT/CLIENT/DOMAIN/DATA/ASSET/ASSEMBLY-UI/DIRECTION-API/AI-UI/QA。Task3作者IN PROGRESS、规格/质量仅PREPARED；Tasks4–9和对应复审均PREPARED/NOT STARTED。给新作者全文、唯一树/分支/精确HEAD/写权/必读/有限验收/停写；不是独占仓库、不回滚别人。Task3只domain新模块/index/自有test/报告；必要改旧工具先root理由裁决。
+九项计划 docs/plans/2026-10-10-resume-assembly-implementation.md；具体CCR13-<名称>-IMPLEMENTATION-PROMPT.md为CONTRACT/CLIENT/DOMAIN/DATA/ASSET/ASSEMBLY-UI/DIRECTION-API/AI-UI/QA。Task3作者/规格/质量已交clean候选、root最终核证中；Tasks4–9和对应复审均PREPARED/NOT STARTED。给新作者全文、唯一树/分支/精确HEAD/写权/必读/有限验收/停写；不是独占仓库、不回滚别人。Task3只domain新模块/index/自有test/报告；必要改旧工具先root理由裁决。
 
 Task3完整card筛选/作用域歧义/clone/隐藏可见/source3→snapshot0映射，originalText/目标/证据与固定snapshot绑定、先全验证再应用。仅保留旧数字不能放行新指标/单位/方向/日期/组织/岗位/资格/保证；有限技术/销售正控、明确阴性，不无限词表。Task4 source查在TX内/AbortSignal取消未完成TX/CAS/稳定ID/重试/手动编辑保护/旧checksum-first+新2.1闭集/关系/原子恢复。后续不伪Custom为mother/按parent猜类型、不改模板/purepaginate、不锁死人工内容。
 
