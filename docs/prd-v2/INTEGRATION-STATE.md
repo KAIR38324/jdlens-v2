@@ -28,10 +28,10 @@
 | ccr13-spec-review | codex/review-ccr13-spec / ab0f23f | Task1规格完成，clean停止 |
 | ccr13-quality-review | codex/review-ccr13-quality / 8bff22e | Task1质量登记项关闭，clean停止 |
 | resume-assembly-client | codex/resume-assembly-client / 7805f6b | fresh Task2作者接受合入，clean停止 |
-| resume-assembly-domain | codex/resume-assembly-domain / f087e73 | 作者生产a63bd3e+报告已交clean候选、停写；尚未裁决 |
+| resume-assembly-domain | codex/resume-assembly-domain / f087e73 | 作者生产a63bd3e+报告clean停写；root候选PASS/REVIEWED，待main合并/实际门禁 |
 | ccr13-domain-review | codex/review-ccr13-domain / faa7f93 | root专属；五主题实际probe及完整串行contracts/强制全仓五阶段0cache均通过，clean |
 | ccr13-domain-spec | codex/review-ccr13-domain-spec / 22cf178 | fresh规格符合、仅报告提交/clean停写；七实际主题/17拒绝控制，报告已main |
-| ccr13-domain-quality | codex/review-ccr13-domain-quality / 59fa5ee | fresh八主题质量报告已交clean停写；有限严重事实阴性及副本mutation，root核实际证据中 |
+| ccr13-domain-quality | codex/review-ccr13-domain-quality / 59fa5ee | fresh八主题质量报告clean停写；root核实际证据符合，report-only已main |
 | ccr13-client-review | codex/review-ccr13-client / 46ae31e | root；aeaa073完整0cache/六probe通过，clean只读 |
 | ccr13-client-spec | codex/review-ccr13-client-spec / 4826972 | fresh规格符合无A/B，report已main，clean停止 |
 | ccr13-client-quality | codex/review-ccr13-client-quality / 9c9328a | fresh质量六主题/四CLI阴性符合无A/B，report已main，clean停止 |
@@ -129,3 +129,5 @@ Task3新root树实际组合faa7f932aac27d8143a3108cf1bfe50de4ccb811、新规格�
 Task3 fresh规格最终22cf1782249fb7eceb6e87e4d0571bf627009f08 clean停写，root完整读取67行report、15117字节实际probe源码/config、四gate JSON/原始日志/身份脚本与JSON、294935字节probe结果的逐主题/17控制输出。独立七主题（一个Vitest case，不冒充17 tests）首轮exit0、17预期拒绝全部returned=false；混合Go/客户母版9 scoped卡/custom1/items1→0/items0/技术与客户分句重点/Unicode证据/坏引用冲突/E3/facts零fetch/空summary边界符合，无新A/B。四domain gate各exit0/261总、12旧tests+两helper逐Git blob同、对作者生产零diff/a289不变。report-only cherry main316332afd8871f1f87ec4b643024c8869a2893cc；没有生产合main。fresh质量新树组合ae2610512bb4c8747276e676375e4992e34889d4 clean/sourcezero并全文派/root/ccr13_domain_quality_review，限定严重事实六主题/合法tech+sales/有限副本mutation，可写仅report+ignored。root全仓session91644未完，不PASS，Task4仍不启动。
 
 Task3 root实际候选完整门禁已结束session91644 exit0，无pending root exec：精确faa7f932aac27d8143a3108cf1bfe50de4ccb811，identity前后/实际domain四gate/完整contracts27（90.204s）/强制根check（546.978s）全部exit0。五phase9/16/17/9/8全部0cached，正常Web19页，source对作者零diff/只有3许可domain源增量、a289正式contracts/client/mock/旧源零变、全树clean；五root实际probe与受测HEAD同，结果/日志/identity/五cache解析保全temp/ccr13-domain-review/gates/summary.json。仍待fresh质量实际输出与root裁决，未生产合main；Task4不能提前，AS01–20仍NOT RUN。
+
+Task3质量59fa5ee clean停写已全文/实际探针与mutation/identity/audit/日志核证，root实际读两轮36记录、10证据SHA/18字节身份，四domain gate0/261，八独立主题11严重同数变事实拒绝/两种distinct整份拒绝成立。真实副本移除唯一guard后同一营收编造被接受，副本字节重构相同；非生产接纳。首8断言绿但recorder引用记录被故意clone修改，仅两记录行修正后同8补跑绿，原firstSHA保全/结果不扩数；最终不可变JSON核对。root登记CCR13-DOMAIN-B01安全“对接→沟通”误杀，限定纯facts基础/有限方向重点可接受，Tasks7–9普通真实API/UI核心有用性仍必须证明，不能据本B豁免核心失败。quality report-only已main；root候选PASS/REVIEWED批准本地f087精确合并，实际main完整门禁尚待，Task4不提前。

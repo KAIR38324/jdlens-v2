@@ -1,6 +1,6 @@
 # CCR-13 Task3 集成复审
 
-状态：UNDER REVIEW。root 已完成完整源码读取、有限独立实证和候选全仓零缓存门禁；fresh 规格符合，fresh 质量正在执行。尚未裁决 PASS、合入生产或启动 Task4。本报告不是完整新功能验收。
+状态：候选 PASS / REVIEWED。root 已完成完整源码读取、有限独立实证、候选全仓零缓存门禁及两 fresh 审查核证；有限范围内未发现未关闭 A。批准本地合入精确作者 f087e73，实际主线门禁通过后才放行 Task4。本报告不是完整新功能验收。
 
 ## 精确范围
 
@@ -24,10 +24,14 @@ root 串行 identity→domain lint/typecheck/test/build→contracts完整→TURB
 
 fresh规格精确受测 f37458195f0b4f4dab84d9100d209c2cf275d6b1，report-only22cf1782249fb7eceb6e87e4d0571bf627009f08已main316332a。root完整读报告、实际15117字节probe/config、四gate/身份脚本与JSON/真实主题输出：七有限主题（一个Vitest case）、17预期拒绝全部无成功返回，四domain gate各exit0，12旧tests+两helper逐Git blob相等。规格符合，无新登记A/B；不重跑已关闭Tasks1/2审查。
 
+fresh质量受测 ae2610512bb4c8747276e676375e4992e34889d4，report-only59fa5ee63eae9ce9cbef68d3cabf9f710b6dfadc clean停写。root全文读113行报告、17079字节实际探针、mutation/identity/audit脚本及两轮原始日志，实际读取两份36记录JSON并逐输入/错误/结构/零写比对，核10证据SHA和18生产/旧源字节身份。本树domain四gate均exit0/261总。八独立主题（两轮相同8项）确认11个保留2022/45/18但新增营收/指标、换单位/方向/关系/机构/岗位/日期/资质/保证/未选内容的严重事实变更均被生产拒绝；不同第二目标坏事实或坏证据整份拒绝。真实built副本只移除唯一apply guard加两个import定位后，同一新增营收被接受；root重构比对副本字节，证明探针对防线移除敏感，而非生产漏洞。
+
+首轮8断言全绿，但ignored recorder保存输出引用后遭克隆测试的故意修改，首JSON不能作不可变返回值证据。仅改文件名/structuredClone两行、相同八主题补跑全绿；first harness/raw log/raw result原样SHA核对，最终results SHA35e4bf89dc5b253e30a3519c545131ce48bf973ed8cc21495d19ee382b601e33。sourcemap ENOENT为ignored副本警告；无生产修复/新增语料/放宽断言或16项计数。root核证脚本/结果在主仓temp/resume-assembly-main/task3/read-quality-evidence.mjs及root-quality-evidence.json。
+
 ## 边界和剩余门槛
 
 summary空串仍保留事实，正式target/proposal原文min1只开放非空已有文本；无可改目标明确拒AI，主动事实组装仍可用。details/keywords/日期/机构岗位从来不是改写目标。固定作用域、来源/请求/成品三路径与历史快照，人工后续编辑不重新按历史数组索引覆盖。
 
-表达防线明确只支持有限格式与完整独立分句重排、正式batch-duration E2限定句式；未知安全同义、翻译或概括可能拒绝。本阶段不能由这几个正控推断广泛AI改写可用性；真实方向接口与页面AS06必须在Tasks7–9继续证明。没有无限词表/fuzz要求；fresh质量须给有限严重事实反例、合法方向正控与实际结论。
+表达防线明确只支持有限格式与完整独立分句重排、正式batch-duration E2限定句式；未知安全同义、翻译或概括可能拒绝。root登记CCR13-DOMAIN-B01：独立实际“对接企业客户需求”→“沟通企业客户需求”事实不变却被fact-change拒绝。纯事实基础与实际技术/销售分句重点正控可用，本项记有限B，不阻断Task3；不能推断广泛AI改写可用性。真实方向接口与页面AS06必须在Tasks7–9继续证明普通有效表达成功范围/失败反馈/主动事实入口；若核心AI流程实际不可用按当期影响登记A，不沿用本B免验收。没有无限词表/fuzz要求。
 
-剩余：fresh质量实际证据/登记项收口、root裁决、本地生产合main及真实main串行完整门禁。AS01–20、UI入口、自动保存/IndexedDB/CAS、真实API13/Provider、PDF/浏览器均NOT RUN。没有push、部署或Release。
+剩余：本地生产合main及真实main串行完整门禁。AS01–20、UI入口、自动保存/IndexedDB/CAS、真实API13/Provider、PDF/浏览器均NOT RUN。没有push、部署或Release。
