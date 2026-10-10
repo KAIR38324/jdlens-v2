@@ -1,0 +1,22 @@
+# CCR-13 / Task5：共用编辑、预览与PDF资产适配
+
+状态：PREPARED / NOT STARTED。Task1–4已独立验收后由/root分配精确main起点、唯一managed树/独占codex分支/作者。不得提前实施。
+
+## 边界与输入
+
+必读AGENTS、完整PRD/Frontend TRD/冻结报告、批准CCR/RESUME-ASSEMBLY-PRD、Task1–4交付与独立结论、现有编辑设计/十五模板的有限直接依赖。不读旧JDLENS。不自审/merge/push、启动服务/browser；main/运营记录/历史树只读。其他人各有树，不得回滚/覆盖他人。
+
+允许：apps/web/app/app/resumes/_lib/resume-asset.ts；[id]/edit与preview必要加载/保存接口、_lib/paths.ts/BasicsEditor/SectionPanels/Workbench类型接口；packages/domain/src/commands.ts/index的必要泛型适配；本任务自有新tests及CCR13-ASSET-DELIVERY.md。禁止contracts/client/local-data/锁/根配置、renderer/模板/pure分页/PDF引擎算法、旧测试弱化/skip、无关页面与历史记录。库/创建/投递选择器是Task6，本任务不要抢写。
+
+## 完整任务
+
+1. 修改Next路由文件/加载边界前完整读安装next/dist/docs/01-app/03-api-reference/03-file-conventions/page.md、01-app/01-getting-started/03-layouts-and-pages.md与05-server-and-client-components.md；local DB只在client/gateway使用，params/searchParams按Next16语义处理。
+2. 先写有限实际红→绿：母版/旧Variant/新Custom分别加载、正确collection保存、各自额外字段保留、重开与CAS冲突、not found；不只证明联合类型能编译。
+3. 统一资产识别以真实collection/kind结果为准，不能靠parentResumeId区分两个派生类型。所有共享业务类型来自生成入口；公共编辑内容/排版接口用Pick/泛型导出，不把Custom/Variant强cast成Resume、不伪造completeness等母版字段。
+4. CommandStack/EditorCommand及field/reorder/template/paper/hidden命令泛型保留实际asset类型与所有额外字段，旧默认Resume调用继续成立。编辑命令只改变明确content/presentation路径，严格字段/数组操作，不丢来源、原文snapshot、selection/direction/creationMeta/task身份。不得回写母版集合或重新创建一个新版本来模拟保存。
+5. 母版继续既有完整性计算/存储；Custom与Variant按各自正式schema保存，不把母版专属字段塞进去。自定义版本独立可编辑，不要求它补足未选教育/工作才能保存。创建时原文snapshot/选择/表达 provenance 是历史事实，正常后续用户编辑不得被覆盖或回灌母版。
+6. 保存调用Task4 gateway的collection/CAS接口，沿用现自动保存/多标签冲突/未保存离开保护；失败不显示已保存，重试不覆盖另一标签。源母版后续更新不影响当前版本，保存当前asset不触发source重载替换正文。
+7. preview/PDF按同一asset读法，renderer与十五模板/纸张/分页/导出算法不改。无JD自定义版正常预览与导出；旧Variant的JD附属展示仍只在真实JD存在时走原语义。source/raw业务正文或Key不写URL/日志。
+8. 自有有限测试证明改自定义版不改母版/其他版本、字段元数据保持、正确CAS失败；沿用原编辑/预览测试原断言。真实多页PDF/三视口由root串行浏览器验收，本阶段不得自称浏览器PASS。
+9. 从根分别跑受影响domain与web的lint/typecheck/test/build，任何旧断言与合法新行为确有冲突先列精确证据给root，不自行削弱。依赖只本树冻结安装，不变锁；不扩全仓UX或模板算法。
+10. 领域泛型与Web资产适配分别Conventional Commit，报告另提交；报告精确HEAD、类型出口/collection路径/实际命令失败与最终结果、禁区零diff/NOT RUN，clean停写交root。独立规格→质量→root直接回归与门禁通过才合入/启动Task6。
