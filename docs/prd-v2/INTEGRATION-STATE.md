@@ -12,7 +12,7 @@
 - 原2.0冻结12APIs/107Schema/118fixtures/M0共327原件不变；获批CCR-13正式新增冻结2.1并行bundle（127Schema/19新增fixtures/API13）。未获新CCR不得编辑contracts/23冻结source authority；共享DTO显式对应生成版本，API无状态不存正文/Key/业务数据。
 - Next路由/layout/loading/config/build修改前读安装Next16指南。root/main只写集成，不写活跃作者树；作者主持文件/main只读，不自审/合并/启动依赖。每阶段fresh作者/新树；历史只读。
 
-## 1. 仓库与工作树（27棵）
+## 1. 仓库与工作树（28棵）
 
 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` / main。实时HEAD以Git为准；Task2生产merge ea7046d02cfc87640bc1b8e3745427bcacf8fcb2，主线门禁受测文档HEAD ce9828763760d03329f984f9ecf878eb445e46e3。私有origin `https://github.com/KAIR38324/jdlens-v2.git`，本轮未push。
 
@@ -28,6 +28,7 @@
 | ccr13-spec-review | codex/review-ccr13-spec / ab0f23f | Task1规格完成，clean停止 |
 | ccr13-quality-review | codex/review-ccr13-quality / 8bff22e | Task1质量登记项关闭，clean停止 |
 | resume-assembly-client | codex/resume-assembly-client / 7805f6b | fresh Task2作者接受合入，clean停止 |
+| resume-assembly-domain | codex/resume-assembly-domain / 2569296 | fresh Task3作者准备，独占新树/分支，offline冻结安装中 |
 | ccr13-client-review | codex/review-ccr13-client / 46ae31e | root；aeaa073完整0cache/六probe通过，clean只读 |
 | ccr13-client-spec | codex/review-ccr13-client-spec / 4826972 | fresh规格符合无A/B，report已main，clean停止 |
 | ccr13-client-quality | codex/review-ccr13-client-quality / 9c9328a | fresh质量六主题/四CLI阴性符合无A/B，report已main，clean停止 |
@@ -101,3 +102,5 @@ Task9独立测试作者只写三新增resume-assembly*.spec/报告，真实AS01�
 当前 RESUME-ASSEMBLY-PRD/CCR13/CONTRACT-AUDIT、九项计划与CCR13-CONTRACT/CLIENT各DELIVERY/SPEC-REVIEW/QUALITY-REVIEW/INTEGRATION-REVIEW。冻结source authority只读，更新进度不可改其hash。已闭 FULL-QA-TRIAL-ACCEPTANCE-REPORT/TRACEABILITY-MATRIX/INTEGRATION-REVIEWS、UX-POLISH-PLAN/INTEGRATION-REVIEW/TRIAL-ACCEPTANCE、HOMEPAGE-SHOWCASE-PLAN/DELIVERY/INTEGRATION-REVIEW、UPDATE-SUMMARY-2026-10-10、docs/design/resume-studio/EDITOR-UX-SPEC/DESIGN-TOKENS与RS3报告；旧FULL-QA-GOAL-HANDOFF-PROMPT不是重启命令。
 
 完整历史：[10-09归档](INTEGRATION-STATE-ARCHIVE-2026-10-09.md)；[10-10截至Task2合并原文归档](INTEGRATION-STATE-ARCHIVE-2026-10-10-CCR13-TASK2.md)。本次main原文复制/逐SHA相等后收敛快照，未删生产/冻结/旧tests/证据。需查特定旧结论才读报告/归档，不按旧权限续写。
+
+Task2验收提交2569296a764a6ed1cb2041a72aa1ae2242e4dcc9 clean后，新建/附着managed resume-assembly-domain（operation84a22e51已completed）；核精确HEAD/clean并显式设独占codex/resume-assembly-domain。Task3完整派工已指定唯一树/起点/写权/Conventional提交/停止点，offline冻结安装中。root只main运营记录/之后独占新复审树，不写活跃作者内容；fresh作者随后派工，不提前启动Task4–9，AS01–20仍NOT RUN。原27树与三dirty保留；新目录隐藏，不新增桌面过程文件夹。

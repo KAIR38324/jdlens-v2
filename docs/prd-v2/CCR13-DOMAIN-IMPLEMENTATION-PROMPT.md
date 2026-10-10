@@ -1,6 +1,6 @@
 # CCR-13 / Task3：原文组装与安全表达纯领域任务
 
-状态：PREPARED / NOT STARTED。仅在Task1契约与Task2生成客户端获主持人独立验收后分配。本文件不授权提前实施。
+状态：ASSIGNED / Task3开始。Task1/2已独立验收、合main并通过真实主线完整零缓存门禁。唯一树C:/Users/KAIR/.codex/worktrees/resume-assembly-domain/JDLENS-V2，分支codex/resume-assembly-domain，精确起点2569296a764a6ed1cb2041a72aa1ae2242e4dcc9；fresh作者由root派工，本地提交由本文件和root任务明确授权。不得借旧Task1/2树实施。
 
 由/root在分配时提供最新main精确HEAD、唯一managed工作树、独占codex分支和作者身份。作者不是独占整个仓库；其他人各有自己的树，不得回滚或覆盖他人的改动。main、历史树、主持状态与手册只读。可本地Conventional Commit，不自审、merge、push、启动服务或浏览器。
 
