@@ -1,6 +1,6 @@
 # 自由组装全流程验收追溯
 
-状态：PREPARED / AS-01–20全部NOT RUN。本表由root维护，来源为已获批RESUME-ASSEMBLY-PRD的20项场景；纯函数、包门禁、Mock或作者摘要不能直接填浏览器PASS。Task9独立测试作者补实际test名称/HEAD/日志，root核原件后裁决。完整新功能尚未交付。
+状态：PREPARED / AS-01–20全部NOT RUN。本表由root维护，来源为已获批RESUME-ASSEMBLY-PRD的20项场景；纯函数、包门禁、Mock或作者摘要不能直接填浏览器PASS。Task9独立测试作者在自己的交付报告补实际test名称/HEAD/日志；root核原件后更新本表并裁决，测试作者对本表只读。完整新功能尚未交付。
 
 所有新测试只归入计划的三份resume-assembly*.spec，原业务断言/skip/xfail/超时与性能预算只读。每项记录实际测试HEAD、入口/数据/断言、证据路径和结果，明确区分真实浏览器、注入事务故障、Mock/拦截响应、实际Fastify HTTP+合成Provider。真实付费厂商仍NOT RUN。
 
