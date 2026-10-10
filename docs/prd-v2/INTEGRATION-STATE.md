@@ -29,8 +29,8 @@
 | ccr13-quality-review | codex/review-ccr13-quality / 8bff22e | Task1质量登记项关闭，clean停止 |
 | resume-assembly-client | codex/resume-assembly-client / 7805f6b | fresh Task2作者接受合入，clean停止 |
 | resume-assembly-domain | codex/resume-assembly-domain / f087e73 | 作者生产a63bd3e+报告已交clean候选、停写；尚未裁决 |
-| ccr13-domain-review | codex/review-ccr13-domain / e5b19cb | root专属新复审树，install exit0/clean，仅ignored gate准备，未跑Task3候选 |
-| ccr13-domain-spec | codex/review-ccr13-domain-spec / ee5f7d0 | fresh独立规格树install29.5s exit0/clean，仅准备/未派审查 |
+| ccr13-domain-review | codex/review-ccr13-domain / faa7f93 | root专属；精确作者源组合clean，五主题实际probe通过，串行完整gate运行中 |
+| ccr13-domain-spec | codex/review-ccr13-domain-spec / f374581 | fresh /root/ccr13_domain_spec_review已全文派工，独占report/ignored证据，规格审查进行中 |
 | ccr13-domain-quality | codex/review-ccr13-domain-quality / fa6cdb4 | fresh独立质量树install31.6s exit0/clean，仅准备/未派审查 |
 | ccr13-client-review | codex/review-ccr13-client / 46ae31e | root；aeaa073完整0cache/六probe通过，clean只读 |
 | ccr13-client-spec | codex/review-ccr13-client-spec / 4826972 | fresh规格符合无A/B，report已main，clean停止 |
@@ -123,3 +123,5 @@ root已准备RESUME-ASSEMBLY-TRACEABILITY-MATRIX.md，逐AS01–20列真实流�
 Task3作者后报最终65自有/261总测试及四包gate各exit0，root实核生产a63bd3ecf65f55292e70302d0d248c13207cd276 clean，交付报告尚无文件，因此仍未交候选。08:54UTC核协调器interrupt返回原状态pending_init，已followup同一作者仅恢复报告收尾（同树/分支/责任、不改生产或扩测试、不换修复作者）。root新独立复审树/规格/质量仍准备，未开审；新页面未接入/AS01–20仍NOT RUN。ResumeAssemblyFieldMapping正式仅summary与既有bullet叶可改，details/keywords/机构岗位日期始终保护；rewrite allowedTargets min1，全无可改文本明确拒AI并提供主动事实入口，未改冻结契约。
 
 Task3最终作者候选f087e73350c2cbe611a945e116ddab679a9c6f2d（生产a63bd3ecf65f55292e70302d0d248c13207cd276）已clean停写。root完整读取报告、331行新模块、384行65项自有测试、index20行导出及真实包日志；对2569296只有3许可源+报告，apps/contracts/client/local-data/mock/UI/锁/旧工具/旧tests零diff，diffcheck通过。实现为严格snapshot映射/原文独立clone/先全验证后应用，合法技术与客户重点为完整独立分句重排和正式fixture E2限定句式；未知同义/翻译/概括误杀是显式有限B界限，不等于广泛NL理解。现准备组合root新复审树和fresh规格树，以精确源实际独立测试；未PASS/merge，质量待规格收口，Task4未启动。
+
+Task3新root树实际组合faa7f932aac27d8143a3108cf1bfe50de4ccb811、新规格树f37458195f0b4f4dab84d9100d209c2cf275d6b1，均clean/对作者apps/packages/锁源码零diff；fresh规格/root/ccr13_domain_spec_review已全文独立派工。root本树真实调用五有限主题均exit0：正式fixture E2/source3→0与clone；Unicode codepoint range正控/同存quote矛盾拒绝；首项合法后distinct坏证据整份拒绝/输入零写；方向仅标签的事实构造零fetch/独立快照与人工编辑合法；capture正文/版本陈旧分别拒绝。probe输入/执行源码/log/result保全temp/ccr13-domain-review。root串行identity/domain四gate/contracts完整/强制全仓已启动session91644，尚未完成；生成器与本树消费者串行。质量只PREPARED，Task4不启动，AS01–20仍NOT RUN，不PASS。
