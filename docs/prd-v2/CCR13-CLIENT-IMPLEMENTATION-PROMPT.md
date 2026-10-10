@@ -13,7 +13,7 @@
 1. 必读AGENTS、PRD/对应TRD/冻结报告、批准CCR-13、Task1精确交付与root审查；从最终已验证main独立树开始。以实际版本manifest定位legacy/current源与operation版本，禁止自行猜新目录。
 2. 现有入口packages/contract-client/scripts/generate.mjs实际读旧schemas/v2、hardcoded banner/META2.0；扩成受控多版本生成。保留src/generated旧产物字节身份和旧./generated类型出口，另生成2.1类型/barrel/runtime bundle/META，并增加明确package子路径如./generated/current（最终名称在交付固定）。不能手写CustomResume/AssemblyTask/请求/结果/变更后的Application/Backup DTO。
 3. 现公开validator的SCHEMA_TITLES固定107、原getValidator/getFrozenSchema/validateSchema/assertValid保持legacy2.0语义；新增显式current2.1入口或version选项。两版Ajv独立，未知版本/标题失败，getFrozenSchema仍返回深拷贝，严格未知字段/枚举/条件不删除。local-data后续能够按备份包版本选严格validator，新Custom/Application增量可校验。
-4. 原CONTRACT_VERSION=2.0及旧HTTP API方法/SSE/schema结果保持。新增composeResume JSON调用，接受AbortSignal，mode严格判别，验证2.1请求/结果并要求API13响应header=2.1；原操作仍要求2.0。旧server上的新增能力明确失败/提示升级，不静默调用API08或伪造JD。错误由既有正式信封/错误目录验证，不另建错误语义。
+4. 原CONTRACT_VERSION=2.0及旧HTTP API方法/SSE/schema结果保持。新增composeResume JSON调用，接受AbortSignal，mode严格判别且结果mode须与本次请求一致，验证2.1请求/结果并要求API13响应header=2.1；原操作仍要求2.0。支持caller传入预先固定的requestId（使用既有transport选项或有限增补），供后续AssemblyTask绑定HTTP身份，不在发送后另造第二请求身份。旧server上的新增能力明确失败/提示升级，不静默调用API08或伪造JD。错误由既有正式信封/错误目录验证，不另建错误语义。
 5. Header Key/正文不写日志/持久化，取消后不返回伪成功。API13完整JSON不进入旧SSE或AiTaskState.capability；WebTask用独立AssemblyTask而非旧AiTaskState变体。
 6. Mock增加API13按两mode消费同一正式fixtures/请求validator，响应header按operation正式版本；旧12API/health/SSE/fault原测试原断言仍通过。不要把新mockfixture成功当真实后端已实现。
 7. 先写有限真实红→绿测试：旧107 registry/原旧操作仍正常、新生成类型与严格validator、同$id两版互不污染、模式/结果错配/越界schema、2.0旧header拒绝用于API13、未知header拒绝、Abort、新Key零日志；请求/结果目标与事实的动态匹配由后续domain/API任务实现，不能假称Schema解决全部动态引用。
