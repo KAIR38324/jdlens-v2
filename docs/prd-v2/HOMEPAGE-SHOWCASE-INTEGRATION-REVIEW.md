@@ -1,6 +1,6 @@
 # 首页入口与简历展示独立集成复审
 
-日期：2026-10-10。负责人：`/root`。当前状态：最终候选 **PASS / REVIEWED / 可本地合并**，主线验收待执行。原全项目 QA / UX goal 保持 COMPLETE，本报告只覆盖新首页事项。
+日期：2026-10-10。负责人：`/root`。当前状态：**PASS / REVIEWED / MERGED / LOCAL TRIAL READY，本次首页事项 COMPLETE**。原全项目 QA / UX goal 保持 COMPLETE，本报告只覆盖新首页事项。
 
 ## 身份、职责与范围
 
@@ -46,6 +46,14 @@ root 精确源审发现首个候选 `.home-hero h1` 同时命中真实纸张姓�
 main 5a49c10记录裁决后，在主仓/作者/review clean状态由root本地合入最终作者fa4e7dd→69a03b08d1d716e59787ed1050d1b2f4b56a20d8，无冲突。合后全部apps/packages/scripts/锁/配置与受测review零diff；**PASS / REVIEWED / MERGED候选**。main最终检查正在执行，证据temp/homepage-showcase/main；未push/部署/发布。
 
 main 95021d3（生产69a03b0）最终串行contracts与完整TURBO_FORCE根check已实际exit0，五阶段9/16/16/9/8全成功且0cached，Web540/API112/契约67及所有包通过。337冻结tracked逐SHA与review相同/different0，main frozen-sha256.json保全；main源码/脚本/锁/配置与独立受测组合仍零diff。最后正确build:e2e、同33浏览器和正常build正在串行执行，结果待验。
+
+### 最终主线验收与停止
+
+主线3f64766（首页生产69a03b0）正确build:e2e exit0后的同33浏览器 **33 / 33普通PASS**，72.596s / exit0，0unexpected / skip / flaky，errors[]；完整result.json、browser.log、test-results/图/附件和同SHA probe保全于main `temp/homepage-showcase/main`。两视口所有新增断言全部执行，纸面填充率仍0.712294 / 0.716140且无裁字；六导航、正常全文/FAQ/样例不落库、dirty保护和主动续作、三视口a11y/JS-off及原编辑/PDF/UX回归均通过。主线DOM P95 14.9ms≤100、warm PDF90ms≤250，未改变预算。
+
+执行后确认临时probe SHA与保全源码一致且未tracked，仅移除该文件；main源码clean。清除两NEXT_PUBLIC E2E标志后，正常Web build实际exit0 / 19/19页，normal-build.log保全，静态产物4010测试API地址命中0；没有留mock构建给用户。最终main/作者/review clean，全部17树实时身份再次核验，三个历史dirty原样保留；源码/脚本/锁/配置与独立候选零diff、337冻结tree相同。3100/4010/3103/4012没有已确认Listen，未运行长期launcher，不虚报已启动。
+
+最终裁决 **PASS / REVIEWED / MERGED / LOCAL TRIAL READY / 首页事项COMPLETE**。停止本次有限改进，不再扩展旧QA/UX审查。用户可通过原桌面脚本查看正常构建，新两条就绪路径默认进入根首页；实际脚本运行事实仍单列NOT RUN。最终桌面/手机主线首屏副本保存于main `temp/homepage-showcase/home-first-1440.png` / `home-first-390.png`，可向用户展示。没有push、部署、发布或真实数据/付费请求。
 
 ## 结论边界
 

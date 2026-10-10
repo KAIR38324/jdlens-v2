@@ -27,9 +27,9 @@
 
 | 工作树 | 分支 / HEAD | 当前所有权与状态 |
 |---|---|---|
-| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 69a03b0之后主持记录 | 首页已独立通过并合入，主线0cache全通过，最后浏览器/正常build中 |
-| homepage-showcase | codex/homepage-showcase / fa4e7dd8 | 有限样例生产b038174；独立PASS并合入，clean/全部停写 |
-| homepage-review | codex/review-homepage-showcase / a044a58b | root独立PASS / REVIEWED；33浏览器/视觉/契约/完整0cache全通过，clean；3100/4010所有权 |
+| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / 69a03b0之后主持记录 | 首页事项COMPLETE；主线0cache/33浏览器/正常build通过，clean |
+| homepage-showcase | codex/homepage-showcase / fa4e7dd8 | 有限样例生产b038174；独立PASS并合入，clean/停写/历史只读 |
+| homepage-review | codex/review-homepage-showcase / a044a58b | root独立PASS / REVIEWED；33浏览器/视觉/契约/完整0cache通过，clean/历史只读，ignored证据保留 |
 | ux-polish | codex/ux-polish / 7c6af18 | 独立PASS并已合入；clean/停写/历史只读 |
 | ux-stability-tests | codex/ux-stability-tests / 3b8bd3b | 独立PASS并已合入；clean/停写/历史只读 |
 | ux-polish-review | codex/review-ux-polish / 731f167 | root精确组合全部独立复审完成；clean/历史只读，ignored证据保留 |
@@ -124,7 +124,7 @@ R3主线首轮完整 Chromium 实际已结束：受测2fe1b8d（生产6e1dbb）�
 - contracts:check的check含generate（删除/重写冻结生成目录后检查），必须与pnpm run check/API/浏览器消费者串行；不能误视为纯只读任务并行。2026-10-10 root一次并行编排导致短暂Schema缺失，原日志保全、串行完整重跑通过，未改生产或断言。
 - 所有固定浏览器使用现有production harness，1worker/retry0/默认60s；不加skip/xfail/timeout掩盖故障。测试生成旧M4 tracked PNG/perf时先保全新证据，再精确恢复旧跟踪文件；不得复原他人dirty。
 - 长期本地trial API启动曾被自动审批审查拒绝，仅返回blocked by policy、无具体原因；没有换命令路径绕过，不能当项目A或声称已启动。当前3103/4012无已确认长期监听。
-- 桌面cmd调用主仓scripts/start-local-trial.ps1，用户实际启动日志已核：2026-10-10 07:39本地Web3103 Ready360ms/API4012子进程启动，API于07:47退出1073807364，当前无四端口Listen，退出原因未确认，不能称长期启动PASS。两条就绪路径实际均打开设置页，用户澄清问题为首页入口/简历展示弱；新首页事项只改目标URL，不扩展进程或配置诊断。
+- 桌面cmd调用主仓scripts/start-local-trial.ps1，用户实际启动日志已核：2026-10-10 07:39本地Web3103 Ready360ms/API4012子进程启动，API于07:47退出1073807364，当前无四端口Listen，退出原因未确认，不能称长期启动PASS。改前两条就绪路径均打开设置页，用户澄清问题为首页入口/简历展示弱；新首页事项已仅将两URL/相关文字改为根首页，不扩展进程或配置诊断。改后launcher实际运行NOT RUN；AST errors0，正常build已恢复，不虚报长期服务启动。
 - 用户启动后设置→API服务覆盖http://127.0.0.1:4012→保存覆盖→检查服务健康。UX主线更新后须正常production build再试，不能保留mock E2E构建给用户。
 - Codex新窗口配置加载已单独自检：本地config.toml及global-state JSON解析正常；2026-10-09 22:35启动的当前进程本轮至少46次config/read成功/未见错误，未有cloudflare_challenge，但当前durable远端WebSocket反复1006/open_timeout。旧会话曾有403/cloudflare_challenge。安装程序源码确认报错为远端账号workspace settings/policy发送门禁，不是本地项目配置；当前没有捕获该报错的独一请求，不能把旧403当本次已确认唯一根因。保存的workspace roots及四个trusted project paths均实际存在，活动项目元数据仍为旧JDLENS，只核路径存在未读旧代码，后续需选V2。已告知重试/同账号网页验证/重新打开；未改配置、登录或缓存，不纳入UX业务缺陷，不宣称Codex已修复。
 
@@ -132,6 +132,7 @@ R3主线首轮完整 Chromium 实际已结束：受测2fe1b8d（生产6e1dbb）�
 
 - 规则/主持：AGENTS.md；AI-PROJECT-HOST-HANDBOOK.md；本文。产品：PRD-V2.0-P00.md；TRD-Frontend-V2.0.md / TRD-Backend-V2.0.md；M0-Contract-Freeze-Report.md。
 - UX：UX-POLISH-PLAN.md；UX-STABILITY-AUDIT.md；UX-POLISH-DELIVERY.md；UX-POLISH-INTEGRATION-REVIEW.md（独立PASS/主线验收完成）；UX-POLISH-TRIAL-ACCEPTANCE.md（面向产品经理的中文交付）。
+- 首页：HOMEPAGE-SHOWCASE-PLAN.md；HOMEPAGE-SHOWCASE-DELIVERY.md；HOMEPAGE-SHOWCASE-INTEGRATION-REVIEW.md（最终主线验收完成）。
 - 原QA：FULL-QA-TRIAL-ACCEPTANCE-REPORT.md；FULL-QA-TRACEABILITY-MATRIX.md；FULL-QA-INTEGRATION-REVIEWS.md；FULL-QA-GOAL-HANDOFF-PROMPT.md（旧goal已完成）。
 - 设计：docs/design/resume-studio/EDITOR-UX-SPEC.md / DESIGN-TOKENS.md；docs/plans/2026-09-17-resume-studio-implementation.md；RS3-Resume-Studio-Integration-Review-R2.md。
 - 清理：WORKTREE-CLEANUP-2026-10-09.md。全部过去逐日日志、旧候选/任务/分工、完整历史索引保留在INTEGRATION-STATE-ARCHIVE-2026-10-09.md；需核某历史结论时再读对应报告，不按归档旧权限续写。
@@ -142,7 +143,7 @@ R3主线首轮完整 Chromium 实际已结束：受测2fe1b8d（生产6e1dbb）�
 
 ## 9. 当前新事项：首页入口与简历展示
 
-2026-10-10用户明确首页入口存在感弱、简历展示信息少。新事项IN PROGRESS；唯一执行范围与门槛见HOMEPAGE-SHOWCASE-PLAN.md。原QA/UX保持COMPLETE。两新managed树从5902e14建立并附着，已分别创建专属分支；全部17树HEAD/status已核，三个原dirty未动。作者独占homepage-showcase，root独占homepage-review和main主持记录；作者交clean候选后停止，root独立三视口/JS-off/a11y/导航未保存确认/直接编辑PDF回归及门禁裁决，再本地合入并main重放。不得push/发布。
+2026-10-10用户明确首页入口存在感弱、简历展示信息少。**本事项COMPLETE / 最终主线本机合成试用通过**；唯一执行范围与门槛见HOMEPAGE-SHOWCASE-PLAN.md，完整独立及主线证据见HOMEPAGE-SHOWCASE-INTEGRATION-REVIEW.md。原QA/UX保持COMPLETE。两新managed树从5902e14建立并附着，分别专属分支；全部17树HEAD/status已核，三个原dirty未动。作者独占homepage-showcase，root独占homepage-review和main主持记录；独立三视口/JS-off/a11y/导航未保存确认/直接编辑PDF回归及门禁通过后本地合入并main重放完成。不得push/发布，停止本次有限工作。
 
 root独立原首页基线：review5902e14冻结离线install/build:e2e exit0，原Landing三视口axe/横溢/截图、键盘、reduce、JS-off共6项全部PASS（11.9s）；真实1440全页图显示Hero约y607结束、简历约y787开始，样例微小且下半页大片空白，工程绿不代替设计达标。源码确认脚本两处开设置页，工作台品牌返回主页但无明确首页文字且手机隐藏。证据保全review树temp/homepage-baseline（日志/JSON/三图），端口已释放；作者正在新树非browser实现，尚无可审候选。追加有限privacy原则一句与原临时透传矩阵一致，详情计划；不重启旧QA。
 
@@ -163,3 +164,5 @@ root独立原首页基线：review5902e14冻结离线install/build:e2e exit0，�
 main 5a49c10提交独立裁决后核主仓/两新树clean，root本地无冲突合入fa4e7dd→69a03b08d1d716e59787ed1050d1b2f4b56a20d8。合后apps/packages/scripts/锁/配置与受测review a044a58b零diff、main clean；PASS / REVIEWED / MERGED候选。主线串行contracts→完整TURBO_FORCE check已启动，统一证据temp/homepage-showcase/main；仍待最终主线门禁/同33浏览器/正常build，不宣布新事项完成，未push/部署/发布。
 
 main 95021d3（首页生产69a03b0）串行contracts:check及完整TURBO_FORCE check实际exit0，五阶段9/16/16/9/8全部成功且0cached；Web540/API112/契约67及全部工作包通过。最终337冻结tracked逐SHA与review相同/different0，frozen-sha256.json保全；apps/packages/scripts/锁/配置与独立受测a044a58b零diff，main clean。已启动正确build:e2e→同33有限直接浏览器→清两E2E标志正常build的串行最终收口，证据temp/homepage-showcase/main；结果尚待，不称长期服务已启动或新事项已完成。
+
+**最终完成**：main3f64766（首页生产69a03b0）正确build:e2e exit0，同33浏览器全部普通PASS，72.596s/exit0，0unexpected/skip/flaky/errors[]；两视口纸张填充率0.712294/0.716140、正文无出界，全部全文/FAQ/库阴性/首页键盘/六导航/dirty取消/保存离开/主动续作/壳高度及原29回归通过，DOM P95 14.9/PDF90达原预算。JSON/log/三图/附件/同SHA probe保全main temp/homepage-showcase/main；确认SHA/未tracked后仅移除临时spec。清两E2E标志后最后正常Web build实际exit0、19/19页，静态4010测试API地址命中0，normal-build.log保全。最终全部17树身份/状态再核，main/作者/review clean、原三dirty保留，生产与独立组合零diff、337冻结tree相同；四端口无已确认Listen，不虚报长期启动。**PASS / REVIEWED / MERGED / LOCAL TRIAL READY / 首页事项COMPLETE**，主线首屏图片保存在temp/homepage-showcase/home-first-{1440,390}.png。停止本事项，不重启已关闭QA/UX，不push/部署/发布；新事项按后续用户指令。
