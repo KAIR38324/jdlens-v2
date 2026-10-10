@@ -136,7 +136,7 @@ R3主线首轮完整 Chromium 实际已结束：受测2fe1b8d（生产6e1dbb）�
 - UX：UX-POLISH-PLAN.md；UX-STABILITY-AUDIT.md；UX-POLISH-DELIVERY.md；UX-POLISH-INTEGRATION-REVIEW.md（独立PASS/主线验收完成）；UX-POLISH-TRIAL-ACCEPTANCE.md（面向产品经理的中文交付）。
 - 首页：HOMEPAGE-SHOWCASE-PLAN.md；HOMEPAGE-SHOWCASE-DELIVERY.md；HOMEPAGE-SHOWCASE-INTEGRATION-REVIEW.md（最终主线验收完成）。
 - 更新与方案：UPDATE-SUMMARY-2026-10-10.md；../plans/2026-10-10-resume-custom-assembly-design.md（仅用户确认产品决策，尚未实现）。
-- 自由组装开发前置：RESUME-ASSEMBLY-PRD.md；RESUME-ASSEMBLY-CCR13.md（待产品批准）；RESUME-ASSEMBLY-CONTRACT-AUDIT.md（有限调查）；../plans/2026-10-10-resume-assembly-implementation.md（九项实施计划，尚未执行生产任务）。
+- 自由组装：RESUME-ASSEMBLY-PRD.md；RESUME-ASSEMBLY-CCR13.md（已获产品/集成批准，精确候选待复审）；RESUME-ASSEMBLY-CONTRACT-AUDIT.md（有限调查）；../plans/2026-10-10-resume-assembly-implementation.md（Task1契约实施）。
 - 原QA：FULL-QA-TRIAL-ACCEPTANCE-REPORT.md；FULL-QA-TRACEABILITY-MATRIX.md；FULL-QA-INTEGRATION-REVIEWS.md；FULL-QA-GOAL-HANDOFF-PROMPT.md（旧goal已完成）。
 - 设计：docs/design/resume-studio/EDITOR-UX-SPEC.md / DESIGN-TOKENS.md；docs/plans/2026-09-17-resume-studio-implementation.md；RS3-Resume-Studio-Integration-Review-R2.md。
 - 清理：WORKTREE-CLEANUP-2026-10-09.md。全部过去逐日日志、旧候选/任务/分工、完整历史索引保留在INTEGRATION-STATE-ARCHIVE-2026-10-09.md；需核某历史结论时再读对应报告，不按归档旧权限续写。
@@ -192,3 +192,5 @@ main 95021d3（首页生产69a03b0）串行contracts:check及完整TURBO_FORCE c
 开发前置已收口：root规格/CCR-13/九项实施计划候选d79d35ff637f2df76c122ad6acea92aa9bed2cdf、独立有限调查d4319a513450aee7e29861a8a08d7b595664cfc2已读取并核doc-only/禁区零diff，两作者树clean停写。root接受调查的有限修正：新增CustomResume而非放宽旧Variant；任务使用taskStates的新kind与生成payload、不新建第二任务表；证据基于本次不可变原文请求快照，稳定section/item定位映射source/snapshot/target路径；首版不顺带扩展面试/旧JD改写输入；原子要求覆盖实体/索引/任务、不新增活动审计。2.1增量显式保留2.0产物/fixtures/旧包校验、原API/health身份；生成器不得覆盖M0历史，不将缺baseline的skip计PASS。
 
 root本地仅合入四份开发前置文档，两次merge后main e03e19a52a0ab90137f1734bb0418b9ecc258738；与cc16b70相比生产/契约/锁/脚本零diff，diff --check通过。20类场景是待执行门槛，不是已通过测试；本轮不因纯文档重复旧全仓门禁/浏览器。**状态：规格与调查完成，CCR-13待产品负责人明确批准；新功能未实现、未试用验收。** 产品审批是冻结规则要求的具体新增实体/无JD API/自动保存表达方案，不重复请求窗口或一般开发授权。批准后按计划依次派唯一契约作者、消费者/生产作者和独立测试作者；未批不得改冻结目录或依赖新DTO实现。当前main仅本地前进，尚未推送本轮文档。
+
+**最新裁决覆盖上段待批准状态：2026-10-10产品负责人已明确回复“批准，按这个方案开发（推荐）”，root亦批准CCR-13技术范围。** 已在CCR/规格/实施计划记录，Task1可开始；无需再索取一般开发/窗口/同一CCR批准。恢复实核main000393a clean、全部19树身份与三个旧dirty保留；新生产契约作者从批准记录提交后的main独立建树。仍未授权本批push/Release/部署；精确候选须按计划先规格后质量独立复审及root门禁，完成后再启动依赖任务。20类测试尚未执行，功能未实现/未验收。
