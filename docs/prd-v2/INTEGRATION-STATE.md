@@ -115,3 +115,5 @@ Task3 root新review offline冻结install exit0/clean，ignored identity/gates仅
 Task3作者已实际核树/完整必读，确认custom按正式/customSections/<index>/items/<index>而非旧match的sectionId猜路径，旧工具只公开复用numbersPreserved，不改旧JD。正准备模块缺失实际红基线，尚无提交/交付。新spec offline install29.5s exit0/clean；质量managed树operation6fb8695f已completed，从精确fa6cdb4创建/附着/核clean/设独占codex分支，offline安装中。root Task3 candidate/main gate只PREPARED/NOT RUN，无Task3 PASS或审查启动。
 
 Task3四棵新树环境全部已完成/clean（作者及root安装exit0，spec29.5s/quality31.6s exit0），没有pending managed创建或root exec。main c0b1d7a实核全部31树branch/HEAD/status并保全temp/ccr13-domain-main/worktrees-before.json与branches-before.txt，只有原三历史dirty，作者当时尚未写tracked内容。Task3作者active实施；spec/quality仅准备不得自动派，root候选/主线脚本未运行。
+
+root已准备RESUME-ASSEMBLY-TRACEABILITY-MATRIX.md，逐AS01–20列真实流程/断言/计划证据，全部NOT RUN；不把Task1/2门禁或Task3作者8例核心绿当用户流程通过。Task9作者后续按实际test/head/raw结果补证，root裁决；新功能仍未交付。Task3作者实报模块缺失红exit1、核心8/8绿exit0，仅候选输入且未交提交；正在有限阴性/包门禁，并已要求正式rewrite fixture正控保持可用，未知同义误杀须明确限制，不无限词表。
