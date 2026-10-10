@@ -9,6 +9,7 @@
 - root独占 `C:/Users/KAIR/.codex/worktrees/homepage-review/JDLENS-V2`、`codex/review-homepage-showcase`，负责独立审查、真实浏览器与视觉裁决；固定3100/4010串行所有权。
 - 允许：`apps/web/app/page.tsx`、首页专用样式/展示组件、`apps/web/app/_lib/sample-resume.ts`、`apps/web/app/app/layout.tsx`中首页入口、`scripts/start-local-trial.ps1`中两处打开URL与相关提示、自有HOMEPAGE-SHOWCASE-DELIVERY.md。
 - 禁止：API、packages、contracts、锁与配置、模板/分页/渲染/PDF引擎、持久化/AI/业务逻辑、旧测试/预算/预期失败、main和主持文档、他人工作树。
+- 追加直接文案回归收口：允许作者只修privacy/page.tsx三条原则中“AI直连/不做中间转发”一句，与该页既有临时透传矩阵和真实API一致；不改其他隐私页内容或范围。
 
 ## 可见交付
 
