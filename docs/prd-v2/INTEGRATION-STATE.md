@@ -32,7 +32,7 @@
 | resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | /root/resume_assembly_contract_audit有限只读调查已完成，报告已合main；clean/停止，不改生产/契约/测试 |
 | resume-assembly-contract | codex/resume-assembly-contract / 0a25fef之后R2 | /root/resume_assembly_contract_author已交R1 clean，R2仅重复proposalId与受控2.1冻结工具；禁止实际自批冻结/合并/推送 |
 | resume-assembly-review | codex/review-resume-assembly / 4c8ed26 | root核本轮生成与R1字节相同、保全patch后恢复自己输出并组合R1；clean，尚未PASS |
-| ccr13-spec-review | codex/review-ccr13-spec / 61877fb | /root/ccr13_spec_review独占规格复审与自有报告；契约/生产/测试只读，不自行修复或裁决/合并 |
+| ccr13-spec-review | codex/review-ccr13-spec / 99acd02 | 一次有限规格源审结束、报告已doc-only纳main；131个本轮generated dirty保留，待有限R1/R2复核授权 |
 | ccr13-quality-review | codex/review-ccr13-quality / 9ef1c9b起点 | 已附着/核clean/设分支；冻结offline安装exit0/50.6s，仅准备，质量审查者未启动 |
 | homepage-showcase | codex/homepage-showcase / fa4e7dd8 | 有限样例生产b038174；独立PASS并合入，clean/停写/历史只读 |
 | homepage-review | codex/review-homepage-showcase / a044a58b | root独立PASS / REVIEWED；33浏览器/视觉/契约/完整0cache通过，clean/历史只读，ignored证据保留 |
@@ -214,3 +214,5 @@ root在独占review树同步最新主持输入并组合精确作者→7300cd07d7
 spec审查者独立同完整check亦exit0并复现131份current源哈希/连带hash drift，按只读派工保留未提交生成diff，不擅自restore。root已将唯一登记同步项返契约作者R1，显式允许本树精确restore main6d7586f的RESUME-ASSEMBLY-PRD文件并正式重生成/独立提交，不扩大Schema语义或编辑root运营记录；一次spec语义审查继续原c77，待R1精确复核，不自批冻结。另从main9ef1c9b新建managed质量树并核精确起点/clean/独占分支；仅环境准备，不提前启动质量审查或Task2。全部新树隐藏目录，未新建桌面过程文件夹。
 
 R1 clean新候选0a25fef9f15a2c3c6cb235227743134fc4788053已交（同步573bb7e/报告独立），作者完整check与提交后两次generate clean；root核其HEAD/status与报告增量，自己review本轮generated working内容对新candidate contracts零diff，保全patch后仅restore自己这轮输出再组合→4c8ed265db946cb18a4f610f9dfcb627b48fe151 clean。spec有限源审结束，尚未最终报告/裁决：未发现Task1核心Schema/API/兼容缺口；一B项为helper允许不同target提案复用proposalId，与TRD拒重复ID规则不符；还须完成root受控的实际2.1冻结，现工具仅旧2.0。root已将这两登记项有限R2返原契约作者：补重复ID阴性、实现精确候选SHA/明确批准/防覆写/冻结后验证原件与身份的2.1操作机制；作者只可测试临时目录同一代码，不在真实契约目录创建批准记录/正式2.1 baseline，不自批PASS。一次审查后仅复核R1/R2，不扩主题；fresh质量审查等规格收口后才启动。质量树offline冻结安装实际exit0，源码clean。main生产仍未合、新功能AS01–20与消费者NOT RUN。
+
+第一道独立规格报告99acd0256211b7f6d03d86241cf23b07a8677864已交并停写，仅73行自有报告。root完整审读/核doc-only后只cherry-pick报告到main，未合未审生产。真实结果：完整check exit0、8组有限独立探针、327旧原件逐Git bytes相同，连续两次151文件生成SHA相同；初次探针漏range.unit的harness错误原日志保留，不当产品失败。核心Task1规格符合/无新增A，B01/PRD源SHA/正式freeze三项有限收口，不是全项目PASS。作者R2提出release-lifecycle共用核验及明确approve/version/expectedCandidateSHA、防覆写、冻结后真实来源/工件/闭集校验方案，root认可有限布局并要求新增冻结机制源亦纳指纹；仍禁止作者在真实目录执行批准。后续spec仅登记项复核，质量尚未开始。
