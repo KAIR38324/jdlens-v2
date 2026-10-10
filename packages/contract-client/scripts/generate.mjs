@@ -1,144 +1,59 @@
-/**
- * Generates TypeScript artifacts from the frozen contracts in ../../contracts.
- *
- * Steps:
- *  1. Stage a temp copy of the OpenAPI document + 107 JSON Schemas with the
- *     fictional absolute base URL (https://schemas.jdlens.local/v2/) rewritten
- *     to relative paths so openapi-typescript / json-schema-to-typescript can
- *     resolve $refs without network access.
- *  2. Generate src/generated/openapi.d.ts (openapi-typescript).
- *  3. Generate src/generated/schemas/{Title}.ts per schema + index.ts barrel
- *     (json-schema-to-typescript).
- *  4. Emit src/generated/schemas-bundle.json — the original (unmodified)
- *     schemas keyed by title, used by the runtime Ajv validator.
- *  5. Write src/generated/META.json with contractVersion + sha256 of every
- *     source file (used by check-drift.mjs). META.json is fully deterministic:
- *     it carries no timestamps, so rerunning generate on unchanged contracts
- *     produces byte-identical output and leaves the git worktree clean.
- *
- * The contracts directory is NEVER written to.
- */
+/** Generates both frozen releases without writing to the contracts package. */
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 import openapiTS, { astToString } from "openapi-typescript";
 import { compile } from "json-schema-to-typescript";
-
-const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CONTRACTS_ROOT = path.resolve(PACKAGE_ROOT, "..", "contracts");
-const OPENAPI_FILE = path.join(CONTRACTS_ROOT, "openapi", "jdlens-api.v2.yaml");
-const SCHEMAS_DIR = path.join(CONTRACTS_ROOT, "schemas", "v2");
-const OUT_DIR = path.join(PACKAGE_ROOT, "src", "generated");
-const OUT_SCHEMAS_DIR = path.join(OUT_DIR, "schemas");
+import { CONTRACTS_ROOT, OUT_DIR, PACKAGE_ROOT, loadGenerationSources, sha256, snapshot } from "./generation-sources.mjs";
 
 const ABSOLUTE_BASE = "https://schemas.jdlens.local/v2/";
-const BANNER =
-  "/**\n" +
-  " * AUTO-GENERATED from @jdlens/contracts v2.0.0 (frozen).\n" +
-  " * Do not edit by hand; run `pnpm --filter @jdlens/contract-client run generate`.\n" +
-  " */\n\n";
+const banner = (version) => "/**\n * AUTO-GENERATED from @jdlens/contracts v" + version + " (frozen).\n * Do not edit by hand; run " + String.fromCharCode(96) + "pnpm --filter @jdlens/contract-client run generate" + String.fromCharCode(96) + ".\n */\n\n";
 
-function sha256(filePath) {
-  return crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex");
-}
-
-function listSchemaFiles() {
-  return fs
-    .readdirSync(SCHEMAS_DIR)
-    .filter((f) => f.endsWith(".schema.json"))
-    .sort();
-}
-
-/** Stage rewritten copies in a temp dir; returns { tmpDir, openApiTmp, schemasTmpDir }. */
-function stageTempCopies(schemaFiles) {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "jdlens-contract-gen-"));
-  const schemasTmpDir = path.join(tmpDir, "schemas");
-  fs.mkdirSync(schemasTmpDir, { recursive: true });
-
-  let openApi = fs.readFileSync(OPENAPI_FILE, "utf8");
-  openApi = openApi.split("../schemas/v2/").join("./schemas/");
-  const openApiTmp = path.join(tmpDir, "openapi.json");
-  fs.writeFileSync(openApiTmp, openApi);
-
-  for (const file of schemaFiles) {
-    const rewritten = fs
-      .readFileSync(path.join(SCHEMAS_DIR, file), "utf8")
-      .split(ABSOLUTE_BASE)
-      .join("./");
-    fs.writeFileSync(path.join(schemasTmpDir, file), rewritten);
-  }
-  return { tmpDir, openApiTmp, schemasTmpDir };
+async function generateVersion({ version, entry, schemas, prefix }, schemaDirectories) {
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "jdlens-contract-gen-"));
+  const stagedSchemas = path.join(temporary, "schemas");
+  const output = path.join(OUT_DIR, prefix);
+  fs.mkdirSync(stagedSchemas);
+  fs.mkdirSync(path.join(output, "schemas"), { recursive: true });
+  try {
+    let openapi = fs.readFileSync(path.join(CONTRACTS_ROOT, entry.openapi), "utf8");
+    // Current OpenAPI deliberately retains legacy refs for API01–12/health.
+    // Its current bundle contains those definitions alongside the increment.
+    for (const directory of schemaDirectories) openapi = openapi.split("../" + directory + "/").join("./schemas/");
+    const openapiFile = path.join(temporary, "openapi.json");
+    fs.writeFileSync(openapiFile, openapi);
+    for (const { name } of schemas) fs.writeFileSync(path.join(stagedSchemas, path.basename(name)), fs.readFileSync(path.join(CONTRACTS_ROOT, name), "utf8").split(ABSOLUTE_BASE).join("./"));
+    const ast = await openapiTS(pathToFileURL(openapiFile), { silent: true });
+    fs.writeFileSync(path.join(output, "openapi.d.ts"), banner(version) + astToString(ast));
+    const bundle = {};
+    for (const { name, schema } of schemas) {
+      const staged = JSON.parse(fs.readFileSync(path.join(stagedSchemas, path.basename(name)), "utf8"));
+      const ts = await compile(staged, schema.title, { bannerComment: "", cwd: stagedSchemas });
+      fs.writeFileSync(path.join(output, "schemas", schema.title + ".ts"), banner(version) + ts);
+      bundle[schema.title] = schema;
+    }
+    fs.writeFileSync(path.join(output, "schemas/index.ts"), banner(version) + schemas.map(({ schema }) => 'export type { ' + schema.title + ' } from "./' + schema.title + '.js";').join("\n") + "\n");
+    fs.writeFileSync(path.join(output, "schemas-bundle.json"), JSON.stringify(bundle));
+    // Keep the historical legacy META format and bytes exactly intact.
+    const meta = { contractVersion: version, sources: {
+      [entry.openapi]: sha256(path.join(CONTRACTS_ROOT, entry.openapi)),
+      ...Object.fromEntries(schemas.map(({ name }) => [name, sha256(path.join(CONTRACTS_ROOT, name))])),
+    } };
+    fs.writeFileSync(path.join(output, "META.json"), JSON.stringify(meta, null, 2) + "\n");
+    console.log("[generate] " + version + ": " + schemas.length + " schema types + OpenAPI + bundle + META");
+  } finally { fs.rmSync(temporary, { recursive: true, force: true }); }
 }
 
 async function main() {
-  const schemaFiles = listSchemaFiles();
-  if (schemaFiles.length !== 107) {
-    console.warn(`[generate] expected 107 schemas, found ${schemaFiles.length}`);
-  }
-
-  const { tmpDir, openApiTmp, schemasTmpDir } = stageTempCopies(schemaFiles);
-  try {
-    fs.rmSync(OUT_DIR, { recursive: true, force: true });
-    fs.mkdirSync(OUT_SCHEMAS_DIR, { recursive: true });
-
-    // 1. OpenAPI -> paths/operations types
-    const ast = await openapiTS(pathToFileURL(openApiTmp), { silent: true });
-    fs.writeFileSync(path.join(OUT_DIR, "openapi.d.ts"), BANNER + astToString(ast));
-
-    // 2. Per-schema TS types + runtime bundle
-    const titles = [];
-    const bundle = {};
-    for (const file of schemaFiles) {
-      const original = JSON.parse(fs.readFileSync(path.join(SCHEMAS_DIR, file), "utf8"));
-      const staged = JSON.parse(fs.readFileSync(path.join(schemasTmpDir, file), "utf8"));
-      const title = staged.title ?? file.replace(/\.schema\.json$/, "");
-      titles.push(title);
-      bundle[title] = original;
-      const ts = await compile(staged, title, {
-        bannerComment: "",
-        cwd: schemasTmpDir,
-      });
-      fs.writeFileSync(path.join(OUT_SCHEMAS_DIR, `${title}.ts`), BANNER + ts);
-    }
-
-    const barrel =
-      BANNER +
-      titles
-        .map((t) => `export type { ${t} } from "./${t}.js";`)
-        .join("\n") +
-      "\n";
-    fs.writeFileSync(path.join(OUT_SCHEMAS_DIR, "index.ts"), barrel);
-
-    fs.writeFileSync(
-      path.join(OUT_DIR, "schemas-bundle.json"),
-      JSON.stringify(bundle),
-    );
-
-    // 3. META.json with source hashes for drift detection. Deterministic by
-    // contract: no wall-clock fields — drift is detected from content hashes
-    // alone, and `pnpm run check` must never dirty the worktree.
-    const meta = {
-      contractVersion: "2.0.0",
-      sources: {
-        "openapi/jdlens-api.v2.yaml": sha256(OPENAPI_FILE),
-        ...Object.fromEntries(
-          schemaFiles.map((f) => [`schemas/v2/${f}`, sha256(path.join(SCHEMAS_DIR, f))]),
-        ),
-      },
-    };
-    fs.writeFileSync(path.join(OUT_DIR, "META.json"), JSON.stringify(meta, null, 2) + "\n");
-
-    console.log(
-      `[generate] openapi.d.ts + ${titles.length} schema types + bundle + META.json written (contract ${meta.contractVersion})`,
-    );
-  } finally {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
+  const { registry, versions, sources, producers } = loadGenerationSources();
+  // The recursive replacement is restricted to this package's generated directory.
+  if (path.basename(OUT_DIR) !== "generated" || fs.realpathSync(path.dirname(OUT_DIR)) !== fs.realpathSync(path.join(PACKAGE_ROOT, "src")) || (fs.existsSync(OUT_DIR) && fs.lstatSync(OUT_DIR).isSymbolicLink())) throw new Error("unsafe generated output directory");
+  fs.rmSync(OUT_DIR, { recursive: true, force: true });
+  for (const version of versions) await generateVersion(version, versions.map(({ entry }) => entry.schemaDirectory));
+  fs.writeFileSync(path.join(OUT_DIR, "version-registry.json"), JSON.stringify({ current: registry.current, legacy: registry.legacy, operationVersions: registry.operationVersions }, null, 2) + "\n");
+  const outputs = Object.fromEntries([...snapshot()].map(([name, bytes]) => [name, crypto.createHash("sha256").update(bytes).digest("hex")]));
+  fs.writeFileSync(path.join(OUT_DIR, "GENERATION-META.json"), JSON.stringify({ format: "jdlens-client-generation/v1", versions: versions.map(({ version }) => version), sources, producers, outputs }, null, 2) + "\n");
 }
-
-main().catch((err) => {
-  console.error("[generate] failed:", err);
-  process.exit(1);
-});
+main().catch((error) => { console.error("[generate] failed:", error.message); process.exitCode = 1; });

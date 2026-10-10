@@ -1,0 +1,47 @@
+/**
+ * AUTO-GENERATED from @jdlens/contracts v2.1.0 (frozen).
+ * Do not edit by hand; run `pnpm --filter @jdlens/contract-client run generate`.
+ */
+
+export type EvidenceRef = (
+  | {
+      quote: unknown;
+      [k: string]: unknown;
+    }
+  | {
+      range: unknown;
+      [k: string]: unknown;
+    }
+) & {
+  entityType:
+    | "resume"
+    | "resumeVariant"
+    | "jd"
+    | "application"
+    | "question"
+    | "selfIntro"
+    | "interviewTurn"
+    | "sourceText"
+    | "unknown";
+  entityId: string;
+  itemId?: string | null;
+  fieldPath: string;
+  quote?: string | null;
+  range?: {
+    start: number;
+    end: number;
+    unit: "unicodeCodePoint";
+  } | null;
+};
+
+/**
+ * Prefix snapshot: each event replaces the previous partial snapshot for this capability; array order is stable and only completed items appear.
+ */
+export interface API10PartialData {
+  draft: string;
+  /**
+   * @minItems 0
+   * @maxItems 100
+   */
+  evidenceRefs: EvidenceRef[];
+}

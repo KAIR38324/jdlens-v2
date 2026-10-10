@@ -1,70 +1,24 @@
-/**
- * Drift check: recomputes sha256 of the frozen contract sources in
- * ../../contracts and compares them against src/generated/META.json.
- * Exits non-zero when any source changed, was added, or was removed —
- * run `pnpm --filter @jdlens/contract-client run generate` to regenerate.
- * Intended for CI.
- */
 import crypto from "node:crypto";
-import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import fs from "node:fs";
+import { OUT_DIR, expectedOutputs, loadGenerationSources, snapshot } from "./generation-sources.mjs";
 
-const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CONTRACTS_ROOT = path.resolve(PACKAGE_ROOT, "..", "contracts");
-const META_FILE = path.join(PACKAGE_ROOT, "src", "generated", "META.json");
-
-function sha256(filePath) {
-  return crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex");
+export function checkDrift() {
+  const { versions, sources, producers } = loadGenerationSources();
+  const meta = JSON.parse(fs.readFileSync(path.join(OUT_DIR, "GENERATION-META.json"), "utf8"));
+  if (meta.format !== "jdlens-client-generation/v1" || JSON.stringify(meta.versions) !== JSON.stringify(versions.map(({ version }) => version))) throw new Error("generation META version differs");
+  if (JSON.stringify(meta.sources) !== JSON.stringify(sources)) throw new Error("source set/content differs from generation META");
+  if (JSON.stringify(meta.producers) !== JSON.stringify(producers)) throw new Error("generation script/package sources differ from META");
+  const files = snapshot();
+  const names = [...files.keys()].sort();
+  if (JSON.stringify(names) !== JSON.stringify(expectedOutputs(versions))) throw new Error("generated output file set differs");
+  const outputs = Object.fromEntries([...files].filter(([name]) => name !== "GENERATION-META.json").map(([name, bytes]) => [name, crypto.createHash("sha256").update(bytes).digest("hex")]));
+  if (JSON.stringify(meta.outputs) !== JSON.stringify(outputs)) throw new Error("generated output bytes differ from generation META");
+  for (const { version, prefix, schemas, entry } of versions) {
+    const versionMeta = JSON.parse(files.get(prefix + "META.json").toString());
+    const expectedSources = { [entry.openapi]: sources[entry.openapi], ...Object.fromEntries(schemas.map(({ name }) => [name, sources[name]])) };
+    if (versionMeta.contractVersion !== version || JSON.stringify(versionMeta.sources) !== JSON.stringify(expectedSources)) throw new Error(version + " META differs");
+  }
+  console.log("[check:drift] OK — " + Object.keys(sources).length + " sources, " + files.size + " outputs, explicit 2.0.0 + 2.1.0");
 }
-
-function currentSources() {
-  const sources = {};
-  const openApi = path.join(CONTRACTS_ROOT, "openapi", "jdlens-api.v2.yaml");
-  sources["openapi/jdlens-api.v2.yaml"] = sha256(openApi);
-  const schemasDir = path.join(CONTRACTS_ROOT, "schemas", "v2");
-  for (const f of fs.readdirSync(schemasDir).filter((f) => f.endsWith(".schema.json")).sort()) {
-    sources[`schemas/v2/${f}`] = sha256(path.join(schemasDir, f));
-  }
-  return sources;
-}
-
-function main() {
-  if (!fs.existsSync(META_FILE)) {
-    console.error("[check:drift] META.json missing — run `pnpm run generate` first.");
-    process.exit(1);
-  }
-  const meta = JSON.parse(fs.readFileSync(META_FILE, "utf8"));
-  const recorded = meta.sources ?? {};
-  const actual = currentSources();
-
-  const problems = [];
-  for (const [name, hash] of Object.entries(actual)) {
-    if (!(name in recorded)) {
-      problems.push(`ADDED   ${name} (not in META.json)`);
-    } else if (recorded[name] !== hash) {
-      problems.push(`CHANGED ${name}`);
-    }
-  }
-  for (const name of Object.keys(recorded)) {
-    if (!(name in actual)) {
-      problems.push(`REMOVED ${name}`);
-    }
-  }
-
-  if (meta.contractVersion !== "2.0.0") {
-    problems.push(`contractVersion mismatch: META.json has ${meta.contractVersion}`);
-  }
-
-  if (problems.length > 0) {
-    console.error("[check:drift] contract drift detected:");
-    for (const p of problems) console.error(`  ${p}`);
-    console.error("[check:drift] regenerate with `pnpm run generate` (or revert the contract change).");
-    process.exit(1);
-  }
-  console.log(
-    `[check:drift] OK — ${Object.keys(actual).length} sources match META.json (contract ${meta.contractVersion})`,
-  );
-}
-
-main();
+try { checkDrift(); } catch (error) { console.error("[check:drift] failed:", error.message); process.exitCode = 1; }

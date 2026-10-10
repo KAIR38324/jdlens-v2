@@ -78,6 +78,25 @@ export const API_ROUTES: readonly ApiRoute[] = [
 
 export const HEALTH_ROUTES = ["/health/live", "/health/ready"] as const;
 
+export const COMPOSE_ROUTE: ApiRoute = { capability: "API-13", method: "POST", path: "/api/v2/ai/resumes:compose", requestSchema: "ResumeComposeRequest", streaming: false, multipart: false };
+export interface CurrentFixture {
+  id: string;
+  file: string;
+  schemaId: string;
+  sha256: string;
+}
+export interface CurrentContracts {
+  manifest: { contractVersion: string; fixtures: CurrentFixture[] };
+  fixturePath(rel: string): string;
+  validator(title: string): ValidateFunction;
+}
+interface VersionRegistry {
+  current: string;
+  legacy: string[];
+  versions: Record<string, { schemaDirectory: string; fixtureManifest: string; baseline: string; status: string }>;
+  operationVersions: Record<string, { responseVersion: string; supportedResponseVersions: string[] }>;
+}
+
 export interface Contracts {
   contractsDir: string;
   manifest: Manifest;
@@ -89,6 +108,8 @@ export interface Contracts {
   fixturePath(rel: string): string;
   /** Compile-and-cache an Ajv validator for a schema title (e.g. "ErrorEnvelope"). */
   validator(schemaTitle: string): ValidateFunction;
+  current: CurrentContracts;
+  responseVersion(operation: string): string;
 }
 
 export function resolveContractsDir(explicit?: string): string {
@@ -106,8 +127,14 @@ function readJson<T>(file: string): T {
 }
 
 export function loadContracts(contractsDir: string): Contracts {
-  const fixturesDir = path.join(contractsDir, "fixtures", "v2");
-  const schemasDir = path.join(contractsDir, "schemas", "v2");
+  const registry = readJson<VersionRegistry>(path.join(contractsDir, "manifest.json"));
+  if (registry.current !== "2.1.0" || JSON.stringify(registry.legacy) !== '["2.0.0"]' || JSON.stringify(Object.keys(registry.versions).sort()) !== '["2.0.0","2.1.0"]') throw new Error("unsupported contract versions");
+  const reviewed = readJson<{ candidateRegistry: VersionRegistry }>(path.join(contractsDir, registry.versions[registry.current]!.baseline));
+  if (JSON.stringify(registry.operationVersions) !== JSON.stringify(reviewed.candidateRegistry.operationVersions)) throw new Error("operation registry differs from reviewed release");
+  for (const entry of Object.values(registry.versions)) if (entry.status !== "frozen") throw new Error("contract release is not frozen");
+  const legacy = registry.versions[CONTRACT_VERSION]!;
+  const fixturesDir = path.dirname(path.join(contractsDir, legacy.fixtureManifest));
+  const schemasDir = path.join(contractsDir, legacy.schemaDirectory);
   const manifest = readJson<Manifest>(path.join(fixturesDir, "manifest.json"));
   const errorCodesFile = readJson<{ errors: ErrorCodeDef[] }>(
     path.join(contractsDir, "errors", "error-codes.v2.json"),
@@ -138,6 +165,26 @@ export function loadContracts(contractsDir: string): Contracts {
     }
   }
 
+  const currentEntry = registry.versions[registry.current]!;
+  const currentFixtureDir = path.dirname(path.join(contractsDir, currentEntry.fixtureManifest));
+  const currentManifest = readJson<CurrentContracts["manifest"]>(path.join(contractsDir, currentEntry.fixtureManifest));
+  const currentAjv = new Ajv2020({ strict: true, allErrors: true });
+  addFormats(currentAjv);
+  for (const keyword of ["x-jdlens-contract-version", "x-jdlens-source-hashes", "x-jdlens-map"]) currentAjv.addKeyword(keyword);
+  for (const file of readdirSync(path.join(contractsDir, currentEntry.schemaDirectory)).sort()) {
+    if (!file.endsWith(".schema.json")) throw new Error(`unexpected current schema file: ${file}`);
+    currentAjv.addSchema(readJson<Record<string, unknown>>(path.join(contractsDir, currentEntry.schemaDirectory, file)));
+  }
+  const current: CurrentContracts = {
+    manifest: currentManifest,
+    fixturePath: (rel) => path.join(currentFixtureDir, rel),
+    validator: (title) => {
+      const validate = currentAjv.getSchema(`${SCHEMA_BASE_URL}${title}.schema.json`);
+      if (!validate) throw new Error(`current schema not found: ${title}`);
+      return validate;
+    },
+  };
+
   return {
     contractsDir,
     manifest,
@@ -145,6 +192,12 @@ export function loadContracts(contractsDir: string): Contracts {
     defaultFixtureByCapability,
     errorCodes: new Map(errorCodesFile.errors.map((e) => [e.code, e])),
     ajv,
+    current,
+    responseVersion: (operation) => {
+      const entry = registry.operationVersions[operation];
+      if (!entry || entry.supportedResponseVersions.length !== 1 || entry.supportedResponseVersions[0] !== entry.responseVersion) throw new Error(`unsupported operation: ${operation}`);
+      return entry.responseVersion;
+    },
     fixturePath: (rel) => path.join(fixturesDir, rel),
     validator: (schemaTitle) => {
       const cached = validators.get(schemaTitle);

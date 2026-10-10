@@ -1,21 +1,23 @@
 /**
- * Typed HTTP client for the frozen JDLens V2.0 contract (14 operations).
+ * Typed HTTP client for frozen legacy 2.0 operations and current 2.1 API-13.
  *
  *  - Request and response bodies are validated at runtime with Ajv against
  *    the frozen schemas (the generated TS types alone cannot express the
  *    contract's conditional constraints).
  *  - The AI key is injected as `Authorization: Bearer` ONLY on routes that
  *    require provider authentication (API-01 and the streaming AI operations
- *    API-02/04/06..12), resolved per call via `getAuthToken()`; it is never
+ *    API-02/04/06..12 and JSON API-13), resolved per call via `getAuthToken()`; it is never
  *    stored by this package. Non-AI routes (API-03 file parse, API-05 JD URL
  *    fetch, /health/*) never resolve the token at all, so the raw key cannot
  *    leak to endpoints that have no use for it (minimal disclosure).
  *  - Every request carries a generated `X-Request-Id` (UUID v4); every
- *    response must carry `X-Contract-Version: 2.0.0`.
+ *    legacy response must carry 2.0.0, while API-13 requires exactly 2.1.0.
  *  - Non-2xx responses are parsed as ErrorEnvelope and thrown as
  *    {@link ContractError}.
  */
 import type { paths } from "./generated/openapi.js";
+import type { API13SuccessResponse, ResumeAssemblyRequestIdentity, ResumeComposeRequest, ResumeComposeResult } from "./generated/current/schemas/index.js";
+import versionRegistry from "./generated/version-registry.json" with { type: "json" };
 import type {
   API02PartialData,
   API02StreamEvent,
@@ -48,7 +50,7 @@ import type {
 } from "./generated/schemas/index.js";
 import { ContractError, ContractValidationError } from "./errors.js";
 import { consumeEventStream, type StreamCallbacks } from "./sse.js";
-import { assertValid, validateSchema } from "./validator.js";
+import { assertCurrentValid, assertValid, validateCurrentSchema, validateSchema } from "./validator.js";
 
 export const CONTRACT_VERSION = "2.0.0" as const;
 
@@ -96,6 +98,7 @@ export interface ContractClientOptions {
    * Extra headers merged into every request (after Authorization). Intended
    * for development/mock transport concerns such as the mock server's
    * X-Mock-Scenario selector; production clients should omit this.
+   * API-13 fixes its request identity, JSON headers and selected key after this merge.
    */
   extraHeaders?: () => Record<string, string>;
   /** Injectable fetch implementation (used by tests / non-standard runtimes). */
@@ -104,6 +107,14 @@ export interface ContractClientOptions {
 
 export interface RequestOptions {
   signal?: AbortSignal;
+}
+
+export type ComposeResumeRequest = ResumeComposeRequest;
+export type ComposeResumeResponse<M extends ResumeComposeRequest["mode"] = ResumeComposeRequest["mode"]> =
+  Omit<API13SuccessResponse, "data"> & { data: Extract<ResumeComposeResult, { mode: M }> };
+export interface ComposeResumeOptions extends RequestOptions {
+  /** Allocated before sending, so a local assembly task can bind to this exact HTTP identity. */
+  requestId?: ResumeAssemblyRequestIdentity["requestId"];
 }
 
 export interface StreamRequestOptions<TEvent, TPartial, TResult> extends RequestOptions {
@@ -131,6 +142,8 @@ interface StreamOperation {
 }
 
 export interface ContractClient {
+  // API-13 is complete JSON only; it never enters the SSE adapter.
+  composeResume<M extends ResumeComposeRequest["mode"]>(body: Extract<ResumeComposeRequest, { mode: M }>, options?: ComposeResumeOptions): Promise<ComposeResumeResponse<M>>;
   // API-01 (non-streaming)
   testConnection(body: TestConnectionRequest, options?: RequestOptions): Promise<TestConnectionResponse>;
   // API-02..API-12 streaming operations
@@ -282,7 +295,7 @@ export function createContractClient(options: ContractClientOptions): ContractCl
     }
   }
 
-  async function readErrorEnvelope(response: Response): Promise<never> {
+  async function readErrorEnvelope(response: Response, current = false): Promise<never> {
     let body: unknown;
     try {
       body = await response.json();
@@ -294,7 +307,7 @@ export function createContractClient(options: ContractClientOptions): ContractCl
         httpStatus: response.status,
       });
     }
-    const check = validateSchema("ErrorEnvelope", body);
+    const check = current ? validateCurrentSchema("ErrorEnvelope", body) : validateSchema("ErrorEnvelope", body);
     if (!check.valid) {
       throw new ContractError({
         code: "INVALID_ERROR_ENVELOPE",
@@ -384,6 +397,48 @@ export function createContractClient(options: ContractClientOptions): ContractCl
   }
 
   return {
+    composeResume: async (body, requestOptions) => {
+      const signal = requestOptions?.signal;
+      signal?.throwIfAborted();
+      // Freeze this transport input before any auth/network await.
+      const request = structuredClone(body);
+      assertCurrentValid("ResumeComposeRequest", request);
+      const requestId = requestOptions?.requestId ?? randomRequestId();
+      if (!/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/.test(requestId)) {
+        throw new ContractValidationError("ResumeAssemblyRequestIdentity", [{ path: "/requestId", keyword: "format", message: "requestId must be UUID v4", params: {} }]);
+      }
+      const headers = new Headers(options.extraHeaders?.() ?? {});
+      // Headers is case insensitive: caller identity and JSON semantics cannot be
+      // overridden through any casing of extraHeaders.
+      headers.set("X-Request-Id", requestId);
+      headers.set("Content-Type", "application/json");
+      headers.set("Accept", "application/json");
+      headers.delete("Authorization");
+      const token = await options.getAuthToken?.();
+      signal?.throwIfAborted();
+      if (token) headers.set("Authorization", `Bearer ${token}`);
+      const response = await fetchImpl(`${baseUrl}/api/v2/ai/resumes:compose`, { method: "POST", headers, body: JSON.stringify(request), signal: signal ?? null });
+      signal?.throwIfAborted();
+      const operation = versionRegistry.operationVersions["API-13"];
+      const version = response.headers.get("x-contract-version");
+      if (version !== operation.responseVersion || !operation.supportedResponseVersions.includes(version)) {
+        throw new ContractError({ code: "CONTRACT_VERSION_MISMATCH", message: `API-13 requires X-Contract-Version ${operation.responseVersion}; upgrade the server for resume composition (got ${version ?? "missing"})`, retryable: false, httpStatus: response.status });
+      }
+      if (!response.ok) await readErrorEnvelope(response, true);
+      if (response.headers.get("content-type")?.includes("text/event-stream")) throw new ContractValidationError("API13SuccessResponse", [{ path: "", keyword: "contentType", message: "API-13 requires complete JSON", params: {} }]);
+      let payload: unknown;
+      try { payload = await response.json(); }
+      catch {
+        signal?.throwIfAborted();
+        throw new ContractValidationError("API13SuccessResponse", [{ path: "", keyword: "json", message: "response must be complete JSON", params: {} }]);
+      }
+      signal?.throwIfAborted();
+      assertCurrentValid("API13SuccessResponse", payload);
+      const result = payload as API13SuccessResponse;
+      if (result.data.mode !== request.mode) throw new ContractValidationError("ResumeComposeResult", [{ path: "/mode", keyword: "const", message: "result mode differs from request mode", params: {} }]);
+      if (result.requestId !== requestId) throw new ContractValidationError("API13SuccessResponse", [{ path: "/requestId", keyword: "const", message: "response requestId differs from sent requestId", params: {} }]);
+      return result as ComposeResumeResponse<typeof body.mode>;
+    },
     testConnection: (body, requestOptions) =>
       jsonRequest<TestConnectionRequest, TestConnectionResponse>({
         method: "POST",

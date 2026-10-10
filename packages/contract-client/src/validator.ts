@@ -11,6 +11,7 @@
 import Ajv2020, { type ErrorObject, type ValidateFunction } from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import schemasBundle from "./generated/schemas-bundle.json" with { type: "json" };
+import currentSchemasBundle from "./generated/current/schemas-bundle.json" with { type: "json" };
 import { ContractValidationError, type SchemaValidationIssue } from "./errors.js";
 
 const SCHEMAS = schemasBundle as unknown as Record<string, Record<string, unknown>>;
@@ -52,6 +53,7 @@ function toIssues(errors: ErrorObject[] | null | undefined): SchemaValidationIss
 
 /** Returns the compiled Ajv validator for a schema title, or undefined when unknown. */
 export function getValidator(title: string): ValidateFunction | undefined {
+  if (!Object.hasOwn(SCHEMAS, title)) return undefined;
   const schema = SCHEMAS[title];
   if (!schema) return undefined;
   const id = schema["$id"];
@@ -66,6 +68,7 @@ export function getValidator(title: string): ValidateFunction | undefined {
  * registry entry can never be altered through this accessor.
  */
 export function getFrozenSchema(title: string): Record<string, unknown> | undefined {
+  if (!Object.hasOwn(SCHEMAS, title)) return undefined;
   const schema = SCHEMAS[title];
   return schema ? structuredClone(schema) : undefined;
 }
@@ -93,4 +96,46 @@ export function assertValid(title: string, data: unknown): asserts data {
   if (!result.valid) {
     throw new ContractValidationError(title, result.errors);
   }
+}
+
+// Same $id in another release must never enter the legacy Ajv instance.
+const CURRENT_SCHEMAS = currentSchemasBundle as unknown as Record<string, Record<string, unknown>>;
+export const CURRENT_CONTRACT_VERSION = "2.1.0" as const;
+export const CURRENT_SCHEMA_TITLES: readonly string[] = Object.keys(CURRENT_SCHEMAS);
+let currentAjvInstance: Ajv2020 | undefined;
+
+export function getCurrentValidator(title: string): ValidateFunction | undefined {
+  if (!Object.hasOwn(CURRENT_SCHEMAS, title)) return undefined;
+  if (!currentAjvInstance) {
+    const ajv = new Ajv2020({ strict: true, allErrors: true });
+    addFormats(ajv);
+    for (const keyword of ANNOTATION_KEYWORDS) ajv.addKeyword({ keyword, schemaType: ["boolean", "object", "string", "number", "array", "null"] });
+    for (const schema of Object.values(CURRENT_SCHEMAS)) ajv.addSchema(schema);
+    currentAjvInstance = ajv;
+  }
+  const id = CURRENT_SCHEMAS[title]?.["$id"];
+  return typeof id === "string" ? currentAjvInstance.getSchema(id) : undefined;
+}
+
+export function getCurrentFrozenSchema(title: string): Record<string, unknown> | undefined {
+  return Object.hasOwn(CURRENT_SCHEMAS, title) ? structuredClone(CURRENT_SCHEMAS[title]) : undefined;
+}
+
+export function validateCurrentSchema(title: string, data: unknown): SchemaValidationResult {
+  const validate = getCurrentValidator(title);
+  if (!validate) throw new ContractValidationError(title, [{ path: "", keyword: "schema", message: `unknown current schema title "${title}"`, params: {} }]);
+  const valid = validate(data);
+  return { valid: valid === true, errors: valid === true ? [] : toIssues(validate.errors) };
+}
+
+export function assertCurrentValid(title: string, data: unknown): asserts data {
+  const result = validateCurrentSchema(title, data);
+  if (!result.valid) throw new ContractValidationError(title, result.errors);
+}
+
+/** Exact package-version dispatch for backup/local consumers; entity metadata is independent. */
+export function validateVersionedSchema(version: string, title: string, data: unknown): SchemaValidationResult {
+  if (version === "2.0.0") return validateSchema(title, data);
+  if (version === CURRENT_CONTRACT_VERSION) return validateCurrentSchema(title, data);
+  throw new ContractValidationError(title, [{ path: "", keyword: "version", message: `unsupported contract version "${version}"`, params: {} }]);
 }
