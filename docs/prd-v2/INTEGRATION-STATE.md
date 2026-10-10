@@ -30,7 +30,7 @@
 | 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / cc16b70之后主持记录 | 首页/QA/UX保持COMPLETE；已同步GitHub，主持新功能记录 |
 | resume-assembly-plan | codex/resume-assembly-plan / d79d35f | root独占规格/CCR/计划，文档已合main；clean/停止写入，无生产改动 |
 | resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | /root/resume_assembly_contract_audit有限只读调查已完成，报告已合main；clean/停止，不改生产/契约/测试 |
-| resume-assembly-contract | codex/resume-assembly-contract / ea286f9之后R3 | 首次质量A登记后有限返原作者：精确registry绑定与partial新文件B回滚；真实freeze禁止，依赖功能未放行 |
+| resume-assembly-contract | codex/resume-assembly-contract / 4ae0034 | R3 clean已停写；candidateRegistry SHA绑定/排他open后登记ownership回滚，作者27项/两gen clean；仍非rootPASS |
 | resume-assembly-review | codex/review-resume-assembly / 4c8ed26 | root核本轮生成与R1字节相同、保全patch后恢复自己输出并组合R1；clean，尚未PASS |
 | ccr13-spec-review | codex/review-ccr13-spec / 7e6c6e6 | 有限R1/R2规格复核符合；报告已doc-only纳main，clean/停写；不重复首轮深审 |
 | ccr13-quality-review | codex/review-ccr13-quality / 6205001 | 首次有限源审报告已doc-only纳main/clean停写；registry批准绑定A/partial新文件B已返原作者R3，后续仅登记项复核 |
@@ -224,3 +224,5 @@ R1/R2规格复核报告7e6c6e68884fd6c78224360ee658a8e669b18fe1已clean提交停
 root精确R2强制全仓门禁已完整exit0，五阶段9/16/17/9/8均0cache（新contracts tests使test阶段17），Web540/API112/契约67及其他包通过，root树clean。最新主持文档组合→c425f042b238d37662e33fef2ef319296ea623c5，所有apps/packages/锁仍对受审候选零diff。首次fresh质量源审发现一个实际A：未哈希绑定的registry把API13 responseVersion改2.0仍能在相同candidate SHA下approve/冻结验证/lint通过；root已在自有复制repo独立同一CLI重现（真实树零写），不能冻结/合并。另新approval partial写32字节后ENOSPC残留为维护B，无原工件损坏/fail closed，小范围并入返修。已显式返原作者有限R3，写域与验收见CCR13-CONTRACT-REWORK-R3.md；质量作者只交自有报告，不修生产/自裁。R3需新精确SHA/登记项复核及最后门禁，不移用R2通过结论，Task2–9仍未启动。
 
 质量报告6205001eff5c9eee7babcde0af4337a3032698a9已clean独立提交，root完整读76行/核唯一报告路径后仅cherry-pick到main。正式有限结论CHANGES_REQUIRED仅A01，另B01不阻塞但已授权cheap同机制修复；23项check与四独立例实跑，真实契约无写入。作者R3已明确派工/进行中；root不实际approve、不合生产、不启动Task2。质量后续只复核A/B登记项与必要源哈希/直接回归，不再完整深审/扩fuzz。
+
+R3精确clean交付4ae0034f57b61117a844f7f5f97cf9d554ab8574（实现ee418d69de4b655264eecb409fd822ed16db8f55）已停写，root完整读报告追加和实际四手写源diff，登记candidate SHA ea1c33d4005d829867ed46057f3e8595957f6683a2d8cb85688008f921fe36ed。完整manifest深拷贝candidateRegistry入候选SHA，lifecycle/lint共用exact比较；冻结只固定发布字段。新文件先排他open取得ownership再fd写，partial异常清自身文件/原件回滚/竞争不删他人；真实红→绿，作者27项check/327哈希/官方2.0比较及两gen clean只是输入。root自有review先精确组合实现→f32d94ac893f40a1fbcd48c11f1f76fe2984beaa，独立复测API13和原API08响应版本漂移均exit1整repo零写，完整contracts check进行中。已派原spec仅R3来源/registry快照/127Schema及API语义无变/两gen元数据复核，质量树仅预组合新4ae0034，尚未启动有限A/B复核。真实formal/approval不存在；不approve/不合main/Task2仍未放行。
