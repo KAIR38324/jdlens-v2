@@ -4,7 +4,7 @@
 
 ## 0. 权威、角色与恢复协议
 
-- 用户任命的项目主持人/集成负责人角色跨压缩、更换模型和暂停持续有效；只有用户明确改派才改变。当前用户已授权独立子 agent、本地提交和独立复审后的合并；没有 push、部署、发布、真实 Key/用户数据或付费 Provider 授权。
+- 用户任命的项目主持人/集成负责人角色跨压缩、更换模型和暂停持续有效；只有用户明确改派才改变。用户已授权独立子 agent、本地提交和独立复审后的合并；2026-10-10最新明确授权本批次同步GitHub main。未来每批重要交付完成后主动询问是否推送，不能沿用本次授权自动推未来批次；部署/发布/真实Key与数据/付费Provider仍未授权。
 - 权威：PRD > 已批准决策日志 > 冻结共享契约 > TRD > 已验证实现 > 本状态 > 聊天摘要。读 AGENTS、PRD、对应 TRD、冻结报告；集成/恢复另读主持手册和本文。禁止以旧 JDLENS 代码实现 V2。
 - 压缩/恢复：进入 `C:/Users/KAIR/Desktop/JDLENS-V2`，完整读 AGENTS/本文；核对 main HEAD/status、git worktree list、git branch -vv、每棵树 status/HEAD；先对账，再续最后检查点。历史详细证据按所需里程碑读取归档和独立报告，不重复已关闭审查。
 - 未提交工作是进行中；交付摘要只是候选。只有 root 独立复审才能写 PASS / REVIEWED 或合并。测试作者不得实施或裁决自己的生产修复；每位作者独占一分支/工作树。
@@ -15,7 +15,7 @@
 ## 1. 仓库与实时身份
 
 - V2 主仓：`C:/Users/KAIR/Desktop/JDLENS-V2` / `main`。当前 HEAD 以 git rev-parse HEAD 为准；最新首页生产合并为 `69a03b08d1d716e59787ed1050d1b2f4b56a20d8`，原UX R4生产a68ee8c已完成。状态记录提交会推进文档HEAD，不改变受测代码。
-- origin：私有 `https://github.com/KAIR38324/jdlens-v2.git`。当前本地大量领先 origin；最新授权禁止再次 push。
+- origin：私有 `https://github.com/KAIR38324/jdlens-v2.git`。用户已于2026-10-10授权本批次推送；执行前fetch/ls-remote核远端main为2e8f970，主仓f39b2ab领先276提交且behind0。本批次状态详见第10节；未来批次需主动询问并获授权。
 - 旧 `C:/Users/KAIR/Desktop/JDLENS`、`JDLENS项目` 只保留资料，不作为 V2 实现来源。
 - 本轮持续 goal：整体 UX 生硬、页面跳转僵硬和画面跳动，专项优化，克制而优雅；**COMPLETE / 2026-10-10达到本机合成试用门槛**。中文结果见UX-POLISH-TRIAL-ACCEPTANCE.md。原全项目 QA goal 亦已达到本地合成试用门槛并完成，不重启已关闭QA/UX审查。
 
@@ -133,6 +133,7 @@ R3主线首轮完整 Chromium 实际已结束：受测2fe1b8d（生产6e1dbb）�
 - 规则/主持：AGENTS.md；AI-PROJECT-HOST-HANDBOOK.md；本文。产品：PRD-V2.0-P00.md；TRD-Frontend-V2.0.md / TRD-Backend-V2.0.md；M0-Contract-Freeze-Report.md。
 - UX：UX-POLISH-PLAN.md；UX-STABILITY-AUDIT.md；UX-POLISH-DELIVERY.md；UX-POLISH-INTEGRATION-REVIEW.md（独立PASS/主线验收完成）；UX-POLISH-TRIAL-ACCEPTANCE.md（面向产品经理的中文交付）。
 - 首页：HOMEPAGE-SHOWCASE-PLAN.md；HOMEPAGE-SHOWCASE-DELIVERY.md；HOMEPAGE-SHOWCASE-INTEGRATION-REVIEW.md（最终主线验收完成）。
+- 更新与方案：UPDATE-SUMMARY-2026-10-10.md；../plans/2026-10-10-resume-custom-assembly-design.md（仅用户确认产品决策，尚未实现）。
 - 原QA：FULL-QA-TRIAL-ACCEPTANCE-REPORT.md；FULL-QA-TRACEABILITY-MATRIX.md；FULL-QA-INTEGRATION-REVIEWS.md；FULL-QA-GOAL-HANDOFF-PROMPT.md（旧goal已完成）。
 - 设计：docs/design/resume-studio/EDITOR-UX-SPEC.md / DESIGN-TOKENS.md；docs/plans/2026-09-17-resume-studio-implementation.md；RS3-Resume-Studio-Integration-Review-R2.md。
 - 清理：WORKTREE-CLEANUP-2026-10-09.md。全部过去逐日日志、旧候选/任务/分工、完整历史索引保留在INTEGRATION-STATE-ARCHIVE-2026-10-09.md；需核某历史结论时再读对应报告，不按归档旧权限续写。
@@ -166,3 +167,13 @@ main 5a49c10提交独立裁决后核主仓/两新树clean，root本地无冲突�
 main 95021d3（首页生产69a03b0）串行contracts:check及完整TURBO_FORCE check实际exit0，五阶段9/16/16/9/8全部成功且0cached；Web540/API112/契约67及全部工作包通过。最终337冻结tracked逐SHA与review相同/different0，frozen-sha256.json保全；apps/packages/scripts/锁/配置与独立受测a044a58b零diff，main clean。已启动正确build:e2e→同33有限直接浏览器→清两E2E标志正常build的串行最终收口，证据temp/homepage-showcase/main；结果尚待，不称长期服务已启动或新事项已完成。
 
 **最终完成**：main3f64766（首页生产69a03b0）正确build:e2e exit0，同33浏览器全部普通PASS，72.596s/exit0，0unexpected/skip/flaky/errors[]；两视口纸张填充率0.712294/0.716140、正文无出界，全部全文/FAQ/库阴性/首页键盘/六导航/dirty取消/保存离开/主动续作/壳高度及原29回归通过，DOM P95 14.9/PDF90达原预算。JSON/log/三图/附件/同SHA probe保全main temp/homepage-showcase/main；确认SHA/未tracked后仅移除临时spec。清两E2E标志后最后正常Web build实际exit0、19/19页，静态4010测试API地址命中0，normal-build.log保全。最终全部17树身份/状态再核，main/作者/review clean、原三dirty保留，生产与独立组合零diff、337冻结tree相同；四端口无已确认Listen，不虚报长期启动。**PASS / REVIEWED / MERGED / LOCAL TRIAL READY / 首页事项COMPLETE**，主线首屏图片保存在temp/homepage-showcase/home-first-{1440,390}.png。停止本事项，不重启已关闭QA/UX，不push/部署/发布；新事项按后续用户指令。
+
+## 10. 本批次GitHub同步与新增产品决策
+
+用户2026-10-10明确要求“现在推送一次，总结最近的更新和变化”，并要求今后经常主动询问是否推送。原禁push已被本批次明确授权取代，范围仅已验收main及本次总结/产品决策/主持记录，不含其他分支/tag、强制覆盖、部署或发布。每批重要交付完成时主动给出具体候选摘要并询问同步；同批已授权不重复问。
+
+执行前主仓f39b2ab clean、全部17树HEAD/status再核，三个历史dirty原样保留。fetch后远端main2e8f970、0behind/276ahead，确为main祖先；冻结契约tree与远端相同。待推历史路径核验无env/cache/build/local-review输出，repo无tracked GitHub workflows；生产源码与已独立验收a044a58b组合零diff，本次只补文档，不重复已关闭全仓审查。
+
+已新增UPDATE-SUMMARY-2026-10-10.md，总结编辑器/十五模板、数据保护修复、UX稳定、新首页和准确测试范围；同步执行结果待远端验证。
+
+新自由组装方案只记录为产品决策：母版只存事实、不预存方向表达；按JD定制和无JD自由组装并行；经历卡片点选、先整份生成，方向/AI/预览调整都可跳过，生成成功自动保存新的独立简历。详见docs/plans/2026-10-10-resume-custom-assembly-design.md。尚未实施、未批准CCR，不能声称新功能已可用；后续先制定正式规格/必要契约裁决，不据此次推送启动生产实现。
