@@ -31,8 +31,8 @@
 | resume-assembly-plan | codex/resume-assembly-plan / d79d35f | root独占规格/CCR/计划，文档已合main；clean/停止写入，无生产改动 |
 | resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | /root/resume_assembly_contract_audit有限只读调查已完成，报告已合main；clean/停止，不改生产/契约/测试 |
 | resume-assembly-contract | codex/resume-assembly-contract / 4ae0034 | 精确R3已root PASS/REVIEWED并纳main；clean停写，历史只读 |
-| resume-assembly-client | codex/resume-assembly-client / bf5d36a | fresh /root/resume_assembly_client_author已正式启动；冻结offline install exit0/41.7s，独占client+mock，不提前Task3 |
-| ccr13-client-review | codex/review-ccr13-client / 1350237 | Task2 root独占新review树，clean/冻结offline install exit0/40.4s；预先111旧generated SHA保全，仅准备 |
+| resume-assembly-client | codex/resume-assembly-client / e84bd82 | fresh作者代码已提交/clean，报告收口；仅候选，生产停写，不提前Task3 |
+| ccr13-client-review | codex/review-ccr13-client / aeaa073 | root精确组合e84+仅主持文档，六有限transport例/111旧generated与契约tree身份实核通过；串行最终门禁中 |
 | ccr13-client-spec | codex/review-ccr13-client-spec / 1350237 | Task2新独立规格树已建/附着/核clean，冻结offline install exit0/37.7s；候选前未派审查者 |
 | ccr13-client-quality | codex/review-ccr13-client-quality / 1350237 | Task2新独立质量树已建/附着/核clean，冻结offline install exit0/42.3s；规格通过前不派审查者 |
 | resume-assembly-review | codex/review-resume-assembly / df05f70 | root正式freeze/两gen零写/冻结完整27通过，clean；已纳main，主线最终门禁运行 |
@@ -252,3 +252,5 @@ Task2作者实报已完成完整必读并保全独立before指纹，有限真实
 恢复实核main6bcbff4与全部27树HEAD/status/branches；三历史dirty保持，Task2作者仍bf5d36a未提交，实际client生成链/validator/compose及mock接线已有工作内容，只能标IN PROGRESS，不称交付。root新review仅ignored有限transport探针准备，未运行候选门禁；两个Task2独立审查者尚未派工。Task3规格/质量有限复核文本已准备（CCR13-DOMAIN-SPEC-REVIEW-PROMPT / QUALITY），不提前启动；仍须Task2独立验收后才派新领域作者。冻结源/生成契约未改，本批未push/Release/部署。
 
 Task4–9独立规格/质量有限派工文本亦已准备（DATA/ASSET/ASSEMBLY-UI/DIRECTION-API/AI-UI/QA的SPEC-REVIEW-PROMPT与QUALITY-REVIEW-PROMPT），这里只是root顺序验收准备，没有启动这些作者/审查者、没有新增生产交付或测试通过。每项仍fresh author→独立规格→独立质量→root裁决/main回归；浏览器授权一次一树，最终完整AS01–20与旧181+新增及0cache门禁仍待。
+
+Task2代码精确提交e84bd82ac5120f7f757d9e199ded8f652e8839ed已核HEAD/status clean，报告尚在作者收口。root读取全部手写增量/新测试、核旧生成/契约及禁区零diff，仅自己review组合→aeaa073dc2cfe5b38968d49a286d8a7b178e3d38（apps/packages/锁对作者零diff）。独立111旧generated SHA全部相同、双冻结contracts tree仍a289d77；root自有注入fetch-only六例实际通过：JSON路线/固定大小写requestId/模式错配/2.0与未知2.2 header/预取消/读取body时取消。只标transport实证，不冒充真实HTTP/业务事实。串行drift已exit0，determinism→contracts→强制完整根门禁进行中，证据temp/ccr13-client-review/gates；独立规格待完整报告，质量未派，Task3–9仍未实施，不PASS/不合main。
