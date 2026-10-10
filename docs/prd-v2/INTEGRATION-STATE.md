@@ -19,7 +19,7 @@
 - 旧 `C:/Users/KAIR/Desktop/JDLENS`、`JDLENS项目` 只保留资料，不作为 V2 实现来源。
 - 本轮持续 goal：整体 UX 生硬、页面跳转僵硬和画面跳动，专项优化，克制而优雅；**COMPLETE / 2026-10-10达到本机合成试用门槛**。中文结果见UX-POLISH-TRIAL-ACCEPTANCE.md。原全项目 QA goal 亦已达到本地合成试用门槛并完成，不重启已关闭QA/UX审查。
 
-## 2. 当前工作树与所有权（21 棵）
+## 2. 当前工作树与所有权（22 棵）
 
 桌面 23 棵已完成过程树于 2026-10-09 经用户授权移除；分支/tag 和 ignored 证据保全。详见 WORKTREE-CLEANUP-2026-10-09.md；564 份证据 112.44MiB 与 Git bundle62.14MiB 在主仓 temp/worktree-cleanup-20261009。三个历史 dirty 树原样保留。
 
@@ -32,6 +32,7 @@
 | resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | /root/resume_assembly_contract_audit有限只读调查已完成，报告已合main；clean/停止，不改生产/契约/测试 |
 | resume-assembly-contract | codex/resume-assembly-contract / a5a26ee起点 | /root/resume_assembly_contract_author独占Task1批准契约/生成链/本次authority增补；不改消费者/测试/锁/main，不自审/合并/推送 |
 | resume-assembly-review | codex/review-resume-assembly / 132ef13起点 | root独占新功能独立集成复审；冻结离线安装exit0、源码clean，尚无候选组合/功能测试结果 |
+| ccr13-spec-review | codex/review-ccr13-spec / 0a593f1起点 | 已附着/核clean，root准备独立规格复审；候选未交、审查者尚未启动 |
 | homepage-showcase | codex/homepage-showcase / fa4e7dd8 | 有限样例生产b038174；独立PASS并合入，clean/停写/历史只读 |
 | homepage-review | codex/review-homepage-showcase / a044a58b | root独立PASS / REVIEWED；33浏览器/视觉/契约/完整0cache通过，clean/历史只读，ignored证据保留 |
 | ux-polish | codex/ux-polish / 7c6af18 | 独立PASS并已合入；clean/停写/历史只读 |
@@ -202,3 +203,5 @@ root本地仅合入四份开发前置文档，两次merge后main e03e19a52a0ab90
 作者已给有限版本布局，root技术认可后实施中：schemas/v2.1、openapi/jdlens-api.v2.1.yaml、fixtures/v2.1、releases/2.1.0独立当前bundle；原v2产物/fixtures/catalog/review/正式baseline逐字保留，默认generate只生成新版本，legacy仍实校验；新candidate baseline不代替旧正式baseline比较，不自称冻结。只有已批准的Application/Backup增量可改变旧shape，其余原required/enums/API/health保持。root从main132ef135b6f4cb5a734ca65c83e710e940ce34d4另建managed review树，核精确起点/独占分支，冻结offline install实际exit0（30.4s），不变锁/源码；后续候选门禁仍NOT RUN。当前Task1进行中，不是交付。
 
 root已在review树实际运行旧契约lint/validate/显式官方baseline breaking均exit0：12API/107Schema/118fixtures；未运行旧generate、未重写历史或生产。327份需保全的旧产物+M0冻结报告逐SHA原件清单在review temp/resume-assembly-review/legacy-before.json，review源码clean；这只是独立环境旧基线，不是新契约PASS。root已完整读安装Next16的page、layouts-and-pages、server-and-client-components指南，准备后续路由复审。有限规格澄清已补：主动勾选母版隐藏内容在成品必须可见；Task5包含commands/编辑组件的生成类型通用接口适配，禁止将新实体伪装母版保存。
+
+恢复实核main0a593f1 clean、全部22树HEAD/status，三处历史dirty原样保留。新增managed ccr13-spec-review从精确0a593f1创建/附着/核clean并显式设独占codex分支；仅准备，待作者clean候选后按规格→质量顺序派独立审查者。Task1作者仍未提交、状态IN PROGRESS；其有限自测报告127 Schema/16新fixtures/262旧合法payload及13项通过只能作为证据输入，不是root PASS。草稿语义已明确：draft可保存空名/无母版/空选择，活动生成阶段须完整有效输入，resultId首次任务固定；无需私有草稿DTO或第二store。Task2完整派工文本CCR13-CLIENT-IMPLEMENTATION-PROMPT.md已准备但NOT STARTED：保留旧107公共Schema/默认2.0客户端身份，新增显式2.1生成/验证入口及逐操作版本，依赖Task1独立验收后启动。
