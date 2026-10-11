@@ -9,6 +9,8 @@
  */
 import { useEffect, useState } from "react";
 import type { Application, ApplicationEvent, JD, ResumeVariant } from "@jdlens/contract-client/generated";
+import type { CustomResume } from "@jdlens/contract-client/generated/current";
+import { checkedApplication } from "../_lib/resume-reference";
 import {
   APPLICATION_EVENT_TYPE_LABELS,
   APPLICATION_STATUS_LABELS,
@@ -29,6 +31,7 @@ import {
 import { inputClassName } from "../../_components/Field";
 import type { ApplicationCommandApi } from "./ApplicationsClient";
 import { EVENT_TYPE_COLOR, formatDateTime, PRIORITY_LABELS } from "../_lib/view-config";
+import { CustomResumeReference } from "./CustomResumeReference";
 
 const EVENT_TYPE_OPTIONS: readonly ApplicationTimelineEventType[] = [
   "note",
@@ -90,6 +93,7 @@ export function ApplicationDetailPanel({
   defs,
   jds,
   variants,
+  customs = [],
   api,
   onClose,
 }: {
@@ -99,9 +103,20 @@ export function ApplicationDetailPanel({
   defs: readonly CustomFieldDef[];
   jds: readonly JD[];
   variants: readonly ResumeVariant[];
+  customs?: readonly CustomResume[];
   api: ApplicationCommandApi;
   onClose: () => void;
 }) {
+  const [resumeError, setResumeError] = useState<string | null>(null);
+  const customApplication = "customResumeId" in application || "customResumeSnapshot" in application ? checkedApplication(application) : undefined;
+  const [resumeBusy, setResumeBusy] = useState(false);
+  const chooseResume = async (value: string) => {
+    if (!api.linkResume) return;
+    const [kind, id = ""] = value.split(":"); setResumeBusy(true); setResumeError(null);
+    try { if (!await api.linkResume(application, kind === "custom" ? "custom" : kind === "variant" ? "variant" : "none", id)) setResumeError("简历关联保存未完成，请重试"); }
+    catch (error) { setResumeError(error instanceof Error ? error.message : "简历关联失败"); }
+    finally { setResumeBusy(false); }
+  };
   const [draft, setDraft] = useState({
     company: application.company,
     position: application.position,
@@ -367,6 +382,8 @@ export function ApplicationDetailPanel({
         {/* 关联资产 */}
         <section aria-label="关联资产" className="space-y-1">
           <h3 className="text-sm font-semibold">关联资产</h3>
+          {api.linkResume && <label className="block text-sm">使用的简历<select aria-label="使用的简历" className={inputClassName} disabled={resumeBusy} value={customApplication?.customResumeId ? `custom:${customApplication.customResumeId}` : application.resumeVariantId ? `variant:${application.resumeVariantId}` : "none"} onChange={event => { void chooseResume(event.target.value); }}><option value="none">不关联简历</option><optgroup label="定向简历">{variants.filter(resume => resume.meta.archivedAt === null || resume.meta.id === application.resumeVariantId).map(resume => <option key={resume.meta.id} value={`variant:${resume.meta.id}`}>{resume.name}</option>)}</optgroup><optgroup label="自定义简历">{customs.filter(resume => resume.meta.archivedAt === null || resume.meta.id === customApplication?.customResumeId).map(resume => <option key={resume.meta.id} value={`custom:${resume.meta.id}`}>{resume.name}</option>)}</optgroup></select></label>}
+          {resumeError && <p role="alert">{resumeError}</p>}
           <LinkedAsset
             label="JD"
             assetId={application.jdId}
@@ -383,6 +400,7 @@ export function ApplicationDetailPanel({
             snapshotTitle={variant?.name ?? variantSnapshot?.title}
             snapshotCompany={null}
           />
+          {customApplication && <CustomResumeReference application={customApplication} customs={customs} />}
         </section>
 
         {/* 下一步 */}
