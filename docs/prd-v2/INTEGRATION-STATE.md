@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-11。永久主持/集成负责人 `/root`。持续执行获批CCR-13九项顺序开发，用户未要求停止。Tasks1–4全部独立复审、本地合入并完成实际main门禁。Task4 merge1ae0cf6，精确受测main8a9ba49契约/全仓零cache/四关键回归/身份全0且clean，验收b1a3e4c。Task5作者最终e975a2c clean STOP，实际八gate全0；fresh SPEC6e876fb running，root受测045f33b串行契约→全仓零cache门禁58391运行中，尚无PASS/merge。QUALITY仍预留未启动，真实浏览器/PDF待root门禁后串行。Task6首个事实组装页面及Tasks7–9尚未开始，AS01–20全NOT RUN。
+更新：2026-10-11。永久主持/集成负责人 `/root`。持续执行获批CCR-13九项顺序开发，用户未要求停止。Tasks1–4全部独立复审、本地合入并完成实际main门禁。Task4 merge1ae0cf6，精确受测main8a9ba49契约/全仓零cache/四关键回归/身份全0且clean，验收b1a3e4c。Task5作者最终e975a2c clean STOP，实际八gate全0；fresh SPEC6e876fb六主题/八gate已实际0，报告进行中；root受测045f33b串行契约84.471s→全仓469.881s零cache→身份全0，58391实际complete exit0，尚无PASS/merge。QUALITY仍预留未启动，真实浏览器/PDF待规格/质量收口后串行。Task6首个事实组装页面及Tasks7–9尚未开始，AS01–20全NOT RUN。
 
 ## 0. 权威、恢复和授权
 
@@ -102,6 +102,10 @@ root ignored审查门禁run-gates.ps1/verify-identity.mjs仅语法检查0，候�
 Task5最终作者e975a2cc8c6994b42433540ce6aac628ab7b2b43 clean STOP；root现场核四Conventional提交、完整18源码/自有test diff和报告（另1docs），读最终八原生log/exit及manifest：受测f41661729fda0d927200dd8b34c79707b088a355、前后stable/clean，domain276/Web551/正常19页全0，e975对f416生产零diff。自有14项（domain3/gateway4/editor5/mockPreview2），不冒称真实浏览器。作者boundary-final0核36旧顶层test-support blob，root另独立全1298源/157旧test-support/27renderer-PDF-template SHA保护均0diff，冻结a289；两审计计数范围不同，不混作案例数。首红/装置错误/首typecheck2均保全。root已完整源读，不把作者候选当PASS。
 
 root明确组合review分支main74c5f49+exact e975为045f33bbfd91f7680ba15cce38d13385c94863f5，candidate-identity.json实际0/clean；SPEC独占树组合6e876fb6fb6cacb23e3b9eea0de9e7903e09f382 source对e975零diff/clean，已spawn fresh规格作者，仅自有报告/ignored有限probe可写，八package gate及有限collection/CAS/provenance实证后clean STOP，不修生产/不自裁PASS。root同自身review树session58391运行run-gates.ps1/evidence gates-first，串行contracts→TURBO_FORCE root-check→identity；尚未complete，不修改此树HEAD/源。主仓仅记录本次分配，QUALITY未派工，实际浏览器/三视口/多页PDF及AS仍NOT RUN；root已准备只读PDF/真实UI ZIP对比与有限八主题browser-plan，均仅setup。
+
+随后root门禁session58391实际complete exit0：契约84.471s0→TURBO_FORCE全仓469.881s0→identity0；精确045f33b前后stable/clean，对e975生产0diff。root实际执行summarize-gates.mjs并读raw结果0，五phase9/16/17/9/8全0cached、domain276/Web551/正常19页，157旧test-support/27 renderer-PDF-template与冻结a289保持。gates-first含tested-head/results/各log/exit/identity/summary及SHA，不能用该程序检查替代实际浏览器。
+
+root已全文读SPEC probes.mts及first→final有限diff、六主题raw JSON/log/.exit actual0；公开gateway及真实Task4任务建两Custom，close/reopen，三类保存/元数据隔离、五命令族与原数组/optional undo、三类stale CAS/missing/deleted、派生导出fresh正文/max100/竞争CAS、Custom冲突副本符合。SPEC first actual1为filtered exec cwd=apps/api致fixture ENOENT，六主题未开始；仅加import.meta.url定位cwd/另输出名后同六主题补跑0，首源/log/exit保全，不改生产/不多报案例。八package gate实际各0，报告未交最终commit；QUALITY、root实际browser/PDF及AS仍待。
 
 Task6独立接受且实际main/browser后才首批事实页面有限试用；Tasks7–9仍PREPARED/NOT STARTED。完整Task9须AS01–20、旧181+新增、三viewport/十五模板真实多页PDF/A4-Letter/axe/减动效/性能，串行contracts→无cache全仓→build:e2e/完整浏览器→最后正常build/clean才LOCAL TRIAL READY。Task3 B01真实方向成功范围必须实证，不能用基础阶段关闭免验收。用户未下停止命令，root持续执行，状态答复不当作暂停。
 
