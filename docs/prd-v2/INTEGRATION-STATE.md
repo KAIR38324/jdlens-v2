@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-11。永久主持/集成负责人 `/root`，用户未要求停止，持续自主执行已批准 CCR-13 九项。Tasks1–5全部独立复审、本地合入并完成实际主线验收。Task6原文组装/三类库/投递候选首审发现 A01 Undo 静默覆盖后续投递编辑；原作者已交最小修复 clean 5afc2da，真实前端四gate全部0/572测试/20静态页，独立SPEC登记项定向证据已符合/c5a90be clean STOP，fresh QUALITY已ASSIGNED。root 已实际跑通三视口、七卡原文生成、刷新恢复和真实 UI ZIP 全实体比对，继续同名/可选方向/断网流程。SPEC本次六有限直接主题与四Web gate真实0，root已读完整报告/source/raw并核三组peer整实体全等；QUALITY有限独立复审进行中；Task6未PASS、未合main；root候选无cache全仓已通过、实际主线回归NOT RUN。Tasks7–9尚未开始，整个新功能未完成。
+更新：2026-10-12。永久主持/集成负责人 `/root`，用户未要求停止，持续自主执行已批准 CCR-13 九项。Tasks1–5全部独立复审、本地合入并完成实际主线验收。Task6原文组装/三类库/投递候选首审发现 A01 Undo 静默覆盖后续投递编辑；原作者已交最小修复 clean 5afc2da，真实前端四gate全部0/572测试/20静态页。独立SPEC登记项定向证据符合/c5a90be clean STOP，fresh QUALITY三有限主题符合/61c52f6 clean STOP，新增A/B各0；root完整报告和原件已读，38工件SHA重新核对全等。root三视口、七卡原文生成、同名不同ID、可选方向只label、真断网生成、刷新恢复和两次真实UI ZIP全实体比对已通过，现继续投递快照及真实多窗口Undo。Task6未PASS、未合main；root候选无cache全仓已通过、实际主线回归NOT RUN。Tasks7–9尚未开始，整个新功能未完成。
 
 ## 0. 权威、授权与恢复
 
@@ -21,9 +21,9 @@
 | 树 | 分支后缀 / HEAD | owner状态 |
 | --- | --- | --- |
 | resume-assembly-ui | resume-assembly-ui / 5afc2da80eefb63877d2c28043c9a6b05d37b6af（起点38e9c6c） | R1 clean CANDIDATE STOP；96d3生产/a0d949新test/5afc报告；非PASS |
-| ccr13-assembly-ui-review | review-ccr13-assembly-ui / f2d7bf643b4cf1f69d5f085a165decbc79365da8 | root组合SPEC及分配docs；对受测d382和作者5afc source零diff，原source审查完成、browser首facts/ZIP通过；完整gates待SPEC/QUALITY |
+| ccr13-assembly-ui-review | review-ccr13-assembly-ui / 1bdf1f88b66df0ada9d36430f80715d9e2df187f | root已组合两独立复审报告；对受测d382和作者5afc source零diff，无cache完整gate通过；最终投递browser进行中 |
 | ccr13-assembly-ui-spec | review-ccr13-assembly-ui-spec / c5a90be56682704e6162e3bbd732f80c2c323251 | R1登记项证据符合，仅报告追加clean STOP；root最终裁决待 |
-| ccr13-assembly-ui-quality | review-ccr13-assembly-ui-quality / e292d4bffd03b8ac607fbf068b37b71c23fbaac5 | fresh clean；组合最终作者及SPEC，QUALITY已ASSIGNED |
+| ccr13-assembly-ui-quality | review-ccr13-assembly-ui-quality / 61c52f645ddef07c55940928472ff00134ad82da | 三有限主题符合，新A/B各0；仅新报告clean STOP，对受测e292及作者零source diff |
 | resume-assembly-asset | resume-assembly-asset / 83afeb987532977f28d9c6177783632be087c77f | Task5原作者clean STOP；返修生产c01396c |
 | ccr13-asset-review | review-ccr13-asset / ba4b08d4103bd091a1e07c03c0915781bbb77f51 | root Task5候选PASS/REVIEWED已合main；clean，独立实证/旧证据保全 |
 | ccr13-asset-spec | review-ccr13-asset-spec / 6a1a73a3766ad81170ef6a73acce94f26a8acc3c | 独立SPEC定向A01完成仅报告追加，clean STOP |
@@ -96,6 +96,8 @@ root首浏览器受测树531fc893源码等于首候选5a07，正常browser-prefl
 后续：SPEC登记项收口→fresh QUALITY有限暂停TX/取消/失败/恢复→root精确最终source完整contracts→TURBO_FORCE全仓五phase零cache与identity、实际三类库/投递历史/撤销/browser/ZIP→root裁决→本地main合并→实际main门禁与关键browser。首批facts页面有限试用在此后，重要可见交付主动问push，仍继续Task7–9。root固定d38221c9 / 5afc同源 r1-final-gates/session80722 COMPLETE native0：contracts76.038s→完整TURBO_FORCE全仓419.122s→独立identity0，五phase9/16/17/9/8全部0cache，domain276/Web572/四正常build20静态页、1304/162精确例外1/另外161/27/a289保持、stableclean；summary独立native0。之后仅docs组合SPEC c5和main86至f2d7bf643b4cf1f69d5f085a165decbc79365da8，源码对受测/作者零diff、独立identity0。foreground新session91191/3100正常Ready310ms，进行最终投递真实browser；非Task6最终PASS。实际main当前NOT RUN，不把原preflight或作者四gate冒作最终接受。
 
 Task7真实无状态Fastify API13两mode/JSON/合成Provider正负eval/有限变异、旧12不变；Task8可选AI建议须主动Apply、整份严格事实校验/自动保存/取消/失败/主动原文入口，与静态Mock区分；Task3 B01不能免普通真实方向成功。Task9fresh独立测试作者只新ASspec/report、不修或裁决自己的生产；完整AS01–20/旧181+新增/三视口/十五模板真实多页PDF/A4Letter/axe/减动效/性能。root精确main串行contracts→完整零cache五phase→build:e2e全browser→最后正常build/clean，0unexpected/skip/flaky、原T21a预期失败单列；仅全部满足才LOCAL TRIAL READY/报告完整功能完成。
+
+恢复补记：2026-10-11T16:17:59Z完整核main bd6e618 clean及全部43树，三历史dirty原样保留，其余clean。QUALITY首Q2/Q3实际通过，Q1取消前索引断言装置错误1保留，仅读正式entityKey修正后定向Q1两分支0（2 filtered不作全三例一次绿）；保存post-write取消/确认离开真实TX回滚零资产/索引/零Saved、额度错误同ID重试和迟到返回全赢家含meta不覆盖、部分方向草稿及同名两facts/零fetch。独立lint6.938s/type10.715s均0，161旧support/27renderer-PDF/a289保持；identity首trim丢末LF装置1保留，精确读字节修正0。root完整source仅两行entityKey改动已读，Q2完整winner全等独立再核；38工件manifest SHA ebbec96fb6e7a548686a98ac271499109694c83425e60753e9bf0d2dac653475，全部长度/SHA一致。组合质量报告至root1bdf仅docs，不重跑已通过root无cachegate。实际3100仍root受测d382同源正常build，投递e4beeffc已UI创建并显示完整七卡历史快照；085手机详情遮挡导航点击timeout1保留，须先通过可见关闭详情正常返回，再做删除/跨tabUndo，不强制穿透点击。
 
 ## 6. 当前QA运行与已关闭事项
 
