@@ -2,7 +2,7 @@
  * No entities are cached, and a document reload clears this module. */
 export interface ResumeLibraryView {
   query: string;
-  typeFilter: "all" | "master" | "variant";
+  typeFilter: "all" | "master" | "variant" | "custom";
   showArchived: boolean;
   scrollY: number;
 }
