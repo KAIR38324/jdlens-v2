@@ -4,7 +4,8 @@
  * (F05: 当前会话撤销/重做 via the command model).
  */
 import type { Resume, ResumeContent } from "@jdlens/contract-client/generated";
-import type { EditorCommand } from "@jdlens/domain";
+import { setEditorValue, type EditorCommand, type EditorDocument } from "@jdlens/domain";
+import { resolveEditorSections } from "./section-meta";
 
 type EntryArrayKey =
   | "work"
@@ -24,10 +25,25 @@ function nextId(): string {
   return `ext-${counter}`;
 }
 
-function withContent(resume: Resume, key: string, list: unknown[]): Resume {
+function withContent<T extends EditorDocument>(resume: T, key: string, list: unknown): T {
+  return setEditorValue(resume, `/content/${key}`, list);
+}
+
+/** Display indices may differ from sparse persisted orders, including basics. */
+export function createSectionReorderCommand<T extends EditorDocument = Resume>(from: number, to: number): EditorCommand<T> {
+  let previous: string[] = [];
   return {
-    ...resume,
-    content: { ...resume.content, [key]: list } as ResumeContent,
+    id: nextId(),
+    label: "调整栏目顺序",
+    apply: (resume) => {
+      const order = resolveEditorSections(resume).map(section => section.id);
+      if (![from, to].every(index => Number.isInteger(index) && index >= 0 && index < order.length)) throw new Error("Invalid section reorder index");
+      previous = [...resume.presentation.sectionOrder];
+      const [moved] = order.splice(from, 1);
+      order.splice(to, 0, moved!);
+      return { ...resume, presentation: { ...resume.presentation, sectionOrder: order } };
+    },
+    revert: resume => ({ ...resume, presentation: { ...resume.presentation, sectionOrder: [...previous] } }),
   };
 }
 
@@ -35,117 +51,96 @@ export function newEmptyEntry(): Entry {
   return { itemId: crypto.randomUUID(), title: "", bullets: [] };
 }
 
-export function createAddEntryCommand(sectionKey: EntryArrayKey, entry: Entry): EditorCommand {
-  const id = nextId();
+export function createAddEntryCommand<T extends EditorDocument = Resume>(sectionKey: EntryArrayKey, entry: Entry): EditorCommand<T> {
+  const captured = structuredClone(entry);
+  let previous: ResumeContent[EntryArrayKey];
   return {
-    id,
+    id: nextId(),
     label: "添加条目",
-    apply: (resume) =>
-      withContent(resume, sectionKey, [
-        ...((resume.content[sectionKey] as Entry[] | undefined) ?? []),
-        entry,
-      ]),
-    revert: (resume) =>
-      withContent(
-        resume,
-        sectionKey,
-        ((resume.content[sectionKey] as Entry[] | undefined) ?? []).filter(
-          (item) => item.itemId !== entry.itemId,
-        ),
-      ),
+    apply: (resume) => {
+      previous = structuredClone(resume.content[sectionKey]);
+      return withContent(resume, sectionKey, [...(resume.content[sectionKey] ?? []), structuredClone(captured)]);
+    },
+    revert: resume => withContent(resume, sectionKey, structuredClone(previous)),
   };
 }
 
-export function createRemoveEntryCommand(
+export function createRemoveEntryCommand<T extends EditorDocument = Resume>(
   sectionKey: EntryArrayKey,
   index: number,
   entry: Entry,
-): EditorCommand {
+): EditorCommand<T> {
   const id = nextId();
+  const captured = structuredClone(entry);
+  let previous: ResumeContent[EntryArrayKey];
   return {
     id,
     label: "删除条目",
-    apply: (resume) =>
-      withContent(
+    apply: (resume) => {
+      const list = resume.content[sectionKey] ?? [];
+      if (!Number.isInteger(index) || list[index]?.itemId !== captured.itemId) throw new Error("Entry identity no longer matches its position");
+      previous = structuredClone(resume.content[sectionKey]);
+      return withContent(
         resume,
         sectionKey,
-        ((resume.content[sectionKey] as Entry[] | undefined) ?? []).filter((_, i) => i !== index),
-      ),
-    revert: (resume) => {
-      const list = [...((resume.content[sectionKey] as Entry[] | undefined) ?? [])];
-      list.splice(Math.min(index, list.length), 0, entry);
-      return withContent(resume, sectionKey, list);
+        list.filter((_, i) => i !== index),
+      );
     },
+    revert: resume => withContent(resume, sectionKey, structuredClone(previous)),
   };
 }
 
-export function createAddCustomSectionCommand(section: CustomSection): EditorCommand {
-  const id = nextId();
-  const apply = (resume: Resume): Resume => ({
-    ...resume,
-    content: {
-      ...resume.content,
-      customSections: [...(resume.content.customSections ?? []), section],
-    },
-    presentation: {
-      ...resume.presentation,
-      sectionOrder: [...resume.presentation.sectionOrder, section.sectionId],
-    },
-  });
+export function createAddCustomSectionCommand<T extends EditorDocument = Resume>(section: CustomSection): EditorCommand<T> {
+  const captured = structuredClone(section);
+  let previous: EditorDocument["content"]["customSections"];
+  let order: string[] = [];
+  let hidden: string[] = [];
   return {
-    id,
+    id: nextId(),
     label: "添加自定义小节",
-    apply,
-    revert: (resume) => ({
-      ...resume,
-      content: {
-        ...resume.content,
-        customSections: (resume.content.customSections ?? []).filter(
-          (s) => s.sectionId !== section.sectionId,
-        ),
-      },
-      presentation: {
-        ...resume.presentation,
-        sectionOrder: resume.presentation.sectionOrder.filter((key) => key !== section.sectionId),
-        hiddenSections: resume.presentation.hiddenSections.filter(
-          (key) => key !== section.sectionId,
-        ),
-      },
+    apply: resume => {
+      previous = structuredClone(resume.content.customSections);
+      order = [...resume.presentation.sectionOrder];
+      hidden = [...resume.presentation.hiddenSections];
+      return {
+        ...resume,
+        content: { ...resume.content, customSections: [...(resume.content.customSections ?? []), structuredClone(captured)] },
+        presentation: { ...resume.presentation, sectionOrder: [...order, captured.sectionId] },
+      };
+    },
+    revert: resume => ({
+      ...withContent(resume, "customSections", structuredClone(previous)),
+      presentation: { ...resume.presentation, sectionOrder: [...order], hiddenSections: [...hidden] },
     }),
   };
 }
 
-export function createRemoveCustomSectionCommand(section: CustomSection): EditorCommand {
-  const id = nextId();
+export function createRemoveCustomSectionCommand<T extends EditorDocument = Resume>(section: CustomSection): EditorCommand<T> {
+  const captured = structuredClone(section);
+  let previous: EditorDocument["content"]["customSections"];
+  let order: string[] = [];
+  let hidden: string[] = [];
   return {
-    id,
+    id: nextId(),
     label: "删除自定义小节",
-    apply: (resume) => ({
-      ...resume,
-      content: {
-        ...resume.content,
-        customSections: (resume.content.customSections ?? []).filter(
-          (s) => s.sectionId !== section.sectionId,
-        ),
-      },
-      presentation: {
-        ...resume.presentation,
-        sectionOrder: resume.presentation.sectionOrder.filter((key) => key !== section.sectionId),
-        hiddenSections: resume.presentation.hiddenSections.filter(
-          (key) => key !== section.sectionId,
-        ),
-      },
-    }),
-    revert: (resume) => ({
-      ...resume,
-      content: {
-        ...resume.content,
-        customSections: [...(resume.content.customSections ?? []), section],
-      },
-      presentation: {
-        ...resume.presentation,
-        sectionOrder: [...resume.presentation.sectionOrder, section.sectionId],
-      },
+    apply: resume => {
+      if (!resume.content.customSections?.some(item => item.sectionId === captured.sectionId)) throw new Error("Custom section no longer exists");
+      previous = structuredClone(resume.content.customSections);
+      order = [...resume.presentation.sectionOrder];
+      hidden = [...resume.presentation.hiddenSections];
+      return {
+        ...resume,
+        content: { ...resume.content, customSections: resume.content.customSections.filter(item => item.sectionId !== captured.sectionId) },
+        presentation: {
+          ...resume.presentation,
+          sectionOrder: order.filter(key => key !== captured.sectionId),
+          hiddenSections: hidden.filter(key => key !== captured.sectionId),
+        },
+      };
+    },
+    revert: resume => ({
+      ...withContent(resume, "customSections", structuredClone(previous)),
+      presentation: { ...resume.presentation, sectionOrder: [...order], hiddenSections: [...hidden] },
     }),
   };
 }

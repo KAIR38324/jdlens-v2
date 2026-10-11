@@ -1,9 +1,12 @@
 "use client";
 
+import type { ResumeAssetData } from "../../../_lib/resume-asset";
+
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import { createPortal } from "react-dom";
-import type { LayoutIssue, Resume } from "@jdlens/contract-client/generated";
-import { createReorderCommand, createSetHiddenCommand } from "@jdlens/domain";
+import type { LayoutIssue } from "@jdlens/contract-client/generated";
+import { createSetHiddenCommand } from "@jdlens/domain";
+import { createSectionReorderCommand } from "../_lib/commands-ext";
 import type { EditorActions } from "./EntryListEditor";
 import { resolveEditorSections } from "../_lib/section-meta";
 
@@ -25,7 +28,7 @@ type OutlineDrag = {
 };
 
 interface OutlinePanelProps {
-  draft: Resume;
+  draft: ResumeAssetData;
   actions: EditorActions;
   collapsed: boolean;
   onToggleCollapsed: () => void;
@@ -101,7 +104,7 @@ export function OutlinePanel({
     if (from < 0 || from >= sections.length || from === to || to < 0 || to >= sections.length) return false;
     const movedSection = sections[from];
     if (!movedSection) return false;
-    actions.runCommand(createReorderCommand("sectionOrder", from, to, "调整栏目顺序"));
+    actions.runCommand(createSectionReorderCommand(from, to));
     confirmMove(movedSection.id);
     return true;
   };

@@ -1,13 +1,14 @@
 "use client";
 
-import type { Resume, ResumeContent } from "@jdlens/contract-client/generated";
+import type { ResumeAssetData } from "../../../_lib/resume-asset";
+
+import type { ResumeContent } from "@jdlens/contract-client/generated";
 import {
-  createReorderCommand,
   createSetHiddenCommand,
   defaultSectionOrder,
 } from "@jdlens/domain";
 import { inputClassName } from "../../../../_components/Field";
-import { createAddCustomSectionCommand, createRemoveCustomSectionCommand } from "../_lib/commands-ext";
+import { createAddCustomSectionCommand, createRemoveCustomSectionCommand, createSectionReorderCommand } from "../_lib/commands-ext";
 import { DraftField } from "./DraftField";
 import { EntryListEditor, type EditorActions } from "./EntryListEditor";
 
@@ -42,7 +43,7 @@ const BUILT_IN_KEYS = Object.keys(SECTION_META) as EntryArrayKey[];
  * keyboard reorder for both modules and entries (F05: 模块和条目支持排序、
  * 隐藏、恢复；拖拽必须有菜单或键盘等价操作).
  */
-export function SectionPanels({ draft, actions }: { draft: Resume; actions: EditorActions }) {
+export function SectionPanels({ draft, actions }: { draft: ResumeAssetData; actions: EditorActions }) {
   const { runCommand, editField, commitField } = actions;
   const declared = draft.presentation.sectionOrder;
   const canonical = defaultSectionOrder(draft.content);
@@ -103,7 +104,7 @@ export function SectionPanels({ draft, actions }: { draft: Resume; actions: Edit
                   aria-label={`上移「${title}」模块`}
                   disabled={orderIndex === 0}
                   onClick={() =>
-                    runCommand(createReorderCommand("sectionOrder", orderIndex, orderIndex - 1))
+                    runCommand(createSectionReorderCommand(orderIndex, orderIndex - 1))
                   }
                 >
                   上移
@@ -114,7 +115,7 @@ export function SectionPanels({ draft, actions }: { draft: Resume; actions: Edit
                   aria-label={`下移「${title}」模块`}
                   disabled={orderIndex === ordered.length - 1}
                   onClick={() =>
-                    runCommand(createReorderCommand("sectionOrder", orderIndex, orderIndex + 1))
+                    runCommand(createSectionReorderCommand(orderIndex, orderIndex + 1))
                   }
                 >
                   下移

@@ -5,10 +5,9 @@ import { PageSkeleton } from "../../../../_components/PageSkeleton";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import type { Resume } from "@jdlens/contract-client/generated";
+import { loadResumeAsset, saveResumeAsset, createResumeAssetCopy, type ResumeAsset, type ResumeAssetData } from "../../../_lib/resume-asset";
 import {
   CommandStack,
-  computeCompleteness,
   createPaperCommand,
   createTemplateCommand,
   type EditorCommand,
@@ -43,6 +42,13 @@ const SAVE_LABEL: Record<SaveState, string> = {
 
 const AUTOSAVE_DEBOUNCE_MS = 650;
 
+function withSavedRevision<T extends ResumeAssetData>(draft: T, entity: ResumeAssetData): T {
+  const next = structuredClone(draft);
+  next.meta.revision = entity.meta.revision;
+  next.meta.updatedAt = entity.meta.updatedAt;
+  return next;
+}
+
 /**
  * Resume editor (F05). Semantics implemented here:
  * - in-memory draft first; debounced (650ms) CAS save via gateway.update with
@@ -59,18 +65,19 @@ export function EditorClient() {
   const gateway = gatewayRef.current;
 
   const [loadState, setLoadState] = useState<LoadState>("loading");
-  const [saved, setSaved] = useState<Resume | null>(null);
-  const [draft, setDraft] = useState<Resume | null>(null);
+  const [saved, setSaved] = useState<ResumeAssetData | null>(null);
+  const [draft, setDraft] = useState<ResumeAssetData | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("saved");
-  const [conflict, setConflict] = useState<{ conflict: RevisionConflict; stored: Resume } | null>(null);
+  const [conflict, setConflict] = useState<{ conflict: RevisionConflict; stored: ResumeAssetData } | null>(null);
   const [showDiff, setShowDiff] = useState(false);
   // RS1 纸张预览：密度（会话态）与适宽缩放；页数来自同一次真实分页布局。
   const [previewDensity, setPreviewDensity] = useState<DensityMode>("auto");
   const [previewFitScale, setPreviewFitScale] = useState(0.72);
   const [editorPageCount, setEditorPageCount] = useState(1);
   const previewStageRef = useRef<HTMLDivElement>(null);
-  const stackRef = useRef(new CommandStack());
-  const draftRef = useRef<Resume | null>(null);
+  const stackRef = useRef(new CommandStack<ResumeAssetData>());
+  const assetRef = useRef<ResumeAsset | null>(null);
+  const draftRef = useRef<ResumeAssetData | null>(null);
   const dirtyRef = useRef(false);
   const savingRef = useRef(false);
   const confirmedLinkRef = useRef(false);
@@ -95,17 +102,23 @@ export function EditorClient() {
   // Load
   useEffect(() => {
     let cancelled = false;
-    void gateway
-      .get("resumes", id)
+    assetRef.current = null;
+    dirtyRef.current = false;
+    stackRef.current.clear();
+    setConflict(null);
+    setSaved(null);
+    setDraft(null);
+    setLoadState("loading");
+    void loadResumeAsset(gateway, id)
       .then((entity) => {
         if (cancelled) return;
         if (!entity) {
           setLoadState("not-found");
           return;
         }
-        const resume = entity as unknown as Resume;
-        setSaved(resume);
-        setDraft(resume);
+        assetRef.current = entity;
+        setSaved(entity.entity);
+        setDraft(entity.entity);
         setLoadState("ready");
       })
       .catch(() => {
@@ -117,22 +130,16 @@ export function EditorClient() {
   }, [gateway, id]);
 
   const save = useCallback(
-    async (target: Resume) => {
-      if (savingRef.current) return;
+    async (target: ResumeAssetData) => {
+      const asset = assetRef.current;
+      if (!asset || target.meta.id !== asset.entity.meta.id || savingRef.current) return;
       savingRef.current = true;
       setSaveState("saving");
       try {
-        const withMeta = {
-          ...target,
-          completeness: computeCompleteness(target.content),
-        };
-        const result = await gateway.update(
-          "resumes",
-          withMeta as never,
-          target.meta.revision,
-        );
+        const result = await saveResumeAsset(gateway, asset, target);
+        if (assetRef.current !== asset) return;
         if (result.status === "ok") {
-          const entity = result.entity as unknown as Resume;
+          const entity = result.entity;
           // If the draft moved on while saving, stay dirty and let the next
           // debounce cycle persist the newer state.
           if (draftRef.current === target) {
@@ -142,17 +149,21 @@ export function EditorClient() {
             setSaveState("saved");
           } else {
             setSaved(entity);
+            // Rebase only our successful CAS revision, preserving newer input.
+            setDraft(current => current && current.meta.id === entity.meta.id && current.meta.revision === target.meta.revision
+              ? withSavedRevision(current, entity) : current);
           }
         } else if (result.status === "conflict") {
-          const stored = (await gateway.get("resumes", id)) as unknown as Resume;
-          if (stored) setConflict({ conflict: result.conflict, stored });
-          setSaveState("saved");
+          const stored = await loadResumeAsset(gateway, id);
+          if (assetRef.current !== asset) return;
+          if (stored?.collection === asset.collection) setConflict({ conflict: result.conflict, stored: stored.entity });
+          setSaveState("failed");
         } else {
           setSaveState("failed");
         }
       } catch {
         // 保存失败不得清空内存草稿 — draft state untouched.
-        setSaveState("failed");
+        if (assetRef.current === asset) setSaveState("failed");
       } finally {
         savingRef.current = false;
       }
@@ -162,7 +173,7 @@ export function EditorClient() {
 
   // Debounced autosave
   useEffect(() => {
-    if (!draft || !saved || draft === saved) return;
+    if (!draft || !saved || draft === saved || conflict) return;
     dirtyRef.current = true;
     setSaveState("saving");
     const timer = setTimeout(() => {
@@ -170,7 +181,7 @@ export function EditorClient() {
       if (target && dirtyRef.current) void save(target);
     }, AUTOSAVE_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [draft, saved, save]);
+  }, [draft, saved, save, conflict]);
 
   // Flush on hide/leave (best effort)
   useEffect(() => {
@@ -229,7 +240,7 @@ export function EditorClient() {
     return () => document.removeEventListener("click", confirmLinkLeave, true);
   }, [save]);
 
-  const runCommand = useCallback((command: EditorCommand) => {
+  const runCommand = useCallback((command: EditorCommand<ResumeAssetData>) => {
     setDraft((prev) => (prev ? stackRef.current.execute(prev, command) : prev));
     rerender();
   }, [rerender]);
@@ -241,10 +252,12 @@ export function EditorClient() {
   const commitField = useCallback(
     (path: string, previous: unknown, next: unknown) => {
       if (JSON.stringify(previous) === JSON.stringify(next)) return;
-      const command = createSetValueCommand(path, previous, next);
+      const current = draftRef.current;
+      if (!current) return;
+      const command = createSetValueCommand<ResumeAssetData>(path, previous, next);
       // Draft already holds `next`; pushing the command records the edit for
       // undo without changing content.
-      stackRef.current.execute(draftRef.current as Resume, command);
+      stackRef.current.execute(current, command);
       rerender();
     },
     [rerender],
@@ -299,15 +312,18 @@ export function EditorClient() {
 
   const keepCopy = async () => {
     if (!conflict || !draft) return;
-    const copy: Resume = structuredClone(draft);
-    copy.meta = { ...copy.meta, id: crypto.randomUUID() };
-    copy.name = `${draft.name}（冲突副本）`;
-    const result = await gateway.create("resumes", copy as never);
-    if (result.status === "created") {
-      toast({ message: "内存草稿已另存为冲突副本", tone: "success" });
-      reloadStored();
-    } else {
-      toast({ message: "副本保存失败，请重试", tone: "danger" });
+    const asset = assetRef.current;
+    if (!asset) return;
+    try {
+      const result = await createResumeAssetCopy(gateway, asset, draft, crypto.randomUUID());
+      if (result.status === "created") {
+        toast({ message: "内存草稿已另存为冲突副本", tone: "success" });
+        reloadStored();
+      } else {
+        toast({ message: "副本保存失败，请重试", tone: "danger" });
+      }
+    } catch {
+      toast({ message: "副本保存失败，草稿仍在，请重试", tone: "danger" });
     }
   };
 

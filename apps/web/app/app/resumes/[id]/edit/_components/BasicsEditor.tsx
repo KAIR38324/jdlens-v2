@@ -1,12 +1,13 @@
 "use client";
 
-import type { Resume } from "@jdlens/contract-client/generated";
+import type { ResumeAssetData } from "../../../_lib/resume-asset";
+
 import { inputClassName, Field } from "../../../../_components/Field";
 import { DraftField } from "./DraftField";
 import type { EditorActions } from "./EntryListEditor";
 
 /** Basics module: identity, contact, summary and links. */
-export function BasicsEditor({ draft, actions }: { draft: Resume; actions: EditorActions }) {
+export function BasicsEditor({ draft, actions }: { draft: ResumeAssetData; actions: EditorActions }) {
   const { editField, commitField } = actions;
   const basics = draft.content.basics;
   const path = (field: string) => `/content/basics/${field}`;
