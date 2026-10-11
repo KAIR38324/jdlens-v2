@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-11。永久主持/集成负责人 `/root`。唯一当前工作：获批CCR-13自由组装九项顺序开发；Tasks1–3已PASS/REVIEWED/MERGED且真实main完整零缓存验收通过。Task4候选0ceaefa root三独立主题/两包/契约通过，但真实无cache根gate Web build类型兼容失败，已登记A01有限返原作者；SPEC继续独立数据复核，QUALITY待收口，未PASS/合并。Tasks5–9未实施，新页面入口/AS01–20全NOT RUN。本文覆盖旧归档权限与未勾选项。
+更新：2026-10-11。永久主持/集成负责人 `/root`。唯一当前工作：获批CCR-13自由组装九项顺序开发；Tasks1–3已PASS/REVIEWED/MERGED且真实main完整零缓存验收通过。Task4候选0ceaefa有限登记A01全仓Web兼容（补丁eeab952/旧setup待补）、A02合法2.1可选集合缺省误拒（SPEC/root实际red），均返原作者；SPEC七主题六通过/一待修，QUALITY待收口，未PASS/合并。Tasks5–9未实施，新页面入口/AS01–20全NOT RUN。本文覆盖旧归档权限与未勾选项。
 
 ## 0. 权威、恢复和授权
 
@@ -88,6 +88,8 @@ Task4作者58a11c88已completed，唯一树C:/Users/KAIR/.codex/worktrees/resume
 root review实际组合f4e9a22e87a56eeadc68a461f1ab5267193937c2和fresh SPEC组合6efb67080a99a76a807979ed23dfebdc2c4f8b55生产都对精确0ceaefa零diff、clean。SPEC已派 /root/ccr13_data_spec_review，作者已STOP。root identity实际0：36旧test/support路径（不是36案例）+Task3/锁共38SHA、六批准增强相等/旧V1/a289不变。root三独立公开gateway主题实跑：两同名任务独立+source3→0+成功后人工编辑/重复保护、旧公共task writer不可绕专用入口、陈旧来源确认零资产且validated草稿完整。首轮3项2绿1红：root harness错误写content.summary而非content.basics.summary，strict validator正确拒绝；尾随pnpm exec wrapper故障独立记账。保全首source/log/results SHA 7bfdcb57/aa19f9c3/6840bed6；只修harness字段/新结果文件名并改用包script，原三主题补跑exit0/3绿，不报6案例/无生产修复。证据temp/ccr13-data-review/probe-first*、probe-results.json、probe-rerun*。完整串行两包四门禁→contracts→TURBO_FORCE全仓session74333正在运行，未结论；QUALITY仍等待SPEC收口。
 
 session74333实际完成exit1：两包八gate均0/contracts82.243s0，rootcheck78.468s1、无cache build phase14/15成功/0cached，Web build四TypeScript兼容错误；后续全仓阶段未完成。A01精确有限修复范围/四原SHA/首失败位置见CCR13-DATA-REWORK-R1.md；root已followup原作者，三Web字典加新collection名称/唯一旧e2e调用完整输入纯类型适配，不授权旧断言弱化/其他apps/Task5。SPEC已获消息保全独立数据证据并待新候选登记项复核；QUALITY组合85e10730f076777c6b685782c97344cf3719d1f5仅准备，尚未启动。root不把原始全仓失败抹掉，下一版新目录保存重跑。
+
+原作者四文件A01精确核补丁已独立fix(web) eeab9528eecb32bdf5eb4156f280c5b4e8d5c582，root完整diff/四实际SHA核符合，非验收；作者Web首test实际12红/528绿540，root读日志与旧setup确认KEYS只旧10而当前遍历11，唯一旧data-backup.test.tsx仅KEYS加Custom一行已有限批准，原SHA及约束见R1。SPEC七主题最终六绿S7真实A02 red：合法current2.1 raw可选Custom缺省被拒，root独立原生raw包同样actual schema=true/inspector=false，原signature/缺省字段闭集及三错误原件保全，不借契约变更消除。root已返原作者原domain/local-data写域最小动态集合/File/count闭集，导出仍11，缺省伪声明和悬挂引用拒绝，成功原signature后才补空；仅A01/A02/直接回归，不重启前置深审。QUALITY继续等待规格收口/clean新候选。
 
 Task5–9仅PREPARED/NOT STARTED。root最终Task9三viewport/15模板真实多页PDF/axe/减动效/原性能/旧181+新增、完整AS01–20、串行contracts→无cache全仓→build:e2e/完整浏览器→最后正常build/clean才LOCAL TRIAL READY。Task9独立作者只三新增e2e/报告，trace root只读，生产问题返原作者，不弱化旧断言/skip/budget。Synthetic Mock/intercept、真实Fastify+Provider stub、真实付费Provider边界照实。
 

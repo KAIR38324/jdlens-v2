@@ -31,3 +31,17 @@ root已完整读取作者四文件diff原件SHA-256 `c1641984f4c5078cb808c571bcd
 | apps/web/app/app/jds/_components/JdsClient.tsx | caea3e9fb6037b42a05b789cf2b6743b998ceff33f235fa62dfd9ae4a192afcb |
 | apps/web/app/app/resumes/_components/ResumesClient.tsx | 01e14a53402be58bc1528f4db5c809d2453ad545167ce73893a70c973329e6b1 |
 | apps/web/e2e/full-qa-offline-restore.spec.ts | 48a85a7be94fa8fec2f2b47dffdeb4129ff518fb6b14f3d9eb56c308b10feb90 |
+
+## A01直接回归：旧Web测试初始化兼容
+
+作者eeab952精确四文件补丁后两包八gate与Web lint/typecheck均0；首次Web全test真实exit1/540项528绿12红，原件作者temp/ccr13-data/a01-web-test.log/.exit保全。root读首红及旧data-backup.test.tsx前82行：vi.hoisted KEYS字面量仍仅旧10，reset未建立Custom map，而exportEntities逐当前11集合读取，line64 undefined.values；不可改生产绕过缺map。
+
+有限追加授权唯一apps/web/app/__tests__/data-backup.test.tsx的KEYS字面量加一行customResumes；原SHA `ff31dab464d7734f3988b999ea1279f9775acfe35736c4a305014880cc1b0cb0`。旧10/map初始化、全部16cases/assertions/fixture/timeout与WR03无效非null manifest要求不改；不使用空fallback掩盖遗漏。完整单行diff/新SHA由root核后独立test(web)提交，仍不是候选PASS。其他旧Web test未授权。
+
+## A02：合法2.1可选集合缺省误拒
+
+SPEC独立七主题中S1–S6已实证通过（合法V1旧十实体/索引/checkpoint、旧包、重复/后编辑、来源决策、混合往返/删除历史、有限损坏阴性），S7真实red。冻结current BackupPackage entities.required仅旧10，Frontend TRD §14.4:642明确新集合可选；缺省不得伪声明文件/count/hash，原始签名/图验证成功后补空。domain backup.ts固定2.1全11和local-data backup.ts固定文件/count闭集造成合法原始十集合2.1 ZIP拒绝。
+
+root随后从批准原2.0夹具独立原生构造2.1 raw十集合/checksum/文件，无Custom/entity/count/hash声明；current Schema valid=true，inspect实际false、三个缺Custom文件/集合/count错误。root temp/ccr13-data-review/optional-root-executed-first.log/.exit1、optional-root-first.json/zip保全。此前root fflate依赖定位导致suite未执行属harness，optional-root-first.log/optional-suite-first-source.ts保全，不计第二产品失败。
+
+返原作者在已授权domain/local-data写域最小修复：导出默认仍十一显式集合；验证/inspector按raw是否声明可选Custom选择实际10/11，旧十始终必填，缺省却伪文件/count/hash拒绝；保留原2.0检查和invalid raw非null、未知版本/Checksum/图/事务回滚。成功全部原包检查后才normalize。增加有限缺省合法merge/replace与伪声明阴性。作者既有missing-custom负例仍有Application live悬挂，应保留拒绝/补dependency明确oracle，不把悬挂世界误判合法；仅自有新测允许校正命名，旧断言不动。生产修复分域独立提交、final门禁/报告clean后仅A01/A02及直接回归复核；不扩冻结契约或Task5。
