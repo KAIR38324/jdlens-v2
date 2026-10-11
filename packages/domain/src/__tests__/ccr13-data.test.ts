@@ -49,6 +49,20 @@ describe("CCR13 domain collection, references and package versions", () => {
     expect(await verifyBackupPackage(old, { hashFn: hash, validator: (title, value) => validateSchema(title, value) })).toEqual({ valid: true, issues: [] });
     const augmented = structuredClone(old); augmented.entities.customResumes = []; expect((await verifyBackupPackage(augmented, { hashFn: hash })).valid).toBe(false);
   });
+  it("verifies a signed raw 2.1 package with its optional Custom collection absent without mutating its signature", async () => {
+    const pkg = structuredClone(old); pkg.schemaVersion = "2.1.0";
+    const { checksum: _checksum, ...rest } = pkg; pkg.checksum = hash(canonicalStringify(rest));
+    const before = canonicalStringify(pkg);
+    expect(validateCurrentSchema("BackupPackage", pkg).valid).toBe(true);
+    expect(await verifyBackupPackage(pkg, { hashFn: hash, validator: (title, value, version) => version === "2.0.0" ? validateSchema(title, value) : validateCurrentSchema(title, value) })).toEqual({ valid: true, issues: [] });
+    expect(canonicalStringify(pkg)).toBe(before); expect(pkg.entities.customResumes).toBeUndefined();
+  });
+  it.each(["customResumes", "fileSha256.customResumes"])("rejects phantom %s declarations when the raw optional collection is absent", async field => {
+    const pkg = structuredClone(old); pkg.schemaVersion = "2.1.0"; pkg.counts[field] = field === "customResumes" ? 0 : hash("[]");
+    const { checksum: _checksum, ...rest } = pkg; pkg.checksum = hash(canonicalStringify(rest));
+    expect((await verifyBackupPackage(pkg, { hashFn: hash })).valid).toBe(false);
+    expect(pkg.entities.customResumes).toBeUndefined();
+  });
   it.each(["package", "entity", "duplicate"] as const)("rejects unsupported %s identity/version even without schema-validator injection", async invalid => {
     const pkg = fixture("backup-mixed");
     if (invalid === "package") pkg.schemaVersion = "2.3.0";
