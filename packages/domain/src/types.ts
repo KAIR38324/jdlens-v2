@@ -1,3 +1,7 @@
+import type { Application as CurrentApplication, CustomResume as GeneratedCustomResume } from "@jdlens/contract-client/generated/current";
+
+export type CustomResume = GeneratedCustomResume;
+
 /**
  * Minimal structural entity types for @jdlens/domain.
  *
@@ -47,7 +51,7 @@ export interface LinkedAssetSnapshot {
   capturedAt: string;
 }
 
-export interface Application extends BaseEntity {
+export interface Application extends BaseEntity, Pick<CurrentApplication, "customResumeId" | "customResumeSnapshot"> {
   company: string;
   position: string;
   status?: string;
@@ -89,8 +93,9 @@ export interface ViewConfig extends BaseEntity {
   scope?: string;
 }
 
-/** The ten business entity collections carried by BackupPackage.entities. */
+/** Current business collections; legacy packages carry the original ten. */
 export interface EntityCollection {
+  customResumes: CustomResume[];
   resumes: Resume[];
   resumeVariants: ResumeVariant[];
   jds: JD[];
@@ -116,10 +121,15 @@ export const ENTITY_COLLECTION_KEYS: readonly EntityCollectionKey[] = [
   "mockInterviewSessions",
   "activities",
   "viewConfigs",
+  "customResumes",
 ];
+
+/** Original collection/file closed set, preserved for 2.0 packages. */
+export const LEGACY_ENTITY_COLLECTION_KEYS = ENTITY_COLLECTION_KEYS.filter(key => key !== "customResumes");
 
 /** Collection key -> frozen JSON Schema title. */
 export const COLLECTION_SCHEMA_TITLES: Readonly<Record<EntityCollectionKey, string>> = {
+  customResumes: "CustomResume",
   resumes: "Resume",
   resumeVariants: "ResumeVariant",
   jds: "JD",
@@ -134,6 +144,7 @@ export const COLLECTION_SCHEMA_TITLES: Readonly<Record<EntityCollectionKey, stri
 
 export function emptyEntityCollection(): EntityCollection {
   return {
+    customResumes: [],
     resumes: [],
     resumeVariants: [],
     jds: [],

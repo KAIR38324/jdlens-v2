@@ -22,10 +22,10 @@ describe("migration checkpoints", () => {
     await db.open();
     try {
       expect(onMigrationApplied).toHaveBeenCalledTimes(1);
-      expect(await readSchemaVersion(db)).toBe(1);
-      const checkpoint = await readMigrationCheckpoint(db, 1);
+      expect(await readSchemaVersion(db)).toBe(2);
+      const checkpoint = await readMigrationCheckpoint(db, 2);
       expect(checkpoint).toMatchObject({
-        schemaVersion: 1,
+        schemaVersion: 2,
         fromVersion: 0,
         startedAt: FIXED_NOW,
         completedAt: FIXED_NOW,
@@ -47,9 +47,9 @@ describe("migration checkpoints", () => {
     await second.open();
     try {
       expect(onMigrationApplied).not.toHaveBeenCalled();
-      expect(await readSchemaVersion(second)).toBe(1);
-      const checkpoint = await readMigrationCheckpoint(second, 1);
-      expect(checkpoint?.status).toBe("completed");
+      expect(await readSchemaVersion(second)).toBe(2);
+      const checkpoint = await readMigrationCheckpoint(second, 2);
+      expect(checkpoint).toMatchObject({ schemaVersion: 2, fromVersion: 0, status: "completed" });
     } finally {
       second.close();
     }
