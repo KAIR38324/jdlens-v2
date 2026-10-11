@@ -89,6 +89,10 @@ Task5实际分配：C:/Users/KAIR/.codex/worktrees/resume-assembly-asset/JDLENS-
 
 root实际spawn fresh作者后，其已确认全文必读及三Next指南，正在两个自有新tests实际red→green。旧commands直接template.apply要求content引用不变，保持旧原断言并在CommandStack边界clone证明undo/redo隔离；派生ExportHistory用正式字段及正确集合CAS，不因记录导出覆写另一标签新正文，文件下载与记录失败反馈区分。root已明确该有限实现边界，不裁决未提交候选。root review managed ab839303、SPEC99b339b9、QUALITY6bc60522均completed/attached、四分支独占；root native基线capture实际0（1298源路径、157旧test/support路径、27 renderer/PDF/template路径），a289/作者b1与root e47生产零diff。三复审树安装原生.exit全0、尚无候选门禁/PASS。root只准备ignored证据，不共写作者生产。
 
+root随后现场读作者首domain/web red原日志及.exit均1：domain新三项失败/旧273绿；Web新suite模块缺失/旧540绿（首命令含额外--实际全包，按原日志记数）。其原三领域/三资产数据层主题各补跑actual0，仍只是作者程序层结果，生产十余路径未提交为IN PROGRESS；组件/最终八gate/clean候选/独立复审待。root不把中间green或报告意图记为交付。
+
+root ignored审查门禁run-gates.ps1/verify-identity.mjs仅语法检查0，候选未执行；未来contracts→零cache全仓→157旧test/support与27渲染/PDF模板原件/禁区/source身份，不改旧断言。Playwright CLI用Git Bash官方包装脚本实际--help exit0（npx已核），没打开browser/服务。root独立浏览器合成seed准备actual0：公开Task4 gateway创建母版/旧JD版本/两自定义版本，十二段混合长文/末尾标记、pack及inspect valid、ZIP SHA fee59951d81e303e2ae3730e32546f2f7b5ed48ea9fb78dea8af2b258e319268；这是setup，不是AI/API/浏览器/AS结论。seed首.ts CJS顶层await与下一轮错误helper名均harness actual1，首源码/log/.exit保全，只改.mts模块入口及正式validateCurrentSchema后0，不改生产。证据root temp/ccr13-asset-review/asset-browser-seed.{zip,json}/asset-browser-before.json与seed-first/seed-rerun/seed-rerun-r2。
+
 Task6独立接受且实际main/browser后才首批事实页面有限试用；Tasks7–9仍PREPARED/NOT STARTED。完整Task9须AS01–20、旧181+新增、三viewport/十五模板真实多页PDF/A4-Letter/axe/减动效/性能，串行contracts→无cache全仓→build:e2e/完整浏览器→最后正常build/clean才LOCAL TRIAL READY。Task3 B01真实方向成功范围必须实证，不能用基础阶段关闭免验收。用户未下停止命令，root持续执行，状态答复不当作暂停。
 
 ## 5. 运行、已关闭事项和历史
