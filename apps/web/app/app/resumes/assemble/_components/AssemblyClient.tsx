@@ -1,0 +1,155 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import type { Resume, ResumeAssemblyItemLocator, ResumeContent } from "@jdlens/contract-client/generated/current";
+import type { BusinessGateway } from "@jdlens/local-data";
+import { getBusinessGateway } from "../../../_lib/runtime";
+import { ASSEMBLY_CATEGORIES, AssemblyRunner, locatorKey, visibleAssemblyItems, type AssemblyRunnerSnapshot } from "../_lib/assembly-runner";
+import { assemblySource } from "../_lib/assembly-source";
+import { inputClassName } from "../../../_components/Field";
+
+const label = { work: "工作经历", projects: "项目经历", education: "教育经历", skills: "技能", certifications: "证书", awards: "奖项", languages: "语言", customSections: "自定义内容" };
+const input = inputClassName;
+const button = "jd-btn jd-btn--secondary";
+const uuid = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
+const FUNCTIONS = ["技术研发", "产品 / 设计", "市场 / 运营", "销售 / 客户", "职能 / 支持", "数据 / 研究", "其他 / 自定义"];
+type Card = NonNullable<ResumeContent["work"]>[number];
+
+export function AssemblyClient({ gateway: injected, taskId, sourceId }: { gateway?: BusinessGateway; taskId?: string; sourceId?: string }) {
+  const gatewayRef = useRef<BusinessGateway | null>(null);
+  const gateway = (gatewayRef.current ??= injected ?? getBusinessGateway());
+  const runnerRef = useRef<AssemblyRunner | null>(null);
+  const initRef = useRef<Promise<AssemblyRunner> | null>(null);
+  const subscriptionRef = useRef<(() => void) | null>(null);
+  const currentTaskRef = useRef(taskId);
+  const [state, setState] = useState<AssemblyRunnerSnapshot | null>(null);
+  const [sources, setSources] = useState<Resume[]>([]);
+  const [sourcesLoaded, setSourcesLoaded] = useState(false);
+  const directionsId = useId();
+  const [fatal, setFatal] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [selected, setSelected] = useState<ResumeAssemblyItemLocator[]>([]);
+  const selectedRef = useRef(selected); selectedRef.current = selected;
+  const [summary, setSummary] = useState(false);
+  const [direction, setDirection] = useState({ functionCategory: "", role: "", industry: "" });
+  const [partialDirty, setPartialDirty] = useState(false);
+  const [invalidName, setInvalidName] = useState(false);
+  const protectedRef = useRef(false);
+  const lifecycleRef = useRef(0);
+  protectedRef.current = !!state && (state.dirty || state.status === "saving" || state.status === "validating" || partialDirty || invalidName);
+  const hydrate = (runner: AssemblyRunner) => {
+    const task = runner.snapshot.task;
+    setName(task.name ?? ""); setSelected(task.selection?.items.map(i => i.locator) ?? []); setSummary(task.selection?.includeSummary ?? false);
+    setDirection({ functionCategory: task.direction?.functionCategory ?? "", role: task.direction?.role ?? "", industry: task.direction?.industry ?? "" });
+    setPartialDirty(false); setInvalidName(false);
+  };
+
+  useEffect(() => {
+    let alive = true; let unsubscribe: (() => void) | undefined;
+    initRef.current ??= (async () => {
+      if (taskId && !uuid.test(taskId)) throw new Error("组装草稿地址无效");
+      if (sourceId && !uuid.test(sourceId)) throw new Error("来源母版地址无效");
+      const runner = await AssemblyRunner.open(gateway, taskId);
+      if (!taskId && sourceId) {
+        if (!uuid.test(sourceId)) throw new Error("来源母版地址无效");
+        const raw = await gateway.get("resumes", sourceId);
+        if (!raw || raw.meta.archivedAt !== null) throw new Error("来源母版不存在或已归档，请返回简历库重新选择");
+        const source = assemblySource(raw);
+        await runner.update({ sourceResumeId: sourceId, selectedItems: visibleAssemblyItems(source.content, source.presentation), includeSummary: !!source.content.basics.summary && !source.presentation.hiddenSections.includes("summary") });
+      }
+      return runner;
+    })();
+    void initRef.current.then(async runner => {
+      if (!alive) return;
+      runnerRef.current = runner; currentTaskRef.current = runner.snapshot.task.taskId;
+      hydrate(runner); unsubscribe = runner.subscribe(setState); subscriptionRef.current = unsubscribe;
+      const list = await gateway.listAssemblySources(); if (alive) { setSources(list.map(assemblySource)); setSourcesLoaded(true); }
+      if (!injected && alive) window.history.replaceState(window.history.state, "", `/app/resumes/assemble?task=${runner.snapshot.task.taskId}`);
+      if (alive) await runner.checkSource();
+    }).catch(error => { if (alive) setFatal(error instanceof Error ? error.message : "无法载入组装草稿"); });
+    return () => { alive = false; unsubscribe?.(); /* Strict Mode may reuse the initialization promise. */ };
+  }, [gateway, taskId, sourceId, injected]);
+
+  useEffect(() => {
+    const check = () => { void runnerRef.current?.checkSource(); void gateway.listAssemblySources().then(list => setSources(list.map(assemblySource))).catch(() => undefined); };
+    const off = gateway.subscribeBroadcast?.(event => { if (event.kind === "entity-revision" && event.collection === "resumes") check(); });
+    window.addEventListener("focus", check);
+    return () => { off?.(); window.removeEventListener("focus", check); };
+  }, [gateway]);
+
+  useEffect(() => {
+    const lifecycle = ++lifecycleRef.current;
+    let confirmedLink = false;
+    const beforeUnload = (event: BeforeUnloadEvent) => { if (protectedRef.current) { event.preventDefault(); event.returnValue = ""; } };
+    const click = (event: MouseEvent) => {
+      if (!protectedRef.current || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = (event.target as Element | null)?.closest("a[href]") as HTMLAnchorElement | null;
+      if (!anchor || anchor.target === "_blank" || anchor.download) return;
+      const url = new URL(anchor.href, window.location.href);
+      if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+      if (!window.confirm("草稿输入或保存尚未完成，离开将取消当前保存。确认离开？")) { event.preventDefault(); event.stopImmediatePropagation(); }
+      else { confirmedLink = true; runnerRef.current?.dispose(); setTimeout(() => { confirmedLink = false; }, 0); }
+    };
+    const pagehide = () => runnerRef.current?.dispose();
+    const pageshow = (event: PageTransitionEvent) => {
+      if (!event.persisted || !currentTaskRef.current) return;
+      void AssemblyRunner.open(gateway, currentTaskRef.current).then(runner => {
+        subscriptionRef.current?.(); runnerRef.current = runner; initRef.current = Promise.resolve(runner);
+        hydrate(runner); subscriptionRef.current = runner.subscribe(setState); void runner.checkSource();
+      }).catch(error => setFatal(error instanceof Error ? error.message : "无法恢复组装草稿"));
+    };
+    // The Navigation API also covers browser traversal in supporting browsers.
+    const navigation = (window as Window & { navigation?: EventTarget }).navigation;
+    const navigate = (event: Event) => {
+      if (!confirmedLink && protectedRef.current && event.cancelable) {
+        if (!window.confirm("保存尚未完成，确认离开并取消当前保存？")) event.preventDefault();
+        else runnerRef.current?.dispose();
+      }
+    };
+    window.addEventListener("beforeunload", beforeUnload); document.addEventListener("click", click, true); window.addEventListener("pagehide", pagehide); window.addEventListener("pageshow", pageshow); navigation?.addEventListener("navigate", navigate);
+    return () => { window.removeEventListener("beforeunload", beforeUnload); document.removeEventListener("click", click, true); window.removeEventListener("pagehide", pagehide); window.removeEventListener("pageshow", pageshow); navigation?.removeEventListener("navigate", navigate); queueMicrotask(() => { if (lifecycleRef.current === lifecycle) { runnerRef.current?.dispose(); void initRef.current?.then(runner => runner.dispose()); initRef.current = null; runnerRef.current = null; } }); };
+  }, [gateway]);
+
+  const update = (patch: Parameters<AssemblyRunner["update"]>[0]) => { void runnerRef.current?.update(patch); };
+  const choose = (items: ResumeAssemblyItemLocator[]) => { selectedRef.current = items; setSelected(items); update({ selectedItems: items }); };
+  const changeDirection = (field: keyof typeof direction, value: string) => {
+    const next = { ...direction, [field]: value }; setDirection(next);
+    const f = next.functionCategory.trim(); const r = next.role.trim(); const i = next.industry.trim();
+    const full = !!f && !!r && f.length <= 120 && r.length <= 120 && i.length <= 120;
+    setPartialDirty(!full && !!(f || r || i)); update({ direction: full ? { functionCategory: f, role: r, ...(i ? { industry: i } : {}) } : undefined });
+  };
+  if (fatal) return <main className="mx-auto max-w-5xl space-y-4 p-6"><h1 className="text-2xl font-semibold">组装自定义简历</h1><p role="alert">{fatal}</p><a href="/app/resumes">返回简历库</a></main>;
+  if (!state) return <main className="p-6" aria-busy="true">正在载入组装草稿…</main>;
+  const content = state.task.sourceContentSnapshot;
+  const hidden = new Set(state.task.sourcePresentationSnapshot?.hiddenSections ?? []);
+  const chosen = new Set(selected.map(locatorKey));
+  const saved = state.status === "saved";
+  const generating = state.status === "saving" || state.status === "validating";
+  const groups = content ? [
+    ...ASSEMBLY_CATEGORIES.map(category => ({ id: category, title: label[category], items: (content[category] ?? []).map(item => ({ item, locator: { kind: "item" as const, category, itemId: item.itemId } })), hidden: hidden.has(category) })),
+    ...(content.customSections ?? []).map(section => ({ id: section.sectionId, title: section.title, items: section.items.map(item => ({ item, locator: { kind: "item" as const, category: "customSections" as const, sectionId: section.sectionId, itemId: item.itemId } })), hidden: hidden.has(section.sectionId) || hidden.has(`custom:${section.sectionId}`) || hidden.has("customSections") })),
+  ] : [];
+  return <main className="mx-auto max-w-5xl space-y-6 p-6">
+    <header className="flex flex-wrap items-center justify-between gap-3"><div><a href="/app/resumes" className="text-sm underline">返回简历库</a><h1 className="mt-2 font-display text-2xl font-semibold">组装自定义简历</h1><p className="text-sm text-ink-soft">从一份母版选择整条经历，按原文保存为独立版本。</p></div><button className="jd-btn jd-btn--primary" disabled={saved || generating || !content || !name.trim() || name.trim().length > 200 || selected.length === 0} onClick={() => { setPartialDirty(false); void runnerRef.current?.generateFacts(); }}>按原文生成并保存</button></header>
+    <p role="status" className="text-sm">{saved ? "自定义简历已保存" : generating ? "正在生成并保存，尚未完成" : state.dirty || partialDirty || invalidName ? "当前输入尚未全部保存" : state.status === "cancelled" ? "当前生成已取消，草稿可继续使用" : "草稿已保存"}</p>
+    {state.error && <div role="alert" className="rounded-lg border border-[var(--danger)] p-4"><p>{state.error}</p>{state.dirty && <button className={button} onClick={() => { void runnerRef.current?.retryDraft(); }}>重试保存草稿</button>}{state.status === "failed" && !state.dirty && <button className={button} onClick={() => { void runnerRef.current?.generateFacts(); }}>重试生成并保存</button>}</div>}
+    {state.status === "source-changed" && <div className="flex gap-2"><button className={button} onClick={() => { void runnerRef.current?.useCapturedSource(); }}>继续原快照</button><button className={button} onClick={() => { void runnerRef.current?.reloadSource().then(() => { if (runnerRef.current) hydrate(runnerRef.current); }); }}>重新载入并重选</button></div>}
+    {generating && <button className={button} onClick={() => { void runnerRef.current?.cancelRun(); }}>取消当前生成</button>}
+    {saved && <div className="flex flex-wrap gap-4"><a href={`/app/resumes/${state.task.resultId}/edit`}>继续编辑</a><a href={`/app/resumes/${state.task.resultId}/preview`}>预览</a><a href={`/app/resumes/${state.task.resultId}/preview`}>导出 PDF</a><a href="/app/resumes">返回简历库</a></div>}
+    <fieldset role="presentation" disabled={saved} className="space-y-4"><label className="block space-y-1"><span>简历名称</span><input className={input} value={name} onChange={e => { const value = e.target.value; setName(value); const invalid = value.trim().length > 200; setInvalidName(invalid); if (invalid) runnerRef.current?.invalidateRun(); else update({ name: value.trim() }); }} /></label>{invalidName && <p role="alert">名称最多 200 字，超长输入仅保留在当前页面</p>}
+      <label className="block space-y-1"><span>来源母版</span><select className={input} value={state.task.source?.resumeId ?? ""} onChange={e => {
+        const source = sources.find(s => s.meta.id === e.target.value); if (!source) return;
+        const items = visibleAssemblyItems(source.content, source.presentation); const includeSummary = !!source.content.basics.summary && !source.presentation.hiddenSections.includes("summary");
+        setSelected(items); selectedRef.current = items; setSummary(includeSummary); update({ sourceResumeId: source.meta.id, selectedItems: items, includeSummary });
+      }}><option value="" disabled>请选择母版</option>{state.task.source && !sources.some(s => s.meta.id === state.task.source?.resumeId) && <option value={state.task.source.resumeId}>来源母版不可用（草稿快照保留）</option>}{sources.map(s => <option key={s.meta.id} value={s.meta.id}>{s.name}</option>)}</select></label>
+      <p className="text-sm text-ink-soft">切换母版会替换来源快照并重置为该母版默认可见内容；切换前的勾选不会沿用。</p>
+      {sourcesLoaded && sources.length === 0 && <div className="rounded-lg border border-hairline p-4"><p>暂无可选母版。请新建或导入母版，也可以在简历库恢复已归档母版。</p><div className="mt-2 flex flex-wrap gap-3"><a className="underline" href="/app/resumes/new">新建母版</a><a className="underline" href="/app/resumes/import">导入文件</a></div></div>}
+      <details><summary className="cursor-pointer">可选目标方向</summary><div className="mt-3 grid gap-3 sm:grid-cols-3">{([["functionCategory", "职能大类"], ["role", "具体岗位"], ["industry", "行业（可选）"]] as const).map(([field, title]) => <label key={field}><span>{title}</span><input className={input} value={direction[field]} maxLength={120} list={field === "functionCategory" ? directionsId : undefined} onChange={e => changeDirection(field, e.target.value)} /></label>)}</div><datalist id={directionsId}>{FUNCTIONS.map(functionCategory => <option key={functionCategory} value={functionCategory} />)}</datalist><p className="mt-2 text-sm text-ink-soft">可选择常见职能或自行填写。完整填写职能大类和具体岗位后才保存方向。部分输入仅保留在当前页面；按原文生成不会调用 AI 或改写内容。</p></details>
+      {content && <><section className="rounded-lg border border-hairline p-4"><h2 className="font-semibold">基本信息（自动复制）</h2><p className="text-sm">{content.basics.fullName} · {content.basics.email} · {content.basics.phone}</p><label className="mt-3 flex gap-2"><input type="checkbox" checked={summary} disabled={!content.basics.summary} onChange={e => { setSummary(e.target.checked); update({ includeSummary: e.target.checked }); }} />包含原文摘要{hidden.has("summary") ? "（母版中隐藏，可主动选择）" : ""}</label>{content.basics.summary && <details className="mt-2"><summary>展开摘要原文</summary><p className="whitespace-pre-wrap break-words">{content.basics.summary}</p></details>}</section>
+      <p className="text-sm">已选 {selected.length} 条。至少选择一个非基本信息条目；无需补齐其他类别。</p>{groups.map(group => <fieldset key={group.id} aria-label={group.title} className="rounded-lg border border-hairline p-4"><legend className="px-1 font-semibold">{group.title}</legend><div className="mb-3 flex flex-wrap items-center gap-3"><span className="text-sm">已选 {group.items.filter(({ locator }) => chosen.has(locatorKey(locator))).length}/{group.items.length}</span>{group.hidden && <span className="text-sm text-ink-soft">母版中隐藏，可主动选择</span>}<button type="button" className={button} onClick={() => choose([...selectedRef.current.filter(i => !group.items.some(g => locatorKey(g.locator) === locatorKey(i))), ...group.items.map(i => i.locator)])}>全选</button><button type="button" className={button} onClick={() => choose(selectedRef.current.filter(i => !group.items.some(g => locatorKey(g.locator) === locatorKey(i))))}>清空</button></div>{group.items.length === 0 ? <p className="text-sm text-ink-soft">母版暂无此类内容</p> : <div className="space-y-3">{group.items.map(({ item, locator }) => <article key={locatorKey(locator)} className="rounded-lg border border-hairline p-3"><label className="flex gap-3"><input type="checkbox" checked={chosen.has(locatorKey(locator))} onChange={e => choose(e.target.checked ? [...selectedRef.current, locator] : selectedRef.current.filter(i => locatorKey(i) !== locatorKey(locator)))} /><span className="min-w-0 break-words"><strong>{item.title}</strong>{item.subtitle && <span className="block text-sm">{item.subtitle}</span>}<span className="block text-sm text-ink-soft">{dates(item)} · {item.bullets.length} 条要点</span>{item.bullets[0] && <span className="mt-1 block line-clamp-2 whitespace-pre-wrap text-sm">{item.bullets[0]}</span>}</span></label><details className="mt-2"><summary className="cursor-pointer text-sm">展开原文</summary><OriginalCard item={item} /></details></article>)}</div>}</fieldset>)}</>}
+    </fieldset>
+  </main>;
+}
+
+export function dates(item: Card): string { const format = (date: NonNullable<Card["startDate"]>) => [date.year, date.month, date.day].filter(value => value !== undefined).join("-"); return [item.startDate ? format(item.startDate) : "", item.current ? "至今" : item.endDate ? format(item.endDate) : ""].filter(Boolean).join(" — "); }
+export function OriginalCard({ item }: { item: Card }) { return <div className="mt-2 space-y-2 text-sm"><ul className="list-disc pl-5">{item.bullets.map((bullet, i) => <li key={i} className="whitespace-pre-wrap break-words">{bullet}</li>)}</ul>{item.keywords?.length ? <p>{item.keywords.join("、")}</p> : null}{Object.entries(item.details ?? {}).map(([key, value]) => <p key={key} className="whitespace-pre-wrap break-words">{key}：{typeof value === "string" ? value : JSON.stringify(value)}</p>)}</div>; }

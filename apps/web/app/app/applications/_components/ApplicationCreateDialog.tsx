@@ -7,6 +7,7 @@
  */
 import { useEffect, useState } from "react";
 import type { JD, ResumeVariant } from "@jdlens/contract-client/generated";
+import type { CustomResume } from "@jdlens/contract-client/generated/current";
 import {
   APPLICATION_STATUS_LABELS,
   APPLICATION_STATUSES,
@@ -21,6 +22,7 @@ export function ApplicationCreateDialog({
   open,
   jds,
   variants,
+  customs = [],
   prefillJdId,
   onClose,
   onSubmit,
@@ -28,11 +30,12 @@ export function ApplicationCreateDialog({
   open: boolean;
   jds: readonly JD[];
   variants: readonly ResumeVariant[];
+  customs?: readonly CustomResume[];
   /** ?fromJd=<id> 入口带来的预选 JD。 */
   prefillJdId: string | null;
   onClose: () => void;
   /** 返回新建投递 id；失败返回 null（对话框保持打开）。 */
-  onSubmit: (input: CreateApplicationInput) => Promise<string | null>;
+  onSubmit: (input: CreateApplicationInput, customId?: string) => Promise<string | null>;
 }) {
   const [company, setCompany] = useState("");
   const [position, setPosition] = useState("");
@@ -41,6 +44,8 @@ export function ApplicationCreateDialog({
   const [url, setUrl] = useState("");
   const [jdId, setJdId] = useState("");
   const [variantId, setVariantId] = useState("");
+  const [customId, setCustomId] = useState("");
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [status, setStatus] = useState<ApplicationStatus>("saved");
   const [appliedAt, setAppliedAt] = useState("");
   const [priority, setPriority] = useState<"low" | "medium" | "high" | "unknown">("unknown");
@@ -58,6 +63,7 @@ export function ApplicationCreateDialog({
     setSource("");
     setUrl("");
     setVariantId("");
+    setCustomId(""); setSaveError(null);
     setStatus("saved");
     setAppliedAt("");
     setPriority("unknown");
@@ -89,6 +95,7 @@ export function ApplicationCreateDialog({
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
     setBusy(true);
+    setSaveError(null);
     try {
       const jd = jds.find((item) => item.meta.id === jdId);
       const variant = variants.find((item) => item.meta.id === variantId);
@@ -108,8 +115,10 @@ export function ApplicationCreateDialog({
         priority,
         status,
         appliedAt: appliedAt ? `${appliedAt}T09:00:00.000Z` : null,
-      });
+      }, customId || undefined);
       if (id !== null) onClose();
+      else setSaveError("投递保存未完成，请重试");
+    } catch (error) { setSaveError(error instanceof Error ? error.message : "投递保存失败，请重试");
     } finally {
       setBusy(false);
     }
@@ -138,6 +147,7 @@ export function ApplicationCreateDialog({
       }
     >
       <div className="space-y-3">
+        {saveError && <p role="alert" className="text-sm text-[var(--danger)]">{saveError}</p>}
         <div className="grid gap-3 md:grid-cols-2">
           <Field label="公司" required error={errors.company}>
             {(props) => (
@@ -163,15 +173,18 @@ export function ApplicationCreateDialog({
           </Field>
           <Field label="使用简历变体">
             {(props) => (
-              <select {...props} className={inputClassName} value={variantId} onChange={(event) => setVariantId(event.target.value)}>
+              <select {...props} className={inputClassName} value={variantId} onChange={(event) => { setVariantId(event.target.value); if (event.target.value) setCustomId(""); }}>
                 <option value="">不关联</option>
-                {variants.map((variant) => (
+                {variants.filter(variant => variant.meta.archivedAt === null).map((variant) => (
                   <option key={variant.meta.id} value={variant.meta.id}>
                     {variant.name}
                   </option>
                 ))}
               </select>
             )}
+          </Field>
+          <Field label="使用自定义简历" description="与简历变体互斥，投递保留独立内容快照">
+            {(props) => <select {...props} className={inputClassName} value={customId} onChange={event => { setCustomId(event.target.value); if (event.target.value) setVariantId(""); }}><option value="">不关联</option>{customs.filter(resume => resume.meta.archivedAt === null).map(resume => <option key={resume.meta.id} value={resume.meta.id}>{resume.name}{resume.direction ? ` · ${resume.direction.role}` : ""}</option>)}</select>}
           </Field>
           <Field label="初始状态">
             {(props) => (
