@@ -24,6 +24,7 @@ const stubs = vi.hoisted(() => {
   const KEYS = [
     "resumes",
     "resumeVariants",
+    "customResumes",
     "jds",
     "applications",
     "applicationEvents",

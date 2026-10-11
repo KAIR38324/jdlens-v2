@@ -239,7 +239,7 @@ export async function inspectBackupPackage(
     };
   }
   const manifest = parsed as BackupPackage;
-  const keys = backupCollectionKeys(version);
+  const keys = backupCollectionKeys(version, manifest.entities);
   const allowedPaths = new Set([BACKUP_MANIFEST_PATH, ...keys.map(backupEntityPath)]);
   const extras = Object.keys(files).filter(path => !allowedPaths.has(path));
   ignoredEntries = extras.filter(isBenignExtraEntry);

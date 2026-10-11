@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { strToU8, strFromU8, unzipSync, zipSync } from "fflate";
 import type { Resume } from "@jdlens/contract-client/generated/current";
+import { validateCurrentSchema } from "@jdlens/contract-client";
 import { canonicalStringify, linkApplicationCustomResume, ENTITY_COLLECTION_KEYS, findDanglingReferences } from "@jdlens/domain";
 import { BusinessGateway } from "../gateways/business.js";
 import { BusinessDatabase } from "../db/business.js";
@@ -23,6 +24,10 @@ async function signed(files: Record<string, Uint8Array>, manifest: Record<string
   const { checksum: _checksum, ...rest } = manifest; manifest.checksum = await sha256Hex(canonicalStringify(rest)); files["manifest.json"] = strToU8(canonicalStringify(manifest)); return zipSync(files);
 }
 function originalBytes() { const files: Record<string, Uint8Array> = { "manifest.json": strToU8(canonicalStringify(original20)) }; for (const [key, value] of Object.entries(original20.entities)) files[`entities/${key}.json`] = strToU8(canonicalStringify(value)); return zipSync(files); }
+async function optional21() {
+  const files = unzipSync(originalBytes()); const manifest = structuredClone(original20); manifest.schemaVersion = "2.1.0";
+  const bytes = await signed(files, manifest); return { files, manifest, bytes };
+}
 
 describe("CCR13 backup closed sets and restoration", () => {
   it.each(["merge", "replace"] as const)("export → inspect → %s preserves complete Custom direction, originals and application references", async mode => {
@@ -45,7 +50,7 @@ describe("CCR13 backup closed sets and restoration", () => {
     const fresh = await inspectBackupZip(packed.bytes, { gateway: target }); await restoreBackupZip(target, packed.bytes, { mode: "merge", approvedConflicts: fresh.conflicts.map(conflict => ({ ...conflict, resolution: "use-incoming" })) }); expect(await target.exportEntities()).toEqual(packed.manifest.entities);
   });
 
-  it.each(["unknown-package", "unknown-entity", "extra-file", "missing-file", "extra-count", "missing-count", "count", "hash", "checksum", "schema", "graph", "duplicate-id", "missing-custom"] as const)("rejects %s with zero writes even when a forged package checksum is recomputed", async failure => {
+  it.each(["unknown-package", "unknown-entity", "extra-file", "missing-file", "extra-count", "missing-count", "count", "hash", "checksum", "schema", "graph", "duplicate-id", "missing-live-custom"] as const)("rejects %s with zero writes even when a forged package checksum is recomputed", async failure => {
     const g = gateway(); await world(g); const packed = await exportBackupZip(g, { appVersion: "test" }); const files = unzipSync(packed.bytes); const manifest = JSON.parse(strFromU8(files["manifest.json"]!));
     if (failure === "unknown-package") manifest.schemaVersion = "2.2.0";
     if (failure === "unknown-entity") manifest.entities.resumes[0].meta.schemaVersion = "2.2.0";
@@ -58,10 +63,11 @@ describe("CCR13 backup closed sets and restoration", () => {
     if (failure === "schema") delete manifest.entities.customResumes[0].sourceContentSnapshot;
     if (failure === "graph") manifest.entities.customResumes[0].parentResumeId = crypto.randomUUID();
     if (failure === "duplicate-id") { manifest.entities.customResumes.push(structuredClone(manifest.entities.customResumes[0])); manifest.counts.customResumes = 2; }
-    if (failure === "missing-custom") { delete manifest.entities.customResumes; delete manifest.counts.customResumes; delete manifest.counts["fileSha256.customResumes"]; delete files["entities/customResumes.json"]; }
+    if (failure === "missing-live-custom") { delete manifest.entities.customResumes; delete manifest.counts.customResumes; delete manifest.counts["fileSha256.customResumes"]; delete files["entities/customResumes.json"]; }
     for (const key of ["resumes", "customResumes"]) if (failure !== "missing-file" && manifest.entities[key] && ["unknown-entity", "schema", "graph", "duplicate-id"].includes(failure)) { files[`entities/${key}.json`] = strToU8(canonicalStringify(manifest.entities[key])); manifest.counts[`fileSha256.${key}`] = await sha256Hex(files[`entities/${key}.json`]!); }
     const bytes = failure === "checksum" ? (manifest.checksum = "0".repeat(64), files["manifest.json"] = strToU8(canonicalStringify(manifest)), zipSync(files)) : await signed(files, manifest);
     const checked = await inspectBackupPackage(bytes); expect(checked.valid, failure).toBe(false);
+    if (failure === "missing-live-custom") expect(checked.issues.some(issue => issue.startsWith("dependency:"))).toBe(true);
     const before = await g.exportEntities(); const tasks = await g.listTaskStates(); await expect(restoreBackupZip(g, bytes, { mode: "replace" })).rejects.toThrow();
     expect(await g.exportEntities()).toEqual(before); expect(await g.listTaskStates()).toEqual(tasks); expect((await g.search("保全独立正文", { collections: ["customResumes"] })).length).toBe(1);
   });
@@ -71,6 +77,36 @@ describe("CCR13 backup closed sets and restoration", () => {
     const target = gateway(); await restoreBackupZip(target, bytes, { mode: "replace" }); expect((await target.exportEntities()).resumes).toEqual(original20.entities.resumes);
     const files = unzipSync(bytes); const fake = structuredClone(original20); fake.entities.customResumes = []; const { checksum: _checksum, ...rest } = fake; fake.checksum = await sha256Hex(canonicalStringify(rest)); delete fake.entities.customResumes;
     files["manifest.json"] = strToU8(canonicalStringify(fake)); const bad = await inspectBackupPackage(zipSync(files)); expect(bad.valid).toBe(false); expect(bad.issues.join(";")).toContain("checksum mismatch");
+  });
+
+  it.each(["merge", "replace"] as const)("accepts optional-absent raw 2.1 only after its original signature checks and supports %s restore", async mode => {
+    const { manifest, bytes } = await optional21(); const original = canonicalStringify(manifest);
+    expect(validateCurrentSchema("BackupPackage", manifest).valid).toBe(true); expect(manifest.entities.customResumes).toBeUndefined();
+    const checked = await inspectBackupPackage(bytes); expect(checked.valid, checked.issues.join(";")).toBe(true);
+    expect(checked.manifest?.entities).toEqual({ ...original20.entities, customResumes: [] }); expect(checked.manifest?.checksum).toBe(manifest.checksum);
+    expect(canonicalStringify(manifest)).toBe(original);
+    const target = gateway(); await restoreBackupZip(target, bytes, { mode }); expect(await target.exportEntities()).toEqual({ ...original20.entities, customResumes: [] });
+    const exported = await exportBackupZip(target, { appVersion: "test" }); expect(exported.manifest.entities.customResumes).toEqual([]); expect(exported.manifest.counts.customResumes).toBe(0);
+    expect(Object.keys(unzipSync(exported.bytes)).sort()).toEqual(["manifest.json", ...ENTITY_COLLECTION_KEYS.map(key => `entities/${key}.json`)].sort());
+  });
+
+  it.each(["phantom-file", "phantom-count", "phantom-hash", "normalized-checksum", "missing-old-collection", "missing-old-file"] as const)("rejects optional-absent 2.1 %s without normalizing invalid raw data or writing", async failure => {
+    const { manifest, files } = await optional21();
+    if (failure === "phantom-file") files["entities/customResumes.json"] = strToU8("[]");
+    if (failure === "phantom-count") manifest.counts.customResumes = 0;
+    if (failure === "phantom-hash") manifest.counts["fileSha256.customResumes"] = await sha256Hex("[]");
+    if (failure === "missing-old-collection") { delete manifest.entities.jds; delete manifest.counts.jds; delete manifest.counts["fileSha256.jds"]; delete files["entities/jds.json"]; }
+    if (failure === "missing-old-file") delete files["entities/jds.json"];
+    let bytes: Uint8Array;
+    if (failure === "normalized-checksum") {
+      const { checksum: _checksum, ...rest } = manifest; manifest.checksum = await sha256Hex(canonicalStringify({ ...rest, entities: { ...rest.entities, customResumes: [] } }));
+      files["manifest.json"] = strToU8(canonicalStringify(manifest)); bytes = zipSync(files);
+    } else bytes = await signed(files, manifest);
+    const checked = await inspectBackupPackage(bytes); expect(checked.valid).toBe(false);
+    if (checked.manifest) { expect(checked.manifest.entities.customResumes).toBeUndefined(); expect(checked.manifest.checksum).toBe(manifest.checksum); }
+    if (failure === "normalized-checksum") expect(checked.issues.join(";")).toContain("checksum mismatch");
+    const target = gateway(); await world(target); const before = await target.exportEntities(); const tasks = await target.listTaskStates();
+    await expect(restoreBackupZip(target, bytes, { mode: "replace" })).rejects.toThrow(); expect(await target.exportEntities()).toEqual(before); expect(await target.listTaskStates()).toEqual(tasks);
   });
 
   it.each(["merge", "replace"] as const)("%s restore write/Quota fault keeps original entities, tasks, meta and search bytes intact", async mode => {
