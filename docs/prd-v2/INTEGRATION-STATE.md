@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-11。永久主持/集成负责人 `/root`。持续执行获批CCR-13九项顺序开发，用户未要求停止。Tasks1–4全部独立复审、本地合入并完成实际main门禁。Task4 merge1ae0cf6，精确受测main8a9ba49契约/全仓零cache/四关键回归/身份全0且clean，验收b1a3e4c。Task5作者最终e975a2c clean STOP，实际八gate全0；fresh SPEC6e876fb六主题/八gate已实际0，报告进行中；root受测045f33b串行契约84.471s→全仓469.881s零cache→身份全0，58391实际complete exit0，尚无PASS/merge。QUALITY仍预留未启动，真实浏览器/PDF待规格/质量收口后串行。Task6首个事实组装页面及Tasks7–9尚未开始，AS01–20全NOT RUN。
+更新：2026-10-11。永久主持/集成负责人 `/root`。持续执行获批CCR-13九项顺序开发，用户未要求停止。Tasks1–4全部独立复审、本地合入并完成实际main门禁。Task4 merge1ae0cf6，精确受测main8a9ba49契约/全仓零cache/四关键回归/身份全0且clean，验收b1a3e4c。Task5作者最终e975a2c clean STOP，实际八gate全0；fresh SPEC报告c93e418 clean STOP，受测6e876fb六主题/八gate实际0、A/B0；root受测045f33b契约84.471s→全仓469.881s零cache→身份全0，58391实际complete exit0，尚无PASS/merge。fresh QUALITY已派独占d9d0416进行有限复审，真实浏览器/PDF待质量收口后串行。Task6首个事实组装页面及Tasks7–9尚未开始，AS01–20全NOT RUN。
 
 ## 0. 权威、恢复和授权
 
@@ -22,9 +22,9 @@
 | 树 | 分支后缀 / HEAD | owner与状态 |
 | --- | --- | --- |
 | resume-assembly-asset | resume-assembly-asset / e975a2c | fresh作者最终clean STOP，生产80cdbe3/ce71dd2，自有测试修正f416617、报告e975；八gate实际0，仅候选 |
-| ccr13-asset-review | review-ccr13-asset / 045f33b | root独占/clean，组合main74c5f49+精确e975；1298保护源/157旧test-support/27渲染PDF路径SHA零diff/a289，session58391串行契约→无cache全仓运行中 |
-| ccr13-asset-spec | review-ccr13-asset-spec / 6e876fb | fresh /root/ccr13_asset_spec_review running，独占规格源码/有限probe/八gate；root组合exact e975生产0diff，仅报告可提交 |
-| ccr13-asset-quality | review-ccr13-asset-quality / e47fcb7 | fresh质量职责预留/clean，安装49917 exit0/44.1s；规格收口前未派agent、未复审 |
+| ccr13-asset-review | review-ccr13-asset / 045f33b | root独占/clean，组合main74c5f49+精确e975；1298保护源/157旧test-support/27渲染PDF路径SHA零diff/a289，session58391契约→无cache全仓→身份全部complete0 |
+| ccr13-asset-spec | review-ccr13-asset-spec / c93e418 | fresh规格仅报告提交clean STOP；受测6e876fb六主题/八gate0、A/B0，root核完整报告/raw evidence/source身份 |
+| ccr13-asset-quality | review-ccr13-asset-quality / d9d0416 | fresh /root/ccr13_asset_quality_review运行，root组合main8fb+作者/SPEC且生产0diff/clean；仅自有报告/ignored有限实证，必要定向typecheck，不重复全门禁 |
 | resume-assembly-data | resume-assembly-data / bdc284d（返修生产5b11df3） | Task4已独立接受并通过main，clean STOP；不在此历史树实施Task5 |
 | ccr13-data-review | review-ccr13-data / c5d49a9 | Task4已独立接受并通过实际main；全仓受测8028450全0cache，最终c5d49a9已合入，first失败保全 |
 | ccr13-data-spec | review-ccr13-data-spec / da274d4 | 仅报告追加/clean STOP，A01/A02关闭、五有限实证/十二native gate0/首证据保持，root已核 |
@@ -106,6 +106,8 @@ root明确组合review分支main74c5f49+exact e975为045f33bbfd91f7680ba15cce38d
 随后root门禁session58391实际complete exit0：契约84.471s0→TURBO_FORCE全仓469.881s0→identity0；精确045f33b前后stable/clean，对e975生产0diff。root实际执行summarize-gates.mjs并读raw结果0，五phase9/16/17/9/8全0cached、domain276/Web551/正常19页，157旧test-support/27 renderer-PDF-template与冻结a289保持。gates-first含tested-head/results/各log/exit/identity/summary及SHA，不能用该程序检查替代实际浏览器。
 
 root已全文读SPEC probes.mts及first→final有限diff、六主题raw JSON/log/.exit actual0；公开gateway及真实Task4任务建两Custom，close/reopen，三类保存/元数据隔离、五命令族与原数组/optional undo、三类stale CAS/missing/deleted、派生导出fresh正文/max100/竞争CAS、Custom冲突副本符合。SPEC first actual1为filtered exec cwd=apps/api致fixture ENOENT，六主题未开始；仅加import.meta.url定位cwd/另输出名后同六主题补跑0，首源/log/exit保全，不改生产/不多报案例。八package gate实际各0，报告未交最终commit；QUALITY、root实际browser/PDF及AS仍待。
+
+10-11再恢复root完整AGENTS/本文/手册并实际核main8fb381a clean、全部39树HEAD/branch/status，仅三历史dirty保持。最终SPEC c93e418b69cd2ebe62513c3f94ed8c351535d467仅72行报告且clean STOP，root全文核报告、identity-final actual0、八exit及domain/Web原test/build logs、显式post-gates/post-commit收据；此前157+27 oracle与自身173旧Git路径范围分别核0diff。空status管道未创建之前尝试文件的装置限制如实记录，没有补造或重跑绿gate。root明确组合QUALITY d9d0416cab939d0d43904d9e70749e28256c5b04并派fresh独立质量agent，只自有报告/ignored有限阴性与必要定向检查，不修生产/不重复SPEC矩阵/root全仓。root实际browser/PDF仍NOT RUN、待质量收口；main尚未Task5 merge/PASS。
 
 Task6独立接受且实际main/browser后才首批事实页面有限试用；Tasks7–9仍PREPARED/NOT STARTED。完整Task9须AS01–20、旧181+新增、三viewport/十五模板真实多页PDF/A4-Letter/axe/减动效/性能，串行contracts→无cache全仓→build:e2e/完整浏览器→最后正常build/clean才LOCAL TRIAL READY。Task3 B01真实方向成功范围必须实证，不能用基础阶段关闭免验收。用户未下停止命令，root持续执行，状态答复不当作暂停。
 
