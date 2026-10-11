@@ -34,4 +34,6 @@ root foreground 3100 正常 build、headless CLI `ccr13-asset-root`，仅本轮�
 
 ## 裁决与下一步
 
-root 根据完整源码、独立两复审、无缓存全仓及实际多 tab 阴性/原文/PDF/ZIP，关闭已登记 A01，裁决 Task6 **PASS / REVIEWED**。只有其后本地 no-ff 合 main，再跑真正 main contracts→完整无 cache gate→关键新建原文/恢复/页面闭环，才能声明首批 facts 页面可试用；当前 main 回归 **NOT RUN**。Tasks1–5 CLOSED 不重审，Task7 依赖实际 Task6 main 接受，Tasks8–9 后续按顺序。没有 push、部署、Release、付费 Provider 或全新功能完成的授权/结论。
+root 根据完整源码、独立两复审、无缓存全仓及实际多 tab 阴性/原文/PDF/ZIP，关闭已登记 A01，裁决 Task6 **PASS / REVIEWED**。只有其后本地 no-ff 合 main，再跑真正 main contracts→完整无 cache gate→关键新建原文/恢复/页面闭环，才能声明首批 facts 页面可试用。Tasks1–5 CLOSED 不重审，Task7 依赖实际 Task6 main 接受，Tasks8–9 后续按顺序。没有 push、部署、Release、付费 Provider 或全新功能完成的授权/结论。
+
+主线补记：clean 本地 no-ff `bcb77b416227d1732bbb85d2c4ffcc3571ad697d` 已合候选 `102706a18f85fc31d83b3b29c13771e759e027f7`，源码零 diff；first-parent 21 路径精确为 17 source/自有测试与四报告，无禁区/产物。真正 main contracts→完整无 cache check→identity 即将执行，主线 browser **NOT RUN**；未把候选证据冒记为主线已验收。

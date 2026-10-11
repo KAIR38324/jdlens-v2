@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-12。永久主持/集成负责人 `/root`，用户未要求停止，持续自主执行已批准 CCR-13 九项。Tasks1–5全部独立复审、本地合入并完成实际主线验收。Task6最终候选102706a PASS / REVIEWED，A01 CLOSED；原作者R1 5afc、独立SPEC c5a90be及fresh QUALITY61c52f6均clean STOP，root完整源码/raw/报告已读、独立身份及38工件核对0。root三视口、七卡原文、同名不同ID、可选方向只label、真断网生成、刷新恢复、投递完整历史、真实双tab Undo全赢家保护、实际七卡A4 PDF及UI ZIP全实体比对通过。root候选无cache全仓通过；正进行本地main合并，实际主线回归NOT RUN。Tasks7–9等待Task6真正main接受，整个新功能未完成。
+更新：2026-10-12。永久主持/集成负责人 `/root`，用户未要求停止，持续自主执行已批准 CCR-13 九项。Tasks1–5全部独立复审、本地合入并完成实际主线验收。Task6最终候选102706a PASS / REVIEWED，A01 CLOSED；原作者R1 5afc、独立SPEC c5a90be及fresh QUALITY61c52f6均clean STOP，root完整源码/raw/报告已读、独立身份及38工件核对0。root三视口、七卡原文、同名不同ID、可选方向只label、真断网生成、刷新恢复、投递完整历史、真实双tab Undo全赢家保护、实际七卡A4 PDF及UI ZIP全实体比对通过。root候选无cache全仓通过；已本地no-ff合main bcb77b416227d1732bbb85d2c4ffcc3571ad697d，对候选源码零diff、first-parent精确17source及4报告。实际主线无cache门禁进行中，主线browser NOT RUN。Tasks7–9等待Task6真正main接受，整个新功能未完成。
 
 ## 0. 权威、授权与恢复
 
@@ -100,6 +100,8 @@ Task7真实无状态Fastify API13两mode/JSON/合成Provider正负eval/有限变
 恢复补记：2026-10-11T16:17:59Z完整核main bd6e618 clean及全部43树，三历史dirty原样保留，其余clean。QUALITY首Q2/Q3实际通过，Q1取消前索引断言装置错误1保留，仅读正式entityKey修正后定向Q1两分支0（2 filtered不作全三例一次绿）；保存post-write取消/确认离开真实TX回滚零资产/索引/零Saved、额度错误同ID重试和迟到返回全赢家含meta不覆盖、部分方向草稿及同名两facts/零fetch。独立lint6.938s/type10.715s均0，161旧support/27renderer-PDF/a289保持；identity首trim丢末LF装置1保留，精确读字节修正0。root完整source仅两行entityKey改动已读，Q2完整winner全等独立再核；38工件manifest SHA ebbec96fb6e7a548686a98ac271499109694c83425e60753e9bf0d2dac653475，全部长度/SHA一致。组合质量报告至root1bdf仅docs，不重跑已通过root无cachegate。实际3100仍root受测d382同源正常build，投递e4beeffc已UI创建并显示完整七卡历史快照；085手机详情遮挡导航点击timeout1保留，须先通过可见关闭详情正常返回，再做删除/跨tabUndo，不强制穿透点击。
 
 Task6 root最终补记：实际UI投递e4beeffc / 首七卡资产1c7e，另一tab删后仍显示完整七marker历史；成功保存新公司/备注再关联第二资产d714。119 UI函数5250ms内点击Undo（未冻时钟），持久“资产已恢复/关联冲突/手动关联”提示，三UI ZIP公开schema/hash/graph与预声明expected250fca比较0：peer rev5整实体含meta全等、新live引用保持、第一资产完整业务body恢复，其他业务实体全同。新投递UI viewConfigs shared-query因两次reload meta3→5，设置全等，Undo前后完整view也全等，未冒记metadata从未变。首099 blur/link并发CAS诚实未保存提示/未到Undo native1保留；真实UI仅恢复合成资产/投递后按依赖顺序119成功。ZIP首tsx缺失1、comparator正式nullable值null误写undefined1保留，仅修自有装置，正常native0。123只打开PDF确认框导致无下载timeout1，126按开始导出正常0；新七卡A4预览/PDF均1页595.28×841.89，七marker/summary各一次、五预声明未选均无，真PDF SHA dd37dce8f8f903ababbfc8800dd83f5938e822b7c6c91c840f70f5eddff93d71，Poppler一页已视觉读无裁切重叠。console0errors/3warnings。root最终identity在1bdf对5afc源码0、1304/161/27/a289及精确旧double符合，最终报告102706a仅docs。Task6候选PASS，真正main门禁/browser尚未执行，完整AI/AS矩阵未运行。
+
+主线合并补记：root候选102706a与main合前均clean，先ef5a0fa主持记录再no-ff bcb77b4；main first-parent21路径=17source/自有test及4阶段报告，未带缓存、产物、env或未批准契约/包。真实main回归helper已只读准备，下一固定clean main contracts→TURBO_FORCE完整check→identity→关键UI。root已exactCIM核50352为自身review Next start3100后停止，server-stop-before-main.json保全，尾port查询无listener使shell1不作gate失败；新服务仅在main正常build后由root起。作者/SPEC/QUALITY均STOP，不开始依赖Task7直到真正main接受。
 
 ## 6. 当前QA运行与已关闭事项
 
