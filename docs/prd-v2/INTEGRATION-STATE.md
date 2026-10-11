@@ -21,10 +21,10 @@
 
 | 树 | 分支后缀 / HEAD | owner与状态 |
 | --- | --- | --- |
-| resume-assembly-asset | resume-assembly-asset / e975a2c | 原作者e975候选八gate0；root真browser发现A01，当前仅ignored有限定位与最小修复计划调查，未改生产/禁区，仍IN PROGRESS |
-| ccr13-asset-review | review-ccr13-asset / a5db9b9 | root独占/clean，docs组合main dcffe03+SPEC c93e418，仍对e975生产0diff/1298保护源/157旧test-support/27渲染PDF SHA相等/a289；045f33b门禁全0，当前真实browser进行中 |
-| ccr13-asset-spec | review-ccr13-asset-spec / c93e418 | fresh规格仅报告提交clean STOP；受测6e876fb六主题/八gate0、A/B0，root核完整报告/raw evidence/source身份 |
-| ccr13-asset-quality | review-ccr13-asset-quality / 479c623 | fresh质量仅报告提交clean STOP；受测d9d0416三个独立主题actual0、A/B0，root全文核源/原日志/结果/精确identity，无重复八gate |
+| resume-assembly-asset | resume-assembly-asset / 83afeb9 | A01 fix c013受测Web四gate实际0/554，最终docs-only报告候选clean STOP；27原禁区保持 |
+| ccr13-asset-review | review-ccr13-asset / fc3ac9e | root受测d61243c contracts120.961s→全仓467.005s零cache→身份actual0，21505 COMPLETE0；随后仅docs组合83afeb9，source0diff/clean，真实A4=3/Letter=4各PDF一致，browser仍进行中 |
+| ccr13-asset-spec | review-ccr13-asset-spec / 6a1a73a | A01/direct独立4主题含撤参对照actual0、定向5test/type0，受测ec1c309；仅报告追加clean STOP，原六主题/八gate不重启 |
+| ccr13-asset-quality | review-ccr13-asset-quality / 4970eda | 原三主题已closed；root组合main f5c7dd4+83afeb9+SPEC6a1a73a，source0diff/clean，原reviewer仅A01/direct定向已再次分配 |
 | resume-assembly-data | resume-assembly-data / bdc284d（返修生产5b11df3） | Task4已独立接受并通过main，clean STOP；不在此历史树实施Task5 |
 | ccr13-data-review | review-ccr13-data / c5d49a9 | Task4已独立接受并通过实际main；全仓受测8028450全0cache，最终c5d49a9已合入，first失败保全 |
 | ccr13-data-spec | review-ccr13-data-spec / da274d4 | 仅报告追加/clean STOP，A01/A02关闭、五有限实证/十二native gate0/首证据保持，root已核 |
@@ -126,3 +126,13 @@ Task5 root真实浏览器八主题推进：Custom名称/简介保存后reload、
 但实际Letter选中仍预览3页/布局无问题，真实产品下载PDF4页（612x792，12/60/tail各1）。批准AS18明确页数一致，root登记Task5-A01 OPEN，尚不能Task5 PASS/合并/启动Task6。完整有限证据与结论见CCR13-ASSET-INTEGRATION-REVIEW.md；原owner/root/resume_assembly_asset_author已followup原独占树。用户持续授权不再确认，状态答复不暂停；无push/部署/Release。root3100 QA session33761/PID49280和headless CLI ccr13-asset-root当前仅验收用途，实际桌面launcher仍NOT RUN。
 
 再恢复现场main9dc3ee9 clean、全部39树HEAD/branch/status核实，仅三历史dirty保持。A01原作者同输入正式字体/PDF全链A4=3绿/Letter期望3实际4红，字节与root两个产品下载相等；受控几何probe仅定位，不冒称浏览器。root真实078–087全部native0：Letter适宽scale0.892157/rect728/offset816/unscale1时3页，实际大小点击单独不触发重测；切A4再Letter后实际大小下A4仍3、Letter4且auto标准/无问题。已确认缩放测量根因，A01仍OPEN。root有限授权仅原允许PreviewClient.tsx调用ZoomedSheets补measurementScale={1}和作者自己新增Task5测试/报告、独立fix提交及Web四gate；27renderer/PDF/pure分页禁区继续保护，不改旧断言/算法。候选后独立SPEC→QUALITY只A01/direct回归，root适宽/实际大小/三viewport A4-Letter真PDF/隔离、main实际gate；尚不PASS/merge/Task6。
+
+原作者A01有限fix c01396c01ae33132e8eca8a70b0cf8ceda1b00b2已clean提交：仅既有PreviewClient调用补measurementScale={1}一行和自有新增99行asset-preview-scale.test.tsx。root完整diff/新增测试源已读；首实际3失败在宽728/512/358 Letter为3/3/2 vs4，改后同3主题A4/Letter与fit→actual→fit实际0，仅受控几何不是browser。作者正跑精确c013 Web四gate。root独占树明确组合d61243cec1268543c7f7cd3933c433e39f6ec7e5，actual identity0（19 source/newtest、1298保护源/157旧test-support/27renderer-PDF SHA全保持、a289/source对c0130diff/clean），session21505串行contracts→TURBO_FORCE全仓→身份仍RUNNING。旧gate58391已closed不重跑旧候选，新增源码后新gates-rework-a01证据不覆盖first；新summary只更新实际新增3测试预计554，原helper保留。
+
+SPEC原owner定向再次分配：树ec1c3092d52138048e57d47d1cef296d2ac9e870 source对c0130diff/clean，只A01与direct源/有限自主阴性，旧六主题/八gate不重启；QUALITY尚未返修派工。root此前QA Next PID49280经3100+CIM精确本树命令核证主动停止，server-stop-before-rework.json保全、33761结束exit1是主动停止而非门禁失败；headless CLI browser及合成DB/tabs保持。修复后真实browser/PDF仍NOT RUN，A01未关闭。预声明两次真实导出之外零变化 expected-rework-edits.json SHA6d15045d45c5dffb9235b59f1ed9bf56a2dbaf6b2a59118b5330ff05c1c94d03，任何新exports/ZIP都用fresh名，不覆盖first。
+
+原作者最终83afeb987532977f28d9c6177783632be087c77f clean STOP，c013四Web gate实际0/51files554/正常19页、前后同HEADclean；root逐原manifest/log/.exit/boundary/report有限追加核证，对c013仅docs。root新21505已COMPLETE exit0：精确d61243c contracts120.961s0→TURBO_FORCE全仓467.005s0→1298保护源/157旧test-support/27renderer-PDF身份0，五phase9/16/17/9/8全部0cached/276domain554Web19正常页。新summary-rework只更新新增3测试实际554，首summary保全；actual summary SHA和两gate日志见gates-rework-a01。随后root仅docs组合作者83afeb9为fc3ac9e25c78b53a42e31ecf414e297ba8ffd288，actualidentity全0/clean/source0diff。
+
+SPEC定向完成6a1a73a3766ad81170ef6a73acce94f26a8acc3c仅32行报告追加clean STOP；root全文读自主8x320/680px几何源与撤参副本生成器/rawJSON/log/identity/receipt：三类actual4页固定、撤参Custom fit/actual/150%为3/4/8，正式纸张宽/实体前后相等。四有限主题actual0、定向5test/typeactual0，首两装置失败0tests保全不冒记生产；157+27SHA保持/a289/source对83afeb9零diff。QUALITY原owner已在root明确组合4970eda12fb37f79af278dc550135889f268bfb0重新定向分配，只A01/direct有限风险，不重启原三主题/八gate。
+
+root修后实际QA3100/session5779/PID50680已启动（端口先空、正常build/sourcefc3ac9e/83afeb9），CLI browser保留合成DB。088–103真实reload、A4适宽3与Letter适宽4、物理测量乘积1、12title/60facts/tail完整，真UI各导出一次，A4PDF3/LetterPDF4且纸张/提取完整检查actual0。PDF SHA仍分别c08f217e与f244b687，与原实际产品字节相同，修复只校正preview而未改PDF。090新ignored只读eval多行CLI传输SyntaxError native1原log/source保全，原同源JS node--check0、只flatten换行后091 A4/099 Letter原全部断言actual0，无生产/断言改动。三viewport/zoom最终回归、最终ZIP隔离和QUALITY尚进行，A01仍未裁关闭/PASS/merge/main；Task6未启动。
