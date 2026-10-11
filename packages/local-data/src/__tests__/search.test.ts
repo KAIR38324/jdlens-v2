@@ -102,7 +102,7 @@ describe("search index rebuild", () => {
     await gateway.rebuildSearchIndex(); // baseline
     // Clear via a second rebuild on empty docs is harmless; instead assert the
     // version marker and that search still hits after manual rebuild.
-    expect(await gateway.getMeta("searchIndexVersion")).toBe("1");
+    expect(await gateway.getMeta("searchIndexVersion")).toBe("2");
     expect((await gateway.search("交易系统")).length).toBe(1);
   });
 
@@ -114,6 +114,6 @@ describe("search index rebuild", () => {
     // search() lazily repairs the index before querying.
     const hits = await gateway.search("交易系统");
     expect(hits.length).toBe(1);
-    expect(await gateway.getMeta("searchIndexVersion")).toBe("1");
+    expect(await gateway.getMeta("searchIndexVersion")).toBe("2");
   });
 });

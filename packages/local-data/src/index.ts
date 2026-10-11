@@ -16,6 +16,7 @@ export {
   BUSINESS_DB_NAME,
   BUSINESS_MIGRATIONS,
   BUSINESS_SCHEMA_V1,
+  BUSINESS_SCHEMA_V2,
   BUSINESS_SCHEMA_VERSION,
 } from "./db/business.js";
 export type { BusinessDatabaseOptions } from "./db/business.js";
@@ -28,8 +29,10 @@ export type { SecretsDatabaseOptions } from "./db/secrets.js";
 export {
   BusinessGateway,
   createBusinessGateway,
+  AssemblyTaskError,
 } from "./gateways/business.js";
 export type { BusinessGatewayOptions } from "./gateways/business.js";
+export type { AssemblyTaskPayload, AssemblyTaskPatch, AssemblyCommitInput } from "./gateways/business.js";
 export {
   SecretsGateway,
   createSecretsGateway,

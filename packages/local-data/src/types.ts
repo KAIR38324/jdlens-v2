@@ -17,6 +17,7 @@ import type {
   Application,
   ApplicationEvent,
   BaseEntity,
+  CustomResume,
   EntityCollectionKey,
   EntityMeta,
   JD,
@@ -32,6 +33,7 @@ export type { EntityCollectionKey };
 
 /** Collection key -> stored entity type (domain structural types). */
 export interface CollectionEntityMap {
+  customResumes: CustomResume;
   resumes: Resume;
   resumeVariants: ResumeVariant;
   jds: JD;
@@ -112,7 +114,7 @@ export type CreateResult<T extends BaseEntity> = CreateOk<T> | CreateExists;
 /** taskStates row (M0-Frontend-Contract-Review §5.2). */
 export interface TaskStateRow {
   id: string;
-  kind: "wizardDraft" | "importTask" | "matchTask" | "aiTask";
+  kind: "wizardDraft" | "importTask" | "matchTask" | "aiTask" | "assemblyTask";
   status: string;
   updatedAt: string;
   expiresAt: string | null;

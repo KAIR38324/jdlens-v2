@@ -24,6 +24,7 @@ export type {
 } from "./resume-assembly.js";
 export {
   BACKUP_EXCLUSIONS,
+  backupCollectionKeys,
   buildBackupPackage,
   canonicalStringify,
   verifyBackupPackage,
@@ -54,6 +55,7 @@ export type {
 export {
   COLLECTION_SCHEMA_TITLES,
   ENTITY_COLLECTION_KEYS,
+  LEGACY_ENTITY_COLLECTION_KEYS,
   emptyEntityCollection,
 } from "./types.js";
 export type {
@@ -61,6 +63,7 @@ export type {
   Application,
   ApplicationEvent,
   BaseEntity,
+  CustomResume,
   EntityCollection,
   EntityCollectionKey,
   EntityMeta,
@@ -334,3 +337,4 @@ export type {
   SelfIntroDuration,
   WeakCategory,
 } from "./interview.js";
+export { linkApplicationCustomResume } from "./application-custom-resume.js";

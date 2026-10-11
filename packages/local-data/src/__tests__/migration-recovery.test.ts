@@ -125,10 +125,10 @@ describe("migration failure recovery", () => {
     const db = new BusinessDatabase({ name, now: () => FIXED_NOW });
     await db.open();
     try {
-      // Fresh install: born at v1 with a completed checkpoint.
-      expect(await readSchemaVersion(db)).toBe(1);
-      const checkpoint = await readMigrationCheckpoint(db, 1);
-      expect(checkpoint?.status).toBe("completed");
+      // Fresh install: born at the latest v2 with its completed checkpoint.
+      expect(await readSchemaVersion(db)).toBe(2);
+      const checkpoint = await readMigrationCheckpoint(db, 2);
+      expect(checkpoint).toMatchObject({ schemaVersion: 2, fromVersion: 0, status: "completed" });
     } finally {
       db.close();
     }

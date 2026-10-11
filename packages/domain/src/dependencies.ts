@@ -42,6 +42,8 @@ export interface RelationSpec {
 }
 
 export const RELATIONS: readonly RelationSpec[] = [
+  { dependent: "customResumes", referenced: "resumes", field: "parentResumeId", nullable: false, snapshotSupported: false },
+  { dependent: "applications", referenced: "customResumes", field: "customResumeId", nullable: true, snapshotSupported: true },
   { dependent: "resumeVariants", referenced: "resumes", field: "parentResumeId", nullable: false, snapshotSupported: false },
   { dependent: "resumeVariants", referenced: "jds", field: "targetJdId", nullable: false, snapshotSupported: false },
   { dependent: "applications", referenced: "jds", field: "jdId", nullable: true, snapshotSupported: true },

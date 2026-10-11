@@ -3,7 +3,7 @@
  * via @jdlens/contract-client, on by default, injectable, and switchable off.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SCHEMA_TITLES } from "@jdlens/contract-client";
+import { SCHEMA_TITLES, CURRENT_SCHEMA_TITLES } from "@jdlens/contract-client";
 import {
   COLLECTION_SCHEMA_TITLES,
   ENTITY_COLLECTION_KEYS,
@@ -29,10 +29,14 @@ afterEach(() => {
 
 describe("contract validation hook", () => {
   it("has a frozen schema title for every business collection", () => {
-    for (const collection of ENTITY_COLLECTION_KEYS) {
+    const legacyCollections = ["resumes", "resumeVariants", "jds", "applications", "applicationEvents", "questions", "selfIntroDrafts", "mockInterviewSessions", "activities", "viewConfigs"] as const;
+    for (const collection of legacyCollections) {
       expect(SCHEMA_TITLES).toContain(COLLECTION_SCHEMA_TITLES[collection]);
     }
-    expect(ENTITY_COLLECTION_KEYS).toHaveLength(10);
+    expect(legacyCollections).toHaveLength(10);
+    expect(CURRENT_SCHEMA_TITLES).toContain(COLLECTION_SCHEMA_TITLES.customResumes);
+    expect(ENTITY_COLLECTION_KEYS).toEqual([...legacyCollections, "customResumes"]);
+    expect(ENTITY_COLLECTION_KEYS).toHaveLength(11);
   });
 
   it("accepts a schema-valid entity", async () => {

@@ -13,7 +13,7 @@
 
 import { COLLECTION_SCHEMA_TITLES } from "@jdlens/domain";
 import type { EntityCollectionKey } from "@jdlens/domain";
-import { validateSchema } from "@jdlens/contract-client";
+import { validateSchema, validateCurrentSchema } from "@jdlens/contract-client";
 
 export interface EntityValidationIssue {
   /** JSON pointer into the entity ("" for the root). */
@@ -34,7 +34,11 @@ export type EntityValidator = (
 /** Default validator backed by the frozen contract's Ajv runtime. */
 export const contractValidator: EntityValidator = (collection, entity) => {
   const title = COLLECTION_SCHEMA_TITLES[collection];
-  const result = validateSchema(title, entity);
+  const version = (entity as { meta?: { schemaVersion?: unknown } } | null)?.meta?.schemaVersion;
+  if (version !== "2.0.0" && version !== "2.1.0" || collection === "customResumes" && version !== "2.1.0") {
+    return [{ path: "/meta/schemaVersion", keyword: "supportedVersion", message: "Unsupported entity schema version" }];
+  }
+  const result = version === "2.0.0" ? validateSchema(title, entity) : validateCurrentSchema(title, entity);
   return result.errors.map((e) => ({ path: e.path, keyword: e.keyword, message: e.message }));
 };
 
