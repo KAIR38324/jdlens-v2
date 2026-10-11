@@ -1,11 +1,37 @@
-# CCR13 Task6 集成审查（进行中）
+# CCR13 Task6 集成审查
 
-2026-10-11，主持/root。状态 REWORK REQUIRED / A01 OPEN；未PASS、未合main。
+2026-10-12（Asia/Shanghai），永久主持/root。**最终候选 PASS / REVIEWED，A01 CLOSED，新增 A/B 各 0；本地主线合并及实际主线回归尚待执行。** 本阶段交付原文组装和正式 Custom 投递，不代表可选 AI 或整个 CCR-13 已完成。
 
-原作者clean最终5a07eb8574b5a29bab022eec8066f3ed22c0308d，受测生产dcb7d612；root组合531fc893、SPEC df5bde47，源码对作者全同。root完整16源码/test diff及DELIVERY已读，独立身份native0（1304源/162旧support中精确2表达式获批例外1，其余161/27renderer-PDF/a289冻结保持）。作者Web四gate真实0/570测试/正常20静态页是候选输入，不能裁决PASS。
+## 身份与边界
 
-独立SPEC S8实际证据登记A01：Custom快照解除并删除后投递rev2；另一公共gateway成功CAS rev3保存公司/备注；Undo rev4静默回写旧body，公司/备注新值丢失、alerts[]。证据测试probes.test.tsx134–141、生产ResumesClient370–382，probe-fourth-results/json/log/exit实际native1。root已独立读取三阶段meta/业务字段/source，不把其余装置失败当新生产缺陷。原作者R1只允许Undo局部生产+自有新回归test+DELIVERY追加；SPEC不实施自己的修复。
+- 原作者独占 `resume-assembly-ui` / `codex/resume-assembly-ui`。首候选 `5a07eb8574b5a29bab022eec8066f3ed22c0308d`；R1 最终 `5afc2da80eefb63877d2c28043c9a6b05d37b6af` clean STOP，生产 `96d3e7bbcbc0ba0c685d59f0df660c7f2437e934`，新测试/受测 `a0d949bf0942e9784a976b5dbd694adf3709190a`。报告只是输入，作者不自裁 A01。
+- 独立 SPEC 最终 `c5a90be56682704e6162e3bbd732f80c2c323251`；fresh QUALITY 最终 `61c52f645ddef07c55940928472ff00134ad82da`；均仅报告、clean STOP，未修改生产或裁决 Task6 PASS。
+- root 独占 `ccr13-assembly-ui-review` / `codex/review-ccr13-assembly-ui`。最终 gate 受测 `d38221c9e233aa123b9c8bdce37dfc51f2763f95`，随后只组合文档至 `1bdf1f88b66df0ada9d36430f80715d9e2df187f`，对受测及作者源码零 diff。root 完整首 16 路径及 R1 三路径 diff、自有 source/raw/实体/报告均已读。
+- 最终独立身份 native 0：1304 既有源，17 个获批 source 变化；162 旧 test/support 中唯一例外是已批准 library list/get 两个 arrow 返回表达式，表达式外所有字节经 LF/CRLF 规范相同、全部断言/fixture/其余 mock 保留；另外 161 物理 SHA 全同，27 renderer/PDF/template 全同，冻结 tree `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`。API、共享包、锁及配置零未批准变化。
 
-root正常候选build实际0/531fc893 stable clean，foreground session29885/3100运行该源；浏览器CLI原ccr13-asset-root合成上下文保留，真实恢复richseed新增2/覆盖0/跳过5、原实体保持。母版入口真实可达，draft99a5de09-a2ed-4709-ac9b-c693b119ae97；12卡/全部类别/隐藏显式选择/默认9卡；1280x800、768x1024、390x844首屏生成按钮可见、横溢false，三图已实际视觉读；真实键盘名称Tab→来源select通过。上述为同一有限输入候选证据，非完整AS/AI/PDF验收。root本树temp/ccr13-assembly-ui-review/output/playwright/assembly-flow各原log/native.exit/json、三图及来源复制SHA保全。
+## A01 的独立关闭
 
-正在继续原文7卡生成/同task恢复/零AI离线和真实UI ZIP实体比对；finite源审已完成，无cache全仓、fresh QUALITY、实际main回归NOT RUN。Tasks1–5 CLOSED不重审，Tasks7–9等待Task6通过；全部新功能未完成。
+首 SPEC S8 原件实际 native 1：Custom 快照解除删除使投递 rev2，另一 public gateway 成功保存公司/备注 rev3，Undo 以最新 meta 回写旧 body rev4，静默丢掉新业务字段且 alerts=[]。原 source/raw/三阶段实体保全，root 登记后只有原生产作者实施修复。
+
+R1 固定删除产生的 expected revision；后续编辑、重建或新关联使 CAS 拒绝旧 body，已恢复资产时持久提示“资产已恢复 / 关联冲突 / 手动重新关联”。作者 red 真实 1、普通 Undo 通过，新 test red-green SHA `71c7edaa28ae618846b5a5bfc764e948edbbac36fbe99e368587ac3cb8d2036d` 相同；targeted green 三文件 17 通过。独立 SPEC 六有限直接主题 native 0：原公司/备注、新全部业务字段及新 Custom 引用、正常 Custom、旧 Variant、母版级联，以及 read→update 中途另一连接 CAS。root 重新核三组整实体赢家（含 meta/引用）全等；四 Web gate 真实 0 / 572 / 20，仅补逐 gate before 身份时重跑同源四 gate，未重启原八主题。
+
+fresh QUALITY 三有限主题符合、新 A/B=0：真实 post-write TX 取消和确认离开实际 abort 后零 Custom/索引/零 Saved；QuotaExceededError rollback 后同 task/result/input/snapshot 重试，dispose 后迟到完成不覆盖 fresh 后编辑完整赢家；无来源/部分方向草稿恢复诚实，同名两份仅技能原文、fetch=0。首 Q2/Q3 通过，首 Q1 索引字段装置失败保留，仅 entityKey 修正后定向 Q1 两分支 0，另两 filtered 不冒作一次全三例绿。独立 lint 6.938s/type 10.715s 均 0；身份首次 trim 丢末 LF 装置失败保留，精确读字节修正 0。root 完整报告/source 差异/raw 已读，38 工件 SHA/长度独立重算全部一致，manifest SHA `ebbec96fb6e7a548686a98ac271499109694c83425e60753e9bf0d2dac653475`。
+
+## root 实际门禁与浏览器
+
+最终固定 clean d382 / 作者 5afc 同源 `r1-final-gates` native 0：contracts **76.038s** → `TURBO_FORCE=true pnpm run check` **419.122s** → 独立 identity 0。五 phase **9/16/17/9/8 全部 0 cache**，domain 276、Web **55 文件 572 测试**、四正常 build / **20 静态页**，HEAD stable clean。summary 独立 0；其后仅文档组合并再次严格 identity 0，没有拿作者 gate 或缓存结果充当 root gate。
+
+root foreground 3100 正常 build、headless CLI `ccr13-asset-root`，仅本轮合成 DB。首 facts source 等于首作者，最终 R1 source 等于 5afc；未运行付费 Provider，未读取个人数据或秘密。
+
+1. 真实 UI 恢复 rich seed 新增 2 / 覆盖 0 / 跳过 5；母版入口、九组十二卡、默认九卡和 hidden 显式选择，1280×800 / 768×1024 / 390×844 首屏生成可见、横溢 false；三图已视觉读，名称 Tab→来源 select。真实同 task 刷新恢复，七张不同类别整卡按原文生成并 Saved，Custom `1c7e7564-8faa-44f2-a23b-df1fb7ea760e`。预声明 expected SHA `683bf448d47729157cd739d4ae200768d3fabdd451746938db7f32618a806eda`；真实 UI first ZIP SHA `d6e3f1ca5802d51de127b209196a150f890e38d1285ba1fe730fc003a04cda01`，公开 inspect schema/hash/graph 及独立整正文/来源 snapshot/所有原实体比对 0，仅一个新 Custom、无方向、五未选 marker 无混入。
+2. 头部新建入口空草稿，同名另 task/result，仅技能母版 `999ed18b-c4a8-45d7-a229-a1652beee6a6`，完整销售方向只作 label。**真实 setOffline / navigator.onLine=false 后原文生成成功**，Custom `d714e037-5be6-4bf4-a5d9-1bc6a1e73089`；恢复 online。真实 second ZIP SHA `fa5a430337185ad66af042bf6257a558bc71e8a0a03e71c257f2829640135635` 对预声明 expected `838cb03b7016d365c987ce01e171cd54b2ed5bcb959793b3d112391eebd57668` 比对 0，仅新独立同名资产、方向 label 相等、整正文与来源原文全等，原八实体全同。首次 offline CLI034 函数语法 1 未产生 side effect，第一份事实上在线，不冒记为 offline。
+3. 最终 source 下实际 UI 新建投递 `e4beeffc-08b8-4ad1-a35b-a0a2b1d94c05` 关联七卡 Custom，完整展开原七 marker。真实另一个 tab：删除后显示已删除并完整保存七卡历史快照；新公司、新备注各真实保存，再改为另一份 live Custom。CLI119 单个 UI 函数在撤销按钮 8s 期限内 **5250ms** 点击 Undo，总 **7583ms**，无冻结时钟或隐式 DB 读写；资产恢复、持久关联冲突提示明确。实际 UI 三 ZIP `d5f5ae34ae6a824b90516520c0b1e424d5efc9f2d0ccee6463cd39dfa4a95854` / `5e6dd52157ec1b9c964045b08608b335562d3d7ae51217dd140da1a0a9541879` / `94dda8dbeb6459672c8ade166ab6be8024d15477aacfa17404944b575897378f` 对预声明 `250fcaaf07b74c54a348a2a797b050f0aa45b8c12a14212e1fc6cd6e7565488a` 比对 native 0：peer **rev5 整实体包含 meta 全等**、新引用保持、七卡资产完整业务 body 恢复、其他业务实体全同。新投递 UI shared-query 因两次显式 reload，view meta 精确 rev3→5，全部设置未改且 Undo 前后完整 view 全等；不虚称此配置 metadata 从未更新。
+4. 七卡资产实际 A4 预览 **1 页**，CLI126 真实导出 PDF SHA `dd37dce8f8f903ababbfc8800dd83f5938e822b7c6c91c840f70f5eddff93d71`，PDF **1 页 / 595.28×841.89pt**，七所选 marker 各一次、summary 一次、预声明五未选 marker 均无，Poppler 实际渲染一页并已视觉读，全部七段可见、无裁切/重叠。CLI125 console 实际 **0 errors / 3 warnings**，不冒记零 warning。完整十五模板/三视口新 AS 矩阵属于 Task9，尚未运行。
+
+有限装置失败均保全：085 手机详情遮挡导航时点击 timeout，正常可见关闭详情后导航成功；090 错 CLI command 1 无 side effect；099 备注 blur 未完即 link 引发诚实 CAS 未保存提示，未到 Undo，原 native 1 和页面证据保留；通过真实 UI 合并恢复仅此合成资产/投递后，明确等字段保存再 link 的119成功。ZIP 首 runner 缺 tsx、首次 comparator 把正式 nullable resumeVariantId 的 null 错写 undefined，原 source/raw/exit 保留；修正到正式 null，精确单列新增 UI view meta 两次变化，不弱化项目测试/原断言。PDF CLI123 只打开导出确认框未按“开始导出”，因此无下载 timeout1；实际确认后126成功，未提高 timeout/性能预算。
+
+所有原件：root `temp/ccr13-assembly-ui-review/`，门禁 `r1-final-gates/`，browser `output/playwright/assembly-flow/`，原作者 R1 按 SHA 复制 `a01-author-r1/`，SPEC/QUALITY 各独占树 ignored evidence。上述是有限阶段实证，未重复计为独立完整 AS 案例。
+
+## 裁决与下一步
+
+root 根据完整源码、独立两复审、无缓存全仓及实际多 tab 阴性/原文/PDF/ZIP，关闭已登记 A01，裁决 Task6 **PASS / REVIEWED**。只有其后本地 no-ff 合 main，再跑真正 main contracts→完整无 cache gate→关键新建原文/恢复/页面闭环，才能声明首批 facts 页面可试用；当前 main 回归 **NOT RUN**。Tasks1–5 CLOSED 不重审，Task7 依赖实际 Task6 main 接受，Tasks8–9 后续按顺序。没有 push、部署、Release、付费 Provider 或全新功能完成的授权/结论。
