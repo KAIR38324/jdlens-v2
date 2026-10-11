@@ -79,6 +79,8 @@ Task4作者58a11c88已completed，唯一树C:/Users/KAIR/.codex/worktrees/resume
 
 本轮继续核 main d4e0c95 clean及35树，作者running/允许域已有未提交修改，其余复审树clean，三历史dirty不动。root读实际baseline-red.log的4项Vitest red与新测试，尾随runner“vitest not found”独立记为命令包装问题，未冒充生产失败/最终退出证明。现V1 baseline只证明各表/index/arbitrary row字节保全，已要求作者补合法旧实体关系升级证据；未裁决候选A/PASS。root ignored review树准备run-gates.ps1和verify-identity.mjs（仅语法检查0，未执行候选门禁）；SPEC/QUALITY仍未启动。
 
+作者首轮4项新core-green-attempt.log/.exit已由root读取，实际exit0，仅程序层结果。随后local-data包160项149绿/11红日志/exit1已核：8项合法新增版本/集合差异，3项旧backup检查生产回归由作者保留旧断言修。root有限授权六旧local-data测试补强，精确范围/旧SHA见CCR13-DATA-ASSERTION-UPGRADE-APPROVAL.md，需完整diff再核新SHA；不授权其他旧断言、不算Task4验收。fresh只latest v2/from0，真实V1升级另保留旧checkpoint并验v2/from1。作者继续事务故障/取消/合法旧图/Custom备份闭环，不依赖用户再启动。
+
 Task5–9仅PREPARED/NOT STARTED。root最终Task9三viewport/15模板真实多页PDF/axe/减动效/原性能/旧181+新增、完整AS01–20、串行contracts→无cache全仓→build:e2e/完整浏览器→最后正常build/clean才LOCAL TRIAL READY。Task9独立作者只三新增e2e/报告，trace root只读，生产问题返原作者，不弱化旧断言/skip/budget。Synthetic Mock/intercept、真实Fastify+Provider stub、真实付费Provider边界照实。
 
 ## 5. 运行、已关闭事项和历史
