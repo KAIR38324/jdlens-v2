@@ -5,8 +5,9 @@ import { PageSkeleton } from "../../../../_components/PageSkeleton";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import type { LayoutIssue, Resume } from "@jdlens/contract-client/generated";
+import type { LayoutIssue } from "@jdlens/contract-client/generated";
 import { analyzeLayout, summarizeLayoutIssues } from "@jdlens/domain";
+import { loadResumeAsset, recordResumeAssetExport, type ResumeAsset, type ResumeAssetData } from "../../../_lib/resume-asset";
 import { getBusinessGateway } from "../../../../_lib/runtime";
 import {
   TEMPLATES,
@@ -49,7 +50,9 @@ export function PreviewClient() {
   const id = params.id;
   const gatewayRef = useRef(getBusinessGateway());
 
-  const [resume, setResume] = useState<Resume | null>(null);
+  const assetRef = useRef<ResumeAsset | null>(null);
+  const [exportRecordError, setExportRecordError] = useState<string | null>(null);
+  const [resume, setResume] = useState<ResumeAssetData | null>(null);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "not-found" | "error">("loading");
   const [zoom, setZoom] = useState<Zoom>("fit");
   const [densityMode, setDensityMode] = useState<DensityMode>("auto");
@@ -69,16 +72,21 @@ export function PreviewClient() {
 
   useEffect(() => {
     let cancelled = false;
-    // M3（F09）：预览同时服务母版与定向变体——两个集合共用同一渲染模型。
+    assetRef.current = null;
+    setResume(null);
+    setLoadState("loading");
+    setPreviewTemplateId(null);
+    setPreviewPaper(null);
+    setExportRecordError(null);
+    // All three collections share the same render model and PDF path.
     void (async () => {
       try {
-        const entity =
-          (await gatewayRef.current.get("resumes", id)) ??
-          (await gatewayRef.current.get("resumeVariants", id));
+        const entity = await loadResumeAsset(gatewayRef.current, id);
         if (cancelled) return;
         if (!entity) setLoadState("not-found");
         else {
-          setResume(entity as unknown as Resume);
+          assetRef.current = entity;
+          setResume(entity.entity);
           setLoadState("ready");
         }
       } catch {
@@ -176,24 +184,26 @@ export function PreviewClient() {
 
   // 打开导出对话框：预填安全默认文件名（定向变体尽力取 JD 公司名）。
   const openExport = () => {
-    if (!resume) return;
+    const asset = assetRef.current;
+    if (!resume || !asset) return;
     setExportError(null);
     const base = {
       fullName: resume.content.basics.fullName,
-      targetRole: (resume as { targetRoles?: string[] }).targetRoles?.[0],
+      targetRole: asset.kind === "master" ? asset.entity.targetRoles[0] : asset.kind === "custom" ? asset.entity.direction?.role : undefined,
     };
     setFileName(defaultExportFileName(base));
     setExportOpen(true);
-    const targetJdId = (resume as { targetJdId?: string }).targetJdId;
+    const targetJdId = asset.kind === "variant" ? asset.entity.targetJdId : undefined;
     if (targetJdId) {
       void gatewayRef.current
         .get("jds", targetJdId)
         .then((jd) => {
-          const company = (jd as { company?: string } | null)?.company;
+          if (assetRef.current !== asset) return;
+          const company = jd?.company;
           if (company) {
             setFileName((current) =>
               current === defaultExportFileName(base)
-                ? defaultExportFileName({ ...base, company })
+                ? defaultExportFileName({ ...base, targetRole: jd?.title, company })
                 : current,
             );
           }
@@ -204,8 +214,10 @@ export function PreviewClient() {
 
   // 浏览器端生成真实 PDF：本地字体子集嵌入，导出失败不清空任何状态。
   const runExport = async () => {
-    if (!resume || !model || !presentation) return;
+    const asset = assetRef.current;
+    if (!resume || !model || !presentation || !asset) return;
     setExporting(true);
+    setExportRecordError(null);
     setExportError(null);
     try {
       const { generateResumePdf, downloadPdf } = await import("../../../../_lib/pdf/export");
@@ -215,6 +227,16 @@ export function PreviewClient() {
       });
       downloadPdf(bytes, finalizeExportFileName(fileName, resume.name || "resume"));
       setExportOpen(false);
+      try {
+        const recorded = await recordResumeAssetExport(gatewayRef.current, asset, new Date().toISOString());
+        if (assetRef.current === asset && recorded && recorded.status !== "ok") {
+          setExportRecordError("PDF 已下载，但导出记录未保存。另一标签的内容不会被覆盖，请重新载入后重试导出。");
+        } else if (assetRef.current === asset && recorded?.status === "ok") {
+          setResume(recorded.entity);
+        }
+      } catch {
+        if (assetRef.current === asset) setExportRecordError("PDF 已下载，但导出记录保存失败。简历内容仍保留，请稍后重试。");
+      }
     } catch (cause) {
       setExportError(cause instanceof Error ? cause.message : "PDF 生成失败，请重试。");
     } finally {
@@ -444,6 +466,8 @@ export function PreviewClient() {
           )}
         </aside>
       </div>
+
+      {exportRecordError ? <p className="jd-alert" data-tone="warning" role="status">{exportRecordError}</p> : null}
 
       <Dialog
         open={exportOpen}

@@ -1,8 +1,10 @@
 "use client";
 
+import type { ResumeAssetData } from "../../../_lib/resume-asset";
+
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import type { LayoutIssue, Resume } from "@jdlens/contract-client/generated";
+import type { LayoutIssue } from "@jdlens/contract-client/generated";
 import { analyzeLayout, createPaperCommand, createTemplateCommand, summarizeLayoutIssues } from "@jdlens/domain";
 import type { RevisionConflict } from "@jdlens/local-data";
 import { atsRiskNotice, getTemplate, resolveTemplateId, templateMetaLine, TEMPLATES } from "../../../../_lib/templates";
@@ -47,7 +49,7 @@ export function EditorWorkbench({
   onReloadStored,
 }: {
   id: string;
-  draft: Resume;
+  draft: ResumeAssetData;
   saveState: SaveState;
   actions: EditorActions;
   onRetrySave: () => void;
@@ -57,7 +59,7 @@ export function EditorWorkbench({
   redoLabel?: string;
   onUndo: () => void;
   onRedo: () => void;
-  conflict: { conflict: RevisionConflict; stored: Resume } | null;
+  conflict: { conflict: RevisionConflict; stored: ResumeAssetData } | null;
   showDiff: boolean;
   onToggleDiff: () => void;
   diffLines: string[];

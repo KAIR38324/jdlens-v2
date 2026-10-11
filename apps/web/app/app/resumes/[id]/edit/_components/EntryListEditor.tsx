@@ -1,7 +1,9 @@
 "use client";
 
+import type { ResumeAssetData } from "../../../_lib/resume-asset";
+
 import type { ResumeContent } from "@jdlens/contract-client/generated";
-import type { EditorCommand } from "@jdlens/domain";
+import type { EditorCommand, EditorDocument } from "@jdlens/domain";
 import { createReorderCommand } from "@jdlens/domain";
 import { inputClassName } from "../../../../_components/Field";
 import { PartialDateInput } from "../../../new/_components/PartialDateInput";
@@ -23,8 +25,8 @@ type EntryArrayKey =
 
 type Entry = ResumeContent["work"][number];
 
-export interface EditorActions {
-  runCommand: (command: EditorCommand) => void;
+export interface EditorActions<T extends EditorDocument = ResumeAssetData> {
+  runCommand: (command: EditorCommand<T>) => void;
   editField: (path: string, value: unknown) => void;
   commitField: (path: string, previous: unknown, next: unknown) => void;
 }

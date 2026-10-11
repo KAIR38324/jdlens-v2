@@ -1,4 +1,5 @@
-import type { Resume, ResumeContent } from "@jdlens/contract-client/generated";
+import type { ResumeEditableContent } from "../../../_lib/resume-asset";
+import type { ResumeContent } from "@jdlens/contract-client/generated";
 import { defaultSectionOrder } from "@jdlens/domain";
 
 export type EntryArrayKey =
@@ -40,7 +41,7 @@ export interface EditorSection {
  * from presentation.sectionOrder. Missing legacy keys are appended only as a
  * rendering fallback; actions still update the persisted presentation model.
  */
-export function resolveEditorSections(resume: Resume): EditorSection[] {
+export function resolveEditorSections(resume: ResumeEditableContent): EditorSection[] {
   const canonical = defaultSectionOrder(resume.content);
   const declared = resume.presentation.sectionOrder;
   const ordered = [
