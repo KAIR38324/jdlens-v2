@@ -83,3 +83,41 @@
 NOT RUN：root `pnpm run check`、contracts generate/全前置矩阵、真实三视口/键盘/辅助技术/导航生命周期/bfcache、真实浏览器跨标签、PDF/ZIP、API 服务/端到端。Web 没有独立 `test:contract` script；本轮完成明确派工的 Web 四 gate，不代替 root 集成门禁。未新增 B；作者已报告的外围 B 未作为本轮新增阻塞。
 
 只提交本报告，保持 source 与作者首候选同一，提交后 clean STOP。下一轮仅在 root 明确组合精确返工候选后针对 A01 与直接回归复核；本 reviewer 不更新主仓 operational record、不合并、不推送、不启动 Task7。
+
+## R1：A01 独立定向复核（2026-10-11）
+
+**本次登记项及直接回归证据符合；root 最终集成裁决待执行。** 上文首审 CHANGES_REQUIRED/A01 OPEN 是原候选历史，不覆盖首红、不将本附录记作整体 Task6 PASS。遵循主仓 ASSIGNED `CCR13-ASSEMBLY-UI-SPEC-RECHECK-R1-PROMPT.md`、`CCR13-ASSEMBLY-UI-REWORK-PROMPT-R1.md`，完整读作者 R1 DELIVERY、精确三路径 diff、AGENTS/handbook/主仓当前状态及原 SPEC 报告后，仅执行登记项和直接回归。
+
+受测 clean 组合 HEAD `249f524f1255e3d6905095b2a8c30c6cad45dfd3`，仍在本报告的同一独占树/分支；root 显式组合作者 R1 `5afc2da80eefb63877d2c28043c9a6b05d37b6af`，生产修复 `96d3e7bbcbc0ba0c685d59f0df660c7f2437e934`、作者新两主题 `a0d949bf0942e9784a976b5dbd694adf3709190a`。本 reviewer 未修改生产或任何项目测试；原八个独立主题没有重启。
+
+`ResumesClient.tsx:377–406` 改用删除产生的固定 expected revision（原 undo payload revision + 1），读取后发生的 CAS 竞争仍使用该固定值。新 revision、重新建立或已删除的关联被安全拒绝；资产已恢复时持久 alert 明确说明部分完成、关联冲突及手动重新关联。没有以读取到的新 meta 授权旧 body 回写。仅在该删除产生的 revision 未被后续修改时恢复旧业务体。
+
+独立命令 `pnpm.cmd --filter @jdlens/web exec vitest run --config ../../temp/ccr13-assembly-ui-spec/r1/probe.config.mts`，一次 native 0 / **6 passed**，实际 10.468 秒，UTC `2026-10-11T15:46:06.0090311Z` 至 `2026-10-11T15:46:16.4839087Z`。真实 ResumesClient/ToastProvider、两个同名数据库的公共 gateway、Dexie/fake-indexeddb；仅 thumbnail 替身。没有浏览器、PDF、Next route mock 或生产修复。完整首执行源码/config/raw/native/时间/HEAD/status 与所有阶段实体在 `r1/first.source.tsx`、`first.config.mts`、`first.log/.exit/.json`、`results-first.json`。
+
+| 固定定向输入 | 真实结果与保留的断言 |
+| --- | --- |
+| R1-1 原 S8：快照删除后 peer 成功保存原精确新公司/备注，再 Undo | rev1→2→peer ok rev3，Undo 后仍 rev3；原两字符串断言及**完整 after 深等 peerSaved（含 meta 和 live 引用）**通过。Custom 实际恢复，alert 持续显示“资产已恢复”“撤销关联冲突”“手动重新关联” |
+| R1-2 同语义直接分支：peer 改公司/备注/岗位/地点/优先级/标签/customFields/联系人，并关联另一 Custom | 原 Custom 恢复；最新整个投递实体仍与 peerSaved 深等，新 Custom ID `6847b165-e70d-4dcf-9257-bec20047ac10` 保持，Variant=null，仍 rev3，明确 partial-Undo conflict |
+| R1-3 无后续编辑的普通 Custom Undo | 投递 rev1→detach rev2→Undo rev3，原完整业务体、历史快照和 live 引用恢复；Custom 原完整业务体恢复，无 alert。只在恢复比较中替换实体 top-level meta 为原 meta，revision 单独断言 |
+| R1-4 直接旧 Variant snapshot-delete Undo | 原投递完整业务体/Variant live 关联、Variant 内容恢复，rev2→3；母版完整实体未改变，无 alert |
+| R1-5 直接旧母版 cascade-delete Undo | 母版、Variant、Custom、投递四实体有限图实际全删后全恢复，各原完整业务体/ID/关联保持，无 alert；不扩旧 CRUD 矩阵 |
+| R1-6 Undo 已读 rev2、调用 update 前 peer 实际 CAS 新全字段到 rev3 | wrapper 只插入真实 peer CAS，再调用真实原 gateway.update；提交 expectedRevision 固定为 2，实际冲突；完整 rev3 winner 深等、原新公司/备注保持，资产恢复与手动关联 alert 可见 |
+
+R1-1/2/6 没有替换 meta 或删字段来比较赢家，也没有只检查 revision；原公司/备注保护断言保留。安全拒绝的等待以持久 alert 和资产恢复结束，不把未重新关联误报为超时。三个普通恢复用例仍断言原完整业务体及正确新 revision。作者 R1 两主题与本 reviewer 六个有限直接输入分开，不累加重复执行为新案例。
+
+独立 Web 四门禁最终全部 native 0，正常 `next build --webpack`，同一受测 clean HEAD。完整收据 UTC `2026-10-11T15:48:26.3560422Z` 至 `2026-10-11T15:50:02.8828532Z`（精确各步以 JSON 为准）。
+
+| 命令（本树根） | native exit | 结果 | 秒 |
+| --- | --- | --- | --- |
+| `pnpm.cmd --filter @jdlens/web run lint` | 0 | ESLint | 5.050 |
+| `pnpm.cmd --filter @jdlens/web run typecheck` | 0 | tsc | 4.141 |
+| `pnpm.cmd --filter @jdlens/web run test` | 0 | 55 files / 572 passed | 36.027 |
+| `pnpm.cmd --filter @jdlens/web run build` | 0 | 20/20，assemble dynamic | 50.155 |
+
+`r1/web-gates-exact/` 每步含独立开始/结束 HEAD/status、UTC、原 log/native.exit，均为 249f524f clean。首轮 `r1/web-gates/` 四 native 0（5.115/10.820/39.559/54.714 秒）完整保留；因旧 wrapper 仅整体开始及逐步结束身份，补全收据时再次串行执行同四命令，没有改源、改配置或重跑行为探针；不冒称首轮已有每步独立 before 收据。
+
+边界脚本 `r1/identity.mjs` / `boundary.mjs` native 0：R1 对原作者首候选精确三个路径（Undo production、新两主题 test、DELIVERY 追加），本树 source 与 root 配置对作者 R1 零 diff；原三个自有测试/16 主题无 diff。1304 基线 source 逐路径核查仅允许六处已有文件变更及十一新增路径；获批两个旧 double 表达式例外未扩大，另外 161 旧 support、27 renderer/PDF、冻结 tree a289 保持；原 SPEC 报告逐字保持为本附录之前的前缀。
+
+**单一证据元数据例外：** 原首审 manifest 在同步输出时把 `evidence-summary.log` 的已打开空文件记成 SHA `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`；随后真实 log 写入的 SHA 为 `75b7db888b7cf689125c8c3ae7a986c75066c9317d6616bd121519161f338546`。首 manifest/log 原件均不改。独立核该 log 的完整 JSON 与原 `evidence-summary.json` 深等；其他 **68** 个原 manifest artifact SHA 全部保持，原 S8 source/results/log/native 首红保持。`r1/boundary-first.source.mjs`、`boundary-first.log/.exit` 保留该核验首次 native 1；只精确单列这条自输出 manifest 装置例外后的 `boundary-second` native 0，未改生产/探针断言、未重跑门禁或再捕获首证据。当前 R1 证据 SHA 单列于 `r1/evidence-manifest.json`。
+
+NOT RUN 不变：root check、contracts generate/前置全矩阵、真实浏览器/跨标签/三视口/键盘/生命周期、PDF/ZIP、服务/API/Task7。只追加本报告，提交后核 production 对作者及对受测 HEAD 零 diff、仅报告提交、clean 精确身份后 STOP；A01 和 Task6 的最终关闭由 root 裁决。
