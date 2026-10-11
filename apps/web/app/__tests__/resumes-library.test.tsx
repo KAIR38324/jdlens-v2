@@ -57,9 +57,9 @@ function makeResume(name: string, overrides: Partial<Resume> = {}): Resume {
 vi.mock("../app/_lib/runtime", () => {
   const gateway = {
     list: async (collection: string) =>
-      collection === "resumes" ? [...stubs.resumes.values()] : [...stubs.variants.values()],
+      collection === "resumes" ? [...stubs.resumes.values()] : collection === "resumeVariants" ? [...stubs.variants.values()] : [],
     get: async (collection: string, id: string) =>
-      (collection === "resumes" ? stubs.resumes : stubs.variants).get(id),
+      collection === "resumes" ? stubs.resumes.get(id) : collection === "resumeVariants" ? stubs.variants.get(id) : undefined,
     create: async (collection: string, entity: Resume | ResumeVariant) => {
       const store = (collection === "resumes" ? stubs.resumes : stubs.variants) as Map<
         string,

@@ -22,6 +22,7 @@ import type {
   ResumeVariant,
   ViewConfig,
 } from "@jdlens/contract-client/generated";
+import type { CustomResume } from "@jdlens/contract-client/generated/current";
 import type { BusinessGateway } from "@jdlens/local-data";
 import {
   APPLICATION_STATUS_LABELS,
@@ -65,6 +66,8 @@ import { ApplicationCreateDialog } from "./ApplicationCreateDialog";
 import { CustomFieldsDialog } from "./CustomFieldsDialog";
 import { RemindersDialog } from "./RemindersDialog";
 import { NextStepDialog } from "./NextStepDialog";
+import { checkedCustomResume } from "../../resumes/_lib/custom-resume";
+import { selectApplicationResume } from "../_lib/resume-reference";
 
 /** 四个视图共用的投递命令路径；所有写操作都经 CAS，冲突如实提示。 */
 export interface ApplicationCommandApi {
@@ -83,6 +86,7 @@ export interface ApplicationCommandApi {
   batchAddTag(apps: Application[], tag: string): Promise<void>;
   batchSetArchived(apps: Application[], archived: boolean): Promise<void>;
   requestBatchDelete(apps: Application[]): void;
+  linkResume?(app: Application, kind: "custom" | "variant" | "none", id: string): Promise<boolean>;
 }
 
 const SAVE_DEBOUNCE_MS = 600;
@@ -104,6 +108,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   const [events, setEvents] = useState<ApplicationEvent[]>([]);
   const [jds, setJds] = useState<JD[]>([]);
   const [variants, setVariants] = useState<ResumeVariant[]>([]);
+  const [customs, setCustoms] = useState<CustomResume[]>([]);
   const [query, setQuery] = useState<ApplicationQuery>(EMPTY_APPLICATION_QUERY);
   const [defs, setDefs] = useState<CustomFieldDef[]>([]);
   const [rows, setRows] = useState<Record<string, ViewConfig>>({});
@@ -198,18 +203,20 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   const reload = useCallback(async () => {
     setLoadError(null);
     try {
-      const [appList, eventList, jdList, variantList, configList] = await Promise.all([
+      const [appList, eventList, jdList, variantList, configList, customList] = await Promise.all([
         gateway.list("applications"),
         gateway.list("applicationEvents"),
         gateway.list("jds"),
         gateway.list("resumeVariants"),
         gateway.list("viewConfigs"),
+        gateway.list("customResumes"),
       ]);
       const now = new Date().toISOString();
       setApplications(appList as unknown as Application[]);
       setEvents(eventList as unknown as ApplicationEvent[]);
       setJds(jdList as unknown as JD[]);
       setVariants(variantList as unknown as ResumeVariant[]);
+      setCustoms(customList.map(checkedCustomResume));
       setNowTick(now);
 
       const scoped = (configList as unknown as ViewConfig[]).filter((row) => row.scope === "applications");
@@ -679,9 +686,11 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   // ------------------------------------------------------------------
 
   const createApp = useCallback(
-    async (input: CreateApplicationInput): Promise<string | null> => {
+    async (input: CreateApplicationInput, customId?: string): Promise<string | null> => {
       const now = new Date().toISOString();
-      const { application, event } = createApplication(input, now);
+      const created = createApplication(input, now);
+      const application = customId ? await selectApplicationResume(gateway, created.application, "custom", customId, now) : created.application;
+      const event = created.event;
       const result = await gateway.createApplicationWithEvent(application as never, event as never);
       if (result.status === "exists") {
         toast({ message: "创建失败：记录已存在，请重试", tone: "danger" });
@@ -699,6 +708,13 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
     },
     [gateway, toast, openDetail],
   );
+  const linkResume = useCallback<NonNullable<ApplicationCommandApi["linkResume"]>>(async (app, kind, id) => {
+    const next = await selectApplicationResume(gateway, app, kind, id, new Date().toISOString());
+    const saved = await saveWithEvent(next, app.meta.revision, null);
+    if (saved.status !== "ok") { conflictToast(); return false; }
+    setApplications(current => current.map(item => item.meta.id === app.meta.id ? saved.entity : item));
+    bumpNow(); return true;
+  }, [gateway, saveWithEvent, conflictToast]);
 
   /** 删除自定义字段：先把该键从所有投递上剥离（逐条 CAS，诚实 X/Y），再移除定义。 */
   const deleteCustomField = useCallback(
@@ -734,6 +750,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
     () => ({
       changeStatus,
       updateFields,
+      linkResume,
       addEvent,
       setNextStep,
       clearNextStep: clearNextStepAction,
@@ -747,6 +764,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
     [
       changeStatus,
       updateFields,
+      linkResume,
       addEvent,
       setNextStep,
       clearNextStepAction,
@@ -846,6 +864,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
           defs={defs}
           jds={jds}
           variants={variants}
+          customs={customs}
           api={api}
           onClose={closeDetail}
         />
@@ -855,6 +874,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
         open={createOpen}
         jds={jds}
         variants={variants}
+        customs={customs}
         prefillJdId={prefillJdId}
         onClose={() => {
           setCreateOpen(false);

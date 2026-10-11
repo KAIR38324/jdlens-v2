@@ -8,7 +8,8 @@ import type {
   Resume,
   ResumeContent,
   ResumeVariant,
-} from "@jdlens/contract-client/generated";
+  CustomResume,
+} from "@jdlens/contract-client/generated/current";
 import {
   buildDependencyGraph,
   computeCompleteness,
@@ -20,6 +21,7 @@ import type {
   BusinessGateway,
   EntityCollectionKey,
   GraphDeleteDependentSpec,
+  GraphDeleteUndoEntry,
 } from "@jdlens/local-data";
 import { getBusinessGateway } from "../../_lib/runtime";
 import { getTemplate } from "../../_lib/templates";
@@ -28,15 +30,15 @@ import { Field, inputClassName } from "../../_components/Field";
 import { ResumeThumbnail } from "../../_components/ResumeThumbnail";
 import { useToast } from "../../_components/Toast";
 import { readLibraryView, rememberLibraryView, type ResumeLibraryView } from "../_lib/library-view";
+import { checkedCustomResume } from "../_lib/custom-resume";
 
 type Item =
   | { kind: "master"; id: string; name: string; resume: Resume }
-  | { kind: "variant"; id: string; name: string; variant: ResumeVariant };
+  | { kind: "variant"; id: string; name: string; variant: ResumeVariant }
+  | { kind: "custom"; id: string; name: string; custom: CustomResume };
 
-interface DeletedEntry {
-  collection: EntityCollectionKey;
-  entity: Resume | ResumeVariant;
-}
+const itemCollection = (item: Item): EntityCollectionKey => item.kind === "master" ? "resumes" : item.kind === "variant" ? "resumeVariants" : "customResumes";
+const itemEntity = (item: Item) => item.kind === "master" ? item.resume : item.kind === "variant" ? item.variant : item.custom;
 
 interface DeleteTargetState {
   item: Item;
@@ -45,22 +47,27 @@ interface DeleteTargetState {
   revisions: Map<string, number>;
 }
 
-const TYPE_LABEL: Record<Item["kind"], string> = { master: "母版", variant: "定向" };
+const TYPE_LABEL: Record<Item["kind"], string> = { master: "母版", variant: "定向", custom: "自定义" };
 
-export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}) {
+export function ResumesClient({ navigationKey, gateway: injected }: { navigationKey?: string; gateway?: BusinessGateway } = {}) {
   const toast = useToast();
   const gatewayRef = useRef<BusinessGateway | null>(null);
-  const gateway = (gatewayRef.current ??= getBusinessGateway());
+  const gateway = (gatewayRef.current ??= injected ?? getBusinessGateway());
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [resumes, setResumes] = useState<Resume[]>([]);
   const [variants, setVariants] = useState<ResumeVariant[]>([]);
+  const [customs, setCustoms] = useState<CustomResume[]>([]);
+  const [drafts, setDrafts] = useState<Awaited<ReturnType<BusinessGateway["listTaskStates"]>>>([]);
+  const [operationError, setOperationError] = useState<string | null>(null);
+  const [searchRevision, setSearchRevision] = useState(0);
+  const [jdNames, setJdNames] = useState<Map<string, string>>(new Map());
   const initialView = useRef(navigationKey ? readLibraryView(navigationKey) : undefined);
   const [query, setQuery] = useState(initialView.current?.query ?? "");
   const [searchHits, setSearchHits] = useState<Set<string> | null>(null);
   const [searchPending, setSearchPending] = useState(!!initialView.current?.query.trim());
-  const [typeFilter, setTypeFilter] = useState<"all" | "master" | "variant">(initialView.current?.typeFilter ?? "all");
+  const [typeFilter, setTypeFilter] = useState<ResumeLibraryView["typeFilter"]>(initialView.current?.typeFilter ?? "all");
   const [showArchived, setShowArchived] = useState(initialView.current?.showArchived ?? false);
   const restoreScrollRef = useRef(initialView.current?.scrollY);
   const restoreViewRef = useRef(initialView.current);
@@ -109,17 +116,26 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
   const [deleteTarget, setDeleteTarget] = useState<DeleteTargetState | null>(null);
   const [renameTarget, setRenameTarget] = useState<Item | null>(null);
   const [busy, setBusy] = useState(false);
-  const undoRef = useRef<DeletedEntry[]>([]);
 
   const reload = useCallback(async () => {
     setLoadError(null);
     try {
-      const [resumeList, variantList] = await Promise.all([
+      const [resumeList, variantList, customList, tasks] = await Promise.all([
         gateway.list("resumes"),
         gateway.list("resumeVariants"),
+        gateway.list("customResumes"),
+        gateway.listTaskStates?.("assemblyTask") ?? Promise.resolve([]),
       ]);
       setResumes(resumeList as unknown as Resume[]);
       setVariants(variantList as unknown as ResumeVariant[]);
+      const titles = await Promise.all((variantList as unknown as ResumeVariant[]).map(async variant => {
+        const jd = await gateway.get("jds", variant.targetJdId);
+        return [variant.targetJdId, typeof jd?.title === "string" ? jd.title : "（JD已删除）"] as const;
+      }));
+      setJdNames(new Map(titles));
+      setCustoms(customList.map(checkedCustomResume));
+      setDrafts(tasks.filter(task => !["completed", "cancelled"].includes(task.status) && (!task.expiresAt || task.expiresAt > new Date().toISOString())));
+      setSearchRevision(revision => revision + 1);
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "读取本地数据失败");
     } finally {
@@ -144,7 +160,7 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
     const timer = setTimeout(() => {
       void gateway
         .search(trimmed, {
-          collections: ["resumes", "resumeVariants"],
+          collections: ["resumes", "resumeVariants", "customResumes"],
           includeArchived: showArchived,
         })
         .then((hits) => {
@@ -161,7 +177,7 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [query, showArchived, gateway]);
+  }, [query, showArchived, gateway, searchRevision]);
 
   const items = useMemo<Item[]>(() => {
     const all: Item[] = [
@@ -177,28 +193,28 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
         name: variant.name,
         variant,
       })),
+      ...customs.map(custom => ({ kind: "custom" as const, id: custom.meta.id, name: custom.name, custom })),
     ];
     return all
       .filter((item) => (typeFilter === "all" ? true : item.kind === typeFilter))
       .filter((item) => {
-        const archivedAt =
-          item.kind === "master" ? item.resume.meta.archivedAt : item.variant.meta.archivedAt;
+        const archivedAt = itemEntity(item).meta.archivedAt;
         return showArchived ? true : archivedAt === null;
       })
       .filter((item) =>
         searchHits === null
           ? true
-          : searchHits.has(`${item.kind === "master" ? "resumes" : "resumeVariants"}:${item.id}`),
+          : searchHits.has(`${itemCollection(item)}:${item.id}`),
       )
       .sort((a, b) => {
-        const aTime = a.kind === "master" ? a.resume.meta.updatedAt : a.variant.meta.updatedAt;
-        const bTime = b.kind === "master" ? b.resume.meta.updatedAt : b.variant.meta.updatedAt;
+        const aTime = itemEntity(a).meta.updatedAt;
+        const bTime = itemEntity(b).meta.updatedAt;
         return aTime < bTime ? 1 : -1;
       });
-  }, [resumes, variants, typeFilter, showArchived, searchHits]);
+  }, [resumes, variants, customs, typeFilter, showArchived, searchHits]);
 
   const parentName = useCallback(
-    (variant: ResumeVariant): string =>
+    (variant: ResumeVariant | CustomResume): string =>
       resumes.find((resume) => resume.meta.id === variant.parentResumeId)?.name ?? "（母版已删除）",
     [resumes],
   );
@@ -208,10 +224,10 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
   // ------------------------------------------------------------------
 
   const rename = async (item: Item, name: string) => {
-    const collection = item.kind === "master" ? "resumes" : "resumeVariants";
-    const entity = item.kind === "master" ? item.resume : item.variant;
+    const collection = itemCollection(item);
+    const entity = itemEntity(item);
     const result = await gateway.update(collection, { ...entity, name } as never, entity.meta.revision);
-    if (result.status === "conflict") {
+    if (result.status !== "ok") {
       toast({ message: "重命名冲突：这份简历已在别处被修改，请刷新后重试", tone: "danger" });
       return;
     }
@@ -228,24 +244,30 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
       copy.meta.id = crypto.randomUUID();
       copy.completeness = computeCompleteness(copy.content);
       await gateway.create("resumes", copy as never);
-    } else {
+    } else if (item.kind === "variant") {
       const copy = regenerateIds({
         ...structuredClone(item.variant),
         name: `副本 - ${item.variant.name}`,
       }) as unknown as ResumeVariant;
       copy.meta.id = crypto.randomUUID();
       await gateway.create("resumeVariants", copy as never);
+    } else {
+      const copy = structuredClone(item.custom);
+      copy.meta.id = crypto.randomUUID(); copy.resultId = copy.meta.id;
+      copy.name = `副本 - ${copy.name}`.slice(0, 200);
+      const result = await gateway.create("customResumes", checkedCustomResume(copy));
+      if (result.status !== "created") throw new Error("复制未完成，请重试");
     }
     toast({ message: "已复制", tone: "success" });
     await reload();
   };
 
   const setArchived = async (item: Item, archived: boolean) => {
-    const collection = item.kind === "master" ? "resumes" : "resumeVariants";
-    const entity = structuredClone(item.kind === "master" ? item.resume : item.variant);
+    const collection = itemCollection(item);
+    const entity = structuredClone(itemEntity(item));
     entity.meta.archivedAt = archived ? new Date().toISOString() : null;
     const result = await gateway.update(collection, entity as never, entity.meta.revision);
-    if (result.status === "conflict") {
+    if (result.status !== "ok") {
       toast({ message: "操作冲突：这份简历已在别处被修改，请刷新后重试", tone: "danger" });
       return;
     }
@@ -254,7 +276,7 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
   };
 
   const exportJson = (item: Item) => {
-    const entity = item.kind === "master" ? item.resume : item.variant;
+    const entity = itemEntity(item);
     const blob = new Blob([JSON.stringify(entity, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
@@ -270,7 +292,7 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
     // the atomic graph operation.
     const entities = await gateway.exportEntities();
     const graph = buildDependencyGraph(entities);
-    const collection = item.kind === "master" ? "resumes" : "resumeVariants";
+    const collection = itemCollection(item);
     const plan = planDeletion(collection, item.id, graph);
     const revisions = new Map<string, number>();
     for (const collection_ of Object.values(entities)) {
@@ -280,9 +302,6 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
     }
     setDeleteTarget({ item, plan, revisions });
   };
-
-  const itemEntity = (item: Item): Resume | ResumeVariant =>
-    item.kind === "master" ? item.resume : item.variant;
 
   /**
    * M4-FE-B1：删除/解绑是一个图级原子操作（gateway.deleteEntityGraph）。
@@ -296,7 +315,7 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
     const { item, plan, revisions } = deleteTarget;
     setBusy(true);
     try {
-      const collection = item.kind === "master" ? "resumes" : "resumeVariants";
+      const collection = itemCollection(item);
       const targetRevision = revisions.get(item.id) ?? itemEntity(item).meta.revision;
       const specOf = (dependent: DependentImpact): GraphDeleteDependentSpec => ({
         collection: dependent.entityType,
@@ -324,10 +343,7 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
         await reload();
         return;
       }
-      undoRef.current = result.undo.map((entry) => ({
-        collection: entry.collection,
-        entity: entry.entity as unknown as Resume | ResumeVariant,
-      }));
+      const undoEntries: GraphDeleteUndoEntry[] = structuredClone(result.undo);
       setDeleteTarget(null);
       toast({
         message:
@@ -335,8 +351,8 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
             ? "已解除关联并删除"
             : mode === "snapshot"
               ? "已保留资产快照、解除关联并删除"
-              : undoRef.current.length > 1
-                ? `已删除 ${undoRef.current.length} 个实体`
+              : undoEntries.length > 1
+                ? `已删除 ${undoEntries.length} 个实体`
                 : "已删除",
         tone: "success",
         action: {
@@ -346,27 +362,31 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
               // Session undo: re-create the target first so restored FKs never
               // dangle, then re-create deleted dependents / re-attach detached
               // ones (CAS against the current revision).
-              const entries = [...undoRef.current];
-              undoRef.current = [];
-              const targetEntry = entries.find((entry) => entry.collection === collection);
-              if (targetEntry) await gateway.create(targetEntry.collection, targetEntry.entity as never);
-              for (const entry of entries) {
-                if (entry.collection === collection) continue;
+              setOperationError(null);
+              const targetEntry = undoEntries.find(entry => entry.collection === collection && entry.entity.meta.id === item.id);
+              if (targetEntry) {
+                const restored = await gateway.create(targetEntry.collection, targetEntry.entity as never);
+                if (restored.status !== "created") throw new Error("撤销遇到同 ID 资产，请刷新确认后重试");
+              }
+              for (const entry of [...undoEntries].reverse()) {
+                if (entry.collection === collection && entry.entity.meta.id === item.id) continue;
                 const current = (await gateway.get(entry.collection, entry.entity.meta.id)) as
                   | { meta: { id: string; revision: number } }
                   | undefined;
                 if (current) {
-                  await gateway.update(
+                  const restored = await gateway.update(
                     entry.collection,
                     { ...entry.entity, meta: current.meta } as never,
                     current.meta.revision,
                   );
+                  if (restored.status !== "ok") throw new Error("撤销关联遇到版本冲突，请刷新后重试");
                 } else {
-                  await gateway.create(entry.collection, entry.entity as never);
+                  const restored = await gateway.create(entry.collection, entry.entity as never);
+                  if (restored.status !== "created") throw new Error("撤销关联未完成，请刷新确认");
                 }
               }
               await reload();
-            })();
+            })().catch(error => { setOperationError(`撤销未全部完成：${error instanceof Error ? error.message : "本地写入失败"}`); void reload(); });
           },
         },
       });
@@ -396,9 +416,9 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
   // 有意义（snapshotSupported 边 applications←resumeVariants）。
   const hasApplicationDependents =
     deleteTarget !== null &&
-    deleteTarget.item.kind === "variant" &&
+    (deleteTarget.item.kind === "variant" || deleteTarget.item.kind === "custom") &&
     deleteTarget.plan.dependents.some(
-      (dependent) => dependent.entityType === "applications" && dependent.via === "resumeVariantId",
+      (dependent) => dependent.entityType === "applications" && (dependent.via === "resumeVariantId" || dependent.via === "customResumeId"),
     );
 
   // ------------------------------------------------------------------
@@ -429,6 +449,7 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
       <div className="mt-2 flex flex-wrap items-baseline justify-between gap-4">
         <h1 className="font-display text-3xl font-semibold tracking-tight">简历资产库</h1>
         <div className="flex gap-3">
+          <Link href="/app/resumes/assemble" className="jd-btn jd-btn--primary">新建自定义简历</Link>
           <Link href="/app/resumes/import" className="jd-btn jd-btn--secondary">
             导入文件
           </Link>
@@ -437,6 +458,8 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
           </Link>
         </div>
       </div>
+      {operationError && <p className="jd-alert mt-4" role="alert" data-tone="danger">{operationError}</p>}
+      {drafts.length > 0 && <section aria-label="组装草稿" className="mt-4 rounded-[var(--radius)] border border-hairline p-4"><h2 className="font-medium">继续组装草稿</h2><ul className="mt-2 space-y-1">{drafts.map(task => <li key={task.id}><Link className="text-sm underline" href={`/app/resumes/assemble?task=${task.id}`}>{typeof task.payload.name === "string" && task.payload.name.trim() ? task.payload.name : "未命名组装草稿"}</Link></li>)}</ul></section>}
 
       <div className="mt-6 flex flex-wrap items-end gap-3">
         <Field label="搜索">
@@ -462,6 +485,7 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
               <option value="all">全部</option>
               <option value="master">仅母版</option>
               <option value="variant">仅定向</option>
+              <option value="custom">仅自定义</option>
             </select>
           )}
         </Field>
@@ -490,7 +514,7 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
 
       {items.length === 0 ? (
         <div className="mt-10 rounded-[var(--radius)] border border-dashed border-hairline px-6 py-12 text-center">
-          {resumes.length === 0 && variants.length === 0 && !filtersActive ? (
+          {resumes.length === 0 && variants.length === 0 && customs.length === 0 && !filtersActive ? (
             <>
               <p className="font-display text-xl font-semibold">还没有简历</p>
               <p className="mt-2 text-sm text-ink-soft">
@@ -524,13 +548,14 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
             <ResumeCard
               key={`${item.kind}:${item.id}`}
               item={item}
-              parentName={item.kind === "variant" ? parentName(item.variant) : null}
+              parentName={item.kind === "master" ? null : parentName(item.kind === "variant" ? item.variant : item.custom)}
+              jdName={item.kind === "variant" ? jdNames.get(item.variant.targetJdId) ?? "（JD已删除）" : null}
               onRename={() => setRenameTarget(item)}
-              onDuplicate={() => void duplicate(item)}
-              onArchive={() => void setArchived(item, true)}
-              onRestore={() => void setArchived(item, false)}
+              onDuplicate={() => { setOperationError(null); void duplicate(item).catch(error => setOperationError(String(error))); }}
+              onArchive={() => { setOperationError(null); void setArchived(item, true).catch(error => setOperationError(String(error))); }}
+              onRestore={() => { setOperationError(null); void setArchived(item, false).catch(error => setOperationError(String(error))); }}
               onExport={() => exportJson(item)}
-              onDelete={() => void requestDelete(item)}
+              onDelete={() => { setOperationError(null); void requestDelete(item).catch(error => setOperationError(String(error))); }}
             />
           ))}
         </ul>
@@ -628,7 +653,7 @@ export function ResumesClient({ navigationKey }: { navigationKey?: string } = {}
         item={renameTarget}
         onCancel={() => setRenameTarget(null)}
         onRename={(name) => {
-          if (renameTarget) void rename(renameTarget, name);
+          if (renameTarget) { setOperationError(null); void rename(renameTarget, name).catch(error => setOperationError(String(error))); }
           setRenameTarget(null);
         }}
       />
@@ -680,6 +705,7 @@ function regenerateIds<T extends { content: ResumeContent }>(entity: T): T {
 function ResumeCard({
   item,
   parentName,
+  jdName,
   onRename,
   onDuplicate,
   onArchive,
@@ -689,6 +715,7 @@ function ResumeCard({
 }: {
   item: Item;
   parentName: string | null;
+  jdName: string | null;
   onRename: () => void;
   onDuplicate: () => void;
   onArchive: () => void;
@@ -696,10 +723,10 @@ function ResumeCard({
   onExport: () => void;
   onDelete: () => void;
 }) {
-  const entity = item.kind === "master" ? item.resume : item.variant;
+  const entity = itemEntity(item);
   const archived = entity.meta.archivedAt !== null;
   const completeness =
-    item.kind === "master" ? item.resume.completeness : computeCompleteness(item.variant.content);
+    item.kind === "master" ? item.resume.completeness : computeCompleteness(entity.content);
   const template = getTemplate(entity.presentation.templateId);
 
   return (
@@ -714,9 +741,11 @@ function ResumeCard({
             {archived ? <span className="jd-m1-badge">已归档</span> : null}
             <h2 className="truncate font-medium">{item.name || "（未命名）"}</h2>
           </div>
-          {item.kind === "variant" ? (
+          {item.kind !== "master" ? (
             <p className="mt-1 text-xs text-ink-soft">派生自：{parentName}</p>
           ) : null}
+          {item.kind === "variant" && <p className="mt-1 text-xs text-ink-soft">目标 JD：{jdName}</p>}
+          {item.kind === "custom" && <p className="mt-1 text-xs text-ink-soft">{item.custom.direction ? `${item.custom.direction.functionCategory} · ${item.custom.direction.role}${item.custom.direction.industry ? ` · ${item.custom.direction.industry}` : ""}` : "未设置目标方向"} · {item.custom.creationMeta.method === "facts" ? "按原文组装" : "方向改写"} · {item.custom.selection.items.length} 条来源内容</p>}
           <dl className="mt-2 space-y-0.5 text-xs text-ink-soft">
             <div className="flex gap-2">
               <dt>完整度</dt>
@@ -729,7 +758,7 @@ function ResumeCard({
             <div className="flex gap-2">
               <dt>语言 / 纸张</dt>
               <dd>
-                {item.kind === "master" ? item.resume.language : "随母版"} · {entity.presentation.paper}
+                {item.kind === "master" ? item.resume.language : item.kind === "custom" ? item.custom.language : "随母版"} · {entity.presentation.paper}
               </dd>
             </div>
             <div className="flex gap-2">
@@ -740,6 +769,8 @@ function ResumeCard({
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5 border-t border-hairline pt-3">
+        {item.kind === "master" && !archived && <Link href={`/app/resumes/assemble?source=${item.id}`} className="jd-btn jd-btn--secondary px-2 py-1 text-xs">用此母版组装</Link>}
+        <Link href={`/app/resumes/${item.id}/preview`} className="jd-btn jd-btn--secondary px-2 py-1 text-xs">导出 PDF</Link>
         <Link
           href={`/app/resumes/${item.id}/preview`}
           className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
@@ -806,7 +837,7 @@ function RenameDialog({
           <button
             type="button"
             className="jd-btn jd-btn--primary"
-            disabled={name.trim().length === 0}
+            disabled={name.trim().length === 0 || name.trim().length > 200}
             onClick={() => onRename(name.trim())}
           >
             保存
