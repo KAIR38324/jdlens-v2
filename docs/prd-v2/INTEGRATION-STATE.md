@@ -20,7 +20,7 @@
 
 | 树 | 分支后缀 / HEAD | owner状态 |
 | --- | --- | --- |
-| resume-assembly-ui | resume-assembly-ui / 38e9c6ca0c7914baa813641ae85e1dbda2a8125e | fresh Task6作者IN PROGRESS；新assembly-runner.test.ts、assembly-ui.test.tsx、assemble路径未提交，不作PASS |
+| resume-assembly-ui | resume-assembly-ui / e34c3ac67a3f6bd90096f09e6e716d5ccbcc57bd（起点38e9c6c） | fresh Task6作者IN PROGRESS；e34仅获批旧double适配，生产/新测试仍未提交，不作候选PASS |
 | ccr13-assembly-ui-review | review-ccr13-assembly-ui / 64ea824b648f8184f494be0e93019b5ff15e8c75 | root fresh clean；仅准备保护基线与独立验收，无功能候选 |
 | ccr13-assembly-ui-spec | review-ccr13-assembly-ui-spec / 608a939550a05e3c8f323c649d643c3e9b7ff538 | fresh clean；依赖安装完成，尚未派工复审 |
 | ccr13-assembly-ui-quality | review-ccr13-assembly-ui-quality / 608a939550a05e3c8f323c649d643c3e9b7ff538 | fresh clean；依赖安装完成，尚未派工复审 |
@@ -86,6 +86,8 @@ root fresh review managed c109151e已completed/attached，路径C:/Users/KAIR/.c
 fresh SPEC managed a7ff358a和QUALITY managed4ee56543均completed/attached，路径分别ccr13-assembly-ui-spec和ccr13-assembly-ui-quality，独占review-ccr13-assembly-ui-spec/quality，起点608a939。冻结offline install89296实际exit0/30.3s和53422实际exit0/30.8s，均sameHEAD/clean/锁不变，install-after/原始log/native.exit保全。作者已完成全文规格/Next16指南核对，正在构造真实gateway+fake-indexeddb、暂停commit的有限首red；root只读其进度，不共写。现在43树（原39+Task6四树），前置历史树只读。以上是环境准备与开发进度，不是功能候选PASS，SPEC/QUALITY尚未派工。
 
 Task6最新有限进度：作者runner-green-2真实1文件/7主题/native0，root已读最终尾与首red；首runner红是缺实现并曾误跑旧全suite、首组件缺实现/0test装置失败均保全，不报作功能反例案例数。组件作者自报2/3，fixture尚补，仍未独立接受。旧resumes-library.test.tsx:59–62 double把所有非resumes分派variants的问题已root完整读取确认；作者legacy-library-first真实native1/原10例8pass2fail，DOM因正式Custom校验拒绝错误Variant，root完整raw/身份/原测试已读、原件/作者当前/main SHA e82c4d5d一致。root已内部批准仅list/get两个double返回表达式显式resumes/resumeVariants/其他空值分派，10例/全部断言/其他mock/配置原样、生产验证保持；精确CCR13-ASSEMBLY-UI-TEST-DOUBLE-ADAPTATION-APPROVAL.md。作者独占实施并单独test commit，仍需同源定向green与独立复核，不是候选PASS；旧162保护身份对此唯一例外必须单列，不冒报全SHA相同。
+
+获批double适配现单独test commit e34c3ac67a3f6bd90096f09e6e716d5ccbcc57bd，仅2增2删。root完整diff/green raw/native0/原10例10pass已读；首受测ResumesClient93493936及custom-resumeB508CC3C原件已复制本树，独立SHA复算与red/green两生产SHA全等。root仅两arrow返回表达式AST/其他全部测试bytes（仅归一换行）验证native0，旧文件e82→9dfd5a7c例外单列；actual全功能源码尚dirty。原/green/fullSHA原件read-only复制root temp/ccr13-assembly-ui-review/legacy-library-first/green及两个独立verification.json/.exit。身份工具仅获准该精确两表达式，其他161旧test/support仍SHA强保护，renderer27不变。作者自报runner7+组件3现10/10，三类新4主题正在调自有fixture；未独立接受、不累计病例。旧装置项收口，整Task6仍IN PROGRESS。
 
 root独立验收准备：run-gates.ps1清NODE_ENV/JDLENS_E2E/六proxy、串行contracts→TURBO_FORCE全仓→带native.exit的identity；summary需人工核实际候选Web总数和正常页数，不沿用Task5数字冒PASS。两helper语法已核，尚未跑候选门禁。合成browser-seed经公开gateway/backup APIs构造，实际setup native0，保全Task5主线ZIP中所有五业务实体并另增两母版；含建筑/互联网12卡、全部类别、隐藏project/custom与合法跨category/section同itemID。seedZIP ab0adb3c5469ab5c19a59688295b1b29acb971bee89cc703b5e6984ff0d1f7a7，生成前独立预声明所选正文683bf448d47729157cd739d4ae200768d3fabdd451746938db7f32618a806eda；11项prepared-manifest 8eebeed9fa9689c1d87566870acc5fa728890cd8186e67999db1a96dbb4f31ac。CLI helper原bytes复制/旧session保留、root树clean64ea824；以上仅准备，不是UI/AI/browser/PDF或AS验收。
 
