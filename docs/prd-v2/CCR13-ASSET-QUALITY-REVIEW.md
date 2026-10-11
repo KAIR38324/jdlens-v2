@@ -72,3 +72,54 @@ api filter 仅借用已安装 tsx 运行时，没有 API/网络/服务调用。�
 A登记：0。B登记：0。有限输入没有复现集合错误归属、数据覆盖/损坏、历史回写、命令别名或核心保存失败的生产证据；不扩展无限fuzz、来源事务审查、词表或已关闭矩阵。
 
 NOT RUN：真实浏览器/原生跨标签IndexedDB、三视口/axe/键盘视觉、真实PDF下载/多页文字/纸张/分页/视觉、真实API13/Provider/Key、完整AS01–20、root或main门禁。作者Preview测试生成/下载是mock，本轮不以程序调用代替真实PDF验收。没有merge/push/部署/Release或Task6。root已明确授权最终只stage/Conventional commit本报告；commit后核clean、生产零diff及diff-check，STOP并交精确commit与证据。
+
+## Task5-A01 定向独立 QUALITY 续审（2026-10-11）
+
+root 明确续派覆盖此前 STOP，本节只审 A01 一行测量修复及直接持久化风险。此前三独立主题保持 closed，原全文及原证据未改；追加前本报告 SHA256 为 `a5b7e08458cf31207e7404cdee1d6bf6520a1cb158bd714454a24113c711047e`。A01 实际浏览器/PDF 裁决仍由 root 完成，本报告不关闭 A01、不记录集成 PASS / REVIEWED。
+
+本轮独占同一 QUALITY 树/分支，精确 clean tested HEAD 为 `4970eda12fb37f79af278dc550135889f268bfb0`（root 组合 main `f5c7dd4`、最终作者 `83afeb987532977f28d9c6177783632be087c77f`、最终 SPEC `6a1a73a3766ad81170ef6a73acce94f26a8acc3c`）。实际生产对最终作者零 diff；作者唯一生产返修在 `c01396c01ae33132e8eca8a70b0cf8ceda1b00b2`。已恢复读取本树 AGENTS/INTEGRATION-STATE、原 QUALITY/implementation prompt、作者及 SPEC 新 A01 节，并只读最新主仓 `CCR13-ASSET-INTEGRATION-REVIEW.md`。权威 PRD/Frontend TRD/M0 冻结报告及批准 RESUME-ASSEMBLY PRD/CCR 已在初次审查全文读取；未重启 Tasks1–4 或扩展原三主题。
+
+### 有限源码结论
+
+- `PreviewClient.tsx:431` 只为既有 `ZoomedSheets` 调用补 `measurementScale={1}`。本树实际移除这一精确参数后，PreviewClient 全文等于 `e975a2cc8c6994b42433540ce6aac628ab7b2b43` 原件；生产 SHA256 为 `4ba8e8f3daef2911a16fa29e5a8551c33f2e2558e3d293eb32621640beb22dac`。相对 e975 的 source 路径只新增作者 `asset-preview-scale.test.tsx` 和这一 PreviewClient 行。
+- `ZoomedSheets.tsx:46–50` 使用 `(measurementScale ?? scale) / scale` 设置 `--jdlens-zoom-unscale`；现有 `globals.css:189` 仅对 `.pp-measure` 隐藏树反缩放。该属性不传 gateway、不改 render model、正文、presentation 或 provenance；视觉 scale 保留原值。纸张和 zoom 控制仍是 PreviewClient `:304/:348` 的本地 state setter。
+- 导出 `PreviewClient.tsx:223–231` 仍先生成/下载，再调用 `recordResumeAssetExport`。`resume-asset.ts:69–76` 按资产实际集合 fresh get 当前实体，只追加 history，再沿原 `saveResumeAsset` CAS；本次未修改旧 model/density/export 记录路径、renderer/PDF/模板/共享纸张算法。
+
+### 一项真实组件与 gateway 阴性
+
+ignored 原件位于 `temp/ccr13-asset-quality/a01/`。自编一项有限测试运行真实 PreviewClient → ZoomedSheets → PaginatedPaper、正式 `custom-facts.json` 和两个真实 BusinessGateway/fake-indexeddb 连接；未导入作者/SPEC 测试或复制其几何矩阵。只 mock next 的 id/runtime 接线及 PDF 生成/下载，在生成 Promise 中设置暂停边界，不模拟 gateway get/update 或 asset 记录函数，不声称生成真实 PDF。
+
+输入与实际结果保全在 `component-rerun-results.json`（含全实体，而非只看标题/计数）：
+
+1. 正式 Custom fixture 的 template 改为 inkline-ats，原持久纸张 A4，真实 create 得 revision 1。打开后临时选 Letter，按 150%→实际大小→适宽；组件 gateway update 调用 0 次，读取完整实体与初载逐字段相等。
+2. 点击实际导出对话框按钮，生成端收到 Letter model，但在 PDF Promise 未完成时仍 update 0 次。另一连接以 expected revision 1 保存摘要 `另一标签在 PDF 生成期间保存的正文 A01 concurrent winner`，实际得到 revision 2。
+3. 释放生成 Promise 后，组件只调用一次 `customResumes` update，CAS expected revision **2**，最终 revision **3**。当前正文与赢家完整 content 相等，持久 presentation 仍原 A4，sourceContentSnapshot、creationMeta、selection、parentResumeId、sourceResumeVersion 全相等；只新增一项 pdf exportHistory，下载 mock 调用一次，无记录失败提示。临时 Letter/zoom 未回写实体，异步晚到导出未用初载正文覆盖新正文。
+
+首次 `component-first` 是 Windows 绝对 include 的反斜杠装置错误，Vitest 原生 exit **1**、**0 tests**，未执行生产主题，也未产生结果实体原件。首源/config/log/exit/before 身份保全；仅把 ignored config 的根路径规范为正斜杠，另名保存 rerun。first/rerun 测试源 SHA 相同，输入与断言没有改变，重跑仍只算 **1 项**有限主题。
+
+| 本树真实命令/原件 | 原生 exit | 实际结果 |
+| --- | --- | --- |
+| `pnpm --filter @jdlens/web exec vitest run --config ../../temp/ccr13-asset-quality/a01/vitest.config.mts` / component-first | 1 | include 装置失败，0 tests |
+| 同一命令 / component-rerun | 0 | 1 file / 1 test，9.01s |
+| `node.exe temp/ccr13-asset-quality/a01/identity.mjs` / identity-first | 0 | 精确 HEAD/clean、来源/旧路径/契约身份均实际断言通过 |
+
+本轮没有重复 SPEC 三类 zoom 几何/撤参矩阵、作者五定向项、整包八 gate、全仓或 Next build。root 已提供新候选 contracts 120.961s→无 cache 全仓 467.005s→identity 原生 0 的完成收据；这是上游执行，未算本树新增用例。本轮真实组件执行与既有源码身份足以支持上述有限质量结论，未另作类型断言替代运行。
+
+### 身份、证据与范围结论
+
+本树实际读取 root 前候选 oracle，SHA256 仍为 `1cc0a628df924852513c7327f59ce9c26e0d3b757c702c6bbe4cab9c843f6486`；重新计算 **157 旧测试/support 路径**与 **27 renderer/PDF/模板路径**逐个 SHA 全同。这些是路径数，不是案例数。contract tree 仍 `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`，对最终作者83afeb9 source 零 diff，移除唯一新参数后 PreviewClient 对 e975 全文零 diff；`identity-first.json` 保留完整路径/原 SHA/实际 SHA，`source-diff-e975.patch` 保存实际 source diff。
+
+`evidence-manifest.json` 保全本次原件逐文件 SHA、native exit 与身份。关键 SHA256：
+
+| 原件 | SHA256 |
+| --- | --- |
+| component-first-source.tsx / component-rerun-source.tsx | `cb3d377b8062805d5c391c9e26eddd00f3836093279741dc40b3f537983ec312` |
+| config-first-source.mts | `e5013bea45cc90751054f8214c6f320a1567a8dee91e517dbf62d3749d75de7a` |
+| component-first.log | `deb62112390ebcfcaf386a081f536ae3c29e00756cf98e5d8b7a5f61cd117b07` |
+| config-rerun-source.mts | `98a51b8be1e58c8225466a3274e833245b3ede8421423a173eb7c451a0caa0f8` |
+| component-rerun.log | `2d546fa6c5071105bd15a859d64f00f651a3be3c72d02233314cef1573abab29` |
+| component-rerun-results.json | `c2ba1a303e8d389cac42d8ec514c5381024e109e616554f14982ee8cf7895061` |
+| identity-first.json | `fdb09042dfffd57b39b8c191e20bfd38874f64583a0c6fd060296929cd43f62d` |
+| source-diff-e975.patch | `78e1fca369255435a795f8ff9636473076e628f962e59547882c90e8b3010026` |
+
+本轮新 A 登记 **0**、B 登记 **0**。上述有限输入没有持久化/并发正文覆盖的 red；首装置失败不算生产缺陷。没有生产修复、旧断言/契约/锁/状态/手册修改，没有服务/browser、merge/push、Task6。真实浏览器三视口、实际 A4/Letter PDF 页数/内容/视觉与 root/main gate 不由本轮代替；**A01 仍待 root 实际验收裁决**。仅追加并 commit 自有报告，核 clean/source 零 diff/diff-check 后 STOP。
