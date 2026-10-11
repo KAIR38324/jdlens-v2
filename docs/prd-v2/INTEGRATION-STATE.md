@@ -93,6 +93,8 @@ root随后现场读作者首domain/web red原日志及.exit均1：domain新三�
 
 root ignored审查门禁run-gates.ps1/verify-identity.mjs仅语法检查0，候选未执行；未来contracts→零cache全仓→157旧test/support与27渲染/PDF模板原件/禁区/source身份，不改旧断言。Playwright CLI用Git Bash官方包装脚本实际--help exit0（npx已核），没打开browser/服务。root独立浏览器合成seed准备actual0：公开Task4 gateway创建母版/旧JD版本/两自定义版本，十二段混合长文/末尾标记、pack及inspect valid、ZIP SHA fee59951d81e303e2ae3730e32546f2f7b5ed48ea9fb78dea8af2b258e319268；这是setup，不是AI/API/浏览器/AS结论。seed首.ts CJS顶层await与下一轮错误helper名均harness actual1，首源码/log/.exit保全，只改.mts模块入口及正式validateCurrentSchema后0，不改生产。证据root temp/ccr13-asset-review/asset-browser-seed.{zip,json}/asset-browser-before.json与seed-first/seed-rerun/seed-rerun-r2。
 
+作者实际发现Custom合法sectionOrder含basics/稀疏所选栏目时，UI过滤/补齐后的展示索引被用于原数组，栏目移动错误或越界。root读 baseline section-meta全文和OutlinePanel相应调用后有限授权已允许commands-ext新增泛型可见栏目重排及OutlinePanel/SectionPanels/SectionPanelsRS2替换调用；undo须精确恢复原数组/正文与历史meta不变、renderer不动，先作者自有真实red和有限绿，旧断言保全。此属Task5必要兼容授权，不是假生产修复PASS；候选/最终gate仍待。
+
 Task6独立接受且实际main/browser后才首批事实页面有限试用；Tasks7–9仍PREPARED/NOT STARTED。完整Task9须AS01–20、旧181+新增、三viewport/十五模板真实多页PDF/A4-Letter/axe/减动效/性能，串行contracts→无cache全仓→build:e2e/完整浏览器→最后正常build/clean才LOCAL TRIAL READY。Task3 B01真实方向成功范围必须实证，不能用基础阶段关闭免验收。用户未下停止命令，root持续执行，状态答复不当作暂停。
 
 ## 5. 运行、已关闭事项和历史

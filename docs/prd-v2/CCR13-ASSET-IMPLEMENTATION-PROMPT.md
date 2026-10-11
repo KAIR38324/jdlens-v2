@@ -16,6 +16,8 @@
 
 其中_lib/paths.ts指真实[id]/edit/_lib/paths.ts。同一路由内commands-ext.ts、section-meta.ts、EntryListEditor/EntryListEditorRS2、OutlinePanel、SectionPanelsRS2只允许共享asset内容/命令泛型的必要接口传递，禁止顺带UX/业务重构；PreviewClient中的实际collection导出记录也属于同一资产适配。若需要修改上述有限闭集之外的文件，先给root具体依赖/真实错误/最小diff，不自行扩大写域。
 
+10-11 root有限兼容授权：真实Custom的合法sectionOrder可含basics且只声明所选栏目；resolveEditorSections过滤basics并补齐可编辑栏目，现组件展示索引不等于原始数组索引。允许仅在commands-ext.ts加入泛型createSectionReorderCommand、OutlinePanel/SectionPanels/SectionPanelsRS2替换相应栏目重排调用；按实际可见順序操作、undo精确恢复原sectionOrder（含原basics/其他值），正文与历史metadata不变，renderer不改。作者先保全自有真实red，补稀疏声明/fallback/undo-redo有限实证，不改旧断言；此授权不表示候选已通过。
+
 ## 完整任务
 
 1. 修改Next路由文件/加载边界前完整读安装next/dist/docs/01-app/03-api-reference/03-file-conventions/page.md、01-app/01-getting-started/03-layouts-and-pages.md与05-server-and-client-components.md；local DB只在client/gateway使用，params/searchParams按Next16语义处理。
