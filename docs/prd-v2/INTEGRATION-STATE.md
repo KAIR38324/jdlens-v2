@@ -22,8 +22,8 @@
 | 树 | 分支后缀 / HEAD | owner与状态 |
 | --- | --- | --- |
 | resume-assembly-data | resume-assembly-data / bdc284d（返修生产5b11df3） | 原作者A01/A02返修交付clean后STOP；十二gate实际0，仅候选，不开始Task5 |
-| ccr13-data-review | review-ccr13-data / f4e9a22 | root三独立主题/两包四gate/契约0，完整门禁session74333已结束exit1 Web类型失败，first原件保全/clean |
-| ccr13-data-spec | review-ccr13-data-spec / 2a5384e | 初审CHANGES_REQUIRED/STOP；七主题六绿一A02 red，两包八gate0；等待A01/A02有限复核 |
+| ccr13-data-review | review-ccr13-data / 8028450 | 精确返修组合/identity0；独立原raw A02补跑1/1实际0，first原件保全；新目录gates-r1完整门禁session63881运行中 |
+| ccr13-data-spec | review-ccr13-data-spec / d22215a | 初审2a5384e七主题六绿一A02 red已保全；同SPEC仅A01/A02独立有限复核已followup启动 |
 | ccr13-data-quality | review-ccr13-data-quality / 85e1073 | 已精确组合原候选，准备/安装0；等待规格与A01收口，未派审查 |
 | resume-assembly-plan | resume-assembly-plan / d79d35f | root规格计划，clean停止 |
 | resume-assembly-contract-audit | resume-assembly-contract-audit / d4319a5 | 独立调查，clean停止 |
@@ -91,7 +91,7 @@ session74333实际完成exit1：两包八gate均0/contracts82.243s0，rootcheck7
 
 原作者四文件A01精确核补丁已独立fix(web) eeab9528eecb32bdf5eb4156f280c5b4e8d5c582，root完整diff/四实际SHA核符合，非验收；作者Web首test实际12红/528绿540，root读日志与旧setup确认KEYS只旧10而当前遍历11，唯一旧data-backup.test.tsx仅KEYS加Custom一行已有限批准，原SHA及约束见R1。SPEC七主题最终六绿S7真实A02 red：合法current2.1 raw可选Custom缺省被拒，root独立原生raw包同样actual schema=true/inspector=false，原signature/缺省字段闭集及三错误原件保全，不借契约变更消除。root已返原作者原domain/local-data写域最小动态集合/File/count闭集，导出仍11，缺省伪声明和悬挂引用拒绝，成功原signature后才补空；仅A01/A02/直接回归，不重启前置深审。QUALITY继续等待规格收口/clean新候选。
 
-10-11再次完整核main aa5274e clean/全部35树，仅三历史dirty未动。原作者最终返修bdc284de0d47b0dee27c1cf17d4512b45f0f5b83 clean/STOP，报告独立追加；生产分离eeab952 Web、5b57c11旧setup唯一一行、1f06608 domain、5b11df3 local-data。root实际读追加报告/rework-final-gates：精确clean5b11df3两包八项和Web四项全0，domain273/local209/Web540/正常build62.922s19页；原首Web12红及A02首红保全，五Web/六旧local批准SHA相同、其他280Web零diff/V1/a289不变。SPEC初审2a5384e已STOP，八gate真实0，七主题六绿一A02实际red；只复核登记A01/A02，不重启已通过主题。root正在组合精确返修候选，保留first目录、独立可选raw包及新目录完整零cache；QUALITY待SPEC收口，仍未PASS/合并。
+10-11再次完整核main aa5274e clean/全部35树，仅三历史dirty未动。原作者最终返修bdc284de0d47b0dee27c1cf17d4512b45f0f5b83 clean/STOP，报告独立追加；生产分离eeab952 Web、5b57c11旧setup唯一一行、1f06608 domain、5b11df3 local-data。root实际读追加报告/rework-final-gates及十二原exit/log：精确clean5b11df3两包八项和Web四项全0，domain273/local209/Web540/正常build62.922s19页；原首Web12红及A02首红保全，五Web/六旧local批准SHA相同、其他280Web零diff/V1/a289不变。SPEC初审2a5384e已STOP，八gate真实0，七主题六绿一A02实际red；只复核登记A01/A02，不重启已通过主题。root已组合8028450、SPEC d22215a，对bdc284d生产零diff/clean；root identity-r1实际0（43保护路径/六旧批准/五Web批准/V1/a289），独立原raw包签名fd73b332保持/新缺省补空后valid，optional-root-r1实际1/1 exit0，first来源/ZIP/结果不覆盖。root新目录gates-r1 session63881完整串行运行中，SPEC同人有限followup已启动；QUALITY待SPEC收口，仍未PASS/合并。
 
 Task5–9仅PREPARED/NOT STARTED。root最终Task9三viewport/15模板真实多页PDF/axe/减动效/原性能/旧181+新增、完整AS01–20、串行contracts→无cache全仓→build:e2e/完整浏览器→最后正常build/clean才LOCAL TRIAL READY。Task9独立作者只三新增e2e/报告，trace root只读，生产问题返原作者，不弱化旧断言/skip/budget。Synthetic Mock/intercept、真实Fastify+Provider stub、真实付费Provider边界照实。
 
