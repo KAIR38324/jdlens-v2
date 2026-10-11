@@ -22,7 +22,11 @@
 
 实际结果：Letter PDF **4页**，每页612×792pt，12标题和60标记/末尾均完整各1。完整内容不等于分页一致性通过。`pdf-letter-check.log/.exit`实际1，`letter-diagnostic.json`真实4页。关键原件067-letter-ready.log、071/072真实下载记录、PDF、首失败与诊断全部保留在root ignored `temp/ccr13-asset-review/output/playwright/asset-flow/`。Letter完整视觉验收尚未PASS，AS-18及全AS矩阵仍NOT RUN。
 
-root已返原生产owner `/root/resume_assembly_asset_author` 在原独占树调查同一有限问题，仅ignored定位/自有red。先给原因和最小文件计划，**未授权修改renderer/PDF/purepagination等原禁区**；若确需直接依赖修复由root给明确有限授权、独立提交，不扩模板重构/词表、不改旧断言。测试作者不修或裁决自己的生产修复。修后SPEC/QUALITY只复查登记A01及直接回归，root重放真实Letter/A4与资产隔离并完成main实际门禁，关闭后才Task6。
+root已返原生产owner `/root/resume_assembly_asset_author` 在原独占树调查同一有限问题。作者同输入经真实正式字体/PDF全链复现A4=3、Letter=4，PDF与root真实UI下载逐字节相等；首装置路径错误及真实red分别保全。受控几何probe证明默认缩放测量可把4页算成3页，明确不是实际浏览器结论。
+
+root随后实际浏览器定位（078–087原生全部0）：Letter适宽scale=0.892157、页width rect728/offset816、测量unscale=1，仍显示3页/自动标准。点击实际大小本身不触发布局签名重测，083仍3不能冒记变化；在实际大小下切A4→Letter触发真实重测，087显示**Letter4页/自动标准/未发现问题**，A4仍3页。已确认屏幕缩放参与测量而容量仍为真实毫米的根因，生产尚未修复，A01仍OPEN。
+
+root明确有限授权原作者：仅既有允许文件 `PreviewClient.tsx` 的 `ZoomedSheets` 调用补 `measurementScale={1}`（沿用已存在EditorWorkbench方式），及其自身新增Task5测试/交付报告；独立Conventional fix提交，Web lint/typecheck/test/build原生证据及clean候选。**renderer/PDF/purepagination等27保护禁区继续零改动**，不改算法/密度/PDF输出或旧断言。独立SPEC/QUALITY只复查登记A01及直接回归，root真实适宽/实际大小/三视口A4/Letter与PDF/资产隔离、main实际门禁后才关闭。测试作者不修或裁决自己的生产修复。
 
 ## 尚未执行及下一步
 
