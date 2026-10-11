@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { inspectBackupPackage } from "@jdlens/local-data";
+import { emptyEntityCollection } from "@jdlens/domain";
 import { assertRelations, graphCounts, readGraph } from "./full-qa-graph-roundtrip-seed";
 import { exportUiZip, missingDependencyZip, putRollbackSentinels, readAllBusiness, seedOfflineGraph } from "./full-qa-offline-restore-helper";
 
@@ -137,7 +138,7 @@ test("T27 rehashed missing dependency UI rejects zero-write; late native event q
   const inspection = await inspectBackupPackage(bytes);
   expect(inspection.valid).toBe(true);
   expect(inspection.manifest?.entities).toEqual(graphAtExport);
-  const broken = await missingDependencyZip(inspection.manifest!.entities);
+  const broken = await missingDependencyZip({ ...emptyEntityCollection(), ...inspection.manifest!.entities });
   const brokenInspection = await inspectBackupPackage(broken.bytes);
   expect(brokenInspection.valid).toBe(false);
   expect(brokenInspection.issues.length).toBeGreaterThan(0);
