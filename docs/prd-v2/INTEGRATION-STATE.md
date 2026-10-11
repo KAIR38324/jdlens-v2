@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-11。永久主持/集成负责人 `/root`，用户未要求停止，持续自主执行已批准 CCR-13 九项。Tasks1–5全部独立复审、本地合入并完成实际主线验收。Task6原文组装/三类库/投递候选首审发现 A01 Undo 静默覆盖后续投递编辑；原作者已交最小修复 clean 5afc2da，真实前端四gate全部0/572测试/20静态页，独立 SPEC 登记项定向复核已 ASSIGNED。root 已实际跑通三视口、七卡原文生成、刷新恢复和真实 UI ZIP 全实体比对，继续同名/可选方向/断网流程。SPEC本次六有限直接主题与四Web gate已报实际0，报告仍待clean交付/root核验；QUALITY待精确报告；Task6未PASS、未合main；root无cache全仓已开始、实际主线回归NOT RUN。Tasks7–9尚未开始，整个新功能未完成。
+更新：2026-10-11。永久主持/集成负责人 `/root`，用户未要求停止，持续自主执行已批准 CCR-13 九项。Tasks1–5全部独立复审、本地合入并完成实际主线验收。Task6原文组装/三类库/投递候选首审发现 A01 Undo 静默覆盖后续投递编辑；原作者已交最小修复 clean 5afc2da，真实前端四gate全部0/572测试/20静态页，独立SPEC登记项定向证据已符合/c5a90be clean STOP，fresh QUALITY已ASSIGNED。root 已实际跑通三视口、七卡原文生成、刷新恢复和真实 UI ZIP 全实体比对，继续同名/可选方向/断网流程。SPEC本次六有限直接主题与四Web gate真实0，root已读完整报告/source/raw并核三组peer整实体全等；QUALITY有限独立复审进行中；Task6未PASS、未合main；root无cache全仓已开始、实际主线回归NOT RUN。Tasks7–9尚未开始，整个新功能未完成。
 
 ## 0. 权威、授权与恢复
 
@@ -22,8 +22,8 @@
 | --- | --- | --- |
 | resume-assembly-ui | resume-assembly-ui / 5afc2da80eefb63877d2c28043c9a6b05d37b6af（起点38e9c6c） | R1 clean CANDIDATE STOP；96d3生产/a0d949新test/5afc报告；非PASS |
 | ccr13-assembly-ui-review | review-ccr13-assembly-ui / d38221c9e233aa123b9c8bdce37dfc51f2763f95 | root R1 clean组合，对5afc source零diff，原source审查完成、browser首facts/ZIP通过；完整gates待SPEC/QUALITY |
-| ccr13-assembly-ui-spec | review-ccr13-assembly-ui-spec / 249f524f1255e3d6905095b2a8c30c6cad45dfd3 | R1 clean组合；登记项独立复核ASSIGNED |
-| ccr13-assembly-ui-quality | review-ccr13-assembly-ui-quality / aa4f51282eaa431d017f684976a6718ba0d03f7f | fresh clean；已组合最新授权docs，尚未派工复审 |
+| ccr13-assembly-ui-spec | review-ccr13-assembly-ui-spec / c5a90be56682704e6162e3bbd732f80c2c323251 | R1登记项证据符合，仅报告追加clean STOP；root最终裁决待 |
+| ccr13-assembly-ui-quality | review-ccr13-assembly-ui-quality / e292d4bffd03b8ac607fbf068b37b71c23fbaac5 | fresh clean；组合最终作者及SPEC，QUALITY已ASSIGNED |
 | resume-assembly-asset | resume-assembly-asset / 83afeb987532977f28d9c6177783632be087c77f | Task5原作者clean STOP；返修生产c01396c |
 | ccr13-asset-review | review-ccr13-asset / ba4b08d4103bd091a1e07c03c0915781bbb77f51 | root Task5候选PASS/REVIEWED已合main；clean，独立实证/旧证据保全 |
 | ccr13-asset-spec | review-ccr13-asset-spec / 6a1a73a3766ad81170ef6a73acce94f26a8acc3c | 独立SPEC定向A01完成仅报告追加，clean STOP |
@@ -85,7 +85,7 @@ Task6 原作者 /root/resume_assembly_ui_author 独占 resume-assembly-ui 树/�
 
 原作者R1最终clean候选5afc2da80eefb63877d2c28043c9a6b05d37b6af STOP；生产96d3e7bbcbc0ba0c685d59f0df660c7f2437e934、独立新两主题test/受测a0d949bf0942e9784a976b5dbd694adf3709190a、报告5afc仅追加39行。root已完整读三路径实际diff、candidate/native.exit/四raw与头尾身份：lint5.367s/type11.449s/test35.940s（55文件572）/正常build52.188s（20/20），全部0、固定clean HEAD。首red实际1（全peer实体覆盖）/普通Undo通过，新test red-green SHA71c7edaa全同，targetedgreen3文件17通过。修复固定删除后应有revision，保护新编辑/新live引用；部分恢复持久alert明确资产已恢复/关联冲突/手动关联。作者未自关A01、未PASS。原raw首空status文件未生成的artifact检查1如实保留，仅从原gateJSON补零字节txt，不改源/重跑。
 
-root 显式在clean SPEC树57c6上 no-ff组合R1至249f524f1255e3d6905095b2a8c30c6cad45dfd3，源码对5afc零diff。SPEC定向R1已ASSIGNED，主仓 CCR13-ASSEMBLY-UI-SPEC-RECHECK-R1-PROMPT.md：仅A01完整新业务字段/新关联全等及普通Undo/直接旧关联回归，独立四Web gate；只追加旧报告/ignored探针，不改生产、旧断言、main或合并。原首审八主题不重启。fresh QUALITY aa4f512仍NOT ASSIGNED，等待独立登记项符合后root组合精确候选再派工。
+root 显式在clean SPEC树57c6上 no-ff组合R1至249f524f1255e3d6905095b2a8c30c6cad45dfd3，源码对5afc零diff。SPEC定向R1已ASSIGNED，主仓 CCR13-ASSEMBLY-UI-SPEC-RECHECK-R1-PROMPT.md：仅A01完整新业务字段/新关联全等及普通Undo/直接旧关联回归，独立四Web gate；只追加旧报告/ignored探针，不改生产、旧断言、main或合并。原首审八主题不重启。SPEC最终c5a90be仅报告追加38行clean STOP；root完整追加/source/raw/receipt已读，六独立直接主题native0且三组完整peer赢家全等，新引用保持/普通Custom、旧Var和motherUndo符合。首四gate0因每步before身份缺失原件保全，仅补wrapper再同源四gate0（5.050/4.141/36.027/50.155s、572/20），不重跑行为主题。原manifest自输出summary.log空SHA单一元数据例外已明确，其他68首证据保持，原red不覆盖。fresh QUALITY现e292d4bffd03b8ac607fbf068b37b71c23fbaac5，root显式组合c5a90be，source对5afc零diff/clean；主仓QUALITY提示词已ASSIGNED，最多三有限真实事务/取消/失败/恢复主题、独立lint/type，不重复SPEC六Undo或四gate，生产/旧断言/main只读。
 
 root首浏览器受测树531fc893源码等于首候选5a07，正常browser-preflight build实际0/78.118s/20静态页，foreground session29885/3100/PID43764已在保全首候选browser证据后exactCIM停止；该受控停止返回1/4294967295非gate失败。原CLI ccr13-asset-root两合成tab/DB保留。真实UI恢复seed新增2/覆盖0/跳过5；母版入口、全部9组12卡、hidden显式选择，桌面1280x800/平板768x1024/手机390x844首屏可生成/横溢false，三图已视觉读；名称Tab到来源select实际0。
 
