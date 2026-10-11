@@ -51,3 +51,17 @@ root明确有限授权原作者：仅既有允许文件 `PreviewClient.tsx` 的 
 root 裁决：登记 A01 已由实际同输入修后预览/PDF一致性关闭，新 A/B0，Task5候选 **PASS / REVIEWED**。下一步 local main no-ff合并→实际无cache主线gate→真实保存/reload/Letter PDF/备份隔离重放；通过后立即启动 fresh Task6。main阶段不得使用此候选 gate代替执行。主线操作预声明 `expected-main-edits.json` SHA `2219c2bc7ccef423e72a8f5b9fa3372ed7c6ccacc54a62cdf67f02f9dd7150e3`：Custom两次rename恢复原name，再加一项 PDF export、其他实体全不变。
 
 NOT RUN：Task6创建/组装页面、真实API13/Provider、可选AI UI、完整AS01–20/旧181+新增/十五模板矩阵/axe/性能与Task9最终正常build。无push/部署/Release/真实Key或个人数据。当前限定阶段接受不表示完整新功能完成。
+
+## 实际主线接受
+
+root 于 clean main local no-ff merge `eeb68cc8dded50d8fbdbf548b32eb940bf6699af` 合入 ba4b08d；first-parent仅19允许源码/自有新测试及4报告，对候选生产零diff。运营记录提交后精确受测 `3d7380fea82e65a0df5c48d8b940919557b027d8`，session14777实际 COMPLETE exit0：contracts **87.397s0**→TURBO_FORCE 全仓 **462.001s0**→identity0，五phase9/16/17/9/8均0cached，domain276/Web554/正常19页，HEAD前后stable clean。actual summary0/157旧测试、27renderer-PDF、1298保护源/a289全同。证据 `temp/resume-assembly-main/task5/main-gates/` 原log/exit/results/tested-head/identity/summary。
+
+后续仅文档记录 `2ad2bfbc7fd6fcf644f64e404ccddf90b3f3e182`、生产不变。root QA正常main build/3100 foreground session82662/PID48248，Ready316ms、CIM exact主仓Next命令与空端口收据明确，不是用户桌面启动验收。原CLI双tab/同origin合成DB保留，初载旧标签先reload再编辑。
+
+实际 main 109–133 CLI native0：Custom改名自动保存→reload已保存读回→恢复原name→reload再次已保存；点击真实导出入口/A4预览3→选Letter适宽4、12标题60facts/尾各1、物理测量乘积1/无横溢。真实导出 `asset-custom-letter-main.pdf` 检查0：Letter4页/612×792、完整正文，SHA `f244b687191fa343d8c12b241ea0ef56f83118e7230b3abd5c4ce819b97995fa` 与前两下载字节相同，原4页视觉读证经exact SHA保留，未冒称重读新PNG。CLI artifacts仍由保留会话写rootreview原output目录，下载原件逐字节复制到main自有证据；main wrapper收据HEAD为实际main。
+
+实际 main UI ZIP `main-final-ui.zip` SHA `369f72debe5645970834968bfd03f64bd9ec071a8432b707bfcfc60ae5a1b694`，对rework-final939d864公开备份/逐实体比较 native0。预声明expected-main SHA2219c2bc保持：Custom8→11的两次rename最终恢复原name、仅新增1正式PDF history；正文/presentation/创建/来源/selection/direction/task/result全不变，mother/旧Variant/另一Custom/JD零写、unexpectedChanges0。最终console0errors/1既有CSS preload warning。
+
+114后调用者读取相对log路径被wrapper的Set-Location改变，产生装置读文件错误，CLI本身native0和raw snapshot保全。root未把该解析当通过；另116用绝对path/逐行filter核114保存原件及实际reload name/status，未更改生产、输入或主题。诊断保全 `114-caller-path-diagnostic.json`，同回归不增加案例数。ZIP比较helper只适配main目录的一行相对import，原复制文件保全、其他断言字节不变。
+
+root 最终阶段裁决：**Task5 PASS / REVIEWED / MERGED / MAIN GATES AND BROWSER PASSED**，A01 CLOSED、新A/B0。main clean、source不变；停止本阶段深审，立即fresh Task6。此接受只覆盖资产编辑/保存/预览/导出，不填完整AS矩阵，不声称已有新建组装页面或整个CCR-13完成，无push/部署/Release。
