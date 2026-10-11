@@ -38,6 +38,8 @@ root已完整读取作者四文件diff原件SHA-256 `c1641984f4c5078cb808c571bcd
 
 有限追加授权唯一apps/web/app/__tests__/data-backup.test.tsx的KEYS字面量加一行customResumes；原SHA `ff31dab464d7734f3988b999ea1279f9775acfe35736c4a305014880cc1b0cb0`。旧10/map初始化、全部16cases/assertions/fixture/timeout与WR03无效非null manifest要求不改；不使用空fallback掩盖遗漏。完整单行diff/新SHA由root核后独立test(web)提交，仍不是候选PASS。其他旧Web test未授权。
 
+root已读实际单行diff原件SHA `0eea6ca3e224dded548ef548334f821c4d9cfee415aad13d09ea5b4720531bf2`，现场核新文件SHA `dcee17aa20d78ae8ee0a0883a812475fae85cfbefd17a99a8a347a9c996ee12c`，符合精确补强/旧断言不变。作者原eeab952正常Web build实际74.303s exit0/19页，仅程序构建，不替代首次Web test失败或浏览器。Task4有限Web许可闭集为前三字典/一个E2E调用/一个KEYS setup共五文件，不授权其他旧Web变更。
+
 ## A02：合法2.1可选集合缺省误拒
 
 SPEC独立七主题中S1–S6已实证通过（合法V1旧十实体/索引/checkpoint、旧包、重复/后编辑、来源决策、混合往返/删除历史、有限损坏阴性），S7真实red。冻结current BackupPackage entities.required仅旧10，Frontend TRD §14.4:642明确新集合可选；缺省不得伪声明文件/count/hash，原始签名/图验证成功后补空。domain backup.ts固定2.1全11和local-data backup.ts固定文件/count闭集造成合法原始十集合2.1 ZIP拒绝。
