@@ -13,7 +13,7 @@
 
 import type { EntityCollectionKey } from "./types.js";
 
-export const SEARCH_INDEX_VERSION = "1";
+export const SEARCH_INDEX_VERSION = "2";
 
 const CJK_RE = /[㐀-䶿一-鿿豈-﫿]/;
 const LATIN_RE = /[a-z0-9]/;
@@ -138,6 +138,10 @@ export function extractSearchTexts(collection: EntityCollectionKey, entity: unkn
         asString(e.versionLabel),
         ...contentTexts(e.content),
       ];
+    case "customResumes": {
+      const direction = asRecord(e.direction);
+      return [asString(e.name), asString(direction?.functionCategory), asString(direction?.role), asString(direction?.industry), ...contentTexts(e.content)];
+    }
     case "jds":
       return [
         asString(e.title),
