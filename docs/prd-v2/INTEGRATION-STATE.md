@@ -81,6 +81,8 @@ Task4作者58a11c88已completed，唯一树C:/Users/KAIR/.codex/worktrees/resume
 
 作者首轮4项新core-green-attempt.log/.exit已由root读取，实际exit0，仅程序层结果。随后local-data包160项149绿/11红日志/exit1已核：8项合法新增版本/集合差异，3项旧backup检查生产回归由作者保留旧断言修。root有限授权六旧local-data测试补强，精确范围/旧SHA见CCR13-DATA-ASSERTION-UPGRADE-APPROVAL.md，需完整diff再核新SHA；不授权其他旧断言、不算Task4验收。fresh只latest v2/from0，真实V1升级另保留旧checkpoint并验v2/from1。作者继续事务故障/取消/合法旧图/Custom备份闭环，不依赖用户再启动。
 
+六旧测试完整diff原件f4c54397996167730d538693e96e19a2032ee23d4519aeaa0ab6a2b8a55e1383及修改闭集已由root核符合有限批准，六新SHA见批准记录，review树approved-assertions.json已固化。root读实际lifecycle-first exit1/23项18绿5红：4类正在保存TX abort后返回Promise挂起（原5000ms，不扩）属生产待修，另1正式AI fixture无效属harness；首红保留。root随后读lifecycle-green exit0/23项全绿、backup-first exit0/19全绿，仅作者中间结果。domain-new-first exit1/9项8绿1红三字token oracle，作者已报独立bigram补强/真实gateway行业查询，不改旧tokenizer；最终四门禁/clean候选仍待。root独占review树已准备3主题public-gateway探针及Vitest配置，仅config语法检查0，未运行候选/无独立PASS；SPEC/QUALITY尚未启动。
+
 Task5–9仅PREPARED/NOT STARTED。root最终Task9三viewport/15模板真实多页PDF/axe/减动效/原性能/旧181+新增、完整AS01–20、串行contracts→无cache全仓→build:e2e/完整浏览器→最后正常build/clean才LOCAL TRIAL READY。Task9独立作者只三新增e2e/报告，trace root只读，生产问题返原作者，不弱化旧断言/skip/budget。Synthetic Mock/intercept、真实Fastify+Provider stub、真实付费Provider边界照实。
 
 ## 5. 运行、已关闭事项和历史
