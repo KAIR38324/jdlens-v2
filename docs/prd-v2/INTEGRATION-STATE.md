@@ -85,6 +85,10 @@ root fresh review managed c109151e已completed/attached，路径C:/Users/KAIR/.c
 
 fresh SPEC managed a7ff358a和QUALITY managed4ee56543均completed/attached，路径分别ccr13-assembly-ui-spec和ccr13-assembly-ui-quality，独占review-ccr13-assembly-ui-spec/quality，起点608a939。冻结offline install89296实际exit0/30.3s和53422实际exit0/30.8s，均sameHEAD/clean/锁不变，install-after/原始log/native.exit保全。作者已完成全文规格/Next16指南核对，正在构造真实gateway+fake-indexeddb、暂停commit的有限首red；root只读其进度，不共写。现在43树（原39+Task6四树），前置历史树只读。以上是环境准备与开发进度，不是功能候选PASS，SPEC/QUALITY尚未派工。
 
+Task6最新有限进度：作者runner-green-2真实1文件/7主题/native0，root已读最终尾与首red；首runner红是缺实现并曾误跑旧全suite、首组件缺实现/0test装置失败均保全，不报作功能反例案例数。组件作者自报2/3，fixture尚补，仍未独立接受。旧resumes-library.test.tsx:59–62 double把所有非resumes分派variants的问题已root完整读取确认；正在等实现正确三类后原测试首有限red/raw exit和最小仅double分派diff，未授权修改旧文件/断言，不为装置放宽生产边界。
+
+root独立验收准备：run-gates.ps1清NODE_ENV/JDLENS_E2E/六proxy、串行contracts→TURBO_FORCE全仓→带native.exit的identity；summary需人工核实际候选Web总数和正常页数，不沿用Task5数字冒PASS。两helper语法已核，尚未跑候选门禁。合成browser-seed经公开gateway/backup APIs构造，实际setup native0，保全Task5主线ZIP中所有五业务实体并另增两母版；含建筑/互联网12卡、全部类别、隐藏project/custom与合法跨category/section同itemID。seedZIP ab0adb3c5469ab5c19a59688295b1b29acb971bee89cc703b5e6984ff0d1f7a7，生成前独立预声明所选正文683bf448d47729157cd739d4ae200768d3fabdd451746938db7f32618a806eda；11项prepared-manifest 8eebeed9fa9689c1d87566870acc5fa728890cd8186e67999db1a96dbb4f31ac。CLI helper原bytes复制/旧session保留、root树clean64ea824；以上仅准备，不是UI/AI/browser/PDF或AS验收。
+
 允许Web新resumes/assemble及自有组件/runner、resumes库/library-view、Custom投递选择/引用/历史显示、必要导航/恢复、自有新单测/DELIVERY。禁contracts/client/domain/local-data/API/锁/根配置/renderer/模板/pure分页/PDF/旧断言弱化/main/状态历史。上游缺口先报root，不私改禁区。
 
 首屏直接名称/母版/整卡/按原文生成并保存，无强制向导；所有类别/summary/隐藏项可选，顺序保持。方向可跳过且仅保存label零AI，当前没有假AI按钮；Task8再接建议/表达。draft有效输入自动保存/失败可见/UnsavedChanges保护，task/result IDs固定，commit未完不伪Saved；切input/取消Abort尚保存TX、失败同ID retry。source更新明确原快照继续或reload重选、TX确认最新revision。库三类正确collection CRUD/search/回退query-filter-scroll保持；投递Custom互斥Variant、正式历史snapshot保留，T19不改。不把组件mock当真实browser。
