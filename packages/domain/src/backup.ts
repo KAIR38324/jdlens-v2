@@ -39,10 +39,10 @@ export type BackupPackage = Omit<GeneratedBackupPackage, "entities"> & {
   entities: Omit<EntityCollection, "customResumes"> & Partial<Pick<EntityCollection, "customResumes">>;
 };
 
-/** Package format and per-entity schema versions are independent whitelists. */
-export function backupCollectionKeys(version: string): readonly EntityCollectionKey[] {
+/** Version-only calls describe exports; raw entities select the optional 2.1 collection. */
+export function backupCollectionKeys(version: string, entities?: Partial<EntityCollection>): readonly EntityCollectionKey[] {
   if (version === "2.0.0") return LEGACY_ENTITY_COLLECTION_KEYS;
-  if (version === "2.1.0") return ENTITY_COLLECTION_KEYS;
+  if (version === "2.1.0") return entities !== undefined && !Object.hasOwn(entities, "customResumes") ? LEGACY_ENTITY_COLLECTION_KEYS : ENTITY_COLLECTION_KEYS;
   throw new Error(`Unsupported backup schema version: ${version}`);
 }
 
@@ -127,10 +127,15 @@ export async function verifyBackupPackage(
 ): Promise<VerifyBackupResult> {
   const issues: string[] = [];
   let keys: readonly EntityCollectionKey[];
-  try { keys = backupCollectionKeys(pkg.schemaVersion); }
+  try { keys = backupCollectionKeys(pkg.schemaVersion, pkg.entities); }
   catch (error) { return { valid: false, issues: [(error as Error).message] }; }
   for (const key of Object.keys(pkg.entities)) {
     if (!(keys as readonly string[]).includes(key)) issues.push(`undeclared entity collection: ${key}`);
+  }
+  if (!keys.includes("customResumes")) {
+    for (const key of ["customResumes", "fileSha256.customResumes"]) {
+      if (Object.hasOwn(pkg.counts, key)) issues.push(`undeclared count or hash: ${key}`);
+    }
   }
 
   // 1. Exclusions must be exactly the mandated five.
