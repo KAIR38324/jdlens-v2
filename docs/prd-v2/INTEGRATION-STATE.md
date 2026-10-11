@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-11。永久主持/集成负责人 `/root`。持续执行获批CCR-13九项顺序开发，用户未要求停止。Tasks1–4全部独立复审、本地合入并完成实际main门禁。Task4 merge1ae0cf6，精确受测main8a9ba49契约/全仓零cache/四关键回归/身份全0且clean，验收b1a3e4c。Task5 fresh作者running，已开始自有有限red→green测试，共用编辑/预览/PDF资产适配实施中；root/SPEC/QUALITY独占新树已准备，候选前不启动复审。Task6首个事实组装页面及Tasks7–9尚未开始，AS01–20全NOT RUN。
+更新：2026-10-11。永久主持/集成负责人 `/root`。持续执行获批CCR-13九项顺序开发，用户未要求停止。Tasks1–4全部独立复审、本地合入并完成实际main门禁。Task4 merge1ae0cf6，精确受测main8a9ba49契约/全仓零cache/四关键回归/身份全0且clean，验收b1a3e4c。Task5 fresh作者running，生产已domain80cdbe3/Webce71dd2分域提交，最终八gate重跑中，未交clean最终候选；root/SPEC/QUALITY独占新树已准备，候选前不启动复审。Task6首个事实组装页面及Tasks7–9尚未开始，AS01–20全NOT RUN。
 
 ## 0. 权威、恢复和授权
 
@@ -96,6 +96,8 @@ root ignored审查门禁run-gates.ps1/verify-identity.mjs仅语法检查0，候�
 作者实际发现Custom合法sectionOrder含basics/稀疏所选栏目时，UI过滤/补齐后的展示索引被用于原数组，栏目移动错误或越界。root读 baseline section-meta全文和OutlinePanel相应调用后有限授权已允许commands-ext新增泛型可见栏目重排及OutlinePanel/SectionPanels/SectionPanelsRS2替换调用；undo须精确恢复原数组/正文与历史meta不变、renderer不动，先作者自有真实red和有限绿，旧断言保全。此属Task5必要兼容授权，不是假生产修复PASS；候选/最终gate仍待。
 
 10-11续行恢复：root完整AGENTS/本文/手册，现场main9fd7a9b clean、remote/branch-vv及全部39树branch/HEAD/status核实，仅三既存历史dirty和Task5作者未提交实施。root实际读作者editor-red-3.log/.exit及完整red源码：4主题中2实际失败（展示栏目下移误操作原数组；新增同ID条目undo误删原条目），2已绿（保存途中继续输入的CAS revision承接/未保存离开保护；Custom真实冲突副本与重载）。前两轮jsdom URL/装置prototype/嵌套查询错误保全，不冒报生产缺陷。root有限授权仅既有commands-ext闭集精确恢复entry/custom-section的原数组、可选缺省、hidden/order和metadata，旧断言保持；作者继续修复、八gate及clean候选，尚未独立复审。PDF技能已读、bundled依赖路径已定位，仅准备只读渲染检查；未打开浏览器/服务，未宣称页面或PDF通过。
+
+随后作者domain80cdbe3aa91f35e209e51d0b1de41846a21cabae与Webce71dd29cb12ff045c1124411480b23deda15581分域提交，root现场核Git。editor-green-1实际15/15（新增资产3、编辑新增5、原编辑7），preview-wiring-1实际2/2且明确mock PDF生成/下载，不是真PDF；root已读原log。首八gate串行domain四项及Web lint均0，Web typecheck实际2：仅自有新增测试直接读取旧gateway ResumeVariant类型的exportHistory未暴露字段。root允许该新增测试改用公开loadResumeAsset的variant强窄化，不改旧断言/生成出口；保全首轮log/exit/HEAD，另提交并从头用新证据名跑八gate。未完成最终候选、未裁决PASS。root已准备ignored只读实际UI ZIP对比和下载PDF文字/页数/纸张/Poppler渲染工具，语法检查0仅setup；bundled pypdf/pdfplumber/Poppler可用，实际浏览器、PDF视觉和AS全未运行。
 
 Task6独立接受且实际main/browser后才首批事实页面有限试用；Tasks7–9仍PREPARED/NOT STARTED。完整Task9须AS01–20、旧181+新增、三viewport/十五模板真实多页PDF/A4-Letter/axe/减动效/性能，串行contracts→无cache全仓→build:e2e/完整浏览器→最后正常build/clean才LOCAL TRIAL READY。Task3 B01真实方向成功范围必须实证，不能用基础阶段关闭免验收。用户未下停止命令，root持续执行，状态答复不当作暂停。
 
