@@ -84,3 +84,39 @@ Build 使用正常 `next build --webpack`，清除 E2E/Playwright、NEXT_PUBLIC_
 闭集之外零变更：contracts、contract-client、local-data（含 Task3 guard）、API、锁文件、根/Next/package 配置、renderer、十五模板、pure 分页、PDF 引擎与共享纸张组件、库/创建/投递选择器、运营记录/其他历史文档。作者审计比较的 36 个原 domain/Web 顶层 test/support blob 全部字节一致；全 diff 无旧测试修改。新测试复用已有锁定 local-data fake-indexeddb 装置，未新增依赖。
 
 NOT RUN：独立 fresh 规格/质量评审、root 负向/变异实证、root 全仓 `pnpm run check`/契约验收、三视口真实浏览器、真实多页 PDF/下载检查。受影响 domain/web 没有独立 test:contract script；未声称执行该 gate。未启动服务/browser/固定端口，未 merge/push/部署/Release，未开始 Task6。clean 候选交 root 后 STOP。
+
+## Task5-A01 有限返修交付候选（2026-10-11）
+
+本节是 root 独立浏览器发现 A01 后的有限追加，前述初次交付与首证据保留。A01 仍待 root 独立裁决，作者不记录 PASS / REVIEWED 或关闭问题。
+
+- 原精确候选：`e975a2cc8c6994b42433540ce6aac628ab7b2b43`。
+- 生产与自有测试返修：`c01396c01ae33132e8eca8a70b0cf8ceda1b00b2` — `fix(web): measure asset previews at physical scale`。
+- 本次四门禁精确 tested HEAD：同一 clean `c01396c01ae33132e8eca8a70b0cf8ceda1b00b2`；报告追加另提交，生产源码与该测试 HEAD 零差异。最终 docs-only 候选 HEAD/status 见本次 `final-candidate.txt` 和 root 交付消息。
+- 本次作者原始证据：`temp/ccr13-asset-author/rework-a01/`。root 活体原件仍在独立 review 树 `temp/ccr13-asset-review/output/playwright/asset-flow/`；作者只读，未启动或操作服务/browser。
+
+AS-18 明确 PDF 页数与预览一致。root 实际 Custom（12 经历/60 bullet，中英混合）使用 inkline-ats：A4 预览/PDF 同为 3 页；临时 Letter 适宽预览 3 页而真产品 PDF 4 页。Letter PDF 四页均 612×792，内容/末尾 token 无丢失或重复；实际 A4/Letter 均自动当前标准，错载资产、混纸张及密度变化已由 root 独立排除。
+
+根因是 PreviewClient 的 ZoomedSheets 调用未传既有 `measurementScale={1}`。默认隐藏树随视觉缩放，PaginatedPaper 的 getBoundingClientRect 高度被缩小，却仍与未缩放的物理 mm 容量比较。root `081-letter-fit-geometry.log` 实测 scale=0.892157、页面 rect.width=728/offsetWidth=816、反缩放变量=1；`087-actual-letter-controls.log` 在实际大小下通过 A4→Letter 触发重测后，Letter 为 4 页/自动标准。单点切实际大小不触发布局 signature，因此未把 082/083 的旧 3 页结果当作重测。
+
+root 明确只授权 PreviewClient 一处调用补 `measurementScale={1}`，沿用 EditorWorkbench 已有接线与现有 CSS。生产修改只有这一行；未改 ZoomedSheets、PaginatedPaper、renderer、十五模板、纯分页、密度状态机或 PDF 字体/布局/生成算法。导出 PDF 字节与纸张事实不因视觉缩放而改变。
+
+自有实际有限 red → green：
+
+- `first-probe-source.ts` / `native-red-2.log/.exit`：正式 render-model、PDF 生成与产品字体，同实际 seed/已编辑摘要；A4=3 页绿，Letter=4 页对历史实际预览 3 页断言红，原生 exit 1。探针 A4/Letter PDF 与 root 真 UI 下载文件分别字节相等（`pdf-byte-equality.json`）。`native-red-1` 是配置路径装置错误，原件保全，不计生产缺陷。
+- `valid-zoom-probe-source.ts` / `zoom-red-2.log/.exit`：真实 ZoomedSheets/PaginatedPaper 的受控 DOM 几何，scale 1 为 4 页绿、scale .85 默认为 3 页红、scale .85 + measurementScale=1 为 4 页绿，原生 exit 1。首 `zoom-red-1` 为 React 导入装置错误，0 用例执行，首源/原退出码保全。
+- 新增自有 `asset-preview-scale.test.tsx` 通过真实 PreviewClient → ZoomedSheets → PaginatedPaper、真实 gateway 和正式 Custom fixture 验证调用及分页。`first-preview-scale-source.tsx` / `preview-scale-red-1.log/.exit` 原生 1，三个实际用例在舞台宽 728/512/358 下分别错计 Letter 为 3/3/2 页（物理应 4）。一行生产修改后 `preview-scale-green-1.log/.exit` 原生 0，3 项绿：每项同时验证 A4=3 / Letter=4、适宽→实际大小→适宽，以及测量尺度隔离。该测试使用受控物理几何，不冒充实际浏览器字体/PDF 验收。
+
+从根在上述 clean fix HEAD 串行完整执行受影响 Web 四项，每项独立原始 `.log/.exit`、manifest、前后 HEAD/status 位于 `rework-a01/gates-final/`：
+
+| 命令 | 原生 exit | 实际结果 |
+| --- | --- | --- |
+| `pnpm --filter @jdlens/web run lint` | 0 | 完成 |
+| `pnpm --filter @jdlens/web run typecheck` | 0 | 完成 |
+| `pnpm --filter @jdlens/web run test` | 0 | 51 files / 554 tests |
+| `pnpm --filter @jdlens/web run build` | 0 | 正常 production `next build --webpack` 完成 |
+
+运行前清除 E2E/Playwright、NEXT_PUBLIC_JDLENS_MOCK_SCENARIO_ENABLED、NEXT_PUBLIC_JDLENS_API_BASE 和 NODE_ENV 环境覆盖；无依赖、锁、配置或超时变更。本次未重新执行 domain（零差异）或全仓 gate；原八项记录仍保留，本次独立无缓存全仓与真实浏览器/PDF回归由 root 执行。
+
+相对 e975a2c 的 source diff 仅 PreviewClient 一行与新增自有测试，报告追加后候选共 3 个文件。`fix-source.diff`、`fix-source-files.txt`、`boundary.json/.exit` 与最终候选 diff 保全。所有旧测试、历史 metadata、contracts/client/local-data/API、库/创建/投递、共享纸张组件及 renderer/PDF/模板/纯分页保护域零修改。
+
+NOT RUN（作者本次）：fresh SPEC/QUALITY、独立全仓无缓存 gate、真实三视口适宽/实际大小 A4/Letter UI/PDF页数及内容/资产隔离实证。未开始 Task6、未 merge/push/部署/Release；最终 clean 候选交 root 后停止写入，root 验收后才裁决 A01。
