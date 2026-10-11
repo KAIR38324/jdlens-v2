@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-11。永久主持/集成负责人 `/root`。持续执行获批CCR-13九项顺序开发，用户未要求停止。Tasks1–4全部独立复审、本地合入并完成实际main门禁。Task4 merge1ae0cf6，精确受测main8a9ba49契约/全仓零cache/四关键回归/身份全0且clean，验收b1a3e4c。Task5作者最终e975a2c clean STOP，实际八gate全0；fresh SPEC报告c93e418 clean STOP，受测6e876fb六主题/八gate实际0、A/B0；root受测045f33b契约84.471s→全仓469.881s零cache→身份全0，58391实际complete exit0，尚无PASS/merge。fresh QUALITY已派独占d9d0416进行有限复审，真实浏览器/PDF待质量收口后串行。Task6首个事实组装页面及Tasks7–9尚未开始，AS01–20全NOT RUN。
+更新：2026-10-11。永久主持/集成负责人 `/root`。持续执行获批CCR-13九项顺序开发，用户未要求停止。Tasks1–4全部独立复审、本地合入并完成实际main门禁。Task4 merge1ae0cf6，精确受测main8a9ba49契约/全仓零cache/四关键回归/身份全0且clean，验收b1a3e4c。Task5作者最终e975a2c clean STOP，实际八gate全0；fresh SPEC报告c93e418 clean STOP，受测6e876fb六主题/八gate实际0、A/B0；root受测045f33b契约84.471s→全仓469.881s零cache→身份全0，58391实际complete exit0，尚无PASS/merge。fresh QUALITY报告479c623 clean STOP、三个独立主题actual0/A-B0；root三类实际保存/重开、原生跨标签CAS、三视口与真实UI ZIP隔离比较已通过，A4真PDF3页完整并全页视觉读。Letter真实预览3/PDF4暴露Task5-A01 OPEN，缩放测量根因已真实确认，root仅授权原作者PreviewClient既有调用补measurementScale={1}及自有新测试/报告，27原禁区保持；Task5未PASS/merge。Task6首个事实组装页面及Tasks7–9尚未开始，AS01–20全NOT RUN。
 
 ## 0. 权威、恢复和授权
 
@@ -21,10 +21,10 @@
 
 | 树 | 分支后缀 / HEAD | owner与状态 |
 | --- | --- | --- |
-| resume-assembly-asset | resume-assembly-asset / e975a2c | fresh作者最终clean STOP，生产80cdbe3/ce71dd2，自有测试修正f416617、报告e975；八gate实际0，仅候选 |
-| ccr13-asset-review | review-ccr13-asset / 045f33b | root独占/clean，组合main74c5f49+精确e975；1298保护源/157旧test-support/27渲染PDF路径SHA零diff/a289，session58391契约→无cache全仓→身份全部complete0 |
+| resume-assembly-asset | resume-assembly-asset / e975a2c | 原作者e975候选八gate0；root真browser发现A01，当前仅ignored有限定位与最小修复计划调查，未改生产/禁区，仍IN PROGRESS |
+| ccr13-asset-review | review-ccr13-asset / a5db9b9 | root独占/clean，docs组合main dcffe03+SPEC c93e418，仍对e975生产0diff/1298保护源/157旧test-support/27渲染PDF SHA相等/a289；045f33b门禁全0，当前真实browser进行中 |
 | ccr13-asset-spec | review-ccr13-asset-spec / c93e418 | fresh规格仅报告提交clean STOP；受测6e876fb六主题/八gate0、A/B0，root核完整报告/raw evidence/source身份 |
-| ccr13-asset-quality | review-ccr13-asset-quality / d9d0416 | fresh /root/ccr13_asset_quality_review运行，root组合main8fb+作者/SPEC且生产0diff/clean；仅自有报告/ignored有限实证，必要定向typecheck，不重复全门禁 |
+| ccr13-asset-quality | review-ccr13-asset-quality / 479c623 | fresh质量仅报告提交clean STOP；受测d9d0416三个独立主题actual0、A/B0，root全文核源/原日志/结果/精确identity，无重复八gate |
 | resume-assembly-data | resume-assembly-data / bdc284d（返修生产5b11df3） | Task4已独立接受并通过main，clean STOP；不在此历史树实施Task5 |
 | ccr13-data-review | review-ccr13-data / c5d49a9 | Task4已独立接受并通过实际main；全仓受测8028450全0cache，最终c5d49a9已合入，first失败保全 |
 | ccr13-data-spec | review-ccr13-data-spec / da274d4 | 仅报告追加/clean STOP，A01/A02关闭、五有限实证/十二native gate0/首证据保持，root已核 |
@@ -109,6 +109,8 @@ root已全文读SPEC probes.mts及first→final有限diff、六主题raw JSON/lo
 
 10-11再恢复root完整AGENTS/本文/手册并实际核main8fb381a clean、全部39树HEAD/branch/status，仅三历史dirty保持。最终SPEC c93e418b69cd2ebe62513c3f94ed8c351535d467仅72行报告且clean STOP，root全文核报告、identity-final actual0、八exit及domain/Web原test/build logs、显式post-gates/post-commit收据；此前157+27 oracle与自身173旧Git路径范围分别核0diff。空status管道未创建之前尝试文件的装置限制如实记录，没有补造或重跑绿gate。root明确组合QUALITY d9d0416cab939d0d43904d9e70749e28256c5b04并派fresh独立质量agent，只自有报告/ignored有限阴性与必要定向检查，不修生产/不重复SPEC矩阵/root全仓。root实际browser/PDF仍NOT RUN、待质量收口；main尚未Task5 merge/PASS。
 
+随后freshQUALITY仅报告479c6232530f520a39de3633f51e19eea6715305 clean STOP；root全文核三个独立公开主题首/补跑源与rawJSON/log/nativeexit0、报告/final-candidate/evidence-summary与identity实际0。来源母版更新后已加载Custom人工改机构/排序/简介可存、历史hash保持且其他实体零写；写前quota故障和两实例stale CAS明确失败、重载后恢复；多层输入输出alias及三步undo/redo历史保持。首漏locator kind装置exit1/results=[]保全，只kind与输出名有限补跑，不计六主题；A/B0。rootreview docs组合a5db9b9224f48ec8a0a5a8e08eefba0f0303d75d仍对e975生产0diff，独立SHA身份实际0。root已启动有限合成QA Web3100 session33761/PID49280（此前空端口、正常build），不是用户桌面launcher；唯一browser session ccr13-asset-root。实际Backup UI检查/确认恢复seed新增5/完整性通过、母版重命名并恢复及reload已保存、真实UI导出隔离baseline ZIP SHA8fc4aa29bf6effb479b8c75872047c2f11ecb5cf061616a92a315f9cd4525cec、旧Variant简介保存/preview/reopen已保存。Custom两标签、三视口、真实产品A4/Letter多页PDF及最终ZIP比较仍IN PROGRESS/NOT RUN，尚不裁Task5 PASS或合main。证据root ignored temp/ccr13-asset-review/output/playwright/asset-flow，expected-edits.json在浏览器改动前预声明SHAfac3b21c88ff5ebab48bb3b55502aeeaeb531590e4b1e7225a0fa55d9029db20。
+
 Task6独立接受且实际main/browser后才首批事实页面有限试用；Tasks7–9仍PREPARED/NOT STARTED。完整Task9须AS01–20、旧181+新增、三viewport/十五模板真实多页PDF/A4-Letter/axe/减动效/性能，串行contracts→无cache全仓→build:e2e/完整浏览器→最后正常build/clean才LOCAL TRIAL READY。Task3 B01真实方向成功范围必须实证，不能用基础阶段关闭免验收。用户未下停止命令，root持续执行，状态答复不当作暂停。
 
 ## 5. 运行、已关闭事项和历史
@@ -118,3 +120,9 @@ Task6独立接受且实际main/browser后才首批事实页面有限试用；Tas
 - 3100/4010由root一次一树。本feature无长期服务/browser；默认代理127.0.0.1:7897，loopback/browser清三proxy、CI=1/NO_PROXY=localhost,127.0.0.1；browser1worker/retry0/60s，最后正常build。旧tracked M4输出先保全SHA再只restore本轮，不能复原别人dirty。
 - launcher两处已指向根首页，改后实际启动NOT RUN；过去Web3103/API4012长期状态不确认，曾auto-review拒绝后台启动，仅blocked by policy，未绕过。Codex新窗口自检config正常、远端WebSocket1006/open_timeout，未改登录/cache、不宣称已修好。
 - 本次Task4收口前完整状态原文逐字节/SHA相等归档INTEGRATION-STATE-ARCHIVE-2026-10-11-CCR13-TASK4.md。此前Task3原文归档INTEGRATION-STATE-ARCHIVE-2026-10-10-CCR13-TASK3.md。此前历史：INTEGRATION-STATE-ARCHIVE-2026-10-10-CCR13-TASK2.md及10-09归档。仅查特定旧结论才读，不依据归档旧权限续写。当前进度/裁决见CCR13-CONTRACT/CLIENT/DOMAIN各DELIVERY、SPEC/QUALITY/INTEGRATION-REVIEW，产品RESUME-ASSEMBLY-PRD/CCR13与九项计划/TRACEABILITY-MATRIX；所有新AS全NOT RUN。
+
+Task5 root真实浏览器八主题推进：Custom名称/简介保存后reload、12work保持；两个原生标签赢者save后输家保持旧revision，实际保存失败/冲突，明确重载恢复赢者。三viewport1280x800/768x1024/390x844外document横溢false、3页/末尾DOM存在且三截图已root读；0consoleerrors/仅CSS preload warnings。实际产品A4 PDF3页/595.28x841.89、12titles+60bullet+tail各1且全3PNG已视觉读；首ignored inspector移全空白导致标题编号连接日期的边界误拒exit1原件保全，只一行改用原文本后同PDFactual0。真实UI baseline/final ZIP比较actual0，Custom1→6仅预声明name/summary+2pdf records、Variant1→2仅简介，mother/另一Custom/JD全实体零写、creation历史保持；final SHA05213efe4ddcf8aa9ca7344e1814a3a5d7e814475dcdc963247fc05203ef69d4，expected预声明不后改。
+
+但实际Letter选中仍预览3页/布局无问题，真实产品下载PDF4页（612x792，12/60/tail各1）。批准AS18明确页数一致，root登记Task5-A01 OPEN，尚不能Task5 PASS/合并/启动Task6。完整有限证据与结论见CCR13-ASSET-INTEGRATION-REVIEW.md；原owner/root/resume_assembly_asset_author已followup原独占树。用户持续授权不再确认，状态答复不暂停；无push/部署/Release。root3100 QA session33761/PID49280和headless CLI ccr13-asset-root当前仅验收用途，实际桌面launcher仍NOT RUN。
+
+再恢复现场main9dc3ee9 clean、全部39树HEAD/branch/status核实，仅三历史dirty保持。A01原作者同输入正式字体/PDF全链A4=3绿/Letter期望3实际4红，字节与root两个产品下载相等；受控几何probe仅定位，不冒称浏览器。root真实078–087全部native0：Letter适宽scale0.892157/rect728/offset816/unscale1时3页，实际大小点击单独不触发重测；切A4再Letter后实际大小下A4仍3、Letter4且auto标准/无问题。已确认缩放测量根因，A01仍OPEN。root有限授权仅原允许PreviewClient.tsx调用ZoomedSheets补measurementScale={1}和作者自己新增Task5测试/报告、独立fix提交及Web四gate；27renderer/PDF/pure分页禁区继续保护，不改旧断言/算法。候选后独立SPEC→QUALITY只A01/direct回归，root适宽/实际大小/三viewport A4-Letter真PDF/隔离、main实际gate；尚不PASS/merge/Task6。
