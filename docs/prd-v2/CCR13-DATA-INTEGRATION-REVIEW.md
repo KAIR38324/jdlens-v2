@@ -2,7 +2,7 @@
 
 日期：2026-10-11。永久主持/集成负责人 `/root`。
 
-**候选 PASS / REVIEWED，允许本地合入；主线验收待实际执行。** 这是本地数据基础阶段的裁决，不是新页面或完整自由组装功能交付。Task5须等主线门禁通过再启动。未推送、部署或Release。
+**PASS / REVIEWED / MERGED / MAIN GATES PASSED。** 这是本地数据基础阶段的裁决，不是新页面或完整自由组装功能交付。Task4实际主线门禁已通过，允许从验收提交启动fresh Task5。未推送、部署或Release。
 
 ## 精确身份与职责
 
@@ -43,6 +43,14 @@ QUALITY首八题五绿三未触发注入harness红，首原件保全；仅修Dex
 
 ## 主线及NOT RUN
 
-主线门禁已仅准备并语法检查0：temp/resume-assembly-main/task4/run-main-gates.ps1。本地合入后实际串行contracts→零缓存全仓→原三gateway加原raw可选包四关键回归→保护身份与111旧generated核对，精确HEAD稳定/source clean；原root主题的主线补跑不增加独立案例数。实际结果再由root追加本节/运营记录，未运行不能报通过。
+候选裁决时仅准备并语法检查0：temp/resume-assembly-main/task4/run-main-gates.ps1。该脚本随后在本地合入后的main实际完成，精确结果见下节追加；原root主题主线补跑不增加独立案例数。
 
 新UI、AS01–20、原生跨标签、真实API13/付费Provider/Key/个人数据、三视口/axe/PDF与浏览器全仓在本阶段NOT RUN。Task3 B01有限表达能力仍记账，Tasks7–9真实方向成功范围必须验收。第一批页面试用需Task6独立接受，完整功能需Task9全部门槛；本报告不代替它们。
+
+## 实际main验收追加（2026-10-11）
+
+本地merge1ae0cf6bed91abff39a097f9718e05b3bfc67671；实际受测main 8a9ba493ff40a8ec57ae91973bf7de0cab03f948。session56241完成exit0，contracts78.122s0→TURBO_FORCE全仓429.335s0→原四关键回归4.569s0→身份全0。五phase9/16/17/9/8均0cache，domain273/local209/Web540/正常19页完成。root读取三实际log/results/tested-head/身份和原主题结果，summarize-main实际exit0；HEAD前后稳定clean，对c5d49a9生产零diff、43保护路径/六旧加强/五Web兼容SHA/111旧generated零diff/a289与旧V1保持。
+
+四主题为原root三公开gateway与原raw2.1可选Custom包的主线重放，不新增独立案例数，不冒称浏览器。原raw schema/inspect均valid且缺省补空，checksum fd73b332保持。证据main ignored temp/resume-assembly-main/task4/main-gates/summary.json及三原log/identity与原主题输出。
+
+本阶段所有门槛关闭，下一阶段fresh Task5可启动；新页面/AS/真实API13/浏览器与PDF全流程仍按前节NOT RUN。本地验收未推送或发布。
