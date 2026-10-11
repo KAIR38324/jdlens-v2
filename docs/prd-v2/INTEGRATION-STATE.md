@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-11。永久主持/集成负责人 `/root`。用户未要求停止，持续执行获批CCR-13九项。Tasks1–4已独立接受、本地合入并通过实际main。Task5-A01 CLOSED：原作者唯一PreviewClient测量参数修复c013，最终83afeb9；定向SPEC6a1a73a/QUALITYb05dff2 clean STOP且新A/B0；root d61243c新契约120.961s→全仓467.005s零cache→身份全部0、21505 COMPLETE0。root真实三视口fit/actual A4=3/Letter=4且真PDF一致、内容完整、前后UI ZIP仅2导出记录/其他实体零写。root独立候选已PASS / REVIEWED，可本地合并；main合并/实际主线gate与浏览器重放仍待。Task6首个事实组装页面及Tasks7–9尚未开始，完整AS01–20 NOT RUN。历史OPEN日志为原件，当前结论以本段和末尾续记为准。
+更新：2026-10-11。永久主持/集成负责人 `/root`。用户未要求停止，持续执行获批CCR-13九项。Tasks1–4已独立接受、本地合入并通过实际main。Task5-A01 CLOSED：原作者唯一PreviewClient测量参数修复c013，最终83afeb9；定向SPEC6a1a73a/QUALITYb05dff2 clean STOP且新A/B0；root d61243c新契约120.961s→全仓467.005s零cache→身份全部0、21505 COMPLETE0。root真实三视口fit/actual A4=3/Letter=4且真PDF一致、内容完整、前后UI ZIP仅2导出记录/其他实体零写。root候选ba4b08d PASS / REVIEWED，已本地no-ff合main eeb68cc；实际主线gate与浏览器重放仍待。Task6首个事实组装页面及Tasks7–9尚未开始，完整AS01–20 NOT RUN。历史OPEN日志为原件，当前结论以本段和末尾续记为准。
 
 ## 0. 权威、恢复和授权
 
@@ -142,3 +142,5 @@ root修后实际QA3100/session5779/PID50680已启动（端口先空、正常buil
 root修后104–108实际CLI原生0：1280x800/768x1024/390x844各适宽与实际大小A4=3/Letter=4、12标题60标记末尾各1/测量乘积1/无横溢，三个新截图均已视觉读；十二行是同一有限输入直接回归。新A4/Letter真UI PDF3/4检查0，与首下载字节相同，原3+4页视觉读证通过SHA保留，未冒称重读七PNG。真实UI rework-final ZIP939d86408ea3b2d6d2c5ec62e09e34b17234197073eef4ac5e88f84269ec207b对首final比较0，仅预声明Custom6→8两export，正文/name/presentation/provenance全不变且mother/Var/另一Custom/JD零写；expected预声明SHA6d15045d保持，unexpectedChanges0，console0error/1既有CSSpreload。root已核summary-rework-gates原120.961/467.005全零cache以及新raw结果。
 
 root明确将main b03文档/SPEC6a1/QUALITYb05组合b021960e844bfb19c0c34b2dfbd79b6324570565，actualidentity0/clean/source83af0diff后，独立接受报告ba4b08d4103bd091a1e07c03c0915781bbb77f51（仅21行追加/首状态更新）。后身份再次0/clean。Task5-A01 CLOSED、候选PASS / REVIEWED，可本地合main；实际main gates/browser仍NOT RUN，不能用候选通过替代。现在停止仅自己核证的QA PID50680→main no-ff merge→串行契约/全仓零cache/身份→实际保存/reload/Letter PDF/ZIP隔离；预声明main expected SHA2219c2bc7ccef423e72a8f5b9fa3372ed7c6ccacc54a62cdf67f02f9dd7150e3只有Custom两次改名还原+1export。通过立即fresh Task6，用户持续授权无须重问，禁止push/部署/Release。
+
+root已再次3100 listener+CIM exact Next命令核PID50680为自身review树，server-stop-before-main.json保全后主动停止仅此PID，端口空；CLI合成browser/DB保持。main与root两树clean后local no-ff merge eeb68cc8dded50d8fbdbf548b32eb940bf6699af成功，first-parent23文件仅允许19源码/新test与四报告，source对ba4b08d零diff。主线目前MERGED / GATES PENDING，先单独提交本运营记录，再于stable clean HEAD运行prepared Task5 main serial gates；尚不声称main/browser通过或Task6开始。
