@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-11。永久主持/集成负责人 `/root`。唯一当前工作：获批CCR-13自由组装九项顺序开发；Tasks1–3已PASS/REVIEWED/MERGED且真实main完整零缓存验收通过。Task4原作者任务已恢复执行，尚无生产候选；Tasks5–9未实施，新页面入口/AS01–20全NOT RUN。本文覆盖旧归档权限与未勾选项。
+更新：2026-10-11。永久主持/集成负责人 `/root`。唯一当前工作：获批CCR-13自由组装九项顺序开发；Tasks1–3已PASS/REVIEWED/MERGED且真实main完整零缓存验收通过。Task4原作者已恢复运行，出现允许域生产改动及新测试，尚未提交候选；Tasks5–9未实施，新页面入口/AS01–20全NOT RUN。本文覆盖旧归档权限与未勾选项。
 
 ## 0. 权威、恢复和授权
 
@@ -8,6 +8,7 @@
 - 主持角色跨压缩、模型替换和暂停持续。恢复进入C:/Users/KAIR/Desktop/JDLENS-V2，完整AGENTS/本文，核main HEAD/status、git worktree list/branch -vv及每树HEAD/status，对账再从最后验证点继续。未提交IN PROGRESS、报告仅候选。不要重启已关闭审查。
 - 用户授权独占分支/树的子agent、本地Conventional提交、独立复审后的本地合并；测试作者不实施或裁决自己发现的生产修复。只有root裁决PASS/REVIEWED、合并、更新main运营记录。作者只写分配树/写域，不回滚别人；main/主持文件和历史树只读。每阶段fresh作者/树。
 - CCR-13于10-10产品明确“批准，按这个方案开发（推荐）”，main a5a26ee；一般开发/本CCR不再问批准。本轮未请求新goal/用户线程，不另建。当前不能push/部署/Release/付费Provider/真实Key或个人数据。
+- 10-11用户明确“没发送停止命令……继续执行”。root实际确认原作者running并已有生产修改，继续主持候选复审、主线验收及后续阶段；状态答复不等于暂停，不再等用户重复启动。
 - 一次性前批远端main最后确认cc16b70a57d9312e58515e32733cfe9c4a3642f5；origin私有https://github.com/KAIR38324/jdlens-v2.git。每批重要已验收可见交付主动总结本地变化并问是否推送；不逐基础提交打扰，不沿用旧push授权。
 - 原2.0冻结12APIs/107Schema/118fixtures/327历史原件不变；批准新增正式并行2.1（127Schema/19新fixtures/API13）。contracts tree a289d77a3dae28e11ba0c3f4c4360fe66dbdf728与23冻结source authority只读，无新CCR不改。共享DTO用明确生成版本；API无状态不存正文/Key/业务数据。
 - Next路由/layout/loading/config/build改前读安装Next16对应指南。contracts check含generate，与同树消费者/root check/browser串行。只读旧源码不代表可改旧断言；精确合法版本/集合断言升级须先给root真实red/旧行/更强替代裁决。
@@ -20,7 +21,7 @@
 
 | 树 | 分支后缀 / HEAD | owner与状态 |
 | --- | --- | --- |
-| resume-assembly-data | resume-assembly-data / e1ce529起点 | /root/resume_assembly_data_author 原职责恢复，独占实施；此前未写生产/未交候选 |
+| resume-assembly-data | resume-assembly-data / e1ce529起点 | /root/resume_assembly_data_author running，允许域生产及新ccr13-data.test未提交；IN PROGRESS，未交候选 |
 | ccr13-data-review | review-ccr13-data / 8b9b579 | root独占环境准备；安装0/clean、36旧tests+2保护源与旧V1 literal baseline保全，未运行候选门禁 |
 | ccr13-data-spec | review-ccr13-data-spec / 69a4bc6 | fresh规格树环境准备完成/安装0，未派审查 |
 | ccr13-data-quality | review-ccr13-data-quality / 3f30819 | 附件/Git证实创建完成，fresh质量树环境准备完成/安装0，未派审查 |
@@ -75,6 +76,8 @@ CCR13-DOMAIN-B01：实际安全“对接企业客户需求”→“沟通企业�
 Task4作者58a11c88已completed，唯一树C:/Users/KAIR/.codex/worktrees/resume-assembly-data/JDLENS-V2、精确已验收e1ce529/clean、独占codex/resume-assembly-data；安装session97275完成exit0。原 /root/resume_assembly_data_author 已全文13任务/写域/必读/提交与停写派工，本轮发现执行任务停止且零生产改动后原职责followup恢复，作者已确认实施，不把暂停时间计算为新增进度。仅local-data允许文件/新tests、domain必要types/dependencies/search/backup/applicationhelper、自有DATA-DELIVERY。root树43af68af已completed/8b9b579/独占review分支，安装session68128 exit0/clean；实际native baseline保存36旧tests/Task3模块/锁共38SHA及旧V1 literal/a289，未借作者证据或跑候选门禁。spec树3f8a36a6/69a4bc6/独占spec分支，本轮安装重验91970 exit0；quality ba11ee64原操作状态过期，附件与Git证实C:/Users/KAIR/.codex/worktrees/ccr13-data-quality/JDLENS-V2创建附着、起点3f30819 clean，root指定codex/review-ccr13-data-quality并安装72075 exit0。spec/quality均仅准备，clean候选前不派审查。root不写作者树/main生产，模板PREPARED不覆盖本次启动授权。
 
 必须真实全旧集合V1升级，immutable旧V1索引；generated strict task payload/CAS/稳定IDs；source事务内查与更新继续旧快照/重载明确；取消暂停保存事务回滚、幂等/后编辑保护/故障/Quota/clear迟到写；原2.0 checksum-first与新2.1混旧实体闭集/图/atomic restore；Custom搜索/依赖/归档恢复撤销清空/Application独立快照。不得提前改Task3guard/apps/contracts/client/锁/旧断言。旧精确合法版本/集合断言若必改，给root旧行/实际red/新更强断言，由root有限裁决。
+
+本轮继续核 main d4e0c95 clean及35树，作者running/允许域已有未提交修改，其余复审树clean，三历史dirty不动。root读实际baseline-red.log的4项Vitest red与新测试，尾随runner“vitest not found”独立记为命令包装问题，未冒充生产失败/最终退出证明。现V1 baseline只证明各表/index/arbitrary row字节保全，已要求作者补合法旧实体关系升级证据；未裁决候选A/PASS。root ignored review树准备run-gates.ps1和verify-identity.mjs（仅语法检查0，未执行候选门禁）；SPEC/QUALITY仍未启动。
 
 Task5–9仅PREPARED/NOT STARTED。root最终Task9三viewport/15模板真实多页PDF/axe/减动效/原性能/旧181+新增、完整AS01–20、串行contracts→无cache全仓→build:e2e/完整浏览器→最后正常build/clean才LOCAL TRIAL READY。Task9独立作者只三新增e2e/报告，trace root只读，生产问题返原作者，不弱化旧断言/skip/budget。Synthetic Mock/intercept、真实Fastify+Provider stub、真实付费Provider边界照实。
 
