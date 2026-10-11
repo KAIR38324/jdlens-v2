@@ -18,3 +18,16 @@
 现有迁移框架fresh只记录latest版本，不要求虚构fresh v1checkpoint。作者须在自有新测另证已写v1checkpoint的合法有数据V1升级：旧实体/ID/关系/index及checkpoint原字节保全，新v2/from1，以及失败可恢复。当前arbitrary-row存储保全测试不能替代合法旧业务图证明。
 
 原2.0备份夹具、原始checksum和旧实体版本不升级、不重算；`backup.test.ts`及旧domain测试不在本次授权内。冻结契约、Task3模块、锁和apps仍只读。测试作者不得裁决生产修复，SPEC/QUALITY/root复审及实际主线门禁继续有效。
+
+## 精确diff核对
+
+root已完整读取六文件diff，原件SHA-256为 `f4c54397996167730d538693e96e19a2032ee23d4519aeaa0ab6a2b8a55e1383`，实际旧测试修改闭集恰为上述六文件，符合有限批准。新增stale1及合法V1关系/旧checkpoint证明仍待作者自有新测和独立复审，不借本表宣布通过。保护用实际工作文件SHA如下；后续变更必须重新给有限diff，不沿用本次授权。
+
+| 文件 | 核对后SHA-256 |
+| --- | --- |
+| packages/local-data/src/__tests__/schema.test.ts | b9c6eec49d98af307ca4bff94c19829358effef05f34e0b3aace1b11738f355c |
+| packages/local-data/src/__tests__/migrations.test.ts | 6cdc19928f120c6a9febccd131b1fe301d35c849beb59bd6603a734d26040e1b |
+| packages/local-data/src/__tests__/migration-recovery.test.ts | 7f081bd728a78f00800d3db526b30be7ab0c52b0c14711e987af8ec19bdf006b |
+| packages/local-data/src/__tests__/search.test.ts | 543e35f5a3e860d6e7395e186f2705d113452ccd72da94413de0d0013987674c |
+| packages/local-data/src/__tests__/validation.test.ts | e9894167d90700c239a38a94de6d4a625218a52cc79f9fadeab040a082a906bc |
+| packages/local-data/src/__tests__/pre-uat-api-privacy.test.ts | 0940cdc586273c675f99b0986a8c772379b422d0bee8e82045d173b2d7ed1636 |
