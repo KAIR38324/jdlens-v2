@@ -87,3 +87,61 @@ Node v25.6.1、pnpm10.5.2、Vitest3.2.7；安装沿用 root 已完成的本树 f
 **NOT RUN：** 本树root全仓check、contracts/client生成/冻结检查、高风险暂停保存取消/TX throw/Quota/restore rollback独立质量矩阵、真实浏览器/原生跨标签IndexedDB、服务/API13/付费Provider/Key、UI/AS01–20/三视口/axe/PDF/Task5。纯数据happy path/ZIP不代替这些实际用户流程；未启动或重审已关闭Tasks1–3、旧QA/UX/Home，未merge/push/部署/Release。
 
 本文本地Conventional报告提交并核clean精确HEAD后停写交root。报告自身SHA由交付消息与`git log -1 --format=%H -- docs/prd-v2/CCR13-DATA-SPEC-REVIEW.md`核验；最终接受和主线门禁仍只由root裁决。
+
+## R1：登记 A01/A02 与直接回归复核（2026-10-11）
+
+**有限结论：A01/A02 登记项关闭，直接回归符合；新 A/B 均 0。** 本节只追加，以上首审 CHANGES_REQUIRED、精确初始候选、S7 首红及全部 harness 历史保留。受测组合 `d22215a626783fde9c66bf9b9b7f038d2967f8e9` / `codex/review-ccr13-data-spec`，实际开始、十二原生命令完成和探针完成均 clean；组合对精确作者返修候选 `bdc284de0d47b0dee27c1cf17d4512b45f0f5b83` 的 apps/packages/scripts/锁/根配置零 diff。完整复读 AGENTS、当前 state、原 SPEC 提示词及 `CCR13-DATA-REWORK-R1.md`，真实 root 派工覆盖 PREPARED；职责/写域仍仅自有报告和 ignored 证据。本树不裁决集成 PASS；fresh QUALITY、root 全仓和后续主线门槛仍由各自负责人完成。
+
+### A01 精确收口和身份
+
+完整读取原 `0ceaefa`→返修 `bdc284d` 的十路径增量（原件 `r1/candidate-diff.txt`）：三标签字典各仅新增 Custom 标签；唯一旧 E2E 在已检查 valid manifest 的调用处以 `emptyEntityCollection()` 加原 entities 构成完整输入；唯一旧 backup test setup KEYS 增加一项。没有新断言弱化、fixture/case/helper/timeout/skip 修改。数据生产仅两 backup 文件；两作者自有新 tests 有限补强，另作者报告追加。独立读取作者新增测试作源码审查，没有复制为本树独立 oracle，也未借其十二 green 作结论。
+
+本树实际 SHA 与 R1 root 精确审批五新 SHA 全同，旧 SHA 也以原候选 Git 原文逐项核对；后续 280 个其他 Web 文件逐字节不变：
+
+| 已批文件 | 实际 SHA-256 |
+| --- | --- |
+| `apps/web/app/app/data/_components/BackupPanel.tsx:31` | `775969f30f5957e3b9a6214cda5f63f478bee760b8fd8aec2f33c4384ed36a02` |
+| `apps/web/app/app/jds/_components/JdsClient.tsx:50` | `caea3e9fb6037b42a05b789cf2b6743b998ceff33f235fa62dfd9ae4a192afcb` |
+| `apps/web/app/app/resumes/_components/ResumesClient.tsx:643` | `01e14a53402be58bc1528f4db5c809d2453ad545167ce73893a70c973329e6b1` |
+| `apps/web/e2e/full-qa-offline-restore.spec.ts:141` | `48a85a7be94fa8fec2f2b47dffdeb4129ff518fb6b14f3d9eb56c308b10feb90` |
+| `apps/web/app/__tests__/data-backup.test.tsx:27` | `dcee17aa20d78ae8ee0a0883a812475fae85cfbefd17a99a8a347a9c996ee12c` |
+
+实际 Web typecheck/test/正常 build 0，四原 TS 错误及 setup 直接回归关闭。未运行旧浏览器 E2E；其唯一类型接线与正常编译通过不代替旧 T27 浏览器行为或新 AS01–20。
+
+### A02 首原包复用与有限实证
+
+生产 `packages/domain/src/backup.ts:43` 区分 version-only 的导出全集和 raw entities 的可选声明，`:130` 验证使用实际 keys，`:137` 拒未声明 Custom count/hash；`packages/local-data/src/backup.ts:242` 用实际声明取文件闭集，`:282` 仍只有完整原包检查成功才补空。原十集合必填；版本、原 checksum、per-file hash、实体/关系校验未绕过。作者生产分别 `1f066080cda26c8766c6cf5a67691ac6f376c8a2`、`5b11df30e29d76268d3cb7c3bf5d9f8e9d0b3653`；Web分离提交 `eeab9528eecb32bdf5eb4156f280c5b4e8d5c582` 与 `5b57c115c4c88894e005fbeb6e7b747745e940ae`。
+
+独立输入直接读取首审 `temp/ccr13-data-spec/optional-2.1.zip`，未重新生成正控或洗签名。原 ZIP SHA `0547f36104227baa26f26e9746d3e7348d6a8f080f527360c5fb0b2313e2530a`，原 manifest checksum `ef0cdd6b32786bc70019d681389853e773bc7ccf9bc33728682127883d6198c2`，与首红 `probe-final-results.json` S7 原 manifest 相同；检查后 bytes/SHA/checksum 未变。当前 Schema 合法、独立 canonical 签名及十文件 hash 全匹配；十种旧实体各一条/2.0/revision7，十二关系无悬挂，Custom 集合/文件/count/hash 皆未声明。
+
+独立 `r1/probe.test.mjs` 只五项，真实 public gateway/inspect/restore、真实 Dexie/fake-indexeddb、正式 validators；在源码和各实际入口返回点记录 `structuredClone`：
+
+| 直接主题 | 实际结果 |
+| --- | --- |
+| 首原可选包检查/replace | inspect valid=true、issues=[]，检查不写库；只成功后返回 Custom=[]，原 checksum 保持。replace 将原 resident 哨兵替换掉，十旧类型/IDs/revision7/十二关系与原图完整相等。 |
+| 首原可选包 merge | inspect valid、检查不写；merge 保留既有独立 resident，导入十旧完整原图、十二边相等/无悬挂，原输入 SHA 保持。 |
+| Phantom Custom file | 原 manifest 签名仍合法，仅额外 `entities/customResumes.json` 被未声明文件闭集拒绝；manifest=null 符合提前文件检查返回。 |
+| Phantom Custom count | 独立签有效 raw manifest，仅增加 `counts.customResumes=0`，被未声明 count 拒绝；失败 manifest 未补空。 |
+| Phantom Custom hash | 独立签有效 raw manifest，仅增加 `fileSha256.customResumes`，被未声明 hash 拒绝；失败 manifest 未补空。 |
+
+三个阴性均没有 checksum mismatch，各 merge/replace 抛 `BackupInspectionError`；每种模式前后全部十四真实表原行（业务、taskStates、searchDocuments、meta）相等，零写。它们是三种输入各两种恢复模式，仍只计三 negative tests。未重启首审 S1–S6 主题。实际命令 `pnpm.cmd --filter @jdlens/local-data run test --config ../../temp/ccr13-data-spec/r1/vitest.config.mjs` **exit0，一文件5/5**，证据 `r1/probe.log/.exit`、`r1/probe-results.json`、三个 `r1/phantom-*.zip`；本轮首次执行即通过，无生产修复或 probe rerun。
+
+### 本树十二门禁和自有 runner 故障
+
+从根依次运行 `pnpm.cmd --filter @jdlens/<package> run <gate>`，包顺序 domain→local-data→web，每包 lint→typecheck→test→build。全部十二 **native actual exit0**，逐项精确受测 HEAD/status、实际 elapsed 与原 `.log/.exit` 在 `r1/`；`r1/gate-results-native.json` 是原退出文件逐项核对后的完整十二记录：
+
+| 包 | lint | typecheck | test | build |
+| --- | ---: | ---: | --- | ---: |
+| domain | 0 / 3.272s | 0 / 2.012s | 0 / 17.728s；14文件273/273 | 0 / 4.613s |
+| local-data | 0 / 3.279s | 0 / 3.552s | 0 / 16.862s；24文件209/209 | 0 / 3.008s |
+| web | 0 / 6.222s | 0 / 17.555s | 0 / 61.568s；47文件540/540 | 0 / 107.260s；正常19页 |
+
+未重复十项已获 actual0 的门禁。下列都是本树执行/记录问题，原件留存，未登记产品 A：
+
+- `run-gates-first-source.ps1` 整体 exit1：执行到 Web test，Windows PowerShell 5.1 的 ErrorActionPreference=Stop 把 Node25 `--localstorage-file` warning 的 native stderr 当终止异常；当时 Web test actual exit 未取得、build尚未执行，不冒报这两项。原 `web-test-first.log`、工具首错误返回及转存摘要 `runner-first-error.txt` 保留；只改自有 stderr 控制，用实际 `$LASTEXITCODE` 续跑这两项。
+- 身份 `identity-first-source.mjs` exit1：读取字体 Git blob 超过 execFileSync 默认 1MiB maxBuffer，ENOBUFS；工具原错误返回/同摘要保留，未完成身份核验不记通过。只增自有 git 读取 buffer 至64MiB；修正后 `identity.log/.exit` 实际0，未改测试预算。
+- `run-web-remaining.ps1` 已取得 Web test/build actual0 后整体 exit1：PS5.1 导入旧 JSON 的数组包装成 `{value:[十记录],Count:10}`，末尾汇总误将无exit的wrapper计失败。原 `gate-results.json`、源码与 `runner-continuation-bookkeeping.txt` 保留；自有 `normalize-gate-metadata.mjs` 仅展开记录到新文件，逐十二原 `.exit`、HEAD/clean检查，`normalize.log/.exit` 实际0。没有 gate red 被更改或重跑。
+
+`r1/identity.json` 实际0核：六旧批准 SHA 精确不变、其他三十旧tests/support相等、五 Web批准SHA与其他280文件相等、Task3/锁/V1 literal相等、contracts tree仍 `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`、组合生产对候选零diff。`r1/originals-before.json` 固化首审五十六文件 SHA/大小；本轮不改其中任何文件，首报告前缀也与 `2a5384e` Git原文相等。仅追加本文，报告 Conventional 提交后核 clean 精确HEAD交root并STOP。
+
+**R1 NOT RUN：** 本树 contracts/check/generator、root全仓check、fresh QUALITY高风险暂停取消/TX fault/Quota/restore rollback、浏览器/原生跨标签/API13/Provider/Key/真实用户数据、UI/AS01–20/PDF/Task5。root另一树的结果不计成本树实跑；本轮登记项关闭不替代这些剩余门槛，也不取消首轮历史失败。
