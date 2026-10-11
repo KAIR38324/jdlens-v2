@@ -70,3 +70,35 @@
 A登记：0。B登记：0。未发现覆盖/损坏、集合误归属、事实历史回写、核心路径或本树门禁失败的可执行证据；不扩大无限fuzz、词表或重启前置阶段。
 
 NOT RUN：真实浏览器/原生跨标签IndexedDB、三视口/axe/键盘视觉、真实下载与多页PDF文字/分页/纸张/视觉、真实API13/Provider/Key、完整AS01–20、root全仓/契约以及main门禁。作者preview tests的PDF生成/下载是mock；本报告程序层记录实证亦不能替代真实PDF验收。未merge/push/部署/Release，未开始Task6。独立报告提交clean后STOP。
+
+## Task5-A01 定向返修独立规格复核（2026-10-11）
+
+本节只复查 root 实际 Letter 适宽预览3页/产品PDF4页登记的 A01 与直接回归。前六主题/八项门禁已关闭，未重启全审；初次有限程序审查结论不能替代后来真实浏览器发现。本次接线修复与独立受控反例符合，新增 A/B 均0；A01 的真实浏览器/PDF关闭及集成裁决仍由 root 执行。
+
+- 唯一树/分支不变。root组合 clean 的精确受测HEAD为 `ec1c3092d52138048e57d47d1cef296d2ac9e870`；生产修复 `c01396c01ae33132e8eca8a70b0cf8ceda1b00b2`，作者最终 docs-only候选 `83afeb987532977f28d9c6177783632be087c77f`。本树 apps/packages/scripts/锁/根配置对两者均零diff，未为报告同步改变受测HEAD。
+- 恢复全文AGENTS、手册及主仓最新state，读当前 main 的 CCR13-ASSET-INTEGRATION-REVIEW、原Task5实施/SPEC提示词、原作者交付与原作者树最终A01追加报告；新增两文件完整diff已读。root真实字体/产品PDF字节相等、适宽与实际大小定位结果作为上游证据引用，本审未自行跑真实浏览器/PDF。
+- `PreviewClient.tsx:431` 唯一生产差异为共用 `ZoomedSheets` 调用补 `measurementScale={1}`。三类load之后同一model/调用，无kind条件。既有 `ZoomedSheets.tsx:46` 计算 `(measurementScale ?? scale)/scale`，原 `globals.css:189` 将该值施于隐藏测量树，使显示scale与测量反缩放乘积恒1；可见纸张与显示zoom仍按原逻辑。EditorWorkbench已有同样用法。
+- Git内容核证：从修复后 PreviewClient 移去这一参数，全文即等于原 `e975a2c` 文件。因此model、密度控制/布局回调、加载/保存边界、PDF生成/下载及recordExport流程没有其他改动；未改变纸张毫米容量、分页/密度算法、历史metadata或导出记录规则。作者新增99行geometry测试是受控jsdom全链，自身green不足以关闭真实A01。
+
+独立 probe 为 `temp/ccr13-asset-spec/a01/geometry.test.tsx`，直接执行真实 PreviewClient→ZoomedSheets→PaginatedPaper 和公开gateway；用独立合成8条卡片、每条物理320px、页眉32px、栏目标题24px、680px舞台，单一现有inkline-ats模板，标准密度。真实母版、旧2.0 Variant、Custom分别由自己的gateway库加载。模拟jsdom缺少的DOM几何与原CSS嵌套transform；没有替换renderer/paginator，没有真实字体/浏览器声称，没有复制作者12×234px/三宽度输入。每次通过A4→Letter使原签名实际重测，未把单点zoom后的旧页数冒称新测量。
+
+| 独立有限输入 | 实际结果 |
+| --- | --- |
+| 三种真实collection分别进入生产预览，fit→actual→150% | 每种A4=3的断言均通过；Letter逐次4页，scale分别5/6、1、1.5，unscale分别6/5、1、2/3，测量乘积恒1。真实页面style宽度仍215.9mm、density仍standard；前后完整asset相等，无持久写入。 |
+| Custom的仅撤参临时副本，同一输入/缩放顺序 | Letter实际分别3、4、8页，测量乘积5/6、1、1.5；物理应4页。即撤参数重新出现随屏幕缩放错误分页，实际大小仅为对照。临时副本仅移参数并重定位relative imports，生成器反重定位全文相等核证通过；生产未动。 |
+
+这四个有限执行主题（上述三类输入及一撤参对照）实际4 tests通过，不按每次paper/zoom快照增报主题。`geometry-results.json`记录clone后的Letter原始值；A4断言在同源测试实际执行。`prepare.mjs`/`before.json`保留本树源码和临时副本SHA及逐import重定位清单。生产PreviewClient原字节SHA256为 `4ba8e8f3daef2911a16fa29e5a8551c33f2e2558e3d293eb32621640beb22dac`，Git blob为 `55d3a459e3fb4a62d8552c3c9aa7c4cf8148ad84`。
+
+首两次probe均actual exit1且0 tests收集：first是ignored副本裸`@jdlens/domain`解析缺失；rerun是jsdom的import.meta URL不能传fileURLToPath。`geometry-first.tsx`、`geometry-before-cwd-fix.tsx`、首prepare/config/before及两轮原log/.exit/receipt均保全。仅追加本树现有domain alias、改以明确apps/web cwd定位fixture/输出，原输入/断言/主题不变；同probe补跑 `geometry-rerun-2.log/.exit` actual0。尾部pnpm“vitest not found”为失败包装输出，Vitest已实际运行；不记为生产失败。
+
+| 本树实际命令（从根调用） | 原生exit / 证据 |
+| --- | --- |
+| `pnpm --filter @jdlens/web exec vitest run --config ../../temp/ccr13-asset-spec/a01/vitest.config.mts` | 0，独立4 tests；最终receipt UTC 13:25:17.835→13:25:32.040 |
+| `pnpm --filter @jdlens/web exec vitest run app/__tests__/asset-preview-scale.test.tsx app/__tests__/asset-preview.test.tsx` | 0，2 files/5 tests，13.907s；作者3个scale直接回归+原2个mock Preview资产/导出失败分类，不冒作新增独立证据 |
+| `pnpm --filter @jdlens/web run typecheck` | 0，11.797s |
+
+定向runner清E2E/Playwright/Next mock/API/NODE_ENV覆盖，保存原stdout/stderr、即时LASTEXITCODE、UTC、精确HEAD和显式前后status JSON（均空），整体native0。既有ats-minimal回退stderr警告原件保留，不误记失败。未重复作者Web四gate、root契约/零cache全仓或前六主题/八gate；domain无差异，不运行其门禁。
+
+`a01/identity.mjs/.log/.exit/identity.json` actual0：相对e975仅一行生产及一新增自有test共2源码路径；所有旧实现/断言/契约/锁/配置与保护域无其他变化。按root既有候选前oracle在本树核157旧test/support+27renderer/PDF/十五模板/纯分页路径，SHA不同0；这是保护路径数量，不是行为案例数，亦不重计首审173旧Git路径。contracts tree仍 `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`。此次仅追加本报告并Conventional提交，提交后再次提供clean及对83afeb9生产0diff收据，STOP。
+
+NOT RUN（本次）：修复后的真实浏览器/原生跨标签、三视口/适宽与实际大小真实A4/Letter、多页PDF正式字体/页数/内容/视觉/真实下载及ZIP隔离、完整AS、root全仓/契约/main门禁与fresh QUALITY。root自己的后续验收独立执行，不由本报告代报；未服务/browser、merge/push、修改main/状态或开始Task6。A01最终关闭仍待root实际回归裁决。
