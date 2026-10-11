@@ -47,7 +47,9 @@ describe("public resume asset gateway adapter", () => {
         if (reopened?.kind !== "variant") throw new Error("wrong reopened collection");
         for (const key of ["generationMeta", "acceptedChangeIds", "rejectedChangeIds", "versionLabel", "targetJdId", "parentResumeId", "exportHistory"] as const) expect(reopened.entity[key]).toEqual(loaded.entity[key]);
         expect((await recordResumeAssetExport(db, reopened, "2026-10-11T00:00:00.000Z"))?.status).toBe("ok");
-        expect((await db.get("resumeVariants", entity.meta.id))?.exportHistory).toHaveLength(1);
+        const exported = await loadResumeAsset(db, entity.meta.id);
+        if (exported?.kind !== "variant") throw new Error("wrong exported collection");
+        expect(exported.entity.exportHistory).toHaveLength(1);
       }
       if (loaded.kind === "master") expect(await recordResumeAssetExport(db, loaded, "2026-10-11T00:00:00.000Z")).toBeNull();
     }
