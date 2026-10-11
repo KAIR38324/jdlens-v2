@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-11。永久主持/集成负责人 `/root`，用户未要求停止，持续自主执行已批准 CCR-13 九项。Tasks1–5全部独立复审、本地合入并完成实际主线验收。Task6原文组装/三类库/投递候选首审发现 A01 Undo 静默覆盖后续投递编辑；原作者已交最小修复 clean 5afc2da，真实前端四gate全部0/572测试/20静态页，独立 SPEC 登记项定向复核已 ASSIGNED。root 已实际跑通三视口、七卡原文生成、刷新恢复和真实 UI ZIP 全实体比对，继续同名/可选方向/断网流程。SPEC本次六有限直接主题与四Web gate已报实际0，报告仍待clean交付/root核验；QUALITY待精确报告；Task6未PASS、未合main、全仓与实际主线回归NOT RUN。Tasks7–9尚未开始，整个新功能未完成。
+更新：2026-10-11。永久主持/集成负责人 `/root`，用户未要求停止，持续自主执行已批准 CCR-13 九项。Tasks1–5全部独立复审、本地合入并完成实际主线验收。Task6原文组装/三类库/投递候选首审发现 A01 Undo 静默覆盖后续投递编辑；原作者已交最小修复 clean 5afc2da，真实前端四gate全部0/572测试/20静态页，独立 SPEC 登记项定向复核已 ASSIGNED。root 已实际跑通三视口、七卡原文生成、刷新恢复和真实 UI ZIP 全实体比对，继续同名/可选方向/断网流程。SPEC本次六有限直接主题与四Web gate已报实际0，报告仍待clean交付/root核验；QUALITY待精确报告；Task6未PASS、未合main；root无cache全仓已开始、实际主线回归NOT RUN。Tasks7–9尚未开始，整个新功能未完成。
 
 ## 0. 权威、授权与恢复
 
@@ -93,7 +93,7 @@ root首浏览器受测树531fc893源码等于首候选5a07，正常browser-prefl
 
 允许域仍为Web事实组装/三类库/Custom投递和自有test；contracts/client/domain/local-data/API/锁/配置/renderer/旧断言禁写。获批旧test仅e34两个arrow返回表达式，所有断言/fixture/其他mock不动；独立AST/外bytes验证0，原文件e82→9df例外单列，另外161旧support保持。旧double项已关闭不再返修。
 
-后续：SPEC登记项收口→fresh QUALITY有限暂停TX/取消/失败/恢复→root精确最终source完整contracts→TURBO_FORCE全仓五phase零cache与identity、实际三类库/投递历史/撤销/browser/ZIP→root裁决→本地main合并→实际main门禁与关键browser。首批facts页面有限试用在此后，重要可见交付主动问push，仍继续Task7–9。全仓/实际main当前NOT RUN，不把原preflight或作者四gate冒作最终接受。
+后续：SPEC登记项收口→fresh QUALITY有限暂停TX/取消/失败/恢复→root精确最终source完整contracts→TURBO_FORCE全仓五phase零cache与identity、实际三类库/投递历史/撤销/browser/ZIP→root裁决→本地main合并→实际main门禁与关键browser。首批facts页面有限试用在此后，重要可见交付主动问push，仍继续Task7–9。root固定d38221c9 / 5afc同源已启动 r1-final-gates/session80722：contracts→完整TURBO_FORCE全仓→独立identity串行，服务已停止，期间不改root HEAD；当前IN PROGRESS不是PASS。实际main当前NOT RUN，不把原preflight或作者四gate冒作最终接受。
 
 Task7真实无状态Fastify API13两mode/JSON/合成Provider正负eval/有限变异、旧12不变；Task8可选AI建议须主动Apply、整份严格事实校验/自动保存/取消/失败/主动原文入口，与静态Mock区分；Task3 B01不能免普通真实方向成功。Task9fresh独立测试作者只新ASspec/report、不修或裁决自己的生产；完整AS01–20/旧181+新增/三视口/十五模板真实多页PDF/A4Letter/axe/减动效/性能。root精确main串行contracts→完整零cache五phase→build:e2e全browser→最后正常build/clean，0unexpected/skip/flaky、原T21a预期失败单列；仅全部满足才LOCAL TRIAL READY/报告完整功能完成。
 
