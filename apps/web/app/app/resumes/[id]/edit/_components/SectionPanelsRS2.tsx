@@ -1,10 +1,12 @@
 "use client";
 
+import type { ResumeAssetData } from "../../../_lib/resume-asset";
+
 import { useRef, useState, type DragEvent } from "react";
-import type { LayoutIssue, Resume } from "@jdlens/contract-client/generated";
-import { createReorderCommand, createSetHiddenCommand } from "@jdlens/domain";
+import type { LayoutIssue } from "@jdlens/contract-client/generated";
+import { createSetHiddenCommand } from "@jdlens/domain";
 import { inputClassName } from "../../../../_components/Field";
-import { createAddCustomSectionCommand, createRemoveCustomSectionCommand } from "../_lib/commands-ext";
+import { createAddCustomSectionCommand, createRemoveCustomSectionCommand, createSectionReorderCommand } from "../_lib/commands-ext";
 import { createSetValueCommand } from "../_lib/paths";
 import { SECTION_META, type CustomSection, type EntryArrayKey, resolveEditorSections } from "../_lib/section-meta";
 import { DraftField } from "./DraftField";
@@ -15,7 +17,7 @@ const SECTION_DND_TYPE = "application/x-jdlens-section";
 const CUSTOM_ENTRY_DND_TYPE = "application/x-jdlens-custom-entry";
 
 interface SectionPanelsRS2Props {
-  draft: Resume;
+  draft: ResumeAssetData;
   actions: EditorActions;
   collapsedSectionIds: ReadonlySet<string>;
   onToggleCollapsed: (sectionId: string) => void;
@@ -36,7 +38,7 @@ export function SectionPanelsRS2({
   const hidden = new Set(draft.presentation.hiddenSections);
   const move = (from: number, to: number) => {
     if (from < 0 || from >= sections.length || from === to || to < 0 || to >= sections.length) return;
-    actions.runCommand(createReorderCommand("sectionOrder", from, to, "调整栏目顺序"));
+    actions.runCommand(createSectionReorderCommand(from, to));
   };
 
   return (

@@ -1,6 +1,6 @@
 # CCR-13 Task5 编辑、预览与 PDF 资产集成审查
 
-更新：2026-10-11。root 独立集成结论：**IN PROGRESS / A01 OPEN，不能合并**。作者、规格与质量候选完成且程序门禁通过；root 真实浏览器暴露有限 Letter 分页一致性问题。此记录不表示整个目标或 Task5 完成。
+更新：2026-10-11。root 独立候选结论：**PASS / REVIEWED，Task5-A01 CLOSED，可本地合并**。这是编辑、保存、预览与 PDF 资产适配的阶段验收；实际 main 门禁与关键浏览器重放仍待执行，整个 CCR-13 和新建自定义简历页面尚未完成。以下首轮 OPEN 证据为历史原件，最终裁决见末节。
 
 ## 精确候选与已经验证的证据
 
@@ -31,3 +31,23 @@ root明确有限授权原作者：仅既有允许文件 `PreviewClient.tsx` 的 
 ## 尚未执行及下一步
 
 无Task5 PASS/merge/main门禁，无Task6组装页面，无Task7真实方向API/Task8 AI UI，无Task9 AS01–20、全新增E2E/十五模板矩阵/axe/性能结论；不push/部署/Release。当前唯一下一动作是A01有限调查→原作者独立修复→定向复审→root实际回归，不要求用户再次批准已获批CCR开发。
+
+## A01 有限返修与独立接受（最终裁决）
+
+本节替代上述首轮状态，保留原 red、装置错误与旧候选证据。原生产 owner 在原独占树修复，测试作者和两复审作者均未实施生产修复或自裁集成结果。root 已完整读取有限源码、独立探针和原生收据，不使用作者自报 PASS。
+
+- 唯一生产返修 `c01396c01ae33132e8eca8a70b0cf8ceda1b00b2`：既有 PreviewClient 调用补 `measurementScale={1}`，沿用现存隐藏测量树反缩放；另新增自己的 99 行 `asset-preview-scale.test.tsx`。renderer/PDF/模板/纯分页 27 路径与全部 157 旧测试/support SHA 保持，无算法、密度或旧断言改动。最终作者 `83afeb987532977f28d9c6177783632be087c77f` 仅追加交付报告，clean STOP。
+- 作者首实际三个宽度 Letter 3/3/2 对期望4失败，补参后原三个主题通过，另以新证据名跑 c013 Web lint/typecheck/test/build 全 native0、51 files/554 tests、正常19页，前后 HEAD 稳定 clean。首红及首次装置失败均保全；受控几何不冒称浏览器。
+- SPEC `6a1a73a3766ad81170ef6a73acce94f26a8acc3c` 仅追加32行报告、clean STOP。独立实际 PreviewClient/gateway 几何四主题 native0：三类固定物理测量，撤参副本以同输入 Letter fit/actual/150% 为3/4/8、生产均4；实体全等。定向5 test/type native0；首两装置错误0 test保全。旧六主题/八gate保持关闭。
+- QUALITY `b05dff277f590c5f738f487cb509ae3e8ee98f2a` 仅追加51行报告、clean STOP。独立一项真实组件/双 gateway 阴性 native0、9.01s：临时 Letter/zoom update0且全实体不变，PDF mock暂停期间另一连接 rev1→2 写新正文，晚到导出用 fresh CAS expected2→3，只追加历史，保留赢家正文与创建/来源/所选历史。明确 mock PDF，不代替真实下载。首次 Windows include 装置错误 native1/0 test，仅 config 路径规范后同源同断言补跑。root 全读两轮 source/log/results/manifest/final receipt，source SHA相同，A/B0。
+- root 精确 `d61243cec1268543c7f7cd3933c433e39f6ec7e5` 串行 contracts **120.961s0**→TURBO_FORCE 全仓 **467.005s0**→identity0，session21505实际 COMPLETE exit0。五 phase9/16/17/9/8均0 cached、domain276/Web554/正常19页；旧首候选 gate 不重复冒报。随后仅文档组合 fc3ac9e，真实服务 source 对83afeb9生产零 diff。
+- root 真实浏览器088–108：同一 Custom reload 后适宽 A4=3、Letter=4，自动标准、测量 scale×unscale=1。1280×800、768×1024、390×844各 fit/actual 下 A4=3/Letter=4，十二行是同一有限输入回归，不算十二独立主题。每次12标题/60标记/末尾各1，正文X7存在，外横溢false；三新截图均 root 视觉读。原eval多行CLI传输错误090 native1保留，同源仅flatten换行091/099 native0；未改生产或断言。
+- root 再从真实产品 UI 下载 A4/Letter，实际 PDF检查均 native0，页数分别3/4，纸张595.28×841.89/612×792，12/60/末尾各1、每页非空。新 PDF 与首轮下载 SHA逐字节相同，分别 `c08f217e0c4faacfb798aeb716ce868e67904505760589d1686590b5f1e37df1` / `f244b687191fa343d8c12b241ea0ef56f83118e7230b3abd5c4ce819b97995fa`；原全部3+4页已经 root 视觉读，该读证经精确字节身份保留，未冒称重读新七张PNG。修复只校正预览。`pdf-rework-visual-identity.json` 保留此范围。
+- root 真实 UI 导出 rework-final-ui.zip SHA `939d86408ea3b2d6d2c5ec62e09e34b17234197073eef4ac5e88f84269ec207b`，公开备份检查和前后实体比较 native0。预声明 expected SHA `6d15045d45c5dffb9235b59f1ed9bf56a2dbaf6b2a59118b5330ff05c1c94d03`：仅 Custom rev6→8新增两项 PDF history，正文/name/presentation/全部 provenance 不变；母版、旧Variant、另一Custom、JD逐实体零写，unexpectedChanges0。最终console0 errors/1既有CSS preload warning。
+- root 文档组合 `b021960e844bfb19c0c34b2dfbd79b6324570565` actual identity0/clean、对最终作者source零diff，1298保护源/157旧测试/27renderer-PDF、contracts tree a289全部保持。首错误及新证据没有覆盖。
+
+证据位于 root ignored `temp/ccr13-asset-review/gates-rework-a01/` 与 `output/playwright/asset-flow/`；两独立树 ignored `temp/ccr13-asset-{spec,quality}/a01/` 保留有限源、原log/exit、结果及身份。QUALITY manifest SHA `5d6eea3b8433a05a8b530dc81c47855da28a1498eaae4fcee4720896ac9770d7`。同一补跑不增加案例数。
+
+root 裁决：登记 A01 已由实际同输入修后预览/PDF一致性关闭，新 A/B0，Task5候选 **PASS / REVIEWED**。下一步 local main no-ff合并→实际无cache主线gate→真实保存/reload/Letter PDF/备份隔离重放；通过后立即启动 fresh Task6。main阶段不得使用此候选 gate代替执行。主线操作预声明 `expected-main-edits.json` SHA `2219c2bc7ccef423e72a8f5b9fa3372ed7c6ccacc54a62cdf67f02f9dd7150e3`：Custom两次rename恢复原name，再加一项 PDF export、其他实体全不变。
+
+NOT RUN：Task6创建/组装页面、真实API13/Provider、可选AI UI、完整AS01–20/旧181+新增/十五模板矩阵/axe/性能与Task9最终正常build。无push/部署/Release/真实Key或个人数据。当前限定阶段接受不表示完整新功能完成。
