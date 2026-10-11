@@ -640,6 +640,7 @@ function collectionLabel(collection: EntityCollectionKey): string {
   const labels: Record<EntityCollectionKey, string> = {
     resumes: "母版简历",
     resumeVariants: "定向简历",
+    customResumes: "自定义简历",
     jds: "JD",
     applications: "投递",
     applicationEvents: "投递事件",
