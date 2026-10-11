@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-11。永久主持/集成负责人 `/root`。持续执行获批CCR-13九项顺序开发，用户未要求停止。Tasks1–4全部独立复审、本地合入并完成实际main门禁。Task4 merge1ae0cf6，精确受测main8a9ba49契约/全仓零cache/四关键回归/身份全0且clean，验收b1a3e4c。Task5 fresh作者running，生产已domain80cdbe3/Webce71dd2分域提交，最终八gate重跑中，未交clean最终候选；root/SPEC/QUALITY独占新树已准备，候选前不启动复审。Task6首个事实组装页面及Tasks7–9尚未开始，AS01–20全NOT RUN。
+更新：2026-10-11。永久主持/集成负责人 `/root`。持续执行获批CCR-13九项顺序开发，用户未要求停止。Tasks1–4全部独立复审、本地合入并完成实际main门禁。Task4 merge1ae0cf6，精确受测main8a9ba49契约/全仓零cache/四关键回归/身份全0且clean，验收b1a3e4c。Task5作者最终e975a2c clean STOP，实际八gate全0；fresh SPEC6e876fb running，root受测045f33b串行契约→全仓零cache门禁58391运行中，尚无PASS/merge。QUALITY仍预留未启动，真实浏览器/PDF待root门禁后串行。Task6首个事实组装页面及Tasks7–9尚未开始，AS01–20全NOT RUN。
 
 ## 0. 权威、恢复和授权
 
@@ -21,9 +21,9 @@
 
 | 树 | 分支后缀 / HEAD | owner与状态 |
 | --- | --- | --- |
-| resume-assembly-asset | resume-assembly-asset / b1a3e4c | fresh /root/resume_assembly_asset_author running；冻结offline安装74357 exit0/30.8s，自有两新tests未提交为实施中 |
-| ccr13-asset-review | review-ccr13-asset / e47fcb7 | root独占/clean，安装38525 exit0/27.8s；原1298源路径/157旧测试支持/27渲染PDF模板路径SHA保全，尚未测试候选 |
-| ccr13-asset-spec | review-ccr13-asset-spec / e47fcb7 | fresh规格职责预留/clean，安装70884 exit0/30.3s；候选前未派agent、未复审 |
+| resume-assembly-asset | resume-assembly-asset / e975a2c | fresh作者最终clean STOP，生产80cdbe3/ce71dd2，自有测试修正f416617、报告e975；八gate实际0，仅候选 |
+| ccr13-asset-review | review-ccr13-asset / 045f33b | root独占/clean，组合main74c5f49+精确e975；1298保护源/157旧test-support/27渲染PDF路径SHA零diff/a289，session58391串行契约→无cache全仓运行中 |
+| ccr13-asset-spec | review-ccr13-asset-spec / 6e876fb | fresh /root/ccr13_asset_spec_review running，独占规格源码/有限probe/八gate；root组合exact e975生产0diff，仅报告可提交 |
 | ccr13-asset-quality | review-ccr13-asset-quality / e47fcb7 | fresh质量职责预留/clean，安装49917 exit0/44.1s；规格收口前未派agent、未复审 |
 | resume-assembly-data | resume-assembly-data / bdc284d（返修生产5b11df3） | Task4已独立接受并通过main，clean STOP；不在此历史树实施Task5 |
 | ccr13-data-review | review-ccr13-data / c5d49a9 | Task4已独立接受并通过实际main；全仓受测8028450全0cache，最终c5d49a9已合入，first失败保全 |
@@ -98,6 +98,10 @@ root ignored审查门禁run-gates.ps1/verify-identity.mjs仅语法检查0，候�
 10-11续行恢复：root完整AGENTS/本文/手册，现场main9fd7a9b clean、remote/branch-vv及全部39树branch/HEAD/status核实，仅三既存历史dirty和Task5作者未提交实施。root实际读作者editor-red-3.log/.exit及完整red源码：4主题中2实际失败（展示栏目下移误操作原数组；新增同ID条目undo误删原条目），2已绿（保存途中继续输入的CAS revision承接/未保存离开保护；Custom真实冲突副本与重载）。前两轮jsdom URL/装置prototype/嵌套查询错误保全，不冒报生产缺陷。root有限授权仅既有commands-ext闭集精确恢复entry/custom-section的原数组、可选缺省、hidden/order和metadata，旧断言保持；作者继续修复、八gate及clean候选，尚未独立复审。PDF技能已读、bundled依赖路径已定位，仅准备只读渲染检查；未打开浏览器/服务，未宣称页面或PDF通过。
 
 随后作者domain80cdbe3aa91f35e209e51d0b1de41846a21cabae与Webce71dd29cb12ff045c1124411480b23deda15581分域提交，root现场核Git。editor-green-1实际15/15（新增资产3、编辑新增5、原编辑7），preview-wiring-1实际2/2且明确mock PDF生成/下载，不是真PDF；root已读原log。首八gate串行domain四项及Web lint均0，Web typecheck实际2：仅自有新增测试直接读取旧gateway ResumeVariant类型的exportHistory未暴露字段。root允许该新增测试改用公开loadResumeAsset的variant强窄化，不改旧断言/生成出口；保全首轮log/exit/HEAD，另提交并从头用新证据名跑八gate。未完成最终候选、未裁决PASS。root已准备ignored只读实际UI ZIP对比和下载PDF文字/页数/纸张/Poppler渲染工具，语法检查0仅setup；bundled pypdf/pdfplumber/Poppler可用，实际浏览器、PDF视觉和AS全未运行。
+
+Task5最终作者e975a2cc8c6994b42433540ce6aac628ab7b2b43 clean STOP；root现场核四Conventional提交、完整18源码/自有test diff和报告（另1docs），读最终八原生log/exit及manifest：受测f41661729fda0d927200dd8b34c79707b088a355、前后stable/clean，domain276/Web551/正常19页全0，e975对f416生产零diff。自有14项（domain3/gateway4/editor5/mockPreview2），不冒称真实浏览器。作者boundary-final0核36旧顶层test-support blob，root另独立全1298源/157旧test-support/27renderer-PDF-template SHA保护均0diff，冻结a289；两审计计数范围不同，不混作案例数。首红/装置错误/首typecheck2均保全。root已完整源读，不把作者候选当PASS。
+
+root明确组合review分支main74c5f49+exact e975为045f33bbfd91f7680ba15cce38d13385c94863f5，candidate-identity.json实际0/clean；SPEC独占树组合6e876fb6fb6cacb23e3b9eea0de9e7903e09f382 source对e975零diff/clean，已spawn fresh规格作者，仅自有报告/ignored有限probe可写，八package gate及有限collection/CAS/provenance实证后clean STOP，不修生产/不自裁PASS。root同自身review树session58391运行run-gates.ps1/evidence gates-first，串行contracts→TURBO_FORCE root-check→identity；尚未complete，不修改此树HEAD/源。主仓仅记录本次分配，QUALITY未派工，实际浏览器/三视口/多页PDF及AS仍NOT RUN；root已准备只读PDF/真实UI ZIP对比与有限八主题browser-plan，均仅setup。
 
 Task6独立接受且实际main/browser后才首批事实页面有限试用；Tasks7–9仍PREPARED/NOT STARTED。完整Task9须AS01–20、旧181+新增、三viewport/十五模板真实多页PDF/A4-Letter/axe/减动效/性能，串行contracts→无cache全仓→build:e2e/完整浏览器→最后正常build/clean才LOCAL TRIAL READY。Task3 B01真实方向成功范围必须实证，不能用基础阶段关闭免验收。用户未下停止命令，root持续执行，状态答复不当作暂停。
 
