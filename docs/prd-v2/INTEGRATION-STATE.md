@@ -95,6 +95,8 @@ root ignored审查门禁run-gates.ps1/verify-identity.mjs仅语法检查0，候�
 
 作者实际发现Custom合法sectionOrder含basics/稀疏所选栏目时，UI过滤/补齐后的展示索引被用于原数组，栏目移动错误或越界。root读 baseline section-meta全文和OutlinePanel相应调用后有限授权已允许commands-ext新增泛型可见栏目重排及OutlinePanel/SectionPanels/SectionPanelsRS2替换调用；undo须精确恢复原数组/正文与历史meta不变、renderer不动，先作者自有真实red和有限绿，旧断言保全。此属Task5必要兼容授权，不是假生产修复PASS；候选/最终gate仍待。
 
+10-11续行恢复：root完整AGENTS/本文/手册，现场main9fd7a9b clean、remote/branch-vv及全部39树branch/HEAD/status核实，仅三既存历史dirty和Task5作者未提交实施。root实际读作者editor-red-3.log/.exit及完整red源码：4主题中2实际失败（展示栏目下移误操作原数组；新增同ID条目undo误删原条目），2已绿（保存途中继续输入的CAS revision承接/未保存离开保护；Custom真实冲突副本与重载）。前两轮jsdom URL/装置prototype/嵌套查询错误保全，不冒报生产缺陷。root有限授权仅既有commands-ext闭集精确恢复entry/custom-section的原数组、可选缺省、hidden/order和metadata，旧断言保持；作者继续修复、八gate及clean候选，尚未独立复审。PDF技能已读、bundled依赖路径已定位，仅准备只读渲染检查；未打开浏览器/服务，未宣称页面或PDF通过。
+
 Task6独立接受且实际main/browser后才首批事实页面有限试用；Tasks7–9仍PREPARED/NOT STARTED。完整Task9须AS01–20、旧181+新增、三viewport/十五模板真实多页PDF/A4-Letter/axe/减动效/性能，串行contracts→无cache全仓→build:e2e/完整浏览器→最后正常build/clean才LOCAL TRIAL READY。Task3 B01真实方向成功范围必须实证，不能用基础阶段关闭免验收。用户未下停止命令，root持续执行，状态答复不当作暂停。
 
 ## 5. 运行、已关闭事项和历史
