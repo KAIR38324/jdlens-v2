@@ -110,8 +110,10 @@ export {
   createReorderCommand,
   createSetHiddenCommand,
   createTemplateCommand,
+  getEditorValue,
+  setEditorValue,
 } from "./commands.js";
-export type { EditorCommand } from "./commands.js";
+export type { EditorCommand, EditorDocument } from "./commands.js";
 export {
   analyzeLayout,
   buildLayoutFlow,
