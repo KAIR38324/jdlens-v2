@@ -1,12 +1,20 @@
 # CCR-13 / Task5：共用编辑、预览与PDF资产适配
 
-状态：PREPARED / NOT STARTED。Task1–4已独立验收后由/root分配精确main起点、唯一managed树/独占codex分支/作者。不得提前实施。
+状态：ASSIGNED / 实施已授权（2026-10-11）。Task1–4已独立验收且实际main契约/零cache全仓/关键回归通过；本阶段作者按下列独占分配执行，不等待再次批准。
+
+- 唯一工作树：C:/Users/KAIR/.codex/worktrees/resume-assembly-asset/JDLENS-V2。
+- 独占分支：codex/resume-assembly-asset；精确已验收main起点：b1a3e4cd6eb645dbef29dad742d292fc49f15211。
+- owner：fresh /root/resume_assembly_asset_author；root只做集成/独立裁决，不共写生产树。
+- managed创建82194766已completed/attached；本树frozen offline安装session74357实际exit0/30.8s，开始前clean、冻结锁不变。安装证据temp/ccr13-asset-author/install.log/.exit。
+- 本分配覆盖计划或本树旧提示词的PREPARED文字；完整任务与禁区不变。最后只提交clean候选并STOP，不开始Task6。本文新分配记录在main，功能树以此精确起点及root会话指令执行，不为同步状态自行merge。
 
 ## 边界与输入
 
 必读AGENTS、完整PRD/Frontend TRD/冻结报告、批准CCR/RESUME-ASSEMBLY-PRD、Task1–4交付与独立结论、现有编辑设计/十五模板的有限直接依赖。不读旧JDLENS。不自审/merge/push、启动服务/browser；main/运营记录/历史树只读。其他人各有树，不得回滚/覆盖他人。
 
 允许：apps/web/app/app/resumes/_lib/resume-asset.ts；[id]/edit与preview必要加载/保存接口、_lib/paths.ts/BasicsEditor/SectionPanels/Workbench类型接口；packages/domain/src/commands.ts/index的必要泛型适配；本任务自有新tests及CCR13-ASSET-DELIVERY.md。禁止contracts/client/local-data/锁/根配置、renderer/模板/pure分页/PDF引擎算法、旧测试弱化/skip、无关页面与历史记录。库/创建/投递选择器是Task6，本任务不要抢写。
+
+其中_lib/paths.ts指真实[id]/edit/_lib/paths.ts。同一路由内commands-ext.ts、section-meta.ts、EntryListEditor/EntryListEditorRS2、OutlinePanel、SectionPanelsRS2只允许共享asset内容/命令泛型的必要接口传递，禁止顺带UX/业务重构；PreviewClient中的实际collection导出记录也属于同一资产适配。若需要修改上述有限闭集之外的文件，先给root具体依赖/真实错误/最小diff，不自行扩大写域。
 
 ## 完整任务
 
