@@ -358,15 +358,18 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
         action: {
           label: "撤销",
           onClick: () => {
+            let assetRestored = false;
             void (async () => {
               // Session undo: re-create the target first so restored FKs never
               // dangle, then re-create deleted dependents / re-attach detached
-              // ones (CAS against the current revision).
+              // ones only at the revision produced by this deletion. A fresh
+              // read must never authorize replacing later edits with old data.
               setOperationError(null);
               const targetEntry = undoEntries.find(entry => entry.collection === collection && entry.entity.meta.id === item.id);
               if (targetEntry) {
                 const restored = await gateway.create(targetEntry.collection, targetEntry.entity as never);
                 if (restored.status !== "created") throw new Error("撤销遇到同 ID 资产，请刷新确认后重试");
+                assetRestored = true;
               }
               for (const entry of [...undoEntries].reverse()) {
                 if (entry.collection === collection && entry.entity.meta.id === item.id) continue;
@@ -374,19 +377,30 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
                   | { meta: { id: string; revision: number } }
                   | undefined;
                 if (current) {
+                  const expectedRevision = entry.entity.meta.revision + 1;
+                  if (!detachLike || current.meta.revision !== expectedRevision) {
+                    throw new Error("关联记录已修改或重新建立，撤销关联冲突；已保留当前内容和简历关联");
+                  }
                   const restored = await gateway.update(
                     entry.collection,
-                    { ...entry.entity, meta: current.meta } as never,
-                    current.meta.revision,
+                    { ...entry.entity, meta: { ...entry.entity.meta, revision: expectedRevision } } as never,
+                    expectedRevision,
                   );
                   if (restored.status !== "ok") throw new Error("撤销关联遇到版本冲突，请刷新后重试");
                 } else {
+                  if (detachLike) throw new Error("关联记录已删除，撤销关联冲突；已保留当前删除结果");
                   const restored = await gateway.create(entry.collection, entry.entity as never);
                   if (restored.status !== "created") throw new Error("撤销关联未完成，请刷新确认");
                 }
               }
               await reload();
-            })().catch(error => { setOperationError(`撤销未全部完成：${error instanceof Error ? error.message : "本地写入失败"}`); void reload(); });
+            })().catch(error => {
+              const reason = error instanceof Error ? error.message : "本地写入失败";
+              setOperationError(assetRestored
+                ? `简历资产已恢复；撤销关联未全部完成：${reason}。请在投递详情确认当前简历，必要时手动重新关联。`
+                : `撤销未完成：${reason}`);
+              void reload();
+            });
           },
         },
       });
