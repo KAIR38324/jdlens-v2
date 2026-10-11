@@ -17,7 +17,7 @@ import type {
 import { applyMigrations, openWithMigrationCheckpoints, type ApplyMigrationsOptions, type Migration } from "../migrations.js";
 
 export const BUSINESS_DB_NAME = "jdlens-business-v2";
-export const BUSINESS_SCHEMA_VERSION = 1;
+export const BUSINESS_SCHEMA_VERSION = 2;
 
 /**
  * Frozen v1 Dexie schema (M0-Frontend-Contract-Review §5.2 定稿表).
@@ -40,12 +40,23 @@ export const BUSINESS_SCHEMA_V1: Record<string, string> = {
   meta: "key",
 };
 
-/** v1 migration chain: initial schema plus checkpoint bookkeeping. */
+/** CCR-13 adds one store; all thirteen old definitions stay byte-for-byte. */
+export const BUSINESS_SCHEMA_V2: Record<string, string> = {
+  ...BUSINESS_SCHEMA_V1,
+  customResumes: "id, parentResumeId, updatedAt, archivedAt, language",
+};
+
+/** Initial frozen schema followed by the CCR-13 additive migration. */
 export const BUSINESS_MIGRATIONS: readonly Migration[] = [
   {
     version: 1,
     description: "v1 initial schema (13 stores, frozen index table)",
     stores: BUSINESS_SCHEMA_V1,
+  },
+  {
+    version: 2,
+    description: "CCR-13 custom resume store; preserve old entities and indexes",
+    stores: BUSINESS_SCHEMA_V2,
   },
 ];
 
@@ -62,6 +73,7 @@ type EntityTable<K extends keyof CollectionEntityMap> = Table<
 export class BusinessDatabase extends Dexie {
   resumes!: EntityTable<"resumes">;
   resumeVariants!: EntityTable<"resumeVariants">;
+  customResumes!: EntityTable<"customResumes">;
   jds!: EntityTable<"jds">;
   applications!: EntityTable<"applications">;
   applicationEvents!: EntityTable<"applicationEvents">;

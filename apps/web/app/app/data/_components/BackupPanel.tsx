@@ -28,6 +28,7 @@ import { ClearBusinessDataDialog } from "./ClearBusinessDataDialog";
 const COLLECTION_LABEL: Record<EntityCollectionKey, string> = {
   resumes: "简历",
   resumeVariants: "定制版本",
+  customResumes: "自定义简历",
   jds: "JD",
   applications: "投递",
   applicationEvents: "投递事件",

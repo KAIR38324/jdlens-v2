@@ -11,14 +11,15 @@
  */
 
 import type { EntityCollection, EntityCollectionKey } from "./types.js";
-import { COLLECTION_SCHEMA_TITLES, ENTITY_COLLECTION_KEYS, emptyEntityCollection } from "./types.js";
+import { COLLECTION_SCHEMA_TITLES, ENTITY_COLLECTION_KEYS, LEGACY_ENTITY_COLLECTION_KEYS, emptyEntityCollection } from "./types.js";
+import type { BackupPackage as GeneratedBackupPackage } from "@jdlens/contract-client/generated/current";
 import { findDanglingReferences } from "./dependencies.js";
 
 /** SHA-256 (or compatible) hex digest of a UTF-8 string; sync or async. */
 export type HashFn = (data: string) => string | Promise<string>;
 
 /** Injected schema validator, structurally compatible with @jdlens/contract-client. */
-export type SchemaValidator = (title: string, data: unknown) => { valid: boolean; errors?: unknown };
+export type SchemaValidator = (title: string, data: unknown, version?: string) => { valid: boolean; errors?: unknown };
 
 /** Exactly the five exclusions mandated by BackupPackage.schema.json. */
 export const BACKUP_EXCLUSIONS = [
@@ -34,16 +35,15 @@ export interface BackupDependencyCheck {
   issues: string[];
 }
 
-export interface BackupPackage {
-  schemaVersion: string;
-  appVersion: string;
-  exportedAt: string;
-  source: string;
-  entities: EntityCollection;
-  counts: Record<string, string | number | boolean | null>;
-  dependencyCheck: BackupDependencyCheck;
-  checksum: string;
-  exclusions: string[];
+export type BackupPackage = Omit<GeneratedBackupPackage, "entities"> & {
+  entities: Omit<EntityCollection, "customResumes"> & Partial<Pick<EntityCollection, "customResumes">>;
+};
+
+/** Version-only calls describe exports; raw entities select the optional 2.1 collection. */
+export function backupCollectionKeys(version: string, entities?: Partial<EntityCollection>): readonly EntityCollectionKey[] {
+  if (version === "2.0.0") return LEGACY_ENTITY_COLLECTION_KEYS;
+  if (version === "2.1.0") return entities !== undefined && !Object.hasOwn(entities, "customResumes") ? LEGACY_ENTITY_COLLECTION_KEYS : ENTITY_COLLECTION_KEYS;
+  throw new Error(`Unsupported backup schema version: ${version}`);
 }
 
 export interface BuildBackupPackageInput {
@@ -86,11 +86,11 @@ function normalizeEntities(entities: Partial<EntityCollection>): EntityCollectio
 }
 
 function buildCounts(
-  entities: EntityCollection,
+  entities: BackupPackage["entities"],
   extra: Record<string, string | number | boolean | null> | undefined,
 ): Record<string, string | number | boolean | null> {
   const counts: Record<string, string | number | boolean | null> = {};
-  for (const key of ENTITY_COLLECTION_KEYS) counts[key] = entities[key].length;
+  for (const key of Object.keys(entities) as EntityCollectionKey[]) counts[key] = entities[key]!.length;
   if (extra) Object.assign(counts, extra);
   return counts;
 }
@@ -101,10 +101,14 @@ function checksumPayload(pkg: Omit<BackupPackage, "checksum">): string {
 }
 
 export async function buildBackupPackage(input: BuildBackupPackageInput): Promise<BackupPackage> {
-  const entities = normalizeEntities(input.entities);
+  const schemaVersion = input.schemaVersion ?? "2.0.0";
+  const keys = backupCollectionKeys(schemaVersion);
+  if (schemaVersion === "2.0.0" && input.entities.customResumes?.length) throw new Error("2.0 package cannot carry custom resumes");
+  const full = normalizeEntities(input.entities);
+  const entities = Object.fromEntries(keys.map(key => [key, full[key]])) as BackupPackage["entities"];
   const dependencyIssues = findDanglingReferences(entities);
   const base: Omit<BackupPackage, "checksum"> = {
-    schemaVersion: input.schemaVersion ?? "2.0.0",
+    schemaVersion,
     appVersion: input.appVersion,
     exportedAt: input.exportedAt ?? new Date().toISOString(),
     source: input.source ?? "local",
@@ -122,6 +126,17 @@ export async function verifyBackupPackage(
   options: VerifyBackupOptions,
 ): Promise<VerifyBackupResult> {
   const issues: string[] = [];
+  let keys: readonly EntityCollectionKey[];
+  try { keys = backupCollectionKeys(pkg.schemaVersion, pkg.entities); }
+  catch (error) { return { valid: false, issues: [(error as Error).message] }; }
+  for (const key of Object.keys(pkg.entities)) {
+    if (!(keys as readonly string[]).includes(key)) issues.push(`undeclared entity collection: ${key}`);
+  }
+  if (!keys.includes("customResumes")) {
+    for (const key of ["customResumes", "fileSha256.customResumes"]) {
+      if (Object.hasOwn(pkg.counts, key)) issues.push(`undeclared count or hash: ${key}`);
+    }
+  }
 
   // 1. Exclusions must be exactly the mandated five.
   const expected = [...BACKUP_EXCLUSIONS].sort();
@@ -131,10 +146,11 @@ export async function verifyBackupPackage(
   }
 
   // 2. Counts must match the actual entity arrays.
-  for (const key of ENTITY_COLLECTION_KEYS) {
+  for (const key of keys) {
     const declared = pkg.counts[key];
     const list = pkg.entities?.[key];
     const actualCount = Array.isArray(list) ? list.length : 0;
+    if (!Array.isArray(list)) issues.push(`missing entity collection: ${key}`);
     if (declared !== actualCount) {
       issues.push(`counts.${key} declares ${String(declared)} but entities contain ${actualCount}`);
     }
@@ -163,15 +179,22 @@ export async function verifyBackupPackage(
     issues.push("checksum mismatch: package content was modified after export");
   }
 
-  // 5. Optional per-entity schema validation.
-  if (options.validator) {
-    for (const key of ENTITY_COLLECTION_KEYS) {
+  // 5. Entity version and identity are checked even without an injected validator.
+  {
+    for (const key of keys) {
       const list = pkg.entities?.[key];
       if (!Array.isArray(list)) continue;
       const title: string = COLLECTION_SCHEMA_TITLES[key as EntityCollectionKey];
+      const ids = new Set<string>();
       list.forEach((entity, index) => {
-        const result = options.validator!(title, entity);
-        if (!result.valid) {
+        if (ids.has(entity.meta.id)) issues.push(`duplicate entity id: ${key}/${entity.meta.id}`);
+        ids.add(entity.meta.id);
+        const version = entity.meta.schemaVersion;
+        if (version !== "2.0.0" && version !== "2.1.0" || key === "customResumes" && version !== "2.1.0") {
+          issues.push(`schema: ${key}[${index}] unsupported entity version ${version}`); return;
+        }
+        const result = options.validator?.(title, entity, version);
+        if (result && !result.valid) {
           issues.push(`schema: ${key}[${index}] failed ${title} validation`);
         }
       });

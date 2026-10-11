@@ -19,12 +19,14 @@
 import { strFromU8, strToU8, zipSync } from "fflate";
 import {
   buildBackupPackage,
+  backupCollectionKeys,
   canonicalStringify,
+  emptyEntityCollection,
   verifyBackupPackage,
 } from "@jdlens/domain";
 import type { BackupPackage, EntityCollectionKey } from "@jdlens/domain";
 import { ENTITY_COLLECTION_KEYS } from "@jdlens/domain";
-import { validateSchema } from "@jdlens/contract-client";
+import { validateSchema, validateCurrentSchema } from "@jdlens/contract-client";
 import {
   BackupArchiveError,
   BackupBudgetError,
@@ -94,6 +96,7 @@ export async function packBackupPackage(
     exportedAt: options.now,
     hashFn: sha256Hex,
     extraCounts: fileHashes,
+    schemaVersion: "2.1.0",
   });
 
   const files: Record<string, Uint8Array> = {
@@ -206,21 +209,7 @@ export async function inspectBackupPackage(
   // are ignored and disclosed via ignoredEntries. Anything else — smuggled
   // files like apiKeys.txt, directory entries, extras — makes the package
   // invalid.
-  const allowedPaths = new Set<string>([
-    BACKUP_MANIFEST_PATH,
-    ...ENTITY_COLLECTION_KEYS.map((key) => backupEntityPath(key)),
-  ]);
-  const extras = Object.keys(files).filter((path) => !allowedPaths.has(path));
-  const ignoredEntries = extras.filter(isBenignExtraEntry);
-  const undeclared = extras.filter((path) => !isBenignExtraEntry(path));
-  if (undeclared.length > 0) {
-    return {
-      valid: false,
-      issues: [`备份包含未声明的文件：${undeclared.join(", ")}`],
-      manifest: null,
-      ignoredEntries,
-    };
-  }
+  let ignoredEntries: string[] = [];
 
   const manifestBytes = files[BACKUP_MANIFEST_PATH];
   if (!manifestBytes) {
@@ -238,7 +227,9 @@ export async function inspectBackupPackage(
   // BackupPackage schema validation (frozen contract). Keep the parsed value
   // as unknown: if validation fails we return bounded issues immediately and
   // NEVER dereference the untrusted shape (WR-02).
-  const schemaResult = validateSchema("BackupPackage", parsed);
+  const version = (parsed as { schemaVersion?: unknown } | null)?.schemaVersion;
+  if (version !== "2.0.0" && version !== "2.1.0") return { valid: false, issues: ["manifest schema: 不支持的备份版本"], manifest: null, ignoredEntries };
+  const schemaResult = version === "2.0.0" ? validateSchema("BackupPackage", parsed) : validateCurrentSchema("BackupPackage", parsed);
   if (!schemaResult.valid) {
     return {
       valid: false,
@@ -248,9 +239,17 @@ export async function inspectBackupPackage(
     };
   }
   const manifest = parsed as BackupPackage;
+  const keys = backupCollectionKeys(version, manifest.entities);
+  const allowedPaths = new Set([BACKUP_MANIFEST_PATH, ...keys.map(backupEntityPath)]);
+  const extras = Object.keys(files).filter(path => !allowedPaths.has(path));
+  ignoredEntries = extras.filter(isBenignExtraEntry);
+  const undeclared = extras.filter(path => !isBenignExtraEntry(path));
+  if (undeclared.length) return { valid: false, issues: [`备份包含未声明的文件：${undeclared.join(", ")}`], manifest: null, ignoredEntries };
+  const allowedCounts = new Set(keys.flatMap(key => [key, backupFileHashKey(key)]));
+  for (const key of Object.keys(manifest.counts)) if (!allowedCounts.has(key)) issues.push(`备份包含未声明的计数或哈希：${key}`);
 
   // Per-file SHA-256 + file/manifest consistency.
-  for (const key of ENTITY_COLLECTION_KEYS) {
+  for (const key of keys) {
     const path = backupEntityPath(key);
     const file = files[path];
     const declared = manifest.counts?.[backupFileHashKey(key)];
@@ -274,11 +273,14 @@ export async function inspectBackupPackage(
   // checksum, per-entity schema validation.
   const verify = await verifyBackupPackage(manifest, {
     hashFn: sha256Hex,
-    validator: (title, data) => validateSchema(title, data),
+    validator: (title, data, entityVersion) => entityVersion === "2.0.0" ? validateSchema(title, data) : validateCurrentSchema(title, data),
   });
   issues.push(...verify.issues);
 
-  return { valid: issues.length === 0, issues, manifest, ignoredEntries };
+  // Only now, AFTER original checksum, hashes, closed sets, schemas and graph
+  // pass, normalize the restore view. Never recompute a damaged old signature.
+  const restoreView = issues.length === 0 ? { ...manifest, entities: { ...emptyEntityCollection(), ...manifest.entities } } : manifest;
+  return { valid: issues.length === 0, issues, manifest: restoreView, ignoredEntries };
 }
 
 /**
@@ -427,7 +429,7 @@ export async function restoreBackupZip(
     }
   }
 
-  const report = await gateway.restoreEntities(manifest.entities, {
+  const report = await gateway.restoreEntities({ ...emptyEntityCollection(), ...manifest.entities }, {
     mode: options.mode,
     approvedConflicts: options.approvedConflicts,
   });

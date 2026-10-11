@@ -19,14 +19,20 @@
  * caller ergonomics; internally everything flows through a non-generic core
  * typed on BaseEntity, with casts confined to the generic boundary.
  */
-import type { Table } from "dexie";
+import Dexie, { type Table, type Transaction } from "dexie";
+import type { Resume, ResumeAssemblyTask, ResumeAssemblyItemLocator } from "@jdlens/contract-client/generated/current";
+import { validateCurrentSchema } from "@jdlens/contract-client";
 import type { BaseEntity, EntityCollection } from "@jdlens/domain";
 import {
   ENTITY_COLLECTION_KEYS,
   RELATIONS,
   canonicalStringify,
   emptyEntityCollection,
+  assembleResume,
+  prepareAssemblyRewrite,
+  buildCustomResume,
 } from "@jdlens/domain";
+import type { AssemblyRewriteRequest, AssemblyRewriteResult, BuildCustomResumeInput } from "@jdlens/domain";
 import { findDanglingReferences } from "@jdlens/domain";
 import type { EntityCollectionKey } from "@jdlens/domain";
 import { SEARCH_INDEX_VERSION, buildSearchTokens, jdSourceUrlHash, queryTokens } from "@jdlens/domain";
@@ -224,6 +230,14 @@ function buildLinkedAssetSnapshot(
   return null;
 }
 
+function retainCustomSnapshot(application: AnyEntity, target: AnyEntity, now: string): NonNullable<CollectionEntityMap["applications"]["customResumeSnapshot"]> {
+  const prior = (application as CollectionEntityMap["applications"]).customResumeSnapshot;
+  // A delivery snapshot records what was selected then, independently of
+  // subsequent editing of the live asset. Deletion marks it, never rewrites it.
+  if (prior?.assetId === target.meta.id) return { ...structuredClone(prior), deleted: true };
+  return { assetId: target.meta.id, deleted: true, capturedAt: now, resume: structuredClone(target) as CollectionEntityMap["customResumes"] };
+}
+
 export interface BusinessGatewayOptions extends BusinessDatabaseOptions {
   /**
    * Contract validation hook. `undefined` (default) validates every write
@@ -247,6 +261,56 @@ export interface BusinessGatewayOptions extends BusinessDatabaseOptions {
 
 type AnyEntity = CollectionEntityMap[EntityCollectionKey];
 type AnyRow = EntityRow<AnyEntity>;
+
+// Refine the generator's active allOf branch with its generated common fields.
+// The persisted value remains exactly ResumeAssemblyTask, checked at runtime.
+type AssemblyDraft = Extract<ResumeAssemblyTask, { stage: "draft" }>;
+export type AssemblyTaskPayload = ResumeAssemblyTask & Omit<AssemblyDraft, "stage">;
+export type AssemblyTaskPatch = Partial<Pick<AssemblyDraft, "name" | "language" | "direction" | "method">> & {
+  sourceResumeId?: string;
+  selectedItems?: readonly ResumeAssemblyItemLocator[];
+  includeSummary?: boolean;
+};
+export type AssemblyCommitInput = Pick<AssemblyDraft, "taskId" | "resultId" | "snapshotId" | "inputRevision"> & {
+  expectedUpdatedAt: string;
+  confirmedSourceRevision: number;
+  requestId?: string;
+  signal?: AbortSignal;
+  hooks?: { afterAssetWrite?: () => void | Promise<void>; beforeCommit?: () => void | Promise<void> };
+};
+export class AssemblyTaskError extends Error {
+  constructor(message: string) { super(message); this.name = "AssemblyTaskError"; }
+}
+const assemblySchema = (title: string, value: unknown) => validateCurrentSchema(title, value);
+function checkAssemblySchema(title: string, value: unknown): void {
+  if (!assemblySchema(title, value).valid) throw new AssemblyTaskError(`Invalid ${title}`);
+}
+function assemblyRow(task: AssemblyTaskPayload): TaskStateRow {
+  checkAssemblySchema("ResumeAssemblyTask", task);
+  return { id: task.taskId, kind: "assemblyTask", status: task.stage as string, updatedAt: task.updatedAt, expiresAt: task.expiresAt, payload: structuredClone(task) as Record<string, unknown> };
+}
+function assemblyPayload(row: TaskStateRow | undefined): AssemblyTaskPayload {
+  if (!row || row.kind !== "assemblyTask") throw new AssemblyTaskError("Assembly task is missing");
+  checkAssemblySchema("ResumeAssemblyTask", row.payload);
+  const task = row.payload as AssemblyTaskPayload;
+  if (row.id !== task.taskId || row.status !== task.stage || row.updatedAt !== task.updatedAt || row.expiresAt !== task.expiresAt) throw new AssemblyTaskError("Assembly row differs from payload");
+  return structuredClone(task);
+}
+// Nonpersistent cancellation registry shared by gateway instances in this realm.
+// A runner in another browser realm passes its AbortSignal when it saves.
+const assemblySaves = new Map<string, Set<() => void>>();
+const saveKey = (db: string, task: string) => `${db}/${task}`;
+function abortAssemblySaves(db: string, taskId?: string): void {
+  for (const [key, callbacks] of assemblySaves) {
+    if (taskId === undefined ? key.startsWith(`${db}/`) : key === saveKey(db, taskId)) {
+      for (const abort of callbacks) abort();
+    }
+  }
+}
+async function snapshotHash(value: unknown): Promise<string> {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonicalStringify(value)));
+  return [...new Uint8Array(hash)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
 
 /**
  * Row materialization. `jds` rows additionally carry the top-level
@@ -310,11 +374,23 @@ export class BusinessGateway {
   }
 
   private validate(collection: EntityCollectionKey, entity: BaseEntity): void {
+    if (collection === "applications") {
+      const app = entity as CollectionEntityMap["applications"];
+      if (app.customResumeId && app.resumeVariantId) throw new AssemblyTaskError("Live custom and variant references are mutually exclusive");
+      if ((Object.hasOwn(app, "customResumeId") || Object.hasOwn(app, "customResumeSnapshot")) && app.meta.schemaVersion !== "2.1.0") throw new AssemblyTaskError("Custom application fields require schema 2.1.0");
+      if (app.customResumeSnapshot && (app.customResumeSnapshot.assetId !== app.customResumeSnapshot.resume.meta.id || app.customResumeSnapshot.assetId !== app.customResumeSnapshot.resume.resultId)) throw new AssemblyTaskError("Custom application snapshot identity differs");
+    }
     if (!this.validator) return;
     const issues = this.validator(collection, entity);
     if (issues.length > 0) {
       throw new EntityValidationError(collection, entity.meta.id, issues);
     }
+  }
+
+  private async checkCustomApplicationReference(collection: EntityCollectionKey, entity: BaseEntity): Promise<void> {
+    if (collection !== "applications") return;
+    const app = entity as CollectionEntityMap["applications"];
+    if (app.customResumeId && !await this.#db.customResumes.get(app.customResumeId)) throw new AssemblyTaskError("Live custom resume is missing");
   }
 
   /**
@@ -367,11 +443,12 @@ export class BusinessGateway {
     };
     this.validate(collection, stamped);
     const table = this.table(collection);
-    const result = await this.#db.transaction("rw", [table, this.#db.searchDocuments], async () => {
+    const result = await this.#db.transaction("rw", [table, this.#db.searchDocuments, ...(collection === "applications" ? [this.#db.customResumes] : [])], async () => {
       const existing = await table.get(stamped.meta.id);
       if (existing) {
         return { status: "exists", entityId: stamped.meta.id } as const;
       }
+      await this.checkCustomApplicationReference(collection, stamped);
       await table.add(toRow(collection, stamped));
       await this.syncSearchDocument(collection, stamped);
       return { status: "created", entity: stamped } as const;
@@ -388,7 +465,7 @@ export class BusinessGateway {
     baseRevision: number,
   ): Promise<UpdateResult<AnyEntity>> {
     const table = this.table(collection);
-    const result = await this.#db.transaction("rw", [table, this.#db.searchDocuments], async (): Promise<UpdateResult<AnyEntity>> => {
+    const result = await this.#db.transaction("rw", [table, this.#db.searchDocuments, ...(collection === "applications" ? [this.#db.customResumes] : [])], async (): Promise<UpdateResult<AnyEntity>> => {
       const stored = await table.get(input.meta.id);
       if (!stored) {
         return { status: "not-found", entityId: input.meta.id };
@@ -415,6 +492,7 @@ export class BusinessGateway {
         },
       };
       this.validate(collection, stamped);
+      await this.checkCustomApplicationReference(collection, stamped);
       await table.put(toRow(collection, stamped));
       await this.syncSearchDocument(collection, stamped);
       return { status: "ok", entity: stamped, revision: stamped.meta.revision };
@@ -498,9 +576,10 @@ export class BusinessGateway {
   /** Removes an entity by id; returns whether a row was deleted. */
   async remove(collection: EntityCollectionKey, id: string): Promise<boolean> {
     const table = this.table(collection);
-    const removed = await this.#db.transaction("rw", [table, this.#db.searchDocuments], async () => {
+    const removed = await this.#db.transaction("rw", [table, this.#db.searchDocuments, this.#db.customResumes, this.#db.applications], async () => {
       const existing = await table.get(id);
       if (!existing) return false;
+      if (collection === "resumes" && await this.#db.customResumes.where("parentResumeId").equals(id).count() || collection === "customResumes" && (await this.#db.applications.toArray()).some(app => app.customResumeId === id)) throw new AssemblyTaskError("Review custom resume dependencies before deleting");
       await table.delete(id);
       await this.syncSearchDocument(collection, null, id);
       return true;
@@ -541,6 +620,9 @@ export class BusinessGateway {
     const transitive = input.mode === "delete" ? (input.transitiveDependents ?? []) : [];
     const involved = new Set<EntityCollectionKey>([input.target.collection]);
     for (const spec of [...direct, ...transitive]) involved.add(spec.collection);
+    if (input.target.collection === "resumes" || input.target.collection === "customResumes" || involved.has("customResumes")) {
+      involved.add("customResumes"); involved.add("applications");
+    }
     const tables = [
       ...[...involved].map((key) => this.#db.table(key)),
       this.#db.searchDocuments,
@@ -584,6 +666,19 @@ export class BusinessGateway {
           const rows = new Map<string, AnyRow>([
             [`${input.target.collection}:${input.target.entityId}`, targetRow!],
           ]);
+          // New Custom edges must be completely represented in the user's
+          // deletion plan, including dependencies created after it was shown.
+          const verifyCustomDependents = async (collection: "resumes" | "customResumes", id: string) => {
+            const related = collection === "resumes" ? (await this.#db.customResumes.where("parentResumeId").equals(id).toArray()).map(row => ({ collection: "customResumes" as const, row, via: "parentResumeId" }))
+              : (await this.#db.applications.toArray()).filter(app => app.customResumeId === id).map(row => ({ collection: "applications" as const, row, via: "customResumeId" }));
+            for (const dependent of related) {
+              const spec = [...direct, ...transitive].find(item => item.collection === dependent.collection && item.entityId === dependent.row.id);
+              if (!spec || spec.expectedRevision !== dependent.row.revision || detachLike && spec.via !== dependent.via) throw new AssemblyTaskError("Custom dependency deletion plan changed or is incomplete");
+              if (collection === "resumes" && detachLike) throw new AssemblyTaskError("Custom parent is required; cancel or explicitly delete its dependents");
+            }
+          };
+          if (input.target.collection === "resumes" || input.target.collection === "customResumes") await verifyCustomDependents(input.target.collection, input.target.entityId);
+          if (input.mode === "delete") for (const spec of [...direct, ...transitive]) if (spec.collection === "customResumes") await verifyCustomDependents("customResumes", spec.entityId);
           for (const spec of [...direct, ...transitive]) {
             const row = await this.table(spec.collection).get(spec.entityId);
             if (!row || row.revision !== spec.expectedRevision) {
@@ -637,8 +732,10 @@ export class BusinessGateway {
                 ...entity,
                 [spec.via!]: null,
                 ...(linkedAssetSnapshots ? { linkedAssetSnapshots } : {}),
+                ...(input.target.collection === "customResumes" && spec.collection === "applications" && spec.via === "customResumeId" ? { customResumeSnapshot: retainCustomSnapshot(entity, targetEntity, nowStamp) } : {}),
                 meta: {
                   ...entity.meta,
+                  ...(input.target.collection === "customResumes" && spec.collection === "applications" ? { schemaVersion: "2.1.0" } : {}),
                   revision: spec.expectedRevision + 1,
                   updatedAt: nowStamp,
                 },
@@ -719,6 +816,7 @@ export class BusinessGateway {
    * data-cleared event so other tabs drop their in-memory state (TRD §5.4).
    */
   async clearAll(): Promise<void> {
+    abortAssemblySaves(this.#db.name);
     const tables = [
       ...ENTITY_COLLECTION_KEYS.map((key) => this.#db.table(key)),
       this.#db.taskStates,
@@ -747,12 +845,213 @@ export class BusinessGateway {
   // taskStates (TRD §7.1: 表单草稿/长任务, persistent until done/discarded/expired)
   // ---------------------------------------------------------------------
 
+  private nextTaskStamp(previous?: string): string {
+    const now = this.now();
+    return previous && now <= previous ? new Date(Date.parse(previous) + 1).toISOString() : now;
+  }
+
+  private checkTask(task: AssemblyTaskPayload, expectedUpdatedAt: string): void {
+    if (task.updatedAt !== expectedUpdatedAt) throw new TaskStateConflictError(task.taskId, expectedUpdatedAt, task.updatedAt);
+    if (task.expiresAt <= this.now()) throw new AssemblyTaskError("Assembly task expired");
+    if (task.stage === "completed" || task.stage === "cancelled") throw new AssemblyTaskError("Assembly task is terminal");
+  }
+
+  private publishTask(task: AssemblyTaskPayload): void {
+    this.broadcaster.publish({ kind: "taskstate-revision", taskKind: "assemblyTask", taskId: task.taskId, updatedAt: task.updatedAt });
+  }
+
+  async createAssemblyDraft(input: Pick<AssemblyDraft, "name"> & Partial<Pick<AssemblyDraft, "expiresAt">> = {}): Promise<AssemblyTaskPayload> {
+    const task: AssemblyTaskPayload = { taskId: crypto.randomUUID(), resultId: crypto.randomUUID(), snapshotId: crypto.randomUUID(), inputRevision: 0, stage: "draft", name: input.name ?? "", method: "facts", updatedAt: this.now(), expiresAt: input.expiresAt ?? new Date(Date.parse(this.now()) + 86400000).toISOString() };
+    await this.#db.taskStates.add(assemblyRow(task)); this.publishTask(task); return structuredClone(task);
+  }
+
+  async getAssemblyTask(taskId: string): Promise<AssemblyTaskPayload | undefined> {
+    const row = await this.#db.taskStates.get(taskId);
+    return row ? assemblyPayload(row) : undefined;
+  }
+
+  /** Active mothers only; archived assets are never silently selected. */
+  async listAssemblySources(): Promise<CollectionEntityMap["resumes"][]> {
+    return (await this.list("resumes")).filter(source => source.meta.archivedAt === null);
+  }
+
+  async configureAssemblyTask(taskId: string, input: AssemblyTaskPatch, expectedUpdatedAt: string): Promise<AssemblyTaskPayload> {
+    const patch = structuredClone(input);
+    // Abort before enqueueing the task transaction: otherwise it would wait
+    // behind a saving transaction and arrive after the unwanted asset commits.
+    abortAssemblySaves(this.#db.name, taskId);
+    const task = await this.#db.transaction("rw", [this.#db.taskStates, this.#db.resumes], async () => {
+      const current = assemblyPayload(await this.#db.taskStates.get(taskId)); this.checkTask(current, expectedUpdatedAt);
+      const next: AssemblyTaskPayload = { ...current, stage: "draft", inputRevision: current.inputRevision + 1, snapshotId: crypto.randomUUID(), updatedAt: this.nextTaskStamp(current.updatedAt) };
+      delete next.validatedResult; delete next.commit; delete next.error; delete next.cancelledAt;
+      if (next.request) next.request.status = "invalidated";
+      for (const field of ["name", "language", "direction", "method"] as const) {
+        if (Object.hasOwn(patch, field)) Object.assign(next, { [field]: patch[field] });
+      }
+      if (patch.sourceResumeId !== undefined) {
+        const row = await this.#db.resumes.get(patch.sourceResumeId);
+        if (!row || row.meta.archivedAt !== null) throw new AssemblyTaskError("Source mother is missing or archived");
+        const source = fromRow(row as AnyRow) as Resume;
+        this.validate("resumes", source);
+        checkAssemblySchema("ResumeContent", source.content); checkAssemblySchema("ResumePresentation", source.presentation);
+        if (source.meta.schemaVersion !== "2.0.0" && source.meta.schemaVersion !== "2.1.0") throw new AssemblyTaskError("Unsupported source version");
+        next.source = { resumeId: source.meta.id, sourceResumeVersion: source.meta.revision, sourceSchemaVersion: source.meta.schemaVersion };
+        next.sourceContentSnapshot = structuredClone(source.content); next.sourcePresentationSnapshot = structuredClone(source.presentation);
+        next.language = patch.language ?? source.language; next.sourceRevisionDecision = "unchanged";
+        // Changing mothers requires a fresh deliberate selection.
+        delete next.selection; delete next.selectedContentSnapshot; delete next.presentation;
+      }
+      const selected = patch.selectedItems ?? next.selection?.items.map(item => item.locator) ?? [];
+      const includeSummary = patch.includeSummary ?? next.selection?.includeSummary ?? false;
+      if (next.sourceContentSnapshot && next.sourcePresentationSnapshot) {
+        if (selected.length) {
+          const assembled = assembleResume({ sourceContent: next.sourceContentSnapshot, sourcePresentation: next.sourcePresentationSnapshot, selectedItems: selected, includeSummary, validator: assemblySchema });
+          next.selection = structuredClone(assembled.selection); next.selectedContentSnapshot = structuredClone(assembled.sourceContentSnapshot); next.presentation = structuredClone(assembled.presentation);
+        } else {
+          next.selection = { items: [], includeSummary }; delete next.selectedContentSnapshot; delete next.presentation;
+        }
+      } else if (selected.length) throw new AssemblyTaskError("Select a mother before selecting cards");
+      await this.#db.taskStates.put(assemblyRow(next)); return next;
+    });
+    this.publishTask(task); return structuredClone(task);
+  }
+
+  /** The revision confirmed by the user is supplied again at commit and read in its TX. */
+  async confirmAssemblySource(taskId: string, decision: NonNullable<AssemblyDraft["sourceRevisionDecision"]>, expectedUpdatedAt: string): Promise<AssemblyTaskPayload> {
+    abortAssemblySaves(this.#db.name, taskId);
+    const task = await this.#db.transaction("rw", this.#db.taskStates, async () => {
+      const current = assemblyPayload(await this.#db.taskStates.get(taskId)); this.checkTask(current, expectedUpdatedAt);
+      const next = { ...current, sourceRevisionDecision: decision, updatedAt: this.nextTaskStamp(current.updatedAt) };
+      await this.#db.taskStates.put(assemblyRow(next)); return next;
+    });
+    this.publishTask(task); return structuredClone(task);
+  }
+
+  async startAssemblyRequest(taskId: string, input: Pick<NonNullable<AssemblyDraft["request"]>, "requestId" | "retryOfRequestId" | "requestSnapshot">, expectedUpdatedAt: string): Promise<AssemblyTaskPayload> {
+    const identity = structuredClone(input);
+    const task = await this.#db.transaction("rw", this.#db.taskStates, async () => {
+      const current = assemblyPayload(await this.#db.taskStates.get(taskId)); this.checkTask(current, expectedUpdatedAt);
+      if (!current.source || !current.sourceContentSnapshot || !current.sourcePresentationSnapshot || !current.selection?.items.length || !current.direction || current.method !== "direction-ai") throw new AssemblyTaskError("Incomplete AI inputs");
+      const request = identity.requestSnapshot;
+      if (request.mode !== "rewrite") throw new AssemblyTaskError("Expected rewrite request");
+      const targets = [...request.input.allowedTargets]; let index = 0;
+      const reconstructed = prepareAssemblyRewrite({ sourceContent: current.sourceContentSnapshot, sourcePresentation: current.sourcePresentationSnapshot, selectedItems: current.selection.items.map(item => item.locator), includeSummary: current.selection.includeSummary, validator: assemblySchema,
+        request: { ...request, input: { assemblyTaskId: current.taskId, resultId: current.resultId, inputRevision: current.inputRevision, snapshotId: current.snapshotId, source: current.source, direction: current.direction } }, newTargetId: () => targets[index++]?.targetId ?? crypto.randomUUID() });
+      if (canonicalStringify(reconstructed) !== canonicalStringify(request)) throw new AssemblyTaskError("Request differs from authorized snapshot");
+      if (current.request?.requestId === identity.requestId || identity.retryOfRequestId !== null && identity.retryOfRequestId !== current.request?.requestId) throw new AssemblyTaskError("Invalid retry request identity");
+      const next: AssemblyTaskPayload = { ...current, name: current.name?.trim(), stage: "generating", updatedAt: this.nextTaskStamp(current.updatedAt), request: { ...identity, inputRevision: current.inputRevision, snapshotId: current.snapshotId, startedAt: this.now(), status: "active" } };
+      delete next.validatedResult; delete next.commit;
+      await this.#db.taskStates.put(assemblyRow(next)); return next;
+    });
+    this.publishTask(task); return structuredClone(task);
+  }
+
+  /** Full Task3 validation precedes saving; partial/raw/unverified AI is never persisted. */
+  async validateAssemblyTask(taskId: string, expectedUpdatedAt: string, input: { response?: AssemblyRewriteResult; creationMeta?: BuildCustomResumeInput["creationMeta"]; requestId?: string } = {}): Promise<AssemblyTaskPayload> {
+    const resultInput = structuredClone(input);
+    const current = assemblyPayload(await this.#db.taskStates.get(taskId)); this.checkTask(current, expectedUpdatedAt);
+    if (!current.source || !current.sourceContentSnapshot || !current.sourcePresentationSnapshot || !current.selection?.items.length || !current.selectedContentSnapshot || !current.name?.trim() || !current.language) throw new AssemblyTaskError("Incomplete assembly inputs");
+    const hash = await snapshotHash(current.selectedContentSnapshot);
+    const ai = current.method === "direction-ai";
+    const request = current.request;
+    if (ai && (!request || request.status !== "active" || request.inputRevision !== current.inputRevision || request.snapshotId !== current.snapshotId || resultInput.requestId !== request.requestId || !resultInput.response || resultInput.creationMeta?.method !== "direction-ai" || resultInput.creationMeta.requestId !== request.requestId)) throw new AssemblyTaskError("Missing or stale validated AI exchange");
+    if (!ai && (resultInput.response || resultInput.creationMeta?.method === "direction-ai")) throw new AssemblyTaskError("AI exchange cannot masquerade as facts");
+    const built = buildCustomResume({ sourceContent: current.sourceContentSnapshot, sourcePresentation: current.sourcePresentationSnapshot, selectedItems: current.selection.items.map(item => item.locator), includeSummary: current.selection.includeSummary, validator: assemblySchema, source: current.source, name: current.name.trim(), language: current.language, assemblyTaskId: current.taskId, resultId: current.resultId, now: this.now(), direction: current.direction,
+      creationMeta: resultInput.creationMeta ?? { method: "facts", generatedAt: this.now(), authorizedAt: this.now() }, hashSnapshot: () => hash,
+      ...(ai ? { rewrite: { request: request!.requestSnapshot as AssemblyRewriteRequest, result: resultInput.response! } } : {}) });
+    const task = await this.#db.transaction("rw", this.#db.taskStates, async () => {
+      const latest = assemblyPayload(await this.#db.taskStates.get(taskId)); this.checkTask(latest, expectedUpdatedAt);
+      const next: AssemblyTaskPayload = { ...latest, name: built.customResume.name, stage: "saving", updatedAt: this.nextTaskStamp(latest.updatedAt), validatedResult: structuredClone(built.customResume) };
+      if (ai) next.request = { ...latest.request!, status: "completed" };
+      await this.#db.taskStates.put(assemblyRow(next)); return next;
+    });
+    this.publishTask(task); return structuredClone(task);
+  }
+
+  async cancelAssemblyTask(taskId: string, expectedUpdatedAt: string): Promise<AssemblyTaskPayload> {
+    abortAssemblySaves(this.#db.name, taskId);
+    const task = await this.#db.transaction("rw", this.#db.taskStates, async () => {
+      const current = assemblyPayload(await this.#db.taskStates.get(taskId)); this.checkTask(current, expectedUpdatedAt);
+      const next: AssemblyTaskPayload = { ...current, stage: "cancelled", cancelledAt: this.now(), updatedAt: this.nextTaskStamp(current.updatedAt) };
+      if (next.request) next.request.status = "cancelled";
+      await this.#db.taskStates.put(assemblyRow(next)); return next;
+    });
+    this.publishTask(task); return structuredClone(task);
+  }
+
+  async commitAssemblyTask(input: AssemblyCommitInput): Promise<{ status: "created" | "completed"; entityId: string }> {
+    const { signal, hooks, ...identity } = input;
+    const captured = structuredClone(identity);
+    let transaction: Transaction | undefined; let cancelled = false;
+    let rejectAbort!: (reason: Error) => void;
+    const aborted = new Promise<never>((_, reject) => { rejectAbort = reject; });
+    // A handled rejection is also used when cancellation happens before a hook awaits it.
+    void aborted.catch(() => undefined);
+    const abort = () => { cancelled = true; transaction?.abort(); rejectAbort(new DOMException("Assembly save aborted", "AbortError")); };
+    const key = saveKey(this.#db.name, captured.taskId);
+    const callbacks = assemblySaves.get(key) ?? new Set<() => void>(); callbacks.add(abort); assemblySaves.set(key, callbacks);
+    signal?.addEventListener("abort", abort, { once: true });
+    if (signal?.aborted) abort();
+    const live = () => { if (cancelled) throw new DOMException("Assembly save aborted", "AbortError"); };
+    // Dexie.waitFor dispatches through live IDB requests. After tx.abort()
+    // those requests stop, so also race OUTSIDE waitFor to release the async
+    // transaction scope promptly. The inner race releases its keepalive work.
+    const wait = <T>(work: Promise<T>) => Promise.race([Dexie.waitFor(Promise.race([work, aborted])), aborted]);
+    let saved: CollectionEntityMap["customResumes"] | undefined; let completed: AssemblyTaskPayload | undefined;
+    try {
+      live();
+      const result = await this.#db.transaction("rw", [this.#db.resumes, this.#db.customResumes, this.#db.searchDocuments, this.#db.taskStates], async tx => {
+        transaction = tx; live();
+        const task = assemblyPayload(await this.#db.taskStates.get(captured.taskId));
+        for (const field of ["resultId", "snapshotId", "inputRevision"] as const) if (task[field] !== captured[field]) throw new AssemblyTaskError("Stale assembly commit identity");
+        if (task.method === "direction-ai" && captured.requestId !== task.request?.requestId) throw new AssemblyTaskError("Stale AI request identity");
+        const existing = await this.#db.customResumes.get(task.resultId);
+        if (task.stage === "completed") {
+          if (!task.commit || task.commit.resultId !== task.resultId || task.commit.inputRevision !== task.inputRevision || !existing || existing.assemblyTaskId !== task.taskId || existing.resultId !== task.resultId) throw new AssemblyTaskError("Completed task identity is inconsistent");
+          return { status: "completed", entityId: task.resultId } as const;
+        }
+        this.checkTask(task, captured.expectedUpdatedAt);
+        if (task.stage !== "saving" || !task.validatedResult || !task.source || !task.sourceContentSnapshot || !task.sourcePresentationSnapshot || !task.selection || !task.selectedContentSnapshot || existing) throw new AssemblyTaskError("Task has no complete validated result");
+        if (task.method === "direction-ai" && (!task.request || task.request.status !== "completed" || captured.requestId !== task.request.requestId || task.request.inputRevision !== task.inputRevision || task.request.snapshotId !== task.snapshotId)) throw new AssemblyTaskError("Stale AI request");
+        // Source existence, archive state and the revision the user confirmed
+        // are read HERE, never from a pretransaction cached mother.
+        const source = await this.#db.resumes.get(task.source.resumeId);
+        if (!source || source.meta.archivedAt !== null || source.meta.revision !== captured.confirmedSourceRevision || task.sourceRevisionDecision === "reload-required" || task.sourceRevisionDecision === "unchanged" && source.meta.revision !== task.source.sourceResumeVersion) throw new AssemblyTaskError("Source changed, disappeared or was archived; confirm or reload");
+        this.validate("resumes", fromRow(source as AnyRow));
+        const original = assembleResume({ sourceContent: task.sourceContentSnapshot, sourcePresentation: task.sourcePresentationSnapshot, selectedItems: task.selection.items.map(item => item.locator), includeSummary: task.selection.includeSummary, validator: assemblySchema });
+        const asset = task.validatedResult;
+        checkAssemblySchema("CustomResume", asset);
+        const hash = await wait(snapshotHash(original.sourceContentSnapshot)); live();
+        if (asset.meta.id !== task.resultId || asset.resultId !== task.resultId || asset.assemblyTaskId !== task.taskId || asset.parentResumeId !== task.source.resumeId || asset.sourceResumeVersion !== task.source.sourceResumeVersion || asset.creationMeta.snapshotHash !== hash || canonicalStringify(asset.selection) !== canonicalStringify(original.selection) || canonicalStringify(asset.sourceContentSnapshot) !== canonicalStringify(original.sourceContentSnapshot) || canonicalStringify(task.selectedContentSnapshot) !== canonicalStringify(original.sourceContentSnapshot) || asset.creationMeta.method !== task.method || task.method === "facts" && canonicalStringify(asset.content) !== canonicalStringify(original.content)) throw new AssemblyTaskError("Validated result differs from captured assembly");
+        if (asset.creationMeta.method === "direction-ai" && asset.creationMeta.requestId !== task.request?.requestId) throw new AssemblyTaskError("Validated result request differs");
+        const now = this.now();
+        saved = { ...structuredClone(asset), meta: { ...asset.meta, revision: 1, createdAt: now, updatedAt: now } };
+        this.validate("customResumes", saved);
+        await this.#db.customResumes.add(toRow("customResumes", saved) as EntityRow<CollectionEntityMap["customResumes"]>);
+        if (hooks?.afterAssetWrite) await wait(Promise.resolve(hooks.afterAssetWrite())); live();
+        await this.syncSearchDocument("customResumes", saved);
+        completed = { ...task, stage: "completed", updatedAt: this.nextTaskStamp(task.updatedAt), commit: { commitId: crypto.randomUUID(), resultId: task.resultId, inputRevision: task.inputRevision, committedAt: now } };
+        await this.#db.taskStates.put(assemblyRow(completed));
+        if (hooks?.beforeCommit) await wait(Promise.resolve(hooks.beforeCommit())); live();
+        if (task.expiresAt <= this.now()) throw new AssemblyTaskError("Assembly task expired before commit");
+        return { status: "created", entityId: task.resultId } as const;
+      });
+      if (result.status === "created") { this.publishRevision({ collection: "customResumes", entity: saved! }); this.publishTask(completed!); }
+      return result;
+    } finally {
+      signal?.removeEventListener("abort", abort); callbacks.delete(abort); if (!callbacks.size) assemblySaves.delete(key); transaction = undefined;
+    }
+  }
+
   /** Upserts a task state row; stamps updatedAt. Payload stays opaque. */
   async saveTaskState(
     row: Omit<TaskStateRow, "updatedAt"> & { updatedAt?: string },
   ): Promise<TaskStateRow> {
     const stamped: TaskStateRow = { ...row, updatedAt: row.updatedAt ?? this.now() };
-    await this.#db.taskStates.put(stamped);
+    await this.#db.transaction("rw", this.#db.taskStates, async () => {
+      if (row.kind === "assemblyTask" || (await this.#db.taskStates.get(row.id))?.kind === "assemblyTask") throw new AssemblyTaskError("Use the assembly task gateway");
+      await this.#db.taskStates.put(stamped);
+    });
     return stamped;
   }
 
@@ -771,6 +1070,7 @@ export class BusinessGateway {
   ): Promise<TaskStateRow> {
     const stamped = await this.#db.transaction("rw", this.#db.taskStates, async () => {
       const existing = await this.#db.taskStates.get(row.id);
+      if (row.kind === "assemblyTask" || existing?.kind === "assemblyTask") throw new AssemblyTaskError("Use the assembly task gateway");
       const currentStamp = existing?.updatedAt ?? null;
       if (currentStamp !== expectedUpdatedAt) {
         throw new TaskStateConflictError(row.id, expectedUpdatedAt, currentStamp);
@@ -802,6 +1102,7 @@ export class BusinessGateway {
    * broadcasts taskstate-revision so other tabs drop the draft.
    */
   async deleteTaskStateCAS(id: string, expectedUpdatedAt: string | null): Promise<boolean> {
+    abortAssemblySaves(this.#db.name, id);
     const deleted = await this.#db.transaction("rw", this.#db.taskStates, async () => {
       const existing = await this.#db.taskStates.get(id);
       const currentStamp = existing?.updatedAt ?? null;
@@ -850,6 +1151,7 @@ export class BusinessGateway {
      */
     taskStatus: string = "committed",
   ): Promise<EntityCommitResult> {
+    if (task.kind === "assemblyTask" || collection === "customResumes") throw new AssemblyTaskError("Use commitAssemblyTask");
     const stamped: AnyEntity = {
       ...input,
       meta: {
@@ -865,6 +1167,7 @@ export class BusinessGateway {
       [table, this.#db.taskStates, this.#db.searchDocuments],
       async () => {
         const existingTask = await this.#db.taskStates.get(task.id);
+        if (existingTask?.kind === "assemblyTask") throw new AssemblyTaskError("Use commitAssemblyTask");
         const currentStamp = existingTask?.updatedAt ?? null;
         if (currentStamp !== expectedUpdatedAt) {
           throw new TaskStateConflictError(task.id, expectedUpdatedAt, currentStamp);
@@ -925,6 +1228,7 @@ export class BusinessGateway {
     taskStatus: string = "committed",
     hooks?: { beforeCommit?: () => void | Promise<void> },
   ): Promise<EntitiesCommitResult> {
+    if (task.kind === "assemblyTask" || collection === "customResumes") throw new AssemblyTaskError("Use commitAssemblyTask");
     const nowStamp = this.now();
     const stampedList = inputs.map(
       (input) =>
@@ -939,6 +1243,7 @@ export class BusinessGateway {
       [table, this.#db.taskStates, this.#db.searchDocuments],
       async () => {
         const existingTask = await this.#db.taskStates.get(task.id);
+        if (existingTask?.kind === "assemblyTask") throw new AssemblyTaskError("Use commitAssemblyTask");
         const currentStamp = existingTask?.updatedAt ?? null;
         if (currentStamp !== expectedUpdatedAt) {
           throw new TaskStateConflictError(task.id, expectedUpdatedAt, currentStamp);
@@ -1010,13 +1315,14 @@ export class BusinessGateway {
     const eventsTable = this.table("applicationEvents");
     const result = await this.#db.transaction(
       "rw",
-      [appsTable, eventsTable, this.#db.searchDocuments],
+      [appsTable, eventsTable, this.#db.searchDocuments, this.#db.customResumes],
       async () => {
         const existing = await appsTable.get(stampedApp.meta.id);
         if (existing) {
           return { status: "exists", entityId: stampedApp.meta.id } as const;
         }
         this.validate("applications", stampedApp);
+        await this.checkCustomApplicationReference("applications", stampedApp);
         this.validate("applicationEvents", stampedEvent);
         await appsTable.add(toRow("applications", stampedApp));
         await eventsTable.add(toRow("applicationEvents", stampedEvent));
@@ -1060,7 +1366,7 @@ export class BusinessGateway {
           } as AnyEntity);
     const result = await this.#db.transaction(
       "rw",
-      [appsTable, eventsTable, this.#db.searchDocuments],
+      [appsTable, eventsTable, this.#db.searchDocuments, this.#db.customResumes],
       async (): Promise<UpdateResult<AnyEntity>> => {
         const stored = await appsTable.get(application.meta.id);
         if (!stored) {
@@ -1088,6 +1394,7 @@ export class BusinessGateway {
           },
         };
         this.validate("applications", stamped);
+        await this.checkCustomApplicationReference("applications", stamped);
         if (stampedEvent) this.validate("applicationEvents", stampedEvent);
         await appsTable.put(toRow("applications", stamped));
         if (stampedEvent) {
@@ -1115,17 +1422,19 @@ export class BusinessGateway {
   }
 
   async getTaskState(id: string): Promise<TaskStateRow | undefined> {
-    return this.#db.taskStates.get(id);
+    const row = await this.#db.taskStates.get(id);
+    if (row?.kind === "assemblyTask") assemblyPayload(row);
+    return row;
   }
 
   async listTaskStates(kind?: TaskStateRow["kind"]): Promise<TaskStateRow[]> {
-    if (kind) {
-      return this.#db.taskStates.where("kind").equals(kind).toArray();
-    }
-    return this.#db.taskStates.toArray();
+    const rows = kind ? await this.#db.taskStates.where("kind").equals(kind).toArray() : await this.#db.taskStates.toArray();
+    for (const row of rows) if (row.kind === "assemblyTask") assemblyPayload(row);
+    return rows;
   }
 
   async deleteTaskState(id: string): Promise<boolean> {
+    abortAssemblySaves(this.#db.name, id);
     const existing = await this.#db.taskStates.get(id);
     if (!existing) return false;
     await this.#db.taskStates.delete(id);
@@ -1136,6 +1445,7 @@ export class BusinessGateway {
   async purgeExpiredTaskStates(now: string = this.now()): Promise<number> {
     const all = await this.#db.taskStates.toArray();
     const expired = all.filter((row) => row.expiresAt !== null && row.expiresAt < now);
+    for (const row of expired) abortAssemblySaves(this.#db.name, row.id);
     if (expired.length === 0) return 0;
     await this.#db.taskStates.bulkDelete(expired.map((row) => row.id));
     return expired.length;
@@ -1251,12 +1561,12 @@ export class BusinessGateway {
   // Backup export/restore write path (TRD §5.5; F13)
   // ---------------------------------------------------------------------
 
-  /** Reads all ten business collections verbatim for backup export. */
+  /** Reads all business collections from one consistent backup snapshot. */
   async exportEntities(): Promise<EntityCollection> {
     const result = emptyEntityCollection();
-    for (const key of ENTITY_COLLECTION_KEYS) {
-      (result[key] as BaseEntity[]) = (await this.list(key)) as BaseEntity[];
-    }
+    await this.#db.transaction("r", ENTITY_COLLECTION_KEYS.map(key => this.#db.table(key)), async () => {
+      for (const key of ENTITY_COLLECTION_KEYS) (result[key] as BaseEntity[]) = (await this.table(key).toArray()).map(fromRow);
+    });
     return result;
   }
 
@@ -1284,6 +1594,7 @@ export class BusinessGateway {
     entities: EntityCollection,
     plan: RestorePlan,
   ): Promise<RestoreWriteReport> {
+    if (plan.mode === "replace") abortAssemblySaves(this.#db.name);
     for (const key of ENTITY_COLLECTION_KEYS) {
       for (const entity of entities[key]) {
         this.validate(key, entity as BaseEntity);
@@ -1408,6 +1719,7 @@ export class BusinessGateway {
 
   /** Closes the underlying database and broadcaster. */
   close(): void {
+    abortAssemblySaves(this.#db.name);
     this.broadcaster.close();
     this.#db.close();
   }

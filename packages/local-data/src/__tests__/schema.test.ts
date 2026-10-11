@@ -38,13 +38,14 @@ describe("jdlens-business-v2 schema", () => {
     expect(BUSINESS_SCHEMA_V1).toEqual(EXPECTED_BUSINESS_SCHEMA);
   });
 
-  it("creates all 13 stores with the frozen primary keys and indexes", async () => {
+  it("creates all 13 frozen stores plus Custom with exact primary keys and indexes", async () => {
     const db = new BusinessDatabase({ name: uniqueDbName("biz-schema") });
     await db.open();
     try {
-      expect(db.verno).toBe(1);
+      expect(db.verno).toBe(2);
+      const currentSchema = { ...EXPECTED_BUSINESS_SCHEMA, customResumes: "id, parentResumeId, updatedAt, archivedAt, language" };
       const tableNames = db.tables.map((t) => t.name).sort();
-      expect(tableNames).toEqual(Object.keys(EXPECTED_BUSINESS_SCHEMA).sort());
+      expect(tableNames).toEqual(Object.keys(currentSchema).sort());
 
       for (const table of db.tables) {
         expect(normalizeKeyPath(table.schema.primKey.keyPath), `${table.name} primary key`).toBe(
@@ -54,7 +55,7 @@ describe("jdlens-business-v2 schema", () => {
           key: normalizeKeyPath(idx.keyPath),
           multi: idx.multi,
         }));
-        const spec = EXPECTED_BUSINESS_SCHEMA[table.name];
+        const spec = currentSchema[table.name as keyof typeof currentSchema];
         expect(spec, `unexpected store ${table.name}`).toBeDefined();
         const expected: LiveIndex[] = (spec ?? "")
           .split(",")
