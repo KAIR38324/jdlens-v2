@@ -1,0 +1,29 @@
+# CCR-13 Task5 编辑、预览与 PDF 资产集成审查
+
+更新：2026-10-11。root 独立集成结论：**IN PROGRESS / A01 OPEN，不能合并**。作者、规格与质量候选完成且程序门禁通过；root 真实浏览器暴露有限 Letter 分页一致性问题。此记录不表示整个目标或 Task5 完成。
+
+## 精确候选与已经验证的证据
+
+- 作者 `e975a2cc8c6994b42433540ce6aac628ab7b2b43` clean STOP（生产80cdbe3/ce71dd2、自有测试f416617）；作者最终八 package gate 原生0，domain276/Web551/正常Web19页。root完整18源码/新test差异已读，旧断言未改。
+- fresh SPEC 仅报告 `c93e418b69cd2ebe62513c3f94ed8c351535d467`，受测 `6e876fb` 六独立主题/八gate实际0；fresh QUALITY仅报告 `479c6232530f520a39de3633f51e19eea6715305`，受测 `d9d0416` 三独立主题实际0。root已完整报告/探针源/rawJSON/log/nativeexit/身份核证，首装置错误保全，均不代替浏览器结论。
+- rootreview受测 `045f33bbfd91f7680ba15cce38d13385c94863f5`：契约84.471s0→TURBO_FORCE全仓469.881s0→身份0，五phase9/16/17/9/8全0cached。之后仅docs组合 `a5db9b9224f48ec8a0a5a8e08eefba0f0303d75d`，当前浏览器精确source仍对e975零diff。1298保护源、157旧test/support、27renderer/PDF/template SHA保持，contracts tree a289d77a3dae28e11ba0c3f4c4360fe66dbdf728。
+- root独占树 `C:/Users/KAIR/.codex/worktrees/ccr13-asset-review/JDLENS-V2`；正常Webbuild/3100 foreground session33761/PID49280、此前端口为空，有限合成QA用途。CLI session `ccr13-asset-root`，零真实Key/个人数据/API调用；不是桌面launcher验收。
+- Browser从真实Backup UI选择ZIP→零写检查→明确确认→恢复新增5/完整性通过。合成seed SHA `fee59951d81e303e2ae3730e32546f2f7b5ed48ea9fb78dea8af2b258e319268`。三类真实collection分别加载；母版rename/恢复/reload、旧JD Variant简介save/preview/reopen、自定义版名称和简介save/reload均读回，12工作卡完整。
+- 原生两个标签同Custom：新窗口保存成功；旧窗口随后保存明确“保存失败（草稿未丢失）/保存冲突”；明确放弃草稿重新载入读到胜者内容且已保存。没有自动覆盖或伪成功。
+- 自定义预览1280×800、768×1024、390×844实际DOM宽度各等viewport、外部横溢false、页数3、末尾标记在DOM；三张真实截图root已视觉读。console实际0errors，仅3条既有CSS preload warning。
+- 真实产品A4下载3页，595.28×841.89pt；12经历标题/60bullet标记/末尾标记各1，已渲染并视觉读全部3页。A4 SHA `c08f217e0c4faacfb798aeb716ce868e67904505760589d1686590b5f1e37df1`。首检查装置错误：去所有空白后标题编号与后续日期连成数字，使负向数字边界误拒；首source/log/exit1保全，诊断证明内容完整，只一行改回原文本匹配，同PDF补跑0。未改生产/弱化事实完整条件。
+- 两份真实UI下载ZIP比较原生0：baseline SHA `8fc4aa29bf6effb479b8c75872047c2f11ecb5cf061616a92a315f9cd4525cec`，final SHA `05213efe4ddcf8aa9ca7344e1814a3a5d7e814475dcdc963247fc05203ef69d4`。浏览器改动前声明expected SHA `fac3b21c88ff5ebab48bb3b55502aeeaeb531590e4b1e7225a0fa55d9029db20`；Custom revision1→6仅预声明name/summary和2正式PDF历史，旧Variant1→2仅其简介；母版/另一Custom/JD逐实体零写。全部creation/source/selection/direction/task/result等历史保持，unexpectedChanges0。此项通过不关闭A01。
+
+## Task5-A01：Letter 真实导出与预览页数不一致
+
+**实际 A，OPEN**。批准 RESUME-ASSEMBLY-PRD.md AS-18、TRACEABILITY矩阵AS-18明确PDF页数与预览一致；不能把真实失败降级为报告或无限理论项。
+
+有限输入：同一长Custom `4ae184d2-4725-46f7-8947-cadc96777b9c`，inkline-ats、12工作×5混合长bullet、原A4；预览保持auto密度，临时选Letter，纸张选择正确且布局检查未发现问题，页码显示第1/3。点击真实“导出PDF”→“开始导出”下载asset-custom-letter.pdf。
+
+实际结果：Letter PDF **4页**，每页612×792pt，12标题和60标记/末尾均完整各1。完整内容不等于分页一致性通过。`pdf-letter-check.log/.exit`实际1，`letter-diagnostic.json`真实4页。关键原件067-letter-ready.log、071/072真实下载记录、PDF、首失败与诊断全部保留在root ignored `temp/ccr13-asset-review/output/playwright/asset-flow/`。Letter完整视觉验收尚未PASS，AS-18及全AS矩阵仍NOT RUN。
+
+root已返原生产owner `/root/resume_assembly_asset_author` 在原独占树调查同一有限问题，仅ignored定位/自有red。先给原因和最小文件计划，**未授权修改renderer/PDF/purepagination等原禁区**；若确需直接依赖修复由root给明确有限授权、独立提交，不扩模板重构/词表、不改旧断言。测试作者不修或裁决自己的生产修复。修后SPEC/QUALITY只复查登记A01及直接回归，root重放真实Letter/A4与资产隔离并完成main实际门禁，关闭后才Task6。
+
+## 尚未执行及下一步
+
+无Task5 PASS/merge/main门禁，无Task6组装页面，无Task7真实方向API/Task8 AI UI，无Task9 AS01–20、全新增E2E/十五模板矩阵/axe/性能结论；不push/部署/Release。当前唯一下一动作是A01有限调查→原作者独立修复→定向复审→root实际回归，不要求用户再次批准已获批CCR开发。

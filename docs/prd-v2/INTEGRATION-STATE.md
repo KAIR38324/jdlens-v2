@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-11。永久主持/集成负责人 `/root`。持续执行获批CCR-13九项顺序开发，用户未要求停止。Tasks1–4全部独立复审、本地合入并完成实际main门禁。Task4 merge1ae0cf6，精确受测main8a9ba49契约/全仓零cache/四关键回归/身份全0且clean，验收b1a3e4c。Task5作者最终e975a2c clean STOP，实际八gate全0；fresh SPEC报告c93e418 clean STOP，受测6e876fb六主题/八gate实际0、A/B0；root受测045f33b契约84.471s→全仓469.881s零cache→身份全0，58391实际complete exit0，尚无PASS/merge。fresh QUALITY报告479c623 clean STOP、三个独立主题actual0/A-B0，root真实browser正在a5db9b9对e975零diff组合上运行；母版与旧Variant保存/重开已验证，Custom/CAS/三视口/实际PDF待。Task6首个事实组装页面及Tasks7–9尚未开始，AS01–20全NOT RUN。
+更新：2026-10-11。永久主持/集成负责人 `/root`。持续执行获批CCR-13九项顺序开发，用户未要求停止。Tasks1–4全部独立复审、本地合入并完成实际main门禁。Task4 merge1ae0cf6，精确受测main8a9ba49契约/全仓零cache/四关键回归/身份全0且clean，验收b1a3e4c。Task5作者最终e975a2c clean STOP，实际八gate全0；fresh SPEC报告c93e418 clean STOP，受测6e876fb六主题/八gate实际0、A/B0；root受测045f33b契约84.471s→全仓469.881s零cache→身份全0，58391实际complete exit0，尚无PASS/merge。fresh QUALITY报告479c623 clean STOP、三个独立主题actual0/A-B0；root三类实际保存/重开、原生跨标签CAS、三视口与真实UI ZIP隔离比较已通过，A4真PDF3页完整并全页视觉读。Letter真实预览3/PDF4暴露Task5-A01 OPEN，返原作者仅有限调查/最小修复计划，尚未授权原禁区生产修改；Task5未PASS/merge。Task6首个事实组装页面及Tasks7–9尚未开始，AS01–20全NOT RUN。
 
 ## 0. 权威、恢复和授权
 
@@ -21,7 +21,7 @@
 
 | 树 | 分支后缀 / HEAD | owner与状态 |
 | --- | --- | --- |
-| resume-assembly-asset | resume-assembly-asset / e975a2c | fresh作者最终clean STOP，生产80cdbe3/ce71dd2，自有测试修正f416617、报告e975；八gate实际0，仅候选 |
+| resume-assembly-asset | resume-assembly-asset / e975a2c | 原作者e975候选八gate0；root真browser发现A01，当前仅ignored有限定位与最小修复计划调查，未改生产/禁区，仍IN PROGRESS |
 | ccr13-asset-review | review-ccr13-asset / a5db9b9 | root独占/clean，docs组合main dcffe03+SPEC c93e418，仍对e975生产0diff/1298保护源/157旧test-support/27渲染PDF SHA相等/a289；045f33b门禁全0，当前真实browser进行中 |
 | ccr13-asset-spec | review-ccr13-asset-spec / c93e418 | fresh规格仅报告提交clean STOP；受测6e876fb六主题/八gate0、A/B0，root核完整报告/raw evidence/source身份 |
 | ccr13-asset-quality | review-ccr13-asset-quality / 479c623 | fresh质量仅报告提交clean STOP；受测d9d0416三个独立主题actual0、A/B0，root全文核源/原日志/结果/精确identity，无重复八gate |
@@ -120,3 +120,7 @@ Task6独立接受且实际main/browser后才首批事实页面有限试用；Tas
 - 3100/4010由root一次一树。本feature无长期服务/browser；默认代理127.0.0.1:7897，loopback/browser清三proxy、CI=1/NO_PROXY=localhost,127.0.0.1；browser1worker/retry0/60s，最后正常build。旧tracked M4输出先保全SHA再只restore本轮，不能复原别人dirty。
 - launcher两处已指向根首页，改后实际启动NOT RUN；过去Web3103/API4012长期状态不确认，曾auto-review拒绝后台启动，仅blocked by policy，未绕过。Codex新窗口自检config正常、远端WebSocket1006/open_timeout，未改登录/cache、不宣称已修好。
 - 本次Task4收口前完整状态原文逐字节/SHA相等归档INTEGRATION-STATE-ARCHIVE-2026-10-11-CCR13-TASK4.md。此前Task3原文归档INTEGRATION-STATE-ARCHIVE-2026-10-10-CCR13-TASK3.md。此前历史：INTEGRATION-STATE-ARCHIVE-2026-10-10-CCR13-TASK2.md及10-09归档。仅查特定旧结论才读，不依据归档旧权限续写。当前进度/裁决见CCR13-CONTRACT/CLIENT/DOMAIN各DELIVERY、SPEC/QUALITY/INTEGRATION-REVIEW，产品RESUME-ASSEMBLY-PRD/CCR13与九项计划/TRACEABILITY-MATRIX；所有新AS全NOT RUN。
+
+Task5 root真实浏览器八主题推进：Custom名称/简介保存后reload、12work保持；两个原生标签赢者save后输家保持旧revision，实际保存失败/冲突，明确重载恢复赢者。三viewport1280x800/768x1024/390x844外document横溢false、3页/末尾DOM存在且三截图已root读；0consoleerrors/仅CSS preload warnings。实际产品A4 PDF3页/595.28x841.89、12titles+60bullet+tail各1且全3PNG已视觉读；首ignored inspector移全空白导致标题编号连接日期的边界误拒exit1原件保全，只一行改用原文本后同PDFactual0。真实UI baseline/final ZIP比较actual0，Custom1→6仅预声明name/summary+2pdf records、Variant1→2仅简介，mother/另一Custom/JD全实体零写、creation历史保持；final SHA05213efe4ddcf8aa9ca7344e1814a3a5d7e814475dcdc963247fc05203ef69d4，expected预声明不后改。
+
+但实际Letter选中仍预览3页/布局无问题，真实产品下载PDF4页（612x792，12/60/tail各1）。批准AS18明确页数一致，root登记Task5-A01 OPEN，尚不能Task5 PASS/合并/启动Task6。完整有限证据与结论见CCR13-ASSET-INTEGRATION-REVIEW.md；原owner/root/resume_assembly_asset_author已followup原独占树，只ignored调查/真实red/最小文件计划，原renderer/PDF/purepagination禁区未经root进一步明确授权仍不得改。修后返独立SPEC/QUALITY只A01与直接回归，root真PDF/隔离及main实际门禁再关闭。用户持续授权不再确认，状态答复不暂停；无push/部署/Release。root3100 QA session33761/PID49280和headless CLI ccr13-asset-root当前仅验收用途，实际桌面launcher仍NOT RUN。
