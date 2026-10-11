@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-11。永久主持/集成负责人 `/root`。唯一当前工作：获批CCR-13自由组装九项顺序开发；Tasks1–3已PASS/REVIEWED/MERGED且真实main完整零缓存验收通过。Task4候选0ceaefa有限登记A01全仓Web兼容（补丁eeab952/旧setup待补）、A02合法2.1可选集合缺省误拒（SPEC/root实际red），均返原作者；SPEC七主题六通过/一待修，QUALITY待收口，未PASS/合并。Tasks5–9未实施，新页面入口/AS01–20全NOT RUN。本文覆盖旧归档权限与未勾选项。
+更新：2026-10-11。永久主持/集成负责人 `/root`。唯一当前工作：获批CCR-13自由组装九项顺序开发；Tasks1–3已PASS/REVIEWED/MERGED且真实main完整零缓存验收通过。Task4原候选0ceaefa登记A01/A02已返修为clean候选bdc284d；作者最终十二gate实际0，root已读报告/原始结果及身份记录，仅候选。SPEC初审2a5384e已STOP/CHANGES_REQUIRED，下一步只复核A01/A02；root新目录独立探针及零缓存全仓、fresh QUALITY和主线验收仍待，未PASS/合并。Tasks5–9未实施，新页面入口/AS01–20全NOT RUN。本文覆盖旧归档权限与未勾选项。
 
 ## 0. 权威、恢复和授权
 
@@ -21,9 +21,9 @@
 
 | 树 | 分支后缀 / HEAD | owner与状态 |
 | --- | --- | --- |
-| resume-assembly-data | resume-assembly-data / 0ceaefa（生产030dd9f/5fc84fa） | /root/resume_assembly_data_author原作者followup已恢复，仅A01有限兼容返修；不开始Task5 |
+| resume-assembly-data | resume-assembly-data / bdc284d（返修生产5b11df3） | 原作者A01/A02返修交付clean后STOP；十二gate实际0，仅候选，不开始Task5 |
 | ccr13-data-review | review-ccr13-data / f4e9a22 | root三独立主题/两包四gate/契约0，完整门禁session74333已结束exit1 Web类型失败，first原件保全/clean |
-| ccr13-data-spec | review-ccr13-data-spec / 6efb670 | fresh /root/ccr13_data_spec_review已实际启动，独立规格/有限数据探针/两包门禁；只报告/ignored证据可写 |
+| ccr13-data-spec | review-ccr13-data-spec / 2a5384e | 初审CHANGES_REQUIRED/STOP；七主题六绿一A02 red，两包八gate0；等待A01/A02有限复核 |
 | ccr13-data-quality | review-ccr13-data-quality / 85e1073 | 已精确组合原候选，准备/安装0；等待规格与A01收口，未派审查 |
 | resume-assembly-plan | resume-assembly-plan / d79d35f | root规格计划，clean停止 |
 | resume-assembly-contract-audit | resume-assembly-contract-audit / d4319a5 | 独立调查，clean停止 |
@@ -90,6 +90,8 @@ root review实际组合f4e9a22e87a56eeadc68a461f1ab5267193937c2和fresh SPEC组�
 session74333实际完成exit1：两包八gate均0/contracts82.243s0，rootcheck78.468s1、无cache build phase14/15成功/0cached，Web build四TypeScript兼容错误；后续全仓阶段未完成。A01精确有限修复范围/四原SHA/首失败位置见CCR13-DATA-REWORK-R1.md；root已followup原作者，三Web字典加新collection名称/唯一旧e2e调用完整输入纯类型适配，不授权旧断言弱化/其他apps/Task5。SPEC已获消息保全独立数据证据并待新候选登记项复核；QUALITY组合85e10730f076777c6b685782c97344cf3719d1f5仅准备，尚未启动。root不把原始全仓失败抹掉，下一版新目录保存重跑。
 
 原作者四文件A01精确核补丁已独立fix(web) eeab9528eecb32bdf5eb4156f280c5b4e8d5c582，root完整diff/四实际SHA核符合，非验收；作者Web首test实际12红/528绿540，root读日志与旧setup确认KEYS只旧10而当前遍历11，唯一旧data-backup.test.tsx仅KEYS加Custom一行已有限批准，原SHA及约束见R1。SPEC七主题最终六绿S7真实A02 red：合法current2.1 raw可选Custom缺省被拒，root独立原生raw包同样actual schema=true/inspector=false，原signature/缺省字段闭集及三错误原件保全，不借契约变更消除。root已返原作者原domain/local-data写域最小动态集合/File/count闭集，导出仍11，缺省伪声明和悬挂引用拒绝，成功原signature后才补空；仅A01/A02/直接回归，不重启前置深审。QUALITY继续等待规格收口/clean新候选。
+
+10-11再次完整核main aa5274e clean/全部35树，仅三历史dirty未动。原作者最终返修bdc284de0d47b0dee27c1cf17d4512b45f0f5b83 clean/STOP，报告独立追加；生产分离eeab952 Web、5b57c11旧setup唯一一行、1f06608 domain、5b11df3 local-data。root实际读追加报告/rework-final-gates：精确clean5b11df3两包八项和Web四项全0，domain273/local209/Web540/正常build62.922s19页；原首Web12红及A02首红保全，五Web/六旧local批准SHA相同、其他280Web零diff/V1/a289不变。SPEC初审2a5384e已STOP，八gate真实0，七主题六绿一A02实际red；只复核登记A01/A02，不重启已通过主题。root正在组合精确返修候选，保留first目录、独立可选raw包及新目录完整零cache；QUALITY待SPEC收口，仍未PASS/合并。
 
 Task5–9仅PREPARED/NOT STARTED。root最终Task9三viewport/15模板真实多页PDF/axe/减动效/原性能/旧181+新增、完整AS01–20、串行contracts→无cache全仓→build:e2e/完整浏览器→最后正常build/clean才LOCAL TRIAL READY。Task9独立作者只三新增e2e/报告，trace root只读，生产问题返原作者，不弱化旧断言/skip/budget。Synthetic Mock/intercept、真实Fastify+Provider stub、真实付费Provider边界照实。
 
