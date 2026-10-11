@@ -20,3 +20,14 @@
 此有限接线属于Task4直接兼容，Web独立fix提交与领域/本地数据提交分开；不写Task5编辑/预览或Task6库/创建。作者保全四原SHA、交完整diff/新SHA由root核精确闭集，运行domain/local-data及Web各lint/typecheck/test/正常build实际命令，报告另提交clean候选STOP。SPEC继续原有限探针并在新候选复核本登记项/直接回归；QUALITY待规格收口。root新候选重跑契约与无缓存全仓，全部必要门禁后才可能裁决PASS和main合并。
 
 未推送、部署或Release；未运行浏览器/AS01–20。用户持续开发授权已覆盖该实际兼容修复，不再索取重复启动或批准。
+
+## root精确补丁核对（不代表门禁通过）
+
+root已完整读取作者四文件diff原件SHA-256 `c1641984f4c5078cb808c571bcd64c6b15cf788b51af489f13926da125716fe7`，现场实际修改闭集恰为上述四文件；三个字典各仅一行、E2E仅一导入和一次完整输入组合，全部原断言/强类型helper不变，符合有限授权。新实际文件SHA如下；再变须给新有限diff，不能沿用授权。
+
+| 文件 | 核对后SHA-256 |
+| --- | --- |
+| apps/web/app/app/data/_components/BackupPanel.tsx | 775969f30f5957e3b9a6214cda5f63f478bee760b8fd8aec2f33c4384ed36a02 |
+| apps/web/app/app/jds/_components/JdsClient.tsx | caea3e9fb6037b42a05b789cf2b6743b998ceff33f235fa62dfd9ae4a192afcb |
+| apps/web/app/app/resumes/_components/ResumesClient.tsx | 01e14a53402be58bc1528f4db5c809d2453ad545167ce73893a70c973329e6b1 |
+| apps/web/e2e/full-qa-offline-restore.spec.ts | 48a85a7be94fa8fec2f2b47dffdeb4129ff518fb6b14f3d9eb56c308b10feb90 |
