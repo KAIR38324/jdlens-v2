@@ -1,6 +1,15 @@
 # CCR-13 / Task6：事实组装与资产管理界面
 
-状态：PREPARED / NOT STARTED。Task1–5独立验收并合main后，root才分配精确起点、新managed工作树/独占codex分支。本文不授权现在开始。
+状态：ASSIGNED / 实施已授权（2026-10-11）。Tasks1–5已独立接受、本地合main且实际主线门禁/浏览器通过；root现在分配fresh作者，继续已批准CCR-13，不等待再次许可。
+
+- 唯一工作树：C:/Users/KAIR/.codex/worktrees/resume-assembly-ui/JDLENS-V2。
+- 独占分支：codex/resume-assembly-ui；精确已验收main起点38e9c6ca0c7914baa813641ae85e1dbda2a8125e。
+- owner：fresh /root/resume_assembly_ui_author。你不是唯一在仓库工作的人；其他人各有独占树，不回滚/覆盖其改动。root只维护main主持记录和自己的独立审查树，不共写你的生产树。
+- managed创建e8d796a6已completed/attached；本树frozen offline安装session9464实际exit0/34.3s、开始结束sameHEAD/clean，锁无改动。证据temp/ccr13-assembly-ui-author/install-{before,after}.json、install.log/.exit。
+- 本分配覆盖起点中旧PREPARED文字。完整读取主仓此提示词，再按本树权威资料执行；不要为同步主持状态自行merge main。root现独立review树ccr13-assembly-ui-review刚完成准备，SPEC/QUALITY尚未派工，不能自裁集成PASS。
+- 只本Task6、自有有限真实组件/runner红→绿及最终Web四gate、本地Conventional生产/测试与报告分开提交，clean精确候选STOP。不得启动Task7/8、服务/browser、merge/push/部署/Release。
+
+直接上游：Task5 root候选ba4b08d、main mergeeeb68cc，受测main3d7380f契约87.397s/全仓462.001s五phase零cache/276domain554Web/19正常页/身份0；实际mainbrowser/save/reload/Letter真PDF/备份隔离通过。Task5-A01已关闭，旧renderer/PDF/purepaginate/十五模板和旧断言全部只读，不重启前置深审。
 
 ## 写域与前置
 

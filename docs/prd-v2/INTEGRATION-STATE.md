@@ -75,7 +75,9 @@
 
 ## 5. 唯一下一步Task6及后续门槛
 
-Task6 IMPLEMENTATION/SPEC/QUALITY三prompt全文root已读，当前PREPARED/未分配。必须从本次接受commit后latestclean main建fresh managed树/独占分支，冻结offline安装；root仅main登记路径/起点/owner并ASSIGNED后spawn fresh作者。不复用Task5历史树，不在主线共写生产。
+Task6 IMPLEMENTATION/SPEC/QUALITY三prompt全文root已读。fresh作者现ASSIGNED：C:/Users/KAIR/.codex/worktrees/resume-assembly-ui/JDLENS-V2，codex/resume-assembly-ui，起点已验收38e9c6ca0c7914baa813641ae85e1dbda2a8125e；owner fresh /root/resume_assembly_ui_author。managed e8d796a6 completed/attached、root分配branch完成，冻结offline install9464实际exit0/34.3s/sameHEAD/clean/锁不变。main提示词已ASSIGNED后spawn作者，本文覆盖本树起点旧PREPARED文字，无须自行merge状态。仅本Task6允许域/自有新test/DELIVERY；最终Web四gate/clean候选STOP，不自裁PASS、不服务/browser/merge/push/Task7。SPEC/QUALITY尚未派工。
+
+root fresh review managed c109151e已completed/attached，路径C:/Users/KAIR/.codex/worktrees/ccr13-assembly-ui-review/JDLENS-V2、相同起点38e9c6c，独占review-ccr13-assembly-ui分支/冻结依赖/保护基线随后仅准备。现在41树（原39+author+rootreview）；前置历史树只读。新源尚未写入，环境准备不是功能候选PASS。
 
 允许Web新resumes/assemble及自有组件/runner、resumes库/library-view、Custom投递选择/引用/历史显示、必要导航/恢复、自有新单测/DELIVERY。禁contracts/client/domain/local-data/API/锁/根配置/renderer/模板/pure分页/PDF/旧断言弱化/main/状态历史。上游缺口先报root，不私改禁区。
 
