@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-11。永久主持/集成负责人 `/root`，用户未要求停止，持续自主执行已批准 CCR-13 九项。Tasks1–5全部独立复审、本地合入并完成实际主线验收。Task5-A01已关闭：A4预览/PDF3页、Letter预览/PDF4页，三视口/缩放/正文/备份隔离实际通过。当前唯一下一步：从最新clean已验收main建立fresh Task6作者工作树，开发新建自定义简历、事实组装页面、三类资产库与投递选择；未分配前仍PREPARED。Tasks7–9尚未开始，完整AS01–20 NOT RUN，整个新功能未完成。
+更新：2026-10-11。永久主持/集成负责人 `/root`，用户未要求停止，持续自主执行已批准 CCR-13 九项。Tasks1–5全部独立复审、本地合入并完成实际主线验收。Task5-A01已关闭：A4预览/PDF3页、Letter预览/PDF4页，三视口/缩放/正文/备份隔离实际通过。当前Task6作者已ASSIGNED并正在独立工作树开发新建自定义简历、事实组装页面、三类资产库与投递选择；首批组件/runner测试及assemble新路径已有未提交工作，仍IN PROGRESS，未交付候选。root/SPEC/QUALITY环境准备完成，复审尚未开始。Tasks7–9尚未开始，完整AS01–20 NOT RUN，整个新功能未完成。
 
 ## 0. 权威、授权与恢复
 
@@ -16,10 +16,14 @@
 
 主仓C:/Users/KAIR/Desktop/JDLENS-V2/main。Task5 reviewed no-ff merge eeb68cc8dded50d8fbdbf548b32eb940bf6699af；实际受测main3d7380fea82e65a0df5c48d8b940919557b027d8。其后仅docs2ad2bfbc7fd6fcf644f64e404ccddf90b3f3e182跑实际主线browser，生产与候选ba4b08d零diff、clean。本验收报告/快照另commit，当前精确HEAD以Git为准，不能把文档parent当source漂移。
 
-隐藏树统一C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2，各分支codex/前缀；当前39树。最近恢复完整核main b03f4b0及全部39树HEAD/branch/status，只有三历史dirty原样保持；随后root/main文档合并与实际gate/nativeUI证据已逐次核。
+隐藏树统一C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2，各分支codex/前缀；当前43树。最新恢复2026-10-11T14:26:27Z完整核main608a939550a05e3c8f323c649d643c3e9b7ff538 clean、worktree-list/branch-vv/remote及全部43树branch/HEAD/status。仅三历史dirty原样保持，另Task6作者新测试及assemble路径未提交开发中；其余树clean。Task5接受38e9c6c及Task6分配608a939均仅docs，生产仍为已验收ba4b08d。
 
 | 树 | 分支后缀 / HEAD | owner状态 |
 | --- | --- | --- |
+| resume-assembly-ui | resume-assembly-ui / e34c3ac67a3f6bd90096f09e6e716d5ccbcc57bd（起点38e9c6c） | fresh Task6作者IN PROGRESS；e34仅获批旧double适配，生产/新测试仍未提交，不作候选PASS |
+| ccr13-assembly-ui-review | review-ccr13-assembly-ui / 64ea824b648f8184f494be0e93019b5ff15e8c75 | root fresh clean；仅准备保护基线与独立验收，无功能候选 |
+| ccr13-assembly-ui-spec | review-ccr13-assembly-ui-spec / 608a939550a05e3c8f323c649d643c3e9b7ff538 | fresh clean；依赖安装完成，尚未派工复审 |
+| ccr13-assembly-ui-quality | review-ccr13-assembly-ui-quality / 608a939550a05e3c8f323c649d643c3e9b7ff538 | fresh clean；依赖安装完成，尚未派工复审 |
 | resume-assembly-asset | resume-assembly-asset / 83afeb987532977f28d9c6177783632be087c77f | Task5原作者clean STOP；返修生产c01396c |
 | ccr13-asset-review | review-ccr13-asset / ba4b08d4103bd091a1e07c03c0915781bbb77f51 | root Task5候选PASS/REVIEWED已合main；clean，独立实证/旧证据保全 |
 | ccr13-asset-spec | review-ccr13-asset-spec / 6a1a73a3766ad81170ef6a73acce94f26a8acc3c | 独立SPEC定向A01完成仅报告追加，clean STOP |
@@ -77,7 +81,15 @@
 
 Task6 IMPLEMENTATION/SPEC/QUALITY三prompt全文root已读。fresh作者现ASSIGNED：C:/Users/KAIR/.codex/worktrees/resume-assembly-ui/JDLENS-V2，codex/resume-assembly-ui，起点已验收38e9c6ca0c7914baa813641ae85e1dbda2a8125e；owner fresh /root/resume_assembly_ui_author。managed e8d796a6 completed/attached、root分配branch完成，冻结offline install9464实际exit0/34.3s/sameHEAD/clean/锁不变。main提示词已ASSIGNED后spawn作者，本文覆盖本树起点旧PREPARED文字，无须自行merge状态。仅本Task6允许域/自有新test/DELIVERY；最终Web四gate/clean候选STOP，不自裁PASS、不服务/browser/merge/push/Task7。SPEC/QUALITY尚未派工。
 
-root fresh review managed c109151e已completed/attached，路径C:/Users/KAIR/.codex/worktrees/ccr13-assembly-ui-review/JDLENS-V2、相同起点38e9c6c，独占review-ccr13-assembly-ui分支/冻结依赖/保护基线随后仅准备。现在41树（原39+author+rootreview）；前置历史树只读。新源尚未写入，环境准备不是功能候选PASS。
+root fresh review managed c109151e已completed/attached，路径C:/Users/KAIR/.codex/worktrees/ccr13-assembly-ui-review/JDLENS-V2，起点38e9c6c，仅组合main分配docs后64ea824b648f8184f494be0e93019b5ff15e8c75，独占review-ccr13-assembly-ui分支。冻结offline install12118实际exit0/33.3s/sameHEAD/clean/锁不变。独立保护基线实际1304源路径/162旧test-support/27renderer-PDF，capture-baseline及baseline-identity均native0；对author起点38e生产零diff、contracts a289保持。路径验证只是一项必要检查，最终仍须逐个读取允许域实际diff，不能把宽路径许可当功能扩域。证据本树temp/ccr13-assembly-ui-review/。
+
+fresh SPEC managed a7ff358a和QUALITY managed4ee56543均completed/attached，路径分别ccr13-assembly-ui-spec和ccr13-assembly-ui-quality，独占review-ccr13-assembly-ui-spec/quality，起点608a939。冻结offline install89296实际exit0/30.3s和53422实际exit0/30.8s，均sameHEAD/clean/锁不变，install-after/原始log/native.exit保全。作者已完成全文规格/Next16指南核对，正在构造真实gateway+fake-indexeddb、暂停commit的有限首red；root只读其进度，不共写。现在43树（原39+Task6四树），前置历史树只读。以上是环境准备与开发进度，不是功能候选PASS，SPEC/QUALITY尚未派工。
+
+Task6最新有限进度：作者runner-green-2真实1文件/7主题/native0，root已读最终尾与首red；首runner红是缺实现并曾误跑旧全suite、首组件缺实现/0test装置失败均保全，不报作功能反例案例数。组件作者自报2/3，fixture尚补，仍未独立接受。旧resumes-library.test.tsx:59–62 double把所有非resumes分派variants的问题已root完整读取确认；作者legacy-library-first真实native1/原10例8pass2fail，DOM因正式Custom校验拒绝错误Variant，root完整raw/身份/原测试已读、原件/作者当前/main SHA e82c4d5d一致。root已内部批准仅list/get两个double返回表达式显式resumes/resumeVariants/其他空值分派，10例/全部断言/其他mock/配置原样、生产验证保持；精确CCR13-ASSEMBLY-UI-TEST-DOUBLE-ADAPTATION-APPROVAL.md。作者独占实施并单独test commit，仍需同源定向green与独立复核，不是候选PASS；旧162保护身份对此唯一例外必须单列，不冒报全SHA相同。
+
+获批double适配现单独test commit e34c3ac67a3f6bd90096f09e6e716d5ccbcc57bd，仅2增2删。root完整diff/green raw/native0/原10例10pass已读；首受测ResumesClient93493936及custom-resumeB508CC3C原件已复制本树，独立SHA复算与red/green两生产SHA全等。root仅两arrow返回表达式AST/其他全部测试bytes（仅归一换行）验证native0，旧文件e82→9dfd5a7c例外单列；actual全功能源码尚dirty。原/green/fullSHA原件read-only复制root temp/ccr13-assembly-ui-review/legacy-library-first/green及两个独立verification.json/.exit。身份工具仅获准该精确两表达式，其他161旧test/support仍SHA强保护，renderer27不变。作者自报runner7+组件3现10/10，三类新4主题正在调自有fixture；未独立接受、不累计病例。旧装置项收口，整Task6仍IN PROGRESS。
+
+root独立验收准备：run-gates.ps1清NODE_ENV/JDLENS_E2E/六proxy、串行contracts→TURBO_FORCE全仓→带native.exit的identity；summary需人工核实际候选Web总数和正常页数，不沿用Task5数字冒PASS。两helper语法已核，尚未跑候选门禁。合成browser-seed经公开gateway/backup APIs构造，实际setup native0，保全Task5主线ZIP中所有五业务实体并另增两母版；含建筑/互联网12卡、全部类别、隐藏project/custom与合法跨category/section同itemID。seedZIP ab0adb3c5469ab5c19a59688295b1b29acb971bee89cc703b5e6984ff0d1f7a7，生成前独立预声明所选正文683bf448d47729157cd739d4ae200768d3fabdd451746938db7f32618a806eda；11项prepared-manifest 8eebeed9fa9689c1d87566870acc5fa728890cd8186e67999db1a96dbb4f31ac。CLI helper原bytes复制/旧session保留、root树clean64ea824；以上仅准备，不是UI/AI/browser/PDF或AS验收。
 
 允许Web新resumes/assemble及自有组件/runner、resumes库/library-view、Custom投递选择/引用/历史显示、必要导航/恢复、自有新单测/DELIVERY。禁contracts/client/domain/local-data/API/锁/根配置/renderer/模板/pure分页/PDF/旧断言弱化/main/状态历史。上游缺口先报root，不私改禁区。
 
@@ -89,7 +101,7 @@ Task7真实无状态Fastify API13两mode/JSON/Provider合成stub positive+negati
 
 ## 6. 当前QA运行与已关闭事项
 
-- main QA Web3100 foreground session82662/PID48248，exactCIM主仓Next start -p3100、build身份/Ready316ms收据保全；CLI headless sessionccr13-asset-root双tab当前Tab0/1均/app/data，合成Custom rev11/5PDFhistory，其他母版/Var/JD保持。仅本轮有限验收，不是用户桌面launcher。下一source browser前只核自己的port+CIM/PID再stop，保留browserDB；不杀其他端口/进程。rootreview旧PID50680已主动stop，server-stop-before-main.json保全。
+- Task5 main QA Web3100 foreground session82662/PID48248在阶段验收后已主动停止，exactCIM主仓Next start -p3100匹配后stop，server-main-stop-after-accept.json保全；最新3100无listener。82662停止后poll native -1属有意停止，不作gate失败。CLI headless sessionccr13-asset-root双tab及合成DB保留，Tab0/1均/app/data，Custom rev11/5PDFhistory，其他母版/Var/JD保持。仅本轮有限验收，不是用户桌面launcher。下一source browser先核port/CIM再启动root独占候选，不杀其他端口/进程。rootreview旧PID50680已主动stop，server-stop-before-main.json保全。
 - 默认代理127.0.0.1:7897，loopback清六proxy/CI1/NO_PROXYlocalhost,127.0.0.1；3100/4010由root一次一树串行，不并发generate/check/browser。不要打印秘密环境值。
 - 原全QA/UX/homegoal COMPLETE，T19/T28/QA1-A01–A10/B01/B02关闭，旧真实181=180普通PASS+原T21a预期失败1/0unexpected-skip-flaky；原三viewport/15模板/PDF/性能/首页33有限已接受，不重启。T21a/ARCH-SSE-01既定B仍非普通PASS。
 - 真实付费Provider/Key、Docker/Linux/rootfs/SIGTERM、人工扩展站点/HTTPS、屏幕阅读器/人工打印/额外browser NOT RUN，不扩大公开发布。新功能完整AS全NOT RUN。
