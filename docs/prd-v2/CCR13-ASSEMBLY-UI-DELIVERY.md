@@ -82,3 +82,42 @@
 ## 交接与停止
 
 无上游缺口，无待作者执行的许可流程；最终提交后停止写生产。剩余是独立 SPEC→QUALITY→root 的真实浏览器、负例/变异及集成门禁裁决。作者没有合并、push、部署、发布或启动 Task7/8，也没有记录 PASS / REVIEWED。
+
+## R1：Task6-A01 撤销删除的并发编辑保护
+
+2026-10-11，依据主仓 [CCR13-ASSEMBLY-UI-REWORK-PROMPT-R1.md](CCR13-ASSEMBLY-UI-REWORK-PROMPT-R1.md) 的 ASSIGNED 授权执行。root / 独立 SPEC 在原 clean 候选发现真实数据丢失，本附录交付最小修复候选；作者不关闭 A01、不记录 PASS。R1 起点为 `5a07eb8574b5a29bab022eec8066f3ed22c0308d`，仍使用上述独占树与分支，未合入主仓主持记录。
+
+- 生产原子提交：`96d3e7bbcbc0ba0c685d59f0df660c7f2437e934`，仅 ResumesClient 的 Undo 路径及局部可见错误。
+- 自有新增测试单独提交：`a0d949bf0942e9784a976b5dbd694adf3709190a`。本次最终 Web 四 gate 全部受测此 clean HEAD；报告另行提交，交接精确候选由 `rework-r1/candidate.json` 给出。
+- 证据目录为本树 `temp/ccr13-assembly-ui-author/rework-r1/`。保留原 Task6 全部证据与报告正文，没有覆盖首次失败。
+
+### 同源首次失败与有限回归
+
+新增 `assembly-assets-undo-rework.test.tsx` 只登记两主题：并发成功保存后的整个投递及新 live 简历关联保持；没有后续编辑时普通 Undo 仍恢复资产与关联。测试运行真实 ResumesClient 和共享同一 fake-indexeddb 数据库的两个公开 BusinessGateway；只 mock 缩略图，不声称真实浏览器或 PDF 验收。
+
+`first-red/` 在 HEAD `5a07eb8574b5a29bab022eec8066f3ed22c0308d` 上真实 native 1，1 失败 / 1 通过。首原生产 SHA256 为 `83172988e1eb7ab9a27d03e4846088c9e61a5429808dcef036dba27d01ed66bc`，其 git blob 与起点完全相同（`8ed5da44b03e53785d5a8ea60c5089e81280d8f7`）；新增测试首 SHA256 为 `71c7edaa28ae618846b5a5bfc764e948edbbac36fbe99e368587ac3cb8d2036d`，首 red、定向 green、最终受测源码全同。首源码原件、完整 raw log、native `.exit` 与 HEAD/耗时 `.json` 均已保全。
+
+真实阶段 JSON 展示：投递原 rev1 → 快照解除关联后的 rev2 → peer CAS 保存新公司、备注、岗位、优先级、标签、自定义字段和另一 Custom live 关联的 rev3 → 旧 Undo 以 rev4 静默恢复旧内容/旧关联。首次失败位于完整投递 `toEqual(peerSaved)`，普通 Undo 在首 red 已通过；这不是 fixture 或收集失败。
+
+修复只接受删除操作应产生的固定 revision（撤销 payload 原 revision + 1）来恢复被解除的关联。后续修改、重新建立或删除的关联明确报冲突，保留当前记录；CAS 也始终使用该固定期望，读来的新 meta 不再授权回写旧 body。已先恢复简历资产时，持久可见 alert 如实显示部分完成，并要求在投递详情确认当前简历、必要时手动重新关联。没有后续编辑的普通 Undo 仍恢复原业务内容与关联。
+
+`targeted-green/` 真实 native 0，3 文件 / 17 通过：同一 R1 两主题、原自有资产五主题、原 library 十例。并发阶段 Undo 后投递仍 rev3，完整 `after` 与 `peerSaved` 深度全等，新业务字段和新 live 关联保持；普通 Undo 恢复资产、原关联和原业务内容。绿色生产 SHA256 为 `9305cf99d6b80ae0b71a735f45b9ed8f04dfbf3b328c2d97066c13f8a8eefa02`。原 16 个自有主题不变，反复补跑不增加主题数，R1 仅增加上述两个有限主题。
+
+### R1 固定 clean HEAD 的 Web 四 gate
+
+从仓库根目录串行运行 `pnpm.cmd --filter @jdlens/web run <command>`，完整受测区间 UTC `2026-10-11T15:30:35.3606336Z` 至 `2026-10-11T15:32:21.4963150Z`。
+
+| 命令 | native exit | 实际进程耗时 | 实际结果 |
+| --- | --- | --- | --- |
+| lint | 0 | 5.367s | ESLint |
+| typecheck | 0 | 11.449s | TypeScript noEmit |
+| test | 0 | 35.940s | 55 文件，572 通过（原 570 + R1 两主题），无 skip |
+| build | 0 | 52.188s | 正常 `next build --webpack`，20/20 静态生成，保留 assemble 动态路由 |
+
+`final-web-gates/` 保存每步完整 raw `.log`、真实 native `.exit`、UTC 起止时间/进程耗时/前后 HEAD/status `.json`。每步前后均为 `a0d949bf0942e9784a976b5dbd694adf3709190a`，status 原采集均为空。空数组管道最初未产生 status 文本文件，后续 artifact 检查因此 exit 1；两个零字节文本快照随后从首/末 gate 原始 `.json` 提取，见 `status-materialization.txt`。门禁和源码没有因此重跑或改变。
+
+### R1 允许域与交接
+
+`identity-before-report.json` 证明 R1 起点至受测提交仅改生产 Undo 与新增测试，unexpected 0、禁区 diff native 0、所有旧测试 diff native 0、diff --check 0。报告仅追加本附录，原正文保持。最终 `candidate.json` 再核唯一三个允许路径：ResumesClient、上述新增测试、本文；最终报告提交与受测 HEAD 的 `apps/web` 源码 diff native 0，clean 精确身份另列。
+
+没有改变旧测试或独立 SPEC 探针/断言，也没有改变 gateway、契约、domain、client、local-data、API、锁、配置、renderer、PDF、组装 runner、其他用户流程或主线状态。未启动服务/browser，未 merge/push/发布或开展 Task7/8。作者至此 STOP，等待独立 SPEC 登记项复核 → fresh QUALITY → root 实际浏览器/门禁裁决；本附录不替代原独立结论，也不自行关闭 Task6-A01。
