@@ -6,14 +6,17 @@
  * revert one user intent (field value, indices, template id).
  */
 
-import type { Resume, ResumeContent } from "@jdlens/contract-client/generated";
+import type { Resume } from "@jdlens/contract-client/generated";
 
-export interface EditorCommand {
+/** Generated common surface; full assets retain their own fields through T. */
+export type EditorDocument = Pick<Resume, "content" | "presentation">;
+
+export interface EditorCommand<T extends EditorDocument = Resume> {
   id: string;
   /** Short human label for the undo/redo affordance. */
   label: string;
-  apply(resume: Resume): Resume;
-  revert(resume: Resume): Resume;
+  apply(resume: T): T;
+  revert(resume: T): T;
 }
 
 /**
@@ -21,9 +24,9 @@ export interface EditorCommand {
  * the redo branch; `undo`/`redo` return the new resume plus the command that
  * was moved, so the UI can announce what happened.
  */
-export class CommandStack {
-  private past: EditorCommand[] = [];
-  private future: EditorCommand[] = [];
+export class CommandStack<T extends EditorDocument = Resume> {
+  private past: EditorCommand<T>[] = [];
+  private future: EditorCommand<T>[] = [];
 
   constructor(private readonly limit = 100) {}
 
@@ -43,26 +46,26 @@ export class CommandStack {
     return this.future[0]?.label;
   }
 
-  execute(resume: Resume, command: EditorCommand): Resume {
-    const next = command.apply(resume);
+  execute(resume: T, command: EditorCommand<T>): T {
+    const next = structuredClone(command.apply(structuredClone(resume)));
     this.past.push(command);
     if (this.past.length > this.limit) this.past.shift();
     this.future = [];
     return next;
   }
 
-  undo(resume: Resume): { resume: Resume; command: EditorCommand | undefined } {
+  undo(resume: T): { resume: T; command: EditorCommand<T> | undefined } {
     const command = this.past.pop();
     if (!command) return { resume, command: undefined };
     this.future.unshift(command);
-    return { resume: command.revert(resume), command };
+    return { resume: structuredClone(command.revert(structuredClone(resume))), command };
   }
 
-  redo(resume: Resume): { resume: Resume; command: EditorCommand | undefined } {
+  redo(resume: T): { resume: T; command: EditorCommand<T> | undefined } {
     const command = this.future.shift();
     if (!command) return { resume, command: undefined };
     this.past.push(command);
-    return { resume: command.apply(resume), command };
+    return { resume: structuredClone(command.apply(structuredClone(resume))), command };
   }
 
   clear(): void {
@@ -77,10 +80,14 @@ export class CommandStack {
 // ---------------------------------------------------------------------------
 
 function parsePath(path: string): string[] {
-  return path.split("/").filter((segment) => segment.length > 0);
+  if (!path.startsWith("/") || path.endsWith("/") || path.includes("//")) throw new Error("Invalid editor path");
+  const segments = path.slice(1).split("/").map(segment => segment.replace(/~1/g, "/").replace(/~0/g, "~"));
+  if (!new Set(["content", "presentation", "name", "language", "targetRoles"]).has(segments[0] ?? "") ||
+      segments.some(segment => ["__proto__", "constructor", "prototype"].includes(segment))) throw new Error("Path is outside editable fields");
+  return segments;
 }
 
-function getAtPath(root: unknown, path: string): unknown {
+export function getEditorValue(root: unknown, path: string): unknown {
   let node = root;
   for (const segment of parsePath(path)) {
     if (node === null || typeof node !== "object") return undefined;
@@ -90,20 +97,27 @@ function getAtPath(root: unknown, path: string): unknown {
 }
 
 /** Immutable set along a slash path; arrays are copied with numeric segments. */
-function setAtPath<T>(root: T, path: string, value: unknown): T {
+export function setEditorValue<T>(root: T, path: string, value: unknown): T {
   const segments = parsePath(path);
-  if (segments.length === 0) return value as T;
+  const captured = structuredClone(value);
   const setIn = (node: unknown, depth: number): unknown => {
     const key = segments[depth] as string;
     const isLast = depth === segments.length - 1;
     if (Array.isArray(node)) {
+      if (!/^(0|[1-9]\d*)$/.test(key)) throw new Error("Invalid array index");
       const index = Number(key);
+      if (!Number.isSafeInteger(index) || index >= node.length) throw new Error("Array index is outside the current list");
       const copy = node.slice();
-      copy[index] = isLast ? value : setIn(node[index], depth + 1);
+      copy[index] = isLast ? captured : setIn(node[index], depth + 1);
       return copy;
     }
-    const record = (node ?? {}) as Record<string, unknown>;
-    return { ...record, [key]: isLast ? value : setIn(record[key], depth + 1) };
+    if (node === null || typeof node !== "object") throw new Error("Path does not resolve to an object");
+    const record = node as Record<string, unknown>;
+    const copy = { ...record };
+    // Optional fields absent before the edit must be absent after undo too.
+    if (isLast && captured === undefined) delete copy[key];
+    else copy[key] = isLast ? captured : setIn(record[key], depth + 1);
+    return copy;
   };
   return setIn(root, 0) as T;
 }
@@ -115,22 +129,23 @@ function nextCommandId(): string {
 }
 
 /** Update one field; the previous value is captured lazily at apply time. */
-export function createFieldUpdateCommand(
+export function createFieldUpdateCommand<T extends EditorDocument = Resume>(
   path: string,
   value: unknown,
   label = "编辑字段",
-): EditorCommand {
+): EditorCommand<T> {
   let previous: unknown;
+  const next = structuredClone(value);
   const id = nextCommandId();
   return {
     id,
     label,
     apply(resume) {
-      previous = getAtPath(resume, path);
-      return setAtPath(resume, path, value);
+      previous = structuredClone(getEditorValue(resume, path));
+      return setEditorValue(resume, path, next);
     },
     revert(resume) {
-      return setAtPath(resume, path, previous);
+      return setEditorValue(resume, path, previous);
     },
   };
 }
@@ -138,6 +153,7 @@ export function createFieldUpdateCommand(
 type EntryArrayKey = "work" | "projects" | "education" | "skills" | "certifications" | "awards" | "languages";
 
 function reorderList<T>(list: readonly T[], from: number, to: number): T[] {
+  if (![from, to].every(index => Number.isInteger(index) && index >= 0 && index < list.length)) throw new Error("Invalid reorder index");
   const copy = list.slice();
   const [moved] = copy.splice(from, 1);
   if (moved === undefined) return copy;
@@ -149,14 +165,14 @@ function reorderList<T>(list: readonly T[], from: number, to: number): T[] {
  * Move one entry inside a content section (or the presentation sectionOrder
  * when sectionKey is "sectionOrder"). Keyboard/menu equivalent of drag&drop.
  */
-export function createReorderCommand(
+export function createReorderCommand<T extends EditorDocument = Resume>(
   sectionKey: EntryArrayKey | "sectionOrder",
   fromIndex: number,
   toIndex: number,
   label = "调整顺序",
-): EditorCommand {
+): EditorCommand<T> {
   const id = nextCommandId();
-  const applyMove = (resume: Resume, from: number, to: number): Resume => {
+  const applyMove = (resume: T, from: number, to: number): T => {
     if (sectionKey === "sectionOrder") {
       return {
         ...resume,
@@ -166,11 +182,10 @@ export function createReorderCommand(
         },
       };
     }
-    const content = resume.content as unknown as Record<string, unknown>;
-    const list = (content[sectionKey] ?? []) as unknown[];
+    const list = resume.content[sectionKey] ?? [];
     return {
       ...resume,
-      content: { ...resume.content, [sectionKey]: reorderList(list, from, to) } as ResumeContent,
+      content: { ...resume.content, [sectionKey]: reorderList(list, from, to) },
     };
   };
   return {
@@ -182,13 +197,14 @@ export function createReorderCommand(
 }
 
 /** Hide or restore a section (hidden != deleted; F05-AC03). */
-export function createSetHiddenCommand(
+export function createSetHiddenCommand<T extends EditorDocument = Resume>(
   sectionKey: string,
   hidden: boolean,
   label = hidden ? "隐藏模块" : "恢复模块",
-): EditorCommand {
+): EditorCommand<T> {
   const id = nextCommandId();
-  const setHidden = (resume: Resume, hide: boolean): Resume => {
+  let previous: string[] = [];
+  const setHidden = (resume: T, hide: boolean): T => {
     const current = resume.presentation.hiddenSections;
     const next = hide
       ? current.includes(sectionKey)
@@ -200,8 +216,11 @@ export function createSetHiddenCommand(
   return {
     id,
     label,
-    apply: (resume) => setHidden(resume, hidden),
-    revert: (resume) => setHidden(resume, !hidden),
+    apply: (resume) => {
+      previous = [...resume.presentation.hiddenSections];
+      return setHidden(resume, hidden);
+    },
+    revert: (resume) => ({ ...resume, presentation: { ...resume.presentation, hiddenSections: [...previous] } }),
   };
 }
 
@@ -209,7 +228,7 @@ export function createSetHiddenCommand(
  * Switch the template. Only presentation.templateId changes; the content is
  * never touched (F06: 切换模板不修改正文、可撤销).
  */
-export function createTemplateCommand(templateId: string, label = "切换模板"): EditorCommand {
+export function createTemplateCommand<T extends EditorDocument = Resume>(templateId: string, label = "切换模板"): EditorCommand<T> {
   let previous = "";
   const id = nextCommandId();
   return {
@@ -226,7 +245,7 @@ export function createTemplateCommand(templateId: string, label = "切换模板"
 }
 
 /** Replace the presentation paper size (A4/Letter); content untouched. */
-export function createPaperCommand(paper: Resume["presentation"]["paper"], label = "切换纸张"): EditorCommand {
+export function createPaperCommand<T extends EditorDocument = Resume>(paper: EditorDocument["presentation"]["paper"], label = "切换纸张"): EditorCommand<T> {
   let previous: Resume["presentation"]["paper"] = "A4";
   const id = nextCommandId();
   return {
