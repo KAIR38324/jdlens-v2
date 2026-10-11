@@ -274,7 +274,10 @@ describe("T26 backup relationship round-trip", () => {
       now: FIXED_NOW,
     });
     expect(manifest.dependencyCheck.valid).toBe(true);
-    expect(manifest.schemaVersion).toBe("2.0.0");
+    expect(manifest.schemaVersion).toBe("2.1.0");
+    expect(manifest.entities.customResumes).toEqual([]);
+    expect(Object.keys(unzipSync(bytes)).sort()).toEqual(["manifest.json", ...ENTITY_COLLECTION_KEYS.map(key => `entities/${key}.json`)].sort());
+    for (const key of ENTITY_COLLECTION_KEYS) for (const entity of manifest.entities[key] ?? []) expect(entity.meta.schemaVersion).toBe("2.0.0");
     expect(manifest.checksum).toMatch(/^[a-f0-9]{64}$/);
     expect(Object.keys(manifest.entities).sort()).toEqual([...ENTITY_COLLECTION_KEYS].sort());
     expect(manifest.counts.resumes).toBe(1);
