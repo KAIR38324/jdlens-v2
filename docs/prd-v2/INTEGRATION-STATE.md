@@ -14,7 +14,7 @@
 
 ## 1. 实际main、工作树、服务
 
-最新生产merge65f11a26314c049eede09ad8f5e89d6cb3d99929（可选AI界面44b）；之前Task7生产2d6fafa2及EC28a18a6保持。真正受测main829c0f91734446ef49a99e0c9e519a90026959c8：完整门禁/关键真实UI已接受。之后主持docs HEAD以实时Git为准，不构成source漂移。main所有apps/packages/scripts/锁/根配置对作者44b零diff。
+最新生产merge65f11a26314c049eede09ad8f5e89d6cb3d99929（可选AI界面44b）；之前Task7生产2d6fafa2及EC28a18a6保持。真正受测main829c0f91734446ef49a99e0c9e519a90026959c8：完整门禁/关键真实UI已接受。之后主持docs HEAD以实时Git为准，不构成source漂移。Task8接受时main生产对作者44b零diff；当前另含Task9测试/媒体准备源，源范围以实际候选diff核实。
 
 隐藏树C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2，当前56树。Task8恢复全部52现场核及第53Quality单独身份核，receipt temp/resume-assembly-main/task8/recovery-all52.json、各独立身份/终receipt。只有三历史dirty原样保留：pre-uat-qa/e6020c9原privacy.spec及报告两tracked；rs3-review detached341dac0原untracked PDF probe；uat-a01-review detached56da57f原两个probe。不得reset/stash/清理。后续新树必须现场核身份并登记，原Tasks1–8不复用为下一阶段。
 
@@ -106,3 +106,8 @@ Task9已本地no-ff merge e8d58e3553418d2780fba08358a8f87f96c0505f，first-paren
 独立生产作者/root/preview_pdf_parity_repair正式ASSIGNED新56树，上述CCR13-PREVIEW-PDF-PARITY-REPAIR-PROMPT.md有限七页差异、必要PreviewClient/PDF/自有unit独占，八QA/生产模板/分页/合同/API/锁只读，密度算法暂不改。可先安装/源诊断/自有unit，browser待root交接。root源审已确认PDF engine未接当前auto density；前四真实红AS切standard与首PDF相等，仅隔离原因不算关闭。13条物理standard lastPageFill真实.95009>=.92，旧“死区13条”可能为陈旧夹具，需完整证据后root裁决；不降业务断言。下一动作有限修复→独立接受→真正main无缓存及245全回归/normal→实际中文视频→授权普通push，目标未完成。
 
 root有限密度裁决：独立读取首76原JSON/九诊断源码/布局与追加12正控原件（SHA93d003792b1936b15866eb4c4e97ed5408c6cd9d8e0a2646e69ab323ede6d77b / dc5a3e091785fc585098705ef30c8180e8b5b22dcb3ca6ce6bd77996d90e2171）。15 standard末页.284在低区；13 .950在高区；12 .816894在严格死区且auto3.5s始终standard，DOM估值与真实layout一致/全部条目保持。两旧计数失去高/死区前置，非生产算法A。授权QA只校准高13/死12，保留compact/standard/3000ms/导出及正文守恒原硬断言、另保留原15条低区relaxed与全15事实负控，不改阈值/超时/测试总数。七真实PDF差异仍由独立生产作者修，未降级/未关闭。root ignored主线runner V3准备并仅syntax核，真正Remove-Item环境、原report与gate-meta分名、严格245/244+T21a独列/0skipflaky、自己生成4个m4文件先原件保全再精确恢复；待独立候选接受才执行。
+
+
+QA兼容候选b452b430fb4916db099290543ec536d09315d290 clean STOP/受测1ee已收：八spec+报告九path/禁区零漂移/a289；root完整delta与report审，375原件433705342bytes逐SHA/size全等，receipt task9/compatibility-independent-artifacts.json（manifest d30872eaa46fd62b185febd657cf0c5d54dcc4ebb08f15a5ea889dc1a07d6416）。四Web gate原log/root重算SHA全匹配、59files621/normal20、normal flags真正缺失；首76/67+9、1截图/两密度独立最终JSON与728x1030完整纸图实读。root另pypdf解析首真实30应用PDF全部60中文事实/中英姓名/物理MediaBox保持，task9/compatibility-first-pdfs-independent.json SHA bc8a92557601b51df0e403d93bb139a4da5ab181db0f1c96c9e817185ae0c182；不把后续原case未到断言伪记PASS。兼容source reviewed，待与生产组合候选根门禁再正式接受/合并，七PDF生产A仍OPEN，不先放行trial。
+
+独立生产首a830590d6d75106662767d6eb04bdb3cc96170ec clean、五允许path361行delta root全读；实际当前可见纸页矢量快照/嵌入字/text Range/物理zoom归一，不改模板/分页/密度/纯RenderModel旧API，无fallback假页。作者自有6/原相关22 unit0，Web61files627四gate0/normal20，仍候选。root核QA本人服务已退出/两port无listener后正式交生产作者独占3100/4010并明确允许只在自身branch组合QA b452。组合24bcb26a026106ca899a86ab998ac01684a2f87e clean/生产同a830，原七PDF/pageCount/Tj/Tm几何首次真实7/7 native0/51.454s，报告装置首错误保全；作者有限真实zoom/隐藏/越界/字体retry/迟到及必要旧PDF回归仍进行中，root不并发用其port或源。候选复审及真正main全门禁未执行，未合这些候选/未录最终/未push。
