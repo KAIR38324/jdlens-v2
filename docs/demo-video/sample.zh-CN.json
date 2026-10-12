@@ -1,0 +1,17 @@
+{
+  "id": "jdlens-chain-validation-zh",
+  "purpose": "sample",
+  "status": "CHAIN_VALIDATION_ONLY",
+  "language": "zh-CN",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "voice": "Microsoft Huihui Desktop",
+  "rate": 0,
+  "watermark": "制作链验证样片 · 非最终发布视频",
+  "scenes": [
+    {"id":"P01","kind":"title","duration":4,"title":"中文口播与字幕","body":"本机离线制作 · 无产品界面","narration":["这是一段制作链验证样片。"]},
+    {"id":"P02","kind":"title","duration":5,"title":"1920 × 1080","body":"中文字幕 · 独立音轨 · MP4","narration":["中文口播、字幕和一零八零画面，均由本机生成。"]},
+    {"id":"P03","kind":"title","duration":6,"title":"等待真实产品录屏","body":"已接受主线 · 合成演示数据","narration":["最终介绍视频，将使用验收后的真实产品录屏。"]}
+  ]
+}
