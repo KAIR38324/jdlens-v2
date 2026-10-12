@@ -25,6 +25,8 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 768, height: 1024
   await selectOnly(page, [["工作经历", "互联网科技"]]); const checkbox = page.getByRole("group", { name: "工作经历", exact: true }).getByRole("checkbox").nth(3); await checkbox.focus(); await checkbox.press("Space"); await expect(checkbox).not.toBeChecked(); await checkbox.press("Space"); await expect(checkbox).toBeChecked();
   await direction(page); await openAi(page); await expect(page.getByText("AI 尚未配置。", { exact: false })).toBeVisible(); await expect(page.getByRole("button", { name: "按方向生成并保存", exact: true })).toBeDisabled();
   expect(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
+  const motion = await page.locator(".jd-btn").evaluateAll(buttons => buttons.map(button => { const style = getComputedStyle(button); return { transition: style.transitionDuration, animation: style.animationName }; }));
+  expect(motion.length).toBeGreaterThan(0); for (const style of motion) { expect(style.transition.split(",").every(duration => parseFloat(duration) === 0)).toBe(true); expect(style.animation).toBe("none"); }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   const before = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze(); expect(before.violations).toEqual([]); await artifact(page, info, "keyboard-assembly");
   const button = page.getByRole("button", { name: "按原文生成并保存", exact: true }); await button.focus(); await button.press("Enter");
