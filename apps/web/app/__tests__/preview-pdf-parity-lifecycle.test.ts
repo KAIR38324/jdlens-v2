@@ -1,0 +1,41 @@
+// @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import "../../../../packages/local-data/node_modules/fake-indexeddb/auto";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import type { CustomResume } from "@jdlens/contract-client/generated/current";
+import { createBusinessGateway, type BusinessGateway } from "@jdlens/local-data";
+const state = vi.hoisted(() => ({ id: "", gateway: null as BusinessGateway | null, generate: vi.fn(), download: vi.fn() }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ id: state.id }) }));
+vi.mock("../app/_lib/runtime", () => ({ getBusinessGateway: () => state.gateway }));
+vi.mock("../app/_lib/pdf/export", () => ({ generateResumePdf: state.generate, downloadPdf: state.download }));
+import { PreviewClient } from "../app/resumes/[id]/preview/_components/PreviewClient";
+let db: BusinessGateway | null = null;
+afterEach(() => { cleanup(); db?.close(); state.generate.mockReset(); state.download.mockReset(); });
+
+it("late PDF completion after moving to another asset cannot download, write history or show the old error", async () => {
+  db = createBusinessGateway({ name: `preview-parity-${crypto.randomUUID()}` }); state.gateway = db;
+  const first = JSON.parse(readFileSync("../../packages/contracts/fixtures/v2.1/custom-facts.json", "utf8")) as CustomResume;
+  const second = structuredClone(first); second.meta.id = crypto.randomUUID(); second.name = "第二份独立资产";
+  await db.create("customResumes", first); await db.create("customResumes", second);
+  const before = await db.list("customResumes");
+  state.id = first.meta.id;
+  let finish!: (bytes: Uint8Array) => void;
+  state.generate.mockImplementation(() => new Promise<Uint8Array>(resolve => { finish = resolve; }));
+  const view = render(createElement(PreviewClient));
+  await screen.findByRole("heading", { name: `${first.name} · 预览` });
+  fireEvent.click(screen.getByRole("button", { name: "导出 PDF" }));
+  fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: /开始导出|已知晓，继续导出/ }));
+  await waitFor(() => expect(state.generate).toHaveBeenCalledOnce());
+  const source = state.generate.mock.calls[0]![1].preview;
+  expect(source.isCurrent()).toBe(true);
+  state.id = second.meta.id; view.rerender(createElement(PreviewClient));
+  await screen.findByRole("heading", { name: `${second.name} · 预览` });
+  expect(source.isCurrent()).toBe(false);
+  finish(new Uint8Array([1, 2]));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(state.download).not.toHaveBeenCalled();
+  expect(await db.list("customResumes")).toEqual(before);
+  expect(screen.queryByText(/导出期间简历/)).toBeNull();
+});

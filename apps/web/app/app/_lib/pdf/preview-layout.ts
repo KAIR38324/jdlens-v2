@@ -1,0 +1,187 @@
+/** Visible paper -> immutable vector layout. No second pagination or hidden measurement. */
+import type { RenderModel } from "../render/model";
+import { findUnsupportedChars, measureWidth, PdfUnsupportedCharsError, type PdfFonts } from "./fonts";
+import { buildPdf } from "./writer";
+
+const PX_TO_PT = 72 / 96;
+const PAPER = { A4: [210, 297], Letter: [215.9, 279.4] } as const;
+type Color = [number, number, number];
+interface TextRun {
+  text: string; x: number; top: number; width: number; height: number;
+  size: number; bold: boolean; color: Color; spacing: number;
+}
+interface VectorShape { path: string; fill: Color | null; stroke: Color | null; strokeWidth: number }
+interface PreviewPage { width: number; height: number; shapes: VectorShape[]; text: TextRun[] }
+export interface PreviewPdfLayout { density: string; pages: PreviewPage[] }
+export interface PreviewPdfSource {
+  /** The current preview's stage; reads only its direct visible pp-sheets. */
+  root: HTMLElement;
+  /** Asset/render model/density selection must still be the captured export input. */
+  isCurrent: () => boolean;
+  /** Controlled unit geometry may skip settling. Production uses 600ms. */
+  stableMs?: number;
+}
+const n = (value: number) => Math.round(value * 1000) / 1000;
+const changed = () => new Error("导出期间简历或排版已改变，请等待当前预览稳定后重新导出。");
+
+function visible(element: Element): boolean {
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    const style = getComputedStyle(node);
+    if (style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse" || (style.opacity !== "" && Number(style.opacity) === 0)) return false;
+  }
+  return true;
+}
+function color(value: string): Color | null {
+  if (!value || value === "none" || value === "transparent") return null;
+  const parts = value.match(/[\d.]+/g)?.map(Number);
+  if (!parts || parts.length < 3 || (parts.length > 3 && parts[3] === 0)) return null;
+  const alpha = parts[3] ?? 1;
+  return parts.slice(0, 3).map(channel => n((channel * alpha + 255 * (1 - alpha)) / 255)) as Color;
+}
+function assertBox(rect: DOMRect, sheet: DOMRect, scale: number) {
+  const tolerance = scale * 1.5;
+  if (rect.left < sheet.left - tolerance || rect.top < sheet.top - tolerance || rect.right > sheet.right + tolerance || rect.bottom > sheet.bottom + tolerance) {
+    throw new Error("预览内容超出纸张可见边界，请处理越界内容后重新导出。");
+  }
+}
+
+/** Synchronous atomic read: result contains numbers/strings, never live nodes. */
+export function readPreviewPdfLayout(model: RenderModel, source: PreviewPdfSource): PreviewPdfLayout {
+  if (!source.isCurrent()) throw changed();
+  const root = source.root;
+  if (!root.isConnected || !visible(root) || root.closest('[aria-hidden="true"]')) throw new Error("没有可见的预览纸张，隐藏测量不能用于导出。");
+  const paperRoot = root.querySelector(":scope > .resume-zoom-outer > .resume-zoom > .pp-root, :scope > .pp-root");
+  const sheets = paperRoot?.querySelector(":scope > .pp-sheets");
+  if (!sheets || !visible(sheets) || sheets.closest('[aria-hidden="true"]')) throw new Error("没有可见纸页，请等待预览完成后重试。");
+  const elements = Array.from(sheets.children);
+  if (!elements.length || elements.some(el => !el.classList.contains("resume-page"))) throw new Error("预览纸页尚未完成，请重试导出。");
+  const [widthMm, heightMm] = PAPER[model.paper];
+  const widthPx = widthMm * 96 / 25.4;
+  const heightPx = heightMm * 96 / 25.4;
+  const pages = elements.map((sheet, index): PreviewPage => {
+    if (!visible(sheet) || sheet.getAttribute("data-paper") !== model.paper || sheet.getAttribute("data-page") !== String(index + 1)) throw new Error("当前纸张布局尚未完成，请重新导出。");
+    const sheetRect = sheet.getBoundingClientRect();
+    const scale = sheetRect.width / widthPx;
+    if (!Number.isFinite(scale) || scale <= 0 || Math.abs(sheetRect.height / scale - heightPx) > 1.5) throw new Error("预览纸张物理尺寸无效，请重试。");
+    const x = (value: number) => n((value - sheetRect.left) / scale * PX_TO_PT);
+    const y = (value: number) => n((value - sheetRect.top) / scale * PX_TO_PT);
+    const width = n(widthMm * 72 / 25.4), height = n(heightMm * 72 / 25.4);
+    const shapes: VectorShape[] = [];
+    const text: TextRun[] = [];
+    // Decorations are emitted behind text, with their actual visible geometry.
+    for (const el of [sheet, ...Array.from(sheet.querySelectorAll("*"))]) {
+      if (!visible(el)) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) continue;
+      assertBox(rect, sheetRect, scale);
+      const style = getComputedStyle(el);
+      const left = x(rect.left), top = y(rect.top), w = n(rect.width / scale * PX_TO_PT), h = n(rect.height / scale * PX_TO_PT);
+      const fill = color(style.backgroundColor);
+      if (fill) shapes.push({ path: `${left} ${n(height - top - h)} ${w} ${h} re`, fill, stroke: null, strokeWidth: 0 });
+      const borders = ["Top", "Right", "Bottom", "Left"] as const;
+      const border = borders.map(side => ({ width: parseFloat(style[`border${side}Width`]) || 0, color: color(style[`border${side}Color`]), style: style[`border${side}Style`] }));
+      if (border.every(edge => edge.width > 0 && edge.color && edge.style !== "none") && border.every(edge => edge.width === border[0]!.width && JSON.stringify(edge.color) === JSON.stringify(border[0]!.color))) {
+        shapes.push({ path: `${left} ${n(height - top - h)} ${w} ${h} re`, fill: null, stroke: border[0]!.color, strokeWidth: n(border[0]!.width * PX_TO_PT) });
+      } else border.forEach((edge, side) => {
+        if (!edge.width || !edge.color || edge.style === "none") return;
+        const coords = [[left, top, left + w, top], [left + w, top, left + w, top + h], [left, top + h, left + w, top + h], [left, top, left, top + h]][side]!;
+        shapes.push({ path: `${n(coords[0]!)} ${n(height - coords[1]!)} m ${n(coords[2]!)} ${n(height - coords[3]!)} l`, fill: null, stroke: edge.color, strokeWidth: n(edge.width * PX_TO_PT) });
+      });
+      // Native SVG geometry is sampled as vector segments, never painted to an image.
+      if (el instanceof SVGElement && "getTotalLength" in el && "getPointAtLength" in el) {
+        const geometry = el as SVGGeometryElement;
+        const matrix = geometry.getScreenCTM();
+        if (matrix) {
+          const length = geometry.getTotalLength();
+          const steps = Math.max(8, Math.ceil(length / 1.5));
+          const points = Array.from({ length: steps + 1 }, (_, step) => {
+            const point = geometry.getPointAtLength(length * step / steps);
+            return `${x(matrix.a * point.x + matrix.c * point.y + matrix.e)} ${n(height - y(matrix.b * point.x + matrix.d * point.y + matrix.f))} ${step ? "l" : "m"}`;
+          });
+          shapes.push({ path: points.join(" "), fill: color(style.fill), stroke: color(style.stroke), strokeWidth: n((parseFloat(style.strokeWidth) || 1) * Math.hypot(matrix.a, matrix.b) / scale * PX_TO_PT) });
+        }
+      }
+    }
+    const walker = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode as Text;
+      const parent = node.parentElement;
+      if (!parent || !visible(parent) || parent.closest("svg")) continue;
+      const style = getComputedStyle(parent);
+      const size = (parseFloat(style.fontSize) || 0) * PX_TO_PT;
+      if (size <= 0) throw new Error("预览文字尺寸无效，请重试。");
+      let run: TextRun | null = null;
+      let offset = 0;
+      for (const char of node.data) {
+        const range = document.createRange();
+        range.setStart(node, offset); offset += char.length; range.setEnd(node, offset);
+        const rect = Array.from(range.getClientRects()).find(box => box.width > 0 && box.height > 0);
+        if (!rect || char === "\n" || char === "\r") continue;
+        assertBox(rect, sheetRect, scale);
+        const top = y(rect.top), left = x(rect.left), right = x(rect.right);
+        if (!run || Math.abs(run.top - top) > 0.75 || left < run.x - 0.75) {
+          run = { text: char, x: left, top, width: n(right - left), height: n(rect.height / scale * PX_TO_PT), size: n(size), bold: Number(style.fontWeight) >= 600 || style.fontWeight === "bold", color: color(style.color) ?? [0, 0, 0], spacing: n((parseFloat(style.letterSpacing) || 0) * PX_TO_PT) };
+          text.push(run);
+        } else {
+          run.text += char; run.width = n(Math.max(run.width, right - run.x));
+        }
+      }
+    }
+    if (!text.some(run => run.text.trim())) throw new Error("预览纸页没有正文，不能导出空页。");
+    return { width, height, shapes, text };
+  });
+  if (!source.isCurrent()) throw changed();
+  return { density: paperRoot!.getAttribute("data-density") ?? "", pages };
+}
+
+/** Font readiness and 600ms of the same visible page geometry; bounded to 5s. */
+export async function capturePreviewPdfLayout(model: RenderModel, source: PreviewPdfSource): Promise<PreviewPdfLayout> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      document.fonts?.ready ?? Promise.resolve(),
+      new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("预览字体尚未就绪，请稍后重试。")), 5000); }),
+    ]);
+  } finally { if (timer) clearTimeout(timer); }
+  const started = performance.now();
+  let sameSince = started, previous = "";
+  for (;;) {
+    const layout = readPreviewPdfLayout(model, source);
+    const signature = JSON.stringify(layout);
+    const now = performance.now();
+    if (signature !== previous) { previous = signature; sameSince = now; }
+    if (now - sameSince >= (source.stableMs ?? 600)) return layout;
+    if (now - started >= 5000) throw new Error("预览排版仍在变化，请稳定后重新导出。");
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+}
+
+export function previewLayoutToPdfBytes(layout: PreviewPdfLayout, fonts: PdfFonts): Uint8Array {
+  const regular = new Set<number>(), bold = new Set<number>();
+  const pages = layout.pages.map(page => {
+    const commands = page.shapes.map(shape => [
+      ...(shape.fill ? [`${shape.fill.join(" ")} rg`] : []),
+      ...(shape.stroke ? [`${shape.stroke.join(" ")} RG ${shape.strokeWidth} w`] : []),
+      `${shape.path} ${shape.fill && shape.stroke ? "B" : shape.fill ? "f" : "S"}`,
+    ].join(" "));
+    for (const run of page.text) {
+      const weight = run.bold ? fonts.bold : fonts.regular;
+      const missing = findUnsupportedChars(weight, run.text);
+      if (missing.length) throw new PdfUnsupportedCharsError(missing);
+      const points = Array.from(run.text);
+      for (const char of points) (run.bold ? bold : regular).add(char.codePointAt(0)!);
+      const measured = measureWidth(weight, run.text, run.size) + Math.max(0, points.length - 1) * run.spacing;
+      const horizontal = measured > 0 ? run.width / measured * 100 : 100;
+      const { ascent, descent, unitsPerEm } = weight.metrics;
+      const fontHeight = (ascent - descent) / unitsPerEm * run.size;
+      const baseline = run.top + (run.height - fontHeight) / 2 + ascent / unitsPerEm * run.size;
+      const hex = points.map(char => char.codePointAt(0)!.toString(16).padStart(4, "0")).join("");
+      commands.push(`BT /${run.bold ? "F2" : "F1"} ${run.size} Tf ${run.color.join(" ")} rg ${n(horizontal)} Tz ${run.spacing} Tc 1 0 0 1 ${run.x} ${n(page.height - baseline)} Tm <${hex}> Tj ET`);
+    }
+    return { widthPt: Math.round(page.width * 100) / 100, heightPt: Math.round(page.height * 100) / 100, content: commands.join("\n") };
+  });
+  return buildPdf(pages, [
+    { tag: "F1", weight: fonts.regular, usedCodepoints: [...regular].sort((a, b) => a - b) },
+    { tag: "F2", weight: fonts.bold, usedCodepoints: [...bold].sort((a, b) => a - b) },
+  ]);
+}
