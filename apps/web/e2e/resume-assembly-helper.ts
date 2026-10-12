@@ -1,6 +1,7 @@
 import { expect, type Page, type TestInfo } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import type { CustomResume, Resume } from "@jdlens/contract-client/generated/current";
+import { validateVersionedSchema } from "@jdlens/contract-client";
 
 export const dbName = "jdlens-business-v2";
 /** Observe existence first; a readonly probe must never create the business DB. */
@@ -24,6 +25,7 @@ export async function rows<T>(page: Page, store: string): Promise<T[]> {
 }
 /** Explicit synthetic setup only. User operations themselves use rendered controls. */
 export async function seedMaster(page: Page, master: Resume) {
+  expect(validateVersionedSchema(master.meta.schemaVersion, "Resume", master), "Synthetic master must satisfy its frozen schema before seed").toMatchObject({ valid: true });
   await page.goto("/app/resumes"); await initialized(page);
   await page.evaluate(async ({ name, master }) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => { const req = indexedDB.open(name); req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });

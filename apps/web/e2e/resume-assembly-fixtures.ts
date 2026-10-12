@@ -3,7 +3,7 @@ import type { Resume, ResumeContent, ResumePresentation } from "@jdlens/contract
 
 export const templateIds = ["inkline-ats", "classic-balance", "han-elegant", "stack-ledger", "arch-blueprint", "lead-vista", "consult-narrative", "product-case", "growth-pulse", "sales-compass", "campus-origin", "scholar-record", "global-english", "bilingual-twin", "portfolio-folio"] as const;
 export const phrase = "使用 TypeScript 维护批处理。对接企业客户需求。";
-export const customSectionId = "research/notes~2026";
+export const customSectionId = "13000000-0000-4000-8000-000000000099";
 export function card(title: string, subtitle = "", bullets = [phrase]): ResumeContent["work"][number] {
   return { itemId: randomUUID(), title, subtitle, startDate: { year: 2023, month: 1 }, endDate: { year: 2024, month: 6 }, current: false, bullets, keywords: ["TypeScript"], details: {} };
 }
