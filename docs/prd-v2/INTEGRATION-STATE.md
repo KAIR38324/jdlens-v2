@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-12。永久主持/集成负责人 `/root`，持续goal ACTIVE，用户未要求停止。CCR-13 Tasks1–6均已独立复审、本地合入并完成真正主线验收。Task6 A01 CLOSED，候选102706a/main merge bcb77b4；实际main8f7c1ff无cache全仓通过，最后主线原文生成/断网/恢复/编辑/预览/UI ZIP全实体比对通过。现唯一下一步Task7真实方向API，随后Task8可选AI界面、Task9完整回归；整个预设功能未完成。用户已授权全部结束后推送GitHub并制作中文实际视频，不重复询问，不提前推送。
+更新：2026-10-12。永久主持/集成负责人 `/root`，持续开发授权有效，用户未要求停止（goal工具状态对账见§0）。CCR-13 Tasks1–6均已独立复审、本地合入并完成真正主线验收。Task6 A01 CLOSED，候选102706a/main merge bcb77b4；实际main8f7c1ff无cache全仓通过，最后主线原文生成/断网/恢复/编辑/预览/UI ZIP全实体比对通过。现唯一下一步Task7真实方向API，随后Task8可选AI界面、Task9完整回归；整个预设功能未完成。用户已授权全部结束后推送GitHub并制作中文实际视频，不重复询问，不提前推送。
 
 ## 0. 权威、授权与恢复
 
@@ -8,7 +8,7 @@
 - 主持角色跨压缩/模型替换/长暂停持续。恢复必须进入C:/Users/KAIR/Desktop/JDLENS-V2，完整AGENTS/本文，核main HEAD/status、worktree-list/branch-vv/remote及每树branch/HEAD/status；对账后从最后验证点继续，不重启已关闭审查。未提交是IN PROGRESS，报告只是候选。
 - 用户已批准CCR-13（10-10“批准，按这个方案开发”）并再次要求未停止即继续（10-11）；无须重新问一般开发许可。允许每人独占分支/树的子agent、Conventional本地提交、经独立复审后的本地合并。测试作者不得实施或裁决自己的生产修复。只有root更新main主持记录、裁决PASS/REVIEWED和合并；各feature owner只写分配树/写域，不回滚别人。
 - 2026-10-12用户明确追加“结束后推送github，并为这个项目制作一个发布演示介绍视频，中文”。本次预设功能和完整回归结束后，已授权推送经独立复审的main并核远端一致，无须再次询问；当前不提前推送未完成批次。本次另须制作真实可播放的中文介绍视频文件（不能只交脚本或点击式网页），使用合成演示数据并只展示实已完成能力。该授权不自动包含部署、GitHub Release、视频平台上传、付费Provider/真实Key或个人数据。前批远端main最后确认cc16b70a57d9312e58515e32733cfe9c4a3642f5，origin私有https://github.com/KAIR38324/jdlens-v2.git；完成时现场再核。
-- 当前持续goal已ACTIVE，目标“持续开发，在预设好的功能开发完成前不要中断开发”，无token预算；不另建goal/用户线程/automation，不自行暂停或缩小至Task6。原全QA/homegoal已完成，不重启；CCR-13全功能仅Task9实际最终门槛达到才报告完成，另交付已授权GitHub同步和中文视频。
+- 当前持续目标“持续开发，在预设好的功能开发完成前不要中断开发”，用户2026-10-12再次明确“先继续开发吧”，授权有效且实际Task7继续。现场get_goal返回原goal status=blocked（updatedAt1791768494，无原因字段），与此前ACTIVE记录冲突，已据工具纠正；当前工具不支持恢复状态，不能虚报已ACTIVE，也不另建替代goal/线程/automation或标完成。该状态不作为用户停止指令；root在当前授权会话继续主持。原全QA/homegoal已完成，不重启；CCR-13全功能仅Task9实际最终门槛达到才报告完成，另交付已授权GitHub同步和中文视频。
 - 原2.0冻结12API/107Schema/118fixtures/327历史原件保持；获批并行正式2.1（127Schema/19新fixtures/API13）。contracts tree a289d77a3dae28e11ba0c3f4c4360fe66dbdf728，只读无新CCR不改。共享DTO用正式生成版本，后端无状态不存正文/Key/业务数据。111旧generated及旧V1原件SHA保持。
 - Next路由/layout/handler/config/build改前读安装Next16对应指南。contracts check含generate，与同树消费者/全仓/browser串行；真实red/旧断言冲突先报root，不弱化、skip、改超时预算。一次有限深审+登记项复审，实际A不降级，B记账不无限词表/fuzz。
 
@@ -98,6 +98,8 @@ Task8可选AI建议必须主动采用、无AI仍原文生成、整份校验和�
 - 原全QA/UX/homegoal COMPLETE，T19/T28/QA1-A01–A10/B01/B02关闭，旧真实181=180普通PASS+原T21a预期失败1/0unexpected-skip-flaky；原三viewport/15模板/PDF/性能/首页33有限已接受，不重启。T21a/ARCH-SSE-01既定B仍非普通PASS。
 - 真实付费Provider/Key、Docker/Linux/rootfs/SIGTERM、人工扩展站点/HTTPS、屏幕阅读器/人工打印/额外browser NOT RUN，不扩大公开发布。新功能完整AS全NOT RUN。
 - 用户桌面launcher两处指向根首页，修改后实际启动NOT RUN；过往后台启动auto-review拒绝未绕过，不将QAforeground启动冒作已修launcher。Codex新窗口settings旧自检config正常/WebSocket1006/open_timeout未改登录/cache、不宣称修好。
+
+- Codex断联2026-10-12复核：用户确认仅今日09:15三次，现在不断联。桌面日志三个durable websocket1006为09:15:00.817/16.968/27.245，本地stdio服务无crash；Clash对应代理选择同步00.854/16.842/27.268，实际出口三种名称、09:15:16另有上游dial timeout，auto_close_connection=true。已核安装2.4.7公开源码会关闭旧选项连接，时间强关联支持代理切换清理原因，触发者不明不归咎用户；09:40日志仍仅三次，当前恢复。建议用户在Clash关闭自动关闭连接；原生UI无控制能力，无配置改动/重启/清cache/登录重置，不宣称根治。仅脱敏时间/边界入主持记录，私有订阅/出口/凭据不入Git。
 
 ## 7. 归档与持久证据
 
