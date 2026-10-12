@@ -1,6 +1,6 @@
 # CCR-13 Task8：可选 AI 界面集成复审
 
-2026-10-12，集成负责人 `/root`。**精确候选44babc4700efc3fc3e3a1534a78eed5a3dcb0013：PASS / REVIEWED，可本地合并。实际main回归尚待执行；Task9完整AS矩阵与最终交付未完成。** 不把本阶段有限实证当作全项目试用完成。
+2026-10-12，集成负责人 `/root`。**精确候选44babc4700efc3fc3e3a1534a78eed5a3dcb0013：PASS / REVIEWED，已本地合main65f11a26314c049eede09ad8f5e89d6cb3d99929。实际main回归尚待执行；Task9完整AS矩阵与最终交付未完成。** 不把本阶段有限实证当作全项目试用完成。
 
 ## 身份与边界
 
@@ -32,3 +32,5 @@
 首失败均保留：SPEC安装PowerShell5 stderr和JSDOM import URL装置失败；QUALITY三次Dexie ambient zone观察与自有成功枚举错误，只纠正自有装置，同断言绿。root UI设置脚本exact label含必选标记/配置标题附badge导致装置等待，原三脚本/log完整；组装首两脚本来源select标签范围和未等待卡片载入/误纳外围group，在业务断言前停；改为实际combobox与载入后明确清空按钮，同全部业务断言最终绿。阴性首脚本拼接截在内部try导致解析失败、未执行UI，保留原件；用唯一完整流程标记、node --check0后同阴性断言绿。没有生产返修、没有改预期/预算/旧测试或把未执行断言算通过。
 
 候选审查至此停止，不复审已闭Tasks1–7，不扩展词表/fuzz。下一步仅本地合main→真正main完整门禁/关键UI→Task9独立全验。GitHub push与真实中文视频仅在已授权最终交付阶段执行；真实付费厂商/Key、Docker/Linux/人工读屏/部署/Release未执行。
+
+主线合入：root在main/作者/两审查树clean与候选原件SHA再次一致后，no-ff合入44b为65f11a26314c049eede09ad8f5e89d6cb3d99929；first-parent恰六source加交付报告，main全部source/锁/根配置对候选44b零diff，a289保持。服务3100暂继续同已接受候选normal构建，让页面可用；真正main完整门禁结束后切回main normal服务并重放关键UI。
