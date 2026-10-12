@@ -151,17 +151,16 @@ function buildAppInternal(options: AppOptions): JdlensApp {
       return reply.code(204).send();
     }
   });
-  app.addHook("preHandler", async (request) => {
+  app.addHook("preHandler", async (request, reply) => {
     const ai = request.url.startsWith("/api/v2/ai/");
     const permit = admission.admit(request.ip, ai);
     if (permit) {
       permits.set(request, permit);
       request.raw.once("close", () => {
-        // For API13, normal completion of the incoming JSON body is not
-        // completion of the billable Provider operation. Keep its permit until
-        // the route's finally; aborted input may still release it immediately.
-        if (operationValidator(request) !== composeValidator || request.raw.aborted) release(request);
+        // Reading the incoming body does not complete the billable operation.
+        if (request.raw.aborted) release(request);
       });
+      reply.raw.once("close", () => release(request));
     }
   });
   app.addHook("onResponse", async (request) => { release(request); });
