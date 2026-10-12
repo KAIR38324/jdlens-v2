@@ -1,6 +1,6 @@
 # CCR-13 Task7 真实方向 API 集成复核
 
-状态：**候选 PASS / REVIEWED；真正 main 门禁待完成**。裁决人为永久主持 `/root`。允许本地合入已独立审查的 API/Toast 组合，不提前启动 Task8，也不将候选通过等同于完整功能可试用。
+状态：**候选 PASS / REVIEWED / MERGED；真正 main 门禁待完成**。裁决人为永久主持 `/root`。已本地合入独立审查的 API/Toast 组合，不提前启动 Task8，也不将候选通过等同于完整功能可试用。
 
 ## 身份、范围与独立责任
 
@@ -36,3 +36,5 @@ root精确738fafd串行完整门禁，前后HEAD稳定且clean：
 - summary native0、diff-check0、status空；原件 `temp/resume-assembly-main/task7/combined-candidate-gates/`。作者/独立API的166测试、98契约与eval19及守卫移除证据另有原件，不重复计为更多主题。
 
 结论：源审、独立有限正反控/真正HTTP取消与变异、root同源跨链及完整无缓存门禁均符合；候选可本地合入，新A/B各0。真正main同源contracts→五phase及关键行为仍须完成后才能记Task7接受、G01/EC/共享admission CLOSED、Task8放行。UI自动保存及AS矩阵、最终中文录屏、GitHub同步均待后续，未push/部署/Release。
+
+root已核main/candidate clean并no-ff本地合入2d6fafa2da185a7ade78226d962e93b5c839ea56，first-parent25路径=21源/四报告、source对738fafd零diff、冻结身份保持；offline frozen install native0且无锁漂移。正常页面own服务已核PID/路径后停止，接下来精确main门禁及有限行为，仍不提前关闭登记项。

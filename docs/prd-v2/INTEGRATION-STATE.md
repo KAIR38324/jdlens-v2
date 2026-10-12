@@ -14,7 +14,7 @@
 
 ## 1. 当前main与工作树
 
-主仓 C:/Users/KAIR/Desktop/JDLENS-V2/main。最新生产merge `28a18a697972e375b42b0e88078eeb8a7572bab2` 为已独立审查EC-A01两句兼容修复；候选7083825、作者7fa4204，source零diff、first-parent仅两domain源/新test及两报告，主线门禁待完成。Task6原受测8f7c1ff及实际浏览器/ZIP已接受，不重做；当前正常页面服务仍其build，root主线构建前停止自己的QA服务，重建后再启动。随后主持docs HEAD以实时Git为准，文档提交不是源漂移。
+主仓 C:/Users/KAIR/Desktop/JDLENS-V2/main。最新生产merge `2d6fafa2da185a7ade78226d962e93b5c839ea56` 为已独立审查API/Toast组合738fafd，source零diff、first-parent仅21已审源及四报告；此前EC domain merge28a18a6已保持。真正main完整门禁待完成，不能记Task7/EC/G01关闭。Task6已接受不重做。root已核自己正常服务40920的listener PID33568/parent50276/main路径后正常Ctrl-C停止（服务退出1，不是测试失败），并offline frozen install native0、工作区clean；主线构建结束再恢复页面。随后主持docs HEAD以实时Git为准，文档提交不是源漂移。
 
 隐藏树统一 C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2；当前50树。2026-10-12T02:35:57Z完整核main d2bf1d4 clean、worktree-list/branch-vv/remote及全部48树各branch/HEAD/status，仅三历史dirty原样保留，原件temp/resume-assembly-main/task7/recovery-worktrees-continued.json。随后第49 QUALITY、第50 Toast修复树分别完成managed创建/单独branch HEAD status核验，下表是最新派工，不用旧起点代替交付候选。
 
@@ -134,6 +134,8 @@ EC最新root候选门禁已完成native0：受测7083825 contracts150.406s→che
 - Codex断联2026-10-12复核：用户确认仅今日09:15三次，现在不断联。桌面日志三个durable websocket1006为09:15:00.817/16.968/27.245，本地stdio服务无crash；Clash对应代理选择同步00.854/16.842/27.268，实际出口三种名称、09:15:16另有上游dial timeout，auto_close_connection=true。已核安装2.4.7公开源码会关闭旧选项连接，时间强关联支持代理切换清理原因，触发者不明不归咎用户；09:40日志仍仅三次，当前恢复。建议用户在Clash关闭自动关闭连接；原生UI无控制能力，无配置改动/重启/清cache/登录重置，不宣称根治。仅脱敏时间/边界入主持记录，私有订阅/出口/凭据不入Git。
 
 ## 7. 归档与持久证据
+
+root在main与组合候选clean核验后本地no-ff合738fafd为2d6fafa2da185a7ade78226d962e93b5c839ea56；first-parent只有获准21源/四报告，所有apps/packages/scripts/锁/根配置对候选零diff、contracts a289保持。主线offline frozen install native0、零source/锁变化，own正常服务已停止以便真实main串行contracts→五phase无cache全仓，之后关键跨链/Toast行为和正常页面恢复。API/G01候选已PASS/REVIEWED/MERGED，但真正main接受仍待，Task8不得提前生产。
 
 最新root对精确组合738fafd已裁决候选PASS/REVIEWED：contracts82.7833329s、无cache全仓658.6489766s、summary全native0，五phase9/16/17/9/8全成功/0cached，Web56files582/domain295/local209/正常20页，无Vitest unhandled。root同组合自己的三actualHTTP→domain技术/销售成功和非法后项整批拒绝均0，原始独立Toast五assert再次全0，源/HEAD clean稳定。报告CCR13-DIRECTION-API-INTEGRATION-REVIEW.md及G01集成报告已记录身份/原件，准许root本地合入；真正main完整门禁/关键行为尚待，Task7/G01/EC/共享admission未CLOSED，Task8未启动，未push。
 
