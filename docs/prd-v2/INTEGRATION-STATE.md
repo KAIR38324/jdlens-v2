@@ -135,6 +135,8 @@ EC最新root候选门禁已完成native0：受测7083825 contracts150.406s→che
 
 ## 7. 归档与持久证据
 
+最新root对精确组合738fafd已裁决候选PASS/REVIEWED：contracts82.7833329s、无cache全仓658.6489766s、summary全native0，五phase9/16/17/9/8全成功/0cached，Web56files582/domain295/local209/正常20页，无Vitest unhandled。root同组合自己的三actualHTTP→domain技术/销售成功和非法后项整批拒绝均0，原始独立Toast五assert再次全0，源/HEAD clean稳定。报告CCR13-DIRECTION-API-INTEGRATION-REVIEW.md及G01集成报告已记录身份/原件，准许root本地合入；真正main完整门禁/关键行为尚待，Task7/G01/EC/共享admission未CLOSED，Task8未启动，未push。
+
 最新G01作者66a8e5c clean STOP，14行最小生产修复addccb05/自有10test e732f1a，Web四gate及旧backup16/Undo2全0、56files582且无unhandled。root全文源码/报告/test/raw receipt与44原件SHA一致；作者停止后root明确接管该树，仅复制自己main首次红的原始5assert/config到新ignored目录（原SHA保持），同实际原生五assert native0，无生产或旧断言修改。Root报告CCR13-MAIN-TOAST-LIFECYCLE-INTEGRATION-REVIEW.md记录来源与范围；原main首失败保持，G01/EC尚未关。
 
 API QUALITY最终6fd7d474 clean STOP，独立20有限主题/旧新真实HTTP错误取消重入和Signal/监听清理/双Key隔离/两方向actualAPI→domain完整草稿均0，新A/B0，固定API五gate166/98/eval19和同严重签约追加守卫撤除actual200!=502/native1均符合；五装置失败仅修自有参数/路径/validator/metadata、原件保全不计产品红或新增例。root全文读88行报告/148行probe/mutation/实际20结果，75原件SHA独立重算一致。root组合停止Toast树为738fafd，API/lock对2962e02、domain对7fa4204、Web对66a8e5c各零diff，contracts a289；同组合候选一次完整contracts→0cached五phase门禁，然后main同源再验，保留原独立候选和分离生产提交。尚不Root PASS/合API/main接受或Task8启动。
