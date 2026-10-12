@@ -18,11 +18,56 @@ export interface PreviewPdfSource {
   root: HTMLElement;
   /** Asset/render model/density selection must still be the captured export input. */
   isCurrent: () => boolean;
-  /** Controlled unit geometry may skip settling. Production uses 600ms. */
+  /** Controlled unit geometry may skip settling. New production layouts use 600ms. */
   stableMs?: number;
 }
 const n = (value: number) => Math.round(value * 1000) / 1000;
 const changed = () => new Error("导出期间简历或排版已改变，请等待当前预览稳定后重新导出。");
+
+interface FontState {
+  set: FontFaceSet | undefined; ready: Promise<FontFaceSet> | undefined;
+  revision: number; faces: FontFace[]; signature: string;
+}
+interface StablePaper {
+  signature: string; modelSignature: string; revision: number; fonts: FontState; stableMs: number;
+}
+interface PaperObservation { observer: MutationObserver; revision: number; stable?: StablePaper }
+// These maps retain a stability proof only, never PDF bytes or a previous layout.
+// Observer callbacks do not capture the stage; unmounted paper can be collected.
+const observations = new WeakMap<HTMLElement, PaperObservation>();
+const fontRevisions = new WeakMap<FontFaceSet, { revision: number }>();
+function observePaper(root: HTMLElement): PaperObservation {
+  let observation = observations.get(root);
+  if (!observation) {
+    const state: PaperObservation = { observer: new MutationObserver(() => { state.revision++; state.stable = undefined; }), revision: 0 };
+    state.observer.observe(root, { subtree: true, childList: true, characterData: true, attributes: true });
+    observations.set(root, state);
+    observation = state;
+  }
+  if (observation.observer.takeRecords().length) { observation.revision++; observation.stable = undefined; }
+  return observation;
+}
+function readFontState(): FontState {
+  const set = document.fonts;
+  if (!set) return { set, ready: undefined, revision: 0, faces: [], signature: "" };
+  let state = fontRevisions.get(set);
+  if (!state) {
+    const tracked = { revision: 0 };
+    for (const event of ["loading", "loadingdone", "loadingerror"]) set.addEventListener(event, () => { tracked.revision++; });
+    fontRevisions.set(set, tracked);
+    state = tracked;
+  }
+  const faces = Array.from(set);
+  return {
+    set, ready: set.ready, revision: state.revision, faces,
+    signature: JSON.stringify([set.status, ...faces.map(face => [face.family, face.style, face.weight, face.stretch,
+      face.unicodeRange, face.status, face.featureSettings, face.display, face.ascentOverride, face.descentOverride, face.lineGapOverride])]),
+  };
+}
+function sameFonts(a: FontState, b: FontState): boolean {
+  return a.set === b.set && a.ready === b.ready && a.revision === b.revision && a.signature === b.signature &&
+    a.faces.length === b.faces.length && a.faces.every((face, index) => face === b.faces[index]);
+}
 
 function visible(element: Element): boolean {
   for (let node: Element | null = element; node; node = node.parentElement) {
@@ -134,25 +179,47 @@ export function readPreviewPdfLayout(model: RenderModel, source: PreviewPdfSourc
   return { density: paperRoot!.getAttribute("data-density") ?? "", pages };
 }
 
-/** Font readiness and 600ms of the same visible page geometry; bounded to 5s. */
+/** New layouts settle for 600ms; unchanged warm paper keeps that proof. Every call reads current geometry. */
 export async function capturePreviewPdfLayout(model: RenderModel, source: PreviewPdfSource): Promise<PreviewPdfLayout> {
+  const observation = observePaper(source.root);
+  readFontState(); // Track font loading events while readiness is awaited.
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     await Promise.race([
       document.fonts?.ready ?? Promise.resolve(),
       new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("预览字体尚未就绪，请稍后重试。")), 5000); }),
     ]);
-  } finally { if (timer) clearTimeout(timer); }
+  } catch (error) { observation.stable = undefined; throw error; }
+  finally { if (timer) clearTimeout(timer); }
   const started = performance.now();
+  const stableMs = source.stableMs ?? 600;
+  const modelSignature = JSON.stringify(model);
   let sameSince = started, previous = "";
-  for (;;) {
-    const layout = readPreviewPdfLayout(model, source);
-    const signature = JSON.stringify(layout);
-    const now = performance.now();
-    if (signature !== previous) { previous = signature; sameSince = now; }
-    if (now - sameSince >= (source.stableMs ?? 600)) return layout;
-    if (now - started >= 5000) throw new Error("预览排版仍在变化，请稳定后重新导出。");
-    await new Promise(resolve => setTimeout(resolve, 100));
+  let previousRevision = -1, previousFonts: FontState | undefined;
+  try {
+    for (;;) {
+      const layout = readPreviewPdfLayout(model, source);
+      const signature = JSON.stringify(layout);
+      const fonts = readFontState();
+      observePaper(source.root); // Drain synchronous mutations before considering reuse.
+      const stable = observation.stable;
+      if (stable && stable.stableMs >= stableMs && stable.revision === observation.revision &&
+          stable.modelSignature === modelSignature && stable.signature === signature && sameFonts(stable.fonts, fonts)) return layout;
+      observation.stable = undefined;
+      const now = performance.now();
+      if (signature !== previous || observation.revision !== previousRevision || !previousFonts || !sameFonts(previousFonts, fonts)) {
+        previous = signature; previousRevision = observation.revision; previousFonts = fonts; sameSince = now;
+      }
+      if (fonts.set?.status !== "loading" && now - sameSince >= stableMs) {
+        observation.stable = { signature, modelSignature, revision: observation.revision, fonts, stableMs };
+        return layout;
+      }
+      if (now - started >= 5000) throw new Error("预览排版仍在变化，请稳定后重新导出。");
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+  } catch (error) {
+    observation.stable = undefined;
+    throw error;
   }
 }
 
