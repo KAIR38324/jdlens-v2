@@ -20,6 +20,7 @@
 
 | 树 | 分支后缀 / HEAD | owner状态 |
 | --- | --- | --- |
+| release-demo-zh | release-demo-zh / 9c89dc54fc1f556fd216fd0d6c0e34d90d3f7298 | fresh视频准备作者/root/release_demo_zh_author；独占docs/demo-video与scripts/demo-video，当前只准备中文文案/制作链，等Tasks7–9接受后真实录屏和最终MP4，不操作用户浏览器或生产 |
 | resume-assembly-api | resume-assembly-api / 269075de15a5a646143dcdbcd57bf17be498d233 | Task7 fresh作者/root/resume_assembly_api_author，ASSIGNED；独占apps/api及自有交付报告，须安装冻结依赖，完成clean候选停写，不自裁/合并/推送 |
 | resume-assembly-ui | resume-assembly-ui / 5afc2da80eefb63877d2c28043c9a6b05d37b6af（起点38e9c6c） | R1作者clean STOP；root已接受并合main，96d3生产/a0d949新test/5afc报告；作者不自裁 |
 | ccr13-assembly-ui-review | review-ccr13-assembly-ui / 102706a18f85fc31d83b3b29c13771e759e027f7 | root最终PASS / REVIEWED，A01 CLOSED；对受测d382和作者5afc source零diff，无cachegate及真正main browser/ZIP已接受，历史root树STOP |
@@ -91,6 +92,10 @@ Task6 最终 PASS / REVIEWED / MERGED / MAIN GATES AND BROWSER PASSED，A01 CLOS
 停止Task6审查，fresh API作者树/分支已从最新干净已接受源码269075d建立，正式派工CCR13-DIRECTION-API-IMPLEMENTATION-PROMPT.md已ASSIGNED。Task7只实现真实stateless Fastify API13 JSON两mode/请求级合成Provider、安全普通技术/销售表达正控、完整事实/映射拒绝、所有新错误2.1旧12/health2.0不变、取消/容量/有限变异；原Task3 B01不能替核心AI不可用免责。候选→独立SPEC→fresh QUALITY→root有限实证/无cache全仓→合main→真正main接受，随后才Task8；不私改上游域/契约，不借静态Mock充当动态Provider。
 
 Task8可选AI建议必须主动采用、无AI仍原文生成、整份校验和实际自动保存/取消/失败/恢复，真正HTTP链及原文入口；Task9fresh独立测试作者只新ASspec/report，不修/裁决自己的生产，完整AS01–20+旧181/新增/三视口/15模板真实多页A4Letter PDF/axe/减动效/性能，root精确main串行contracts→五phase无cache→build:e2e完整browser→最后normal build/clean，0unexpected/skip/flaky、旧T21a expected-fail单列。仅全部满足才全功能LOCAL TRIAL READY/目标完成，之后执行已授权GitHub同步并交中文实际视频；当前这三项仍待。
+
+2026-10-12实际Task7进展：作者报告22真实route首red（缺路由/误入旧API身份）后实现同22绿，尚非独立接受。root核现API rootDir/src、generated包exports及lock后批准唯一接线例外：apps/api package.json新增@jdlens/contract-client workspace:*与lock仅该importer一link条目，正式type import无浏览器运行时依赖；首TS6059红和cold类型/build须保全，独立复审核范围，不改其他锁/上游。正式提示词已追加授权，候选尚未交付。
+
+另建立第45树release-demo-zh（managed操作0007bfcc-787e-4436-98b4-9acd144ba5bf completed/已附），root核clean9c89dc5且branch不存在后明确创建codex/release-demo-zh。fresh作者仅视频准备，派工CHINESE-DEMO-VIDEO-IMPLEMENTATION-PROMPT.md；不提前冒称最终AI页面/真实Provider验收，不部署或上传。实际完整录屏与MP4等待Tasks7–9。
 ## 6. 当前QA运行与已关闭事项
 
 - 当前root主仓正常QA foreground session83850（重启日志server-main-resume.log，Ready935ms）用于已接受Task6及用户本地试用；启动前确认3100无listener，受测build8f7及当前source相等。旧57582/7752和root91191/50352已不live/已停止，不复用过期句柄。CLI sessionccr13-asset-root重新打开私有QA4484，四tab为旧缺失页/新事实saved/新预览/data，合成12基线加新Custom，最终UI备份已保存；不称为桌面launcher验收。后续切服务先核真实port/CIM和owner，只由root串行3100/4010，不杀其他服务。
