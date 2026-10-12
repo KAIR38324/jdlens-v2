@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-2026-10-12。永久主持/集成负责人 `/root`；用户要求持续执行，本轮实际工作持续进行。goal控件现场blocked，上轮模型容量错误已核实；当前无所需外部输入，不再提前结束或设blocked。CCR-13 Tasks1–8全部独立接受、本地合入、真正main回归通过。Task9候选已root PASS/REVIEWED并合main；真正main契约与无缓存全仓已通过，唯一即时动作是纠正root环境装置后的完整245浏览器与normal回归。全项目试用门槛及最终推送/中文视频尚未完成。
+2026-10-12。永久主持/集成负责人 `/root`；用户要求持续执行，本轮实际工作持续进行。goal控件现场blocked，上轮模型容量错误已核实；当前无所需外部输入，不再提前结束或设blocked。CCR-13 Tasks1–8全部独立接受、本地合入、真正main回归通过。Task9候选已root PASS/REVIEWED并合main；真正main契约与无缓存全仓已通过，完整245暴露有限测试资料兼容和稳定预览/PDF差异，当前独立测试修正与独立生产收口正在执行。全项目试用门槛及最终推送/中文视频尚未完成。
 
 ## 0. 权威、授权与恢复
 
@@ -16,7 +16,7 @@
 
 最新生产merge65f11a26314c049eede09ad8f5e89d6cb3d99929（可选AI界面44b）；之前Task7生产2d6fafa2及EC28a18a6保持。真正受测main829c0f91734446ef49a99e0c9e519a90026959c8：完整门禁/关键真实UI已接受。之后主持docs HEAD以实时Git为准，不构成source漂移。main所有apps/packages/scripts/锁/根配置对作者44b零diff。
 
-隐藏树C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2，当前54树。Task8恢复全部52现场核及第53Quality单独身份核，receipt temp/resume-assembly-main/task8/recovery-all52.json、各独立身份/终receipt。只有三历史dirty原样保留：pre-uat-qa/e6020c9原privacy.spec及报告两tracked；rs3-review detached341dac0原untracked PDF probe；uat-a01-review detached56da57f原两个probe。不得reset/stash/清理。后续新树必须现场核身份并登记，原Tasks1–8不复用为下一阶段。
+隐藏树C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2，当前56树。Task8恢复全部52现场核及第53Quality单独身份核，receipt temp/resume-assembly-main/task8/recovery-all52.json、各独立身份/终receipt。只有三历史dirty原样保留：pre-uat-qa/e6020c9原privacy.spec及报告两tracked；rs3-review detached341dac0原untracked PDF probe；uat-a01-review detached56da57f原两个probe。不得reset/stash/清理。后续新树必须现场核身份并登记，原Tasks1–8不复用为下一阶段。
 
 | 树 / codex分支后缀 | 精确HEAD | 状态 |
 | --- | --- | --- |
@@ -29,7 +29,7 @@
 | toast-lifecycle-repair / toast-lifecycle-repair | 738fafd0147287248fede83d60e5a441b71c12bb | 作者STOP后root组合Git/ignored验证；已合main/G01 CLOSED |
 | resume-expression-compat / resume-expression-compat | 7fa420470acf2eff9c374578211f8d110aa7ef24 | EC原作者STOP/CLOSED |
 | ccr13-expression-compat-review / review-ccr13-expression-compat | 7083825cd6c5cb8d0eecc48449e6670d2a3ef4dc | EC独立有限复核STOP/已接受 |
-| release-demo-zh / release-demo-zh | 5bf8321553ea6c4d933f1f6a9520707c2bfdd59e | 视频制作链准备STOP，最终视频未录/未合main |
+| release-demo-zh / release-demo-zh | 5bf8321553ea6c4d933f1f6a9520707c2bfdd59e | 视频制作链准备STOP，源已合89e2099；最终视频未录 |
 
 此前own真正main normal服务foreground77647/PID59356/parent17164（Task9交接前已核owner并正常Ctrl-C停止）、2026-10-12 14:12:01启动、3100、buildId Gg9mphgxaZYgIfBa4bSD9，源829/normal20，无E2E/mock开关，默认API空base为同源。此前候选52869/PID10384和main11043/PID46260均核自己身份后正常Ctrl-C停止，服务退出1非门禁失败。此前真实Fastify合成Provider helper foreground9595/PID55372（Task9前已正常停止）、61198，仅接受合成Key/三model；API正式路由/防线真实执行，不是真实厂商。service身份见task8/main-browser-service.json。
 
@@ -41,7 +41,7 @@ root私有CLI session ccr13-asset-root在task7/output/playwright/toast-flow，Ch
 
 Custom2.1与旧JD必填Variant并行，不伪造JD/provider/completeness；卡定位category/sectionId/itemId/custom RFC6901，允许hidden主动选择。独立资产编辑/search/rename/clone/archive/delete-undo/preview/PDF/backup/Application历史快照闭环，旧match/interview输入不扩。raw旧2.0备份先closed-set/hash/count/graph再normalize custom=[]，新2.1含旧2.0实体不批改旧version。
 
-Tasks1合同→2client/Mock→3domain→4local-data→5资产UI/PDF→6事实组装→7实际API→8可选AI界面现已全部独立验收/main接受。Task9只有现在可启动fresh独立测试作者；完整试用与最终交付尚未完成。
+Tasks1合同→2client/Mock→3domain→4local-data→5资产UI/PDF→6事实组装→7实际API→8可选AI界面现已全部独立验收/main接受。Task9新测试已独立接受并合main，最终完整回归待有限收口；完整试用与最终交付尚未完成。
 
 ## 3. 已关闭Tasks1–7，禁止重做
 
@@ -100,3 +100,7 @@ Task9已本地no-ff merge e8d58e3553418d2780fba08358a8f87f96c0505f，first-paren
 正确环境第二完整245实际执行deaf4df/foreground48639：build:e2e66.9983959s0、实际client含4010；browser660.9824624s/native1，原list摘要228 framework passed+17unexpected，T21a expected单列（不是228普通PASS）。root装置同名browser.json meta意外覆盖原report，原JSON统计已丢，不伪造stats/skip/flaky，完整list/17清单/trace/error-context及被覆盖后的meta保全；下轮report必须独立e2e-report.json。新64业务基本全部绿，唯一AS18 stack-ledger在PDF全部断言后截图fonts重排detached。另外旧非法UUID/4200>4000种子、普通backup旧2.0 validator/未计新集合，及rs1合法PDF3/2和密度边界未裁决。root有限独立schema proof：4200非法、3990合法、long-0非UUID，task9/old-preview-fixture-schema-proof.json；首独立helper相对导入装置错误保留，attempt2 native0。不能用读取失败冒称页容量保护PASS，也不弱化旧density/PDF断言。
 
 仅在二轮结束/3100与4010现场无listener后准备新第55树qa-preview-fixtures：managed2758bb86-4205-43c7-bc9c-20bd31982b58 completed/附成功、精确deaf4df clean detached后root赋codex/qa-preview-fixtures；唯一作者/root/qa_compatibility_fixture_repair，正式CCR13-QA-COMPATIBILITY-PROMPT.md ASSIGNED/八test文件独占，生产只读。先安装/读/写有限合法种子及批准2.1适配/截图稳定，不改业务expected/预算/skip；真实PDF/density若仍红给独立生产修复，不测试作者自修/裁决。端口暂需作者准备好后root明确授权，不抢。主线原运行自己生成的四m4 perf/截图在ignored generated-evidence-preserved逐字节复制/receipt后，仅git restore这四已知自身输出恢复deaf4df，未覆盖他人；main现场clean，其他历史三dirty不动。当前唯一动作有限17收口→独立复核→真正main全门禁完整回归；目标未完成、最终视频仍待全部验收、未push。
+
+2026-10-12 当前恢复与有限修复：root完整AGENTS/主持手册/本文、全55树branch/HEAD/status/branch-vv/remote现场核，main32b clean/只有三历史dirty保持，receipt task9/recovery-55-resumed.json；随后新56树preview-pdf-parity实核clean ac4/独占codex/preview-pdf-parity/a289，managed a5d88a22-ea0b-44d3-ad80-933c214c78bb completed/attached。QA唯一作者八spec修正ac4fedb2f56a590207ebd81b514078e25b2bd569 clean，合法实体/非法负控及Web lint/typecheck/unit621/build:e2e均0；首unit环境装置误用保全，真移除flag后原断言绿。root已正式交接3100/4010给QA独占，root当前无服务，不抢port。首八spec完整76 native1/351.932961s，67PASS/9unexpected/0skip/flaky；两备份/所有非法资料/原A01浏览器打印已关闭候选，AS18六+旧portfolio一个应用内PDF页数与稳定预览不同，密度两项原expect仍红。首原report/PDF/trace保全；此前进度概括不代替原JSON。QA只读当前layout及UIstandard隔离正在核原因，不改业务expect或生产。
+
+独立生产作者/root/preview_pdf_parity_repair正式ASSIGNED新56树，上述CCR13-PREVIEW-PDF-PARITY-REPAIR-PROMPT.md有限七页差异、必要PreviewClient/PDF/自有unit独占，八QA/生产模板/分页/合同/API/锁只读，密度算法暂不改。可先安装/源诊断/自有unit，browser待root交接。root源审已确认PDF engine未接当前auto density；前四真实红AS切standard与首PDF相等，仅隔离原因不算关闭。13条物理standard lastPageFill真实.95009>=.92，旧“死区13条”可能为陈旧夹具，需完整证据后root裁决；不降业务断言。下一动作有限修复→独立接受→真正main无缓存及245全回归/normal→实际中文视频→授权普通push，目标未完成。
