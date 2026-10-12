@@ -118,3 +118,5 @@ QA兼容候选b452b430fb4916db099290543ec536d09315d290 clean STOP/受测1ee已�
 2026-10-12 明确继续后的恢复：root完整读取AGENTS及本文，全56工作树/branch-vv/remote/逐树HEAD和status已核，main ee83ae099d0a9fd2ba6ac6ac7e998ca8d1e35b2f clean；QA b452与生产e909均clean STOP，仍仅三历史dirty原样保留，receipt task9/recovery-user-continued.json。旧70120/Chrome已结束，3100/4010启动前无listener。root在STOP生产候选的ignored temp/root-final-parity使用独立fresh Chromium/合成资料、normal build且实际移除E2E标志，执行两项有限实际异常导出复核；无真实用户库/付费API。完成后裁决/分离合并，再真正main V3完整门禁、实际中文视频及授权普通push；不因状态回复自行暂停。
 
 root独立有限导出复核已完成：候选normal fresh Chromium两主题最终2/2 native0/11.5s，物理隐藏拒绝→恢复真vector PDF；真实held字体期间浏览器导航离开→释放后0下载/0资产历史/0母版写。首三root装置失败完整保全，只修模态点击、编辑器纸页错误前置和漏TestInfo，核心断言/生产不变，task9/root-final-parity-v4。结合完整源审、375/102原件SHA、独立30/8 PDF及组合候选全仓0cache/root原生0，两候选正式PASS/REVIEWED，新增A0；新增两集成复审报告已写。下一步分离test-only b452与生产e909 no-ff合main，真实main V3全门禁/完整245/normal；尚未试用放行/视频/推送。
+
+root已分离no-ff合并：测试兼容merge与生产merge bb2695f321b5e0430688181173f27ac00ecbec99；各first-parent分别仅9测试/报告和6生产自有unit/报告path。实际main apps/packages/scripts/锁/配置对e909零diff，contracts a289，main clean。作者两tree保持clean STOP。此记录提交后root唯一V3串行contracts→五phase0cache→正确E2E完整245→最终normal，精确受测HEAD以runner receipt为准；检查期间不提交或改源。
