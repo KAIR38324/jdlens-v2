@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-2026-10-12。永久主持/集成负责人 `/root`；持续goal ACTIVE。CCR-13 Tasks1–8全部独立接受、本地合入、真正main回归通过。Task8 CLOSED，唯一下一阶段是Task9独立完整用户场景验收。可选AI界面已经实现并接入本地主线；全项目试用门槛及最终推送/中文视频尚未完成。
+2026-10-12。永久主持/集成负责人 `/root`；持续goal ACTIVE。CCR-13 Tasks1–8全部独立接受、本地合入、真正main回归通过。Task9独立测试候选已root PASS/REVIEWED并合main；唯一即时动作是真正main无缓存全仓与完整245浏览器回归。可选AI界面已经实现并接入本地主线；全项目试用门槛及最终推送/中文视频尚未完成。
 
 ## 0. 权威、授权与恢复
 
@@ -92,3 +92,5 @@ Task9首轮已授权执行：唯一作者/root/resume_assembly_qa_author测试co
 root独立真实PDF复核native0：使用pypdf正式解析全部30最终原PDF（未使用作者Tj regex），每份全部60中文事实/中英姓名可提取，真实多页与A4/Letter MediaBox匹配，receipt task9/pdfs-independent-parser.json；未声称完整人工逐模板打印。视频制作源5bf8321此前651行完整独立源审、样片全decode/首尾读图、placeholder真red已接受为PREPARATION工具，现场clean/十path边界再核后main独立merge89e209929c4b5f4be1a92fec31dabff4eb175224，仅docs/demo-video与scripts/demo-video；无应用/合同/锁/旧assert改动。该merge只接受制作链，不接受最终视频，Tasks7–9未全部final接受前不录最终；最终录制仍NOT RUN，普通push尚未执行。候选77924仍在独立QA树，主线媒体合并不改变其受测HEAD/source。
 
 Task9候选root PASS/REVIEWED：178aef81精确候选contracts84.5826468s/check489.1422717s/summary均native0，五phase全成功0cache/Web621/domain295/local209/normal20、HEAD稳定clean；raw SHA fa98e6c48787ff91edf12585fe64295694e30225eb79d080f94acf258428e7dd / 8ce56f1dc95684076ec9f0732952795fb74778fa11bf55e91bd378b0e10eba89，receipt task9/candidate-gates。已完成源码/479原件/73统计/独立30PDF实证，生产A0/新B0，报告CCR13-QA-INTEGRATION-REVIEW.md。允许只将九允许path本地合main；真正main全套245与五phase0cache/normal最终仍待执行，未记LOCAL TRIAL READY/未push/未录最终视频。停止候选源审，不扩范围。
+
+Task9已本地no-ff merge e8d58e3553418d2780fba08358a8f87f96c0505f，first-parent仅八新TS/作者报告九path；主线apps/packages/旧scripts/锁/配置与178aef81零漂移，三media脚本/七文档与5bf8321精确相等，contracts a289保持。候选作者clean STOP/端口归还。下一步root唯一main串行门禁，包含媒体准备源，使用ignored task9/run-main-acceptance.ps1和独占3100/4010；不并发合同生成/消费者/其他服务。此记录提交后精确受测HEAD以现场为准，不提前记main PASS或目标完成。
