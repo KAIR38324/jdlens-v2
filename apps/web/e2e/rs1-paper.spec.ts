@@ -420,6 +420,8 @@ test.describe("RS1 纸张与分页", () => {
   });
 
   test("A02：高填充简历自动进入紧凑", async ({ page }) => {
+    // 原 15 条在当前正式字体下的 standard 末页 fill=.2841，是低区。
+    // 保留原输入作为负控及全部 15 条正文守恒；随后重新挂载预览验证高区。
     await seedResume(page, {
       workCount: 15,
       minimal: true,
@@ -429,20 +431,33 @@ test.describe("RS1 纸张与分页", () => {
     await waitForStablePaper(page);
     await expect
       .poll(async () => page.locator(".pp-root").getAttribute("data-density"), { timeout: 10000 })
+      .toBe("relaxed");
+    const lowFillText = await page.locator(".pp-sheets").innerText();
+    for (let i = 1; i <= 15; i++) expect(lowFillText).toContain(`高级前端工程师-${i}`);
+
+    // 主持者按真实 fill=.9501 >= .92 批准校准到 13 条，不改 compact 预期。
+    // seedResume 先离开 preview 到库页；再进入时 auto 从初始状态独立评估。
+    await seedResume(page, { workCount: 13, minimal: true, bullets: LONG_BULLETS });
+    await page.goto(`/app/resumes/${RESUME_ID}/preview`);
+    await waitForStablePaper(page);
+    await expect
+      .poll(async () => page.locator(".pp-root").getAttribute("data-density"), { timeout: 10000 })
       .toBe("compact");
-    // 紧凑不减字、不删事实：15 条经历全部仍在纸张中
+    // 紧凑不减字、不删事实：全部 13 条经历仍在纸张中。
     const text = await page.locator(".pp-sheets").innerText();
-    for (let i = 1; i <= 15; i++) expect(text).toContain(`高级前端工程师-${i}`);
+    for (let i = 1; i <= 13; i++) expect(text).toContain(`高级前端工程师-${i}`);
   });
 
   test("A02：死区填充保持稳定不抖动", async ({ page }) => {
-    // 新模板字阶下 13 条 × 5 长 bullet 落在滞回死区，保持标准。
-    await seedResume(page, { workCount: 13, minimal: true, bullets: LONG_BULLETS });
+    // 主持者按真实 standard 末页 fill=.8169（.72 < fill < .92）批准 12 条。
+    await seedResume(page, { workCount: 12, minimal: true, bullets: LONG_BULLETS });
     await page.goto(`/app/resumes/${RESUME_ID}/preview`);
     await waitForStablePaper(page);
     await page.waitForTimeout(3000);
     expect(await page.locator(".pp-root").getAttribute("data-density")).toBe("standard");
     await expect(page.getByRole("button", { name: "导出 PDF" })).toBeEnabled();
+    const text = await page.locator(".pp-sheets").innerText();
+    for (let i = 1; i <= 12; i++) expect(text).toContain(`高级前端工程师-${i}`);
   });
 
   test("A02：手动密度优先于自动评估，且不丢任何文字", async ({ page }) => {
