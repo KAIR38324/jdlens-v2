@@ -18,6 +18,8 @@
 
 隐藏树统一 C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2；当前50树。2026-10-12T02:35:57Z完整核main d2bf1d4 clean、worktree-list/branch-vv/remote及全部48树各branch/HEAD/status，仅三历史dirty原样保留，原件temp/resume-assembly-main/task7/recovery-worktrees-continued.json。随后第49 QUALITY、第50 Toast修复树分别完成managed创建/单独branch HEAD status核验，下表是最新派工，不用旧起点代替交付候选。
 
+2026-10-12T04:05:49Z本轮完整恢复复核main6afcc03 clean、worktree-list/branch-vv/remote及全部50树各branch/HEAD/status；只有三历史dirty，路径与变更原样保持，组合受测738fafd clean未漂移。原件temp/resume-assembly-main/task7/recovery-worktrees-combined.json。组合全仓已实际完成lint/typecheck/test/test:contract四phase且均0 cached，Web56files/582、domain295全部绿；最后正常build仍在运行，不提前记完整PASS。
+
 | 树 | 分支后缀 / HEAD | owner状态 |
 | --- | --- | --- |
 | ccr13-expression-compat-review | review-ccr13-expression-compat / 7083825cd6c5cb8d0eecc48449e6670d2a3ef4dc | 独立复核报告候选clean STOP；root接管已停止树的ignored全仓门禁与集成Git，尚未主线接受 |
