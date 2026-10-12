@@ -20,10 +20,11 @@
 
 | 树 | 分支后缀 / HEAD | owner状态 |
 | --- | --- | --- |
-| ccr13-expression-compat-review | review-ccr13-expression-compat / ec3181d96dfa2492556ec4f7f6cb05082c27976b | 新fresh独立审查准备树，等待EC-A01 clean候选再组合/正式派工；无生产修复/候选裁决，root只管理Git，后续reviewer独占 |
-| resume-expression-compat | resume-expression-compat / 5c738767db96f16fd75c4dda4be5584f31085e63 | fresh上游domain生产作者/root/resume_expression_compat_author；Task7 EC-A01两普通等义句误杀已main源独立red，最小修复/独立复审，不重启Task3、不私改旧断言或API树 |
-| release-demo-zh | release-demo-zh / 9c89dc54fc1f556fd216fd0d6c0e34d90d3f7298 | fresh视频准备作者/root/release_demo_zh_author；独占docs/demo-video与scripts/demo-video，当前只准备中文文案/制作链，等Tasks7–9接受后真实录屏和最终MP4，不操作用户浏览器或生产 |
-| resume-assembly-api | resume-assembly-api / 269075de15a5a646143dcdbcd57bf17be498d233 | Task7 fresh作者/root/resume_assembly_api_author，ASSIGNED；独占apps/api及自有交付报告，须安装冻结依赖，完成clean候选停写，不自裁/合并/推送 |
+| ccr13-expression-compat-review | review-ccr13-expression-compat / 7083825cd6c5cb8d0eecc48449e6670d2a3ef4dc | 独立复核报告候选clean STOP；root接管已停止树的ignored全仓门禁与集成Git，尚未主线接受 |
+| resume-expression-compat | resume-expression-compat / 7fa420470acf2eff9c374578211f8d110aa7ef24 | 唯一domain生产作者clean STOP，有限两句候选，等待root门禁/主线接受，不自行裁决 |
+| release-demo-zh | release-demo-zh / 5bf8321553ea6c4d933f1f6a9520707c2bfdd59e | 视频准备候选clean STOP，10路径制作链；最终录屏/视频须等Tasks7–9接受 |
+| resume-assembly-api | resume-assembly-api / 877bbc42130c6c58d75fd32487a60b02ea044e20 | Task7作者受测源码clean，最新共享admission生产25dfbed/自有test877bbc4，最终API门禁进行中，尚无报告候选/独立结论 |
+| ccr13-direction-api-spec | detached / 343c5c21b793753271e39adec5e23d2d4f6b637c | 准备树clean，等待API最终clean候选后由root组合、派fresh SPEC |
 | resume-assembly-ui | resume-assembly-ui / 5afc2da80eefb63877d2c28043c9a6b05d37b6af（起点38e9c6c） | R1作者clean STOP；root已接受并合main，96d3生产/a0d949新test/5afc报告；作者不自裁 |
 | ccr13-assembly-ui-review | review-ccr13-assembly-ui / 102706a18f85fc31d83b3b29c13771e759e027f7 | root最终PASS / REVIEWED，A01 CLOSED；对受测d382和作者5afc source零diff，无cachegate及真正main browser/ZIP已接受，历史root树STOP |
 | ccr13-assembly-ui-spec | review-ccr13-assembly-ui-spec / c5a90be56682704e6162e3bbd732f80c2c323251 | R1登记项证据符合，仅报告追加clean STOP；root已关闭A01 |
@@ -111,6 +112,10 @@ EC-A01最新：原domain作者clean候选7fa420470acf2eff9c374578211f8d110aa7ef2
 
 最新视频root已完整读三脚本/render212/synthesize63/verify68、制作说明71、口播JSON与事实镜头，暂未记录独立运行/最终v3全片听感；保留准备候选不提前合成假最终。Task7作者同隔离Docker cold inputs install/build0，现deploy因新增workspace依赖ERR_PNPM_DEPLOY_NONINJECTED_WORKSPACE1保全；root授权仅Docker该deploy命令加--legacy，不动全局inject/锁，须真实bundle短inject核必要输入，不冒称Docker/Linux0。另第48树ccr13-direction-api-spec（managed f872cba1-456f-42e9-a83c-56d6881c6bcb completed/已附）从main343c5c21b793753271e39adec5e23d2d4f6b637c创建，当前仅准备待API clean候选，未派审或裁决。
 ## 6. 当前QA运行与已关闭事项
+
+2026-10-12T02:35:57Z恢复已完整核main d2bf1d4 clean、全部48树branch/HEAD/status/worktree-list/branch-vv/remote，仅三历史dirty保持，实际receipt temp/resume-assembly-main/task7/recovery-worktrees-continued.json。EC独立reviewer报告7083825 clean STOP，26有限主题原件及守卫撤除实际red已全文读；root接管停止树做原件哈希/候选全仓门禁，不改作者生产。API新真实HTTP登记共享admission A：限制1、首请求Provider仍held时旧API02第二200/maxActive2，证明既有释放早退；已授权仅app.ts监听修正及旧2.0/新2.1 held/error/cancel/reentry有限矩阵，正式提示词同步。作者生产25dfbed、自有test877bbc4，首红保全、修后自有4绿及最终API门禁进行中，独立复核尚待，不将作者绿计作集成接受。
+
+视频准备root已全文读三脚本/完整口播镜头/边界，独立重算最终v3 MP4 SHA769109e0b2c7f91ece3b277022e457b0a3db1177d9a9f4a57dbf4d90394a0338，实际完整H264/AAC解码各native0，首/尾两帧已独立提取视觉读清晰；16.7秒制作链样片不能作为最终视频，最终实际功能录屏及完整听感仍NOT RUN，尚未合main。
 
 - 当前root主仓正常QA foreground session83850（重启日志server-main-resume.log，Ready935ms）用于已接受Task6及用户本地试用；启动前确认3100无listener，受测build8f7及当前source相等。旧57582/7752和root91191/50352已不live/已停止，不复用过期句柄。CLI sessionccr13-asset-root重新打开私有QA4484，四tab为旧缺失页/新事实saved/新预览/data，合成12基线加新Custom，最终UI备份已保存；不称为桌面launcher验收。后续切服务先核真实port/CIM和owner，只由root串行3100/4010，不杀其他服务。
 - 默认代理127.0.0.1:7897，loopback清六proxy/CI1/NO_PROXYlocalhost,127.0.0.1；3100/4010由root一次一树串行，不并发generate/check/browser。不要打印秘密环境值。

@@ -16,6 +16,8 @@ root追加同一依赖的容器输入接线：apps/api/Dockerfile安装前COPY p
 
 同一隔离cold-stage实际install/build成功、现deploy因新增workspace依赖报ERR_PNPM_DEPLOY_NONINJECTED_WORKSPACE后，root授权Docker该条deploy命令仅加`--legacy`，不用全局inject/force配置或锁变更；同隔离stage重跑部署bundle及短生命周期health/API13合成stub注入，容器/Linux仍NOT RUN。first部署失败保全，不把复制目录构建冒称容器已验收。
 
+root追加有限共享admission修复授权：真实port0 HTTP、并发限制1且首Provider仍held时，API13和旧API02均实测第二请求200、Provider maxActive2，既有释放时机错误登记A。允许只在apps/api/src/app.ts修正监听：incoming request.raw close仅aborted时释放，reply.raw close及既有onResponse执行幂等释放，保留API13 finally释放。不得改admission算法、DTO、旧输出/SSE、超时预算、Provider/Key或旧断言。仅旧API02与新API13 held→第二429、完成/错误/取消后可再入的真实HTTP有限矩阵，旧header2.0/新2.1；生产与自有test独立提交。首真实红/原teardown耗时与最终原件保全，最后受测源码固定后重跑API五gate及既有M2/M3/M4/API13固定断言，独立SPEC/QUALITY另核同一行为，不由作者自裁。此授权只取代旧API默认不改的这一既有释放缺陷，不扩大旧QA范围。
+
 1. 真实Fastify injection +请求级Provider stub两mode正例，非法mode/Schema/无Key/上游失败/取消/timeout/截断/超额输入反例先红→绿。API13是POST /api/v2/ai/resumes:compose，JSON请求和完整JSON响应；不提供伪SSE或借API02私有指令/假API08 JD。
 2. 新2.1 validator独立Ajv/正式manifest目录，保留旧2.0 validator及health身份，不能把同$id两版加进同实例。仅API13成功和所有错误响应是2.1，包括全局框架错误/Content-Type/body-limit/admission/rate-limit/shutdown；旧操作/health继续2.0。X-Request-Id和信封requestId匹配、必要自定义CORS header暴露保持。
 3. 建议mode只返回母版快照中的稳定category/sectionId/itemId及对应证据/理由，不硬性把经历绑到方向，不在服务或本地改变用户选择；可推荐原来未选卡。rewrite只处理已选snapshot与预固定allowedTargets，不访问当前母版/业务库。两mode响应必须对应请求mode。
