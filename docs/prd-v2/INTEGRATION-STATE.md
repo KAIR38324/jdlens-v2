@@ -1,107 +1,84 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-12。永久主持/集成负责人 `/root`；持续goal已现场恢复ACTIVE，用户“先继续开发吧”授权有效。CCR-13 Tasks1–7全部独立复审、本地合入并通过真正main门禁；Task7 EC-A01/G01/共享admission CLOSED。Task8候选已独立接受并本地合main65f11a2，唯一下一步为真正main回归后Task9完整AS/旧业务回归。当前页面同候选normal源码已接可选AI；全项目试用与最终交付尚未完成。
+2026-10-12。永久主持/集成负责人 `/root`；持续goal ACTIVE。CCR-13 Tasks1–8全部独立接受、本地合入、真正main回归通过。Task8 CLOSED，唯一下一阶段是Task9独立完整用户场景验收。可选AI界面已经实现并接入本地主线；全项目试用门槛及最终推送/中文视频尚未完成。
 
-## 0. 权威、授权和恢复
+## 0. 权威、授权与恢复
 
-- PRD > 已批准决策 > 冻结共享契约 > TRD > 已验证实现 > 本文 > 聊天摘要。实施先完整AGENTS/PRD/相关TRD/M0；集成另完整主持手册/本文。禁止读取旧C:/Users/KAIR/Desktop/JDLENS实现。
-- 主持角色跨压缩/模型更换/长暂停持续。恢复进入C:/Users/KAIR/Desktop/JDLENS-V2，完整AGENTS/本文，核main HEAD/status、worktree-list/branch-vv/remote及每树branch/HEAD/status；对账后从最后已验证点继续，不重启CLOSED审查。未提交是IN PROGRESS、报告只是候选。
-- 已批准CCR13；允许每人独占branch/worktree的子agent、本地Conventional提交、经独立复审的本地合并。作者不自审，测试作者不得修/裁决自己的生产；只有root写main主持记录、裁决PASS/REVIEWED和合并。各agent不回滚他人。只读审查与停止后root接管ignored验证/Git不等于共写生产。
-- 用户已授权全部结束后推送GitHub并制作真实可播放中文视频；不重复询问同批许可，不提前推送。本次不自动授权部署、GitHub Release、视频平台上传、付费Provider/真实Key或个人资料。origin私有https://github.com/KAIR38324/jdlens-v2.git，远端main最后核cc16b70a57d9312e58515e32733cfe9c4a3642f5，完成时现场再核/普通push并验证一致。
-- 本轮get_goal现场返回active/updatedAt1791778435，纠正此前blocked记录，receipt temp/resume-assembly-main/task7/goal-status-reconciliation.json。没有另建goal/线程/automation。原全QA/homegoal COMPLETE不重启；只有完整本次功能试用门槛达到及已授权交付实际完成才报告结束。
-- 原2.0冻结12API/107Schema/118fixtures/327旧件保持；获批并行正式2.1为127Schema/19新fixtures/API13。contracts tree a289d77a3dae28e11ba0c3f4c4360fe66dbdf728只读，无新CCR不改。DTO只能正式生成；后端无状态不存业务/Key。111旧generated与旧V1身份保持。
-- Next路由/handler/config/build改前读安装Next16相应指南。contracts generate与同树消费者/全仓/browser串行。真实A不得降级、旧断言不得弱化/skip/改超时预算；一次有限深审和登记项复审，不无限词表/fuzz。
+- PRD > 获批决策 > 冻结契约 > TRD > 验证实现 > 本文 > 聊天摘要。实施读AGENTS/PRD/相关TRD/M0，集成另完整主持手册/本文；禁止读取旧C:/Users/KAIR/Desktop/JDLENS实现。
+- `/root`主持角色跨压缩/更换/长暂停持续；恢复必须进入C:/Users/KAIR/Desktop/JDLENS-V2，完整AGENTS/本文，核main HEAD/status、worktree list、branch-vv/remote及每树branch/HEAD/status，按实际对账，未提交是IN PROGRESS、自报报告只是候选。只root在main记录PASS/REVIEWED和合并。
+- 已批准CCR13和独占branch/worktree子agent、本地Conventional提交及独立复审后合并。作者不能自审，测试作者不得修/裁决自己发现的生产；其他树/旧assert/冻结合同保护，禁止回滚他人。
+- 用户已授权全部结束后普通push GitHub并制作实际可播放中文视频；同批不重复问、不提前push。不自动授权部署、Release、上传视频平台、真实付费Provider/Key/个人资料。origin私有https://github.com/KAIR38324/jdlens-v2.git，远端最后核main cc16b70a57d9312e58515e32733cfe9c4a3642f5，最终现场再核/普通push验证一致。
+- 现场goal active/updatedAt1791778435，纠正旧blocked，receipt task7/goal-status-reconciliation.json。当前目标持续开发预设功能直到完成；未另建goal/线程/automation。原完整QA/homegoal COMPLETE不重启；只有本次完整试用门槛及已授权交付实际完成才报告结束。
+- 2.0冻结12API/107Schema/118fixtures/327旧件保持；获批正式并行2.1为127Schema/19新fixtures/API13，contracts tree a289d77a3dae28e11ba0c3f4c4360fe66dbdf728只读。DTO正式生成，后端无状态不存业务/Key，111旧generated/V1身份保持。
+- Next路由/handler/config/build改前读已安装Next16对应指南。contracts生成与同树消费者/门禁/browser串行。一次有限深审+登记项复核，A不得降级/旧assert不得弱化/skip/改超时或预算，B登记即收口，不无限词表/fuzz。用户指出速度慢，Task8已将互不依赖SPEC/QUALITY不同树并行，不减门槛；后续优先完成可试用交付，视频后置。
 
-## 1. 实际main、工作树和服务
+## 1. 实际main、工作树、服务
 
-main最新生产merge2d6fafa2da185a7ade78226d962e93b5c839ea56（API/Toast组合738fafd）；之前EC domain merge28a18a6保持。真正受测main c073afab14e247c505ec77b3b12665a5d588d5e3，完整门禁及关键行为已接受。随后主持docs HEAD以实时Git为准，docs提交不构成源漂移。main clean、所有apps/packages/scripts/锁/根配置对738fafd零diff。
+最新生产merge65f11a26314c049eede09ad8f5e89d6cb3d99929（可选AI界面44b）；之前Task7生产2d6fafa2及EC28a18a6保持。真正受测main829c0f91734446ef49a99e0c9e519a90026959c8：完整门禁/关键真实UI已接受。之后主持docs HEAD以实时Git为准，不构成source漂移。main所有apps/packages/scripts/锁/根配置对作者44b零diff。
 
-隐藏树统一C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2，当前53树。2026-10-12T04:05:49Z全核原50树branch/HEAD/status与remote，仅三历史dirty原样保持，receipt temp/resume-assembly-main/task7/recovery-worktrees-combined.json。第51新Task8树2026-10-12T04:44:02Z单独实核clean b289b303/独占分支/冻结身份，receipt temp/resume-assembly-main/task8/worktree-dispatch-receipt.json。旧dirty：pre-uat-qa/e6020c9原privacy.spec及报告两tracked；rs3-review detached341dac0原untracked PDF probe；uat-a01-review detached56da57f原两个probe，禁止reset/stash/清理。
+隐藏树C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2，当前53树。Task8恢复全部52现场核及第53Quality单独身份核，receipt temp/resume-assembly-main/task8/recovery-all52.json、各独立身份/终receipt。只有三历史dirty原样保留：pre-uat-qa/e6020c9原privacy.spec及报告两tracked；rs3-review detached341dac0原untracked PDF probe；uat-a01-review detached56da57f原两个probe。不得reset/stash/清理。后续新树必须现场核身份并登记，原Tasks1–8不复用为下一阶段。
 
-| 树 / 分支codex后缀 | 精确候选HEAD | 状态 |
+| 树 / codex分支后缀 | 精确HEAD | 状态 |
 | --- | --- | --- |
-| resume-assembly-ai-ui / resume-assembly-ai-ui | 44babc4700efc3fc3e3a1534a78eed5a3dcb0013 | Task8原作者clean STOP，源码922dcd0受测，Web59files621/四门禁0；仅候选，未合main |
-| ccr13-ai-ui-spec / review-ccr13-ai-ui-spec | 95860fedf1b6a0f1841714c799a4dca084073ed4 | fresh独立SPEC ASSIGNED，source对44b零diff，未裁决 |
-| resume-assembly-api / resume-assembly-api | 2962e02b2ee8cc7549afefbc384a8d53569c0d4b | API原作者clean STOP，Task7已接受 |
-| ccr13-direction-api-spec / review-ccr13-direction-api-spec | cc3c4def27bc722ce84b94a38451067764557acc | 独立SPEC clean STOP，已接受 |
-| ccr13-direction-api-quality / review-ccr13-direction-api-quality | 6fd7d4747ebdf984d4511fbae7baaa9d08f89289 | fresh QUALITY clean STOP，已接受 |
-| toast-lifecycle-repair / toast-lifecycle-repair | 738fafd0147287248fede83d60e5a441b71c12bb | 作者66a8e5c STOP后root仅集成Git/ignored验证，组合已合main；G01 CLOSED |
-| resume-expression-compat / resume-expression-compat | 7fa420470acf2eff9c374578211f8d110aa7ef24 | 唯一domain原作者clean STOP，EC CLOSED |
-| ccr13-expression-compat-review / review-ccr13-expression-compat | 7083825cd6c5cb8d0eecc48449e6670d2a3ef4dc | 独立有限review clean STOP，已接受 |
-| release-demo-zh / release-demo-zh | 5bf8321553ea6c4d933f1f6a9520707c2bfdd59e | 视频制作链准备clean STOP，最终录屏NOT RECORDED，未合main |
+| resume-assembly-ai-ui / resume-assembly-ai-ui | 44babc4700efc3fc3e3a1534a78eed5a3dcb0013 | 原作者clean STOP，Task8已接受；root仅STOP后ignored验证/生成及正常服务，不写生产 |
+| ccr13-ai-ui-spec / review-ccr13-ai-ui-spec | be100b1707a1ef6e3d21e4c8aca4668d123fff52 | 独立SPEC clean STOP，已接受，A0/B01 |
+| ccr13-ai-ui-quality / review-ccr13-ai-ui-quality | abf5229539d910acdbda62a6fa8bf8432dfd8990 | 独立QUALITY clean STOP，已接受，新增A/B0 |
+| resume-assembly-api / resume-assembly-api | 2962e02b2ee8cc7549afefbc384a8d53569c0d4b | Task7原作者clean STOP/已接受 |
+| ccr13-direction-api-spec / review-ccr13-direction-api-spec | cc3c4def27bc722ce84b94a38451067764557acc | Task7独立SPEC STOP/已接受 |
+| ccr13-direction-api-quality / review-ccr13-direction-api-quality | 6fd7d4747ebdf984d4511fbae7baaa9d08f89289 | Task7独立QUALITY STOP/已接受 |
+| toast-lifecycle-repair / toast-lifecycle-repair | 738fafd0147287248fede83d60e5a441b71c12bb | 作者STOP后root组合Git/ignored验证；已合main/G01 CLOSED |
+| resume-expression-compat / resume-expression-compat | 7fa420470acf2eff9c374578211f8d110aa7ef24 | EC原作者STOP/CLOSED |
+| ccr13-expression-compat-review / review-ccr13-expression-compat | 7083825cd6c5cb8d0eecc48449e6670d2a3ef4dc | EC独立有限复核STOP/已接受 |
+| release-demo-zh / release-demo-zh | 5bf8321553ea6c4d933f1f6a9520707c2bfdd59e | 视频制作链准备STOP，最终视频未录/未合main |
 
-其他Tasks1–6/home/UX/QA所有历史精确树见Task7归档与实核receipt，均保持原状态，不复用历史树实施下一任务。10-09用户授权的23桌面过程树清理已完成，Git bundle/564证据保持；不自行删除dirty或独有证据。
+own真正main normal服务foreground77647/PID59356/parent17164、2026-10-12 14:12:01启动、3100、buildId Gg9mphgxaZYgIfBa4bSD9，源829/normal20，无E2E/mock开关，默认API空base为同源。此前候选52869/PID10384和main11043/PID46260均核自己身份后正常Ctrl-C停止，服务退出1非门禁失败。真实Fastify合成Provider helper foreground9595/PID55372、61198，仅接受合成Key/三model；API正式路由/防线真实执行，不是真实厂商。service身份见task8/main-browser-service.json。
 
-own正常main页面foreground11043，listener PID46260/parent10212/main next start -p3100 -H127.0.0.1、12:24:54启动，resumes HTTP200。旧40920/PID33568已核owner后正常Ctrl-C停止；服务退出1不是测试失败。当前正常build来自实际c073afab，20页，无E2E/mock开关；默认API空base为同源，不冒称默认4010。
+root私有CLI session ccr13-asset-root在task7/output/playwright/toast-flow，Chrome PID51608、当前主线合成组装Saved页。原UI恢复SHA3cf260...合成12基线覆盖0；候选和主线新增均独立合成版本，全部母版与原资产raw保持。未操作用户IAB/真实业务库。CLI035/036 native0，一预期资源502单列、无其他console错误。3100/4010归root串行服务安排；停止/切服务先核listener/CIM/own记录，不杀未知。清六代理/NO_PROXYloopback，不打印秘密环境。
 
-root私有CLI session ccr13-asset-root当前在新task7/output/playwright/toast-flow目录、Chrome PID51608、单tab3100/resumes。旧task6 session关闭，001会话不存在/007函数解析装置失败原件保持；经UI恢复SHA3cf260...合成12基线，覆盖0，测试叶子31cec752删除/Undo已恢复。最终console0errors/1既有CSS preload warning。未碰用户IAB数据。3100/4010由root串行占用，切服务先核listener/CIM/owner，不杀未知服务；清六代理/NO_PROXYloopback，不打印秘密环境。
+## 2. 批准产品与完成顺序
 
-## 2. 批准产品与依赖顺序
+唯一事实母版，不预存表达层；原母版+JD→AI→逐提案审核保留。新建命名→整卡勾选→可选方向→可选建议/AI表达→可选预览调整→成功自动保存独立Custom。无JD/AI/Key/网络原文路径可用，只方向0请求/0改写，建议主动采用才改checkbox。generated taskStates(kind assemblyTask)、稳定ID/CAS/immutable snapshot/固定source-snapshot-target作用域，资产/索引/task原子提交，取消真正abort保存TX。整份表达验证后自动保存，不回写母版；Key仅秘密入口/header，无raw响应/Key备份广播URL日志。
 
-唯一事实母版，不预存方向表达层。原母版+JD→AI→逐提案审核保留。新建命名→选择母版与整张经历/项目/技能等卡→可选方向→可选AI建议/表达→可选预览调整→整份成功自动保存独立Custom。无JD/AI/Key/网络的原文路径必须可用；仅填方向零请求、零改写；建议必须显式采用才改checkbox。
+Custom2.1与旧JD必填Variant并行，不伪造JD/provider/completeness；卡定位category/sectionId/itemId/custom RFC6901，允许hidden主动选择。独立资产编辑/search/rename/clone/archive/delete-undo/preview/PDF/backup/Application历史快照闭环，旧match/interview输入不扩。raw旧2.0备份先closed-set/hash/count/graph再normalize custom=[]，新2.1含旧2.0实体不批改旧version。
 
-正式Custom2.1与旧JD必填Variant并行，不伪造JD/provider/completeness。API13仅JSON两mode/AbortSignal/2.1，旧12/health/SSE2.0。generated ResumeAssemblyTask存原taskStates kind=assemblyTask，稳定task/result ID、CAS/immutable snapshot/来源-快照-目标作用域，资产/索引/task原子提交；取消必须中止正在保存TX。原AI响应/Key不进备份/广播/URL/log。
+Tasks1合同→2client/Mock→3domain→4local-data→5资产UI/PDF→6事实组装→7实际API→8可选AI界面现已全部独立验收/main接受。Task9只有现在可启动fresh独立测试作者；完整试用与最终交付尚未完成。
 
-卡定位category/sectionId/itemId、custom RFC6901索引，无全母版ID新限制。draft允许未完输入，成品完整且至少一非basics卡；主动选hidden成品可见。完整direction包含functionCategory/role，industry可选，部分输入仅ephemeral。独立后编辑/历史快照；三类库/search/rename/clone/archive/delete-undo/edit/preview/PDF/backup/Application闭环。Custom投递live引用与Variant互斥、独立customResumeSnapshot，旧T19快照枚举与旧match/interview输入不扩。
+## 3. 已关闭Tasks1–7，禁止重做
 
-raw旧2.0备份先closed-set/count/hash/graph再normalize custom=[]；新2.1可含旧2.0实体，不批改旧版本。顺序Tasks1合同→2client/Mock→3domain→4local-data→5资产UI/PDF→6facts UI→7真实API→8可选AI UI→9独立全QA，每项fresh作者/独立SPEC/QUALITY/root候选门禁→main合入/真正回归，后置不得抢跑。
+Tasks1–4正式冻结/生成/domain/事务/备份负例及有限变异已接受；精确主线门禁/refs在各INTEGRATION-REVIEW与Task7归档。Task5 rootba4b08d/main eeb68cc8、受测3d7380fe契约87.397s/check462.001s全0cache；Letter A01 c01396c固定measurementScale=1，真三视口A4=3/Letter=4/12title60facts、PDF/双tab/CAS/全备份字段已接受/CLOSED。Task6 root102706a/main bcb77b4、受测8f7c1ff契约81.552s/check432.078s全0cache；Undo96d3固定删除expectedRevision、独立真双tab赢家保持，三视口/7mixed卡/断网原文/键盘/同名独立ID/刷新编辑预览真PDF/UI全备份已接受/CLOSED。
 
-## 3. 已关闭Tasks1–6，不重做
+Task7 main2d6fafa2/受测c073afab契约107.4415137s0/check567.8745305s0/五phase0cache/Web56files582/domain295/local209/normal20。API作者2962/SPECcc3c/QUALITY6fd7均STOP，root37+75原件SHA与真实held/失败/取消/重入/双Key/Signal/admission1并发隔离验证，严重防线撤除502→200真实red。共享admission25dfbed raw-close仅aborted且reply close回收/CLOSED；EC两个完整分句canonical修复f42ed7c+独立26主题/includes变异签约职责red/CLOSED；Toast addccb05仅14行Map/cleanup+作者10/root原五同断言/真UI删除两秒Undo/全业务raw保持/G01 CLOSED。首main1c22未处理Toast错误log d866...与全部首红保全，不伪造首门禁PASS。最终Task7报告/证据task7/main-acceptance-receipt.json，停止深审。
 
-Task1正式freeze df05f705、contracts a289；Task2 root46ae31e/main受测ce982876 contracts79.786s/check514.940s；Task3 rootfaa7f93/main922d950 contracts86.246s/check525.070s；Task4 rootc5d49a9/main8a9ba493 contracts78.122s/check429.335s。所有五phase0 cached；身份/旧版本/事务/备份/负例与有限变异已独立接受，报告及原件见相应INTEGRATION-REVIEW/Task7归档。
+原全QA/homegoal COMPLETE，旧181=180普通PASS+T21a预期失败1，0unexpected/skip/flaky；T19/T28、QA1 A01–A10/B01/B02、首页33/真实旧流程已关闭。本次只做新功能和直接最终回归，旧T21a/ARCH-SSE-01既定B单列，不冒称普通PASS。用户已忘记旧人工bug清单，不再等待/索取。
 
-Task5 rootba4b08d、作者83afeb9/SPEC6a1a73a/QUALITYb05dff2，main eeb68cc8/受测3d7380fe contracts87.397s/check462.001s全0cache。Letter A01生产c01396c只固定measurementScale=1，真实三视口A4=3/Letter=4/12title60facts完整、两真PDF/双tab导出CAS/UI ZIP全实体比对及实际main已接受，A01 CLOSED。
+## 4. Task8最终接受 / CLOSED
 
-Task6 root102706a、作者5afc2da/SPECc5a90be/QUALITY61c52f，main bcb77b4/受测8f7c1ff contracts81.552s/check432.078s全0cache/normal20。Undo A01生产96d3固定删除时expectedRevision，独立真双tab新字段/newlink赢家保持；真实三视口/7mixed卡/键盘/同名独立ID/无Key断网原文保存-刷新-编辑-预览-真PDF/UI ZIP全原实体比较已接受，A01 CLOSED。详情对应两集成报告，不重启已闭深审。
+作者fac601eb生产/922dcd0受测/终44b，仅三个assemble生产、三个新测试、报告七path，禁区和旧assert/锁零diff，1874受测文件source物理零漂移/88原件rootSHA一致。作者Web59files621=旧582+新39、lint/typecheck/test/normal build0，不代替独立证据。
 
-原全QA/homegoal COMPLETE，旧181=180普通PASS+T21a预期失败1，0unexpected/skip/flaky；T19/T28、QA1 A01–A10/B01/B02、旧真实流程、三视口/15模板/PDF/性能、首页33有限已关闭。后续只做新功能及直接最终回归，原T21a/ARCH-SSE-01既定B单列，不冒称普通PASS。
+独立SPEC受测95860fed→report be100b1，8主题11cases真实组件/runner/client/domain/gateway符合：facts/只方向0网络、建议明确采用、错mode/未知定位拒绝、work3→snapshot0正式start→validate→commit、网络/截断保持输入/持续retry、来源更新明确choice后同身份save retry、captured Key仅header。Web四gate0/621/normal20；root完整probe/报告并独立33原件SHA一致。
 
-## 4. Task7最终接受，登记项CLOSED
+独立QUALITY受测ab3928a→report abf5229，22有限新probe符合：token/fetch/body/validation迟到、换输入/来源/取消/新run/方向切回均旧身份无写；真实三表写完beforeCommit尚未release时同步abort，native readonly证实asset/index零行/task未completed/commit；严重后项职责整批拒绝；真实TX quota回滚/恢复同request/result、成功后人工编辑+重复completed commit不覆盖。现有4files22/typecheck0另列；root完整probe/报告与28原件SHA一致，不虚计44独立案例。
 
-作者2962e02（受测877bbc4）/SPECcc3c4def/QUALITY6fd7d474均独立clean STOP；root完整源码/报告/18+20有限主题/真实HTTP/变异已读，37+75原件SHA独立一致。新A/B0，停止本阶段深审。正式API13两mode与框架/校验/media/body/admission/rate/shutdown错误2.1，旧12/health2.0；完整targets/证据/严重事实整批拒绝、最多一次有界结构修复仍再校验。两Key/model/body/Signal并发隔离，完成后不误abort。
+root精确44b候选契约84.3001662s0/check621.2458322s0/summary0，五phase9/16/17/9/8全部0cache；log SHA546e3e422d2430660c885a32ea3890ae11fcd5cb96dd9059dfcd67dc9bb6aa21 / 42235391c0182de3af499f66b4a3fb4a8d48a0f068badb156f08faf7de7be809。实际CLI032/034正阴性0/三视口截图已读，所有母版旧Custom raw保持。
 
-共享admission首红：limit1/Provider held时旧API02与新API13第二200/maxActive2；唯一生产25dfbed将raw close释放限于aborted并监听reply close，保留幂等onResponse。独立旧/新真实HTTP held/失败/取消/重入、Signal/监听清理、maxActive1均符合。生成类型接线仅API package一行/lock三行，Docker只两COPY和deploy --legacy；隔离冷输入install/build/deploy与实际bundle短HTTP已成功，真实Docker/Linux/SIGTERM NOT RUN。
+root PASS/REVIEWED后main no-ff65f11a2，first-parent恰六source/报告、source对44b零diff/a289。真正受测main829c0f9：契约74.2585429s0/check466.1296602s0/summary0，五phase9/16/17/9/8全成功/0cache/Web621/domain295/local209/normal20，无unhandled/HEAD稳定clean。raw SHA762cbcceabd3a3adb080cb19f1a272f84d31dfb77a2d4a9164073833062e673a / 979fb96702a78b091495d1e7d77e42918092f958488302693af38740092cbcd2 root重算一致。
 
-EC-A01两正常表达API200但domain拒绝的首红保全；生产f42ed7c仅完整分句两个等式canonical。独立26有限正反控及把===改includes后同签约职责真实接受/断言red，root31+33 SHA一致；候选7083825 contracts150.406s/check503.141s全0cache。domain实际source47f020d7...保持，原普通对接客户→沟通客户旧拒绝不变，不是通用NL保证。
+同实际main normal服务CLI035/036原完整断言重放0：入口新建/建筑互联网母版选互联网/只方向真正断网facts0请求与逐字原文、真实建议两200展示忽略不改checkbox/明确采用才变、实际rewrite200整份自动保存/原work1→snapshot0/同IDreload、三视口无横溢/母版已有Custom raw全等。严重签约职责实际502整批拒绝，延迟实际请求取消/改名迟到0资产/Saved/当前名称保持，主动facts恢复0AI；一预期资源502明确单列。主线保存IDs fe5cdb1e、49339ae6、5388466b，完整在原件。
 
-main首1c22eb6 contracts88.661s0/check291.656s1：Web55/572虽然绿，旧Toast定时器JSDOM teardown后window-not-defined未处理1。首log d866...保持，EC未因测试断言绿提前关闭。root自己实际组件五主题首3红/2绿；独立Toast作者addccb05仅14行句柄Map/cleanup，10自有test e732f1a首5红→10绿，报告66a8e5c；root44 SHA一致、自己原5assert实际绿。Toast保持interface/ARIA/max4/默认4s动作8s/0持久及回调顺序。
+最终Task8 PASS/REVIEWED/MERGED/MAIN GATES PASSED、A0、STOP深审。非阻断B01登记：assembly-ai专用client未接现有reportingFetch，F14全局API状态可能不随API13变化，本页持久错误/retry已实证正常；未来原责任人接线时保持captured Key隔离，本次不阻塞/不扩修。报告CCR13-AI-UI-INTEGRATION-REVIEW.md，两独立报告原字节复制main留档。全部root证据temp/resume-assembly-main/task8、真实CLI task7/output/playwright/toast-flow；各自装置首失败保全/只修helper/同业务断言绿，无生产返修或预算弱化。有限T8实证不冒称完整AS/真实付费厂商。
 
-root组合停止Toast树738fafd，API/锁对2962、domain对7fa、Web对66a各零diff；完整候选contracts82.783s/check658.649s/summary0，五phase9/16/17/9/8全0cached，自己3 actualHTTP→domain与5Toast再绿。候选PASS/REVIEWED后main no-ff merge2d6fafa2，first-parent21源/四报告、对候选source零diff；offline frozen install0，无锁漂移。
+## 5. 唯一下一阶段 / Task9与交付
 
-真正受测main c073afab：contracts107.4415137s0/check567.8745305s0/summary0；五phase9/16/17/9/8全成功/0cache，Web56files582/domain16files295/local24files209/normal20，无Vitest unhandled。log SHA337d66e91fae841209e50913fd9f8be74a634272a221c16bc678b8bc882dca0f / 98c7a97dfe73a5e633edd9c1baf1e39bfc8ff74b4fa79150ef76c1f795a91544，root重算一致。HEAD稳定/clean/a289保持。
+Task9 fresh独立测试作者尚未派工。完整AS01–20和旧181及新增全套：真实UI/原生IDB/HTTP/PDF、建筑互联网/hidden/custom/work3过滤、技术/销售表达差异与事实保持/零母版写；严重事实/证据/越界整批拒绝，取消/网络/截断/输入变化迟到零写；单份稳定ID/真正TX回滚恢复、来源更新/删依赖/多tab CAS；V1/raw2.0与新2.1全字段/closed-set/hash/checksum/merge/replace/投递历史；三视口键盘axe/reducedmotion、十五模板多页中英A4Letter真实文本可提取PDF/预算；旧JD逐提案/T19/T28直接回归。仅新增自己的resume-assembly测试/报告/ignored证据，不修生产/改旧assert/配置/锁。1worker/retry0/default60s，正确build:e2e，端口3100/4010由root授权交接，不抢占/杀他人。
 
-同实际main独立3 actualport0 HTTP→domain prepare/apply/build：技术/销售200/正式完整Custom草稿、work3→snapshot0/来源facts与母版全同；合法首+非法签约职责后项整体502/noasset，prompt不带Key或未选sentinel/native0。root原Toast5assert真实main全部0/92ms。独立真实浏览器restore通知manual关闭/叶子Custom删除-两秒Undo-整个业务正文与来源保持/全部母版其他Custom raw不变/动作通知消失/reload仍在/console0errors符合；这是有限直接回归，不冒称完整AS或真实厂商。
+作者有限A/B清单，产品真A交对应独立生产作者；测试作者保持真断言不自裁/自修。root审测试源码/原件与少量独立阴性，候选通过才合main；最终实际main串行contracts→五phase0cache→正确build:e2e完整181+新增browser→最终normal build/clean，0unexpected/skip/flaky、T21a expected单列。此门槛到达才LOCAL TRIAL READY。
 
-证据main temp/resume-assembly-main/task7/{combined-candidate-gates,combined-main-gates,cross-chain-*.json,main-acceptance-receipt.json,output/playwright/toast-flow}与temp/toast-lifecycle。最终Task7 PASS/REVIEWED/MERGED/MAIN GATES PASSED；EC-A01/G01/共享admission CLOSED。精确报告CCR13-DIRECTION-API-INTEGRATION-REVIEW.md及EC/G01集成报告；不把历史过程OPEN当当前状态。
+视频准备5bf8321仅10 docs/demo-video/scripts/demo-video源、root已完整审三脚本/镜头/口播、真实16.7s1080p H264/AAC水印链验证样片SHA769109e0...全decode0，127s离线中文26字幕备齐；最终placeholder守卫root真red/无输出。CLI真实capture预演51.77s/1920x1080/30fps VP8，SHAed9a32b1.../全decode0/真实首尾读，仅制作链预演。最终Tasks7–9全部接受后录真实功能镜头，明确合成资料/合成Provider，合成中文可播放MP4并核音画字幕/全decode；不拿网页deck/静态样片冒充最终视频。未录最终、未合main/未push/部署/Release。
 
-## 5. 下一步Task8、Task9和视频
+全部完成后已授权普通GitHub push与实际视频交付，现场核远端一致，不再问同批许可。真实付费厂商/Key、Docker/Linux/rootfs/SIGTERM、人工打印/读屏、外部站点/HTTPS等NOT RUN不冒称公开发布。
 
-Task8已从最新clean已接受main b289b303创建fresh第51树resume-assembly-ai-ui/独占codex/resume-assembly-ai-ui，managed操作256184fe-3b1c-4e23-920b-db8b271633d9 completed/已附，root现场核clean/branch/HEAD/a289；正式提示词CCR13-AI-UI-IMPLEMENTATION-PROMPT.md已ASSIGNED。只写assemble组件/runner/建议表达区和新增自有test/报告，API/domain/local-data/contracts/client/锁/旧assert/主持文件只读。使用既有startAssemblyRequest→validateAssemblyTask→commitAssemblyTask正式边界；事实入口明确method facts、零请求。建议不auto-select/仅主动采用；rewrite选中snapshot与固定targets/IDs、整份验证后自动保存；输入/取消/离开/新run同步abort保存TX，迟到零写/UI不Saved；错误保持输入/持久retry与主动原文，不自动假成功；保存retry稳定ID与重新AI区分；Key请求级秘密入口/header，禁止日志/备份/URL/广播。创建时前两次detached branch空stdout调用Trim的PS装置失败在建分支之前即停、无Git写入；改用git symbolic-ref native身份守卫后成功，不算生产红。
+## 6. 档案与历史边界
 
-Task8作者clean候选→fresh独立SPEC→fresh QUALITY→root有限实际HTTP/UI/三视口/门禁→真正main接受。Task9仅之后fresh独立测试作者，新ASspec/report，不修或裁决自己的生产。完整AS01–20、旧181及新增、三视口/键盘/axe/reducedmotion、15模板真实多页中英A4Letter可提取PDF/预算、故障原子回滚/恢复/多tab/版本备份/投递快照/旧JD逐提案/T19/T28直接回归；先正确build:e2e，1worker/retry0/原60s，无skip/xfail/预算弱化。root实际main串行contracts→五phase0cache→build:e2e全套browser→最终normal build/clean，0unexpected/skip/flaky，T21a预期失败单列。
+Task8接受前canonical逐字节归档INTEGRATION-STATE-ARCHIVE-2026-10-12-CCR13-TASK8.md，SHA27b534dccd4c1bbc0e290672fd8e0baa642529db31b063bd3d55402baba2fe38。Task7 archive SHA1d7e8a57...、Task6 de266b4d...、Task5 d3447575...及更早保持；历史OPEN不作当前裁决。当前Git/本文/最终集成报告优先，不整批重读历史。
 
-Task8作者已实际启动并实核本树b289b303 clean，完整正式任务和边界已读，正在准备真实runner/组件首红。既有runtime全局active config可能fallback，作者仅在授权assemble helper创建捕获config ID/updatedAt的正式client，等待Key前后核masked身份；只调用现有秘密入口，不改上游runtime/client。root确认该接线在既定写域内，要求配置变化旧run失效且不fallback另一Key；不是生产验收。目前没有源码交付或上游缺口。
-
-最新Task8树仍HEAD b289b303但五授权源码/新增test路径WIP，未提交即IN PROGRESS，不当交付。作者报告runner19首红/组件4首红已保全，新runner19+原7实际26绿，root看过原绿色log，未做候选裁决；含技术/销售/work3→snapshot0/正式domain拒虚构/迟到及TX取消/同ID重试。自有fixture误用旧proposal字段装置失败、原captured source断言抓到初版清confirm revision生产回归均保全；作者已按原断言修生产，组件/请求级配置绑定尚在收口，旧assert/上游不改。独立复核待clean候选，不因作者绿提前放行。
-
-root仅在main ignored temp/resume-assembly-main/task8准备实际Fastify合成Provider浏览器验证装置，不写T8生产/旧assert。独立helper只允许合成Key/三个测试model、API13正式两mode，真实API保护仍执行；准备性三HTTP用冻结正式fixtures验证建议200/表达200/严重签约职责追加502/版本2.1均native0，端口0已关闭，未启动长期服务或作T8 UI验收。首装置把ProviderRequest的call.provider.model写成call.model导致500!=200，原helper/driver/log/exit1保持；只修自己helper的正式字段取法，同断言attempt2 native0、JSON/日志原件完整，不登记成产品A或重开Task7深审。当前browser-qa-provider.mjs可在root后续有限浏览器测试时用，不连接真实厂商。
-
-视频准备5bf8321仅10 docs/demo-video/scripts/demo-video路径STOP，root已完整审三脚本/镜头/中文口播，真实16.7s1080p/H264+AAC样片SHA769109e0...已完整decode0/首尾视觉清晰，127s离线中文口播26字幕备齐；样片有“制作链验证·非最终发布”水印，最终实际功能录屏NOT RECORDED，未完整听感验收/未合main。最终占位守卫root真实native1且无创建输出，不能交假页面视频。Tasks7–9全部接受后再真实录屏、合成可播放中文MP4/解码/画面字幕音频核对；合成数据/合成Provider明确标注，不展示真实Key或虚构能力。
-
-root已核本机CLI实际支持video-start/stop/size/fps，并用独立私有浏览器录了真正main0751fd3（源码同受测c073）库页→首页的51.77秒链路预演：实际VP8/WebM 1920x1080/30fps/5,805,448字节、SHAed9a32b145a1b93169d3559aaa1f181ea056be1b96c8386604b79fdc2c6fa6d5，全片decode0/首尾实际提取帧视觉已读、中文清晰/无假UI，root receipt temp/release-demo-review/browser-capture-preflight-receipt.json。CLI019–021真实录像native0、--size1920x1080 --fps30，后续用同能力录最终镜头；这仅制作链预演，不是最终Tasks8–9视频，也无音轨/听感/发布完成声明。
-
-到最终试用门槛后执行已授权普通GitHub push/远端身份核实并交实际中文视频；不再问同批许可，不自动部署/Release/上传。真实付费厂商/Key、Docker/Linux/rootfs/SIGTERM、人工扩展站点/HTTPS、读屏/人工打印及额外浏览器仍NOT RUN，不冒称公开发布。
-
-## 6. 历史边界与档案
-
-Codex断联用户确认仅10-12 09:15三次，现已稳定；脱敏日志与Clash代理选择同步支持auto_close_connection关联，触发者未归因。没有改配置/重启/清cache/登录重置，不再追查已停止症状。桌面launcher首页指向已改，但完整脚本启动NOT RUN，不将root foreground QA服务等同launcher验收。
-
-本次Task7接受前状态逐字节归档INTEGRATION-STATE-ARCHIVE-2026-10-12-CCR13-TASK7.md，SHA1d7e8a571e7767842c7d53cb4e858a3d3f09c82fdb7ca40fbaf7ec7516cecf87，main-acceptance-receipt记录字节一致；内含全部旧过程/权限/首失败/50树详情，历史OPEN不作为当前裁决。Task6归档SHAde266b4d...、Task5归档SHAd3447575...及更早档案保留，只为定向核证读取。当前Git/本文/对应最终集成报告优先。
-
-2026-10-12 Task8候选进展：root核作者44babc4 clean STOP/report-only终提交、六source路径/三个生产与三个新测试，受测922dcd0完整Web四门禁0/59files621；自有测试39不冒称独立复核。已完整读生产diff/交付报告，尚核原件。fresh第52树ccr13-ai-ui-spec已managed附，root由clean aae2b03创建独占codex/review-ccr13-ai-ui-spec并no-ff组合44b为95860fed，源码/锁/根配置零diff/a289保持，正式SPEC提示词ASSIGNED。现场全部52树HEAD/branch/status已核，只有三历史dirty保持，receipt temp/resume-assembly-main/task8/recovery-all52.json。当前Task8候选独立SPEC进行中→QUALITY→root实际浏览器/门禁；不重做已闭Tasks1–7。用户指出交付慢，root已收紧到有限关键风险/必需门禁，先使页面可试用，视频最终后置。
-
-Task8收口调度：root将互不依赖的有限SPEC/QUALITY并行同源复核，两者STOP及root关键行为/门禁齐全后才裁决。第53新managed ccr13-ai-ui-quality由clean893ba70独占codex/review-ccr13-ai-ui-quality，root组合ab3928a765d33da8329aebc7ed57242d7c3d1c85对作者44b source/锁零diff，正式QUALITY提示词ASSIGNED。作者已STOP，root仅接管其ignored验证/契约生成与全仓门禁，未改其生产；candidate门禁正在author44b，foreground95466，原件main temp/resume-assembly-main/task8/author-source-root-candidate-gates。root独立88件原件SHA/size全部一致、受测922dcd0到最终44b全部source零漂移，receipt author-artifacts-independent-check.json。审查和门禁并行不同树，无共写；用户页面main正常服务不变。
-
-Task8候选44babc4 root PASS/REVIEWED：独立SPEC be100b1/8主题11case和QUALITY abf5229/22case均clean STOP，root完整报告/探针源审与33+28 SHA一致；作者88原件一致，旧assert/禁区零漂移。root精确44b契约84.300s0/全仓621.246s0/五phase9/16/17/9/8全部0cached/正常20页/59files621，raw SHA546e3e...与422353...。实际独立浏览器CLI032正向0（断网原文/只方向0请求、建议明确采用、实际rewrite200整份自动保存/同IDreload/母版其他Custom raw零变/三视口）；CLI034阴性0（真实502严重职责整批拒绝、实际延迟请求取消/新名称迟到0写、主动facts恢复）。新增A0、非阻断B01 reportingFetch全局状态接线登记；不重开深审。精确集成报告CCR13-AI-UI-INTEGRATION-REVIEW.md。独立两报告已原字节复制main留档，受测refs与原树证据保持。当前own3100已由main11043正常停止后切为作者44b normal构建foreground52869/PID10384/parent45764，root actualFastify合成Provider61198 foreground9595/PID55372；私有浏览器在合成组装已保存页，无用户IAB改动。root自有装置首失败原件保全，不算产品红。待main合入与真正回归；Task9尚未启动、目标未完成。
-
-Task8 main已no-ff合入65f11a26314c049eede09ad8f5e89d6cb3d99929，first-parent六source/报告、source对受测44b零diff；MainGate即将串行contracts→全仓0cache，精确HEAD由gate receipt取本次主持docs提交后实际值，不按报告先猜。3100继续已接受候选52869保持页面可用，不在其树构建；main门禁在main独立目录，无同树并发。两独立review已STOP，Task9仍等待实际main接受。
+桌面23旧过程树清理已按用户授权完成，bundle/564证据保持，隐藏managed树证据不自行丢弃。Codex断联用户确认仅10-12 09:15三次，现稳定；Clash auto_close_connection关联未归因，未改配置/重启/清cache/登录，不继续追查。launcher首页已指向3103/普通API4012，但完整脚本启动NOT RUN；root3100 QA foreground不冒充launcher验收。

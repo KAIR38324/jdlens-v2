@@ -1,6 +1,6 @@
 # CCR-13 Task8：可选 AI 界面集成复审
 
-2026-10-12，集成负责人 `/root`。**精确候选44babc4700efc3fc3e3a1534a78eed5a3dcb0013：PASS / REVIEWED，已本地合main65f11a26314c049eede09ad8f5e89d6cb3d99929。实际main回归尚待执行；Task9完整AS矩阵与最终交付未完成。** 不把本阶段有限实证当作全项目试用完成。
+2026-10-12，集成负责人 `/root`。**精确候选44babc4700efc3fc3e3a1534a78eed5a3dcb0013：PASS / REVIEWED，已本地合main65f11a26314c049eede09ad8f5e89d6cb3d99929。实际main回归已通过，Task8 CLOSED；Task9完整AS矩阵与最终交付未完成。** 不把本阶段有限实证当作全项目试用完成。
 
 ## 身份与边界
 
@@ -34,3 +34,11 @@
 候选审查至此停止，不复审已闭Tasks1–7，不扩展词表/fuzz。下一步仅本地合main→真正main完整门禁/关键UI→Task9独立全验。GitHub push与真实中文视频仅在已授权最终交付阶段执行；真实付费厂商/Key、Docker/Linux/人工读屏/部署/Release未执行。
 
 主线合入：root在main/作者/两审查树clean与候选原件SHA再次一致后，no-ff合入44b为65f11a26314c049eede09ad8f5e89d6cb3d99929；first-parent恰六source加交付报告，main全部source/锁/根配置对候选44b零diff，a289保持。服务3100暂继续同已接受候选normal构建，让页面可用；真正main完整门禁结束后切回main normal服务并重放关键UI。
+
+## 真正main接受 / Task8 CLOSED
+
+实际受测main829c0f91734446ef49a99e0c9e519a90026959c8：contracts74.2585429s/native0，check466.1296602s/native0/summary0，五phase9/16/17/9/8全部成功/0cache、Web59files621/normal20，无unhandled，HEAD稳定/clean/source对44b零diff/a289保持。root重算raw SHA762cbcceabd3a3adb080cb19f1a272f84d31dfb77a2d4a9164073833062e673a / 979fb96702a78b091495d1e7d77e42918092f958488302693af38740092cbcd2一致。
+
+root先核候选服务PID10384/创建时间/parent与自己记录相同，再正常Ctrl-C停止52869，切回真正main normal构建服务77647/PID59356/parent17164、14:12:01启动、buildId Gg9mphgxaZYgIfBa4bSD9。实际CLI035/036原完整正向/阴性断言在同829 main normal服务重放native0：断网facts与只方向0请求、建议两200且明确采用、rewrite200整份自动保存/同IDreload/所有母版旧Custom零变、三视口；严重职责502整体拒绝、实际延迟取消/改名迟到0写、主动原文恢复facts零AI，当前输入保持。保存ID分别fe5cdb1e、49339ae6、5388466b，完整IDs见CLI原件。预期资源502单列，无其他console错误，不冒称完整AS/真实厂商。
+
+Task8最终PASS / REVIEWED / MERGED / MAIN GATES PASSED；A0，B01后续质量待办，停止本阶段审查。Task9现在可由fresh独立测试作者启动；目标仍ACTIVE，须完整AS与最终主线回归/已授权GitHub推送和真实中文视频实际完成后再结束。
