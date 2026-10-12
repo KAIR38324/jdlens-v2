@@ -16,11 +16,12 @@
 
 main最新生产merge2d6fafa2da185a7ade78226d962e93b5c839ea56（API/Toast组合738fafd）；之前EC domain merge28a18a6保持。真正受测main c073afab14e247c505ec77b3b12665a5d588d5e3，完整门禁及关键行为已接受。随后主持docs HEAD以实时Git为准，docs提交不构成源漂移。main clean、所有apps/packages/scripts/锁/根配置对738fafd零diff。
 
-隐藏树统一C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2，当前51树。2026-10-12T04:05:49Z全核原50树branch/HEAD/status与remote，仅三历史dirty原样保持，receipt temp/resume-assembly-main/task7/recovery-worktrees-combined.json。第51新Task8树2026-10-12T04:44:02Z单独实核clean b289b303/独占分支/冻结身份，receipt temp/resume-assembly-main/task8/worktree-dispatch-receipt.json。旧dirty：pre-uat-qa/e6020c9原privacy.spec及报告两tracked；rs3-review detached341dac0原untracked PDF probe；uat-a01-review detached56da57f原两个probe，禁止reset/stash/清理。
+隐藏树统一C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2，当前52树。2026-10-12T04:05:49Z全核原50树branch/HEAD/status与remote，仅三历史dirty原样保持，receipt temp/resume-assembly-main/task7/recovery-worktrees-combined.json。第51新Task8树2026-10-12T04:44:02Z单独实核clean b289b303/独占分支/冻结身份，receipt temp/resume-assembly-main/task8/worktree-dispatch-receipt.json。旧dirty：pre-uat-qa/e6020c9原privacy.spec及报告两tracked；rs3-review detached341dac0原untracked PDF probe；uat-a01-review detached56da57f原两个probe，禁止reset/stash/清理。
 
 | 树 / 分支codex后缀 | 精确候选HEAD | 状态 |
 | --- | --- | --- |
-| resume-assembly-ai-ui / resume-assembly-ai-ui | 起点b289b303ea41f2e8376380b80cca04d1461e683c | Task8 fresh唯一生产作者/root/resume_assembly_ai_ui_author，已正式派工，尚无候选 |
+| resume-assembly-ai-ui / resume-assembly-ai-ui | 44babc4700efc3fc3e3a1534a78eed5a3dcb0013 | Task8原作者clean STOP，源码922dcd0受测，Web59files621/四门禁0；仅候选，未合main |
+| ccr13-ai-ui-spec / review-ccr13-ai-ui-spec | 95860fedf1b6a0f1841714c799a4dca084073ed4 | fresh独立SPEC ASSIGNED，source对44b零diff，未裁决 |
 | resume-assembly-api / resume-assembly-api | 2962e02b2ee8cc7549afefbc384a8d53569c0d4b | API原作者clean STOP，Task7已接受 |
 | ccr13-direction-api-spec / review-ccr13-direction-api-spec | cc3c4def27bc722ce84b94a38451067764557acc | 独立SPEC clean STOP，已接受 |
 | ccr13-direction-api-quality / review-ccr13-direction-api-quality | 6fd7d4747ebdf984d4511fbae7baaa9d08f89289 | fresh QUALITY clean STOP，已接受 |
@@ -96,3 +97,5 @@ root已核本机CLI实际支持video-start/stop/size/fps，并用独立私有浏
 Codex断联用户确认仅10-12 09:15三次，现已稳定；脱敏日志与Clash代理选择同步支持auto_close_connection关联，触发者未归因。没有改配置/重启/清cache/登录重置，不再追查已停止症状。桌面launcher首页指向已改，但完整脚本启动NOT RUN，不将root foreground QA服务等同launcher验收。
 
 本次Task7接受前状态逐字节归档INTEGRATION-STATE-ARCHIVE-2026-10-12-CCR13-TASK7.md，SHA1d7e8a571e7767842c7d53cb4e858a3d3f09c82fdb7ca40fbaf7ec7516cecf87，main-acceptance-receipt记录字节一致；内含全部旧过程/权限/首失败/50树详情，历史OPEN不作为当前裁决。Task6归档SHAde266b4d...、Task5归档SHAd3447575...及更早档案保留，只为定向核证读取。当前Git/本文/对应最终集成报告优先。
+
+2026-10-12 Task8候选进展：root核作者44babc4 clean STOP/report-only终提交、六source路径/三个生产与三个新测试，受测922dcd0完整Web四门禁0/59files621；自有测试39不冒称独立复核。已完整读生产diff/交付报告，尚核原件。fresh第52树ccr13-ai-ui-spec已managed附，root由clean aae2b03创建独占codex/review-ccr13-ai-ui-spec并no-ff组合44b为95860fed，源码/锁/根配置零diff/a289保持，正式SPEC提示词ASSIGNED。现场全部52树HEAD/branch/status已核，只有三历史dirty保持，receipt temp/resume-assembly-main/task8/recovery-all52.json。当前Task8候选独立SPEC进行中→QUALITY→root实际浏览器/门禁；不重做已闭Tasks1–7。用户指出交付慢，root已收紧到有限关键风险/必需门禁，先使页面可试用，视频最终后置。
