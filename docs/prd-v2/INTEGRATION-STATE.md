@@ -16,7 +16,7 @@
 
 主仓 C:/Users/KAIR/Desktop/JDLENS-V2/main。Task6 clean no-ff merge bcb77b416227d1732bbb85d2c4ffcc3571ad697d；实际受测 main8f7c1ff2040452c0e73cd2f326e587d746683f36。随后仅主持docs至a858b6a，正常build仍该受测源，对最终候选102706a/作者5afc源码零diff；真正页面和最终ZIP已接受。最新精确HEAD以Git为准，不能把docs parent当代码漂移。
 
-隐藏树统一 C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2；当前47树。2026-10-12T01:35:24Z完整核main269075d clean、worktree-list/branch-vv/remote及全部44树各branch/HEAD/status，仅三历史dirty原样保留，其余clean，完整实证temp/resume-assembly-main/task7/recovery-worktrees.json。新managed Task7树创建操作542d9357-f0fb-4d2b-9d32-401834941f03 completed/已附本chat，初为detached269075d；root现场确认clean及分支不存在后明确创建codex/resume-assembly-api，源码起点仍269075d，派给fresh作者/root/resume_assembly_api_author，尚无候选或集成结论。
+隐藏树统一 C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2；当前48树。2026-10-12T01:35:24Z完整核main269075d clean、worktree-list/branch-vv/remote及全部44树各branch/HEAD/status，仅三历史dirty原样保留，其余clean，完整实证temp/resume-assembly-main/task7/recovery-worktrees.json。新managed Task7树创建操作542d9357-f0fb-4d2b-9d32-401834941f03 completed/已附本chat，初为detached269075d；root现场确认clean及分支不存在后明确创建codex/resume-assembly-api，源码起点仍269075d，派给fresh作者/root/resume_assembly_api_author，尚无候选或集成结论。
 
 | 树 | 分支后缀 / HEAD | owner状态 |
 | --- | --- | --- |
@@ -108,6 +108,8 @@ API唯一lock接线追加：本树pnpm install --lockfile-only --offline因本�
 EC-A01最新：原domain作者clean候选7fa420470acf2eff9c374578211f8d110aa7ef24（生产f42ed7c、自有test950a548、报告7fa4204）STOP，root现场核全部三文件diff/报告/receipt，旧源范围保持；作者四domain gate0、295/16files、两个正控首red→19绿、完整句副本实际3failed/16passed/native1，first装置0test单列。root在fresh独立review树clean ec3181d本地组合为5faca6829a0e5bc6596d45ba3b83c2e105445ade，apps/packages/锁对作者零source diff，正式派fresh reviewer/root/expression_compat_review，只报告/ignored探针，独立有限阴性及四gate后clean停写。当前仅候选/REVIEW IN PROGRESS，尚未主线合并或关闭EC。
 
 视频准备作者clean候选5bf8321553ea6c4d933f1f6a9520707c2bfdd59e STOP，仅docs/demo-video/scripts/demo-video 10路径；16.7秒1080p/H264+AAC样片与127秒离线中文口播/26字幕已作者验证，最终录屏NOT RECORDED。root已读事实镜头表并视觉读早期v2单帧，尚未独立完整审脚本/最终v3样片、听感或合main，不冒称最终视频交付。
+
+最新视频root已完整读三脚本/render212/synthesize63/verify68、制作说明71、口播JSON与事实镜头，暂未记录独立运行/最终v3全片听感；保留准备候选不提前合成假最终。Task7作者同隔离Docker cold inputs install/build0，现deploy因新增workspace依赖ERR_PNPM_DEPLOY_NONINJECTED_WORKSPACE1保全；root授权仅Docker该deploy命令加--legacy，不动全局inject/锁，须真实bundle短inject核必要输入，不冒称Docker/Linux0。另第48树ccr13-direction-api-spec（managed f872cba1-456f-42e9-a83c-56d6881c6bcb completed/已附）从main343c5c21b793753271e39adec5e23d2d4f6b637c创建，当前仅准备待API clean候选，未派审或裁决。
 ## 6. 当前QA运行与已关闭事项
 
 - 当前root主仓正常QA foreground session83850（重启日志server-main-resume.log，Ready935ms）用于已接受Task6及用户本地试用；启动前确认3100无listener，受测build8f7及当前source相等。旧57582/7752和root91191/50352已不live/已停止，不复用过期句柄。CLI sessionccr13-asset-root重新打开私有QA4484，四tab为旧缺失页/新事实saved/新预览/data，合成12基线加新Custom，最终UI备份已保存；不称为桌面launcher验收。后续切服务先核真实port/CIM和owner，只由root串行3100/4010，不杀其他服务。
