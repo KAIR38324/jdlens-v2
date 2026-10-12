@@ -16,10 +16,11 @@
 
 主仓 C:/Users/KAIR/Desktop/JDLENS-V2/main。Task6 clean no-ff merge bcb77b416227d1732bbb85d2c4ffcc3571ad697d；实际受测 main8f7c1ff2040452c0e73cd2f326e587d746683f36。随后仅主持docs至a858b6a，正常build仍该受测源，对最终候选102706a/作者5afc源码零diff；真正页面和最终ZIP已接受。最新精确HEAD以Git为准，不能把docs parent当代码漂移。
 
-隐藏树统一 C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2；当前46树。2026-10-12T01:35:24Z完整核main269075d clean、worktree-list/branch-vv/remote及全部44树各branch/HEAD/status，仅三历史dirty原样保留，其余clean，完整实证temp/resume-assembly-main/task7/recovery-worktrees.json。新managed Task7树创建操作542d9357-f0fb-4d2b-9d32-401834941f03 completed/已附本chat，初为detached269075d；root现场确认clean及分支不存在后明确创建codex/resume-assembly-api，源码起点仍269075d，派给fresh作者/root/resume_assembly_api_author，尚无候选或集成结论。
+隐藏树统一 C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2；当前47树。2026-10-12T01:35:24Z完整核main269075d clean、worktree-list/branch-vv/remote及全部44树各branch/HEAD/status，仅三历史dirty原样保留，其余clean，完整实证temp/resume-assembly-main/task7/recovery-worktrees.json。新managed Task7树创建操作542d9357-f0fb-4d2b-9d32-401834941f03 completed/已附本chat，初为detached269075d；root现场确认clean及分支不存在后明确创建codex/resume-assembly-api，源码起点仍269075d，派给fresh作者/root/resume_assembly_api_author，尚无候选或集成结论。
 
 | 树 | 分支后缀 / HEAD | owner状态 |
 | --- | --- | --- |
+| ccr13-expression-compat-review | review-ccr13-expression-compat / ec3181d96dfa2492556ec4f7f6cb05082c27976b | 新fresh独立审查准备树，等待EC-A01 clean候选再组合/正式派工；无生产修复/候选裁决，root只管理Git，后续reviewer独占 |
 | resume-expression-compat | resume-expression-compat / 5c738767db96f16fd75c4dda4be5584f31085e63 | fresh上游domain生产作者/root/resume_expression_compat_author；Task7 EC-A01两普通等义句误杀已main源独立red，最小修复/独立复审，不重启Task3、不私改旧断言或API树 |
 | release-demo-zh | release-demo-zh / 9c89dc54fc1f556fd216fd0d6c0e34d90d3f7298 | fresh视频准备作者/root/release_demo_zh_author；独占docs/demo-video与scripts/demo-video，当前只准备中文文案/制作链，等Tasks7–9接受后真实录屏和最终MP4，不操作用户浏览器或生产 |
 | resume-assembly-api | resume-assembly-api / 269075de15a5a646143dcdbcd57bf17be498d233 | Task7 fresh作者/root/resume_assembly_api_author，ASSIGNED；独占apps/api及自有交付报告，须安装冻结依赖，完成clean候选停写，不自裁/合并/推送 |
@@ -101,6 +102,8 @@ Task8可选AI建议必须主动采用、无AI仍原文生成、整份校验和�
 Task7新增登记EC-A01：API作者正式Schema请求/结果均合法的销售“对接企业客户需求。”→“沟通企业客户需求。”与技术“使用 TypeScript 维护批处理。”→“用 TypeScript 进行批处理维护。”，真实API13当前200却真实applyAssemblyRewrite拒fact-change。root全文读同work3映射探针/输出/native0，并在main5c73876生产源独立两项assertion red/native1（main-native-red结果两unsupported-expression）；first missing dist装置没有执行行为，原件保全，不算red。这个实际端到端拒绝登记A，不能沿Task3 B01免验收。创建第46树resume-expression-compat，managed操作c932bd5b-e1ea-4859-8eaf-341422c6da8a completed/已附，clean5c73876确认后创建codex/resume-expression-compat，派fresh唯一生产作者/root/resume_expression_compat_author；只修两有限有界等义表达及直接反控，不宽松去词/词袋，不动旧assert/上游契约/API作者树。候选须独立复审、root有限阴性和主线门禁后先合，再组合API作者复核；EC-A01关闭前不Task8。
 
 API唯一lock接线追加：本树pnpm install --lockfile-only --offline因本机fastify@5.12.5 metadata缺失exit1、无锁漂移，raw保全。root核现apps/extension同workspace link条目后授权仅API importer准确手工三行，随后offline frozen安装及cold type/build校验，不变其他锁内容/版本，不绕审批拒绝。
+
+2026-10-12新增第47树ccr13-expression-compat-review（managed操作6456d55f-0d79-4c7e-ac0b-f00e441fe9ed completed/已附），root核clean ec3181d后创建codex/review-ccr13-expression-compat，当前仅准备等待EC clean候选，不将未提交源作为交付。API作者接线独立bec2a33b44470ea3947b400af12996faa474c56a现场只有package一行/lock三行，cold冻结安装/type/build成功作者实证；其他API生产仍未提交。root读容器build当前缺新client manifest/source，授权仅apps/api/Dockerfile两必要COPY单独接线提交，相关冷输入证明但真实Docker仍NOT RUN。API作者对照正式Accept const将新API自有SSE-accept200改为JSON正控/SSE400反控，旧12及旧assert不动，完成后重核受影响门禁。
 ## 6. 当前QA运行与已关闭事项
 
 - 当前root主仓正常QA foreground session83850（重启日志server-main-resume.log，Ready935ms）用于已接受Task6及用户本地试用；启动前确认3100无listener，受测build8f7及当前source相等。旧57582/7752和root91191/50352已不live/已停止，不复用过期句柄。CLI sessionccr13-asset-root重新打开私有QA4484，四tab为旧缺失页/新事实saved/新预览/data，合成12基线加新Custom，最终UI备份已保存；不称为桌面launcher验收。后续切服务先核真实port/CIM和owner，只由root串行3100/4010，不杀其他服务。

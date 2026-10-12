@@ -12,6 +12,8 @@
 
 2026-10-12 root窄接线授权：作者已实证API现rootDir=src与相对generated type import导致TS6059；允许apps/api/package.json新增唯一dependencies条目`@jdlens/contract-client: workspace:*`，本树`pnpm install --lockfile-only --offline`使pnpm-lock.yaml仅apps/api importer增加此一link条目。其他importer/packages/snapshots/版本与根配置保持逐字，异常漂移先报root。只从正式包导入type，不引入浏览器client运行时；首类型red保全并实证cold API typecheck/build。接线单独Conventional commit，作者不自裁，独立复审必须核准这一个例外。此授权取代上述锁默认禁区的这一项，不扩大其他写域。
 
+root追加同一依赖的容器输入接线：apps/api/Dockerfile安装前COPY packages/contract-client/package.json、build前COPY packages/contract-client完整包；当前只有api与contracts输入会缺新workspace依赖/类型源。仅这两个必要COPY，镜像版本/runtime非root/tmpfs/contract路径/CMD保持，不碰其他配置；独立build(api)提交，冷输入/相关静态回归实证，真实Docker/Linux仍NOT RUN。offline lockfile-only因本机metadata缺fastify5.12.5 exit1原件保全后，已授权准确手工API importer一link条目并offline frozen实证，不升级其他版本。
+
 1. 真实Fastify injection +请求级Provider stub两mode正例，非法mode/Schema/无Key/上游失败/取消/timeout/截断/超额输入反例先红→绿。API13是POST /api/v2/ai/resumes:compose，JSON请求和完整JSON响应；不提供伪SSE或借API02私有指令/假API08 JD。
 2. 新2.1 validator独立Ajv/正式manifest目录，保留旧2.0 validator及health身份，不能把同$id两版加进同实例。仅API13成功和所有错误响应是2.1，包括全局框架错误/Content-Type/body-limit/admission/rate-limit/shutdown；旧操作/health继续2.0。X-Request-Id和信封requestId匹配、必要自定义CORS header暴露保持。
 3. 建议mode只返回母版快照中的稳定category/sectionId/itemId及对应证据/理由，不硬性把经历绑到方向，不在服务或本地改变用户选择；可推荐原来未选卡。rewrite只处理已选snapshot与预固定allowedTargets，不访问当前母版/业务库。两mode响应必须对应请求mode。
