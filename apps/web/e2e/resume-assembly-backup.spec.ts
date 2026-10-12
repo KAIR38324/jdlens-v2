@@ -21,7 +21,7 @@ test("AS-16 actual native V1 database upgrade preserves old master/JD/variant id
 });
 
 test("AS-16 original frozen 2.0 ZIP closed set restores old relationships with custom=[]", async ({ page }, info) => {
-  const old = await legacyBackup(); await page.goto("/app/data"); const before = await businessSnapshot(page); await inspect(page, old.bytes, true, "genuine-2.0.zip"); expect(await businessSnapshot(page)).toEqual(before);
+  const old = await legacyBackup(); await page.goto("/app/resumes"); const before = await businessSnapshot(page); await inspect(page, old.bytes, true, "genuine-2.0.zip"); expect(await businessSnapshot(page)).toEqual(before);
   await restore(page, "replace"); await expect(page.getByText("恢复报告", { exact: true })).toBeVisible();
   for (const [key, expected] of Object.entries(old.manifest.entities)) { const found = await rows<{ meta: { id: string } }>(page, key); expect(found).toHaveLength(expected.length); for (const entity of expected) expect(found.find(row => row.meta.id === entity.meta.id)).toMatchObject(entity as unknown as Record<string, unknown>); }
   expect(await rows(page, "customResumes")).toHaveLength(0); await info.attach("original-2.0-manifest.json", { body: canonicalStringify(old.manifest), contentType: "application/json" });
@@ -30,7 +30,7 @@ test("AS-16 original frozen 2.0 ZIP closed set restores old relationships with c
 test("AS-16 unchanged original 2.0 fixture hashes/checksum accepted before normalization", async ({ page }) => {
   const original = JSON.parse(await readFile(new URL("../../../packages/contracts/fixtures/v2.1/backup-original-2.0.json", import.meta.url), "utf8")) as BackupPackage;
   expect(Object.hasOwn(original.entities, "customResumes")).toBe(false); const bytes = zipManifest(original);
-  await page.goto("/app/data"); const before = await businessSnapshot(page); await inspect(page, bytes, true, "original-frozen-backup.zip"); expect(await businessSnapshot(page)).toEqual(before); await restore(page, "replace"); await expect(page.getByText("恢复报告", { exact: true })).toBeVisible();
+  await page.goto("/app/resumes"); const before = await businessSnapshot(page); await inspect(page, bytes, true, "original-frozen-backup.zip"); expect(await businessSnapshot(page)).toEqual(before); await restore(page, "replace"); await expect(page.getByText("恢复报告", { exact: true })).toBeVisible();
   expect(await rows(page, "customResumes")).toHaveLength(0); expect((await rows<{ meta: { id: string } }>(page, "resumes"))[0]!.meta.id).toBe(original.entities.resumes[0]!.meta.id);
 });
 
@@ -45,7 +45,7 @@ for (const mode of ["merge", "replace"] as const) test(`AS-17 ${mode} full new b
   const before = await businessSnapshot(page); await inspect(page, backup.bytes, true); expect(await businessSnapshot(page)).toEqual(before); await restore(page, mode); await expect(page.getByText("恢复报告", { exact: true })).toBeVisible();
   const restored = (await rows<CustomResume>(page, "customResumes"))[0]!; expect(restored.content).toEqual(asset.content); expect(restored.selection).toEqual(asset.selection); expect(restored.direction).toEqual(asset.direction); expect(restored.name).toBe(asset.name); expect(restored.parentResumeId).toBe(master.meta.id);
   const restoredApp = (await rows<Application>(page, "applications"))[0]!; expect(restoredApp.customResumeId).toBe(asset.meta.id); expect(restoredApp.customResumeSnapshot).toEqual(application.customResumeSnapshot); expect(await rows(page, "applicationEvents")).toHaveLength(1);
-  await page.goto("/app/resumes"); await cardInLibrary(page, asset.name).getByRole("button", { name: "删除", exact: true }).click(); const deletion = page.getByRole("dialog"); await expect(deletion).toContainText("合成投递机构"); await deletion.getByRole("button", { name: "保留资产快照后解除关联并删除", exact: true }).click();
+  await page.goto("/app/resumes"); await cardInLibrary(page, asset.name).getByRole("button", { name: "删除", exact: true }).click(); const deletion = page.getByRole("dialog"); await expect(deletion).toContainText(`投递（${application.meta.id.slice(0, 8)}`); await deletion.getByRole("button", { name: "保留资产快照后解除关联并删除", exact: true }).click();
   await expect.poll(async () => (await rows<Application>(page, "applications"))[0]!.customResumeId).toBeNull(); const historical = (await rows<Application>(page, "applications"))[0]!; expect(historical.customResumeSnapshot?.resume.content).toEqual(asset.content); expect(historical.customResumeSnapshot?.deleted).toBe(true);
   await page.goto("/app/applications"); await page.getByRole("button", { name: "打开详情：合成投递机构", exact: true }).click(); await expect(page.getByRole("complementary")).toContainText(asset.name); await artifact(page, info, `${mode}-history`);
 });
@@ -54,10 +54,13 @@ test("AS-17 native restore transaction fault after destructive writes rolls back
   const master = mixedMaster(); await seedMaster(page, master); await enterAssembly(page, master); const asset = await facts(page); const backup = await exportBackup(page, info);
   await page.goto(`/app/resumes/${asset.meta.id}/edit`); await page.getByRole("textbox", { name: "简历名称", exact: true }).fill("替换前本地保留"); await expect.poll(async () => (await rows<CustomResume>(page, "customResumes"))[0]!.name).toBe("替换前本地保留"); const before = await businessSnapshot(page);
   await inspect(page, backup.bytes, true); await page.evaluate(() => {
-    const original = IDBObjectStore.prototype.put; (window as Window & { asPut?: typeof original }).asPut = original;
-    IDBObjectStore.prototype.put = function(...args: Parameters<IDBObjectStore["put"]>) { if (this.name === "customResumes") throw new DOMException("AS restore quota", "QuotaExceededError"); return original.apply(this, args); };
-  }); await restore(page, "replace"); await expect(page.getByRole("status").filter({ hasText: /恢复失败/ })).toBeVisible(); expect(await businessSnapshot(page)).toEqual(before); await artifact(page, info, "restore-rolled-back");
-  await page.evaluate(() => { IDBObjectStore.prototype.put = (window as Window & { asPut?: typeof IDBObjectStore.prototype.put }).asPut!; }); await inspect(page, backup.bytes, true); await restore(page, "replace"); await expect(page.getByText("恢复报告", { exact: true })).toBeVisible(); expect((await rows<CustomResume>(page, "customResumes"))[0]!.name).toBe(asset.name);
+    const original = IDBObjectStore.prototype.put; const clear = IDBObjectStore.prototype.clear; const scope = window as Window & { asPut?: typeof original; asClear?: typeof clear; asClears?: number; asFaults?: number }; scope.asPut = original; scope.asClear = clear; scope.asClears = 0; scope.asFaults = 0;
+    IDBObjectStore.prototype.clear = function() { const request = clear.call(this); request.addEventListener("success", () => { scope.asClears!++; }); return request; };
+    IDBObjectStore.prototype.put = function(...args: Parameters<IDBObjectStore["put"]>) { if (this.name === "customResumes") { scope.asFaults!++; throw new DOMException("AS restore quota", "QuotaExceededError"); } return original.apply(this, args); };
+  }); await restore(page, "replace"); await expect(page.getByRole("alert").filter({ hasText: /^恢复失败/ })).toBeVisible();
+  expect(await page.evaluate(() => (window as Window & { asClears?: number }).asClears)).toBeGreaterThan(0); expect(await page.evaluate(() => (window as Window & { asFaults?: number }).asFaults)).toBe(1);
+  expect(await businessSnapshot(page)).toEqual(before); await artifact(page, info, "restore-rolled-back");
+  await page.evaluate(() => { const scope = window as Window & { asPut?: typeof IDBObjectStore.prototype.put; asClear?: typeof IDBObjectStore.prototype.clear }; IDBObjectStore.prototype.put = scope.asPut!; IDBObjectStore.prototype.clear = scope.asClear!; }); await inspect(page, backup.bytes, true); await restore(page, "replace"); await expect(page.getByText("恢复报告", { exact: true })).toBeVisible(); expect((await rows<CustomResume>(page, "customResumes"))[0]!.name).toBe(asset.name);
 });
 
 test("AS-17 corrupt hash/count/closed-set/unknown-version/dangling parent all inspect zero-write", async ({ page }, info) => {

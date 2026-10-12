@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { CustomResume, Resume } from "@jdlens/contract-client/generated/current";
 import { mixedMaster, customSectionId } from "./resume-assembly-fixtures";
-import { artifact, cardInLibrary, direction, enterAssembly, facts, rows, saved, seedMaster, selectOnly } from "./resume-assembly-helper";
+import { artifact, assemblyError, assemblyStatus, cardInLibrary, direction, enterAssembly, facts, rows, saved, seedMaster, selectOnly } from "./resume-assembly-helper";
 
 for (const withDirection of [false, true]) test(`AS-01/04 offline no JD or Key, direction=${withDirection}, zero compose calls`, async ({ page, context }, info) => {
   const master = mixedMaster(); await seedMaster(page, master); const before = await rows(page, "resumes");
@@ -37,10 +37,14 @@ test("AS-03/10 independent same-name assets, edits and master update preserve sn
   expect(second.meta.id).not.toBe(first.meta.id); expect(second.assemblyTaskId).not.toBe(first.assemblyTaskId);
   await page.getByRole("link", { name: "继续编辑", exact: true }).click(); await page.getByRole("textbox", { name: "简历名称", exact: true }).fill("独立编辑后的版本");
   await expect.poll(async () => (await rows<CustomResume>(page, "customResumes")).find(asset => asset.meta.id === second.meta.id)?.name).toBe("独立编辑后的版本");
+  const editedSummary = "我在第二份独立版本中补充的人工正文。";
+  await page.getByLabel("个人总结", { exact: true }).fill(editedSummary); await page.getByLabel("个人总结", { exact: true }).blur();
+  await expect.poll(async () => (await rows<CustomResume>(page, "customResumes")).find(asset => asset.meta.id === second.meta.id)?.content.basics.summary).toBe(editedSummary);
   expect((await rows<CustomResume>(page, "customResumes")).find(asset => asset.meta.id === first.meta.id)!.content).toEqual(first.content); expect(await rows(page, "resumes")).toEqual(before);
   await page.goto(`/app/resumes/${master.meta.id}/edit`); await page.getByRole("textbox", { name: "简历名称", exact: true }).fill("更新后的母版");
   await expect.poll(async () => (await rows<Resume>(page, "resumes"))[0]!.meta.revision).toBeGreaterThan(1);
-  for (const asset of await rows<CustomResume>(page, "customResumes")) { expect(asset.sourceResumeVersion).toBe(1); expect(asset.content).toEqual(first.content); }
+  for (const asset of await rows<CustomResume>(page, "customResumes")) { expect(asset.sourceResumeVersion).toBe(1); expect(asset.sourceContentSnapshot).toEqual(first.sourceContentSnapshot); }
+  const current = await rows<CustomResume>(page, "customResumes"); expect(current.find(asset => asset.meta.id === first.meta.id)!.content).toEqual(first.content); expect(current.find(asset => asset.meta.id === second.meta.id)!.content.basics.summary).toBe(editedSummary);
 });
 
 test("AS-10 double activation and completed-task refresh create one stable result", async ({ page }) => {
@@ -54,31 +58,31 @@ test("AS-10 double activation and completed-task refresh create one stable resul
 
 test("AS-11 native IndexedDB post-asset quota fault rolls back asset/index/task and retry preserves ID", async ({ page }, info) => {
   const master = mixedMaster(); await seedMaster(page, master); const url = await enterAssembly(page, master);
-  await expect(page.getByRole("status").filter({ hasText: "草稿已保存" })).toBeVisible();
+  await expect(assemblyStatus(page)).toHaveText("草稿已保存");
   const draft = (await rows<{ kind: string; payload: { resultId: string } }>(page, "taskStates")).find(row => row.kind === "assemblyTask")!.payload;
   await page.evaluate(() => {
-    const scope = window as Window & { assemblyRestorePut?: typeof IDBObjectStore.prototype.put; assemblyAssetWrites?: number };
-    scope.assemblyAssetWrites = 0; scope.assemblyRestorePut = IDBObjectStore.prototype.put;
+    const scope = window as Window & { assemblyRestorePut?: typeof IDBObjectStore.prototype.put; assemblyRestoreAdd?: typeof IDBObjectStore.prototype.add; assemblyAssetWrites?: number };
+    scope.assemblyAssetWrites = 0; scope.assemblyRestorePut = IDBObjectStore.prototype.put; scope.assemblyRestoreAdd = IDBObjectStore.prototype.add;
+    IDBObjectStore.prototype.add = function(...args: Parameters<IDBObjectStore["add"]>) { const request = scope.assemblyRestoreAdd!.apply(this, args); if (this.name === "customResumes") request.addEventListener("success", () => { scope.assemblyAssetWrites!++; }); return request; };
     IDBObjectStore.prototype.put = function(...args: Parameters<IDBObjectStore["put"]>) {
-      if (this.name === "customResumes") scope.assemblyAssetWrites!++;
       if (this.name === "searchDocuments" && scope.assemblyAssetWrites! > 0) throw new DOMException("AS injected post-asset quota", "QuotaExceededError");
       return scope.assemblyRestorePut!.apply(this, args);
     };
   });
   await page.getByRole("button", { name: "按原文生成并保存", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText("AS injected post-asset quota"); await expect(page.getByText("自定义简历已保存", { exact: true })).toHaveCount(0);
+  await expect(assemblyError(page)).toContainText("AS injected post-asset quota"); await expect(page.getByRole("button", { name: "重试保存已验证草稿", exact: true })).toBeVisible(); await expect(page.getByText("自定义简历已保存", { exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => (window as Window & { assemblyAssetWrites?: number }).assemblyAssetWrites)).toBe(1);
   expect(await rows(page, "customResumes")).toHaveLength(0); expect((await rows<{ entityKey: string }>(page, "searchDocuments")).filter(row => row.entityKey.includes(draft.resultId))).toHaveLength(0);
   const failed = (await rows<{ kind: string; payload: { stage: string; validatedResult: unknown; commit?: unknown } }>(page, "taskStates")).find(row => row.kind === "assemblyTask")!.payload;
   expect(failed.stage).toBe("saving"); expect(failed.validatedResult).toBeTruthy(); expect(failed.commit).toBeUndefined(); await artifact(page, info, "quota-retryable-draft");
-  await page.evaluate(() => { const scope = window as Window & { assemblyRestorePut?: typeof IDBObjectStore.prototype.put }; IDBObjectStore.prototype.put = scope.assemblyRestorePut!; });
+  await page.evaluate(() => { const scope = window as Window & { assemblyRestorePut?: typeof IDBObjectStore.prototype.put; assemblyRestoreAdd?: typeof IDBObjectStore.prototype.add }; IDBObjectStore.prototype.put = scope.assemblyRestorePut!; IDBObjectStore.prototype.add = scope.assemblyRestoreAdd!; });
   await page.reload(); expect(page.url()).toBe(url); await page.getByRole("button", { name: "重试保存已验证草稿", exact: true }).click(); const asset = await saved(page); expect(asset.meta.id).toBe(draft.resultId);
   expect(await rows(page, "customResumes")).toHaveLength(1); expect((await rows<{ entityKey: string }>(page, "searchDocuments")).filter(row => row.entityKey.includes(draft.resultId))).toHaveLength(1);
 });
 
 test("AS-12 draft refresh and guarded navigation retain exact source and selection", async ({ page }) => {
   const master = mixedMaster(); await seedMaster(page, master); const url = await enterAssembly(page, master, "可恢复草稿"); await selectOnly(page, [["工作经历", "互联网科技"]]); await direction(page);
-  await expect(page.getByRole("status").filter({ hasText: "草稿已保存" })).toBeVisible(); await page.reload();
+  await expect(assemblyStatus(page)).toHaveText("草稿已保存"); await page.reload();
   await expect(page.getByLabel("简历名称", { exact: true })).toHaveValue("可恢复草稿"); await expect(page.getByRole("group", { name: "工作经历", exact: true }).getByRole("checkbox").nth(3)).toBeChecked();
   await expect(page.getByRole("group", { name: "工作经历", exact: true }).getByRole("checkbox").first()).not.toBeChecked();
   await page.locator("summary").filter({ hasText: /^可选目标方向$/ }).click(); await page.getByLabel("具体岗位", { exact: true }).fill("");
@@ -92,7 +96,7 @@ test("AS-14 source updated choice, archive exclusion, dependent deletion explici
   await expect.poll(async () => (await rows<Resume>(other, "resumes"))[0]!.meta.revision).toBeGreaterThan(1); await page.reload();
   await expect(page.getByRole("button", { name: "继续原快照", exact: true })).toBeVisible(); await page.getByRole("button", { name: "继续原快照", exact: true }).click(); const asset = await facts(page); expect(asset.sourceResumeVersion).toBe(1);
   await other.goto("/app/resumes"); await cardInLibrary(other, "已更新事实母版").getByRole("button", { name: "删除", exact: true }).click();
-  const deletion = other.getByRole("dialog"); await expect(deletion).toContainText(asset.name); await expect(deletion.getByRole("button", { name: /确认删除|一并删除/ })).toBeDisabled();
+  const deletion = other.getByRole("dialog"); await expect(deletion).toContainText(`自定义简历（${asset.meta.id.slice(0, 8)}`); await expect(deletion.getByRole("button", { name: /一并删除关联实体/ })).toBeVisible();
   await deletion.getByRole("button", { name: "取消", exact: true }).click(); expect(await rows(page, "resumes")).toHaveLength(1); expect(await rows(page, "customResumes")).toHaveLength(1);
   await cardInLibrary(other, "已更新事实母版").getByRole("button", { name: "归档", exact: true }).click(); await expect.poll(async () => (await rows<Resume>(other, "resumes"))[0]!.meta.archivedAt).not.toBeNull();
   await page.goto(url); await saved(page); expect((await rows<CustomResume>(page, "customResumes"))[0]!.content).toEqual(asset.content);
@@ -106,7 +110,7 @@ for (const action of ["archive", "delete"] as const) test(`AS-14 active source $
   const other = await context.newPage(); await other.goto("/app/resumes"); await cardInLibrary(other, master.name).getByRole("button", { name: action === "archive" ? "归档" : "删除", exact: true }).click();
   if (action === "delete") await other.getByRole("dialog").getByRole("button", { name: "确认删除", exact: true }).click();
   await expect.poll(async () => action === "delete" ? (await rows<Resume>(other, "resumes")).length === 0 : (await rows<Resume>(other, "resumes"))[0]!.meta.archivedAt !== null).toBe(true);
-  await page.reload(); expect(page.url()).toBe(url); await page.getByRole("button", { name: "按原文生成并保存", exact: true }).click(); await expect(page.getByRole("alert")).toContainText(action === "delete" ? "删除" : "归档");
+  await page.reload(); expect(page.url()).toBe(url); await page.getByRole("button", { name: "按原文生成并保存", exact: true }).click(); await expect(assemblyError(page)).toContainText(action === "delete" ? "删除" : "归档");
   expect(await rows(page, "customResumes")).toHaveLength(0); await expect(page.getByLabel("简历名称", { exact: true })).toHaveValue("AS 独立简历"); await artifact(page, info, `source-${action}-retains-draft`); await other.close();
 });
 

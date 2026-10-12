@@ -4,6 +4,8 @@ import type { CustomResume, Resume } from "@jdlens/contract-client/generated/cur
 import { validateVersionedSchema } from "@jdlens/contract-client";
 
 export const dbName = "jdlens-business-v2";
+export const assemblyStatus = (page: Page) => page.locator("main > p[role='status']");
+export const assemblyError = (page: Page) => page.locator("main > div[role='alert']");
 /** Observe existence first; a readonly probe must never create the business DB. */
 export async function initialized(page: Page, name = dbName, store = "customResumes") {
   await expect.poll(() => page.evaluate(async ({ name, store }) => {
@@ -58,7 +60,7 @@ export async function openAi(page: Page) {
   if (await summary.locator("..").getAttribute("open") === null) await summary.click();
 }
 export async function saved(page: Page): Promise<CustomResume> {
-  await expect(page.getByRole("status").filter({ hasText: "自定义简历已保存" })).toBeVisible();
+  await expect(assemblyStatus(page)).toHaveText("自定义简历已保存");
   const id = new URL(await page.getByRole("link", { name: "查看", exact: true }).getAttribute("href") ?? "", page.url()).pathname.split("/")[3]!;
   const asset = (await rows<CustomResume>(page, "customResumes")).find(row => row.meta.id === id); expect(asset).toBeTruthy(); return asset!;
 }
