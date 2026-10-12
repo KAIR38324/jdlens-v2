@@ -14,6 +14,8 @@ export type ProviderRequest = Readonly<{
   apiKey: string;
   messages: ReadonlyArray<{ role: "system" | "user"; content: string }>;
   signal: AbortSignal;
+  /** JSON-only complete-result operations cannot accept a token-limit stop. */
+  rejectIncomplete?: boolean;
 }>;
 
 export type ProviderUsage = Readonly<{ inputTokens: number; outputTokens: number; totalTokens: number }>;
@@ -165,6 +167,10 @@ export class OpenAiCompatibleProvider implements Provider {
         throw this.classifyError(response.status);
       }
       const payload = await response.json();
+      if (request.rejectIncomplete) {
+        const choices = typeof payload === "object" && payload !== null ? (payload as { choices?: Array<{ finish_reason?: unknown }> }).choices : undefined;
+        if (!Array.isArray(choices) || !choices.length || choices[0]?.finish_reason !== "stop") throw new ApiError("PROVIDER_RESPONSE_INVALID");
+      }
       const text = contentFrom(payload);
       if (typeof text !== "string") throw new ApiError("PROVIDER_RESPONSE_INVALID");
       const usage = usageFrom(payload);

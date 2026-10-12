@@ -3,6 +3,8 @@ import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest }
 import { randomUUID } from "node:crypto";
 import { Api01Service } from "./api01.js";
 import { Api02Service } from "./api02.js";
+import { Api13Service } from "./api13.js";
+import { COMPOSE_PROMPT_VERSION } from "./api13-prompts.js";
 import { AiM2Service, type AiM2Output } from "./ai-m2.js";
 import { AiM3Service, type AiM3Output } from "./ai-m3.js";
 import { AiM4Service, type AiM4Output } from "./ai-m4.js";
@@ -52,7 +54,7 @@ function jsonMediaType(request: FastifyRequest): void {
 
 function safeAudit(audit: AuditSink, event: AuditEvent): void {
   const providerIds = new Set(["kimi", "deepseek", "qwen", "glm", "custom"]);
-  const promptVersions = new Set(["2.0.0-prompt.1"]);
+  const promptVersions = new Set(["2.0.0-prompt.1", COMPOSE_PROMPT_VERSION]);
   const { providerId, promptVersion, ...rest } = event;
   const safeProviderId = providerId && providerIds.has(providerId) ? providerId : undefined;
   const safePromptVersion = promptVersion && promptVersions.has(promptVersion) ? promptVersion : undefined;
@@ -96,15 +98,18 @@ function sendError(validator: ContractValidator, id: string, reply: FastifyReply
   const apiError = deadline ? new ApiError("TIMEOUT") : error instanceof ApiError ? error : new ApiError("INTERNAL_ERROR");
   const response = errorResponse(validator, id, apiError);
   if (error instanceof RateLimitedError) reply.header("retry-after", String(error.retryAfterSeconds));
-  return reply.code(response.statusCode).headers(contractHeaders(id)).send(response.body);
+  return reply.code(response.statusCode).headers(contractHeaders(id, validator.version)).send(response.body);
 }
 
 function buildAppInternal(options: AppOptions): JdlensApp {
   const runtime = options.runtime ?? defaultRuntimeConfig;
   const validator = new ContractValidator();
+  const composeValidator = new ContractValidator("2.1.0");
+  const operationValidator = (request: FastifyRequest) => request.url.split("?")[0] === "/api/v2/ai/resumes:compose" ? composeValidator : validator;
   const provider = options.provider ?? new OpenAiCompatibleProvider();
   const api01 = new Api01Service(validator, provider);
   const api02 = new Api02Service(validator, provider);
+  const api13 = new Api13Service(composeValidator, provider);
   const aiM2 = new AiM2Service(validator, provider);
   const aiM3 = new AiM3Service(validator, provider);
   const aiM4 = new AiM4Service(validator, provider);
@@ -135,8 +140,13 @@ function buildAppInternal(options: AppOptions): JdlensApp {
   const release = (request: FastifyRequest): void => { const permit = permits.get(request); if (permit) { permits.delete(request); permit(); } };
   app.addHook("onRequest", async (request, reply) => {
     reply.headers(corsHeaders(request));
-    if (stopping && request.url !== "/health/live") return sendError(validator, requestId(request.headers["x-request-id"]), reply, new ApiError("PROVIDER_UNAVAILABLE"));
+    if (stopping && request.url !== "/health/live") return sendError(operationValidator(request), requestId(request.headers["x-request-id"]), reply, new ApiError("PROVIDER_UNAVAILABLE"));
     if (request.method === "OPTIONS") {
+      if (operationValidator(request) === composeValidator) {
+        const id = requestId(request.headers["x-request-id"]);
+        if (typeof request.headers.origin === "string" && !runtime.corsOrigins.includes(request.headers.origin)) return sendError(composeValidator, id, reply, new ApiError("SECURITY_ENDPOINT_BLOCKED"));
+        return reply.headers(contractHeaders(id, composeValidator.version)).code(204).send();
+      }
       if (typeof request.headers.origin === "string" && !runtime.corsOrigins.includes(request.headers.origin)) return reply.code(403).send();
       return reply.code(204).send();
     }
@@ -146,23 +156,33 @@ function buildAppInternal(options: AppOptions): JdlensApp {
     const permit = admission.admit(request.ip, ai);
     if (permit) {
       permits.set(request, permit);
-      request.raw.once("close", () => release(request));
+      request.raw.once("close", () => {
+        // For API13, normal completion of the incoming JSON body is not
+        // completion of the billable Provider operation. Keep its permit until
+        // the route's finally; aborted input may still release it immediately.
+        if (operationValidator(request) !== composeValidator || request.raw.aborted) release(request);
+      });
     }
   });
   app.addHook("onResponse", async (request) => { release(request); });
   app.addHook("onClose", async () => { for (const controller of activeControllers) controller.abort(); });
 
   app.setErrorHandler((error, request, reply) => {
+    const selectedValidator = operationValidator(request);
     const id = requestId(request.headers["x-request-id"]);
     const errorCode = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "";
-    if (error instanceof ApiError) return sendError(validator, requestId(request.headers["x-request-id"]), reply, error);
+    if (error instanceof ApiError) return sendError(selectedValidator, id, reply, error);
     const code = errorCode === "FST_ERR_CTP_BODY_TOO_LARGE" || errorCode === "FST_REQ_FILE_TOO_LARGE"
       ? "VALIDATION_PAYLOAD_TOO_LARGE"
       : errorCode === "FST_ERR_CTP_INVALID_MEDIA_TYPE"
         ? "VALIDATION_UNSUPPORTED_MEDIA_TYPE"
-        : "INTERNAL_ERROR";
-    const response = errorResponse(validator, id, new ApiError(code));
-    void reply.code(response.statusCode).headers(contractHeaders(id)).send(response.body);
+        : selectedValidator === composeValidator && ["FST_ERR_CTP_INVALID_JSON_BODY", "FST_ERR_CTP_EMPTY_JSON_BODY"].includes(errorCode) ? "VALIDATION_SCHEMA" : "INTERNAL_ERROR";
+    const response = errorResponse(selectedValidator, id, new ApiError(code));
+    void reply.code(response.statusCode).headers(contractHeaders(id, selectedValidator.version)).send(response.body);
+  });
+  app.setNotFoundHandler((request, reply) => {
+    if (operationValidator(request) === composeValidator) return sendError(composeValidator, requestId(request.headers["x-request-id"]), reply, new ApiError("VALIDATION_SCHEMA"));
+    return reply.code(404).send({ message: `Route ${request.method}:${request.url} not found`, error: "Not Found", statusCode: 404 });
   });
 
   const health = (incomingRequestId: string | string[] | undefined) => {
@@ -173,6 +193,31 @@ function buildAppInternal(options: AppOptions): JdlensApp {
   };
   app.get("/health/live", async (request, reply) => { const response = health(request.headers["x-request-id"]); return reply.headers(response.headers).send(response.body); });
   app.get("/health/ready", async (request, reply) => { const response = health(request.headers["x-request-id"]); return reply.headers(response.headers).send(response.body); });
+
+  app.post("/api/v2/ai/resumes::compose", async (request, reply) => {
+    const id = requestId(request.headers["x-request-id"]); const startedAt = Date.now();
+    const abort = abortContext(request, reply, options.timeoutMs ?? runtime.aiTimeoutMs, activeControllers);
+    let status = 500; let errorCode: string | undefined; let providerId: string | undefined;
+    try {
+      jsonMediaType(request);
+      if (request.headers.accept !== undefined && request.headers.accept !== "application/json") throw new ApiError("VALIDATION_SCHEMA", [{ path: "/headers/accept", reason: "const", stage: "ingress" }]);
+      const body = api13.validateRequest(request.body); providerId = body.provider.providerId;
+      const apiKey = bearerKey(request.headers.authorization);
+      if (!apiKey) throw new ApiError("AI_KEY_MISSING");
+      const response = await api13.run(body, apiKey, abort.controller.signal, id);
+      status = 200;
+      return reply.code(200).headers(contractHeaders(id, composeValidator.version)).send(response);
+    } catch (error) {
+      if (abort.reason() === "client") return;
+      const mapped = abort.reason() === "deadline" ? new ApiError("TIMEOUT") : error instanceof ApiError ? error : new ApiError("INTERNAL_ERROR");
+      errorCode = mapped.code; status = mapped.definition.httpStatus;
+      return sendError(composeValidator, id, reply, mapped);
+    } finally {
+      abort.cleanup();
+      release(request);
+      safeAudit(audit, { requestId: id, capability: "API-13", status, durationMs: Date.now() - startedAt, ...(errorCode ? { errorCode } : {}), ...(providerId ? { providerId } : {}), promptVersion: COMPOSE_PROMPT_VERSION });
+    }
+  });
 
   app.post("/api/v2/ai/connections:test", async (request, reply) => {
     const id = requestId(request.headers["x-request-id"]);
