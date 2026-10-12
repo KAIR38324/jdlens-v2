@@ -16,7 +16,7 @@
 
 最新生产merge65f11a26314c049eede09ad8f5e89d6cb3d99929（可选AI界面44b）；之前Task7生产2d6fafa2及EC28a18a6保持。真正受测main829c0f91734446ef49a99e0c9e519a90026959c8：完整门禁/关键真实UI已接受。之后主持docs HEAD以实时Git为准，不构成source漂移。main所有apps/packages/scripts/锁/根配置对作者44b零diff。
 
-隐藏树C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2，当前53树。Task8恢复全部52现场核及第53Quality单独身份核，receipt temp/resume-assembly-main/task8/recovery-all52.json、各独立身份/终receipt。只有三历史dirty原样保留：pre-uat-qa/e6020c9原privacy.spec及报告两tracked；rs3-review detached341dac0原untracked PDF probe；uat-a01-review detached56da57f原两个probe。不得reset/stash/清理。后续新树必须现场核身份并登记，原Tasks1–8不复用为下一阶段。
+隐藏树C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2，当前54树。Task8恢复全部52现场核及第53Quality单独身份核，receipt temp/resume-assembly-main/task8/recovery-all52.json、各独立身份/终receipt。只有三历史dirty原样保留：pre-uat-qa/e6020c9原privacy.spec及报告两tracked；rs3-review detached341dac0原untracked PDF probe；uat-a01-review detached56da57f原两个probe。不得reset/stash/清理。后续新树必须现场核身份并登记，原Tasks1–8不复用为下一阶段。
 
 | 树 / codex分支后缀 | 精确HEAD | 状态 |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ root PASS/REVIEWED后main no-ff65f11a2，first-parent恰六source/报告、sourc
 
 ## 5. 唯一下一阶段 / Task9与交付
 
-Task9 fresh独立测试作者尚未派工。完整AS01–20和旧181及新增全套：真实UI/原生IDB/HTTP/PDF、建筑互联网/hidden/custom/work3过滤、技术/销售表达差异与事实保持/零母版写；严重事实/证据/越界整批拒绝，取消/网络/截断/输入变化迟到零写；单份稳定ID/真正TX回滚恢复、来源更新/删依赖/多tab CAS；V1/raw2.0与新2.1全字段/closed-set/hash/checksum/merge/replace/投递历史；三视口键盘axe/reducedmotion、十五模板多页中英A4Letter真实文本可提取PDF/预算；旧JD逐提案/T19/T28直接回归。仅新增自己的resume-assembly测试/报告/ignored证据，不修生产/改旧assert/配置/锁。1worker/retry0/default60s，正确build:e2e，端口3100/4010由root授权交接，不抢占/杀他人。
+Task9 fresh独立测试作者正式ASSIGNED：第54managed树resume-assembly-qa/独占codex/resume-assembly-qa，精确起点91fdfd5bb6e633ef28e7fb0865ebdee8ce5147b7、clean/a289，操作e06b2780-6bd8-4720-bd86-6cb03ff2f5f8 completed/附成功。正式MAIN最新CCR13-QA-IMPLEMENTATION-PROMPT.md已ASSIGNED，当前允许读/安装/写测试；browser端口尚未交接，root main77647占3100，作者准备好再由root正常归还授权，禁止抢占。完整AS01–20和旧181及新增全套：真实UI/原生IDB/HTTP/PDF、建筑互联网/hidden/custom/work3过滤、技术/销售表达差异与事实保持/零母版写；严重事实/证据/越界整批拒绝，取消/网络/截断/输入变化迟到零写；单份稳定ID/真正TX回滚恢复、来源更新/删依赖/多tab CAS；V1/raw2.0与新2.1全字段/closed-set/hash/checksum/merge/replace/投递历史；三视口键盘axe/reducedmotion、十五模板多页中英A4Letter真实文本可提取PDF/预算；旧JD逐提案/T19/T28直接回归。仅新增自己的resume-assembly测试/报告/ignored证据，不修生产/改旧assert/配置/锁。1worker/retry0/default60s，正确build:e2e，端口3100/4010由root授权交接，不抢占/杀他人。
 
 作者有限A/B清单，产品真A交对应独立生产作者；测试作者保持真断言不自裁/自修。root审测试源码/原件与少量独立阴性，候选通过才合main；最终实际main串行contracts→五phase0cache→正确build:e2e完整181+新增browser→最终normal build/clean，0unexpected/skip/flaky、T21a expected单列。此门槛到达才LOCAL TRIAL READY。
 
@@ -82,3 +82,5 @@ Task9 fresh独立测试作者尚未派工。完整AS01–20和旧181及新增全
 Task8接受前canonical逐字节归档INTEGRATION-STATE-ARCHIVE-2026-10-12-CCR13-TASK8.md，SHA27b534dccd4c1bbc0e290672fd8e0baa642529db31b063bd3d55402baba2fe38。Task7 archive SHA1d7e8a57...、Task6 de266b4d...、Task5 d3447575...及更早保持；历史OPEN不作当前裁决。当前Git/本文/最终集成报告优先，不整批重读历史。
 
 桌面23旧过程树清理已按用户授权完成，bundle/564证据保持，隐藏managed树证据不自行丢弃。Codex断联用户确认仅10-12 09:15三次，现稳定；Clash auto_close_connection关联未归因，未改配置/重启/清cache/登录，不继续追查。launcher首页已指向3103/普通API4012，但完整脚本启动NOT RUN；root3100 QA foreground不冒充launcher验收。
+
+2026-10-12恢复/派工核证：Task8接受后root完整现场核原53树HEAD/branch/status，只有三历史dirty保持，receipt temp/resume-assembly-main/task8/recovery-after-main-acceptance.json；新54 QA树另外单独核clean91fdfd5/独占branch/a289。root只读执行现有playwright --list native0/181tests40files；load阶段既有两个node:test Fastify port0短正控自行执行并关闭，不算全181执行，不冒称AS完成。下一阶段原181由root最终完整回归，测试作者只新suite与直接必要回归。主线现正常服务可用，未push/部署/Release，目标ACTIVE。
