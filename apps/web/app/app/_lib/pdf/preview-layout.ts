@@ -110,6 +110,11 @@ export function readPreviewPdfLayout(model: RenderModel, source: PreviewPdfSourc
       const style = getComputedStyle(parent);
       const size = (parseFloat(style.fontSize) || 0) * PX_TO_PT;
       if (size <= 0) throw new Error("预览文字尺寸无效，请重试。");
+      // Only BlueprintHeading's explicit decorative marker is vectorized.
+      // Other aria-hidden text and the same glyph in user content remain text.
+      const blueprintCross = model.templateId === "arch-blueprint" && parent.tagName === "SPAN" &&
+        parent.getAttribute("aria-hidden") === "true" && parent.parentElement?.tagName === "H2" &&
+        parent.childElementCount === 0 && parent.textContent?.trim() === "✚";
       let run: TextRun | null = null;
       let offset = 0;
       for (const char of node.data) {
@@ -119,6 +124,17 @@ export function readPreviewPdfLayout(model: RenderModel, source: PreviewPdfSourc
         if (!rect || char === "\n" || char === "\r") continue;
         assertBox(rect, sheetRect, scale);
         const top = y(rect.top), left = x(rect.left), right = x(rect.right);
+        if (blueprintCross && char === "✚") {
+          const glyphHeight = rect.height / scale * PX_TO_PT;
+          const side = Math.min(right - left, glyphHeight, size * 0.8), bar = side / 3;
+          const crossLeft = left + (right - left - side) / 2, crossTop = top + (glyphHeight - side) / 2;
+          const fill = color(style.color) ?? [0, 0, 0];
+          shapes.push(
+            { path: `${n(crossLeft)} ${n(height - crossTop - 2 * bar)} ${n(side)} ${n(bar)} re`, fill, stroke: null, strokeWidth: 0 },
+            { path: `${n(crossLeft + bar)} ${n(height - crossTop - side)} ${n(bar)} ${n(side)} re`, fill, stroke: null, strokeWidth: 0 },
+          );
+          continue;
+        }
         if (!run || Math.abs(run.top - top) > 0.75 || left < run.x - 0.75) {
           run = { text: char, x: left, top, width: n(right - left), height: n(rect.height / scale * PX_TO_PT), size: n(size), bold: Number(style.fontWeight) >= 600 || style.fontWeight === "bold", color: color(style.color) ?? [0, 0, 0], spacing: n((parseFloat(style.letterSpacing) || 0) * PX_TO_PT) };
           text.push(run);
