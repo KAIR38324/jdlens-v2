@@ -12,11 +12,13 @@
     "eval:m2": "tsx src/m2-eval.ts --write",
     "eval:m3": "tsx src/m3-eval.ts --write",
     "eval:m4": "tsx src/m4-eval.ts --write",
+    "eval:api13": "tsx src/api13-eval.ts --write",
     "bench:m5": "tsx src/m5-bench.ts --write",
     "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js"
   },
   "dependencies": {
+    "@jdlens/contract-client": "workspace:*",
     "@fastify/multipart": "9.2.1",
     "ajv": "8.18.0",
     "ajv-formats": "3.0.1",

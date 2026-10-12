@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -37,8 +38,20 @@ export function useToast(): (options: ToastOptions) => void {
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastRecord[]>([]);
   const nextId = useRef(1);
+  const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
+
+  useEffect(() => {
+    const ownedTimers = timers.current;
+    return () => {
+      for (const timer of ownedTimers.values()) clearTimeout(timer);
+      ownedTimers.clear();
+    };
+  }, []);
 
   const dismiss = useCallback((id: number) => {
+    const timer = timers.current.get(id);
+    if (timer !== undefined) clearTimeout(timer);
+    timers.current.delete(id);
     setToasts((current) => current.filter((toast) => toast.id !== id));
   }, []);
 
@@ -55,7 +68,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       };
       setToasts((current) => [...current.slice(-3), record]);
       if (durationMs > 0) {
-        setTimeout(() => dismiss(id), durationMs);
+        timers.current.set(id, setTimeout(() => dismiss(id), durationMs));
       }
     },
     [dismiss],
