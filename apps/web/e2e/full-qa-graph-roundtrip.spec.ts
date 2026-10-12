@@ -1,9 +1,33 @@
 import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
 import { strFromU8, unzipSync } from "fflate";
-import { assertValid } from "@jdlens/contract-client";
-import { applicationAndEvent, assertRelations, graphCounts, KEY, makeBaseGraph, makeInterviewGraph, MARKERS, putSeeds, readGraph, semanticGraph, STORES, type BaseGraph } from "./full-qa-graph-roundtrip-seed";
+import { validateVersionedSchema } from "@jdlens/contract-client";
+import type { CustomResume } from "@jdlens/contract-client/generated/current";
+import { canonicalStringify } from "@jdlens/domain";
+import { applicationAndEvent, assertRelations, graphCounts as legacyGraphCounts, KEY, makeBaseGraph, makeInterviewGraph, MARKERS, putSeeds, readGraph as readLegacyGraph, semanticGraph, STORES as LEGACY_STORES, type BaseGraph } from "./full-qa-graph-roundtrip-seed";
+
+const STORES = [...LEGACY_STORES, "customResumes"] as const;
+
+// Preserve the original ten-collection schema/relationship checks, and include
+// the new native collection in every exact graph comparison after CCR-13.
+async function readGraph(page: Page) {
+  const legacy = await readLegacyGraph(page);
+  const raw = await readRawBusiness(page);
+  expect(Object.hasOwn(raw, "customResumes")).toBe(true);
+  const customResumes = raw.customResumes!.map((row) => {
+    const entity = { ...row as Record<string, unknown> };
+    for (const key of ["id", "schemaVersion", "revision", "createdAt", "updatedAt", "archivedAt"]) delete entity[key];
+    expect(validateVersionedSchema((entity.meta as CustomResume["meta"]).schemaVersion, "CustomResume", entity)).toEqual({ valid: true, errors: [] });
+    return entity as unknown as CustomResume;
+  }).sort((a, b) => a.meta.id.localeCompare(b.meta.id));
+  return { ...legacy, customResumes };
+}
+
+function graphCounts(graph: Awaited<ReturnType<typeof readGraph>>) {
+  return { ...legacyGraphCounts(graph), customResumes: graph.customResumes.length };
+}
 
 // All mutations under test use real UI and real IndexedDB transactions. Only
 // starting assets/interview history are synthetic, frozen-schema checked seeds.
@@ -224,7 +248,20 @@ test("T26/T30 keyboard application and ZIP export → isolated new browser conte
   }
   const archiveText = Object.values(entries).map((bytes) => strFromU8(bytes)).join("\n");
   for (const marker of Object.values(MARKERS).filter((value) => value !== MARKERS.task)) expect(archiveText).toContain(marker);
-  const manifest = JSON.parse(strFromU8(entries["manifest.json"]!)); assertValid("BackupPackage", manifest);
+  const manifest = JSON.parse(strFromU8(entries["manifest.json"]!));
+  expect(manifest.schemaVersion).toBe("2.1.0");
+  expect(validateVersionedSchema(manifest.schemaVersion, "BackupPackage", manifest)).toEqual({ valid: true, errors: [] });
+  expect(Object.keys(manifest.entities).sort()).toEqual([...STORES].sort());
+  expect(Object.keys(entries).sort()).toEqual(["manifest.json", ...STORES.map(store => `entities/${store}.json`)].sort());
+  expect(source.customResumes).toEqual([]);
+  for (const store of STORES) {
+    const file = entries[`entities/${store}.json`]!;
+    expect(JSON.parse(strFromU8(file))).toEqual(source[store]);
+    expect(manifest.counts[store]).toBe(source[store].length);
+    expect(manifest.counts[`fileSha256.${store}`]).toBe(createHash("sha256").update(file).digest("hex"));
+  }
+  const { checksum, ...checksumPayload } = manifest;
+  expect(checksum).toBe(createHash("sha256").update(canonicalStringify(checksumPayload)).digest("hex"));
   expect(manifest.entities).toEqual(source);
   expect(manifest.exclusions).toEqual(["apiKeys", "originalFiles", "caches", "temporaryAiResponses", "runtimeLogs"]);
   // browser.newContext creates a genuine separate storage partition; no

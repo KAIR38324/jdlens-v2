@@ -171,6 +171,23 @@ async function expectSheetSize(sheet: ReturnType<Page["locator"]>, heightPx: num
 
 const SHEET_ARTIFACTS = "test-results/rs1-artifacts";
 
+/** 字体加载与自动密度重测结束后才读页数/几何；不改变任何密度或分页预期。 */
+async function waitForStablePaper(page: Page) {
+  await page.locator(".pp-sheets .resume-page").first().waitFor();
+  await page.evaluate(async () => { await document.fonts.ready; });
+  let previous = "";
+  let changedAt = Date.now();
+  await expect.poll(async () => {
+    const signature = await page.evaluate(() => JSON.stringify({
+      density: document.querySelector(".pp-root")?.getAttribute("data-density"),
+      sheets: document.querySelector(".pp-sheets")?.innerHTML,
+      fonts: document.fonts.status,
+    }));
+    if (signature !== previous) { previous = signature; changedAt = Date.now(); }
+    return Date.now() - changedAt >= 600;
+  }, { timeout: 10000 }).toBe(true);
+}
+
 /** 真实浏览器几何断言：每张纸内所有后代盒底部都在内容盒底部之内（可见、未裁切）。
  *  注意不能用 scrollHeight——固定高度 flex 容器（article 为 h-full flex-col）在
  *  Chromium 上 scrollHeight 会报告 flex 前的假想尺寸而虚高，必须读几何事实。 */
@@ -284,7 +301,7 @@ test.describe("RS1 纸张与分页", () => {
 
     // 单条内容超过整页容量 → 显式阻断；长链接本身应安全折行。
     await seedResume(page, {
-      bullets: ["单条超页内容。".repeat(600)],
+      bullets: ["单条超页内容。".repeat(570)],
     });
     await page.goto(`/app/resumes/${RESUME_ID}/preview`);
     await expect(page.getByRole("button", { name: "导出 PDF" })).toBeDisabled();
@@ -355,6 +372,7 @@ test.describe("RS1 纸张与分页", () => {
   test("A01 双栏代表模板（技档清单）跨页输入全部可见，打印/浏览器 PDF 页数与内容一致", async ({ page }) => {
     await seedResume(page, { workCount: 10, bullets: LONG_BULLETS, templateId: "template-engineering" });
     await page.goto(`/app/resumes/${RESUME_ID}/preview`);
+    await waitForStablePaper(page);
     const sheets = page.locator(".pp-sheets .resume-page");
     await expect.poll(async () => sheets.count(), { timeout: 10000 }).toBeGreaterThanOrEqual(2);
     await expect.poll(async () => geometryWithinSheets(page), { timeout: 10000 }).toBe(true);
@@ -377,11 +395,11 @@ test.describe("RS1 纸张与分页", () => {
   });
 
   test("A01：单条内容超过一整页时显式阻断并禁用导出（不静默裁切）", async ({ page }) => {
-    // 约 5000 字可折行正文 → 单条高度在所有密度档都超过一页容量 → 分页器单独成页
+    // 合法 3851 字可折行正文 → 单条高度在所有密度档都超过一页容量 → 分页器单独成页
     // + blocking 上报；纸张上该条可见溢出由最终可见边界校验兜住，导出门禁一致禁用
     await seedResume(page, {
       workCount: 1,
-      bullets: [Array.from({ length: 240 }, (_, i) => `第 ${i + 1} 项职责的详细说明与量化结果记录`).join("，")],
+      bullets: [Array.from({ length: 180 }, (_, i) => `第 ${i + 1} 项职责的详细说明与量化结果记录`).join("，")],
     });
     await page.goto(`/app/resumes/${RESUME_ID}/preview`);
     await expect(page.getByText(/阻断问题待处理/)).toBeVisible({ timeout: 10000 });
@@ -391,6 +409,7 @@ test.describe("RS1 纸张与分页", () => {
   test("A02：静态短简历自动进入舒展（真实浏览器调度，不只纯状态机）", async ({ page }) => {
     await seedResume(page, { workCount: 1, summary: "短内容。", minimal: true });
     await page.goto(`/app/resumes/${RESUME_ID}/preview`);
+    await waitForStablePaper(page);
     // 字体就绪后连续两次稳定评估 → 进入舒展；文字事实一条不丢
     await expect
       .poll(async () => page.locator(".pp-root").getAttribute("data-density"), { timeout: 10000 })
@@ -407,6 +426,7 @@ test.describe("RS1 纸张与分页", () => {
       bullets: LONG_BULLETS,
     });
     await page.goto(`/app/resumes/${RESUME_ID}/preview`);
+    await waitForStablePaper(page);
     await expect
       .poll(async () => page.locator(".pp-root").getAttribute("data-density"), { timeout: 10000 })
       .toBe("compact");
@@ -419,6 +439,7 @@ test.describe("RS1 纸张与分页", () => {
     // 新模板字阶下 13 条 × 5 长 bullet 落在滞回死区，保持标准。
     await seedResume(page, { workCount: 13, minimal: true, bullets: LONG_BULLETS });
     await page.goto(`/app/resumes/${RESUME_ID}/preview`);
+    await waitForStablePaper(page);
     await page.waitForTimeout(3000);
     expect(await page.locator(".pp-root").getAttribute("data-density")).toBe("standard");
     await expect(page.getByRole("button", { name: "导出 PDF" })).toBeEnabled();

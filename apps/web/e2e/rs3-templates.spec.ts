@@ -129,9 +129,9 @@ async function seedResume(
   );
 }
 
-function entry(itemId: string, partial: Record<string, unknown>): Record<string, unknown> {
+function entry(itemNumber: number, partial: Record<string, unknown>): Record<string, unknown> {
   return {
-    itemId,
+    itemId: `55555555-5555-4555-8555-${String(itemNumber).padStart(12, "0")}`,
     subtitle: "",
     startDate: null,
     endDate: null,
@@ -158,7 +158,7 @@ function bilingualContent(): Record<string, unknown> {
     },
     targetRoles: ["高级前端工程师"],
     work: [
-      entry("twin-w1", {
+      entry(1, {
         title: "云帆科技 CloudSail Technology",
         subtitle: "高级前端工程师 Senior Frontend Engineer",
         startDate: { year: 2021, month: 4 },
@@ -172,7 +172,7 @@ function bilingualContent(): Record<string, unknown> {
         ],
         keywords: ["TypeScript", "React"],
       }),
-      entry("twin-w2", {
+      entry(2, {
         title: "星河互联 GalaxyLink",
         subtitle: "前端工程师 Frontend Engineer",
         startDate: { year: 2018, month: 7 },
@@ -184,7 +184,7 @@ function bilingualContent(): Record<string, unknown> {
         ],
         keywords: ["Vue", "Webpack"],
       }),
-      entry("twin-w3", {
+      entry(3, {
         title: "启明软件 Qiming Software",
         subtitle: "前端工程师 Frontend Engineer",
         startDate: { year: 2016, month: 7 },
@@ -196,7 +196,7 @@ function bilingualContent(): Record<string, unknown> {
         keywords: ["JavaScript"],
       }),
       ...Array.from({ length: 8 }, (_, i) =>
-        entry(`twin-long-${i + 1}`, {
+        entry(i + 4, {
           title: `双语交付团队 ${i + 1} Bilingual Delivery Team ${i + 1}`,
           subtitle: "前端技术负责人 Frontend Technical Lead",
           startDate: { year: 2015 - i, month: 1 },
@@ -212,7 +212,7 @@ function bilingualContent(): Record<string, unknown> {
       ),
     ],
     projects: [
-      entry("twin-p1", {
+      entry(1001, {
         title: "开源组件库 open-ui-kit",
         subtitle: "核心维护者 Core Maintainer",
         bullets: [
@@ -222,7 +222,7 @@ function bilingualContent(): Record<string, unknown> {
       }),
     ],
     education: [
-      entry("twin-e1", {
+      entry(2001, {
         title: "华东师范大学 East China Normal University",
         subtitle: "软件工程 Software Engineering",
         startDate: { year: 2012, month: 9 },
@@ -232,11 +232,11 @@ function bilingualContent(): Record<string, unknown> {
       }),
     ],
     skills: [
-      entry("twin-s1", { title: "技术栈 Stack", bullets: ["TypeScript", "React", "Node.js"], keywords: [] }),
+      entry(3001, { title: "技术栈 Stack", bullets: ["TypeScript", "React", "Node.js"], keywords: [] }),
     ],
     certifications: [],
     awards: [],
-    languages: [entry("twin-l1", { title: "中文", subtitle: "母语 Native" }), entry("twin-l2", { title: "英语", subtitle: "流利 Fluent" })],
+    languages: [entry(4001, { title: "中文", subtitle: "母语 Native" }), entry(4002, { title: "英语", subtitle: "流利 Fluent" })],
     customSections: [],
   };
 }
@@ -257,7 +257,7 @@ function portfolioContent(): Record<string, unknown> {
     basics: { ...base.basics as Record<string, unknown>, fullName: "作品测试用户", headline: "产品设计师" },
     work: (base.work as unknown[]).slice(0, 2),
     projects: Array.from({ length: 16 }, (_, i) =>
-      entry(`folio-p${i}`, {
+      entry(5000 + i, {
         title: `设计项目 ${i + 1}`,
         subtitle: "独立负责",
         bullets: [
@@ -282,7 +282,7 @@ function longContent(): Record<string, unknown> {
       links: [{ label: "作品集 Portfolio", url: longUrl }],
     },
     work: Array.from({ length: 12 }, (_, i) =>
-      entry(`stress-w${i + 1}`, {
+      entry(6000 + i, {
         title: `压力经历 ${i + 1} 一家名称很长的跨国科技集团研发中心 Long International Technology Company`,
         subtitle: "高级工程师 Senior Engineer",
         bullets: [
@@ -293,7 +293,7 @@ function longContent(): Record<string, unknown> {
       }),
     ),
     projects: Array.from({ length: 8 }, (_, i) =>
-      entry(`stress-p${i + 1}`, {
+      entry(7000 + i, {
         title: `压力项目 ${i + 1}`,
         subtitle: "负责人",
         bullets: [

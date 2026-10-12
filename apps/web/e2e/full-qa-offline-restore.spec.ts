@@ -1,11 +1,30 @@
 import { expect, test, type Page } from "@playwright/test";
 import { inspectBackupPackage } from "@jdlens/local-data";
+import { validateVersionedSchema } from "@jdlens/contract-client";
+import type { CustomResume } from "@jdlens/contract-client/generated/current";
 import { emptyEntityCollection } from "@jdlens/domain";
-import { assertRelations, graphCounts, readGraph } from "./full-qa-graph-roundtrip-seed";
+import { assertRelations, graphCounts as legacyGraphCounts, readGraph as readLegacyGraph } from "./full-qa-graph-roundtrip-seed";
 import { exportUiZip, missingDependencyZip, putRollbackSentinels, readAllBusiness, seedOfflineGraph } from "./full-qa-offline-restore-helper";
 
 const OFFLINE = "离线：本地功能可用，AI/抓取已暂停";
 const SYNTHETIC_KEY = "FULL_QA_OFFLINE_SYNTHETIC_KEY";
+
+async function readGraph(page: Page) {
+  const legacy = await readLegacyGraph(page);
+  const raw = await readAllBusiness(page);
+  expect(Object.hasOwn(raw, "customResumes")).toBe(true);
+  const customResumes = raw.customResumes!.map((row) => {
+    const entity = { ...row as Record<string, unknown> };
+    for (const key of ["id", "schemaVersion", "revision", "createdAt", "updatedAt", "archivedAt"]) delete entity[key];
+    expect(validateVersionedSchema((entity.meta as CustomResume["meta"]).schemaVersion, "CustomResume", entity)).toEqual({ valid: true, errors: [] });
+    return entity as unknown as CustomResume;
+  }).sort((a, b) => a.meta.id.localeCompare(b.meta.id));
+  return { ...legacy, customResumes };
+}
+
+function graphCounts(graph: Awaited<ReturnType<typeof readGraph>>) {
+  return { ...legacyGraphCounts(graph), customResumes: graph.customResumes.length };
+}
 
 async function configureSyntheticAi(page: Page) {
   await page.goto("/app/settings");
@@ -137,6 +156,9 @@ test("T27 rehashed missing dependency UI rejects zero-write; late native event q
   const graphAtExport = await readGraph(page);
   const inspection = await inspectBackupPackage(bytes);
   expect(inspection.valid).toBe(true);
+  expect(inspection.manifest?.schemaVersion).toBe("2.1.0");
+  expect(validateVersionedSchema(inspection.manifest!.schemaVersion, "BackupPackage", inspection.manifest)).toEqual({ valid: true, errors: [] });
+  expect(graphAtExport.customResumes).toEqual([]);
   expect(inspection.manifest?.entities).toEqual(graphAtExport);
   const broken = await missingDependencyZip({ ...emptyEntityCollection(), ...inspection.manifest!.entities });
   const brokenInspection = await inspectBackupPackage(broken.bytes);
@@ -194,7 +216,7 @@ test("T27 rehashed missing dependency UI rejects zero-write; late native event q
   await expect(page.getByRole("alert").filter({ hasText: /恢复失败.*原有数据未改动|恢复失败.*事务已回滚/ })).toBeVisible();
   const probe = await page.evaluate(() => JSON.parse(document.documentElement.dataset.lateQuotaProbe!));
   expect(probe).toMatchObject({ injected: true, failedStore: "applicationEvents", mode: "readwrite" });
-  expect(probe.cleared).toEqual(expect.arrayContaining(["resumes", "resumeVariants", "jds", "applications", "applicationEvents", "searchDocuments", "taskStates"]));
+  expect(probe.cleared).toEqual(expect.arrayContaining(["resumes", "resumeVariants", "customResumes", "jds", "applications", "applicationEvents", "searchDocuments", "taskStates"]));
   expect(probe.priorPuts).toEqual(expect.arrayContaining(["resumes", "resumeVariants", "jds", "applications", "searchDocuments"]));
   expect(graphAtExport.applicationEvents.map((row) => row.meta.id)).toContain(probe.incomingEventId);
   expect(await readAllBusiness(page)).toEqual(beforeFailure);
