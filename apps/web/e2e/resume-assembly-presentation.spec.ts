@@ -33,8 +33,7 @@ for (const template of templateIds) for (const paper of ["A4", "Letter"] as cons
   for (let i = 1; i <= 12; i++) for (let j = 1; j <= 5; j++) expect(text.replace(/\n/g, "")).toContain(`事实 ${i}-${j}`);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   await waitForStablePaper(page);
-  const clip = await page.locator(".pp-sheets .resume-page").first().boundingBox(); expect(clip).not.toBeNull();
-  await page.screenshot({ path: info.outputPath(`${template}-${paper}-first.png`), clip: clip! });
+  await page.locator(".pp-sheets .resume-page").first().screenshot({ path: info.outputPath(`${template}-${paper}-first.png`) });
 });
 
 for (const viewport of [{ width: 1280, height: 800 }, { width: 768, height: 1024 }, { width: 390, height: 844 }]) test(`AS-19 ${viewport.width} keyboard + axe + reduced motion facts creation`, async ({ page }, info) => {
