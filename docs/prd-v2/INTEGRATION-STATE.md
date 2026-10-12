@@ -16,10 +16,11 @@
 
 主仓 C:/Users/KAIR/Desktop/JDLENS-V2/main。Task6 clean no-ff merge bcb77b416227d1732bbb85d2c4ffcc3571ad697d；实际受测 main8f7c1ff2040452c0e73cd2f326e587d746683f36。随后仅主持docs至a858b6a，正常build仍该受测源，对最终候选102706a/作者5afc源码零diff；真正页面和最终ZIP已接受。最新精确HEAD以Git为准，不能把docs parent当代码漂移。
 
-隐藏树统一 C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2；当前43树。最近2026-10-12T00:55:36Z完整核main50d71cd clean、worktree-list/branch-vv/remote及全部43树各branch/HEAD/status，仅三历史dirty原样保留，其余clean。其后只有root主持记录提交和自有审查/实际页面动作，无feature agent写生产；Task7新树尚未创建。
+隐藏树统一 C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2；当前44树。2026-10-12T01:35:24Z完整核main269075d clean、worktree-list/branch-vv/remote及全部44树各branch/HEAD/status，仅三历史dirty原样保留，其余clean，完整实证temp/resume-assembly-main/task7/recovery-worktrees.json。新managed Task7树创建操作542d9357-f0fb-4d2b-9d32-401834941f03 completed/已附本chat，初为detached269075d；root现场确认clean及分支不存在后明确创建codex/resume-assembly-api，源码起点仍269075d，派给fresh作者/root/resume_assembly_api_author，尚无候选或集成结论。
 
 | 树 | 分支后缀 / HEAD | owner状态 |
 | --- | --- | --- |
+| resume-assembly-api | resume-assembly-api / 269075de15a5a646143dcdbcd57bf17be498d233 | Task7 fresh作者/root/resume_assembly_api_author，ASSIGNED；独占apps/api及自有交付报告，须安装冻结依赖，完成clean候选停写，不自裁/合并/推送 |
 | resume-assembly-ui | resume-assembly-ui / 5afc2da80eefb63877d2c28043c9a6b05d37b6af（起点38e9c6c） | R1作者clean STOP；root已接受并合main，96d3生产/a0d949新test/5afc报告；作者不自裁 |
 | ccr13-assembly-ui-review | review-ccr13-assembly-ui / 102706a18f85fc31d83b3b29c13771e759e027f7 | root最终PASS / REVIEWED，A01 CLOSED；对受测d382和作者5afc source零diff，无cachegate及真正main browser/ZIP已接受，历史root树STOP |
 | ccr13-assembly-ui-spec | review-ccr13-assembly-ui-spec / c5a90be56682704e6162e3bbd732f80c2c323251 | R1登记项证据符合，仅报告追加clean STOP；root已关闭A01 |
@@ -87,7 +88,7 @@ Task6 最终 PASS / REVIEWED / MERGED / MAIN GATES AND BROWSER PASSED，A01 CLOS
 - 真正main001–016 source50d与受测零diff：新建task f04c1e9b/命名/技能母版/真断网生成96166825/刷新Saved/编辑原技能及摘要正常，native全部0。中断后句柄22914和旧服务7752不在，临时browser不open；不冒称仍live。017 missing session证据保留，恢复正常同源main foreground83850，fresh私有QA浏览器4484临时空profile通过正常UI恢复原main-before ZIP新增12/覆盖0/跳过0，不接触用户数据。重放相同有限流程而非新增案例：task40e664ed-cd22-490e-be56-0a4bd9a51c5f/result982c47d9-f36a-4f08-aa4b-7ff19444fdff，真断网Saved和A4预览1页原skill/summary正常。
 - 最后真实UI ZIP before3cf260ff70597112fc89e1c6d2050b3462854f44463c8810ca2f31f048ae2ae0 / after419fdd537c6c079c1c056f3ff3fe8e92517806731e1288a9fd4cf62f3f033a2b，对先声明expected a13ae9c0042a434e5fd643b6d0c9cd157a8b978188bb307e3d9908752ff0340a公开inspect/schema/hash/graph及完整原文/来源snapshot比较native0，仅新增一Custom、所有12既有业务实体含meta全同；最终5Custom/3母版/1旧Var/1JD/1App/1event/1view，questions/activities0。root已核真实文件/raw/native，至此首批无JD/AI/Key的原文组装可本地试用，完整AI功能未完成。
 
-停止Task6审查，从最新干净已接受main创建fresh API作者独占树/分支，正式派工CCR13-DIRECTION-API-IMPLEMENTATION-PROMPT.md。Task7只实现真实stateless Fastify API13 JSON两mode/请求级合成Provider、安全普通技术/销售表达正控、完整事实/映射拒绝、所有新错误2.1旧12/health2.0不变、取消/容量/有限变异；原Task3 B01不能替核心AI不可用免责。候选→独立SPEC→fresh QUALITY→root有限实证/无cache全仓→合main→真正main接受，随后才Task8；不私改上游域/契约，不借静态Mock充当动态Provider。
+停止Task6审查，fresh API作者树/分支已从最新干净已接受源码269075d建立，正式派工CCR13-DIRECTION-API-IMPLEMENTATION-PROMPT.md已ASSIGNED。Task7只实现真实stateless Fastify API13 JSON两mode/请求级合成Provider、安全普通技术/销售表达正控、完整事实/映射拒绝、所有新错误2.1旧12/health2.0不变、取消/容量/有限变异；原Task3 B01不能替核心AI不可用免责。候选→独立SPEC→fresh QUALITY→root有限实证/无cache全仓→合main→真正main接受，随后才Task8；不私改上游域/契约，不借静态Mock充当动态Provider。
 
 Task8可选AI建议必须主动采用、无AI仍原文生成、整份校验和实际自动保存/取消/失败/恢复，真正HTTP链及原文入口；Task9fresh独立测试作者只新ASspec/report，不修/裁决自己的生产，完整AS01–20+旧181/新增/三视口/15模板真实多页A4Letter PDF/axe/减动效/性能，root精确main串行contracts→五phase无cache→build:e2e完整browser→最后normal build/clean，0unexpected/skip/flaky、旧T21a expected-fail单列。仅全部满足才全功能LOCAL TRIAL READY/目标完成，之后执行已授权GitHub同步并交中文实际视频；当前这三项仍待。
 ## 6. 当前QA运行与已关闭事项

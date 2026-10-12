@@ -1,6 +1,6 @@
 # CCR-13 / Task7：无状态方向建议与安全表达API
 
-状态：PREPARED / NOT STARTED。Task1–6完成独立验收后，root另给精确main起点、新managed树/独占codex分支和作者。本文不授权现在实施。
+状态：ASSIGNED / IMPLEMENTATION。Task1–6已完成独立验收，root授权作者 `/root/resume_assembly_api_author` 在唯一工作树 `C:/Users/KAIR/.codex/worktrees/resume-assembly-api/JDLENS-V2`、独占分支 `codex/resume-assembly-api` 实施。精确源码起点 `269075de15a5a646143dcdbcd57bf17be498d233`，后续main主持记录只读。作者允许在该树安装冻结依赖、编辑以下写域并本地原子提交；不得触碰main或其他工作树。完成停在clean候选与自有报告，独立复审及合并由root负责。
 
 ## 边界
 
