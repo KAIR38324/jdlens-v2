@@ -74,7 +74,7 @@ function longCorpus(): { content: unknown; presentation: unknown } {
   ];
   content.work = Array.from({ length: 5 }, (_, i) => ({
     ...work0,
-    itemId: `long-${i}`,
+    itemId: `77777777-7777-4777-8777-${String(i + 1).padStart(12, "0")}`,
     title: `某超长公司名称示例科技集团股份有限责任公司的分支机构第${i + 1}事业部`,
     bullets: Array.from(
       { length: 5 },
@@ -267,7 +267,8 @@ test.describe("M3 视觉证据矩阵", () => {
     // 阻断：单条正文超过整页容量；长 URL 已由模板安全换行。
     const blocking = loadCorpus("zh-tech-resume.json");
     (blocking.content as { work: { bullets: string[] }[] }).work[0]!.bullets = [
-      "单条超页内容。".repeat(600),
+      // 合法 3990 字单条正文，继续验证整页溢出阻断。
+      "单条超页内容。".repeat(570),
     ];
     await seedPreviewResume(
       page,

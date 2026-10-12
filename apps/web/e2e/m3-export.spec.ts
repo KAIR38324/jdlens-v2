@@ -213,7 +213,8 @@ test.describe("M3 F05：浏览器端 PDF 导出与版式门禁", () => {
   test("阻断问题禁用导出（不可绕过）", async ({ page }) => {
     // 单条正文超过整页容量，必须阻断错误导出；较短长链接现可安全折行。
     await seedResume(page, {
-      bullets: ["单条超页内容。".repeat(600)],
+      // 3990 字：符合冻结 bullet <=4000 的约束，仍超过单页容量。
+      bullets: ["单条超页内容。".repeat(570)],
     });
     await page.goto(`/app/resumes/${RESUME_ID}/preview`);
     await expect(page.getByRole("button", { name: "导出 PDF" })).toBeDisabled();

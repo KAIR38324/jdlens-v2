@@ -94,7 +94,7 @@ async function seedLegacyResume(page: Page, id: string, legacyTemplateId: string
           targetRoles: ["后端工程师"],
           work: [
             {
-              itemId: "legacy-work-1",
+              itemId: "66666666-6666-4666-8666-000000081001",
               title: "旧版示例科技有限公司",
               subtitle: "后端工程师",
               startDate: { year: 2023, month: 1 },
@@ -108,7 +108,7 @@ async function seedLegacyResume(page: Page, id: string, legacyTemplateId: string
           projects: [],
           education: [
             {
-              itemId: "legacy-edu-1",
+              itemId: "66666666-6666-4666-8666-000000082001",
               title: "示例大学",
               subtitle: "计算机科学",
               startDate: { year: 2019, month: 9 },
