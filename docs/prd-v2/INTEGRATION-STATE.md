@@ -20,6 +20,7 @@
 
 | 树 | 分支后缀 / HEAD | owner状态 |
 | --- | --- | --- |
+| resume-expression-compat | resume-expression-compat / 5c738767db96f16fd75c4dda4be5584f31085e63 | fresh上游domain生产作者/root/resume_expression_compat_author；Task7 EC-A01两普通等义句误杀已main源独立red，最小修复/独立复审，不重启Task3、不私改旧断言或API树 |
 | release-demo-zh | release-demo-zh / 9c89dc54fc1f556fd216fd0d6c0e34d90d3f7298 | fresh视频准备作者/root/release_demo_zh_author；独占docs/demo-video与scripts/demo-video，当前只准备中文文案/制作链，等Tasks7–9接受后真实录屏和最终MP4，不操作用户浏览器或生产 |
 | resume-assembly-api | resume-assembly-api / 269075de15a5a646143dcdbcd57bf17be498d233 | Task7 fresh作者/root/resume_assembly_api_author，ASSIGNED；独占apps/api及自有交付报告，须安装冻结依赖，完成clean候选停写，不自裁/合并/推送 |
 | resume-assembly-ui | resume-assembly-ui / 5afc2da80eefb63877d2c28043c9a6b05d37b6af（起点38e9c6c） | R1作者clean STOP；root已接受并合main，96d3生产/a0d949新test/5afc报告；作者不自裁 |
@@ -96,6 +97,10 @@ Task8可选AI建议必须主动采用、无AI仍原文生成、整份校验和�
 2026-10-12实际Task7进展：作者报告22真实route首red（缺路由/误入旧API身份）后实现同22绿，尚非独立接受。root核现API rootDir/src、generated包exports及lock后批准唯一接线例外：apps/api package.json新增@jdlens/contract-client workspace:*与lock仅该importer一link条目，正式type import无浏览器运行时依赖；首TS6059红和cold类型/build须保全，独立复审核范围，不改其他锁/上游。正式提示词已追加授权，候选尚未交付。
 
 另建立第45树release-demo-zh（managed操作0007bfcc-787e-4436-98b4-9acd144ba5bf completed/已附），root核clean9c89dc5且branch不存在后明确创建codex/release-demo-zh。fresh作者仅视频准备，派工CHINESE-DEMO-VIDEO-IMPLEMENTATION-PROMPT.md；不提前冒称最终AI页面/真实Provider验收，不部署或上传。实际完整录屏与MP4等待Tasks7–9。
+
+Task7新增登记EC-A01：API作者正式Schema请求/结果均合法的销售“对接企业客户需求。”→“沟通企业客户需求。”与技术“使用 TypeScript 维护批处理。”→“用 TypeScript 进行批处理维护。”，真实API13当前200却真实applyAssemblyRewrite拒fact-change。root全文读同work3映射探针/输出/native0，并在main5c73876生产源独立两项assertion red/native1（main-native-red结果两unsupported-expression）；first missing dist装置没有执行行为，原件保全，不算red。这个实际端到端拒绝登记A，不能沿Task3 B01免验收。创建第46树resume-expression-compat，managed操作c932bd5b-e1ea-4859-8eaf-341422c6da8a completed/已附，clean5c73876确认后创建codex/resume-expression-compat，派fresh唯一生产作者/root/resume_expression_compat_author；只修两有限有界等义表达及直接反控，不宽松去词/词袋，不动旧assert/上游契约/API作者树。候选须独立复审、root有限阴性和主线门禁后先合，再组合API作者复核；EC-A01关闭前不Task8。
+
+API唯一lock接线追加：本树pnpm install --lockfile-only --offline因本机fastify@5.12.5 metadata缺失exit1、无锁漂移，raw保全。root核现apps/extension同workspace link条目后授权仅API importer准确手工三行，随后offline frozen安装及cold type/build校验，不变其他锁内容/版本，不绕审批拒绝。
 ## 6. 当前QA运行与已关闭事项
 
 - 当前root主仓正常QA foreground session83850（重启日志server-main-resume.log，Ready935ms）用于已接受Task6及用户本地试用；启动前确认3100无listener，受测build8f7及当前source相等。旧57582/7752和root91191/50352已不live/已停止，不复用过期句柄。CLI sessionccr13-asset-root重新打开私有QA4484，四tab为旧缺失页/新事实saved/新预览/data，合成12基线加新Custom，最终UI备份已保存；不称为桌面launcher验收。后续切服务先核真实port/CIM和owner，只由root串行3100/4010，不杀其他服务。
