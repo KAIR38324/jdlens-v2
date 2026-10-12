@@ -69,10 +69,15 @@ export function PreviewClient() {
   const [fileName, setFileName] = useState("");
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
+  const exportAttemptRef = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
     assetRef.current = null;
+    exportAttemptRef.current += 1;
+    setExporting(false);
+    setExportOpen(false);
+    setExportError(null);
     setResume(null);
     setLoadState("loading");
     setPreviewTemplateId(null);
@@ -95,6 +100,8 @@ export function PreviewClient() {
     })();
     return () => {
       cancelled = true;
+      exportAttemptRef.current += 1;
+      assetRef.current = null;
     };
   }, [id]);
 
@@ -113,6 +120,8 @@ export function PreviewClient() {
     () => (resume && presentation ? buildRenderModel(resume.content, presentation) : null),
     [resume, presentation],
   );
+  const currentPreviewRef = useRef({ model, densityMode });
+  currentPreviewRef.current = { model, densityMode };
 
   // 内容级提示（与分页无关的静态规则）；分页事实（页数/溢出）来自 PaginatedPaper 的同一次布局。
   const issues = useMemo<LayoutIssue[]>(() => {
@@ -215,17 +224,25 @@ export function PreviewClient() {
   // 浏览器端生成真实 PDF：本地字体子集嵌入，导出失败不清空任何状态。
   const runExport = async () => {
     const asset = assetRef.current;
-    if (!resume || !model || !presentation || !asset) return;
+    const stage = stageRef.current;
+    if (!resume || !model || !presentation || !asset || !stage || exporting) return;
+    const attempt = ++exportAttemptRef.current;
+    const isCurrent = () => exportAttemptRef.current === attempt && assetRef.current === asset &&
+      currentPreviewRef.current.model === model && currentPreviewRef.current.densityMode === densityMode;
+    const snapshotModel = structuredClone(model);
+    const snapshotFileName = finalizeExportFileName(fileName, resume.name || "resume");
     setExporting(true);
     setExportRecordError(null);
     setExportError(null);
     try {
       const { generateResumePdf, downloadPdf } = await import("../../../../_lib/pdf/export");
       const accent = presentation.appearance["accentColor"];
-      const bytes = await generateResumePdf(model, {
+      const bytes = await generateResumePdf(snapshotModel, {
         accentColor: typeof accent === "string" ? accent : null,
+        preview: { root: stage, isCurrent },
       });
-      downloadPdf(bytes, finalizeExportFileName(fileName, resume.name || "resume"));
+      if (!isCurrent()) throw new Error("导出期间简历或排版已改变，请重新导出。");
+      downloadPdf(bytes, snapshotFileName);
       setExportOpen(false);
       try {
         const recorded = await recordResumeAssetExport(gatewayRef.current, asset, new Date().toISOString());
@@ -238,9 +255,11 @@ export function PreviewClient() {
         if (assetRef.current === asset) setExportRecordError("PDF 已下载，但导出记录保存失败。简历内容仍保留，请稍后重试。");
       }
     } catch (cause) {
-      setExportError(cause instanceof Error ? cause.message : "PDF 生成失败，请重试。");
+      if (exportAttemptRef.current === attempt && assetRef.current === asset) {
+        setExportError(cause instanceof Error ? cause.message : "PDF 生成失败，请重试。");
+      }
     } finally {
-      setExporting(false);
+      if (exportAttemptRef.current === attempt) setExporting(false);
     }
   };
 
@@ -526,7 +545,7 @@ export function PreviewClient() {
         )}
         <p className="mt-3 text-xs text-ink-soft">
           PDF 在浏览器本地生成：中文使用内嵌的本地字体子集，文本可选择、可搜索，不产生任何网络上传。
-          缩放与密度只影响屏幕观察，不改变导出的排版事实。
+          PDF 使用当前预览的纸张、模板与密度；缩放只改变屏幕观察尺寸。
         </p>
         {exportError ? (
           <p className="mt-3 text-xs text-[var(--danger)]" role="alert">
