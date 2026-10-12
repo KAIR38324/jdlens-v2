@@ -1,6 +1,18 @@
 # CCR-13 / Task8：可选AI接线与恢复
 
-状态：PREPARED / NOT STARTED。Task1–7独立验收后root才提供精确main起点、新managed树/独占codex分支。本文不授权现在开发。
+状态：ASSIGNED / IN PROGRESS。Task1–7已独立验收、本地合main并通过真正主线门禁；root现在授权执行本Task8，不授权Task9生产或其他模块。
+
+## 精确派工
+
+- 唯一工作树：C:/Users/KAIR/.codex/worktrees/resume-assembly-ai-ui/JDLENS-V2。
+- 独占分支：codex/resume-assembly-ai-ui；精确干净起点b289b303ea41f2e8376380b80cca04d1461e683c。
+- managed创建256184fe-3b1c-4e23-920b-db8b271633d9已completed/附加，root现场核HEAD/branch/status及contracts a289保持；当前51树。
+- 作者由root派fresh /root/resume_assembly_ai_ui_author。只你写本树授权生产/新增自有测试/交付报告，其他人独占其树，不回滚其编辑；不写main。
+- 读取本主仓的当前完整派工文件C:/Users/KAIR/Desktop/JDLENS-V2/docs/prd-v2/CCR13-AI-UI-IMPLEMENTATION-PROMPT.md；你的checkout同名旧PREPARED文本以本正式派工和root消息为准，不为更新提示词私自改分支。
+- 上游最终CCR13-DIRECTION-API-INTEGRATION-REVIEW.md、EXPRESSION-COMPAT及MAIN-TOAST集成报告都已在起点；实际受测main c073afab contracts107.442s/check567.875s五phase0cache/关键3HTTP+5Toast+真实浏览器直接回归通过，EC/G01/共享admission CLOSED，不重启前置深审。
+- 允许且只允许本树offline frozen依赖安装、授权范围生产/新自有测试/报告Conventional原子提交。禁止旧断言/契约/上游包/锁/根配置漂移；遇上游缺口先报root。3100/4010服务/browser仍由root主持，默认先真实组件/runner有限测试。
+
+既有业务接口startAssemblyRequest、validateAssemblyTask、commitAssemblyTask和domain prepare/apply为正式接线边界，禁止手写任务/DTO替代。事实按钮必须显式回到method=facts，AI失败或取消后仍零HTTP可主动按原文保存；保存失败的已验证direction-ai结果重试沿用相同request/result身份，不能偷换为重跑AI。每次run固定provider/model/config身份，Key仅请求时秘密入口/header，等待密钥期间配置/输入变化也不得让旧请求借用另一Key或落库。
 
 ## 责任边界
 

@@ -16,10 +16,11 @@
 
 main最新生产merge2d6fafa2da185a7ade78226d962e93b5c839ea56（API/Toast组合738fafd）；之前EC domain merge28a18a6保持。真正受测main c073afab14e247c505ec77b3b12665a5d588d5e3，完整门禁及关键行为已接受。随后主持docs HEAD以实时Git为准，docs提交不构成源漂移。main clean、所有apps/packages/scripts/锁/根配置对738fafd零diff。
 
-隐藏树统一C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2，当前50树。2026-10-12T04:05:49Z全核50树branch/HEAD/status与remote，仅三历史dirty原样保持，receipt temp/resume-assembly-main/task7/recovery-worktrees-combined.json；创建新Task8树后另更新。旧dirty：pre-uat-qa/e6020c9原privacy.spec及报告两tracked；rs3-review detached341dac0原untracked PDF probe；uat-a01-review detached56da57f原两个probe，禁止reset/stash/清理。
+隐藏树统一C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2，当前51树。2026-10-12T04:05:49Z全核原50树branch/HEAD/status与remote，仅三历史dirty原样保持，receipt temp/resume-assembly-main/task7/recovery-worktrees-combined.json。第51新Task8树2026-10-12T04:44:02Z单独实核clean b289b303/独占分支/冻结身份，receipt temp/resume-assembly-main/task8/worktree-dispatch-receipt.json。旧dirty：pre-uat-qa/e6020c9原privacy.spec及报告两tracked；rs3-review detached341dac0原untracked PDF probe；uat-a01-review detached56da57f原两个probe，禁止reset/stash/清理。
 
 | 树 / 分支codex后缀 | 精确候选HEAD | 状态 |
 | --- | --- | --- |
+| resume-assembly-ai-ui / resume-assembly-ai-ui | 起点b289b303ea41f2e8376380b80cca04d1461e683c | Task8 fresh唯一生产作者/root/resume_assembly_ai_ui_author，已正式派工，尚无候选 |
 | resume-assembly-api / resume-assembly-api | 2962e02b2ee8cc7549afefbc384a8d53569c0d4b | API原作者clean STOP，Task7已接受 |
 | ccr13-direction-api-spec / review-ccr13-direction-api-spec | cc3c4def27bc722ce84b94a38451067764557acc | 独立SPEC clean STOP，已接受 |
 | ccr13-direction-api-quality / review-ccr13-direction-api-quality | 6fd7d4747ebdf984d4511fbae7baaa9d08f89289 | fresh QUALITY clean STOP，已接受 |
@@ -74,7 +75,7 @@ root组合停止Toast树738fafd，API/锁对2962、domain对7fa、Web对66a各�
 
 ## 5. 下一步Task8、Task9和视频
 
-现在才允许root从最新clean已接受main建fresh Task8树/独占codex分支，派唯一生产作者；CCR13-AI-UI-IMPLEMENTATION-PROMPT.md当前PREPARED，root提供精确起点后更新ASSIGNED。只写assemble组件/runner/建议表达区和新增自有test/报告，API/domain/local-data/contracts/client/锁/旧assert/主持文件只读。使用既有startAssemblyRequest→validateAssemblyTask→commitAssemblyTask正式边界；事实入口明确method facts、零请求。建议不auto-select/仅主动采用；rewrite选中snapshot与固定targets/IDs、整份验证后自动保存；输入/取消/离开/新run同步abort保存TX，迟到零写/UI不Saved；错误保持输入/持久retry与主动原文，不自动假成功；保存retry稳定ID与重新AI区分；Key请求级秘密入口/header，禁止日志/备份/URL/广播。
+Task8已从最新clean已接受main b289b303创建fresh第51树resume-assembly-ai-ui/独占codex/resume-assembly-ai-ui，managed操作256184fe-3b1c-4e23-920b-db8b271633d9 completed/已附，root现场核clean/branch/HEAD/a289；正式提示词CCR13-AI-UI-IMPLEMENTATION-PROMPT.md已ASSIGNED。只写assemble组件/runner/建议表达区和新增自有test/报告，API/domain/local-data/contracts/client/锁/旧assert/主持文件只读。使用既有startAssemblyRequest→validateAssemblyTask→commitAssemblyTask正式边界；事实入口明确method facts、零请求。建议不auto-select/仅主动采用；rewrite选中snapshot与固定targets/IDs、整份验证后自动保存；输入/取消/离开/新run同步abort保存TX，迟到零写/UI不Saved；错误保持输入/持久retry与主动原文，不自动假成功；保存retry稳定ID与重新AI区分；Key请求级秘密入口/header，禁止日志/备份/URL/广播。创建时前两次detached branch空stdout调用Trim的PS装置失败在建分支之前即停、无Git写入；改用git symbolic-ref native身份守卫后成功，不算生产红。
 
 Task8作者clean候选→fresh独立SPEC→fresh QUALITY→root有限实际HTTP/UI/三视口/门禁→真正main接受。Task9仅之后fresh独立测试作者，新ASspec/report，不修或裁决自己的生产。完整AS01–20、旧181及新增、三视口/键盘/axe/reducedmotion、15模板真实多页中英A4Letter可提取PDF/预算、故障原子回滚/恢复/多tab/版本备份/投递快照/旧JD逐提案/T19/T28直接回归；先正确build:e2e，1worker/retry0/原60s，无skip/xfail/预算弱化。root实际main串行contracts→五phase0cache→build:e2e全套browser→最终normal build/clean，0unexpected/skip/flaky，T21a预期失败单列。
 
