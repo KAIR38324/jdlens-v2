@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-2026-10-12。永久主持/集成负责人 `/root`；持续goal ACTIVE。CCR-13 Tasks1–8全部独立接受、本地合入、真正main回归通过。Task9独立测试候选已root PASS/REVIEWED并合main；唯一即时动作是真正main无缓存全仓与完整245浏览器回归。可选AI界面已经实现并接入本地主线；全项目试用门槛及最终推送/中文视频尚未完成。
+2026-10-12。永久主持/集成负责人 `/root`；用户要求持续执行，本轮实际工作持续进行。goal控件现场blocked，上轮模型容量错误已核实；当前无所需外部输入，不再提前结束或设blocked。CCR-13 Tasks1–8全部独立接受、本地合入、真正main回归通过。Task9候选已root PASS/REVIEWED并合main；真正main契约与无缓存全仓已通过，唯一即时动作是纠正root环境装置后的完整245浏览器与normal回归。全项目试用门槛及最终推送/中文视频尚未完成。
 
 ## 0. 权威、授权与恢复
 
@@ -8,7 +8,7 @@
 - `/root`主持角色跨压缩/更换/长暂停持续；恢复必须进入C:/Users/KAIR/Desktop/JDLENS-V2，完整AGENTS/本文，核main HEAD/status、worktree list、branch-vv/remote及每树branch/HEAD/status，按实际对账，未提交是IN PROGRESS、自报报告只是候选。只root在main记录PASS/REVIEWED和合并。
 - 已批准CCR13和独占branch/worktree子agent、本地Conventional提交及独立复审后合并。作者不能自审，测试作者不得修/裁决自己发现的生产；其他树/旧assert/冻结合同保护，禁止回滚他人。
 - 用户已授权全部结束后普通push GitHub并制作实际可播放中文视频；同批不重复问、不提前push。不自动授权部署、Release、上传视频平台、真实付费Provider/Key/个人资料。origin私有https://github.com/KAIR38324/jdlens-v2.git，远端最后核main cc16b70a57d9312e58515e32733cfe9c4a3642f5，最终现场再核/普通push验证一致。
-- 现场goal active/updatedAt1791778435，纠正旧blocked，receipt task7/goal-status-reconciliation.json。当前目标持续开发预设功能直到完成；未另建goal/线程/automation。原完整QA/homegoal COMPLETE不重启；只有本次完整试用门槛及已授权交付实际完成才报告结束。
+- 先前goal active/updatedAt1791778435的receipt task7/goal-status-reconciliation.json为历史观察；本轮get_goal实际blocked/updatedAt1791788367，read_thread核上一主turn status=failed/error“Selected model is at capacity. Please try a different model.”/completedAt同1791788367，无final，用户未命令停止。当前目标仍持续开发预设功能直到完成，按用户明确继续执行当前turn，不直接改goal库、不重复错误blocked、不假称控件ACTIVE；receipt task9/goal-live-state.json。未另建goal/线程/automation。原完整QA/homegoal COMPLETE不重启；只有本次完整试用门槛及已授权交付实际完成才标complete。
 - 2.0冻结12API/107Schema/118fixtures/327旧件保持；获批正式并行2.1为127Schema/19新fixtures/API13，contracts tree a289d77a3dae28e11ba0c3f4c4360fe66dbdf728只读。DTO正式生成，后端无状态不存业务/Key，111旧generated/V1身份保持。
 - Next路由/handler/config/build改前读已安装Next16对应指南。contracts生成与同树消费者/门禁/browser串行。一次有限深审+登记项复核，A不得降级/旧assert不得弱化/skip/改超时或预算，B登记即收口，不无限词表/fuzz。用户指出速度慢，Task8已将互不依赖SPEC/QUALITY不同树并行，不减门槛；后续优先完成可试用交付，视频后置。
 
@@ -94,3 +94,5 @@ root独立真实PDF复核native0：使用pypdf正式解析全部30最终原PDF�
 Task9候选root PASS/REVIEWED：178aef81精确候选contracts84.5826468s/check489.1422717s/summary均native0，五phase全成功0cache/Web621/domain295/local209/normal20、HEAD稳定clean；raw SHA fa98e6c48787ff91edf12585fe64295694e30225eb79d080f94acf258428e7dd / 8ce56f1dc95684076ec9f0732952795fb74778fa11bf55e91bd378b0e10eba89，receipt task9/candidate-gates。已完成源码/479原件/73统计/独立30PDF实证，生产A0/新B0，报告CCR13-QA-INTEGRATION-REVIEW.md。允许只将九允许path本地合main；真正main全套245与五phase0cache/normal最终仍待执行，未记LOCAL TRIAL READY/未push/未录最终视频。停止候选源审，不扩范围。
 
 Task9已本地no-ff merge e8d58e3553418d2780fba08358a8f87f96c0505f，first-parent仅八新TS/作者报告九path；主线apps/packages/旧scripts/锁/配置与178aef81零漂移，三media脚本/七文档与5bf8321精确相等，contracts a289保持。候选作者clean STOP/端口归还。下一步root唯一main串行门禁，包含媒体准备源，使用ignored task9/run-main-acceptance.ps1和独占3100/4010；不并发合同生成/消费者/其他服务。此记录提交后精确受测HEAD以现场为准，不提前记main PASS或目标完成。
+
+真正main ba772ec3499b0637d75361915fa276d08c6ecbfa契约102.5614637s0/check547.982309s0，五phase全成功0cache/Web621/domain295/local209/normal20、无source漂移；raw SHA ef4afb350b2ed646491363b8b33190aa19b0e5509848d9971f5f5b60ae3ff432 / 7eed4ebcd3ee1f04bccfe8b730b13c3b67b0782216edd4dc25dd382f06d92443。首完整browser配置装置失败而非PASS：root调用.NET SetEnvironmentVariable(name,$null)在本机实际产生存在的空字符串，Node build:e2e的??=保留空API base；实际client bundle X-Mock开关已开而base=same-origin，旧文件导入等请求错误进入Next且缺合同header。独立任务变量真probe present=true/empty=true→Remove-Item Env后present=false，首bundle/snippet/trace/error-context/日志/原helper均保全。root核自己PS15744→Playwright52404→3100PID16520/4010PID49892完整owner链后正常Ctrl-C停止唯一session73127/exit1；端口实际全部释放，无未知进程被停。该中断无完整JSON，不捏造245/skip统计，未跑后续NOT RUN。只修root ignored运行装置，生产/旧assert/超时/预算零变；正常fullcheck0证据仍有效，不重复已成功的同source门禁。新task9/run-browser-recovery.ps1用真正Remove-Item清变量，显式E2E4010/开关1并检查child值及实际client bundle；同源相同production source仅主持docs新HEAD，再完整245/最终normal。当前最终trial未接受、视频最终未录、未push。
