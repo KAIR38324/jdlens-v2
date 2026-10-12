@@ -37,3 +37,13 @@ root foreground 3100 正常 build、headless CLI `ccr13-asset-root`，仅本轮�
 root 根据完整源码、独立两复审、无缓存全仓及实际多 tab 阴性/原文/PDF/ZIP，关闭已登记 A01，裁决 Task6 **PASS / REVIEWED**。只有其后本地 no-ff 合 main，再跑真正 main contracts→完整无 cache gate→关键新建原文/恢复/页面闭环，才能声明首批 facts 页面可试用。Tasks1–5 CLOSED 不重审，Task7 依赖实际 Task6 main 接受，Tasks8–9 后续按顺序。没有 push、部署、Release、付费 Provider 或全新功能完成的授权/结论。
 
 主线补记：clean 本地 no-ff `bcb77b416227d1732bbb85d2c4ffcc3571ad697d` 已合候选 `102706a18f85fc31d83b3b29c13771e759e027f7`，源码零 diff；first-parent 21 路径精确为 17 source/自有测试与四报告，无禁区/产物。真正 main contracts→完整无 cache check→identity 即将执行，主线 browser **NOT RUN**；未把候选证据冒记为主线已验收。
+
+### 实际主线最终接受（2026-10-12）
+
+**Task6 PASS / REVIEWED / MERGED / MAIN GATES AND BROWSER PASSED，A01 CLOSED，新 A/B 各 0。** 固定 clean 受测 main `8f7c1ff2040452c0e73cd2f326e587d746683f36`：contracts 81.552s 和 `TURBO_FORCE=true pnpm run check` 432.078s native 各 0，五 phase 9/16/17/9/8 全 0 cache，276 domain / 572 Web / 四正常 build 20 页；最终独立 identity 和 summary 0，1304/161/27/a289及精确旧 double 批准符合。原 wrapper 最后 identity 因漏复制旧测试基准附件 ENOENT 为 1，原 source/raw/native 保留；补 SHA e82 相同附件并只改自有 createRequire 的一行目录深度，same-source identity 0。两成功完整门禁未重跑；main-gates-completed 六原门禁文件 SHA 逐字相同，composition receipt 明确首失败，未伪称整个首 wrapper 原生 0。
+
+之后只 docs50d/a858、source 对受测和候选零 diff，真实 main normal server。001–016 实际入口→新建命名→仅技能母版→真实 offline Saved→恢复 online→同 task 刷新 Saved→编辑页/摘要/完整原技能正常，全部 native 0。中断后原进程句柄及临时 QA browser 已不存在，证据仍在；017 missing session 1 保全，新私有空 QA profile 正常 UI 恢复原 baseline **12 新增 / 0 覆盖 / 0 跳过**，不触碰用户数据，仅重放同有限流程以补最终 ZIP。新 task `40e664ed-cd22-490e-be56-0a4bd9a51c5f` / Custom `982c47d9-f36a-4f08-aa4b-7ff19444fdff`，真 offline 保存并恢复 online，实际 A4 preview 1 页含正确原摘要/技能，038 native 0。不是额外独立案例，也没有重启前段审查。
+
+真实 UI before ZIP SHA `3cf260ff70597112fc89e1c6d2050b3462854f44463c8810ca2f31f048ae2ae0`，after `419fdd537c6c079c1c056f3ff3fe8e92517806731e1288a9fd4cf62f3f033a2b`；对生成前独立 expected SHA `a13ae9c0042a434e5fd643b6d0c9cd157a8b978188bb307e3d9908752ff0340a` 实际公开 inspect schema/hash/graph及完整 content/source snapshot/全部原实体含meta比较 **native 0**。仅新增一个无方向、facts method、1 card/summary 的独立 Custom；原12业务全同，新总5Custom/3母版/1旧Var/1JD/1App/1event/1view，其他/activities0。原件在 main temp/resume-assembly-main/task6/main-gates、main-gates-completed、output/playwright/assembly-flow、main-facts-ui-comparison及各 native 退出码，首错误不覆盖。
+
+首批原文组装可以本地试用，停止 Task6 审查，进入 Task7 真实方向 API。可选 AI 表达和完整 AS/15模板矩阵尚未完成，整个 CCR-13 目标保持 active。用户已明确授权全部结束后推送 GitHub并制作中文实际视频；当前未 push、未部署或创建 Release。

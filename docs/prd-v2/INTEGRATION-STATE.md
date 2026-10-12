@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-12。永久主持/集成负责人 `/root`，用户未要求停止，持续自主执行已批准 CCR-13 九项。Tasks1–5全部独立复审、本地合入并完成实际主线验收。Task6最终候选102706a PASS / REVIEWED，A01 CLOSED；原作者R1 5afc、独立SPEC c5a90be及fresh QUALITY61c52f6均clean STOP，root完整源码/raw/报告已读、独立身份及38工件核对0。root三视口、七卡原文、同名不同ID、可选方向只label、真断网生成、刷新恢复、投递完整历史、真实双tab Undo全赢家保护、实际七卡A4 PDF及UI ZIP全实体比对通过。已本地no-ff合main bcb77b4，对候选源码零diff、精确17source及4报告。真正固定main8f7c1ff contracts81.552s及完整无cache check432.078s均0、五phase全0cache/572/20；独立identity装置缺基准附件首1保留，只补SHA相同旧附件及createRequire相对目录一行后0，真实两门禁未重跑，完整summary0。主线browser即将执行。Tasks7–9等待Task6真正main页面接受，整个新功能未完成。
+更新：2026-10-12。永久主持/集成负责人 `/root`，持续goal ACTIVE，用户未要求停止。CCR-13 Tasks1–6均已独立复审、本地合入并完成真正主线验收。Task6 A01 CLOSED，候选102706a/main merge bcb77b4；实际main8f7c1ff无cache全仓通过，最后主线原文生成/断网/恢复/编辑/预览/UI ZIP全实体比对通过。现唯一下一步Task7真实方向API，随后Task8可选AI界面、Task9完整回归；整个预设功能未完成。用户已授权全部结束后推送GitHub并制作中文实际视频，不重复询问，不提前推送。
 
 ## 0. 权威、授权与恢复
 
@@ -14,15 +14,15 @@
 
 ## 1. 当前main与工作树
 
-主仓C:/Users/KAIR/Desktop/JDLENS-V2/main。Task5 reviewed no-ff merge eeb68cc8dded50d8fbdbf548b32eb940bf6699af；实际受测main3d7380fea82e65a0df5c48d8b940919557b027d8。其后仅docs2ad2bfbc7fd6fcf644f64e404ccddf90b3f3e182跑实际主线browser，生产与候选ba4b08d零diff、clean。本验收报告/快照另commit，当前精确HEAD以Git为准，不能把文档parent当source漂移。
+主仓 C:/Users/KAIR/Desktop/JDLENS-V2/main。Task6 clean no-ff merge bcb77b416227d1732bbb85d2c4ffcc3571ad697d；实际受测 main8f7c1ff2040452c0e73cd2f326e587d746683f36。随后仅主持docs至a858b6a，正常build仍该受测源，对最终候选102706a/作者5afc源码零diff；真正页面和最终ZIP已接受。最新精确HEAD以Git为准，不能把docs parent当代码漂移。
 
-隐藏树统一C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2，各分支codex/前缀；当前43树。最新恢复2026-10-11T15:37:24Z完整核main 1278951d3abd476362e118086b82ecfaab6fa83f clean、worktree-list/branch-vv/remote及全部43树branch/HEAD/status。仅三历史dirty原样保持，其余树clean；作者已固定候选STOP。随后root显式组合最终交付到自身和SPEC树，源码均对作者零diff。main自Task5接受38e9c6c之后均仅docs，生产仍为已验收ba4b08d。
+隐藏树统一 C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2；当前43树。最近2026-10-12T00:55:36Z完整核main50d71cd clean、worktree-list/branch-vv/remote及全部43树各branch/HEAD/status，仅三历史dirty原样保留，其余clean。其后只有root主持记录提交和自有审查/实际页面动作，无feature agent写生产；Task7新树尚未创建。
 
 | 树 | 分支后缀 / HEAD | owner状态 |
 | --- | --- | --- |
-| resume-assembly-ui | resume-assembly-ui / 5afc2da80eefb63877d2c28043c9a6b05d37b6af（起点38e9c6c） | R1 clean CANDIDATE STOP；96d3生产/a0d949新test/5afc报告；非PASS |
-| ccr13-assembly-ui-review | review-ccr13-assembly-ui / 102706a18f85fc31d83b3b29c13771e759e027f7 | root最终PASS / REVIEWED，A01 CLOSED；对受测d382和作者5afc source零diff，无cachegate和有限实际browser/PDF/ZIP通过，待真正main回归 |
-| ccr13-assembly-ui-spec | review-ccr13-assembly-ui-spec / c5a90be56682704e6162e3bbd732f80c2c323251 | R1登记项证据符合，仅报告追加clean STOP；root最终裁决待 |
+| resume-assembly-ui | resume-assembly-ui / 5afc2da80eefb63877d2c28043c9a6b05d37b6af（起点38e9c6c） | R1作者clean STOP；root已接受并合main，96d3生产/a0d949新test/5afc报告；作者不自裁 |
+| ccr13-assembly-ui-review | review-ccr13-assembly-ui / 102706a18f85fc31d83b3b29c13771e759e027f7 | root最终PASS / REVIEWED，A01 CLOSED；对受测d382和作者5afc source零diff，无cachegate及真正main browser/ZIP已接受，历史root树STOP |
+| ccr13-assembly-ui-spec | review-ccr13-assembly-ui-spec / c5a90be56682704e6162e3bbd732f80c2c323251 | R1登记项证据符合，仅报告追加clean STOP；root已关闭A01 |
 | ccr13-assembly-ui-quality | review-ccr13-assembly-ui-quality / 61c52f645ddef07c55940928472ff00134ad82da | 三有限主题符合，新A/B各0；仅新报告clean STOP，对受测e292及作者零source diff |
 | resume-assembly-asset | resume-assembly-asset / 83afeb987532977f28d9c6177783632be087c77f | Task5原作者clean STOP；返修生产c01396c |
 | ccr13-asset-review | review-ccr13-asset / ba4b08d4103bd091a1e07c03c0915781bbb77f51 | root Task5候选PASS/REVIEWED已合main；clean，独立实证/旧证据保全 |
@@ -77,39 +77,22 @@
 
 最终Task5 **PASS / REVIEWED / MERGED / MAIN GATES AND BROWSER PASSED，A01 CLOSED，新A/B0**。停止本阶段深审。详细CCR13-ASSET-INTEGRATION-REVIEW和四作者/复审报告；原件root temp/ccr13-asset-review/，main temp/resume-assembly-main/task5/main-gates与output/playwright/asset-flow。首red/装置错误/旧候选原件保全，不覆盖或累加案例数。
 
-## 5. 唯一下一步 Task6 及后续门槛
+## 5. Task6 CLOSED；唯一下一步 Task7
 
-Task6 原作者 /root/resume_assembly_ui_author 独占 resume-assembly-ui 树/同名分支，起点已验收38e9c6c。首候选5a07eb8（e34仅获批旧double、dcb7d61生产与自有16主题、5a07交付）clean STOP。root已完整读16源码/test/DELIVERY及真实四Web gate0（54文件570、正常20静态页），独立身份0：保护1304源/162旧test-support中精确例外1、另外161全同/27renderer-PDF/a289保持。
+Task6 最终 PASS / REVIEWED / MERGED / MAIN GATES AND BROWSER PASSED，A01 CLOSED、新A/B各0。原作者5afc2da80eefb63877d2c28043c9a6b05d37b6af、独立SPEC c5a90be56682704e6162e3bbd732f80c2c323251、fresh QUALITY61c52f645ddef07c55940928472ff00134ad82da、root接受102706a18f85fc31d83b3b29c13771e759e027f7，全部独占/clean STOP；主线no-ff bcb77b4、受测8f7c1ff。完整源码及实际原件已读，不再重启本阶段审查。
 
-独立SPEC初报告57c6e7dd clean STOP，受测df5bde47与作者同源，四Web gate0/570/20；原有限8主题最终7通过、S8实际native1，装置错误与生产问题原件保全。实际A01：快照解除删除Custom后投递rev2，另一公开gateway成功CAS新公司/备注rev3，Undo读取新meta回写旧bodyrev4，静默丢失全部后续编辑、alerts[]。root已读源码/实体/raw并登记，首证据复制保全SHA，不由测试作者修生产。
+- 首A01实际red：删除解除Custom使App rev2，另一gateway新字段rev3，Undo以新meta回写旧bodyrev4静默丢失。唯一原生产作者96d3最小固定expected删除revision，自有新test首red→green/普通Undo；SPEC六直接阴性真实0，三完整peer赢家含meta/新引用全等。QUALITY三个有限真实post-write TX取消/确认离开、Quota错误同ID重试/迟到返回保护、部分草稿/同名两facts主题符合，新A/B0；首装置错误及定向Q1两filtered如实保留，38工件SHA独立重算一致。详细报告/原件在归档和CCR13-ASSEMBLY-UI-INTEGRATION-REVIEW.md。
+- root候选完整contracts76.038s/check419.122s/identity0；真正main contracts81.552s/check432.078s/最终identity0，两者五phase9/16/17/9/8全部0cache、276domain/572Web/正常20静态页。1304源、旧162 support中唯一批准两arrow例外外161物理SHA、27 renderer-PDF及a289保持。main首wrapper1只因缺旧原test附件ENOENT；原raw保全，补SHA e82附件及createRequire路径一行后same-source identity0，原两个成功gate未重跑；main-gates-completed原六gate文件逐字相等、summary0。
+- root真实三视口/键盘/七卡mixed选择hidden/刷新/同名独立ID/真断网/方向仅label/两UI ZIP全实体比对符合；最终真实多tab App新公司/备注/新关联后5250ms内Undo，持久部分恢复提示，peer rev5完整body/meta保持、新link d714保持、旧7卡资产恢复、其他业务零写。shared-query只因两次UI reload meta3→5，设置不变且Undo前后全等。真实七卡A4预览/PDF1页595.28x841.89、七marker/summary各一次/五未选无，SHA dd37dce8f8f903ababbfc8800dd83f5938e822b7c6c91c840f70f5eddff93d71、PNG已视觉读无裁切重叠。
+- 真正main001–016 source50d与受测零diff：新建task f04c1e9b/命名/技能母版/真断网生成96166825/刷新Saved/编辑原技能及摘要正常，native全部0。中断后句柄22914和旧服务7752不在，临时browser不open；不冒称仍live。017 missing session证据保留，恢复正常同源main foreground83850，fresh私有QA浏览器4484临时空profile通过正常UI恢复原main-before ZIP新增12/覆盖0/跳过0，不接触用户数据。重放相同有限流程而非新增案例：task40e664ed-cd22-490e-be56-0a4bd9a51c5f/result982c47d9-f36a-4f08-aa4b-7ff19444fdff，真断网Saved和A4预览1页原skill/summary正常。
+- 最后真实UI ZIP before3cf260ff70597112fc89e1c6d2050b3462854f44463c8810ca2f31f048ae2ae0 / after419fdd537c6c079c1c056f3ff3fe8e92517806731e1288a9fd4cf62f3f033a2b，对先声明expected a13ae9c0042a434e5fd643b6d0c9cd157a8b978188bb307e3d9908752ff0340a公开inspect/schema/hash/graph及完整原文/来源snapshot比较native0，仅新增一Custom、所有12既有业务实体含meta全同；最终5Custom/3母版/1旧Var/1JD/1App/1event/1view，questions/activities0。root已核真实文件/raw/native，至此首批无JD/AI/Key的原文组装可本地试用，完整AI功能未完成。
 
-原作者R1最终clean候选5afc2da80eefb63877d2c28043c9a6b05d37b6af STOP；生产96d3e7bbcbc0ba0c685d59f0df660c7f2437e934、独立新两主题test/受测a0d949bf0942e9784a976b5dbd694adf3709190a、报告5afc仅追加39行。root已完整读三路径实际diff、candidate/native.exit/四raw与头尾身份：lint5.367s/type11.449s/test35.940s（55文件572）/正常build52.188s（20/20），全部0、固定clean HEAD。首red实际1（全peer实体覆盖）/普通Undo通过，新test red-green SHA71c7edaa全同，targetedgreen3文件17通过。修复固定删除后应有revision，保护新编辑/新live引用；部分恢复持久alert明确资产已恢复/关联冲突/手动关联。作者未自关A01、未PASS。原raw首空status文件未生成的artifact检查1如实保留，仅从原gateJSON补零字节txt，不改源/重跑。
+停止Task6审查，从最新干净已接受main创建fresh API作者独占树/分支，正式派工CCR13-DIRECTION-API-IMPLEMENTATION-PROMPT.md。Task7只实现真实stateless Fastify API13 JSON两mode/请求级合成Provider、安全普通技术/销售表达正控、完整事实/映射拒绝、所有新错误2.1旧12/health2.0不变、取消/容量/有限变异；原Task3 B01不能替核心AI不可用免责。候选→独立SPEC→fresh QUALITY→root有限实证/无cache全仓→合main→真正main接受，随后才Task8；不私改上游域/契约，不借静态Mock充当动态Provider。
 
-root 显式在clean SPEC树57c6上 no-ff组合R1至249f524f1255e3d6905095b2a8c30c6cad45dfd3，源码对5afc零diff。SPEC定向R1已ASSIGNED，主仓 CCR13-ASSEMBLY-UI-SPEC-RECHECK-R1-PROMPT.md：仅A01完整新业务字段/新关联全等及普通Undo/直接旧关联回归，独立四Web gate；只追加旧报告/ignored探针，不改生产、旧断言、main或合并。原首审八主题不重启。SPEC最终c5a90be仅报告追加38行clean STOP；root完整追加/source/raw/receipt已读，六独立直接主题native0且三组完整peer赢家全等，新引用保持/普通Custom、旧Var和motherUndo符合。首四gate0因每步before身份缺失原件保全，仅补wrapper再同源四gate0（5.050/4.141/36.027/50.155s、572/20），不重跑行为主题。原manifest自输出summary.log空SHA单一元数据例外已明确，其他68首证据保持，原red不覆盖。fresh QUALITY现e292d4bffd03b8ac607fbf068b37b71c23fbaac5，root显式组合c5a90be，source对5afc零diff/clean；主仓QUALITY提示词已ASSIGNED，最多三有限真实事务/取消/失败/恢复主题、独立lint/type，不重复SPEC六Undo或四gate，生产/旧断言/main只读。
-
-root首浏览器受测树531fc893源码等于首候选5a07，正常browser-preflight build实际0/78.118s/20静态页，foreground session29885/3100/PID43764已在保全首候选browser证据后exactCIM停止；该受控停止返回1/4294967295非gate失败。原CLI ccr13-asset-root两合成tab/DB保留。真实UI恢复seed新增2/覆盖0/跳过5；母版入口、全部9组12卡、hidden显式选择，桌面1280x800/平板768x1024/手机390x844首屏可生成/横溢false，三图已视觉读；名称Tab到来源select实际0。
-
-首真实任务99a5de09-a2ed-4709-ac9b-c693b119ae97，名称“原文组装 · 建筑与互联网”，刷新恢复相同task和七张所选卡。实际生成Custom1c7e7564-8faa-44f2-a23b-df1fb7ea760e，成功saved。真实UI导出 first-facts-ui.zip SHA d6e3f1ca5802d51de127b209196a150f890e38d1285ba1fe730fc003a04cda01，与生成前独立expected683bf448对比native0：content/来源选中snapshot七卡全等，五未选marker无混入，无方向，原7业务实体逐字段保持，仅新增一个Custom。第一离线CLI034因函数语法装置错误native1、未产生side effect，该次facts实际在线，不冒记断网通过；真实断网用已查CLI FUNCTION语法在第二任务验证。第二expected838cb03b已预声明，源仅技能母版999ed18b，同名但不同task/result，可选销售方向仅label，生成之前声明原文不改写；实际第二任务f8ed5f3b-4a51-40a1-88f0-009f3bb0fd8c/result d714e037-5be6-4bf4-a5d9-1bc6a1e73089已真断网生成成功（056 setOffline FUNCTION native0、057 navigator.onLine=false、058 generate/059 saved、060恢复online）。真实UI第二ZIP fa5a430337185ad66af042bf6257a558bc71e8a0a03e71c257f2829640135635，对预声明expected838cb及第一UI ZIP比对native0：仅新增第二Custom，同名两独立ID、Sales label相等、整正文/选中snapshot原文全等、所有原8业务实体保持。所有原件在root temp/ccr13-assembly-ui-review/output/playwright/assembly-flow，首失败不覆盖、不重复算案例。
-
-允许域仍为Web事实组装/三类库/Custom投递和自有test；contracts/client/domain/local-data/API/锁/配置/renderer/旧断言禁写。获批旧test仅e34两个arrow返回表达式，所有断言/fixture/其他mock不动；独立AST/外bytes验证0，原文件e82→9df例外单列，另外161旧support保持。旧double项已关闭不再返修。
-
-后续：SPEC登记项收口→fresh QUALITY有限暂停TX/取消/失败/恢复→root精确最终source完整contracts→TURBO_FORCE全仓五phase零cache与identity、实际三类库/投递历史/撤销/browser/ZIP→root裁决→本地main合并→实际main门禁与关键browser。首批facts页面有限试用在此后，重要可见交付主动问push，仍继续Task7–9。root固定d38221c9 / 5afc同源 r1-final-gates/session80722 COMPLETE native0：contracts76.038s→完整TURBO_FORCE全仓419.122s→独立identity0，五phase9/16/17/9/8全部0cache，domain276/Web572/四正常build20静态页、1304/162精确例外1/另外161/27/a289保持、stableclean；summary独立native0。之后仅docs组合SPEC c5和main86至f2d7bf643b4cf1f69d5f085a165decbc79365da8，源码对受测/作者零diff、独立identity0。foreground新session91191/3100正常Ready310ms，进行最终投递真实browser；非Task6最终PASS。实际main当前NOT RUN，不把原preflight或作者四gate冒作最终接受。
-
-Task7真实无状态Fastify API13两mode/JSON/合成Provider正负eval/有限变异、旧12不变；Task8可选AI建议须主动Apply、整份严格事实校验/自动保存/取消/失败/主动原文入口，与静态Mock区分；Task3 B01不能免普通真实方向成功。Task9fresh独立测试作者只新ASspec/report、不修或裁决自己的生产；完整AS01–20/旧181+新增/三视口/十五模板真实多页PDF/A4Letter/axe/减动效/性能。root精确main串行contracts→完整零cache五phase→build:e2e全browser→最后正常build/clean，0unexpected/skip/flaky、原T21a预期失败单列；仅全部满足才LOCAL TRIAL READY/报告完整功能完成。
-
-恢复补记：2026-10-11T16:17:59Z完整核main bd6e618 clean及全部43树，三历史dirty原样保留，其余clean。QUALITY首Q2/Q3实际通过，Q1取消前索引断言装置错误1保留，仅读正式entityKey修正后定向Q1两分支0（2 filtered不作全三例一次绿）；保存post-write取消/确认离开真实TX回滚零资产/索引/零Saved、额度错误同ID重试和迟到返回全赢家含meta不覆盖、部分方向草稿及同名两facts/零fetch。独立lint6.938s/type10.715s均0，161旧support/27renderer-PDF/a289保持；identity首trim丢末LF装置1保留，精确读字节修正0。root完整source仅两行entityKey改动已读，Q2完整winner全等独立再核；38工件manifest SHA ebbec96fb6e7a548686a98ac271499109694c83425e60753e9bf0d2dac653475，全部长度/SHA一致。组合质量报告至root1bdf仅docs，不重跑已通过root无cachegate。实际3100仍root受测d382同源正常build，投递e4beeffc已UI创建并显示完整七卡历史快照；085手机详情遮挡导航点击timeout1保留，须先通过可见关闭详情正常返回，再做删除/跨tabUndo，不强制穿透点击。
-
-Task6 root最终补记：实际UI投递e4beeffc / 首七卡资产1c7e，另一tab删后仍显示完整七marker历史；成功保存新公司/备注再关联第二资产d714。119 UI函数5250ms内点击Undo（未冻时钟），持久“资产已恢复/关联冲突/手动关联”提示，三UI ZIP公开schema/hash/graph与预声明expected250fca比较0：peer rev5整实体含meta全等、新live引用保持、第一资产完整业务body恢复，其他业务实体全同。新投递UI viewConfigs shared-query因两次reload meta3→5，设置全等，Undo前后完整view也全等，未冒记metadata从未变。首099 blur/link并发CAS诚实未保存提示/未到Undo native1保留；真实UI仅恢复合成资产/投递后按依赖顺序119成功。ZIP首tsx缺失1、comparator正式nullable值null误写undefined1保留，仅修自有装置，正常native0。123只打开PDF确认框导致无下载timeout1，126按开始导出正常0；新七卡A4预览/PDF均1页595.28×841.89，七marker/summary各一次、五预声明未选均无，真PDF SHA dd37dce8f8f903ababbfc8800dd83f5938e822b7c6c91c840f70f5eddff93d71，Poppler一页已视觉读无裁切重叠。console0errors/3warnings。root最终identity在1bdf对5afc源码0、1304/161/27/a289及精确旧double符合，最终报告102706a仅docs。Task6候选PASS，真正main门禁/browser尚未执行，完整AI/AS矩阵未运行。
-
-主线合并补记：root候选102706a与main合前均clean，先ef5a0fa主持记录再no-ff bcb77b4；main first-parent21路径=17source/自有test及4阶段报告，未带缓存、产物、env或未批准契约/包。真实main回归helper已只读准备，下一固定clean main contracts→TURBO_FORCE完整check→identity→关键UI。root已exactCIM核50352为自身review Next start3100后停止，server-stop-before-main.json保全，尾port查询无listener使shell1不作gate失败；新服务仅在main正常build后由root起。作者/SPEC/QUALITY均STOP，不开始依赖Task7直到真正main接受。
-
-Task6真正main门禁补记：session85432 native1仅发生在两个成功gate之后的审查装置ENOENT（未复制legacy-library-first原测试e82；relative createRequire须从深一层../../../apps/web读取）。原main-gates目录所有raw/native1不覆盖，原helper副本保全；复制根审查原附件逐字SHA e82相等，helper只改一行相对引用，不改任何断言/生产。main-gates-completed六原gate文件逐字SHA相等，仅新运行identity0；gate-apparatus-composition-receipt记录完整来源/退出码，summary0验证精确8f7c1ff clean/source对102706a0、五phase9/16/17/9/8全0cache、276domain/572Web/正常20、1304/161/27/a289保持。尚未冒记页面验收或整个新功能完成。
-
-2026-10-12T00:55:36Z恢复：完整AGENTS/当前状态/handbook和main/worktree-list/branch-vv/remote及43树各branch/HEAD/status核验完成；main50d71cd clean，root102/SPECc5/QUALITY61c作者5afc均clean，仅三历史dirty原样。实际旧unified句柄22914已不存在，015/016原始JSON均native0证明主线新资产96166825编辑页已打开/已保存、原技能正文完整；不是仍在运行的进程。已验主线001–014真实入口→空task f04c1e9b→名称/技能母版→真实断网生成Custom96166825→恢复联网→相同task刷新Saved全部0；预览和最终UI ZIP比较尚待继续。3100当前无listener，不能拿旧PID7752/session57582当live；恢复正常同源主线服务后fresh snapshot再动作，不重跑已闭合门禁。当前goal上一中断回合核得新增编辑成功证据，属于可改变下一步的进展；本轮继续实际收尾，不仅状态复述。Task7–9尚未启动。
-
+Task8可选AI建议必须主动采用、无AI仍原文生成、整份校验和实际自动保存/取消/失败/恢复，真正HTTP链及原文入口；Task9fresh独立测试作者只新ASspec/report，不修/裁决自己的生产，完整AS01–20+旧181/新增/三视口/15模板真实多页A4Letter PDF/axe/减动效/性能，root精确main串行contracts→五phase无cache→build:e2e完整browser→最后normal build/clean，0unexpected/skip/flaky、旧T21a expected-fail单列。仅全部满足才全功能LOCAL TRIAL READY/目标完成，之后执行已授权GitHub同步并交中文实际视频；当前这三项仍待。
 ## 6. 当前QA运行与已关闭事项
 
-- Task5 main QA Web3100 foreground session82662/PID48248在阶段验收后已主动停止，exactCIM主仓Next start -p3100匹配后stop，server-main-stop-after-accept.json保全；root Task6首候选3100/PID43764/session29885在二份真实facts/ZIP证据完成后exactCIM停止，最终候选同源正常build已完成，新foreground session91191/3100用于有限投递browser；非用户launcher。82662停止后poll native -1属有意停止，不作gate失败。CLI headless sessionccr13-asset-root双tab及合成DB保留，当前Tab0事实组装saved、Tab1/app/data，Custom rev11/5PDFhistory，其他母版/Var/JD保持。仅本轮有限验收，不是用户桌面launcher。下一source browser先核port/CIM再启动root独占候选，不杀其他端口/进程。rootreview旧PID50680已主动stop，server-stop-before-main.json保全。
+- 当前root主仓正常QA foreground session83850（重启日志server-main-resume.log，Ready935ms）用于已接受Task6及用户本地试用；启动前确认3100无listener，受测build8f7及当前source相等。旧57582/7752和root91191/50352已不live/已停止，不复用过期句柄。CLI sessionccr13-asset-root重新打开私有QA4484，四tab为旧缺失页/新事实saved/新预览/data，合成12基线加新Custom，最终UI备份已保存；不称为桌面launcher验收。后续切服务先核真实port/CIM和owner，只由root串行3100/4010，不杀其他服务。
 - 默认代理127.0.0.1:7897，loopback清六proxy/CI1/NO_PROXYlocalhost,127.0.0.1；3100/4010由root一次一树串行，不并发generate/check/browser。不要打印秘密环境值。
 - 原全QA/UX/homegoal COMPLETE，T19/T28/QA1-A01–A10/B01/B02关闭，旧真实181=180普通PASS+原T21a预期失败1/0unexpected-skip-flaky；原三viewport/15模板/PDF/性能/首页33有限已接受，不重启。T21a/ARCH-SSE-01既定B仍非普通PASS。
 - 真实付费Provider/Key、Docker/Linux/rootfs/SIGTERM、人工扩展站点/HTTPS、屏幕阅读器/人工打印/额外browser NOT RUN，不扩大公开发布。新功能完整AS全NOT RUN。
@@ -117,4 +100,4 @@ Task6真正main门禁补记：session85432 native1仅发生在两个成功gate�
 
 ## 7. 归档与持久证据
 
-此次Task5完成前完整状态已逐字节归档INTEGRATION-STATE-ARCHIVE-2026-10-11-CCR13-TASK5.md，SHA d34475753e150fb92fd0fecd917cf82ff42bc118ce22e5b82f0f78b45cfb5bd2；receipt main temp/resume-assembly-main/task5/state-archive-receipt.json。归档含全39历史树/原分配进展/first失败，不依据旧OPEN或旧权限重启审查。前Task4/Task3/Task2及10-09归档保留，仅特定历史核证才读。当前动态本文、Git和对应INTEGRATION-REVIEW优先。
+此次Task5完成前完整状态已逐字节归档INTEGRATION-STATE-ARCHIVE-2026-10-11-CCR13-TASK5.md，SHA d34475753e150fb92fd0fecd917cf82ff42bc118ce22e5b82f0f78b45cfb5bd2；receipt main temp/resume-assembly-main/task5/state-archive-receipt.json。归档含全39历史树/原分配进展/first失败，不依据旧OPEN或旧权限重启审查。前Task4/Task3/Task2及10-09归档保留，仅特定历史核证才读。当前动态本文、Git和对应INTEGRATION-REVIEW优先。Task6完成前逐字节归档INTEGRATION-STATE-ARCHIVE-2026-10-12-CCR13-TASK6.md，SHA de266b4d7df9ada0e9e4371d9acba52c8f3c3a92d776e0fb04d74056f59b2c05，receipt temp/resume-assembly-main/task6/state-archive-receipt.json；归档内历史OPEN/NOT RUN不作为当前裁决。
