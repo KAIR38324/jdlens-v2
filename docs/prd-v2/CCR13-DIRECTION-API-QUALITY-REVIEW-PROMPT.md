@@ -1,6 +1,8 @@
 # CCR-13 / Task7：方向API事实与生命周期质量复核
 
-PREPARED / NOT STARTED。规格收口后root指定fresh独占树/分支/精确候选/组合权限；独立于作者及规格审查者，其他人在各自树工作，不回滚其编辑。仅自有CCR13-DIRECTION-API-QUALITY-REVIEW.md和ignored有限探针可写；生产/契约/旧断言/锁/main/状态只读。不修生产、自裁PASS、合main/push或长期服务/browser，所有输入合成/Provider stub，无真实Key/厂商。
+ASSIGNED / INDEPENDENT QUALITY REVIEW。唯一fresh树`C:/Users/KAIR/.codex/worktrees/ccr13-direction-api-quality/JDLENS-V2`，独占分支`codex/review-ccr13-direction-api-quality`，root已组合精确受测clean HEAD`8efe57046d3f4c5852ab7fa168e4c29430e132ac`：作者API2962e02、已收口独立SPEC cc3c4def，以及main cb03de5的已独立审查/本地合入EC两domain源。apps/api及锁与API作者零diff，domain与main cb03de5零diff，contracts a289。允许仅该树offline frozen install、独立报告Conventional commit，不自行Git组合。独立于作者及规格审查者，其他人在各自树工作，不回滚其编辑。仅自有CCR13-DIRECTION-API-QUALITY-REVIEW.md和ignored有限探针可写；生产/契约/旧断言/锁/main/状态只读。不修生产、自裁PASS、合main/push或长期服务/browser，所有输入合成/Provider stub，无真实Key/厂商。
+
+主仓绝对路径最新正式API任务含窄workspace/Docker/shared admission授权，须完整核。SPEC18主题/全部API门禁已收口，root全文读原件并独立37 SHA一致；shared admission已有独立held正控，此QUALITY须实际port0 HTTP补旧API02与新API13上游错误/客户端取消后容量与signal真正释放、身份仍2.0/2.1，不借injection冒称disconnect。EC候选自身完整gate0及root跨树API→domain有限3主题已符合，但真正main全仓仍被原Toast延迟任务G01未处理错误阻断，fresh唯一Toast作者并行修复。G01与本次API只读安全复核相互独立，不能自行改Toast/吞错误/宣告主线通过、EC CLOSED、Task7 PASS或启动Task8；root必须先关闭G01与整个main gate，再最终API主线接受。此树domain就是已review两句源，不重复26纯domain矩阵，有限正常技术/销售实际API结果→domain prepare/apply/build可作组合正控。
 
 读AGENTS/主持规则/状态、批准规格/CCR、完整Task7任务、作者/最终规格报告。一次有限源审：生产实际调用事实防线，不能只用fixture helper或模型normalizedOnly；结构修复仍重新校验；目标/证据绑定选中不可变snapshot；所有提案验证后完整成功，非法后项不能留下合法前项。跨请求Provider/Key隔离、AbortSignal贯穿、finally释放admission/监听，框架拒绝仍正确API13版本和无敏感正文。
 

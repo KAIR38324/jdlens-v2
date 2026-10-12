@@ -16,7 +16,7 @@
 
 主仓 C:/Users/KAIR/Desktop/JDLENS-V2/main。最新生产merge `28a18a697972e375b42b0e88078eeb8a7572bab2` 为已独立审查EC-A01两句兼容修复；候选7083825、作者7fa4204，source零diff、first-parent仅两domain源/新test及两报告，主线门禁待完成。Task6原受测8f7c1ff及实际浏览器/ZIP已接受，不重做；当前正常页面服务仍其build，root主线构建前停止自己的QA服务，重建后再启动。随后主持docs HEAD以实时Git为准，文档提交不是源漂移。
 
-隐藏树统一 C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2；当前49树。2026-10-12T02:35:57Z完整核main d2bf1d4 clean、worktree-list/branch-vv/remote及全部48树各branch/HEAD/status，仅三历史dirty原样保留，原件temp/resume-assembly-main/task7/recovery-worktrees-continued.json。第49个fresh QUALITY准备树新增后单独核clean e12b26c detached，尚无派工；其余精确状态见下表及最新实证，不用旧起点代替交付候选。
+隐藏树统一 C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2；当前50树。2026-10-12T02:35:57Z完整核main d2bf1d4 clean、worktree-list/branch-vv/remote及全部48树各branch/HEAD/status，仅三历史dirty原样保留，原件temp/resume-assembly-main/task7/recovery-worktrees-continued.json。随后第49 QUALITY、第50 Toast修复树分别完成managed创建/单独branch HEAD status核验，下表是最新派工，不用旧起点代替交付候选。
 
 | 树 | 分支后缀 / HEAD | owner状态 |
 | --- | --- | --- |
@@ -24,8 +24,9 @@
 | resume-expression-compat | resume-expression-compat / 7fa420470acf2eff9c374578211f8d110aa7ef24 | 唯一domain生产作者clean STOP，有限两句候选，等待root门禁/主线接受，不自行裁决 |
 | release-demo-zh | release-demo-zh / 5bf8321553ea6c4d933f1f6a9520707c2bfdd59e | 视频准备候选clean STOP，10路径制作链；最终录屏/视频须等Tasks7–9接受 |
 | resume-assembly-api | resume-assembly-api / 2962e02b2ee8cc7549afefbc384a8d53569c0d4b | Task7报告候选clean，受测源码877bbc4全部API门禁0，尚待独立SPEC/QUALITY及root最终裁决 |
-| ccr13-direction-api-spec | review-ccr13-direction-api-spec / 23022e38766de845d2b12e5242bf933620cfa01d | root已组合API clean候选2962/main主持5d，源码对作者零diff，正式派fresh独立SPEC；EC组合与最后root链仍待 |
-| ccr13-direction-api-quality | detached / e12b26cfaf558edd1084cb013a36e0d2fb4a4c5c | 第49树clean，仅准备，SPEC收口及EC上游接受后root才组合/派fresh QUALITY |
+| ccr13-direction-api-spec | review-ccr13-direction-api-spec / cc3c4def27bc722ce84b94a38451067764557acc | SPEC原件已root完整读/37 SHA独立一致，report-only clean STOP，API自身符合，最终集成仍待 |
+| ccr13-direction-api-quality | review-ccr13-direction-api-quality / 8efe57046d3f4c5852ab7fa168e4c29430e132ac | root组合API作者/SPEC+main已review EC源，fresh QUALITY正式派工，仅API事实/生命周期/有限实际域组合；主线G01单独修，不提前Task8 |
+| toast-lifecycle-repair | toast-lifecycle-repair / 1c22eb6b453254d27148a5f8d6b0f966b1bcb366 | 第50树fresh修复作者，G01仅Toast计时器生命周期、新自有test/报告；独立复核和合并由root，非Task8 |
 | resume-assembly-ui | resume-assembly-ui / 5afc2da80eefb63877d2c28043c9a6b05d37b6af（起点38e9c6c） | R1作者clean STOP；root已接受并合main，96d3生产/a0d949新test/5afc报告；作者不自裁 |
 | ccr13-assembly-ui-review | review-ccr13-assembly-ui / 102706a18f85fc31d83b3b29c13771e759e027f7 | root最终PASS / REVIEWED，A01 CLOSED；对受测d382和作者5afc source零diff，无cachegate及真正main browser/ZIP已接受，历史root树STOP |
 | ccr13-assembly-ui-spec | review-ccr13-assembly-ui-spec / c5a90be56682704e6162e3bbd732f80c2c323251 | R1登记项证据符合，仅报告追加clean STOP；root已关闭A01 |
@@ -131,6 +132,12 @@ EC最新root候选门禁已完成native0：受测7083825 contracts150.406s→che
 - Codex断联2026-10-12复核：用户确认仅今日09:15三次，现在不断联。桌面日志三个durable websocket1006为09:15:00.817/16.968/27.245，本地stdio服务无crash；Clash对应代理选择同步00.854/16.842/27.268，实际出口三种名称、09:15:16另有上游dial timeout，auto_close_connection=true。已核安装2.4.7公开源码会关闭旧选项连接，时间强关联支持代理切换清理原因，触发者不明不归咎用户；09:40日志仍仅三次，当前恢复。建议用户在Clash关闭自动关闭连接；原生UI无控制能力，无配置改动/重启/清cache/登录重置，不宣称根治。仅脱敏时间/边界入主持记录，私有订阅/出口/凭据不入Git。
 
 ## 7. 归档与持久证据
+
+最新SPEC root已完整读82行报告/自有probe源码/18实际主题结果，独立重算37原件SHA及manifest e3e731ac...全一致，对作者source零diff。root独占Git将fresh QUALITY树组合为8efe570，API/锁对2962e02零diff，Domain对main cb03de5零diff，contracts a289；正式派fresh独立QUALITY做API严重事实/整批拒绝/真实HTTP错误取消释放与有限组合正控，属于Task7内只读审查，与Toast G01独立并行，不跳过EC或main gate，不允许Task8提前生产。本地正常页面服务已恢复foreground40920，实际listener PID33568/parent50276、11:12:10启动、resumes HTTP200，源码build对应main1c22eb6正常20页；旧83850/1368已由root正常Ctrl-C停止。服务可用不代表本次主线门禁通过。
+
+最新阻断G01：真正main1c22eb6 contracts88.661s/native0，但check291.656s/native1；Web55files/572assert均绿，原未清理Toast延迟任务在JSDOM teardown后触发真实window-not-defined未处理错误1。原件main-gates首失败保持，不重试充作成功/不弱化旧断言。Toast/backup旧源零diff，EC候选五phase完整0、main domain295继续绿，但主线整体未接受，EC尚OPEN。root独立实际组件5主题首3红/2绿（关闭后仍1 timer，默认4/8秒和持久语义保持），原件temp/toast-lifecycle；派fresh独立生产作者，仅Toast和新增自有test/报告，正式提示词CCR13-MAIN-TOAST-LIFECYCLE-REPAIR-PROMPT.md。managed第50树操作77663b5f-e183-47f1-be56-a6b77a937165 completed/已附，现场clean1c22eb6后root建独占分支，其他49树保持，不是重启已关闭Task6。
+
+Task7 SPEC最新report-only cc3c4def27bc722ce84b94a38451067764557acc clean STOP，独立18有限主题/两实际HTTP held与API五gate均0，仅候选待root读原件/QUALITY，未作者自裁。root自己独立三有限合成实际port0 HTTP跨树API2962/domain7083825→prepare/apply/build：技术/销售200/2.1均生成正式完整Custom草稿，来源work3→snapshot0/原facts/母版完整不变；合法首+非法职责后项整体502/无成品/native0，Provider未带未选sentinel或Key到prompt。原件temp/resume-assembly-main/task7/cross-chain-candidate.json/log/exit，明确跨树候选证明，不算main API/UI/IDB/真实厂商验收。
 
 EC候选通过后已本地no-ff合main28a18a6，first-parent边界与clean实际复核，主线正在准备两登记表达重放及contracts→无缓存全仓。EC尚不标CLOSED，Task7 SPEC在其独立树继续，未启动Task8/未push。最终视频占位守卫root独立实际native1，明确Final NOT RECORDED且没有建立输出目录，仅制作链准备验收，不算最终视频。
 
