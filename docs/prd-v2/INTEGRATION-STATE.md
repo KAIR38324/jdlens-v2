@@ -7,8 +7,8 @@
 - PRD > 获批决策 > 冻结共享契约 > TRD > 已验证实现 > 本文 > 聊天摘要。实施先完整AGENTS/原PRD/相关TRD/M0；集成另完整主持手册/本文。禁止读旧C:/Users/KAIR/Desktop/JDLENS实现。
 - 主持角色跨压缩/模型替换/长暂停持续。恢复必须进入C:/Users/KAIR/Desktop/JDLENS-V2，完整AGENTS/本文，核main HEAD/status、worktree-list/branch-vv/remote及每树branch/HEAD/status；对账后从最后验证点继续，不重启已关闭审查。未提交是IN PROGRESS，报告只是候选。
 - 用户已批准CCR-13（10-10“批准，按这个方案开发”）并再次要求未停止即继续（10-11）；无须重新问一般开发许可。允许每人独占分支/树的子agent、Conventional本地提交、经独立复审后的本地合并。测试作者不得实施或裁决自己的生产修复。只有root更新main主持记录、裁决PASS/REVIEWED和合并；各feature owner只写分配树/写域，不回滚别人。
-- 本轮没有push/部署/Release/付费Provider/真实Key或个人数据授权。每批重要可见交付已验收后主动总结本地/GitHub差异并询问是否推送，不逐基础提交打扰、不沿用旧授权。一次性前批远端main最后确认cc16b70a57d9312e58515e32733cfe9c4a3642f5，origin私有https://github.com/KAIR38324/jdlens-v2.git。
-- 未请求新goal/用户线程/automation，不另建。原全QA/homegoal已完成，不重启；CCR-13全功能仅Task9实际最终门槛达到才报告完成。
+- 2026-10-12用户明确追加“结束后推送github，并为这个项目制作一个发布演示介绍视频，中文”。本次预设功能和完整回归结束后，已授权推送经独立复审的main并核远端一致，无须再次询问；当前不提前推送未完成批次。本次另须制作真实可播放的中文介绍视频文件（不能只交脚本或点击式网页），使用合成演示数据并只展示实已完成能力。该授权不自动包含部署、GitHub Release、视频平台上传、付费Provider/真实Key或个人数据。前批远端main最后确认cc16b70a57d9312e58515e32733cfe9c4a3642f5，origin私有https://github.com/KAIR38324/jdlens-v2.git；完成时现场再核。
+- 当前持续goal已ACTIVE，目标“持续开发，在预设好的功能开发完成前不要中断开发”，无token预算；不另建goal/用户线程/automation，不自行暂停或缩小至Task6。原全QA/homegoal已完成，不重启；CCR-13全功能仅Task9实际最终门槛达到才报告完成，另交付已授权GitHub同步和中文视频。
 - 原2.0冻结12API/107Schema/118fixtures/327历史原件保持；获批并行正式2.1（127Schema/19新fixtures/API13）。contracts tree a289d77a3dae28e11ba0c3f4c4360fe66dbdf728，只读无新CCR不改。共享DTO用正式生成版本，后端无状态不存正文/Key/业务数据。111旧generated及旧V1原件SHA保持。
 - Next路由/layout/handler/config/build改前读安装Next16对应指南。contracts check含generate，与同树消费者/全仓/browser串行；真实red/旧断言冲突先报root，不弱化、skip、改超时预算。一次有限深审+登记项复审，实际A不降级，B记账不无限词表/fuzz。
 
@@ -104,6 +104,8 @@ Task6 root最终补记：实际UI投递e4beeffc / 首七卡资产1c7e，另一ta
 主线合并补记：root候选102706a与main合前均clean，先ef5a0fa主持记录再no-ff bcb77b4；main first-parent21路径=17source/自有test及4阶段报告，未带缓存、产物、env或未批准契约/包。真实main回归helper已只读准备，下一固定clean main contracts→TURBO_FORCE完整check→identity→关键UI。root已exactCIM核50352为自身review Next start3100后停止，server-stop-before-main.json保全，尾port查询无listener使shell1不作gate失败；新服务仅在main正常build后由root起。作者/SPEC/QUALITY均STOP，不开始依赖Task7直到真正main接受。
 
 Task6真正main门禁补记：session85432 native1仅发生在两个成功gate之后的审查装置ENOENT（未复制legacy-library-first原测试e82；relative createRequire须从深一层../../../apps/web读取）。原main-gates目录所有raw/native1不覆盖，原helper副本保全；复制根审查原附件逐字SHA e82相等，helper只改一行相对引用，不改任何断言/生产。main-gates-completed六原gate文件逐字SHA相等，仅新运行identity0；gate-apparatus-composition-receipt记录完整来源/退出码，summary0验证精确8f7c1ff clean/source对102706a0、五phase9/16/17/9/8全0cache、276domain/572Web/正常20、1304/161/27/a289保持。尚未冒记页面验收或整个新功能完成。
+
+2026-10-12T00:55:36Z恢复：完整AGENTS/当前状态/handbook和main/worktree-list/branch-vv/remote及43树各branch/HEAD/status核验完成；main50d71cd clean，root102/SPECc5/QUALITY61c作者5afc均clean，仅三历史dirty原样。实际旧unified句柄22914已不存在，015/016原始JSON均native0证明主线新资产96166825编辑页已打开/已保存、原技能正文完整；不是仍在运行的进程。已验主线001–014真实入口→空task f04c1e9b→名称/技能母版→真实断网生成Custom96166825→恢复联网→相同task刷新Saved全部0；预览和最终UI ZIP比较尚待继续。3100当前无listener，不能拿旧PID7752/session57582当live；恢复正常同源主线服务后fresh snapshot再动作，不重跑已闭合门禁。当前goal上一中断回合核得新增编辑成功证据，属于可改变下一步的进展；本轮继续实际收尾，不仅状态复述。Task7–9尚未启动。
 
 ## 6. 当前QA运行与已关闭事项
 
