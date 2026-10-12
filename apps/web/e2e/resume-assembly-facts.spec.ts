@@ -38,7 +38,7 @@ test("AS-03/10 independent same-name assets, edits and master update preserve sn
   await page.getByRole("link", { name: "继续编辑", exact: true }).click(); await page.getByRole("textbox", { name: "简历名称", exact: true }).fill("独立编辑后的版本");
   await expect.poll(async () => (await rows<CustomResume>(page, "customResumes")).find(asset => asset.meta.id === second.meta.id)?.name).toBe("独立编辑后的版本");
   const editedSummary = "我在第二份独立版本中补充的人工正文。";
-  await page.getByLabel("个人总结", { exact: true }).fill(editedSummary); await page.getByLabel("个人总结", { exact: true }).blur();
+  await page.getByRole("textbox", { name: "个人总结", exact: true }).fill(editedSummary); await page.getByRole("textbox", { name: "个人总结", exact: true }).blur();
   await expect.poll(async () => (await rows<CustomResume>(page, "customResumes")).find(asset => asset.meta.id === second.meta.id)?.content.basics.summary).toBe(editedSummary);
   expect((await rows<CustomResume>(page, "customResumes")).find(asset => asset.meta.id === first.meta.id)!.content).toEqual(first.content); expect(await rows(page, "resumes")).toEqual(before);
   await page.goto(`/app/resumes/${master.meta.id}/edit`); await page.getByRole("textbox", { name: "简历名称", exact: true }).fill("更新后的母版");
@@ -87,6 +87,7 @@ test("AS-12 draft refresh and guarded navigation retain exact source and selecti
   await expect(page.getByRole("group", { name: "工作经历", exact: true }).getByRole("checkbox").first()).not.toBeChecked();
   await page.locator("summary").filter({ hasText: /^可选目标方向$/ }).click(); await page.getByLabel("具体岗位", { exact: true }).fill("");
   const dialog = page.waitForEvent("dialog"); const leaving = page.getByRole("link", { name: "返回简历库", exact: true }).first().click(); const confirmation = await dialog; expect(confirmation.message()).toMatch(/尚未|草稿/); await confirmation.dismiss(); await leaving; expect(page.url()).toBe(url);
+  const backDialog = page.waitForEvent("dialog"); const traversal = page.evaluate(() => history.back()); const backConfirmation = await backDialog; expect(backConfirmation.message()).toMatch(/尚未|保存/); await backConfirmation.dismiss(); await traversal; expect(page.url()).toBe(url);
   await page.getByLabel("具体岗位", { exact: true }).fill("软件工程师"); const asset = await facts(page); expect(asset.content.work).toEqual([master.content.work[3]]);
 });
 

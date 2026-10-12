@@ -47,7 +47,7 @@ for (const mode of ["merge", "replace"] as const) test(`AS-17 ${mode} full new b
   const restoredApp = (await rows<Application>(page, "applications"))[0]!; expect(restoredApp.customResumeId).toBe(asset.meta.id); expect(restoredApp.customResumeSnapshot).toEqual(application.customResumeSnapshot); expect(await rows(page, "applicationEvents")).toHaveLength(1);
   await page.goto("/app/resumes"); await cardInLibrary(page, asset.name).getByRole("button", { name: "删除", exact: true }).click(); const deletion = page.getByRole("dialog"); await expect(deletion).toContainText(`投递（${application.meta.id.slice(0, 8)}`); await deletion.getByRole("button", { name: "保留资产快照后解除关联并删除", exact: true }).click();
   await expect.poll(async () => (await rows<Application>(page, "applications"))[0]!.customResumeId).toBeNull(); const historical = (await rows<Application>(page, "applications"))[0]!; expect(historical.customResumeSnapshot?.resume.content).toEqual(asset.content); expect(historical.customResumeSnapshot?.deleted).toBe(true);
-  await page.goto("/app/applications"); await page.getByRole("button", { name: "打开详情：合成投递机构", exact: true }).click(); await expect(page.getByRole("complementary")).toContainText(asset.name); await artifact(page, info, `${mode}-history`);
+  await page.goto("/app/applications"); await page.getByRole("button", { name: "打开详情：合成投递机构", exact: true }).click(); await expect(page.getByRole("complementary", { name: "投递详情：合成投递机构", exact: true })).toContainText(asset.name); await artifact(page, info, `${mode}-history`);
 });
 
 test("AS-17 native restore transaction fault after destructive writes rolls back and retry restores", async ({ page }, info) => {
