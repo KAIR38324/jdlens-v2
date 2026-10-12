@@ -81,6 +81,10 @@ Task8作者clean候选→fresh独立SPEC→fresh QUALITY→root有限实际HTTP/
 
 Task8作者已实际启动并实核本树b289b303 clean，完整正式任务和边界已读，正在准备真实runner/组件首红。既有runtime全局active config可能fallback，作者仅在授权assemble helper创建捕获config ID/updatedAt的正式client，等待Key前后核masked身份；只调用现有秘密入口，不改上游runtime/client。root确认该接线在既定写域内，要求配置变化旧run失效且不fallback另一Key；不是生产验收。目前没有源码交付或上游缺口。
 
+最新Task8树仍HEAD b289b303但五授权源码/新增test路径WIP，未提交即IN PROGRESS，不当交付。作者报告runner19首红/组件4首红已保全，新runner19+原7实际26绿，root看过原绿色log，未做候选裁决；含技术/销售/work3→snapshot0/正式domain拒虚构/迟到及TX取消/同ID重试。自有fixture误用旧proposal字段装置失败、原captured source断言抓到初版清confirm revision生产回归均保全；作者已按原断言修生产，组件/请求级配置绑定尚在收口，旧assert/上游不改。独立复核待clean候选，不因作者绿提前放行。
+
+root仅在main ignored temp/resume-assembly-main/task8准备实际Fastify合成Provider浏览器验证装置，不写T8生产/旧assert。独立helper只允许合成Key/三个测试model、API13正式两mode，真实API保护仍执行；准备性三HTTP用冻结正式fixtures验证建议200/表达200/严重签约职责追加502/版本2.1均native0，端口0已关闭，未启动长期服务或作T8 UI验收。首装置把ProviderRequest的call.provider.model写成call.model导致500!=200，原helper/driver/log/exit1保持；只修自己helper的正式字段取法，同断言attempt2 native0、JSON/日志原件完整，不登记成产品A或重开Task7深审。当前browser-qa-provider.mjs可在root后续有限浏览器测试时用，不连接真实厂商。
+
 视频准备5bf8321仅10 docs/demo-video/scripts/demo-video路径STOP，root已完整审三脚本/镜头/中文口播，真实16.7s1080p/H264+AAC样片SHA769109e0...已完整decode0/首尾视觉清晰，127s离线中文口播26字幕备齐；样片有“制作链验证·非最终发布”水印，最终实际功能录屏NOT RECORDED，未完整听感验收/未合main。最终占位守卫root真实native1且无创建输出，不能交假页面视频。Tasks7–9全部接受后再真实录屏、合成可播放中文MP4/解码/画面字幕音频核对；合成数据/合成Provider明确标注，不展示真实Key或虚构能力。
 
 root已核本机CLI实际支持video-start/stop/size/fps，并用独立私有浏览器录了真正main0751fd3（源码同受测c073）库页→首页的51.77秒链路预演：实际VP8/WebM 1920x1080/30fps/5,805,448字节、SHAed9a32b145a1b93169d3559aaa1f181ea056be1b96c8386604b79fdc2c6fa6d5，全片decode0/首尾实际提取帧视觉已读、中文清晰/无假UI，root receipt temp/release-demo-review/browser-capture-preflight-receipt.json。CLI019–021真实录像native0、--size1920x1080 --fps30，后续用同能力录最终镜头；这仅制作链预演，不是最终Tasks8–9视频，也无音轨/听感/发布完成声明。
