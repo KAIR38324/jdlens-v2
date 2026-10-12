@@ -44,7 +44,7 @@ export function errorResponse(validator: ContractValidator, requestId: string, e
   return { statusCode: error.definition.httpStatus, body };
 }
 
-export const contractHeaders = (requestId: string): Record<string, string> => ({
-  "x-contract-version": CONTRACT_VERSION,
+export const contractHeaders = (requestId: string, version: "2.0.0" | "2.1.0" = CONTRACT_VERSION): Record<string, string> => ({
+  "x-contract-version": version,
   "x-request-id": requestId,
 });
