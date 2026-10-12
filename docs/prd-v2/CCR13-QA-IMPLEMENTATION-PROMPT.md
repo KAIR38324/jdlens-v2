@@ -10,4 +10,4 @@
 
 首轮即给有限A/B清单和可执行证据；失败生产由root另派对应作者，测试作者只保持真实断言/复核。harness自身错误修复要保留原件/解释，不能算产品缺陷或将前面未执行断言算已通过。矩阵每项记录实际case/受测HEAD/结果与NOT RUN，禁止拼接不同代码版本为一次PASS。原T21a预期失败单列。
 
-从根执行Web受影响门禁、测试list、独立新有限suite与root指派直接回归；完整全仓0cache/最终181+新增全套/main门禁由root统一主持，不并发生成contracts/消费同目录。新spec与报告Conventional commits分开，核允许/禁区diff、clean精确HEAD停写。root审测试源码/证据/真实图，独立阴性复核后裁决，满足完整AS矩阵与主线门槛才写LOCAL TRIAL READY并主动问本批push。人工/付费厂商/Docker等未跑边界仍NOT RUN，不宣称公开Release。
+从根执行Web受影响门禁、测试list、独立新有限suite与root指派直接回归；完整全仓0cache/最终181+新增全套/main门禁由root统一主持，不并发生成contracts/消费同目录。新spec与报告Conventional commits分开，核允许/禁区diff、clean精确HEAD停写。root审测试源码/证据/真实图，独立阴性复核后裁决，满足完整AS矩阵与主线门槛才写LOCAL TRIAL READY。用户已明确授权全部结束后推送GitHub并交中文实际视频，root负责届时执行并核远端，不重复询问同批许可；测试作者仍不push。人工/付费厂商/Docker等未跑边界仍NOT RUN，不宣称公开Release。
