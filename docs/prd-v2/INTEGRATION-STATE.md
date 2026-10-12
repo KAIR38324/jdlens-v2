@@ -23,8 +23,8 @@
 | ccr13-expression-compat-review | review-ccr13-expression-compat / 7083825cd6c5cb8d0eecc48449e6670d2a3ef4dc | 独立复核报告候选clean STOP；root接管已停止树的ignored全仓门禁与集成Git，尚未主线接受 |
 | resume-expression-compat | resume-expression-compat / 7fa420470acf2eff9c374578211f8d110aa7ef24 | 唯一domain生产作者clean STOP，有限两句候选，等待root门禁/主线接受，不自行裁决 |
 | release-demo-zh | release-demo-zh / 5bf8321553ea6c4d933f1f6a9520707c2bfdd59e | 视频准备候选clean STOP，10路径制作链；最终录屏/视频须等Tasks7–9接受 |
-| resume-assembly-api | resume-assembly-api / 877bbc42130c6c58d75fd32487a60b02ea044e20 | Task7作者受测源码clean，最新共享admission生产25dfbed/自有test877bbc4，最终API门禁进行中，尚无报告候选/独立结论 |
-| ccr13-direction-api-spec | detached / 343c5c21b793753271e39adec5e23d2d4f6b637c | 准备树clean，等待API最终clean候选后由root组合、派fresh SPEC |
+| resume-assembly-api | resume-assembly-api / 2962e02b2ee8cc7549afefbc384a8d53569c0d4b | Task7报告候选clean，受测源码877bbc4全部API门禁0，尚待独立SPEC/QUALITY及root最终裁决 |
+| ccr13-direction-api-spec | review-ccr13-direction-api-spec / 23022e38766de845d2b12e5242bf933620cfa01d | root已组合API clean候选2962/main主持5d，源码对作者零diff，正式派fresh独立SPEC；EC组合与最后root链仍待 |
 | resume-assembly-ui | resume-assembly-ui / 5afc2da80eefb63877d2c28043c9a6b05d37b6af（起点38e9c6c） | R1作者clean STOP；root已接受并合main，96d3生产/a0d949新test/5afc报告；作者不自裁 |
 | ccr13-assembly-ui-review | review-ccr13-assembly-ui / 102706a18f85fc31d83b3b29c13771e759e027f7 | root最终PASS / REVIEWED，A01 CLOSED；对受测d382和作者5afc source零diff，无cachegate及真正main browser/ZIP已接受，历史root树STOP |
 | ccr13-assembly-ui-spec | review-ccr13-assembly-ui-spec / c5a90be56682704e6162e3bbd732f80c2c323251 | R1登记项证据符合，仅报告追加clean STOP；root已关闭A01 |
@@ -114,6 +114,8 @@ EC-A01最新：原domain作者clean候选7fa420470acf2eff9c374578211f8d110aa7ef2
 ## 6. 当前QA运行与已关闭事项
 
 2026-10-12T02:35:57Z恢复已完整核main d2bf1d4 clean、全部48树branch/HEAD/status/worktree-list/branch-vv/remote，仅三历史dirty保持，实际receipt temp/resume-assembly-main/task7/recovery-worktrees-continued.json。EC独立reviewer报告7083825 clean STOP，26有限主题原件及守卫撤除实际red已全文读；root接管停止树做原件哈希/候选全仓门禁，不改作者生产。API新真实HTTP登记共享admission A：限制1、首请求Provider仍held时旧API02第二200/maxActive2，证明既有释放早退；已授权仅app.ts监听修正及旧2.0/新2.1 held/error/cancel/reentry有限矩阵，正式提示词同步。作者生产25dfbed、自有test877bbc4，首红保全、修后自有4绿及最终API门禁进行中，独立复核尚待，不将作者绿计作集成接受。
+
+最新root独立重算EC reviewer31和原作者33工件SHA全部一致，实际完整读26行为原件与同一追加签约职责守卫撤除red，自己两原文登记表达在实际review生产源assert绿。候选7083825 contracts完整150.406s/native0，root无缓存全仓正在运行，尚未合main/关闭EC。API作者正式报告候选2962e02 clean、source对受测877bbc4零diff；root全文读113行报告/receipt、共享监听生产和自有4 test diff、19固定eval实际输入输出与两mutation；最后lint/type/build/test166/contract98/eval19全部native0，旧19test未改。root在新SPEC树明确创建分支并组合为23022e3，正式派工已ASSIGNED，独立API自身先审、EC实际组合待主线接受；无提前Task8或作者裁决。
 
 视频准备root已全文读三脚本/完整口播镜头/边界，独立重算最终v3 MP4 SHA769109e0b2c7f91ece3b277022e457b0a3db1177d9a9f4a57dbf4d90394a0338，实际完整H264/AAC解码各native0，首/尾两帧已独立提取视觉读清晰；16.7秒制作链样片不能作为最终视频，最终实际功能录屏及完整听感仍NOT RUN，尚未合main。
 
