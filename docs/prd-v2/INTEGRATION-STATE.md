@@ -104,6 +104,10 @@ Task7新增登记EC-A01：API作者正式Schema请求/结果均合法的销售�
 API唯一lock接线追加：本树pnpm install --lockfile-only --offline因本机fastify@5.12.5 metadata缺失exit1、无锁漂移，raw保全。root核现apps/extension同workspace link条目后授权仅API importer准确手工三行，随后offline frozen安装及cold type/build校验，不变其他锁内容/版本，不绕审批拒绝。
 
 2026-10-12新增第47树ccr13-expression-compat-review（managed操作6456d55f-0d79-4c7e-ac0b-f00e441fe9ed completed/已附），root核clean ec3181d后创建codex/review-ccr13-expression-compat，当前仅准备等待EC clean候选，不将未提交源作为交付。API作者接线独立bec2a33b44470ea3947b400af12996faa474c56a现场只有package一行/lock三行，cold冻结安装/type/build成功作者实证；其他API生产仍未提交。root读容器build当前缺新client manifest/source，授权仅apps/api/Dockerfile两必要COPY单独接线提交，相关冷输入证明但真实Docker仍NOT RUN。API作者对照正式Accept const将新API自有SSE-accept200改为JSON正控/SSE400反控，旧12及旧assert不动，完成后重核受影响门禁。
+
+EC-A01最新：原domain作者clean候选7fa420470acf2eff9c374578211f8d110aa7ef24（生产f42ed7c、自有test950a548、报告7fa4204）STOP，root现场核全部三文件diff/报告/receipt，旧源范围保持；作者四domain gate0、295/16files、两个正控首red→19绿、完整句副本实际3failed/16passed/native1，first装置0test单列。root在fresh独立review树clean ec3181d本地组合为5faca6829a0e5bc6596d45ba3b83c2e105445ade，apps/packages/锁对作者零source diff，正式派fresh reviewer/root/expression_compat_review，只报告/ignored探针，独立有限阴性及四gate后clean停写。当前仅候选/REVIEW IN PROGRESS，尚未主线合并或关闭EC。
+
+视频准备作者clean候选5bf8321553ea6c4d933f1f6a9520707c2bfdd59e STOP，仅docs/demo-video/scripts/demo-video 10路径；16.7秒1080p/H264+AAC样片与127秒离线中文口播/26字幕已作者验证，最终录屏NOT RECORDED。root已读事实镜头表并视觉读早期v2单帧，尚未独立完整审脚本/最终v3样片、听感或合main，不冒称最终视频交付。
 ## 6. 当前QA运行与已关闭事项
 
 - 当前root主仓正常QA foreground session83850（重启日志server-main-resume.log，Ready935ms）用于已接受Task6及用户本地试用；启动前确认3100无listener，受测build8f7及当前source相等。旧57582/7752和root91191/50352已不live/已停止，不复用过期句柄。CLI sessionccr13-asset-root重新打开私有QA4484，四tab为旧缺失页/新事实saved/新预览/data，合成12基线加新Custom，最终UI备份已保存；不称为桌面launcher验收。后续切服务先核真实port/CIM和owner，只由root串行3100/4010，不杀其他服务。
