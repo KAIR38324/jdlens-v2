@@ -168,7 +168,8 @@ export function prepareAssemblyRewrite(input: PrepareAssemblyRewriteInput): Asse
 
 /** A deliberately conservative E2 grammar: reorder complete independent clauses,
  * change separators/spacing/full-width formatting, add a neutral heading, or
- * use the frozen fixture's batch-duration wording. All metric values, units and
+ * use the frozen fixture's batch-duration wording and two registered complete
+ * customer/batch-maintenance expressions. All metric values, units and
  * relationships remain in the same clause. Question and quotation markers are
  * retained, because removing them can promote uncertain text into an assertion.
  * Unknown synonym rewrites fail closed; this is not general semantic validation.
@@ -178,13 +179,21 @@ export function assemblyExpressionSafety(original: string, suggested: string): {
   const before = normalize(original); const after = normalize(suggested);
   if (/(?:保证|确保|必定|一定|必过|guarantee(?:d)?|definitely|certain(?:ly)?).{0,30}(?:录用|录取|面试|offer|hired|hire|job)|(?:录用|面试|hiring|interview).{0,15}(?:概率|通过率|probability|odds)/iu.test(after)) return { safe: false, reason: "hiring-guarantee" };
   if (!numbersPreserved(before, after)) return { safe: false, reason: "number-change" };
+  const canonicalClause = (clause: string) => {
+    // Match the complete clause: never discard a subject, object, condition or
+    // appended responsibility. These two E2 forms retain their full relation;
+    // they do not authorize generic 对接/沟通 or 使用/用 synonym substitution.
+    if (clause === "沟通企业客户需求") return "对接企业客户需求";
+    if (clause === "用 TypeScript 进行批处理维护") return "使用 TypeScript 维护批处理";
+    return clause;
+  };
   const clauses = (text: string) => text.replace(/^(?:工作内容|经历要点|Work details)\s*[:：]\s*/iu, "").split(/[;；。!！\n]+|\.(?=\s|$)/u).map(clause => clause
     .replace(/\s+/gu, " ")
     .replace(/ *([,，、:：]) */gu, "$1")
     // One authorized E2 form from the frozen fixture, preserving its exact
     // batch subject and complete duration relationship. No generic verb removal.
     .replace(/^优化批处理[,，]将耗时从/u, "将批处理耗时从")
-    .trim()).filter(Boolean);
+    .trim()).filter(Boolean).map(canonicalClause);
   const left = clauses(before); const right = clauses(after);
   // Dependent sentences are only accepted in their original order.
   const dependent = /(?:因此|从而|随后|前者|后者|以上|上述|其|如果|除非|否则|因为|虽然|即使|一旦|然后|接着|[“”‘’()（）"'?？]|\b(?:therefore|thus|then|former|latter|above|if|unless|when|because|before|after|although|this|that|it|they|them)\b)/iu.test(before);
