@@ -17,6 +17,7 @@
     "start": "node dist/server.js"
   },
   "dependencies": {
+    "@jdlens/contract-client": "workspace:*",
     "@fastify/multipart": "9.2.1",
     "ajv": "8.18.0",
     "ajv-formats": "3.0.1",

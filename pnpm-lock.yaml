@@ -36,6 +36,9 @@ importers:
       '@fastify/multipart':
         specifier: 9.2.1
         version: 9.2.1
+      '@jdlens/contract-client':
+        specifier: workspace:*
+        version: link:../../packages/contract-client
       ajv:
         specifier: 8.18.0
         version: 8.18.0
