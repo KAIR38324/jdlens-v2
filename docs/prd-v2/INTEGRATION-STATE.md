@@ -14,7 +14,7 @@
 
 ## 1. 当前main与工作树
 
-主仓 C:/Users/KAIR/Desktop/JDLENS-V2/main。Task6 clean no-ff merge bcb77b416227d1732bbb85d2c4ffcc3571ad697d；实际受测 main8f7c1ff2040452c0e73cd2f326e587d746683f36。随后仅主持docs至a858b6a，正常build仍该受测源，对最终候选102706a/作者5afc源码零diff；真正页面和最终ZIP已接受。最新精确HEAD以Git为准，不能把docs parent当代码漂移。
+主仓 C:/Users/KAIR/Desktop/JDLENS-V2/main。最新生产merge `28a18a697972e375b42b0e88078eeb8a7572bab2` 为已独立审查EC-A01两句兼容修复；候选7083825、作者7fa4204，source零diff、first-parent仅两domain源/新test及两报告，主线门禁待完成。Task6原受测8f7c1ff及实际浏览器/ZIP已接受，不重做；当前正常页面服务仍其build，root主线构建前停止自己的QA服务，重建后再启动。随后主持docs HEAD以实时Git为准，文档提交不是源漂移。
 
 隐藏树统一 C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2；当前49树。2026-10-12T02:35:57Z完整核main d2bf1d4 clean、worktree-list/branch-vv/remote及全部48树各branch/HEAD/status，仅三历史dirty原样保留，原件temp/resume-assembly-main/task7/recovery-worktrees-continued.json。第49个fresh QUALITY准备树新增后单独核clean e12b26c detached，尚无派工；其余精确状态见下表及最新实证，不用旧起点代替交付候选。
 
@@ -131,5 +131,7 @@ EC最新root候选门禁已完成native0：受测7083825 contracts150.406s→che
 - Codex断联2026-10-12复核：用户确认仅今日09:15三次，现在不断联。桌面日志三个durable websocket1006为09:15:00.817/16.968/27.245，本地stdio服务无crash；Clash对应代理选择同步00.854/16.842/27.268，实际出口三种名称、09:15:16另有上游dial timeout，auto_close_connection=true。已核安装2.4.7公开源码会关闭旧选项连接，时间强关联支持代理切换清理原因，触发者不明不归咎用户；09:40日志仍仅三次，当前恢复。建议用户在Clash关闭自动关闭连接；原生UI无控制能力，无配置改动/重启/清cache/登录重置，不宣称根治。仅脱敏时间/边界入主持记录，私有订阅/出口/凭据不入Git。
 
 ## 7. 归档与持久证据
+
+EC候选通过后已本地no-ff合main28a18a6，first-parent边界与clean实际复核，主线正在准备两登记表达重放及contracts→无缓存全仓。EC尚不标CLOSED，Task7 SPEC在其独立树继续，未启动Task8/未push。最终视频占位守卫root独立实际native1，明确Final NOT RECORDED且没有建立输出目录，仅制作链准备验收，不算最终视频。
 
 此次Task5完成前完整状态已逐字节归档INTEGRATION-STATE-ARCHIVE-2026-10-11-CCR13-TASK5.md，SHA d34475753e150fb92fd0fecd917cf82ff42bc118ce22e5b82f0f78b45cfb5bd2；receipt main temp/resume-assembly-main/task5/state-archive-receipt.json。归档含全39历史树/原分配进展/first失败，不依据旧OPEN或旧权限重启审查。前Task4/Task3/Task2及10-09归档保留，仅特定历史核证才读。当前动态本文、Git和对应INTEGRATION-REVIEW优先。Task6完成前逐字节归档INTEGRATION-STATE-ARCHIVE-2026-10-12-CCR13-TASK6.md，SHA de266b4d7df9ada0e9e4371d9acba52c8f3c3a92d776e0fb04d74056f59b2c05，receipt temp/resume-assembly-main/task6/state-archive-receipt.json；归档内历史OPEN/NOT RUN不作为当前裁决。

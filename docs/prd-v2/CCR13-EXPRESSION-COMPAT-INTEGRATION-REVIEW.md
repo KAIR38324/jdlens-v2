@@ -1,6 +1,6 @@
 # CCR-13 EC-A01 有限表达兼容集成复核
 
-状态：**候选 PASS / REVIEWED；main 合并后验收待执行**。只处理已登记两句表达误杀，Task7 API、Task8 AI UI、Task9完整QA仍未接受。裁决人为永久主持 `/root`，生产作者与独立测试审查者没有自行裁决。
+状态：**候选 PASS / REVIEWED / MERGED；main 合并后验收待执行**。只处理已登记两句表达误杀，Task7 API、Task8 AI UI、Task9完整QA仍未接受。裁决人为永久主持 `/root`，生产作者与独立测试审查者没有自行裁决。
 
 ## 精确身份与边界
 
@@ -33,3 +33,5 @@ root原件位于主仓ignored `temp/ccr13-expression-compat/`，及独立树原�
 - 最后git diff --check0、status空、冻结身份保持；没有改超时预算、skip、生产防线或旧断言。
 
 结论：有限生产修复、独立正反控/实际变异及完整无缓存门禁符合，候选可本地合入。main实际两登记表达及contracts→无缓存全仓仍须串行完成，之后才记EC-A01 CLOSED。真正API→domain组合、UI自动保存/浏览器、真实付费Provider/Key和中文最终录屏尚待后续阶段，不能用本报告替代。
+
+root现场核main与候选clean后，本地no-ff合入`28a18a697972e375b42b0e88078eeb8a7572bab2`。first-parent diff只有两已审domain源/新test及作者/独立两报告，source对7fa4204零diff；合并后clean。主线实际验收仍待，未推送。
