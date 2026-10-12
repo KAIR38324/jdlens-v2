@@ -253,6 +253,10 @@ function protectedFactsEquivalent(source: string, candidate: string, ledger: Pro
   // Narrative claims additionally require that every untyped token is retained or is a permitted grammar change.
   return protectedNamesEquivalent(ledger, source, candidate) && (quantitativeFacts(source).length > 0 || !unprovenTokenReplacement(source, candidate));
 }
+/** Narrow reuse of the reviewed M3 immutable-fact ledger, with no JD-derived facts. */
+export function expressionFactsPreserved(source: string, candidate: string, content: unknown): boolean {
+  return protectedFactsEquivalent(source, candidate, protectedNameLedger(content, null));
+}
 function safeNormalization(source: string, candidate: string, ledger: ProtectedNameLedger): boolean {
   // Formatting can legitimately alter date separators and full/half-width glyphs.  Preserve
   // atomic facts and entities here; the masked residual below catches any relation wording.
@@ -274,7 +278,7 @@ function isDefaultImmutable(path: string): boolean {
   const field = parts.at(-1)!;
   return ["fullName", "title", "subtitle", "startDate", "endDate"].includes(field);
 }
-function hasForbiddenProbability(value: unknown): boolean {
+export function hasForbiddenProbability(value: unknown): boolean {
   const outcome = /(?:录用|录取(?:通知)?|offer|聘用|入职|获得(?:岗位|职位)|岗位获得|进入下一轮|下一轮|终面(?:通过)?|面试(?:通过)?|通过率|被选中|选中|候选(?:资格|人)|hire(?:d|ing)?|interview|next\s+round|final\s+interview|receive\s+an?\s+offer|landing\s+(?:the\s+)?(?:role|job|position)|(?:the\s+)?(?:role|job|position)|selection|candidacy|positioned)/iu;
   const modality = /(?:概率|可能性|几率|希望|把握|胜算|十拿九稳|置信度|信心|通过率|肯定|一定|必定|保证|likely|likelihood|confidence|odds|chance|prospect|probability|rate|guarantee(?:d)?|definitely|certain(?:ly)?|favou?red|expected)/iu;
   if (typeof value === "string") {

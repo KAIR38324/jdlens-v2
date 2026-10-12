@@ -3,7 +3,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 
-const schemaDirectory = resolve(import.meta.dirname, "../../../packages/contracts/schemas/v2");
+const contractRoot = resolve(import.meta.dirname, "../../../packages/contracts");
+const manifest = JSON.parse(readFileSync(resolve(contractRoot, "manifest.json"), "utf8")) as { versions: Record<string, { schemaDirectory: string }>; operationVersions: Record<string, { responseVersion: string }> };
 const nodeRequire = createRequire(import.meta.url);
 const Ajv2020 = nodeRequire("ajv/dist/2020").default as new (options: object) => {
   addSchema(schema: object): void;
@@ -13,8 +14,10 @@ const Ajv2020 = nodeRequire("ajv/dist/2020").default as new (options: object) =>
 const addFormats = nodeRequire("ajv-formats").default as (ajv: object) => void;
 
 export const CONTRACT_VERSION = "2.0.0" as const;
+export const COMPOSE_CONTRACT_VERSION = "2.1.0" as const;
 
 export type ContractName =
+  | "ResumeComposeRequest" | "ResumeComposeResult" | "API13SuccessResponse"
   | "ConnectionTestRequest"
   | "API01SuccessResponse"
   | "ResumeFieldAssistRequest"
@@ -71,7 +74,10 @@ export class ContractValidationError extends Error {
 export class ContractValidator {
   private readonly validators: Map<ContractName, ValidateFunction>;
 
-  constructor() {
+  constructor(public readonly version: "2.0.0" | "2.1.0" = CONTRACT_VERSION) {
+    const release = manifest.versions[version];
+    if (!release || manifest.operationVersions[version === CONTRACT_VERSION ? "API-02" : "API-13"]?.responseVersion !== version) throw new Error("Unavailable contract version");
+    const schemaDirectory = resolve(contractRoot, release.schemaDirectory);
     const ajv = new Ajv2020({ allErrors: true, strict: true, validateFormats: true });
     addFormats(ajv);
     ajv.addKeyword({ keyword: "x-jdlens-contract-version", schemaType: "string", valid: true });
@@ -98,6 +104,7 @@ export class ContractValidator {
         "InterviewNextTurnRequest", "InterviewNextTurnResult", "API11SuccessResponse", "API11StreamEvent",
         "InterviewReportRequest", "InterviewReportResult", "API12SuccessResponse", "API12StreamEvent",
         "ErrorEnvelope", "HealthStatus",
+        ...(version === COMPOSE_CONTRACT_VERSION ? ["ResumeComposeRequest", "ResumeComposeResult", "API13SuccessResponse"] as const : []),
       ] as const).map(
         (name) => {
           const validator = ajv.getSchema(`https://schemas.jdlens.local/v2/${name}.schema.json`);
