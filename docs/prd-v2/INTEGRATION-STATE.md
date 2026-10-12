@@ -16,7 +16,7 @@
 
 主仓 C:/Users/KAIR/Desktop/JDLENS-V2/main。Task6 clean no-ff merge bcb77b416227d1732bbb85d2c4ffcc3571ad697d；实际受测 main8f7c1ff2040452c0e73cd2f326e587d746683f36。随后仅主持docs至a858b6a，正常build仍该受测源，对最终候选102706a/作者5afc源码零diff；真正页面和最终ZIP已接受。最新精确HEAD以Git为准，不能把docs parent当代码漂移。
 
-隐藏树统一 C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2；当前44树。2026-10-12T01:35:24Z完整核main269075d clean、worktree-list/branch-vv/remote及全部44树各branch/HEAD/status，仅三历史dirty原样保留，其余clean，完整实证temp/resume-assembly-main/task7/recovery-worktrees.json。新managed Task7树创建操作542d9357-f0fb-4d2b-9d32-401834941f03 completed/已附本chat，初为detached269075d；root现场确认clean及分支不存在后明确创建codex/resume-assembly-api，源码起点仍269075d，派给fresh作者/root/resume_assembly_api_author，尚无候选或集成结论。
+隐藏树统一 C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2；当前46树。2026-10-12T01:35:24Z完整核main269075d clean、worktree-list/branch-vv/remote及全部44树各branch/HEAD/status，仅三历史dirty原样保留，其余clean，完整实证temp/resume-assembly-main/task7/recovery-worktrees.json。新managed Task7树创建操作542d9357-f0fb-4d2b-9d32-401834941f03 completed/已附本chat，初为detached269075d；root现场确认clean及分支不存在后明确创建codex/resume-assembly-api，源码起点仍269075d，派给fresh作者/root/resume_assembly_api_author，尚无候选或集成结论。
 
 | 树 | 分支后缀 / HEAD | owner状态 |
 | --- | --- | --- |
