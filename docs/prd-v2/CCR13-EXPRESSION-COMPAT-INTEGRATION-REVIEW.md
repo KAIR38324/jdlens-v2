@@ -1,6 +1,6 @@
 # CCR-13 EC-A01 有限表达兼容集成复核
 
-状态：**候选 PASS / REVIEWED / MERGED；main 首门禁失败，G01修复中**。只处理已登记两句表达误杀，Task7 API、Task8 AI UI、Task9完整QA仍未接受。裁决人为永久主持 `/root`，生产作者与独立测试审查者没有自行裁决。
+状态：**PASS / REVIEWED / MERGED / MAIN GATES PASSED，EC-A01 CLOSED**。只处理已登记两句表达误杀；Task7 API已接受，Task8 AI UI、Task9完整QA仍待。裁决人为永久主持 `/root`，生产作者与独立测试审查者没有自行裁决。
 
 ## 精确身份与边界
 
@@ -37,3 +37,5 @@ root原件位于主仓ignored `temp/ccr13-expression-compat/`，及独立树原�
 root现场核main与候选clean后，本地no-ff合入`28a18a697972e375b42b0e88078eeb8a7572bab2`。first-parent diff只有两已审domain源/新test及作者/独立两报告，source对7fa4204零diff；合并后clean。主线实际验收仍待，未推送。
 
 真正受测main1c22eb6两登记表达原断言native0；contracts88.661s/native0，随后check291.656s/native1。Web55files/572断言均绿，但Toast旧源未清计时器在JSDOM teardown后产生window-not-defined未处理错误1，test phase未成功、contract/build两后续phase未运行，不报完整main通过。first raw/log/native/SHA均在main-gates保全；Toast与此前源零diff，root独立实际component五主题首3红/2绿，并派独立生产作者仅修生命周期G01。EC仍不记CLOSED，主线整体复验待修复接受后完成。
+
+最终G01和Task7均完成独立复核，组合738fafd/API merge2d6fafa2之后真正main c073afab contracts107.442s/check567.875s/summary全native0，五phase0 cached、domain295保持。domain对7fa4204零diff，root同实际main三HTTP→domain主题中两登记技术/销售完整草稿正控均0、非法职责后项整体502，原facts/母版保持；G01原五assert及真实浏览器直接回归亦0。root EC-A01 CLOSED，停止本有限登记项审查。首main失败与误杀首红继续保全，完整新门禁SHA/身份见API集成报告及temp/resume-assembly-main/task7/main-acceptance-receipt.json；不冒称通用NL或最终AS/UI验收。

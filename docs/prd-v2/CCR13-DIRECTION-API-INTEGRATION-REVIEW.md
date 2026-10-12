@@ -1,6 +1,6 @@
 # CCR-13 Task7 真实方向 API 集成复核
 
-状态：**候选 PASS / REVIEWED / MERGED；真正 main 门禁待完成**。裁决人为永久主持 `/root`。已本地合入独立审查的 API/Toast 组合，不提前启动 Task8，也不将候选通过等同于完整功能可试用。
+状态：**PASS / REVIEWED / MERGED / MAIN GATES PASSED；Task7 接受，EC-A01/G01/共享admission登记项 CLOSED**。裁决人为永久主持 `/root`。Task8可从已接受main新树启动；完整AI页面与AS验收尚未完成。
 
 ## 身份、范围与独立责任
 
@@ -38,3 +38,15 @@ root精确738fafd串行完整门禁，前后HEAD稳定且clean：
 结论：源审、独立有限正反控/真正HTTP取消与变异、root同源跨链及完整无缓存门禁均符合；候选可本地合入，新A/B各0。真正main同源contracts→五phase及关键行为仍须完成后才能记Task7接受、G01/EC/共享admission CLOSED、Task8放行。UI自动保存及AS矩阵、最终中文录屏、GitHub同步均待后续，未push/部署/Release。
 
 root已核main/candidate clean并no-ff本地合入2d6fafa2da185a7ade78226d962e93b5c839ea56，first-parent25路径=21源/四报告、source对738fafd零diff、冻结身份保持；offline frozen install native0且无锁漂移。正常页面own服务已核PID/路径后停止，接下来精确main门禁及有限行为，仍不提前关闭登记项。
+
+## 真正 main 最终接受
+
+受测main `c073afab14e247c505ec77b3b12665a5d588d5e3`，root实际串行contracts107.4415137s/native0、无cache全仓check567.8745305s/native0、summary0；五phase9/16/17/9/8全部成功/0 cached，Web56files/582、domain295、local209、正常20页，无Vitest未处理异常。contracts/check日志SHA分别 `337d66e91fae841209e50913fd9f8be74a634272a221c16bc678b8bc882dca0f` / `98c7a97dfe73a5e633edd9c1baf1e39bfc8ff74b4fa79150ef76c1f795a91544`，root重算一致。受测HEAD前后稳定、clean、source对738fafd零diff；正常构建没有E2E/mock开关。
+
+同真正main自己的三actualHTTP→domain主题全部native0，技术/销售200且正式完整Custom草稿/原facts/母版保持，非法后项整体502；API编译SHA b30e5e84...、domain源47f020d7...与已独立审查版本保持。原始Toast五assert实际main全部绿/native0/92ms执行，未修改断言。原件combined-main-gates、cross-chain-main和temp/toast-lifecycle/root-main，main-acceptance-receipt.json记录完整SHA。
+
+root恢复own正常页面foreground11043，实际listener PID46260/parent10212/main路径/12:24:54启动、resumes HTTP200。独立私有CLI测试浏览器PID51608只经UI恢复已核SHA3cf260...的12条合成基线，覆盖0；真实恢复通知关闭、合成叶子Custom删除→两秒后撤销→实际IndexedDB完整业务正文/来源保持、全部母版/其他Custom全raw相等、action通知消失、真实reload资产仍在，均native0。最终浏览器console0errors/1既有CSS preload warning，不接触用户IAB资料。不是重复Task6全矩阵或完整AS验收。
+
+CLI001会话不存在与007传入body而非function的解析装置失败原件保全；007未执行UI，改用--filename的完整function后009真正执行通过，没有改生产/断言。wrapper切CWD造成的随后相对路径读取错误另保留，真实CLI步骤native0，不算产品红或额外主题。
+
+最终 root裁决新A/B各0、Task7 PASS/REVIEWED/MERGED/MAIN GATES PASSED，EC-A01/G01/共享admission CLOSED。停止本阶段深审；下一步新独占Task8作者→独立SPEC/QUALITY→root实际UI/全仓/main接受。付费厂商/真实Key/Docker/Linux和最终中文录屏NOT RUN，完整AS与GitHub同步待，不宣称公开Release。
