@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-2026-10-12。永久主持/集成负责人 `/root`；用户长期目标保持；用户最新明确“继续开发啊，一直自己中断”，已撤销上一轮暂停并继续授权开发及交付；不把进度回复当作停止点、不等待重复许可、不自行更改goal控件。先前paused/blocked及模型容量错误是历史记录。CCR-13 Tasks1–8全部独立接受、本地合入、真正main回归通过。Task9候选已root PASS/REVIEWED并合main；真正main契约与无缓存全仓已通过，完整245暴露有限测试资料兼容和稳定预览/PDF差异，当前独立测试修正与独立生产收口正在执行。全项目试用门槛及最终推送/中文视频尚未完成。
+2026-10-13。永久主持/集成负责人 `/root`；用户最新明确“请继续”，继续全部已授权开发及交付，不在进度回复后自行停止。**CCR-13 Tasks1–9及全部有限返修已独立接受、分离合main；最终真正main契约、全仓五阶段零缓存、完整245浏览器与清除E2E标志后的正式构建全部原生0。244普通通过＋T21a既定预期失败1，0unexpected/skip/flaky。本地试用门槛已达到。**当前唯一剩余交付：录制十个实际UI场景、中文可播放MP4并核验，再执行用户已授权普通GitHub推送及远端一致验证。视频/推送尚未完成，不提前标整个目标完成。下文按日期保留历史，最新裁决以此及末尾为准。
 
 ## 0. 权威、授权与恢复
 
@@ -132,3 +132,5 @@ PDF-PERF-01候选00c0e5b1753857207cb7cc250d56cf41797c46ba clean STOP，root已�
 PDF-DECOR-01终d166e344e03177dcf672f045fc32e002b284726c clean STOP，root完整源审16行/六新unit101行/报告，46原件45151070bytes逐SHA全等；原两arch红→绿+ATS共3/3/19.505s0，Web四gate0/633/normal20。root独立两纸张实际60事实/PDF及用户正文✚仍拒绝零下载零写3/3/15.1s0；另独立pypdf五实际PDF全部事实各一次/嵌字/零图/物理尺寸，PDFium真实A4首纸渲染已目视读，task9/decoration-*与root-decoration-independent。新集成报告正式PASS/REVIEWED/允许merge；两真实根因均关闭，不再扩审。PDF-PERF-01已分离no-ff合600b98f00c2e4726ec487d703ece27117ddd8513，仅其三path。现在decor单独合main并核完整组合源，随后唯一main最终V3无缓存/245/normal，达门槛后录真正中文视频和已授权push；当前不提前记最终trial完成。
 
 两有限生产修复已分离no-ff合main：性能600b98f与装饰d41fe371066a25528020d72da3cf82fa11e56f83。decor自动合并无冲突，root实读完整两delta/组合新区域，组合apps变更相对b5f仅preview-layout与两个各自unit三path，旧assert/合同/锁/配置零diff、a289、main clean。独立复审组合source固定为d41fe371066a25528020d72da3cf82fa11e56f83，记录提交只文档。最后root唯一main V3 evidence main-final-after-performance 串行contracts→五phase0cache→实际4010 E2E完整245→真正清标志normal；HEAD/gates期间保持不变，禁止先录最终或提前push。两作者clean STOP、3114/3116等已释放。
+
+2026-10-13 最终真正main门禁通过：受测85d7e2a143d73ff5a3496448f1fc07cc1c3dabd8/结束同HEAD clean，组合生产d41fe371066a25528020d72da3cf82fa11e56f83。contracts73.655s/check444.414s/build:e2e55.110s/browser681.007s/normal53.947s全部原生0，五phase9/16/17/9/8全成功且0cache，Web641/domain295/local209/normal20。原完整JSON245＝244普通PASS＋T21a实际failed符合预期1，0unexpected/skip/flaky、1worker/retry0/60000；SHA780cd0b9e5b0dc995e750f109548052111f0c6c37b28e02dbe23208679694b42。task9/main-final-after-performance/summary.json及全部raw原件已root读核，未重跑已完成门禁。新20行AS矩阵已按真实标题/文件/行号更新，完整245映射assembly-case-traceability.json；关联数不相加。中文RESUME-ASSEMBLY-TRIAL-ACCEPTANCE.md正式LOCAL TRIAL READY，A0，既定B和NOT RUN明列。恢复全58树逐HEAD/branch/status实核recovery-final-all58.json，仅三历史dirty不变，两repair作者clean STOP。3100/4010现场无listener；接下来只录已验收main真实UI合成数据中文视频，固定录制HEAD，最后普通push。禁止扩审旧阶段、提前声明实际MP4/远端已完成。
