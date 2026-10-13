@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-2026-10-13。永久主持/集成负责人 `/root`。产品CCR-13及最终门禁已完成，开发goal保持complete。用户否定旧商业片后52秒PPT/HTML观感后，连续动效完整片已实际生成/有限独立复查/桌面准备：cinematic-v2 MP4 SHA237d7ab397a8d259f5b85b6a9edce04d6409a3c78cc91719636df8322a434338，70s/1080p60/4200，保留批准首1080帧；source a69/be69，独立单报告a8d0e2e clean STOP，两处共享文字硬切A01已实际关闭，root已审报告/66原PNG身份/实际接缝。状态READY FOR USER CINEMATIC REVIEW，不冒称用户整片商业感或真人试听接受。桌面“JDLens-V2-商业宣传片-连续动效版.mp4”副本同SHA，Codex queued不称已播放。独立报告已分离no-ff合6c7824a24e781b674fbc52d6a747deb5685e066e，first-parent单报告、main clean/禁区零diff；当前唯一剩余同批已授权普通push并实核远端一致。remote最后实核仍2ff80309e19cf40a1241fc9cef1039c15615a7d9，最新实际结果以末尾/最终Git收据为准。旧视频/失败/原证据保留，产品/合同/依赖不变，不重复首章审批或旧QA，不新goal/部署/Release/上传平台/付费调用。
+2026-10-13。永久主持/集成负责人 `/root`。产品CCR-13及最终门禁已完成，开发goal保持complete。本批连续动效完整片已实际制作/有限独立复查/桌面交付，源码与说明已授权普通同步GitHub：cinematic-v2 MP4 SHA237d7ab397a8d259f5b85b6a9edce04d6409a3c78cc91719636df8322a434338，70s/1080p60/4200，保留批准首1080帧；source a69/be69，独立单报告a8d0e2e clean STOP，分离no-ff合6c7824，两处文字硬切A01已实际关闭。root完整审报告/66原PNG身份/实际接缝及最终音画，main禁区零diff/a289。桌面“JDLens-V2-商业宣传片-连续动效版.mp4”同SHA，Codex queued不称已播放。状态READY FOR USER CINEMATIC REVIEW，用户旧片后52秒PPT/HTML反馈已落实重制，不冒称新整片商业感或真人试听接受。普通push原生0，首实核本地/remote befe081e7c81d4c2f8cc729d03b9c5d479a8af2a完全一致/main clean；本成功记录同批补推，最终身份以cinematic-final-git.json及实时Git为准。全59树最新实核cinematic-final-all59.json，三历史dirty原样保护。旧视频/失败/原证据保留，产品/合同/依赖不变；不重开首章审批或旧QA，不新goal/部署/Release/上传平台/付费调用，后续媒体修改以用户新反馈为准。
 
 ## 0. 权威、授权与恢复
 
@@ -165,3 +165,5 @@ cinematic-v2实际完整编码原生0，MP4 SHA237d7ab397a8d259f5b85b6a9edce04d6
 Desktop连续动效版实际副本11390957bytes/SHA237d，写入cinematic-desktop-identity.json；Codex打开queued，不声称自动播放/真人试听。当前交付文档/README/outline/文案/制作说明和旧记录历史反馈指针已更新，产品apps/packages/合同/锁对2ff零diff/a289保持。自己的文档提交后仅a8单报告分离no-ff合并，核main clean/first-parent单path，随后按同批授权普通push并现场验证一致；未提前记录同步/不force/不Release/部署/上传。当前证据在cinematic-v2/check、cinematic-root-independent-identity.json，历史dirty三树原样保留。
 
 root当前交付文档独立e3d3edb提交后，已no-ff合a8评审为6c7824a24e781b674fbc52d6a747deb5685e066e，first-parent恰CINEMATIC-MOTION-REVIEW.md单path，无作者源或旧报告变化。main现场clean/差异检查0、apps/packages/合同/锁对2ff零diff/a289，Desktop movie237d和sourcea69再次实核保持。当前本地媒体制作/实际核验/有限独立复查/文档整合全部完成，唯一剩余授权普通push及remote现场对账，不追加已关闭门禁。
+
+2026-10-13 连续动效本批普通同步实核：git push origin main原生0，远端2ff8030→befe081e7c81d4c2f8cc729d03b9c5d479a8af2a；git ls-remote --heads origin main原生0与本地精确同HEAD，main status空。全59树最终逐HEAD/branch/status已核cinematic-final-all59.json，主线与a8评审clean、三历史dirty原樣；sourcea69/Desktop movie237d保持。媒体制作、独立复查、实际MP4与源码/文档授权同步已完成；仅本次成功记录纯文档同批补提交/普通补推后，再现场核最终身份写cinematic-final-git.json，不force/重复权限问询/新goal/部署/Release/上传。新整片商业观感留用户播放反馈，不替用户宣布认可。
