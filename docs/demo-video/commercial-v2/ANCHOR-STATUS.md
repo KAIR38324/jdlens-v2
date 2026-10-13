@@ -1,6 +1,10 @@
 # 商业宣传片 V2：风格样片
 
-2026-10-13。当前为 **READY FOR HUMAN STYLE REVIEW**，不是约 70 秒完整成片。用户已确认暖白、精致字体与流畅形变的方向，尚未反馈实际首章样片的审美和声音。
+2026-10-13。当前为 **ADVANCED ANCHOR APPROVED / FULL FILM IN PROGRESS**。用户认为原暖白样片“方向对，但动效还不够高级”；实际观看加强版后明确回复“可以，按这个继续做完整片”。首章动作标准已获批准，继续约 70 秒完整片，不逐段重复询问。
+
+加强版桌面文件为 `C:/Users/KAIR/Desktop/JDLens-V2-商业宣传片-动效加强版.mp4`，1920×1080 / 60fps / 1080 帧 / 18 秒 / H.264＋AAC。视频 SHA256 `1e54c80c8e6fea78cc01d38669255b90edab9aa3a685106dddc0f1e6c37856a6`；加强渲染器 `scripts/demo-video/motion-advanced.py` SHA256 `67324e50d2bfe298e4ce067f86111d12cb1a0fa7faf749cae61f9958a5c8c3db`，复用基础源 SHA256 `04ea62554f4ec66e11a2e53009e397dab46ac31c58701725d6622823cf5ff901`。透视推进、曲面展开、原文连续进入成品和逐字遮罩均在实际视频中可见。
+
+root 全视频及音轨解码原生 0、实际 12 帧及代表全尺寸目视核查；独立评审另有 21 张实际抽帧、全轨解码原生 0，源码/实际视频身份一致，有限新增阻断 0，报告 [加强版独立评审](../ADVANCED-MOTION-REVIEW.md) 已单独本地合并。PCM 音轨 18.005333 秒、RMS994.364、peak5482，仅表示技术非静音，不捏造真人试听。ignored 证据为 `advanced-v2/`、`advanced-v2-check/`、`advanced-delivery-identity.json` 及独立树 `temp/commercial-review/advanced-v2-independent/`。下面保留旧版身份作追溯，不再作为当前候选。
 
 已完成 18 秒可播放 MP4：桌面 `C:/Users/KAIR/Desktop/JDLens-V2-商业宣传片-18秒样片.mp4`，1920×1080 / 30fps / 540 帧 / H.264＋AAC，原创配乐/动作音效，中文排版与合成经历。视频 SHA256 `7634250e1d08198afadf7bd16eb045b8a3c011ae38d7631413597eef7ce95280`，与核验原片一致；渲染器 SHA256 `04ea62554f4ec66e11a2e53009e397dab46ac31c58701725d6622823cf5ff901`。
 
@@ -8,6 +12,6 @@ root 逐段生成、完整双轨解码原生 0，音轨 18.005333 秒、RMS900.4
 
 原 v1 锚点遮挡证据保留在 `temp/release-demo-zh/commercial-v2/anchor-v1/`；实际修正版及 raw 收据在 `anchor-v2/` 与 `anchor-v2-check/`，桌面身份验证在 `anchor-delivery-identity.json`。原教学录屏也保留，未擅删。所有示意内容合成，未访问用户业务库或 Key，产品/契约/依赖不变。
 
-下一步只有首章风格反馈后完成剩余约 52 秒：可选方向表达、JD 定制、命名独立版本、PDF/投递/面试与品牌收束。视频技能的首章检查节点明确要求“做完第 1 章后必须停下来等用户验收”；不是外部权限阻塞，也不重新暂停或启动已完成的产品开发 goal。
+下一步完成剩余约 52 秒：可选方向表达、JD 定制、命名独立版本、PDF/投递/面试与品牌收束。用户的实际加强版验收已满足技能首章节点，当前继续制作，不等待新许可，也不重新暂停或启动已完成的产品开发 goal。全片未生成前不得称完整商业片完成。
 
 本批样片源和记录已本地提交；GitHub 此时仍是已接受产品 `3d02296`，完整媒体交付后再按同批授权普通同步。不部署、Release 或上传视频平台。
