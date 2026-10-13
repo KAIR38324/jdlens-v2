@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-2026-10-13。永久主持/集成负责人 `/root`。**CCR-13 Tasks1–9及全部有限返修已独立接受、分离合main；最终真正main契约、全仓五阶段零缓存、完整245浏览器与清除E2E标志后的正式构建全部原生0。244普通通过＋T21a既定预期失败1，0unexpected/skip/flaky。本地试用门槛已达到，中文实际演示MP4已交付桌面，本批代码/文档已普通push并现场核远端d65cc77528d4141b26bed6d5929ecd1c1b0f14aa等于本地。**本记录提交后在同一授权批次补推同步记录并核验最终HEAD，再标goal完成。没有剩余功能开发/阻断A；未来需求单独讨论，不重启已关闭Tasks1–9。未部署、发布Release、上传视频平台或调用付费模型。下文保留历史，最新裁决以此及末尾为准。
+2026-10-13。永久主持/集成负责人 `/root`。**产品CCR-13 Tasks1–9与最终门禁全部完成；功能本地试用通过，代码/文档已同步GitHub精确3d0229683b6f002fbc30087c2e643519708664b3，开发goal已complete。**用户随后明确拒绝V1教学录屏作为商业宣发，要求动效产品宣传片，已选择“极简高级：暖白背景、精致字体、流畅图形变形”。当前仅媒体返工IN PROGRESS：约70秒中文动画，先制作18秒完整视觉/声音锚点供用户审美反馈；允许示意动画而非强制实拍。旧MP4/证据保留，不再宣称V1营销效果获用户接受。新设计见docs/plans/2026-10-13-commercial-promo-design.md；新媒体仅制作脚本/文档/ignored工件，不改产品/合同/依赖，也不重启已关闭QA。未部署、Release、上传平台或付费调用。下文保留历史，最新裁决以此及末尾为准。
 
 ## 0. 权威、授权与恢复
 
@@ -138,3 +138,5 @@ PDF-DECOR-01终d166e344e03177dcf672f045fc32e002b284726c clean STOP，root完整�
 2026-10-13 实际中文视频交付：接受后的文档main ef2ee9823d5f0d1ff1d463b561feabc36ee39873固定录制，生产源对d41零diff；十个真实UI场景原生0/独立私有合成profile，不操作用户IAB/Key。正式MP4230.1s/1920x1080/30/H264AAC/27中文字幕、8168825bytes，SHA d0db3adc8d4e4457b8249bfe02e16ecdb097a7eec23d5e5af366b15dbcc150a3，实际双轨全量decode0、音轨230.101333s/RMS1433.293、离线普通话自由识别31段450汉字。root已实读十场景总览、代表全尺寸/首纸与面试末帧，真实PDFLetter可提取，实际ZIP两Custom且完整母版JSON原样/面试回答反馈保存。桌面C:/Users/KAIR/Desktop/JDLens-V2-中文功能演示.mp4副本逐SHA一致；Codex预览返回queued，不假称已播放/真人试听。FINAL-DELIVERY-REPORT/正式中文试用报告已更新，ignored原件均保留。额外后台普通API启动自动审批拒绝blocked by policy，无执行/不绕过；root正常Web55778/PID44056/3100仍运行，原文路径可试用，用户数据/设置未碰。当前唯一剩余授权普通git push origin main及远端HEAD核验，然后最终状态记录/完成目标；不部署/Release/上传平台。
 
 2026-10-13 本批最终同步实核：git push origin main原生0，origin/main cc16b70→d65cc77528d4141b26bed6d5929ecd1c1b0f14aa；随后的git ls-remote --heads origin main原生0与本地精确同HEAD，main status空。当前实际Web3100/PID44056，curl简历入口HTTP200；视频Desktop逐SHA一致/原报告完成。private CLI013正常close0，仅关闭自己的jdlens-demo-zh；合成模型59214正常Ctrl-C停止（wrapper退出1不是门禁）。verify.py自身生成的唯一render.cpython-312.pyc已用单个明确LiteralPath安全移入ignored证据，main干净，无他人cache/历史dirty被动。组合“整理缓存+推送”长命令自动审批拒绝，未执行；拆开单个文件移动与独立普通push后成功，未force/绕过权限。额外后台API自动拒绝仍未执行，不影响原文路径。正式代码、本地试用、中文视频全部完成；该纯文档记录提交后同批普通补推且核最终本地/远端一致，ignored最终Git receipt供恢复；只有现场核验后才goal complete。原NOT RUN/B照报告保留，公开部署/Release需后续另授权。
+
+2026-10-13 商业宣传媒体返工：用户明确V1录屏不达商业宣发期待，要求类似Claude5.5动态表现、不强制录屏；async回复明确暖白/精致字体/流畅变形。V2设计采用JDLens朱红/墨色和原始纸张→卡片→独立版本语义运动、中文短句/原创声音，不复制Claude品牌形象。先18秒风格锚点再约70秒完整片。root按恢复全58树逐branch/HEAD/status核commercial-recovery-58.json，仅三历史dirty保持，main/remote实际3d02296。新motion-anchor.py属root/main自己的媒体WIP未交付、不改apps/packages/合同/锁；实际四构图预渲染/AST成功，首18s正在编码/尚未商业质量裁决。原制作链和V1 Desktop保留。后续有限独立媒体复核/实际双轨decode/连续帧视觉/样片给用户风格反馈，然后剩余全片；不得把锚点称完整商业成片或重开已complete的产品开发goal。
