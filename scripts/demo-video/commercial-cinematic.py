@@ -67,8 +67,9 @@ def mother(canvas, t, alpha=1):
     center = A.lerp((372,637,-60),(166,755,-120),p)
     scale = B.mix(.43,.22,p)
     A.plane(canvas,B.document('mother'),center,scale,opacity=alpha)
-    if t<25 or t>=45:
-        B.text(canvas,'母版保留',105,895,28,color='muted',opacity=p*alpha)
+    if t<26 or t>=45:
+        label_alpha=1-S((t-24.8)/.9) if t<26 else 1
+        B.text(canvas,'母版保留',105,895,28,color='muted',opacity=p*alpha*label_alpha)
 
 
 def opening_tail(t):
@@ -137,6 +138,45 @@ def direction_scene(t):
     return canvas
 
 
+def direction_intro(t):
+    # Keep the same two facts visible while their card opens into a direction strip.
+    canvas=B.BG.copy();mother(canvas,t);p=S((t-23.6)/2.1)
+    old_center=(970,665,80);old_rotation=(0,0,-4);old_scale=2.18
+    old_quad=A.project([(-534*old_scale/2,-154*old_scale/2,0),
+        (534*old_scale/2,-154*old_scale/2,0),(534*old_scale/2,154*old_scale/2,0),
+        (-534*old_scale/2,154*old_scale/2,0)],old_center,old_rotation)
+    new_quad=A.project([(-640,-170,0),(640,-170,0),(640,170,0),(-640,170,0)],
+        (970,665,60),(0,-7,-4))
+    quad=old_quad*(1-p)+new_quad*p
+    A.warp(canvas,paper(),quad)
+    metadata=A.tile(0,1,0,1).copy()
+    ImageDraw.Draw(metadata).rectangle((21,72,493,147),fill=B.rgba('sheet'))
+    A.warp(canvas,metadata,quad,1-S(p/.4))
+    for index,(value,old_size,old_y,destination,end_scale) in enumerate([
+        (B.ROWS[0][1],20,75,(968,635,95),1.10),
+        (B.ROWS[0][2],18,110,(968,746,95),.91)]):
+        texture=words(value,58);ratio=old_size/58
+        local=((24+(texture.width/2-16)*ratio-267)*old_scale,
+               (old_y+(texture.height/2-10)*ratio-77)*old_scale,0)
+        start=tuple(np.asarray(old_center)+A.matrix(old_rotation)@np.asarray(local))
+        center=A.path(start,destination,p,75)
+        scale=B.mix(ratio*old_scale,end_scale,p)
+        rotation=(0,8*math.sin(math.pi*p),-4)
+        word_plane(canvas,value,center,scale,rotation,size=58,
+                   color='ink' if index==0 else 'muted')
+        word_plane(canvas,value,center,scale,rotation,size=58,
+                   color='accent' if index==0 else 'ink',alpha=p)
+    caption(canvas,'原文，就能生成。',t,19.2,24.2)
+    caption(canvas,'同一段经历，换个重点。',t,24.7,33.7,size=84)
+    B.text(canvas,'无需 JD，方向和 AI 都可以跳过。',150,948,32,color='muted',
+           opacity=opacity(t,21.7,24.2))
+    orbital_arc(canvas,S((t-25)/2.7))
+    arrival=S((t-24.5)/1.2);point=(990+710*math.cos(-.70),651+282*math.sin(-.70))
+    B.lens(canvas,*point,.95,arrival)
+    B.text(canvas,'技术研发',point[0]-65,point[1]-63,34,color='accent',opacity=arrival)
+    return canvas
+
+
 def lens_rect(canvas, box, amount=1):
     x,y,width,height=box;length=34
     layer=Image.new('RGBA',canvas.size,(0,0,0,0));d=ImageDraw.Draw(layer)
@@ -156,9 +196,16 @@ def blended_words(old,new,progress,size=64):
     return canvas
 
 
-def jd_scene(t):
+def jd_scene(t, bridge=False):
     canvas=B.BG.copy();mother(canvas,t)
     enter=S((t-34)/1.35);seek=S((t-35.1)/2.3);rewrite=S((t-39)/2.7)
+    if bridge:
+        leave=S((t-33.3)/1.25)
+        orbital_arc(canvas,1,alpha=1-leave)
+        caption(canvas,'同一段经历，换个重点。',t,24.7,33.7,size=84)
+        for value,y in [('方向与 AI，可选。',290),('事实保持，由你核对。',338)]:
+            B.text(canvas,value,150,y,34 if y==290 else 32,color='muted',
+                   opacity=opacity(t,26.2,33.7))
     caption(canvas,'从 JD，找到依据。',t,34.1,44.8,size=90)
     A.plane(canvas,paper(),(970,665,60),1,rotation=(0,7*(1-enter),3*(1-enter)),
             bend=.8*math.sin(math.pi*rewrite))
@@ -172,14 +219,31 @@ def jd_scene(t):
                    color='accent',size=42,alpha=p*(1-departure))
     source_box=(1130,316,540,178);target_box=(400,525,1160,285)
     box=A.lerp(source_box,target_box,seek)
-    lens_rect(canvas,box,S((t-34.4)/.75)*(1-S((t-43)/1)))
+    if bridge:
+        marker=(990+710*math.cos(math.pi-.70),651+282*math.sin(math.pi-.70))
+        travel=S((t-33.3)/1.7)
+        box=A.lerp((marker[0]-21*.95,marker[1]-21*.95,42*.95,42*.95),source_box,travel)
+        lens_rect(canvas,box,B.mix(9*.95/34,S((t-34.4)/.75),travel))
+        B.text(canvas,'销售商务',marker[0]-65,marker[1]-63,34,color='accent',opacity=1-leave)
+        for value,center,scale,color in [(B.ROWS[0][1],(968,738,95),.91,'ink'),
+                                        (B.ROWS[0][2],(968,609,95),1.10,'accent')]:
+            center=A.path(center,(420,410,-190),leave,110)
+            word_plane(canvas,value,center,scale*(1-.35*leave),rotation=(0,0,3),
+                       color=color,size=58,alpha=1-leave)
+    else:
+        lens_rect(canvas,box,S((t-34.4)/.75)*(1-S((t-43)/1)))
     rise=S((t-39)/1.25)
     positions=[(B.mix(623,977,rewrite),B.mix(668,608,rise),90+90*math.sin(math.pi*rewrite)),
                (B.mix(1117,977,rewrite),B.mix(668,730,rise),90+90*math.sin(math.pi*rewrite))]
     for index,(old,new) in enumerate([('记录需求，','记录项目需求，'),
                                      ('维护项目文档','并维护相关文档。')]):
         texture=blended_words(old,new,rewrite)
-        A.plane(canvas,texture,positions[index],1,
+        center=positions[index];scale=1;alpha=1
+        if bridge:
+            arrive=S((t-33.75)/1.25)
+            center=A.path((166,755,-120),center,arrive,100,90)
+            scale=B.mix(.16,1,arrive);alpha=arrive
+        A.plane(canvas,texture,center,scale,opacity=alpha,
                 rotation=(0,19*math.sin(math.pi*rewrite),-2*math.sin(math.pi*rewrite)),
                 bend=.6*math.sin(math.pi*rewrite))
     B.text(canvas,'原文证据' if rewrite<.5 else '表达建议',430,478,32,
@@ -347,7 +411,9 @@ def outro(t):
 
 def frame(t):
     if t<18:return A.motion_frame(t)
-    if t<24.5:canvas=opening_tail(t)
+    if 23.6<=t<25.7:canvas=direction_intro(t)
+    elif 33.3<=t<35:canvas=jd_scene(t,bridge=True)
+    elif t<24.5:canvas=opening_tail(t)
     elif t<34:canvas=direction_scene(t)
     elif t<45:canvas=jd_scene(t)
     elif t<54:canvas=versions_scene(t)
