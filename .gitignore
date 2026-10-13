@@ -45,3 +45,7 @@ Thumbs.db
 # Local archives
 *.zip
 temp/
+
+# Local video production and delivery assets (user policy, 2026-10-13)
+/docs/demo-video/
+/scripts/demo-video/

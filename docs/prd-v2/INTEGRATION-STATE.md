@@ -1,5 +1,8 @@
 # JDLens V2 集成状态（当前运营快照）
 
+2026-10-13 最新用户规则：视频、制作源码和说明全部仅本地维护，GitHub同步项目功能代码及必要项目记录；不得继续推送媒体制作文件。既有docs/demo-video与scripts/demo-video共28文件在取消Git索引前逐SHA/size存证，原件保留原路径，根.gitignore明确忽略两目录；本次用普通清理提交撤出当前版本跟踪，既有Git历史保留，不改写历史或删除本地媒体。此前“媒体同批普通同步”授权已被本规则替代，未来功能批次仍按既定授权/询问流程。MP4从未入库，桌面连续动效版保持。
+桌面EXE当前仅需求讨论/可行性评估，用户尚未要求实施或批准架构，未创建桌面工程、改依赖、启动新goal/子agent、构建EXE或发布。实际现状Next16/React19+Fastify，已有standalone网页输出，本地业务IndexedDB；建议先Windows安装版/Electron复用现有页面及本地API，安装/启动/稳定数据来源与迁移/PDF/退出/升级为待设计验收范围。安装版与便携版偏好已用一个简短问题询问，不能把评估写成已开始开发。
+
 2026-10-13。永久主持/集成负责人 `/root`。产品CCR-13及最终门禁已完成，开发goal保持complete。本批连续动效完整片已实际制作/有限独立复查/桌面交付，源码与说明已授权普通同步GitHub：cinematic-v2 MP4 SHA237d7ab397a8d259f5b85b6a9edce04d6409a3c78cc91719636df8322a434338，70s/1080p60/4200，保留批准首1080帧；source a69/be69，独立单报告a8d0e2e clean STOP，分离no-ff合6c7824，两处文字硬切A01已实际关闭。root完整审报告/66原PNG身份/实际接缝及最终音画，main禁区零diff/a289。桌面“JDLens-V2-商业宣传片-连续动效版.mp4”同SHA，Codex queued不称已播放。状态READY FOR USER CINEMATIC REVIEW，用户旧片后52秒PPT/HTML反馈已落实重制，不冒称新整片商业感或真人试听接受。普通push原生0，首实核本地/remote befe081e7c81d4c2f8cc729d03b9c5d479a8af2a完全一致/main clean；本成功记录同批补推，最终身份以cinematic-final-git.json及实时Git为准。全59树最新实核cinematic-final-all59.json，三历史dirty原样保护。旧视频/失败/原证据保留，产品/合同/依赖不变；不重开首章审批或旧QA，不新goal/部署/Release/上传平台/付费调用，后续媒体修改以用户新反馈为准。
 
 ## 0. 权威、授权与恢复
