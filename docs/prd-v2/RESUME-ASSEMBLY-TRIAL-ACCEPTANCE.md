@@ -1,6 +1,6 @@
 # 自定义简历：中文试用验收报告
 
-2026-10-13；集成负责人 `/root`。结论：**PASS / MAIN LOCAL TRIAL READY**。CCR-13 Tasks 1–9、独立复审、分离合并及最终主线回归已完成，当前没有未关闭的阻断 A 类问题。十段实际场景的中文 MP4 已完成并核验，见 `docs/demo-video/FINAL-DELIVERY-REPORT.md`；本批普通 GitHub 推送紧接记录提交执行，以 `INTEGRATION-STATE.md` 的最后核验为准。未授权公开发布。
+2026-10-13；集成负责人 `/root`。结论：**PASS / MAIN LOCAL TRIAL READY / 本批交付完成**。CCR-13 Tasks 1–9、独立复审、分离合并及最终主线回归已完成，当前没有未关闭的阻断 A 类问题。十段实际场景的中文 MP4 已完成并核验，见 `docs/demo-video/FINAL-DELIVERY-REPORT.md`；本批代码/报告已普通推送至 `https://github.com/KAIR38324/jdlens-v2`，远端与本地 `d65cc77528d4141b26bed6d5929ecd1c1b0f14aa` 已现场核对一致。本同步记录提交后同批补推并核对，以 `INTEGRATION-STATE.md` 的最后核验和实际 Git 为准。未授权公开发布。
 
 用户现在可以在简历库点击“新建自定义简历”，命名、选择事实母版、勾选完整经历/项目/技能，然后“按原文生成并保存”。无需 JD、方向、AI 配置或网络。方向与 AI 建议/整份表达均可选，填写方向不会自动改写，建议明确采用后才改变选择。生成成功自动保存独立版本；之后可编辑、改名、复制、预览、导出 PDF、关联投递及备份。唯一事实母版不被改写。原母版＋JD＋逐条采纳改写流程保持。
 
