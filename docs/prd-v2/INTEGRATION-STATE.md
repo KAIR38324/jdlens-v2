@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-2026-10-13。永久主持/集成负责人 `/root`。**产品CCR-13 Tasks1–9与最终门禁全部完成；功能本地试用通过，代码/文档已同步GitHub精确3d0229683b6f002fbc30087c2e643519708664b3，开发goal已complete。**当前仅商业宣传媒体返工IN PROGRESS。用户选择暖白/精致字体/流畅形变，先指出旧18秒动作不足；加强版18秒/60fps实际透视与曲面连续动作、独立有限复核后，用户明确回复“可以，按这个继续做完整片”。首章节点已满足，唯一动作继续约70秒中文完整动画，再实际核验/独立复核/交付及同批授权普通push。允许示意动画而非强制实拍，不重复询问首章许可。旧MP4/证据保留，不宣称旧V1营销效果获用户接受。新设计见docs/plans/2026-10-13-commercial-promo-design.md；仅媒体源/文档/ignored工件，不改产品/合同/依赖，不重启已关闭QA。未部署、Release、上传平台或付费调用。下文保留历史，最新裁决以此及末尾为准。
+2026-10-13。永久主持/集成负责人 `/root`。**产品CCR-13 Tasks1–9与最终门禁全部完成，开发goal保持complete；商业宣传媒体V2完整片已制作、实际核验、独立复查并本地交付。**用户已批准暖白加强版首章并要求继续全片；最终70秒/1080p60/4200帧MP4 SHA f39d18c7c7f9e26c5c3fe06615854513577174719deb157f3eeb9e7c645f6730，Desktop商业宣传片-完整版副本同SHA。最后JD翻面B01实际独立关闭、剩余阻断0，完整交付记录见docs/demo-video/commercial-v2/FULL-FILM-DELIVERY.md。唯一当前动作提交自己交付记录、单报告合并、已授权普通push并核最终本地/远端身份；未先称远端同步完成。整片用户审美/真人试听待反馈，不用技术证据代替。产品源/合同/依赖对已推3d02296零diff，不重启旧QA。旧视频/全部原件保持。未部署、Release、上传平台或付费调用。下文保留历史，最新裁决以此及末尾为准。
 
 ## 0. 权威、授权与恢复
 
@@ -16,7 +16,7 @@
 
 最新组合生产merge d41fe371066a25528020d72da3cf82fa11e56f83，含独立接受的preview/PDF稳定快照、性能与明确装饰修复；之前Tasks1–9全部保持。最终精确受测main85d7e2a143d73ff5a3496448f1fc07cc1c3dabd8：五门禁原生0/五phase零缓存/完整245/normal20/HEAD稳定clean；录制main ef2ee9823d5f0d1ff1d463b561feabc36ee39873、已推文档main d65cc77528d4141b26bed6d5929ecd1c1b0f14aa，生产源均对d41零漂移。之后仅主持交付记录，当前HEAD以实际Git为准。
 
-隐藏树C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2，当前58树，最后全部逐树HEAD/branch/status核验见task9/recovery-final-all58.json。只有三历史dirty原样保留：pre-uat-qa/e6020c9原privacy.spec及报告两tracked；rs3-review detached341dac0原untracked PDF probe；uat-a01-review detached56da57f原两个probe。不得reset/stash/清理。后续新树必须现场核身份并登记，原Tasks1–9不复用为下一阶段。root main干净；新PDF作者两树和QA/media作者均clean STOP，详细精确身份在末尾最新记录与各集成报告。
+隐藏树C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2，当前59树，最近全部逐树HEAD/branch/status核验见temp/release-demo-zh/commercial-v2/advanced-motion-recovery-final.json；此前产品最终58树另在task9/recovery-final-all58.json。只有三历史dirty原样保留：pre-uat-qa/e6020c9原privacy.spec及报告两tracked；rs3-review detached341dac0原untracked PDF probe；uat-a01-review detached56da57f原两个probe。不得reset/stash/清理。原Tasks1–9不复用为下一阶段。媒体独立评审树同媒体阶段允许连续有限复核，终f233170 clean STOP，只root/main制作媒体源与集成记录；详细实际交付身份见末尾，最终Git收据优先。
 
 | 树 / codex分支后缀 | 精确HEAD | 状态 |
 | --- | --- | --- |
@@ -29,7 +29,7 @@
 | toast-lifecycle-repair / toast-lifecycle-repair | 738fafd0147287248fede83d60e5a441b71c12bb | 作者STOP后root组合Git/ignored验证；已合main/G01 CLOSED |
 | resume-expression-compat / resume-expression-compat | 7fa420470acf2eff9c374578211f8d110aa7ef24 | EC原作者STOP/CLOSED |
 | ccr13-expression-compat-review / review-ccr13-expression-compat | 7083825cd6c5cb8d0eecc48449e6670d2a3ef4dc | EC独立有限复核STOP/已接受 |
-| release-demo-zh / release-demo-zh | 5bf8321553ea6c4d933f1f6a9520707c2bfdd59e | 视频制作链准备STOP，源已合89e2099；最终视频未录 |
+| release-demo-zh / release-demo-zh | 5bf8321553ea6c4d933f1f6a9520707c2bfdd59e | 原录屏链作者STOP/源已合89e2099；新商业片源归root/main，已实际本地交付 |
 
 此前own真正main normal服务foreground77647/PID59356/parent17164（Task9交接前已核owner并正常Ctrl-C停止）、2026-10-12 14:12:01启动、3100、buildId Gg9mphgxaZYgIfBa4bSD9，源829/normal20，无E2E/mock开关，默认API空base为同源。此前候选52869/PID10384和main11043/PID46260均核自己身份后正常Ctrl-C停止，服务退出1非门禁失败。此前真实Fastify合成Provider helper foreground9595/PID55372（Task9前已正常停止）、61198，仅接受合成Key/三model；API正式路由/防线真实执行，不是真实厂商。service身份见task8/main-browser-service.json。
 
@@ -150,3 +150,4 @@ PDF-DECOR-01终d166e344e03177dcf672f045fc32e002b284726c clean STOP，root完整�
 2026-10-13 完整媒体制作进展：root/main独占新commercial-film.py与只读verify-commercial.py，独立review沿用同媒体阶段e74b clean/自己的单报告FULL-COMMERCIAL-REVIEW.md与ignored工件，未共写main源。后52秒实现完成并有限20预飞构图/代表全尺寸检查，首full-v1在44.8秒/frame2688实际PIL空白字形mask错误native1；partial/encode/failure JSON全部保全、不裁决成片。root只在新full渲染器跳过空白描画但保持advance、baseline/cursor取整与缓动clamp，原44–45秒60帧及首红2688真实恢复正常；approved advanced/base零diff。冻结新source15296fd2a6660436f75d94d985ee3ee519ac8a6480b095f2d46a4292c86c8c89，独立已有限读取修复delta，fresh full-v2正在实际70秒/60fps编码，未有完整receipt，不提前记媒体通过/交付/push。原制作脚本/文案计划时间按实际70秒节拍更新，唯一下一步full-v2完整编码→root实际双轨/像素/分章声音→独立有限实际全片复核→单独提交合并→桌面MP4与普通授权push。
 2026-10-13 完整full-v2实际编码成功/native0：70秒/60fps/4200帧/1920x1080，MP4 SHA264fd54bb98587f54d825d02bd77ea8d0672bad4ce6272a5bc28dca229ad20c1/source15296fd2/base04ea/advanced67324冻结，8602206bytes。root verify-commercial.py真实运行native0，完整视频/音轨全量decode0、音轨70.016秒/RMS819.097/peak5482、七段均非静音；实际44代表及相邻帧已提取，四contact和6代表全尺寸已实读，稳定字形/说明留白/结尾无新增根阻断。批准首18秒六actual像素对照MAE1.0328–1.1935/PSNR43.257–47.218，说明压缩微损而非字节完全相等。首native1保全，修正版确实越过44.8编码至70。新媒体独立review正在自己的只读MP4有限复核，不提前替其裁决/提交源/最终交付/push，不重跑已关闭产品门禁。root新增commercial-v2/production.md仅复现命令与边界，最后接受与Git身份仍待独立报告。
 2026-10-13 独立full-v2有限复核：双轨/4200/70及全部章节和接缝已核，用户语义/稳定字形无阻断；具体B01指出JD换面2305→2306可见宽约54→192像素。root决定只做一次局部动作修复而不扩审，152源码原字节已保全full-v2/commercial-film.source.py，原MP4与实际帧保持。新full源仅jd_scene camera-ray edge对齐，两面取edge±1.5度避免奇异，冻结3e6ac4a61f7c141d392599935a6a8845bc27efbe50b870138203d5af47b8f224；有限project四角宽37.5715→42.3273、三预飞原尺寸实读，approved源零diff。fresh full-v3当前实际编码；独立暂缓单报告commit，随后仅新身份/全轨/直接B01邻帧关闭，不重审其余章节/产品，不提前称最终成片已接受或push。
+2026-10-13 最终完整商业媒体正式READY/独立复查完成：full-v3制作/核验原生0，MP4 f39d18c7c7f9e26c5c3fe06615854513577174719deb157f3eeb9e7c645f6730/source3e6ac4a61f7c141d392599935a6a8845bc27efbe50b870138203d5af47b8f224/base04ea/advanced67324，70秒/1080p60/4200/8602806bytes。root完整双轨0/音轨70.016s819.097peak5482，批准首章六像素对照保持；独立f233170433c987540ca24a2f02fa3da21b2688fa clean STOP，仅完整评审新报告，full-v2完整初审44实际帧、full-v3定向9/B01实测旧53→193新37→39（单行亮纸口径）/稳定JD无回归。root完整报告/原receipt、53actual PNG逐SHA全等，实际新邻帧另实读，B01正式CLOSED/剩余阻断0，不无限扩审。制作源b18b86f2263b6ab6c393a2e33db0d3c2dd534ed9只3媒体path，作者/评审分别独占branch/tree。Desktop完整版副本同SHA，Codex preview queued不称已播放；整片用户审美与真人试听不冒称接受。交付报告/README/首章状态已更新；当前提交自己文档后只合f233单报告，核禁区零diff/main clean，再已授权普通push/现场远端核，不创建Release/部署/上传。
