@@ -1,6 +1,8 @@
 # 中文产品介绍视频：准备候选
 
-当前状态：**FINAL MP4 DELIVERED**（2026-10-13）。主持人在最终主线验收通过后录制十段实际产品流程，制作了 3 分 50 秒中文配音/字幕成片，已放到桌面 `C:/Users/KAIR/Desktop/JDLens-V2-中文功能演示.mp4`。实际文件、哈希、双轨解码和视觉核验见 [最终交付报告](./FINAL-DELIVERY-REPORT.md)。下文保留原准备候选说明；短样片不作为最终交付，原 JSON/SRT 是准备源，最终时间轴与实际字幕在报告指向的 ignored 工件目录。
+当前状态：**商业宣传片 V2 风格样片完成，等待首章反馈**（2026-10-13）。用户明确认为 V1 教学录屏不能作为商业宣发，选择暖白、精致字体和流畅形变。18 秒原创动效/声音样片已放桌面 `C:/Users/KAIR/Desktop/JDLens-V2-商业宣传片-18秒样片.mp4`，实际检查与下一步见 [V2 样片状态](./commercial-v2/ANCHOR-STATUS.md)。约 70 秒完整商业片尚未完成。
+
+原 3 分 50 秒中文功能录屏及 [技术交付报告](./FINAL-DELIVERY-REPORT.md) 保留；其技术核验结论不代表用户认可营销表现。下文仍是原制作链的历史准备说明。
 
 唯一作者树：`C:/Users/KAIR/.codex/worktrees/release-demo-zh/JDLENS-V2`，分支 `codex/release-demo-zh`，源码起点 `9c89dc54fc1f556fd216fd0d6c0e34d90d3f7298`。root 持续担任主持与集成负责人；本候选不自行裁决产品验收、不合并、不推送、不部署或上传。
 
