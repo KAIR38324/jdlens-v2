@@ -1,6 +1,8 @@
-# 中文产品介绍视频：准备候选
+# JDLens 中文产品介绍视频
 
-当前状态：**商业宣传片 V2 完整片已制作、独立复查并本地交付**（2026-10-13）。桌面文件为 `C:/Users/KAIR/Desktop/JDLens-V2-商业宣传片-完整版.mp4`，70 秒、1920×1080、60fps、H.264/AAC，中文文案与原创音乐。保留用户实际批准的透视、曲面纸条和连续重排开场，补齐可选方向、JD 证据核对、多版本、PDF/投递/面试和品牌收束。最后 JD 翻面 B01 已实际独立关闭，剩余阻断 0；整片审美与真人试听不冒称用户已经认可。详见 [完整交付记录](./commercial-v2/FULL-FILM-DELIVERY.md)、[独立评审](./FULL-COMMERCIAL-REVIEW.md) 与 [制作命令](./commercial-v2/production.md)。制作源和文档按既有授权普通同步，MP4 留本地交付。
+当前版本：**70 秒连续动效完整视频已本地生成、完成实际检查与独立复查**（2026-10-13）。桌面文件为 `C:/Users/KAIR/Desktop/JDLens-V2-商业宣传片-连续动效版.mp4`，1920×1080、60fps、H.264/AAC，中文文案与原创音乐。用户否定旧片后半段的 PPT/HTML 观感后，本次保留批准的 18 秒，将后 52 秒重做为原文剥离、共享字句换位、JD 取景查证、纵深版本翻阅、折纸信封与面试对话。两处实际文字硬切已有限独立关闭；整片商业感与配乐等待用户实际观看反馈。详见 [当前交付](./commercial-v2/CINEMATIC-DELIVERY.md)、[独立评审](./CINEMATIC-MOTION-REVIEW.md)、[重制要求](./commercial-v2/CINEMATIC-REVISION.md) 与 [制作命令](./commercial-v2/production.md)。源码/说明按同批授权普通同步，MP4 留本地；现场同步结果见集成状态。
+
+旧 70 秒完整版和 [历史交付记录](./commercial-v2/FULL-FILM-DELIVERY.md) 保留。其技术检查通过，之后用户实际指出后 52 秒像 PPT/HTML，不能作为营销效果已获接受的依据。
 
 原 3 分 50 秒中文功能录屏及 [技术交付报告](./FINAL-DELIVERY-REPORT.md) 保留；其技术核验结论不代表用户认可营销表现。下文仍是原制作链的历史准备说明。
 
