@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-2026-10-13。永久主持/集成负责人 `/root`。产品CCR-13及最终门禁已完成，开发goal保持complete。用户否定旧商业片后52秒PPT/HTML观感后，连续动效完整片已实际生成/有限独立复查/桌面准备：cinematic-v2 MP4 SHA237d7ab397a8d259f5b85b6a9edce04d6409a3c78cc91719636df8322a434338，70s/1080p60/4200，保留批准首1080帧；source a69/be69，独立单报告a8d0e2e clean STOP，两处共享文字硬切A01已实际关闭，root已审报告/66原PNG身份/实际接缝。状态READY FOR USER CINEMATIC REVIEW，不冒称用户整片商业感或真人试听接受。桌面“JDLens-V2-商业宣传片-连续动效版.mp4”副本同SHA，Codex queued不称已播放。当前唯一剩余：提交交付记录、分离合a8新报告、同批已授权普通push并实核远端一致；remote最后实核仍2ff80309e19cf40a1241fc9cef1039c15615a7d9，最新实际结果以末尾/最终Git收据为准。旧视频/失败/原证据保留，产品/合同/依赖不变，不重复首章审批或旧QA，不新goal/部署/Release/上传平台/付费调用。
+2026-10-13。永久主持/集成负责人 `/root`。产品CCR-13及最终门禁已完成，开发goal保持complete。用户否定旧商业片后52秒PPT/HTML观感后，连续动效完整片已实际生成/有限独立复查/桌面准备：cinematic-v2 MP4 SHA237d7ab397a8d259f5b85b6a9edce04d6409a3c78cc91719636df8322a434338，70s/1080p60/4200，保留批准首1080帧；source a69/be69，独立单报告a8d0e2e clean STOP，两处共享文字硬切A01已实际关闭，root已审报告/66原PNG身份/实际接缝。状态READY FOR USER CINEMATIC REVIEW，不冒称用户整片商业感或真人试听接受。桌面“JDLens-V2-商业宣传片-连续动效版.mp4”副本同SHA，Codex queued不称已播放。独立报告已分离no-ff合6c7824a24e781b674fbc52d6a747deb5685e066e，first-parent单报告、main clean/禁区零diff；当前唯一剩余同批已授权普通push并实核远端一致。remote最后实核仍2ff80309e19cf40a1241fc9cef1039c15615a7d9，最新实际结果以末尾/最终Git收据为准。旧视频/失败/原证据保留，产品/合同/依赖不变，不重复首章审批或旧QA，不新goal/部署/Release/上传平台/付费调用。
 
 ## 0. 权威、授权与恢复
 
@@ -163,3 +163,5 @@ cinematic-v2实际完整编码原生0，MP4 SHA237d7ab397a8d259f5b85b6a9edce04d6
 
 连续动效完整片有限复查正式完成：独立候选a8d0e2e94ece5f542daa31f39253a4047f9cedf8 clean STOP，相对f233恰新CINEMATIC-MOTION-REVIEW.md单报告/Conventional单提交；root已完整读最终报告/两轮raw receipt，逐SHA核66实际PNG全部一致，并实读最终两个时序总览及root最终24.5/34/42.8/69.9等actual全尺寸。新movie237d源a69与compositor身份匹配；独立双轨0/4200/70、24接缝帧/两总览/18全尺寸只原A01和23.6/25.7/26/33.3/35直接回归，A01两处正式CLOSED，新增阻断0，没有扩大审美循环。root最终verify-cinematic实际原生0，完整video/audio decode0/50actual PNG，音轨70.016s819.630peak5482/七段非静音、批准前缀六像素对照保持。根接受该媒体候选与独立报告为READY FOR USER CINEMATIC REVIEW，不把技术或动作复查冒称用户全片营销接受。
 Desktop连续动效版实际副本11390957bytes/SHA237d，写入cinematic-desktop-identity.json；Codex打开queued，不声称自动播放/真人试听。当前交付文档/README/outline/文案/制作说明和旧记录历史反馈指针已更新，产品apps/packages/合同/锁对2ff零diff/a289保持。自己的文档提交后仅a8单报告分离no-ff合并，核main clean/first-parent单path，随后按同批授权普通push并现场验证一致；未提前记录同步/不force/不Release/部署/上传。当前证据在cinematic-v2/check、cinematic-root-independent-identity.json，历史dirty三树原样保留。
+
+root当前交付文档独立e3d3edb提交后，已no-ff合a8评审为6c7824a24e781b674fbc52d6a747deb5685e066e，first-parent恰CINEMATIC-MOTION-REVIEW.md单path，无作者源或旧报告变化。main现场clean/差异检查0、apps/packages/合同/锁对2ff零diff/a289，Desktop movie237d和sourcea69再次实核保持。当前本地媒体制作/实际核验/有限独立复查/文档整合全部完成，唯一剩余授权普通push及remote现场对账，不追加已关闭门禁。
