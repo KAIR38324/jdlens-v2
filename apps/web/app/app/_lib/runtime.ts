@@ -18,6 +18,7 @@ import {
   type FetchLike,
 } from "@jdlens/contract-client";
 import { reportApiSuccess, reportApiTransportFailure } from "./network-status";
+import { createDesktopSecretProtector, isDesktopMode } from "./desktop-bridge";
 
 /** localStorage key holding the mock scenario id (development/mock only). */
 export const MOCK_SCENARIO_STORAGE_KEY = "jdlens.mockScenario";
@@ -74,6 +75,9 @@ export type ApiBaseSource = "override" | "env" | "same-origin";
 
 /** 当前生效的 API 地址及其来源（设置页展示用）。 */
 export function resolveApiBase(): { baseUrl: string; source: ApiBaseSource } {
+  // Even a malformed desktop bridge must never route a decrypted key to a
+  // historical Web override or a build-time API address.
+  if (isDesktopMode()) return { baseUrl: "", source: "same-origin" };
   try {
     const override = globalThis.localStorage?.getItem(API_BASE_OVERRIDE_STORAGE_KEY);
     if (override) {
@@ -187,7 +191,7 @@ export function getBusinessGateway(): BusinessGateway {
 }
 
 export function getSecretsGateway(): SecretsGateway {
-  secretsGateway ??= createSecretsGateway();
+  secretsGateway ??= createSecretsGateway({ protector: createDesktopSecretProtector() });
   return secretsGateway;
 }
 

@@ -11,6 +11,7 @@
  * message. Only the opaque requestId (NFR-08) may be surfaced.
  */
 import { ContractError } from "@jdlens/contract-client";
+import { getSecretProtectionErrorCode } from "@jdlens/local-data";
 
 export interface ConnectionDiagnosis {
   /** Frozen contract code, or a client-local code (NETWORK / HTTP_ERROR / ...). */
@@ -32,6 +33,30 @@ interface DiagnosisCopy {
 }
 
 const COPY: Record<string, DiagnosisCopy> = {
+  SECRET_PROTECTION_UNAVAILABLE: {
+    title: "本机 Key 保护暂不可用",
+    detail: "当前未能使用系统保护存储，未改为明文保存，也未发送 AI 请求。本地简历等手工功能可继续使用。",
+    nextStep: "重新启动应用后重试；仍失败时重新输入 Key，或删除该配置后重建。",
+    retryable: true,
+  },
+  SECRET_ENCRYPT_FAILED: {
+    title: "Key 保护未完成",
+    detail: "本次保存或旧 Key 保护迁移未完成，原配置保持。AI 请求已停止。",
+    nextStep: "重新尝试保存，或重新输入 Key；也可删除配置。迁移未完成的旧 Key 仍保留在原秘密库中。",
+    retryable: true,
+  },
+  SECRET_DECRYPT_FAILED: {
+    title: "无法读取受保护的 Key",
+    detail: "原有密文已保留，未发送 AI 请求。Windows 用户身份变化或存储损坏可能导致此问题。",
+    nextStep: "编辑配置并重新输入 Key，或删除该配置后重建。",
+    retryable: false,
+  },
+  SECRET_INPUT_INVALID: {
+    title: "Key 保护输入不合法",
+    detail: "本机 Key 保护拒绝了无效或超限的输入，未写入新 Key。",
+    nextStep: "重新输入有效 Key（最多 4096 UTF-8 字节），或删除损坏的配置后重建。",
+    retryable: false,
+  },
   AI_KEY_MISSING: {
     title: "未提供 AI Key",
     detail: "该配置没有保存可用的 Key，请求未携带身份凭证。",
@@ -143,6 +168,8 @@ const COPY: Record<string, DiagnosisCopy> = {
  * user cancellation from failures.
  */
 export function diagnoseConnectionError(error: unknown): ConnectionDiagnosis {
+  const protectionCode = getSecretProtectionErrorCode(error);
+  if (protectionCode) return { code: protectionCode, ...COPY[protectionCode]! };
   if (error instanceof DOMException && error.name === "AbortError") {
     return { code: "CANCELLED", ...COPY.CANCELLED! };
   }

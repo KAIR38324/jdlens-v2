@@ -213,8 +213,11 @@ export interface ProviderConfigRecord {
   displayName: string;
   baseUrl: string | null;
   model: string;
-  /** Raw provider API key — secrets DB only. */
+  /** Web: raw key. Desktop keyProtection=1: opaque OS-protected ciphertext. */
   apiKey: string;
+  /** Non-indexed storage metadata, not part of any shared/wire DTO. */
+  keyProtection?: number;
+  apiKeyPreview?: string;
   isDefault: boolean;
   /**
    * Non-indexed F12 additions (optional so pre-F12 rows stay readable without
@@ -237,6 +240,8 @@ export interface ProviderConfigMasked {
   hasApiKey: boolean;
   /** Masked preview, e.g. "sk-…wxyz". Never the full key. */
   apiKeyPreview: string;
+  /** Static recovery code only; never carries the key or native error. */
+  keyProtectionError?: "SECRET_PROTECTION_UNAVAILABLE" | "SECRET_ENCRYPT_FAILED" | "SECRET_DECRYPT_FAILED" | "SECRET_INPUT_INVALID";
   isDefault: boolean;
   /** Capabilities from the last successful connection test ([] = none/never). */
   capabilities: ProviderCapability[];
