@@ -24,7 +24,7 @@
 
 后续同日进展：交接所列全部实施必读文件已完整阅读；只读调查结束后分配三树：桌面作者仍在 windows-desktop（基线 b415a1d）；SSE 作者在 C:/Users/KAIR/.codex/worktrees/windows-release-sse/JDLENS-V2 / codex/windows-release-sse；Key 作者在 C:/Users/KAIR/.codex/worktrees/windows-desktop-secrets/JDLENS-V2 / codex/windows-desktop-secrets。后两树均基线 6fe4000f1397c4db3fd99fd2d4bf1f9299f8228a，创建后 clean；注册总数现 62。SSE/Key 在计划批准前只准必读/冻结安装/基线测试，不能生产写入。桌面作者仅 D0 验证与计划提交；三者不写 main，不改冻结契约。独立 QA 尚未启动，作者自测不作接受。
 
-现场 gh repo view 确认 PRIVATE，gh release list 原生 0 返回 []；定向端口 3100/3103/4010/4012/31873 无监听（仅当时快照）。安全报告 private-vulnerability-reporting API 返回404，不能据此宣称公开报告渠道可用；首发资料须诚实记录并在最终发布审批集中解决联系人/渠道。主线冻结 contracts check 已启动，结果待记录。
+现场 gh repo view 确认 PRIVATE，gh release list 原生 0 返回 []；定向端口 3100/3103/4010/4012/31873 无监听（仅当时快照）。安全报告 private-vulnerability-reporting API 返回404，不能据此宣称公开报告渠道可用；首发资料须诚实记录并在最终发布审批集中解决联系人/渠道。主线 2fb105c 上冻结 contracts check 原生0：27项测试通过，旧107Schema/118fixtures、新127Schema/19fixtures、旧327hash与正式2.0baseline兼容比较通过，结束main clean/contracts tree仍a289d77。该结果只是本轮契约基线，不是桌面接受。Key树作者准备基线：冻结安装0、secrets13/13、settings20/20，未改源码或锁；尚待D0计划后实施。
 
 - PRD > 获批决策 > 冻结契约 > TRD > 验证实现 > 本页 > 聊天摘要。实施读 PRD/相关 TRD/M0，集成另读完整主持手册。禁止参考旧 C:/Users/KAIR/Desktop/JDLENS。
 - 主持角色跨压缩/长暂停持续；恢复核 main、worktree list、branch-vv、remote 与每树 HEAD/branch/status。未提交为进行中，作者交付为候选。
