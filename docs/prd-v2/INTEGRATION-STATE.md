@@ -1,5 +1,8 @@
 # JDLens V2 集成状态（当前运营快照）
 
+2026-10-16 桌面版正式启动：用户明确“开始制定计划并执行开发”，采用此前已提出的Windows安装版/Electron首版范围。当前IN PROGRESS，不再停在可行性评估，也不重问是否开工。root仍主线主持/集成，已完整恢复AGENTS/本文/手册与59树逐HEAD/branch/status及branch-vv，main实核b415a1dc8966cd9d3855f76db461769c6fcb2ae8 clean，只有三历史dirty原样；receipt temp/desktop-status-recovery-2026-10-16.json。第60managed树windows-desktop创建操作546abdc1-c92f-4935-9f44-2d67c1037290 completed/attached，路径C:/Users/KAIR/.codex/worktrees/windows-desktop/JDLENS-V2，实核b415 clean/contractsa289并赋独占codex/windows-desktop。
+桌面作者只拥有该新树/分支：先在docs/plans/2026-10-16-windows-desktop-design.md和implementation.md落设计/任务计划，root有限架构复核后顺序执行新apps/desktop与必要根manifest/锁/打包文档。复用现有Next standalone与无状态Fastify，不改冻结contracts/业务规则/旧断言/预算；不读取旧JDLENS。首版覆盖真正EXE安装/独立窗口/自动服务/稳定本地profile与备份迁移/原文组装及可选AI/PDF/正常退出和异常提示。root及独立复审前不记PASS、不合生产；安装包/缓存均ignored本地交付。自动更新/签名付费/Release/部署/推送均未授权，不自动执行；视频及制作文件继续仅本地。没有另建goal/聊天/automation。主线只主持记录，产品开发不在main共写。
+
 2026-10-13 最新用户规则：视频、制作源码和说明全部仅本地维护，GitHub同步项目功能代码及必要项目记录；不得继续推送媒体制作文件。既有docs/demo-video与scripts/demo-video共28文件在取消Git索引前逐SHA/size存证，原件保留原路径，根.gitignore明确忽略两目录；本次用普通清理提交撤出当前版本跟踪，既有Git历史保留，不改写历史或删除本地媒体。此前“媒体同批普通同步”授权已被本规则替代，未来功能批次仍按既定授权/询问流程。MP4从未入库，桌面连续动效版保持。
 桌面EXE当前仅需求讨论/可行性评估，用户尚未要求实施或批准架构，未创建桌面工程、改依赖、启动新goal/子agent、构建EXE或发布。实际现状Next16/React19+Fastify，已有standalone网页输出，本地业务IndexedDB；建议先Windows安装版/Electron复用现有页面及本地API，安装/启动/稳定数据来源与迁移/PDF/退出/升级为待设计验收范围。安装版与便携版偏好已用一个简短问题询问，不能把评估写成已开始开发。
 
