@@ -63,6 +63,10 @@ Key独立19项测试已提交86215d42d8913bcda80e6f83920cfb7dcfce6ece，仅3个�
 
 SSE作者已有分域提交，API167/契约98、client64、mock72、domain301、Web649及契约全集作者门禁0；E2E build/有限浏览器/normal build收尾中。原T21a既定预期失败没有trace.zip，保全的是JSON/解析summary/error-context.md；新复测明确trace=on。上述均是作者候选证据，仍待独立复审，不称main接受。
 
+主持随后完整审SSE f432b068的24文件差异；对精确源码独立编译后用真实生成validator跑6场景（跨chunk混身份/整流与响应头伪造/缺started/pre-abort/partial取消/合法控制）原生0，删frame身份和首started检查各5绿1红原生1，原件主仓temp/windows-desktop-host-review/sse-*。作者真实Chromium有限9/9普通成功、T21a lastSequence3后语义失败而非协议早拒绝、normal build0；尚待独立真实Web复审。
+
+D2预审登记R13-A03（进行中）：当前物化Next pruned payload遗漏next/react/react-dom/styled-jsx/@swc/helpers的适用许可证，主持实际路径核均不存在，聚合notices也因此不完整；components含benchmark/benchmarks开发目录。已交桌面owner有限修复canonical许可补齐/编译内第三方许可/开发资源剔除及红绿收据，未关闭不接受D2。主持生产锁审计：npmmirror无audit endpoint失败保留；显式npm官方registry再跑原生0，173生产依赖、0已知漏洞，原件主仓temp/windows-desktop-host-review/production-audit.{json,stderr.log}。此审计不覆盖Electron/Chromium二进制公告或取代最终制品检查。
+
 现场 gh repo view 确认 PRIVATE，gh release list 原生 0 返回 []；定向端口 3100/3103/4010/4012/31873 无监听（仅当时快照）。安全报告 private-vulnerability-reporting API 返回404，不能据此宣称公开报告渠道可用；首发资料须诚实记录并在最终发布审批集中解决联系人/渠道。主线 2fb105c 上冻结 contracts check 原生0：27项测试通过，旧107Schema/118fixtures、新127Schema/19fixtures、旧327hash与正式2.0baseline兼容比较通过，结束main clean/contracts tree仍a289d77。该结果只是本轮契约基线，不是桌面接受。Key树作者准备基线：冻结安装0、secrets13/13、settings20/20，未改源码或锁；尚待D0计划后实施。
 
 - PRD > 获批决策 > 冻结契约 > TRD > 验证实现 > 本页 > 聊天摘要。实施读 PRD/相关 TRD/M0，集成另读完整主持手册。禁止参考旧 C:/Users/KAIR/Desktop/JDLENS。
