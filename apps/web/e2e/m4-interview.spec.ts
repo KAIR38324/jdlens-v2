@@ -21,7 +21,42 @@
  * 种子 JD/简历使用与 API-09/10 fixture 对齐的固定 id，使证据引用真实解析。
  */
 import { expect, test, type Page } from "@playwright/test";
+import { assertValid, type GenerateInterviewReportRequest } from "@jdlens/contract-client";
+import type { API12StreamEvent, InterviewReportResult } from "@jdlens/contract-client/generated";
+import { interviewReportSupported } from "@jdlens/domain";
 import { MOCK_SCENARIO_KEY, seedAiProvider, watchConsoleErrors } from "./helpers";
+
+/** Frozen report text/scores stay unchanged. The success fixture's original
+ * answer must match a real answer before binding its identity and partial flag. */
+async function bindReportFixtureToAnsweredTurn(page: Page) {
+  await page.route("**/api/v2/ai/interview/reports:generate", async route => {
+    const request = route.request().postDataJSON() as GenerateInterviewReportRequest;
+    const response = await route.fetch();
+    const events = (await response.text()).split("\n\n").filter(Boolean).map(frame => JSON.parse(frame.slice("data: ".length)) as API12StreamEvent);
+    const completed = events.find(event => event.type === "completed")!;
+    const report = completed.data as InterviewReportResult;
+    const identities = new Map<string, string>();
+    for (const entry of report.perTurn) {
+      const matches = request.input.turns.filter(turn => turn.answer !== null && turn.answer === entry.quotedAnswerExcerpt);
+      expect(matches).toHaveLength(1);
+      identities.set(entry.turnId, matches[0]!.turnId);
+    }
+    const bind = (value: unknown): void => {
+      if (Array.isArray(value)) value.forEach(bind);
+      else if (value && typeof value === "object") {
+        const entry = value as Record<string, unknown>;
+        if (typeof entry.turnId === "string" && identities.has(entry.turnId)) entry.turnId = identities.get(entry.turnId)!;
+        if (entry.entityType === "interviewTurn" && typeof entry.entityId === "string" && identities.has(entry.entityId)) entry.entityId = identities.get(entry.entityId)!;
+        Object.values(entry).forEach(bind);
+      }
+    };
+    bind(events);
+    report.partial = request.input.partial;
+    for (const event of events) assertValid("API12StreamEvent", event);
+    expect(interviewReportSupported(report, request.input)).toBe(true);
+    await route.fulfill({ response, body: events.map(event => `data: ${JSON.stringify(event)}\n\n`).join("") });
+  });
+}
 
 const RESUME_ID = "22222222-2222-4222-8222-222222222222";
 const WORK_ITEM_ID = "33333333-3333-4333-8333-333333333333";
@@ -387,6 +422,7 @@ test.describe("F11 面试准备", () => {
   });
 
   test("5. API-12 报告：六维 + 证据 + 行动建议 + 推荐复习题，绝无通过率", async ({ page }) => {
+    await bindReportFixtureToAnsweredTurn(page);
     const { errors } = watchConsoleErrors(page);
     await page.goto("/app");
     await seedAiProvider(page);
@@ -434,6 +470,7 @@ test.describe("F11 面试准备", () => {
   });
 
   test("6. 部分报告：未达计划题量提前结束 → 按钮如实明示部分报告", async ({ page }) => {
+    await bindReportFixtureToAnsweredTurn(page);
     const { errors } = watchConsoleErrors(page);
     await page.goto("/app");
     await seedAiProvider(page);

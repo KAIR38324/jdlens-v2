@@ -569,15 +569,16 @@ test.describe("API-02 Mock 与 AI 候选审核", () => {
         usage: { inputTokens: 10, outputTokens: 20, totalTokens: 30 },
       },
     ];
-    const sseBody = events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join("");
     await page.route("**/api/v2/ai/resume-fields:assist", async (route) => {
+      const requestId = route.request().headers()["x-request-id"]!;
+      const sseBody = events.map((event) => `data: ${JSON.stringify({ ...event, requestId })}\n\n`).join("");
       await route.fulfill({
         status: 200,
         headers: {
           "Content-Type": "text/event-stream; charset=utf-8",
           "Cache-Control": "no-cache",
           "X-Contract-Version": "2.0.0",
-          "X-Request-Id": "11111111-1111-4111-8111-111111111111",
+          "X-Request-Id": requestId,
           "Access-Control-Allow-Origin": "*",
           "Access-Control-Expose-Headers": "X-Contract-Version, X-Request-Id",
         },
@@ -694,15 +695,16 @@ test.describe("API-02 Mock 与 AI 候选审核", () => {
         usage: { inputTokens: 10, outputTokens: 20, totalTokens: 30 },
       },
     ];
-    const sseBody = events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join("");
     await page.route("**/api/v2/ai/resume-fields:assist", async (route) => {
+      const requestId = route.request().headers()["x-request-id"]!;
+      const sseBody = events.map((event) => `data: ${JSON.stringify({ ...event, requestId })}\n\n`).join("");
       await route.fulfill({
         status: 200,
         headers: {
           "Content-Type": "text/event-stream; charset=utf-8",
           "Cache-Control": "no-cache",
           "X-Contract-Version": "2.0.0",
-          "X-Request-Id": "11111111-1111-4111-8111-111111111111",
+          "X-Request-Id": requestId,
           "Access-Control-Allow-Origin": "*",
           "Access-Control-Expose-Headers": "X-Contract-Version, X-Request-Id",
         },

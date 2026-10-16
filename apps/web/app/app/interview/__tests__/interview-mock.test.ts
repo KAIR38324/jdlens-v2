@@ -320,13 +320,13 @@ describe("runInterviewReport（API-12）", () => {
       dimension: "relevance" as const,
       score: 80,
       insufficientInformation: false,
-      evidenceRefs: [],
+      evidenceRefs: [{ entityType: "interviewTurn", entityId: "turn-0", itemId: null, fieldPath: "/answer", quote: "合成回答 0", range: null }],
       action: "保持",
     };
     return {
       partial,
       insufficientInformation: false,
-      overallScores: [score, score, score, score, score, score],
+      overallScores: (["relevance", "structure", "factualCredibility", "evidenceSufficiency", "jobFit", "clarity"] as const).map(dimension => ({ ...score, dimension })),
       perTurn: [{ turnId: "turn-0", scores: [score], quotedAnswerExcerpt: "合成回答 0", actions: [] }],
       strengths: ["合成亮点"],
       risks: [],
@@ -453,5 +453,23 @@ describe("runInterviewReport（API-12）", () => {
     expect(outcome.taskRow?.payload).toMatchObject({ draft: { reportPartial: {
       incomplete: true, data: { perTurn: [{ summary: "取消前的内容" }] },
     } } });
+  });
+
+  it.each([
+    ["score evidence", (report: InterviewReportResult) => { report.overallScores[0]!.evidenceRefs = []; }],
+    ["answer quote", (report: InterviewReportResult) => { report.perTurn[0]!.quotedAnswerExcerpt = "虚构经历"; }],
+    ["hiring outcome", (report: InterviewReportResult) => { report.actions = ["保证你拿到 offer"]; }],
+    ["unsupported narrative", (report: InterviewReportResult) => { report.strengths = ["你曾在火星科技担任 CTO 十年。"]; }],
+  ] as const)("rejects unsupported %s before commit", async (_label, mutate) => {
+    const { gateway, tasks } = makeGatewayStub();
+    const final = makeReport(true); mutate(final);
+    const session = makeSession(1);
+    const outcome = await runInterviewReport({ client: { generateInterviewReport: async () => final } as never, gateway, provider, session, jd: makeJd(), resumeFacts: "合成简历事实", signal: new AbortController().signal });
+    expect(outcome.report).toBeNull();
+    expect(outcome.progress.phase).toBe("error");
+    expect(outcome.progress.error?.code).toBe("PARSE_AI_OUTPUT_INVALID");
+    expect(outcome.taskRow?.status).toBe("failed");
+    expect([...tasks.values()].some(row => row.status === "committed")).toBe(false);
+    expect(session.report).toBeNull();
   });
 });
