@@ -26,6 +26,8 @@
 
 独立 QA 随后登记：desktop_independent_qa 独占 C:/Users/KAIR/.codex/worktrees/windows-desktop-review/JDLENS-V2 / codex/windows-desktop-review，基线 67c1728c283d81d1c7155fb072c30c0505e163f7，创建后 clean，注册总数 63。当前只读必读资料/设计草案并准备有限独立反例矩阵，未接受候选/测试桌面；严禁 QA 自修生产或自行 PASS/merge。桌面设计草案已在作者树形成，主持已完成初读并提出父进程 fuses、内部 Next 自有就绪识别与 realpath 资源闭集补充；计划未提交，D0外置资源实跑仍进行中。
 
+D0 后续实况（计划尚未提交）：主线主持与独立 QA 已审设计，主持完整审9任务实施草案，未发现需要重开产品决策的阻断。首选为正常 Next standalone utility＋唯一 gateway 内 Fastify app.routing（不listen）。D0冻结安装/Web/API build/deploy已执行；外置Temp资源首次真实启动原生1：Windows standalone junction全解引用后改变pnpm相邻依赖查找，Next缺 @swc/helpers/_/_interop_require_default。作者已退出本次自有服务，有限修正复制策略；不能称闭集已验证，若仍失败登记D2再关闭。探索包38142文件/745287534bytes/0links不是正式制品。SSE准备基线49client/71mock/47Web/26API原生0；历史ARCH-SSE哨兵1正通过+2负失败（原生1）真实复现。compiled domain subpath已用纯Node/NodeNext临时验证，正式路径为dist/packages/domain/src/interview-report.{js,d.ts}。Key与SSE作者均STOP等待计划批准，不sleep占槽；独立QA当前只有准备矩阵（ignored），所有桌面场景NOT RUN。
+
 现场 gh repo view 确认 PRIVATE，gh release list 原生 0 返回 []；定向端口 3100/3103/4010/4012/31873 无监听（仅当时快照）。安全报告 private-vulnerability-reporting API 返回404，不能据此宣称公开报告渠道可用；首发资料须诚实记录并在最终发布审批集中解决联系人/渠道。主线 2fb105c 上冻结 contracts check 原生0：27项测试通过，旧107Schema/118fixtures、新127Schema/19fixtures、旧327hash与正式2.0baseline兼容比较通过，结束main clean/contracts tree仍a289d77。该结果只是本轮契约基线，不是桌面接受。Key树作者准备基线：冻结安装0、secrets13/13、settings20/20，未改源码或锁；尚待D0计划后实施。
 
 - PRD > 获批决策 > 冻结契约 > TRD > 验证实现 > 本页 > 聊天摘要。实施读 PRD/相关 TRD/M0，集成另读完整主持手册。禁止参考旧 C:/Users/KAIR/Desktop/JDLENS。
