@@ -60,7 +60,7 @@ describe("independent R10-A05 desktop offline PDF import", () => {
     const start = await screen.findByRole("button", { name: "开始解析" }) as HTMLButtonElement;
     await waitFor(() => expect(savedTask().stage).toBe("selected"));
     expect(navigator.onLine).toBe(false);
-    expect(window.jdlensDesktop?.version).toBe(1);
+    expect(window.jdlensDesktop).toMatchObject({ version: 1 });
     expect(start.disabled).toBe(false);
     expect(state.parse).not.toHaveBeenCalled();
     fireEvent.click(start);
