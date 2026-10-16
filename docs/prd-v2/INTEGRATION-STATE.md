@@ -89,6 +89,10 @@ Key独立最终review78c3e03998afc063cea1341978a9bfe43326e4d8 clean/STOP，报�
 
 Task8文案/资料/手动CI候选701161e4b84833900512fd773b08907d937d9cdd clean/STOP（父73776d9），16文件，Web672及lint/type/build、静态链接0，CI和最终包NOT RUN；主持全文审与另一个非作者只读技术复审继续。D2探索fullhash红已定位两枚undici/.gitkeep被builder过滤，作者从stage源头排除VCS元数据保留原红；Next生成配置三根开发路径的小修待提交。实际安装UI、程序目录只读、升级及合成Provider组合仍未接受。
 
+SSE独立轮已由主持准备：review树990626c635d97f2b434d878f7bfe91c4a24d3d98 clean，合入精确a12f888，仅用于复审、main未合SSE。独立QA负责真实T21a/合法报告及临时移除Web guard的mutation；可用offline --lockfile=false暂建本树workspace链接，明确不作冻结安装结论、根锁不得修改。为避免逐子项重复，SSE/桌面/资料组合后在review统一根门禁，最终main再验。
+
+R05-A04作者定位pdfjs-dist5.4.149两份生成JS把Electron非browser类型一律排除Node，utility实际因而缺Node canvas/DOMMatrix/本地factory。主持批准先诊断副本红绿，再仅用精确patchedDependencies两行允许实际utility（renderer仍排除），禁止伪造全局process/另带Node/削弱恶意文件防线；根manifest/lock及desktop patch仍桌面owner独占，单独commit、许可归因和hash、真实Electron PDF/DOCX/缺资源/恶意PDF及包级门禁必须完成后复审。当前是批准有限实现路线，不是补丁已交或R05关闭。Key合并后的真正main契约+无缓存根门禁即在本状态提交后启动，期间不改受测main。
+
 现场 gh repo view 确认 PRIVATE，gh release list 原生 0 返回 []；定向端口 3100/3103/4010/4012/31873 无监听（仅当时快照）。安全报告 private-vulnerability-reporting API 返回404，不能据此宣称公开报告渠道可用；首发资料须诚实记录并在最终发布审批集中解决联系人/渠道。主线 2fb105c 上冻结 contracts check 原生0：27项测试通过，旧107Schema/118fixtures、新127Schema/19fixtures、旧327hash与正式2.0baseline兼容比较通过，结束main clean/contracts tree仍a289d77。该结果只是本轮契约基线，不是桌面接受。Key树作者准备基线：冻结安装0、secrets13/13、settings20/20，未改源码或锁；尚待D0计划后实施。
 
 - PRD > 获批决策 > 冻结契约 > TRD > 验证实现 > 本页 > 聊天摘要。实施读 PRD/相关 TRD/M0，集成另读完整主持手册。禁止参考旧 C:/Users/KAIR/Desktop/JDLENS。
