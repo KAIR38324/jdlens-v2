@@ -6,9 +6,9 @@
 
 用户已明确“开始制定计划并执行开发”，随后要求“创建交接文档，我要新开窗口开始这个版本开发；完成后初版发布，顺便考虑成熟项目收尾”。
 
-本窗口已停止 /root/desktop_windows_author，其回报并经现场 Git 核实：尚未写文件、提交、新增依赖或启动安装/测试；两份桌面计划、apps/desktop、EXE/安装包均未创建。现有桌面树 clean，不称桌面版完成。由用户新窗口接任主持/集成，核现场后认领该树继续；本窗口不再并行开发该版本。
+旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。桌面作者 desktop_resource_probe 正在 D0 短程资源验证与两份计划，尚未交付生产代码或安装包，不称桌面版完成。
 
-**唯一下一动作：** 新窗口完整恢复本页/AGENTS/主持手册和两份新交接文档，核全部 Git；在已有 windows-desktop 树短程验证资源/进程方案，落设计和实施计划后继续开发、独立复审、主线验收及首发准备。用户已批准开工，不重问。没有创建新的 goal/聊天/automation，原产品开发目标保持已完成；本次文档交接不冒称桌面目标完成。
+**唯一下一动作：** 审查桌面作者 D0 可移植资源验证和设计/实施计划，再并行实施桌面壳、Key 保护与有限 SSE 首发风险修复，随后独立复审及主线验收。用户已批准自主开工，不重问；本次未创建 goal/用户聊天/automation。
 
 - 交接入口：[WINDOWS-DESKTOP-HANDOFF.md](WINDOWS-DESKTOP-HANDOFF.md)，含可复制的新窗口提示词。
 - 首发缺口：[WINDOWS-FIRST-RELEASE-READINESS.md](WINDOWS-FIRST-RELEASE-READINESS.md)，含 P0/P1、环境/发布门槛和待决事项。
@@ -21,6 +21,10 @@
 用户明确指派本窗口 /root 接任桌面版与首发收尾负责人，自主计划、开发、独立复审和验收；推送及正式发布前确认。已完整恢复 AGENTS/主持手册/本页/桌面交接/首发清单。现场 main 为 e55b76a791f24d0e93827c5aac0fd5b5007d7820，clean；origin/main 经 ls-remote 为 b415a1dc8966cd9d3855f76db461769c6fcb2ae8，本地仅领先两次主持文档提交。全部 60 棵注册树已逐 HEAD/branch/status 核对，只有下列原三棵历史脏树，内容与交接一致。冻结 contracts tree 仍为 a289d77a3dae28e11ba0c3f4c4360fe66dbdf728。原件 temp/windows-desktop-recovery-2026-10-16.json。
 
 认领已有 codex/windows-desktop 树作为桌面作者独占树，不重复创建。当前并行三个只读调查：desktop_resource_probe（资源/启动闭集）、sse_release_probe（有限首发 SSE 风险）、desktop_secrets_probe（Key 保护适配）；尚无生产写操作、安装、桌面测试或完成结论。下一动作是完成必读产品资料和短程资源验证，提交两份计划，再分树实施；本地提交/独立复审后合并已授权，push/tag/Release/公开/部署/付费仍未授权。
+
+后续同日进展：交接所列全部实施必读文件已完整阅读；只读调查结束后分配三树：桌面作者仍在 windows-desktop（基线 b415a1d）；SSE 作者在 C:/Users/KAIR/.codex/worktrees/windows-release-sse/JDLENS-V2 / codex/windows-release-sse；Key 作者在 C:/Users/KAIR/.codex/worktrees/windows-desktop-secrets/JDLENS-V2 / codex/windows-desktop-secrets。后两树均基线 6fe4000f1397c4db3fd99fd2d4bf1f9299f8228a，创建后 clean；注册总数现 62。SSE/Key 在计划批准前只准必读/冻结安装/基线测试，不能生产写入。桌面作者仅 D0 验证与计划提交；三者不写 main，不改冻结契约。独立 QA 尚未启动，作者自测不作接受。
+
+现场 gh repo view 确认 PRIVATE，gh release list 原生 0 返回 []；定向端口 3100/3103/4010/4012/31873 无监听（仅当时快照）。安全报告 private-vulnerability-reporting API 返回404，不能据此宣称公开报告渠道可用；首发资料须诚实记录并在最终发布审批集中解决联系人/渠道。主线冻结 contracts check 已启动，结果待记录。
 
 - PRD > 获批决策 > 冻结契约 > TRD > 验证实现 > 本页 > 聊天摘要。实施读 PRD/相关 TRD/M0，集成另读完整主持手册。禁止参考旧 C:/Users/KAIR/Desktop/JDLENS。
 - 主持角色跨压缩/长暂停持续；恢复核 main、worktree list、branch-vv、remote 与每树 HEAD/branch/status。未提交为进行中，作者交付为候选。
