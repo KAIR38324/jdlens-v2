@@ -34,12 +34,14 @@ const stubs = vi.hoisted(() => {
     activeId: null as string | null,
     testResult: null as unknown,
     testError: null as unknown,
+    saveError: null as unknown,
     testCalls: [] as unknown[],
     reset() {
       configs.clear();
       state.activeId = null;
       state.testResult = null;
       state.testError = null;
+      state.saveError = null;
       state.testCalls = [];
     },
   };
@@ -75,6 +77,7 @@ vi.mock("../app/_lib/runtime", () => {
     },
     getApiKey: async (id: string) => stubs.configs.get(id)?.apiKey ?? null,
     putProviderConfig: async (input: Omit<StoredConfig, "capabilities" | "lastTestedAt" | "createdAt" | "updatedAt"> & Partial<StoredConfig>) => {
+      if (stubs.saveError) throw stubs.saveError;
       if (input.isDefault) {
         for (const record of stubs.configs.values()) {
           if (record.id !== input.id && record.isDefault) record.isDefault = false;
@@ -93,6 +96,7 @@ vi.mock("../app/_lib/runtime", () => {
       return toMasked(record);
     },
     updateProviderConfig: async (id: string, patch: Partial<StoredConfig>) => {
+      if (stubs.saveError) throw stubs.saveError;
       const existing = stubs.configs.get(id);
       if (!existing) return undefined;
       if (patch.isDefault) {
@@ -172,6 +176,58 @@ beforeEach(() => stubs.reset());
 afterEach(() => cleanup());
 
 describe("F12 AI 设置页", () => {
+  it("a successfully saved replacement Key is cleared from the edit dialog even when its connection test fails", async () => {
+    const original = seedConfig();
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "编辑" }));
+    const dialog = await screen.findByRole("dialog");
+    const input = within(dialog).getByLabelText(/API Key/) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "replacement-synthetic-9876" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "连接测试" }));
+    await waitFor(() => expect(stubs.configs.get(original.id)?.apiKey).toBe("replacement-synthetic-9876"));
+    expect(input.value).toBe("");
+    expect(document.body.innerHTML).not.toContain("replacement-synthetic-9876");
+  });
+
+  it("desktop settings close API overrides and explain local protection", async () => {
+    window.jdlensDesktop = { version: 1, protect: async () => ({ ok: true, value: "cipher" }), unprotect: async () => ({ ok: true, value: FULL_KEY }) };
+    try {
+      renderPage();
+      expect(await screen.findByText("内置 API 服务")).toBeTruthy();
+      expect(screen.queryByLabelText("覆盖 API 地址")).toBeNull();
+      expect(screen.queryByRole("button", { name: "保存覆盖" })).toBeNull();
+      expect(screen.getByText(/业务简历数据未加密/)).toBeTruthy();
+    } finally { delete window.jdlensDesktop; }
+  });
+
+  it("desktop protection failure keeps the editor recoverable and never echoes raw IPC errors", async () => {
+    stubs.saveError = Object.assign(new Error(`DPAPI ${FULL_KEY}`), { name: "SecretProtectionError", code: "SECRET_ENCRYPT_FAILED" });
+    renderPage();
+    const dialog = await openCreateDialog("Kimi（月之暗面）");
+    fireEvent.change(within(dialog).getByLabelText(/模型 ID/), { target: { value: "synthetic-model" } });
+    fireEvent.change(within(dialog).getByLabelText(/API Key/), { target: { value: FULL_KEY } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "保存" }));
+    const alert = await within(dialog).findByRole("alert");
+    expect(alert.textContent).toContain("SECRET_ENCRYPT_FAILED");
+    expect(alert.textContent).toContain("重新");
+    expect(stubs.configs.size).toBe(0);
+    expect(document.body.innerHTML).not.toContain(FULL_KEY);
+    expect(document.body.innerHTML).not.toContain("DPAPI");
+    expect(within(dialog).getByRole("button", { name: "保存" })).not.toHaveProperty("disabled", true);
+  });
+
+  it("a failed decrypt is diagnosed as local Key recovery rather than a network outage", async () => {
+    seedConfig({ isDefault: true });
+    stubs.testError = Object.assign(new Error(FULL_KEY), { name: "SecretProtectionError", code: "SECRET_DECRYPT_FAILED" });
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "连接测试" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("SECRET_DECRYPT_FAILED");
+    expect(alert.textContent).toContain("重新输入");
+    expect(alert.textContent).not.toContain("网络连接失败");
+    expect(document.body.innerHTML).not.toContain(FULL_KEY);
+  });
+
   it("空态如实说明未配置，且不影响非 AI 功能", async () => {
     renderPage();
     expect(await screen.findByText("未配置 AI")).toBeTruthy();
