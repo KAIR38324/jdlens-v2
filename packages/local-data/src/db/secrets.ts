@@ -2,14 +2,16 @@
  * `jdlens-secrets-v2` — provider configurations including API keys
  * (TRD §5.1, M0-Frontend-Contract-Review §5.3).
  *
- * This database is the ONLY place a raw provider key may be persisted. It is
+ * This database is the ONLY place a provider key may be persisted. It is
  * excluded from backups, exports, diagnostics and logs. All access goes
  * through `secretsGateway`, which never returns a full key.
  *
  * Honest security note (TRD §5.1): a browser cannot provide real on-device
  * secret isolation for the same logged-in profile — values are stored in
- * plaintext IndexedDB and are only separated from the business database.
- * Nothing here is, or claims to be, encryption.
+ * plaintext IndexedDB in Web mode, separated from the business database.
+ * Desktop injects an OS protector through the gateway and stores ciphertext
+ * plus non-indexed version/masked-preview fields under the same v1 indexes.
+ * Business data is not encrypted by this mechanism.
  */
 import Dexie, { type Table } from "dexie";
 import type { ProviderConfigRecord } from "../types.js";

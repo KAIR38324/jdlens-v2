@@ -37,11 +37,15 @@ export {
   SecretsGateway,
   createSecretsGateway,
   maskApiKey,
+  SecretProtectionError,
+  getSecretProtectionErrorCode,
 } from "./gateways/secrets.js";
 export type {
   ProviderConfigInput,
   ProviderConfigUpdate,
   SecretsGatewayOptions,
+  SecretProtector,
+  SecretProtectionErrorCode,
 } from "./gateways/secrets.js";
 
 export {

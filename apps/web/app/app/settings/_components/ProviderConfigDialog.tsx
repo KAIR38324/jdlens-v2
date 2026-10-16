@@ -8,6 +8,7 @@ import { Field, inputClassName } from "../../_components/Field";
 import {
   CAPABILITY_LABELS,
   localDiagnosis,
+  diagnoseConnectionError,
   type ConnectionDiagnosis,
 } from "../_lib/connection-diagnostics";
 import {
@@ -95,6 +96,10 @@ export function ProviderConfigDialog({
         // Blank Key field = keep the stored key (never resubmitted).
         ...(apiKey ? { apiKey } : {}),
       });
+      if (saved) {
+        setCurrent(saved);
+        if (apiKeyRef.current) apiKeyRef.current.value = "";
+      }
       return saved ?? null;
     }
     const saved = await secrets.putProviderConfig({
@@ -122,6 +127,8 @@ export function ProviderConfigDialog({
         onSaved();
         onClose();
       }
+    } catch (error) {
+      setOutcome({ status: "failed", diagnosis: diagnoseConnectionError(error) });
     } finally {
       setBusy(null);
     }
@@ -149,6 +156,8 @@ export function ProviderConfigDialog({
         abortRef.current = null;
       }
       onSaved(); // capabilities/lastTestedAt write-back landed; refresh the list
+    } catch (error) {
+      setOutcome({ status: "failed", diagnosis: diagnoseConnectionError(error) });
     } finally {
       setBusy(null);
     }
