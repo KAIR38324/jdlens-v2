@@ -8,7 +8,7 @@
 
 旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。D0计划已合bc740a5；Key适配独立接受后已合9070f694并通过真正main无缓存门禁。桌面运行/打包、SSE及资料仍在独立复审与返修，尚无完整安装接受结论。
 
-**唯一下一动作：** 有限修复组合打包R05-A07的domain编译子入口遗漏，重新封存fresh候选并在原安装路径关闭R01-A06；随后完成最终组合树/真正main门禁与原样安装升级。R10独立反例、R05 utility补丁红绿及SSE真实Web mutation已完成，不重复已关闭子项。用户已批准自主开工，不重问；本次未创建 goal/用户聊天/automation。
+**唯一下一动作：** 继续9f94原样安装版UI验收，并有界追查R02-A08覆盖安装清理范围异常与组合浏览器T16真实失败。R05-A07已修，fresh包及实际安装完整清单绿；完整浏览器被用户Esc暂停，不能声称完成。随后完成独立复验、最终组合树/真正main门禁与升级保留资料验证。R10、PDF utility和SSE已关闭有限复核不重复。用户已恢复电脑操作并授权继续；推送/正式发布前仍须确认。
 
 - 交接入口：[WINDOWS-DESKTOP-HANDOFF.md](WINDOWS-DESKTOP-HANDOFF.md)，含可复制的新窗口提示词。
 - 首发缺口：[WINDOWS-FIRST-RELEASE-READINESS.md](WINDOWS-FIRST-RELEASE-READINESS.md)，含 P0/P1、环境/发布门槛和待决事项。
@@ -151,6 +151,16 @@ fresh候选独立清单核另捕获**R05-A07阻断**：@jdlens/domain package存
 A07有限修复9f94a049cfd3c0c7f3d60f1322e596de0c346d51已clean交付（父546，五文件79+/2-），主持与独立QA均全文审无新增A/B：精确两JS最终落点、实际ESM import条件/固定解析目标、禁TS剥离、冻结合法/虚构事实正负控制、stage+packaged共用guard、写SHA前自动smoke；作者缺文件/空文件/require-only负例与桌面14/2五gate均0。546失败Setup SHA4e0290dbf0cfb270b06f42fb1af117bc074e351e5ee0f719613da1c26014134f封存为失败探索，不用于安装。
 
 旧review 6bafe在contracts命令结束安全停止：frozen0/17.946秒、contracts0/27项/120.623秒；后续check/browser/normal从未开始。clean守卫主动停止的shell1为方法暂停，不是产品红，原件combined/method-stop-*保留。主持在QA明确safe窗口合9f94，当前稳定review **d1e06498d2b093d9d479f2c74228b6deb0a81d3a** clean/a289；新attempt temp/windows-desktop-review/combined-d1e06498已启动完整串行冻结/契约/无缓存check/原245browser/normalbuild，期间不得更新HEAD。桌面作者稳定9f94并行重新fresh默认package/自动静态smoke/原安装目标路径预算及独立port0 Provider DI，不安装/启动。尚无新包成功与实际安装接受，R01仍OPEN。
+
+### 用户恢复电脑操作：真实安装清单绿，两个剩余阻断
+
+用户按Esc停止Computer Use后，主持停止UI操作并恢复自有测试程序目录原ACL；未操作真实资料。用户随后明确“可继续电脑操作，请继续”。恢复全文读AGENTS/本页，63棵树逐HEAD/branch/status与branch-vv实核；main 81d3c062c4baefd978e45ff87ca6be6f16c1379d、桌面9f94、review d1e06498、Key6392、SSEa12f888均clean，三历史dirty原样；远端仍b415a1d/contracts a289。收据temp/windows-desktop-recovery-resume-after-escape.json。此段后续文档提交会更新main，不影响上述受测源码身份。
+
+9f94默认fresh desktop:package成功，固定不可变本地Setup SHA256 8c52da96ae0a2bc300d97b7f7c0bf20cd47af728af0862974f0caf546bd1abd7，128070325bytes、NotSigned。自动及独立静态smoke、实际ESM domain正负控制和port0合成Provider DI六场景均0；DI不冒称原样安装AI/UI。主持在原中文空格目标覆盖安装native0后独立核真正安装文件：4624payload+3元数据，完整物理集合/逐hash/0links/6fuses/ASAR精确入口全0，最长225/零>=256。原249缺件红完整保留；安装资源部分已修复，成功启动与完整R01仍待真实UI，不提前PASS。
+
+新增R02-A08：覆盖安装期间自有installationRoot直接siblings（旧Setup、synthetic-inputs、仅缓存synthetic-profile）被清理，目标程序leaf本应为其下中文安装/JDLens。只涉及本轮自建合成资料，无真实用户资料；旧运行时InstallLocation未保存，不能编造原因。新安装HKCU app GUID当前InstallLocation确为程序leaf，已保存；NSIS模板源码追查与受控sentinel复验待做。原自建Roaming/JDLens junction已核目标后重建指向主仓ignored temp/windows-desktop-host-review/isolated-installed-session/synthetic-profile，isolationRevision=2；不得读取/替换已有用户profile。Esc时启动结果未知；恢复后首次窗口清单无JDLens，后续须重新观察。程序ACL当前已恢复，不宣称只读启动通过。
+
+组合review精确d1e06498：frozen0、contracts0/27、无缓存pnpm run check原生0/806.431秒，五phase10/18/19/11/9全部0cache；E2E build0。完整245 browser中止前出现T16真实20秒得分区缺失，T17亦有context；70份trace保留，尾部主动中止context不计新产品红。用户Esc后QA只清理已核自有进程树、3100/4010归零，pipeline pause退出75，browser native1为中止整轮不能算245完成；normal build从未启动/最终报告未写。user-pause-receipt SHA256 31021537634fec33349bc2f476bfd52e387ff3368eac2aa2ad7ea1798881951d，artifact索引442faa428db3a9ef1f3cc8f1c38349e0f55de813d1f4cbc9e951e710030dbcad。独立QA仅获有界只读trace/代理身份诊断，不准自行生产修复/改预算断言/先重跑完整门禁。桌面作者仅获A08只读诊断；主持独占原样EXE/profile/31873。尚无新生产合main、push、tag或Release。
 
 ## 2. 实时 Git 核验（交接文档写入前）
 
