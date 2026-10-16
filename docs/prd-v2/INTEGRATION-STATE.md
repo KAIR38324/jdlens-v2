@@ -136,6 +136,14 @@ R10独立1+旧A07十项+作者8+API13捕获4先23绿，但QA新增三场景发�
 
 R01安装差异进一步由主持完整Node审计证实native1：真正安装资源5487清单中249物理缺件，全在深层API依赖（含190个JS/JSON），路径长度256–322；实际普通文件5241=清单+3元数据−249，无extra/links，其余hash匹配。实际NSIS安装的ASAR仍恰为四生产入口和package，六fuses数值正确。原红与完整清单保留installed-payload-independent-{baseline-red.json,full-red.log}，不是只查unpacked。Windows LongPathsEnabled本已为1（只读核），不能要求修改系统策略代替修复。作者独立Temp使用原ASAR codeRoot/devElectron已进入app，排除ASAR utility ESM必然不可运行；正核安装器长路径缺件/浅化精确依赖上下文，尚未得新包。R10原样独立复验77582e2已34绿native0，有限包门禁继续。
 
+### 完整组合复审与fresh候选打包启动
+
+SSE/R10独立报告3ed194950c75970af3853f24e6c41c44e578cc5c已交clean；稳定77582e2上34定向绿、25项串行有限门禁全0（623.61秒），Web705/API167+98/client64/domain301/mock72，正常Web build0。主持全文审78行报告并逐84原件size/SHA核0异，索引SHA256 554f4e368dd4d0637c3a2785cc0af6c65f76adac9e6903ace1dbdfad8bf3cd67，主仓验证收据sse-offline-independent-artifacts-verified.json。有限源码复审无未解SSE/R10问题，完整组合/真正main门禁仍必做，不提前转为桌面PASS。
+
+R01作者以原installed API import ERR_MODULE_NOT_FOUND和正常/UNC stat均ENOENT确认物理缺件。有限物化修复5c7cb9bbc68d401716819eca46c90d309b7eaa54三文件：canonical闭集先收集、共同顶层提升、冲突按上下文嵌套并预先计划同层override；剔.github/.gitlab、保.next和许可。作者先红后13单元/2contract五gate绿；主持全文审diff，第三位非作者算法独立审继续，未关闭安装阻断。
+
+主持串行将6392及主线33cb91e记录合到桌面作者树，当前546351b06448d5a5afc35811eeb56cf7144638b3 clean；仅授权正常fresh desktop:package（不带staged/built），domain/API/normalWeb→stage→NSIS，固定sourceHEAD，按原中文空格安装目标核路径预算，不安装/不启动。主持又在独立QA clean3ed树合精确546，review现6bafe3919a6996202e74a00b6838724e568b4a71 clean/contracts a289；已授权冻结安装、契约、完整无缓存根check、原245浏览器及最终normalbuild串行。受测review期间不更新HEAD。主仓仍只有Key适配与文档、未合桌面/SSE/R10，原样新安装/升级/最终main尚待，未push或发布。
+
 ## 2. 实时 Git 核验（交接文档写入前）
 
 | 项目 | 核验值 |
