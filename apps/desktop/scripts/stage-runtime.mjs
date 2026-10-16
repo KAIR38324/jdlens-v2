@@ -67,6 +67,11 @@ for(const number of ['04','06','07','08','09','10','11','12'])for(const file of 
 for(const path of ['manifest.json','errors/error-codes.v2.json','schemas/v2','schemas/v2.1']){
   const target=join(stage,'api/packages/contracts',path);await mkdir(dirname(target),{recursive:true});await cp(join(repo,'packages/contracts',path),target,{recursive:true});
 }
+const pdfJsPatch=await readFile(join(desktop,'patches/pdfjs-dist-5.4.149.patch'));
+const pdfJsPatchHash=createHash('sha256').update(pdfJsPatch).digest('hex');
+const pdfJsRoot=join(apiTarget,'node_modules/pdfjs-dist');
+await writeFile(join(pdfJsRoot,'JDLENS-ELECTRON-UTILITY.patch'),pdfJsPatch);
+await writeFile(join(pdfJsRoot,'NOTICE.jdlens'),`PDF.js pdfjs-dist 5.4.149 is modified by JDLens.\nOnly the Node environment detector in legacy/build/pdf.mjs and legacy/build/pdf.worker.mjs additionally recognizes Electron process.type === "utility". Electron renderers remain excluded. No parsing/security policy is changed.\nPatch: JDLENS-ELECTRON-UTILITY.patch\nSHA256: ${pdfJsPatchHash}\nOriginal PDF.js copyright and Apache-2.0 license remain in this package.\n`);
 const files=[],components=new Map(),notices=[];
 async function inspect(directory){
   for(const name of (await readdir(directory)).sort()){
@@ -76,7 +81,7 @@ async function inspect(directory){
     const portable=relative(stage,path).replaceAll('\\','/');
     assert.ok(!/(^|\/)(\.env[^/]*|test-fixtures|fixtures|__tests__|demo-video|\.bin|benchmarks?|evals?|seeds?)(\/|$)/u.test(portable),'forbidden runtime payload');
     const bytes=await readFile(path);files.push({path:portable,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});
-    if(name==='package.json'){try{const pkg=JSON.parse(bytes);if(pkg.name&&pkg.version)components.set(`${pkg.name}@${pkg.version}`,{name:pkg.name,version:pkg.version,license:pkg.license??'SEE LICENSE IN PACKAGE'});}catch{/* non-manifest payload */}}
+    if(name==='package.json'){try{const pkg=JSON.parse(bytes);if(pkg.name&&pkg.version)components.set(`${pkg.name}@${pkg.version}`,{name:pkg.name,version:pkg.version,license:pkg.license??'SEE LICENSE IN PACKAGE',...(pkg.name==='pdfjs-dist'?{modified:true,patch:{path:'api/apps/api/node_modules/pdfjs-dist/JDLENS-ELECTRON-UTILITY.patch',sha256:pdfJsPatchHash}}:{})});}catch{/* non-manifest payload */}}
     if(isLicenseFile(name))notices.push(`\n===== ${portable} =====\n${bytes.toString('utf8')}`);
   }
 }

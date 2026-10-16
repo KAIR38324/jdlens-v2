@@ -14,6 +14,11 @@ overrides:
   fast-uri@>=3 <4: 3.1.8
   fast-uri@>=4 <5: 4.1.5
 
+patchedDependencies:
+  pdfjs-dist@5.4.149:
+    hash: bfb0ed14ab1966daf82949ecd06e4ae6f062bcf13a42109db99d06a84686a4ce
+    path: apps/desktop/patches/pdfjs-dist-5.4.149.patch
+
 importers:
 
   .:
@@ -59,7 +64,7 @@ importers:
         version: 1.17.1
       pdfjs-dist:
         specifier: 5.4.149
-        version: 5.4.149
+        version: 5.4.149(patch_hash=bfb0ed14ab1966daf82949ecd06e4ae6f062bcf13a42109db99d06a84686a4ce)
       saxes:
         specifier: 6.0.0
         version: 6.0.0
@@ -6568,7 +6573,7 @@ snapshots:
       pako: 1.0.11
       tslib: 1.14.1
 
-  pdfjs-dist@5.4.149:
+  pdfjs-dist@5.4.149(patch_hash=bfb0ed14ab1966daf82949ecd06e4ae6f062bcf13a42109db99d06a84686a4ce):
     optionalDependencies:
       '@napi-rs/canvas': 0.1.100
 

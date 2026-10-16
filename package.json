@@ -29,6 +29,9 @@
     "typescript-eslint": "^8.35.0"
   },
   "pnpm": {
+    "patchedDependencies": {
+      "pdfjs-dist@5.4.149": "apps/desktop/patches/pdfjs-dist-5.4.149.patch"
+    },
     "onlyBuiltDependencies": [
       "esbuild",
       "electron"
