@@ -1,13 +1,15 @@
 # JDLens V2
 
-JDLens V2 是一个**本地优先（local-first）的 AI 求职工作台**：简历母版、JD 分析、定向改写、投递管理与面试准备全部围绕你自己的数据展开，业务数据默认只保存在浏览器的 IndexedDB 中；AI 能力采用 BYO Key（自带密钥）模式，密钥只在请求发出时透传给你自己配置的模型服务，不落盘、不经 JDLens 中转。
+JDLens V2 是一个**本地优先（local-first）的 AI 求职工作台**：以唯一的简历事实母版，管理独立简历版本、JD、投递和面试准备。业务数据由本机 IndexedDB / Dexie 保存，无需账号或数据库服务器。你主动调用 AI 时，必要内容与自己的 BYO Key 经无状态 API 转发给你配置的模型服务；API 不持久化这些内容或 Key。
 
-> **English summary**: JDLens V2 is a local-first, AI-assisted job-hunting workbench. All business data (resumes, job descriptions, applications, interview prep) stays in your browser's IndexedDB; the stateless Fastify backend never persists user data, and AI features are BYO-Key — your API key is only forwarded to the model provider you configure, at request time, and is never stored server-side. The monorepo ships a Next.js 16 web app, a stateless Fastify API, a Manifest V3 browser extension (Chrome/Edge) for JD capture, and a frozen, versioned OpenAPI/JSON-Schema contract. Released under the MIT license; see [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and the [docs index](#文档索引).
+> **English summary**: JDLens V2 is a local-first job-hunting workbench with a Next.js web app, stateless Fastify API, Chrome/Edge extension, and Windows desktop preview in release preparation. Business data stays in local IndexedDB. Windows desktop provider keys use Electron safeStorage / DPAPI; ordinary Web keys remain plaintext in a separate local database. AI requests send the required content and BYO key through the stateless API to your configured provider. The API never persists them. Product version: `2.0.0-alpha.0`, unreleased; MIT licensed. Installation acceptance, distribution and release approval are separate gates.
 
 ## 当前状态
 
-- 产品版本：`2.0.0-alpha`（开发中，未达到发布验收；M5 为候选状态，待集成复审）
-- 冻结共享契约：`2.0.0`（12 APIs / 107 Schemas / 118 fixtures，见 `packages/contracts/`）
+- 产品版本：`2.0.0-alpha.0`，未发布。本轮范围为 **Windows 11 x64 未签名预览候选**，尚未取得最终独立安装接受或正式发布批准。
+- 原网页功能及 CCR-13 自定义简历已经通过主线本地试用验收；这不代表本轮桌面安装、升级或全平台稳定版已通过。最新集成结论见 [运营状态](docs/prd-v2/INTEGRATION-STATE.md)。
+- 冻结共享契约：`2.0.0`（12 APIs / 107 Schemas / 118 fixtures）；已批准的 `2.1.0` 增量独立提供 API-13 与自定义简历，保留原 2.0 原件，见 `packages/contracts/manifest.json`。
+- 仓库当前私有，无公开 Release 或公开下载渠道；分发、签名及可用支持/漏洞私报渠道仍需发布前确认。
 - 浏览器支持、离线能力与已知限制：见 [docs/browser-matrix.md](docs/browser-matrix.md) 与 [docs/offline-matrix.md](docs/offline-matrix.md)
 
 JDLens V2 为全新实现（greenfield），与旧版 JDLens 代码库无关，不读取、复制或迁移任何旧实现。权威产品与契约文档位于 `docs/prd-v2/`。
@@ -18,8 +20,8 @@ JDLens V2 为全新实现（greenfield），与旧版 JDLens 代码库无关，�
 |---|---|---|
 | F01 | Landing 与首次使用 | 产品介绍、无 JS 可读的说明页、进入工作台的引导 |
 | F02 | 简历母版向导 | 分步建立母版简历，作为一切定向版本的来源 |
-| F03 | PDF/DOCX 简历导入 | 服务端解析提取文本（不保存原文件），导入为母版 |
-| F04 | 简历资产库 | 母版与定向简历的列表、检索与管理 |
+| F03 | PDF/DOCX 简历导入 | API 瞬时解析；桌面内置本机解析，Web 使用其部署的 API；不保存原文件 |
+| F04 | 简历资产库 | 母版、JD 定向版本与无 JD 自定义版本的列表、检索与管理 |
 | F05 | 简历编辑器、预览与导出 | 实时预览、自动保存恢复、A4/Letter PDF 导出（浏览器端） |
 | F06 | 简历模板体系 | 可切换的版式模板，预览与导出结构一致 |
 | F07 | JD 获取、解析与管理 | 粘贴文本 / URL 抓取，结构化分析，重复检测与回看原文 |
@@ -33,10 +35,19 @@ JDLens V2 为全新实现（greenfield），与旧版 JDLens 代码库无关，�
 
 各功能的验收标准以 `docs/prd-v2/PRD-V2.0-P00.md` 为准。
 
+自定义简历从「简历 → 新建自定义简历」进入：命名、选择母版、勾选完整经历/项目/技能，再按原文生成并自动保存。无需 JD、方向、Key 或外网；填写方向本身不会发送请求。AI 建议和整份方向表达可选，保存的独立版本不回写母版；原 JD 定制仍逐条审核。
+
+## Windows 预览版使用
+
+最终验收包的文件名为 `JDLens-2.0.0-alpha.0-x64-Setup.exe`。取得维护者明确交付的包与 `SHA256SUMS` 后，核对 SHA256，再按用户安装并打开 JDLens；普通用户不需要安装 Node、pnpm、PowerShell 或数据库。本页不是现有公开下载承诺。
+
+从 [5 分钟上手](docs/desktop/QUICKSTART.md) 开始，已有网页资料先看 [备份迁移](docs/desktop/MIGRATION.md)。数据位置、覆盖升级、卸载保留和故障恢复见 [升级与恢复](docs/desktop/UPGRADE-RECOVERY.md)。未签名程序可能出现系统信誉提示，不保证没有 SmartScreen 提示，也不建议关闭系统防护。
+
 ## 架构
 
 ```text
 apps/web/                 Next.js 16 App Router 前端（工作台、Landing、隐私/文档页）
+apps/desktop/             Windows Electron 安装版、内置运行时和本机服务
 apps/api/                 无状态 Fastify API（AI 透传、JD URL 抓取、文件解析；不持久化任何业务数据）
 apps/extension/           WXT Manifest V3 浏览器扩展（Chrome/Edge，M5 新增）
 packages/contracts/       冻结的 OpenAPI 3.1 / JSON Schema 2020-12、目录与 fixtures（契约 2.0.0）
@@ -51,7 +62,7 @@ deploy/nginx/             同源反代参考配置
 数据流简述：
 
 ```text
-浏览器（工作台 UI）
+浏览器 / 桌面工作台 UI
   ├─ 业务数据 ──► IndexedDB（Dexie，本地；备份由用户显式导出）
   ├─ HTTP/SSE ──► apps/api（无状态；同源反代或显式 CORS）
   │                 ├─ AI 请求：携带用户当次提供的 BYO Key 透传至其自配模型服务，不落盘
@@ -64,7 +75,7 @@ deploy/nginx/             同源反代参考配置
 
 ## 快速开始
 
-要求：Node.js ≥ 20，pnpm 10.5.2（`packageManager` 字段锁定）。
+以下为开发者命令；桌面使用者直接安装应用。开发/CI 推荐 Node.js 24 LTS、pnpm 10.5.2（`packageManager` 字段锁定）。桌面工具要求至少 Node 22.12；根 `engines` 的 Web/API 下限不代表桌面工具链下限。
 
 ```bash
 pnpm install --frozen-lockfile
@@ -77,6 +88,8 @@ pnpm run dev      # 启动各 workspace 的开发服务器（turbo）
 ```bash
 pnpm run check    # lint → typecheck → test → test:contract → build
 ```
+
+完整桌面工作区合入后，`pnpm run desktop:package` 重建生产资源并生成本地未签名安装包，固定 `--publish never`。输出位于 `apps/desktop/release/`，不提交二进制到 Git。CI 与本地等价门禁见 [首发检查清单](docs/desktop/RELEASE-CHECKLIST.md)。
 
 里程碑未完成期间，仓库级门禁可能因未完成包而失败；此时仍需对每个改动的 workspace 运行包级 `lint` / `typecheck` / `test` / `test:contract` / `build`，并显式报告与本改动无关的既有阻塞。
 
@@ -105,6 +118,7 @@ Compose 栈包含无状态 API、Web 前端（由 `apps/web/Dockerfile` 可复�
 | [docs/offline-matrix.md](docs/offline-matrix.md) | F14 离线能力矩阵与已知限制 |
 | [docs/browser-matrix.md](docs/browser-matrix.md) | 浏览器支持矩阵（自动化/人工验证状态）与 a11y 走查清单 |
 | [docs/VERSIONING.md](docs/VERSIONING.md) | 版本流、分支、门禁与标签规则 |
+| [docs/desktop/README.md](docs/desktop/README.md) | Windows 上手、迁移、升级、隐私、限制、许可与首发清单 |
 | [CHANGELOG.md](CHANGELOG.md) | 里程碑变更记录 |
 | `docs/prd-v2/` | 权威 PRD / TRD / 契约冻结报告 / 集成状态（流程文档） |
 
@@ -117,8 +131,9 @@ Compose 栈包含无状态 API、Web 前端（由 `apps/web/Dockerfile` 可复�
 
 ## 隐私与安全要点
 
-- 本地优先：业务数据只存在你自己的浏览器 IndexedDB；无账号体系、无遥测、无第三方分析脚本。
-- BYO Key：API Key 保存在本机，与业务数据分离；仅在发起 AI 请求时透传给你自己配置的模型服务；永不进入备份，永不写入服务端。
+- 本地优先：业务数据位于浏览器站点或桌面固定用户目录中的 IndexedDB；业务库未做全库加密。无账号体系、无遥测、无第三方分析脚本。
+- BYO Key：桌面新保存的 Key 经 safeStorage / Windows DPAPI 保护，以密文存入独立秘密库；普通 Web 秘密库仍为明文 IndexedDB。两者都不进入业务备份；仅随主动 AI 请求转发给自配 Provider，API 不持久化 Key。
+- 系统保护不抵御同一登录用户下的所有恶意程序；旧明文迁移失败会保留原记录并提示重输/删除，不承诺磁盘残留被安全擦除。
 - 后端无状态：API 不持久化用户业务数据与密钥。
 - 扩展最小权限：仅 `activeTab` / `scripting` / `storage` 与按需目标 origin；抓取内容经一次性 handoff 交回工作台，全程双确认。
 - 数据类别 × 存储 × 发送 × 删除的完整矩阵见站内「隐私说明」页（`/privacy`）与 [SECURITY.md](SECURITY.md) 的安全模型。

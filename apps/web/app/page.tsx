@@ -26,17 +26,17 @@ const steps = [
 ] as const;
 
 const trustItems = [
-  { title: "本地优先", body: "简历、JD、投递与面试记录保存在当前浏览器中。本地编辑、检索、台账与浏览器 PDF 导出不依赖 AI；记得定期导出备份，清除站点数据会删除本地记录。" },
-  { title: "BYO Key", body: "使用自己的 API Key 与模型额度。Key 保存在独立的本机密钥库，不进入业务备份；你发起 AI 请求时，JDLens 服务临时接收所需上下文与凭证，并转发至你配置的模型服务。" },
-  { title: "MIT 开源 · 可自托管", body: "可以阅读与审计代码，也可以按部署文档运行自己的 Web 与 API。无需注册账号；服务端不建立用户档案，不持久保存业务正文、导入文件或 API Key。" },
+  { title: "本地优先", body: "简历、JD、投递与面试记录保存在当前浏览器或桌面应用的本机 IndexedDB 中，业务库未做全库加密。本地编辑、检索、台账与 PDF 导出不依赖 AI；记得定期导出备份。" },
+  { title: "BYO Key", body: "使用自己的 API Key 与模型额度。Key 保存在独立的本机密钥库：桌面使用 Windows 系统保护，普通 Web 秘密库仍为明文。Key 不进入业务备份；主动 AI 请求经无状态 API 转发至你配置的模型服务。" },
+  { title: "MIT 开源 · 可自托管", body: "源码采用 MIT 开源许可，当前仓库仍为私有，分发渠道待确认。有源码访问权时可审计或按部署文档运行 Web 与 API。无需账号；API 不持久保存业务正文、导入文件或 Key。" },
 ] as const;
 
 const faqs = [
   { q: "不配置 AI，也能开始吗？", a: "可以。创建和编辑简历、切换模板、导出 PDF、保存 JD、记录投递以及整理已有面试内容都能手动完成。需要生成或分析时，再到设置配置自己的 Key。" },
-  { q: "本地保存，是否代表数据从不离开设备？", a: "不是。AI 请求会发送本次所需内容至 JDLens 服务，再转发到你配置的模型服务；文件导入发送至解析接口，链接抓取由服务端即时处理。服务端不持久保存这些正文或文件，具体发送范围可查看隐私说明。" },
+  { q: "本地保存，是否代表数据从不离开设备？", a: "AI 请求会经无状态 API 将本次所需内容与 Key 转发到你配置的模型服务。桌面文件解析在内置本机 API 完成；Web 文件导入送至其部署的 API。链接抓取需要访问目标网站；API 不持久保存正文或文件，具体范围见隐私说明。" },
   { q: "模板切换会改变我的经历吗？", a: "不会。十五套模板使用同一份内容，支持 A4 / Letter；模板改变版式，不改写正文。导出前可以查看分页与版式检查，双语或作品型模板还需留意 ATS 风险。" },
-  { q: "AI 可以直接替我改完简历吗？", a: "AI 返回分析或改写候选，你逐条查看原文与证据，再决定采纳、编辑或拒绝。生成的定向版本与来源母版分开保存；建议仍需你核对，不代表招聘结果。" },
-  { q: "可以离线使用吗？", a: "已访问的工作台可使用缓存与本地记录完成编辑、检索、投递管理和浏览器 PDF 导出。AI、链接抓取与服务端文件解析需要联网，不会在离线时排队上传。" },
+  { q: "AI 可以直接替我改完简历吗？", a: "JD 定制中你逐条审核原文、候选和证据。新建自定义简历时可直接按原文保存；主动选择方向 AI 生成后，系统校验通过才自动保存独立版本。两条路径都不回写事实母版，仍需你核对内容，不代表招聘结果。" },
+  { q: "可以离线使用吗？", a: "桌面版可在无外网时使用本地编辑、原文组装、PDF、备份和内置 PDF/DOCX 解析；AI 与链接抓取仍需联网。Web 已访问工作台可使用缓存与本地记录，文件解析需其 API 可达。离线不排队上传。" },
   { q: "如何备份或删除？", a: "工作台的「本地数据与备份」可导出、校验和恢复备份，也可明确确认后清空业务数据。API Key 与原始导入文件不进入业务备份；更换浏览器或设备前请先导出。" },
 ] as const;
 
@@ -70,9 +70,9 @@ export default function LandingPage() {
               <Link href="/app" className="jd-btn jd-btn--primary">立即开始<span aria-hidden="true"> →</span></Link>
               <Link href="/docs#self-host" className="jd-btn jd-btn--secondary">查看开源部署</Link>
             </div>
-            <p className="home-start-note">无需账号 · 手动创建，或导入已有简历</p>
+            <p className="home-start-note">无需账号 · 手动创建，或导入已有简历 · <Link href="/app/resumes/assemble">新建自定义简历</Link></p>
             <dl className="home-first-trust">
-              <div><dt>本地优先</dt><dd>记录保存在浏览器</dd></div>
+              <div><dt>本地优先</dt><dd>记录保存在本机</dd></div>
               <div><dt>BYO Key</dt><dd>自己的 Key 与模型</dd></div>
               <div><dt>MIT 开源</dt><dd>可审计，可自托管</dd></div>
             </dl>
@@ -158,7 +158,7 @@ export default function LandingPage() {
       </main>
 
       <footer className="home-footer">
-        <div className="home-width"><p><span className="home-footer-brand">JDLens</span> · 版本 2.0.0 · MIT 开源</p><nav aria-label="页脚导航"><Link href="/privacy">隐私</Link><Link href="/docs">文档</Link><Link href="/app">进入工作台</Link></nav></div>
+        <div className="home-width"><p><span className="home-footer-brand">JDLens</span> · 版本 2.0.0-alpha.0 · Windows 预览候选 · MIT 开源许可</p><nav aria-label="页脚导航"><Link href="/privacy">隐私</Link><Link href="/docs">文档</Link><Link href="/app">进入工作台</Link></nav></div>
       </footer>
     </div>
   );
