@@ -8,6 +8,7 @@ import { stopChildren, waitForReady } from './lifecycle.js';
 import { SESSION_HEADER } from './gateway.js';
 import { secretOperation } from './secret-ipc.js';
 import { externalLinkRequest } from './external-link.js';
+import { verifyRuntime } from './resources.js';
 type Options = {
     runtimeRoot: string;
     appData: string;
@@ -114,6 +115,7 @@ export async function runDesktop(options: Options): Promise<void> {
         const bridgeReady = await owner.executeJavaScript(`(() => { const b = globalThis.jdlensDesktop; return !!b && typeof b === 'object' && Object.keys(b).sort().join(',') === 'protect,unprotect,version' && b.version === 1 && typeof b.protect === 'function' && typeof b.unprotect === 'function'; })()`);
         if (preloadFailed || bridgeReady !== true)
             throw Error('DESKTOP_PRELOAD_FAILED');
+        await verifyRuntime(options.runtimeRoot, options.version);
         for (const file of ['web/apps/web/server.js', 'api/apps/api/dist/app.js', 'web/apps/web/public/fonts/pdf/metrics.json'])
             if (!existsSync(join(options.runtimeRoot, file)))
                 throw Error('DESKTOP_RESOURCES_MISSING');
