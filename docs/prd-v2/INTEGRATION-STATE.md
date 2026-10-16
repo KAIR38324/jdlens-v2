@@ -8,7 +8,7 @@
 
 旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。D0计划已合bc740a5；Key适配独立接受后已合9070f694并通过真正main无缓存门禁。桌面运行/打包、SSE及资料仍在独立复审与返修，尚无完整安装接受结论。
 
-**唯一下一动作：** 独立复核R10桌面离线本机解析修复，收齐D4干净安装候选并进行组合树门禁；之后合main，完成原样安装升级/完整browser/最终main验收。R05精确源码的实际Electron红绿与SSE真实Web mutation已完成，不重复已关闭子项。用户已批准自主开工，不重问；本次未创建 goal/用户聊天/automation。
+**唯一下一动作：** 修复真实fused安装启动阻断R01-A06，独立复验R10断网时序返修，再进行最终组合树门禁；之后合main，完成原样安装升级/完整browser/最终main验收。R05精确源码的实际Electron红绿与SSE真实Web mutation已完成，不重复已关闭子项。用户已批准自主开工，不重问；本次未创建 goal/用户聊天/automation。
 
 - 交接入口：[WINDOWS-DESKTOP-HANDOFF.md](WINDOWS-DESKTOP-HANDOFF.md)，含可复制的新窗口提示词。
 - 首发缺口：[WINDOWS-FIRST-RELEASE-READINESS.md](WINDOWS-FIRST-RELEASE-READINESS.md)，含 P0/P1、环境/发布门槛和待决事项。
@@ -125,6 +125,14 @@ SSE独立QA真实候选浏览器9/9普通通过（57.29秒、0skip/0unexpected/0
 R10作者交1b9dcbdb369719c16dd16bc8015e98df0ae41f7c，父docs小收口2859573f2dfd8615dd60e118bf9f811e86d5fe89，再父701161e4。主持全文读两文件patch与8新测试：本机解析仅valid bridge可放行，AI检查parse前/后及真实navigator hint；恢复只更新按钮不自发请求，全局monitor不改。作者Web680/lint/type/normalbuild0仅作输入。主持在QA明确空闲后合入review，现959443ee118f1e7e1cbf9c357d77e18c58d1e310 clean；独立原红复验/有限SSE包门禁进行中，尚未裁决R10或合main。
 
 D4作者探索Setup与静态ASAR/fullhash/fuses gate0，仍未含最后Key/SSE/R10组合，不作最终试用制品。第三位非作者只读D4复审已启动；正式EXE/default profile未启动，实际安装升级仍待主持。
+
+### 原样安装首次真实阻断与R10时序返修
+
+D4源码26f990fc3f43a5fb5133b6b957854df6fbefb92a（父8b5）11文件由主持完整阅读，并经第三位非作者只读复审：builder完整schema、MJS语法/PS AST和allowlist/fuses/生命周期负例设计均无A/B；这只是源码复核。主持将review ab8ac0d和main38cf84c合到桌面作者树，组合191cdbbc后仅根lock更新bd1efb82a66d8411eeb37d9eb09cbc8108b6e4c9：API→domain workspace link三行，lockfile-only/frozen0，其余锁规范化字节一致，无旧依赖升级。该树当时clean，未合main。
+
+真实安装登记**R01-A06阻断**：原样未签名Setup22dc569f7e6a8af3260d5284bd801f371674bede77e2bd9e5a000eef9f6d1f5a silent per-user安装原生0，目录为自有Temp内中文空格路径；安装前HKCU无JDLens记录、默认profile及Desktop快捷方式均不存在。主持建立默认Roaming/JDLens到唯一Temp合成profile的自有junction，原样fused EXE经原生UI启动。程序目录施加真实拒写ACL、写入确实拒绝时显示DESKTOP_START_FAILED；恢复原ACL后可写control仍显示同码，故不能归因为只读限制或宣称安装可用。两张截图SHA256分别b393007b5faf63c42dbc4de76cbf8bbbce55938ffbc17931f7c02023570283c2、d90113a03f90e44f3dfe8cc391c162d2180b5a83e8bba85fe390f936dbaee39a，UIA文本与context保留temp/windows-desktop-host-review/installed-*。正式窗口已正常关闭、该安装路径0进程/31873零监听；程序ACL已恢复，自建profilelink仍在供后续合成验收，严禁操作已有用户目录。31873已明确归还桌面owner有限独立Temp诊断，禁止改原制品/放宽正式fuses；候选不放行。
+
+R10独立1+旧A07十项+作者8+API13捕获4先23绿，但QA新增三场景发现“在线开始parse→挂起期间offline→online→parse完成”自动AI调用1次；2绿1红native1，默认预算及全部旧断言不动。独立测具提交ab8ac0d21284640f6ef4925d0107c52fea4f4d2f。作者有限返修6392e3ffbaacdeb6d2deec1b053f76d48c5719aa仅原ImportClient/自有tests：本地offline epoch使单次desktop parse不可重新获得自动AI许可，阶段CAS保存后再查，显式AI重试可用，Web对照原行为。作者新增4项先3红1绿、最终26定向绿/Web684+lint/type/normalbuild0；主持全文审patch后合review现77582e24407cb2650d748d42935c989fbcbe85e5 clean，独立原样反例和有限包门禁/报告进行中。完整rootcheck等待桌面真实启动修复，不先跑已知不完整候选。
 
 ## 2. 实时 Git 核验（交接文档写入前）
 
