@@ -6,9 +6,9 @@
 
 用户已明确“开始制定计划并执行开发”，随后要求“创建交接文档，我要新开窗口开始这个版本开发；完成后初版发布，顺便考虑成熟项目收尾”。
 
-旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。D0两份计划381ef1d已复核并合入main bc740a5；桌面运行、Key及SSE已有作者候选，独立复审/门禁与安装包实施继续进行，尚无桌面生产合入main或安装验收结论。
+旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。D0计划已合bc740a5；Key适配独立接受后已合9070f694并通过真正main无缓存门禁。桌面运行/打包、SSE及资料仍在独立复审与返修，尚无完整安装接受结论。
 
-**唯一下一动作：** 完成Key独立稳定HEAD门禁、SSE候选有限浏览器验证，以及桌面D2物化/安装候选；主持按候选复审后本地集成，再做原样安装升级与最终main验收。用户已批准自主开工，不重问；本次未创建 goal/用户聊天/automation。
+**唯一下一动作：** 独立复核R05 PDF utility补丁与R10桌面离线本机解析前端修复，完成SSE真实Web mutation和D4安装候选；组合树门禁后再合main，完成原样安装升级/完整browser/最终main验收。用户已批准自主开工，不重问；本次未创建 goal/用户聊天/automation。
 
 - 交接入口：[WINDOWS-DESKTOP-HANDOFF.md](WINDOWS-DESKTOP-HANDOFF.md)，含可复制的新窗口提示词。
 - 首发缺口：[WINDOWS-FIRST-RELEASE-READINESS.md](WINDOWS-FIRST-RELEASE-READINESS.md)，含 P0/P1、环境/发布门槛和待决事项。
@@ -92,6 +92,16 @@ Task8文案/资料/手动CI候选701161e4b84833900512fd773b08907d937d9cdd clean/
 SSE独立轮已由主持准备：review树990626c635d97f2b434d878f7bfe91c4a24d3d98 clean，合入精确a12f888，仅用于复审、main未合SSE。独立QA负责真实T21a/合法报告及临时移除Web guard的mutation；可用offline --lockfile=false暂建本树workspace链接，明确不作冻结安装结论、根锁不得修改。为避免逐子项重复，SSE/桌面/资料组合后在review统一根门禁，最终main再验。
 
 R05-A04作者定位pdfjs-dist5.4.149两份生成JS把Electron非browser类型一律排除Node，utility实际因而缺Node canvas/DOMMatrix/本地factory。主持批准先诊断副本红绿，再仅用精确patchedDependencies两行允许实际utility（renderer仍排除），禁止伪造全局process/另带Node/削弱恶意文件防线；根manifest/lock及desktop patch仍桌面owner独占，单独commit、许可归因和hash、真实Electron PDF/DOCX/缺资源/恶意PDF及包级门禁必须完成后复审。当前是批准有限实现路线，不是补丁已交或R05关闭。Key合并后的真正main契约+无缓存根门禁即在本状态提交后启动，期间不改受测main。
+
+### 真正main Key门禁完成；两个有限桌面收口
+
+真正main受测2c99bc4053e0c732b36bdcce0b2ac71db2d9df98开始/结束同HEAD且clean，契约+无缓存check原生均0（共856.827秒），五phase9/16/17/9/8、全部0cache。Key适配已完成main合并后回归；全根log SHA256 ebcf836727c18dc89230966cf717deb4b93d16034364066663cfdcae974294eb，原件temp/windows-desktop-host-review/key-main-{contracts.log,check.log,gates-receipt.json}。独立Key25件证据SHA/size主持核0差异。当前不重复已关闭Key适配审查，后续只做真实安装组合。
+
+主持完整审Task8候选701161e4全部16文件，另非作者只读技术审解析YAML/7段PowerShell、独立官方API核Action SHA/Node版本及实际脚本无A/B。两处有限收口交回同作者：UPGRADE-RECOVERY区分启动DESKTOP和设置SECRET代码；追加仅app/app/layout.tsx侧栏旧v2.0.0→v2.0.0-alpha.0（原smoke18项绿）。再补真实PDF.js patch归因后单独docs commit，不改原701候选，尚未合main。
+
+R10-A05独立真实红：导入页所有parse入口沿Web全局online门禁，valid桌面bridge+外网offline仍按钮disabled，违背内置本机解析离线要求。QA自有f971632507adad052bdb9d58392075a88dda7d5d（review树当前HEAD）1个实际ImportClient反例：selected synthetic.pdf、navigator.onLine=false、version1有效桥，期望按钮enabled实际true/disabled，默认5000ms、动作218ms、native1；原qa1-a07十项与生产未改，原件review树temp/windows-desktop-review/sse/desktop-offline-import-red.{log,exit}。前端owner获新增ImportClient及自有tests所有权：仅本机API03用valid bridge放行，Web/畸形桥仍原门禁，AI仍外网限制且本机API成功不触发离线AI，恢复无自动请求；不改全局monitor/runtime/Key/SSE。独立修复commit/五门禁待交，本轮新真实源变化需完整Web复验。
+
+D2根路径/VCS元数据小修231bec5a3860b433f3651bc381ca7a8710799239已交，主持全文读3文件diff：生成Next配置仅三根按部署__dirname相对解析、未知格式失败，.git*占位源头剔除，无hash断言放宽。PDF utility补丁独立候选8b5efe62411ec54ab43124afbb2d67e583c9bd7c已交（6文件，rootlock7增2删且无无关升级），patch SHA bfb0ed14ab1966daf82949ecd06e4ae6f062bcf13a42109db99d06a84686a4ce；作者install/frozen0、API167/98和desktop11/2全门禁0，fresh stage5487文件/137916848bytes/114组件/0links/hash0，modified元数据及NOTICE/补丁归因随包。作者真实Electron9组PDF/DOCX/恶意/缺资源/生命周期0，资源副本Temp/JDLens-D2-patched-ysLSyX-中文 安装资源；主持独立复审尚待，R05不先关闭。D4仍dirty收尾NSIS/fullhash/只读目录/合成Provider独立harness，未接受整包。
 
 现场 gh repo view 确认 PRIVATE，gh release list 原生 0 返回 []；定向端口 3100/3103/4010/4012/31873 无监听（仅当时快照）。安全报告 private-vulnerability-reporting API 返回404，不能据此宣称公开报告渠道可用；首发资料须诚实记录并在最终发布审批集中解决联系人/渠道。主线 2fb105c 上冻结 contracts check 原生0：27项测试通过，旧107Schema/118fixtures、新127Schema/19fixtures、旧327hash与正式2.0baseline兼容比较通过，结束main clean/contracts tree仍a289d77。该结果只是本轮契约基线，不是桌面接受。Key树作者准备基线：冻结安装0、secrets13/13、settings20/20，未改源码或锁；尚待D0计划后实施。
 
