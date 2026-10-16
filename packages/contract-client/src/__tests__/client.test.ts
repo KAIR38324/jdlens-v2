@@ -48,11 +48,11 @@ interface CapturedCall {
 
 /** fetch stub returning a fixed response and recording the call. */
 /** fetch stub producing a fresh response per call and recording the call. */
-function stubFetch(makeResponse: () => Response): { fetchImpl: FetchLike; calls: CapturedCall[] } {
+function stubFetch(makeResponse: (init?: RequestInit) => Response): { fetchImpl: FetchLike; calls: CapturedCall[] } {
   const calls: CapturedCall[] = [];
   const fetchImpl: FetchLike = (input, init) => {
     calls.push({ url: input, init });
-    return Promise.resolve(makeResponse());
+    return Promise.resolve(makeResponse(init));
   };
   return { fetchImpl, calls };
 }
@@ -61,6 +61,15 @@ const API01_REQUEST = readJsonFixture("api-01/success.request.json") as TestConn
 const API01_RESPONSE = readJsonFixture("api-01/success.response.json");
 const API02_STREAM_REQUEST = readJsonFixture("api-02/stream-complete.request.json");
 const API02_STREAM_EVENTS = readNdjsonFixture("api-02/stream-complete.ndjson");
+
+// A real stream echoes the identity of the request receiving the fixture.
+function boundStream(events: unknown[], init?: RequestInit): { body: string; headers: Record<string, string> } {
+  const requestId = new Headers(init?.headers).get("X-Request-Id")!;
+  return {
+    body: sseBody(events.map(event => ({ ...(event as object), requestId }))),
+    headers: contractHeaders({ "Content-Type": "text/event-stream", "X-Request-Id": requestId }),
+  };
+}
 
 describe("testConnection (API-01)", () => {
   it("posts a validated request with Bearer key, X-Request-Id and returns validated data", async () => {
@@ -215,10 +224,7 @@ describe("parseResumeFile (API-03 multipart)", () => {
 describe("streaming operations (API-02)", () => {
   function streamClient(events: unknown[]) {
     const { fetchImpl, calls } = stubFetch(
-      () => new Response(sseBody(events), {
-        status: 200,
-        headers: contractHeaders({ "Content-Type": "text/event-stream" }),
-      }),
+      (init) => { const bound = boundStream(events, init); return new Response(bound.body, { status: 200, headers: bound.headers }); },
     );
     const client = createContractClient({ baseUrl: "http://127.0.0.1:4010", fetchImpl });
     return { client, calls };
@@ -316,20 +322,12 @@ describe("streaming operations (API-02)", () => {
 
   it("cancels via AbortSignal, reports onCancelled with the last partial", async () => {
     const events = API02_STREAM_EVENTS;
-    const stream = new ReadableStream<Uint8Array>({
-      start(controller) {
-        const encoder = new TextEncoder();
-        // Send everything except the terminal event, then hold the stream open
-        // so only a client abort can end it.
-        const prefix = sseBody(events.slice(0, 3));
-        controller.enqueue(encoder.encode(prefix));
-      },
-    });
     const { fetchImpl } = stubFetch(
-      () => new Response(stream, {
-        status: 200,
-        headers: contractHeaders({ "Content-Type": "text/event-stream" }),
-      }),
+      (init) => {
+        const bound = boundStream(events.slice(0, 3), init);
+        const stream = new ReadableStream<Uint8Array>({ start(controller) { controller.enqueue(new TextEncoder().encode(bound.body)); } });
+        return new Response(stream, { status: 200, headers: bound.headers });
+      },
     );
     const client = createContractClient({ baseUrl: "http://127.0.0.1:4010", fetchImpl });
     const controller = new AbortController();
@@ -409,11 +407,7 @@ describe("BYO Key 按路由最小披露（M2-FE-A02）", () => {
     // API-02/04/06/07/08/09/10/11/12 (streaming)
     for (const ai of AI_STREAM_CALLS) {
       const { fetchImpl, calls } = stubFetch(
-        () =>
-          new Response(sseBody(ai.events), {
-            status: 200,
-            headers: contractHeaders({ "Content-Type": "text/event-stream" }),
-          }),
+        (init) => { const bound = boundStream(ai.events, init); return new Response(bound.body, { status: 200, headers: bound.headers }); },
       );
       await ai.run(matrixClient(fetchImpl));
       const headers = calls[0]?.init?.headers as Record<string, string>;
