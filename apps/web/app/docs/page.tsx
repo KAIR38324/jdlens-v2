@@ -11,6 +11,7 @@ const sections = [
     title: "快速开始",
     items: [
       "进入工作台（/app），在「简历」中建立你的第一份母版简历。",
+      "在「简历 → 新建自定义简历」命名并勾选母版的完整经历/项目/技能，按原文生成并自动保存；无需 JD、方向、AI Key 或外网。",
       "在「JD」中粘贴职位描述，查看系统分析。",
       "在「匹配」中生成针对该 JD 的定制简历。",
     ],
@@ -20,7 +21,8 @@ const sections = [
     title: "配置 API Key（BYO Key）",
     items: [
       "在工作台底部「AI 状态与设置」中填入你自己模型服务的 API Key。",
-      "密钥仅保存在本机密钥库（与业务数据分离），仅在发起 AI 请求时透传给你的模型服务，不会进入备份文件。",
+      "Key 与业务库分离：桌面新 Key 通过 Windows 系统保护保存密文，普通 Web 秘密 IndexedDB 仍为明文；业务数据本身未做全库加密。",
+      "主动 AI 请求经无状态 API 把必要内容与 Key 转发给你配置的模型服务；Key 不进入备份。无法解密时保留配置，可重新输入或删除。",
       "JDLens 服务端只做请求时透传，不落盘、不记录。",
     ],
   },
@@ -28,7 +30,7 @@ const sections = [
     id: "self-host",
     title: "开源部署（自托管）",
     items: [
-      "仓库以 MIT 许可开源：克隆后 pnpm install --frozen-lockfile && pnpm run dev 即可本地运行。",
+      "源码采用 MIT 开源许可，当前仓库私有；取得源码访问权后可按仓库 README 安装固定依赖并运行。公开下载与支持/漏洞私报渠道仍待维护者确认。",
       "生产部署：docker compose up --build 一键启动 web + api + nginx 同源反代（无数据库），详见仓库 docs/deployment.md。",
       "自托管实例同样本地优先：数据仍在访问者自己的浏览器中，服务端不持久化业务数据与密钥。",
     ],
@@ -47,7 +49,7 @@ const sections = [
     title: "离线能力",
     items: [
       "离线时本地 CRUD、搜索、简历编辑、浏览器端 PDF 导出、备份恢复均可用。",
-      "AI 分析、JD URL 抓取、服务端文件解析离线禁用且不排队，恢复网络后手动重试。",
+      "桌面内置 PDF/DOCX 解析在本机可离线使用；Web 文件解析需其部署的 API 可达。AI 分析与 JD URL 抓取仍需要外网，不在离线时排队上传。",
       "完整能力 × 离线表现矩阵见仓库 docs/offline-matrix.md。",
     ],
   },
@@ -57,6 +59,17 @@ const sections = [
     items: [
       "工作台底部「本地数据与备份」提供导出 / 导入。",
       "备份为单一文件，可跨设备迁移；敏感项（API Key）不包含在内。",
+      "网页资料不会自动出现在桌面；只用你主动导出的 ZIP 导入，不读取浏览器 profile。业务清空需明确确认词，Key 另在设置中删除。",
+    ],
+  },
+  {
+    id: "desktop",
+    title: "Windows 预览候选",
+    items: [
+      "当前产品版本 2.0.0-alpha.0，范围为 Windows 11 x64 未签名安装预览候选；最终独立安装接受与公开发布尚待确认。",
+      "维护者交付安装包与 SHA256 后，核验并按当前用户安装。使用者无需 Node、pnpm、PowerShell 或数据库；不要关闭系统防护来绕过信誉提示。",
+      "桌面资料保存在当前 Windows 用户的 AppData/JDLens；升级用新包手动覆盖，默认卸载保留资料，重要操作前先导出业务 ZIP。",
+      "仓库 docs/desktop/ 提供上手、迁移、隐私、升级恢复、已知限制与许可说明。没有自动更新、云同步或其他桌面平台承诺。",
     ],
   },
   {
@@ -131,7 +144,7 @@ export default function DocsPage() {
 
       <footer className="border-t border-hairline">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-ink-soft">
-          <p>JDLens · 版本 2.0.0 · MIT 开源</p>
+          <p>JDLens · 版本 2.0.0-alpha.0 · Windows 预览候选 · MIT 开源许可</p>
           <nav aria-label="页脚导航" className="flex items-center gap-6">
             <Link href="/" className="hover:text-ink">
               首页
