@@ -185,6 +185,15 @@ export function ImportClient() {
   const stampRef = useRef<string | null>(null);
   const conflictedRef = useRef(false);
   const committingRef = useRef(false);
+  const externalOfflineEpochRef = useRef(0);
+
+  useEffect(() => {
+    // Keep every offline event, including an offline/online pair React batches
+    // into one render. A pending desktop parse cannot regain automatic AI.
+    const onOffline = () => { externalOfflineEpochRef.current += 1; };
+    window.addEventListener("offline", onOffline);
+    return () => window.removeEventListener("offline", onOffline);
+  }, []);
 
   const markConflicted = useCallback(() => {
     conflictedRef.current = true;
@@ -332,8 +341,9 @@ export function ImportClient() {
   // ---------------------------------------------------------------------
 
   const runStructure = useCallback(
-    async (parseResult: FileParseResult) => {
-      if (!aiProvider || !canStructureWithAi()) return;
+    async (parseResult: FileParseResult, automaticRequestAllowed?: () => boolean) => {
+      const requestAllowed = () => canStructureWithAi() && (automaticRequestAllowed?.() ?? true);
+      if (!aiProvider || !requestAllowed()) return;
       // Request-time AI key channel (F12): activate the provider config whose
       // key authenticates this run before any AI request is made.
       setActiveAiConfigId(aiProvider.configId);
@@ -346,7 +356,7 @@ export function ImportClient() {
       if (taskRef.current?.stage === "structuring") await flushTask();
       else await transitionTo("structuring", { progress: 0.6 });
       // 保存阶段期间可能断网；不发送请求，也不在联网事件后自动恢复。
-      if (!canStructureWithAi()) {
+      if (!requestAllowed()) {
         setStructureInterrupted(true);
         setStructureProgress(null);
         return;
@@ -404,7 +414,11 @@ export function ImportClient() {
       if (!canParseFile()) return;
       // A loopback parse can report API success while the external network is
       // unavailable. It must not authorize an automatic AI request in this run.
-      const automaticAiAllowed = canStructureWithAi();
+      const aiAllowedAtStart = canStructureWithAi();
+      const desktopRun = desktopBridgeIsReady();
+      const offlineEpochAtStart = externalOfflineEpochRef.current;
+      const automaticAiAllowed = () => aiAllowedAtStart &&
+        (!desktopRun || externalOfflineEpochRef.current === offlineEpochAtStart);
       const controller = new AbortController();
       abortRef.current = controller;
       await transitionTo("uploading", { progress: 0.1 });
@@ -426,8 +440,8 @@ export function ImportClient() {
         // API-04 optional structuring: without an AI provider the task goes
         // straight to manual classification (empty draft + every block as a
         // pending fragment) — nothing depends on AI (F03 异常).
-        if (aiProvider && automaticAiAllowed && canStructureWithAi()) {
-          await runStructure(parseResult);
+        if (aiProvider && automaticAiAllowed() && canStructureWithAi()) {
+          await runStructure(parseResult, automaticAiAllowed);
         } else {
           const model = buildReviewModel(parseResult, null);
           await transitionTo("reviewing", {
