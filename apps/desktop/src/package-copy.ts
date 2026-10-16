@@ -4,6 +4,15 @@ import { dirname, join, basename } from 'node:path';
 type PackageRoot={name:string;source:string};
 type Manifest={name:string;version:string;dependencies?:Record<string,string>;optionalDependencies?:Record<string,string>;peerDependencies?:Record<string,string>};
 type Options={prunedSource?:(canonical:string)=>string|undefined};
+export function relocateStandaloneConfiguration(source:string):string{
+  const match=source.match(/^const nextConfig = ([^\r\n]+)\r?$/mu);
+  if(!match)throw Error('DESKTOP_STANDALONE_CONFIG_UNSUPPORTED');
+  const configuration=JSON.parse(match[1]!) as Record<string,unknown>;
+  if(typeof configuration.outputFileTracingRoot!=='string'||typeof configuration.repoRoot!=='string'||!configuration.turbopack||typeof configuration.turbopack!=='object')throw Error('DESKTOP_STANDALONE_CONFIG_UNSUPPORTED');
+  configuration.outputFileTracingRoot='.';configuration.repoRoot='.';
+  configuration.turbopack={...configuration.turbopack,root:'.'};
+  return source.replace(match[0],`const nextConfig = ${JSON.stringify(configuration)}\nnextConfig.outputFileTracingRoot = path.resolve(__dirname, '../..')\nnextConfig.repoRoot = nextConfig.outputFileTracingRoot\nnextConfig.turbopack.root = nextConfig.outputFileTracingRoot`);
+}
 const developmentDirectories=new Set(['node_modules','__tests__','test','tests','fixtures','test-fixtures','examples','docs','.git','.bin','src','benchmark','benchmarks','eval','evals','seed','seeds']);
 export function isLicenseFile(name:string):boolean{return /^(?:licen[cs]es?|copying|ofl|notices?|third[-_. ]?party[-_. ]?notices?)(?:[._-]|$)/iu.test(name);}
 /** Tracing omits legal text; retain licenses from the exact installed package. */
@@ -35,7 +44,7 @@ export async function copyRuntimeTree(source:string,target:string,relative=''):P
     for(const entry of await readdir(source))await copyRuntimeTree(join(source,entry),join(target,entry),relative?`${relative}/${entry}`:entry);
   }else{
     const name=basename(source);
-    if(name.startsWith('.env')||name.endsWith('.map')||name.endsWith('.ts')||/\.(?:test|spec)\.[cm]?js$/u.test(name))return;
+    if(name.startsWith('.env')||name.startsWith('.git')||name.endsWith('.map')||name.endsWith('.ts')||/\.(?:test|spec)\.[cm]?js$/u.test(name))return;
     await mkdir(dirname(target),{recursive:true});await cp(source,target);
   }
 }
