@@ -6,8 +6,10 @@ import type { SecretsGateway } from "@jdlens/local-data";
 const KEY = "independent-runtime-synthetic-MARKER-2468";
 const opened: Array<{ close(): void }> = [];
 let secrets: SecretsGateway | undefined;
+let runtime: typeof import("../app/_lib/runtime");
+let db: import("../../../../packages/local-data/src/db/secrets").SecretsDatabase;
 
-beforeEach(() => {
+beforeEach(async () => {
   vi.resetModules();
   const values = new Map<string, string>();
   // Node 25 exposes an incomplete host localStorage; use a deterministic Web store.
@@ -16,6 +18,13 @@ beforeEach(() => {
     setItem: (key: string, value: string) => { values.set(key, value); },
     clear: () => values.clear(),
   });
+  // Module/validator/database initialization is setup, not Key request behavior.
+  // Keep it outside the unchanged 5000ms per-case assertion budget.
+  runtime = await import("../app/_lib/runtime");
+  const client = await import("@jdlens/contract-client");
+  client.getValidator("ConnectionTestRequest");
+  const { SecretsDatabase } = await import("../../../../packages/local-data/src/db/secrets");
+  db = new SecretsDatabase(); opened.push(db); await db.open();
 });
 afterEach(() => {
   secrets?.close(); secrets = undefined;
@@ -40,12 +49,9 @@ describe("independent bridge-to-request integration", () => {
   it("valid desktop protection persists ciphertext and sends the Key only to same-origin API", async () => {
     staleOverride();
     window.jdlensDesktop = { version: 1, protect: async () => ({ ok: true, value: "opaque-runtime-ciphertext" }), unprotect: async () => ({ ok: true, value: KEY }) };
-    const runtime = await import("../app/_lib/runtime");
     secrets = runtime.getSecretsGateway();
     await secrets.clearAll();
     await secrets.putProviderConfig(config());
-    const { SecretsDatabase } = await import("../../../../packages/local-data/src/db/secrets");
-    const db = new SecretsDatabase(); opened.push(db);
     expect((await db.providerConfigs.get(config().id))?.apiKey).toBe("opaque-runtime-ciphertext");
     expect(JSON.stringify(await db.providerConfigs.toArray())).not.toContain(KEY);
     const fetch = vi.fn(async () => { throw new TypeError("synthetic stop after capture"); });
@@ -63,7 +69,6 @@ describe("independent bridge-to-request integration", () => {
     "present malformed bridge %j blocks persistence and sends no request", async (bridge) => {
       staleOverride();
       Object.defineProperty(window, "jdlensDesktop", { configurable: true, writable: true, value: bridge });
-      const runtime = await import("../app/_lib/runtime");
       secrets = runtime.getSecretsGateway(); await secrets.clearAll();
       await expect(secrets.putProviderConfig(config())).rejects.toMatchObject({ code: "SECRET_PROTECTION_UNAVAILABLE" });
       expect(await secrets.listMasked()).toEqual([]);
@@ -73,10 +78,7 @@ describe("independent bridge-to-request integration", () => {
 
   it("unknown protection and corrupt ciphertext fail before HTTP and retain recovery state", async () => {
     window.jdlensDesktop = { version: 1, protect: async () => ({ ok: true, value: "opaque-runtime-ciphertext" }), unprotect: async () => ({ ok: false, code: "SECRET_DECRYPT_FAILED" }) };
-    const runtime = await import("../app/_lib/runtime");
     secrets = runtime.getSecretsGateway(); await secrets.clearAll(); await secrets.putProviderConfig(config());
-    const { SecretsDatabase } = await import("../../../../packages/local-data/src/db/secrets");
-    const db = new SecretsDatabase(); opened.push(db);
     const fetch = vi.fn(); vi.stubGlobal("fetch", fetch);
     await expect(runtime.getContractClient().testConnection(request)).rejects.toMatchObject({ message: "SECRET_DECRYPT_FAILED" });
     await db.providerConfigs.update(config().id, { keyProtection: 927 });
@@ -88,7 +90,6 @@ describe("independent bridge-to-request integration", () => {
 
   it("complete bridge absence preserves Web override and plaintext compatibility", async () => {
     staleOverride();
-    const runtime = await import("../app/_lib/runtime");
     secrets = runtime.getSecretsGateway(); await secrets.clearAll(); await secrets.putProviderConfig(config());
     expect(await secrets.getApiKey(config().id)).toBe(KEY);
     expect(runtime.resolveApiBase()).toEqual({ baseUrl: "https://stale-override.example/v1", source: "override" });
