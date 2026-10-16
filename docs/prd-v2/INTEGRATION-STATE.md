@@ -134,6 +134,8 @@ D4源码26f990fc3f43a5fb5133b6b957854df6fbefb92a（父8b5）11文件由主持完
 
 R10独立1+旧A07十项+作者8+API13捕获4先23绿，但QA新增三场景发现“在线开始parse→挂起期间offline→online→parse完成”自动AI调用1次；2绿1红native1，默认预算及全部旧断言不动。独立测具提交ab8ac0d21284640f6ef4925d0107c52fea4f4d2f。作者有限返修6392e3ffbaacdeb6d2deec1b053f76d48c5719aa仅原ImportClient/自有tests：本地offline epoch使单次desktop parse不可重新获得自动AI许可，阶段CAS保存后再查，显式AI重试可用，Web对照原行为。作者新增4项先3红1绿、最终26定向绿/Web684+lint/type/normalbuild0；主持全文审patch后合review现77582e24407cb2650d748d42935c989fbcbe85e5 clean，独立原样反例和有限包门禁/报告进行中。完整rootcheck等待桌面真实启动修复，不先跑已知不完整候选。
 
+R01安装差异进一步由主持完整Node审计证实native1：真正安装资源5487清单中249物理缺件，全在深层API依赖（含190个JS/JSON），路径长度256–322；实际普通文件5241=清单+3元数据−249，无extra/links，其余hash匹配。实际NSIS安装的ASAR仍恰为四生产入口和package，六fuses数值正确。原红与完整清单保留installed-payload-independent-{baseline-red.json,full-red.log}，不是只查unpacked。Windows LongPathsEnabled本已为1（只读核），不能要求修改系统策略代替修复。作者独立Temp使用原ASAR codeRoot/devElectron已进入app，排除ASAR utility ESM必然不可运行；正核安装器长路径缺件/浅化精确依赖上下文，尚未得新包。R10原样独立复验77582e2已34绿native0，有限包门禁继续。
+
 ## 2. 实时 Git 核验（交接文档写入前）
 
 | 项目 | 核验值 |
