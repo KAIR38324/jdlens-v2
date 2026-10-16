@@ -8,7 +8,7 @@
 
 旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。D0计划已合bc740a5；Key适配独立接受后已合9070f694并通过真正main无缓存门禁。桌面运行/打包、SSE及资料仍在独立复审与返修，尚无完整安装接受结论。
 
-**唯一下一动作：** 独立复核R05 PDF utility补丁与R10桌面离线本机解析前端修复，完成SSE真实Web mutation和D4安装候选；组合树门禁后再合main，完成原样安装升级/完整browser/最终main验收。用户已批准自主开工，不重问；本次未创建 goal/用户聊天/automation。
+**唯一下一动作：** 独立复核R10桌面离线本机解析修复，收齐D4干净安装候选并进行组合树门禁；之后合main，完成原样安装升级/完整browser/最终main验收。R05精确源码的实际Electron红绿与SSE真实Web mutation已完成，不重复已关闭子项。用户已批准自主开工，不重问；本次未创建 goal/用户聊天/automation。
 
 - 交接入口：[WINDOWS-DESKTOP-HANDOFF.md](WINDOWS-DESKTOP-HANDOFF.md)，含可复制的新窗口提示词。
 - 首发缺口：[WINDOWS-FIRST-RELEASE-READINESS.md](WINDOWS-FIRST-RELEASE-READINESS.md)，含 P0/P1、环境/发布门槛和待决事项。
@@ -113,6 +113,18 @@ D2根路径/VCS元数据小修231bec5a3860b433f3651bc381ca7a8710799239已交，�
 - 视频及其制作源码/说明全部只保留本地；不得重新跟踪/同步 GitHub/打进安装包。普通项目功能代码和必要记录可跟踪；EXE/缓存/合成证据 ignored。
 - 不弱化旧断言、预算、超时或用 skip 取得通过；有限深审与登记项复核，已关闭阶段不重启。
 - Next 路由/config/handler/build 改前读安装版本 Next 16 对应指南。contracts 生成和同树消费者/门禁按依赖串行，不并发污染受测 HEAD。
+
+### 继续恢复实核与R05独立关闭
+
+主持本次恢复全文读AGENTS/本页，逐核63棵注册树及branch-vv；main 41a0f8d35f4ba7fa9980478c6dca0601b2afb7da clean，contracts a289保持，三棵历史脏树原样。桌面8b5efe6上D4未提交属于进行中；Key/docs/R10树1b9dcbdb clean候选；review 9441ed2 clean、SSE a12f888 clean，未把作者交付当作接受。新收据仍为temp/windows-desktop-recovery-continuation.json。
+
+R05-A04主持独立实际Electron复验完成：精确8b5efe62411ec54ab43124afbb2d67e583c9bd7c启动源码另编译，完整物理资源复制到自有Temp，真实renderer FormData经gateway/Fastify解析，PDF/DOCX均200非空；可解析active PDF拒绝SECURITY_MALICIOUS_DOCUMENT，移走font/worker均PARSE_FILE_CORRUPT。仅在独立副本撤回两处utility判别并同步测试manifest使其真正到达parser，同PDF422；恢复精确补丁后200。7组native0，收据SHA256 b41dd73ad03c91fc33ad1e663db14c516f2f6dfecf2722531232b573be4c5b34，log SHA256 925d2ad18dfbb6c00497230bdd31fb3e6f679191ae1031de18691da3ef698c1d，原件temp/windows-desktop-host-review/electron-parser-independent-*。据此关闭源码级R05有限阻断；不转移为原样fused安装接受。退出后31873实核空闲并归还桌面作者readonly资源探针。
+
+SSE独立QA真实候选浏览器9/9普通通过（57.29秒、0skip/0unexpected/0flaky、retry0/原60秒），语义guard独立mutation真正native1：合法HTTP/Schema/请求身份/四帧后出现禁止strength节点，原负断言expected0实际2；原有浏览器与预算未弱化。完整根门禁仍后置桌面组合，不重复已完成9项浏览器和mutation。
+
+R10作者交1b9dcbdb369719c16dd16bc8015e98df0ae41f7c，父docs小收口2859573f2dfd8615dd60e118bf9f811e86d5fe89，再父701161e4。主持全文读两文件patch与8新测试：本机解析仅valid bridge可放行，AI检查parse前/后及真实navigator hint；恢复只更新按钮不自发请求，全局monitor不改。作者Web680/lint/type/normalbuild0仅作输入。主持在QA明确空闲后合入review，现959443ee118f1e7e1cbf9c357d77e18c58d1e310 clean；独立原红复验/有限SSE包门禁进行中，尚未裁决R10或合main。
+
+D4作者探索Setup与静态ASAR/fullhash/fuses gate0，仍未含最后Key/SSE/R10组合，不作最终试用制品。第三位非作者只读D4复审已启动；正式EXE/default profile未启动，实际安装升级仍待主持。
 
 ## 2. 实时 Git 核验（交接文档写入前）
 
