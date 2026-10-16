@@ -8,7 +8,7 @@
 
 旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。D0计划已合bc740a5；Key适配独立接受后已合9070f694并通过真正main无缓存门禁。桌面运行/打包、SSE及资料仍在独立复审与返修，尚无完整安装接受结论。
 
-**唯一下一动作：** 修复真实fused安装启动阻断R01-A06，独立复验R10断网时序返修，再进行最终组合树门禁；之后合main，完成原样安装升级/完整browser/最终main验收。R05精确源码的实际Electron红绿与SSE真实Web mutation已完成，不重复已关闭子项。用户已批准自主开工，不重问；本次未创建 goal/用户聊天/automation。
+**唯一下一动作：** 有限修复组合打包R05-A07的domain编译子入口遗漏，重新封存fresh候选并在原安装路径关闭R01-A06；随后完成最终组合树/真正main门禁与原样安装升级。R10独立反例、R05 utility补丁红绿及SSE真实Web mutation已完成，不重复已关闭子项。用户已批准自主开工，不重问；本次未创建 goal/用户聊天/automation。
 
 - 交接入口：[WINDOWS-DESKTOP-HANDOFF.md](WINDOWS-DESKTOP-HANDOFF.md)，含可复制的新窗口提示词。
 - 首发缺口：[WINDOWS-FIRST-RELEASE-READINESS.md](WINDOWS-FIRST-RELEASE-READINESS.md)，含 P0/P1、环境/发布门槛和待决事项。
@@ -143,6 +143,10 @@ SSE/R10独立报告3ed194950c75970af3853f24e6c41c44e578cc5c已交clean；稳定7
 R01作者以原installed API import ERR_MODULE_NOT_FOUND和正常/UNC stat均ENOENT确认物理缺件。有限物化修复5c7cb9bbc68d401716819eca46c90d309b7eaa54三文件：canonical闭集先收集、共同顶层提升、冲突按上下文嵌套并预先计划同层override；剔.github/.gitlab、保.next和许可。作者先红后13单元/2contract五gate绿；主持全文审diff，第三位非作者算法独立审继续，未关闭安装阻断。
 
 主持串行将6392及主线33cb91e记录合到桌面作者树，当前546351b06448d5a5afc35811eeb56cf7144638b3 clean；仅授权正常fresh desktop:package（不带staged/built），domain/API/normalWeb→stage→NSIS，固定sourceHEAD，按原中文空格安装目标核路径预算，不安装/不启动。主持又在独立QA clean3ed树合精确546，review现6bafe3919a6996202e74a00b6838724e568b4a71 clean/contracts a289；已授权冻结安装、契约、完整无缓存根check、原245浏览器及最终normalbuild串行。受测review期间不更新HEAD。主仓仍只有Key适配与文档、未合桌面/SSE/R10，原样新安装/升级/最终main尚待，未push或发布。
+
+5c7物化算法又经非作者只读精确审无A/B，canonical/roots优先/先规划override/cycle失败闭合/pruned许可均核；其内存布局推演与变异属于模型辅助，不冒称实际NSIS行为。fresh546资源4622payload，按主持原长中文空格安装目标最长225、>=256为0，缩短路径部分有据，但原安装缺件尚未复验。
+
+fresh候选独立清单核另捕获**R05-A07阻断**：@jdlens/domain package存在，`dist/packages/domain/src/interview-report.js`和`interview-report-facts.js`两运行文件被generic src裁剪遗漏。已批准desktop owner仅在stage精确补两JS并增加stage/packaged强断言与真实ESM入口验证，不能泛保源码；package成功后自动跑静态smoke再写最终SHA。当前546探索包保留原红、不得安装/交付。QA已收到只在当前命令安全边界停后续链、保持6bafe不变并保全结果的通知，待小fix更新后完成真正稳定头完整门禁；尚未确认其当前执行阶段，不把未完成根门禁说成通过。
 
 ## 2. 实时 Git 核验（交接文档写入前）
 
