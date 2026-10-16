@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@jdlens/contract-client": "workspace:*",
+    "@jdlens/domain": "workspace:*",
     "@fastify/multipart": "9.2.1",
     "ajv": "8.18.0",
     "ajv-formats": "3.0.1",
