@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, Menu, safeStorage, session, shell, utilityProcess, type UtilityProcess } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, safeStorage, session, shell, utilityProcess, type UtilityProcess } from 'electron';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -7,6 +7,7 @@ import { ORIGIN, PARTITION, PRODUCT_NAME, profileDirectory, APP_ID } from './pat
 import { stopChildren, waitForReady } from './lifecycle.js';
 import { SESSION_HEADER } from './gateway.js';
 import { secretOperation } from './secret-ipc.js';
+import { externalLinkRequest } from './external-link.js';
 type Options = {
     runtimeRoot: string;
     appData: string;
@@ -16,13 +17,6 @@ type Options = {
 function ownedOrigin(url: string): boolean { try {
     const value = new URL(url);
     return value.protocol === 'http:' && value.origin === ORIGIN;
-}
-catch {
-    return false;
-} }
-function externalLink(url: string): boolean { try {
-    const value = new URL(url);
-    return value.protocol === 'https:' && !value.username && !value.password;
 }
 catch {
     return false;
@@ -75,8 +69,11 @@ export async function runDesktop(options: Options): Promise<void> {
     owner.on('will-attach-webview', event => event.preventDefault());
     owner.on('will-frame-navigate', (event) => { if (!ownedOrigin(event.url))
         event.preventDefault(); });
-    owner.setWindowOpenHandler(({ url }) => { if (externalLink(url))
-        void shell.openExternal(url); return { action: 'deny' }; });
+    const requestExternal = externalLinkRequest(async (url) => {
+        const choice = await dialog.showMessageBox(window!, { type: 'question', title: '打开外部链接', message: '在系统浏览器中打开此链接？', detail: url, buttons: ['取消', '打开链接'], defaultId: 0, cancelId: 0, noLink: true });
+        return choice.response === 1;
+    }, url => shell.openExternal(url));
+    owner.setWindowOpenHandler(({ url }) => { void requestExternal(url); return { action: 'deny' }; });
     owner.on('render-process-gone', () => { void stop(); });
     owner.on('destroyed', () => { void stop(); });
     for (const operation of ['protect', 'unprotect'] as const) {
