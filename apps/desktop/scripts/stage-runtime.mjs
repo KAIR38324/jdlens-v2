@@ -79,7 +79,7 @@ async function inspect(directory){
     assert.ok(!isAbsolute(rel)&&!rel.startsWith('..'),'resource escapes runtime');assert.equal(info.isSymbolicLink(),false,'runtime contains a link');
     if(info.isDirectory()){await inspect(path);continue;}
     const portable=relative(stage,path).replaceAll('\\','/');
-    assert.ok(!/(^|\/)(\.env[^/]*|test-fixtures|fixtures|__tests__|demo-video|\.bin|benchmarks?|evals?|seeds?)(\/|$)/u.test(portable),'forbidden runtime payload');
+    assert.ok(!/(^|\/)(\.env[^/]*|test-fixtures|fixtures|__tests__|demo-video|\.github|\.gitlab|\.bin|benchmarks?|evals?|seeds?)(\/|$)/u.test(portable),'forbidden runtime payload');
     const bytes=await readFile(path);files.push({path:portable,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});
     if(name==='package.json'){try{const pkg=JSON.parse(bytes);if(pkg.name&&pkg.version)components.set(`${pkg.name}@${pkg.version}`,{name:pkg.name,version:pkg.version,license:pkg.license??'SEE LICENSE IN PACKAGE',...(pkg.name==='pdfjs-dist'?{modified:true,patch:{path:'api/apps/api/node_modules/pdfjs-dist/JDLENS-ELECTRON-UTILITY.patch',sha256:pdfJsPatchHash}}:{})});}catch{/* non-manifest payload */}}
     if(isLicenseFile(name))notices.push(`\n===== ${portable} =====\n${bytes.toString('utf8')}`);
