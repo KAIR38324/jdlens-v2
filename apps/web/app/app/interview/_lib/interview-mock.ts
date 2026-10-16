@@ -24,6 +24,7 @@ import {
   buildReportInput,
   createAiTaskState,
   isOpenTurn,
+  interviewReportSupported,
   skipSessionTurn,
   transitionAiTask,
 } from "@jdlens/domain";
@@ -507,6 +508,9 @@ export async function runInterviewReport(options: RunReportOptions): Promise<Rep
       return { taskRow: row, progress, report: null, partial, provenance };
     }
     payload = { ...payload, task: transitionAiTask(payload.task, "validating", { now: now() }) };
+    if (!interviewReportSupported(finalReport, reportInput)) {
+      throw new ContractError({ code: "PARSE_AI_OUTPUT_INVALID", message: "AI 解析结果结构无效", retryable: true });
+    }
     payload = { ...payload, task: transitionAiTask(payload.task, "reviewable", { now: now() }) };
     payload = { ...payload, task: transitionAiTask(payload.task, "committed", { now: now() }) };
     progress = { phase: "reviewable", eventCount: progress.eventCount, stage: null, error: null };

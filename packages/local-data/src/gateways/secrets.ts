@@ -10,10 +10,10 @@
  * leaves this module. The secrets database is excluded from backups,
  * diagnostics and logs.
  *
- * Security honesty (TRD §5.1): a browser cannot isolate secrets from other
- * code running under the same site profile. Records are plaintext IndexedDB
- * rows in a separate database — a boundary of discipline, not encryption.
- * Nothing in this module may claim otherwise.
+ * Web records remain plaintext in a separate IndexedDB database (TRD §5.1).
+ * Desktop injects an OS protector: only ciphertext and a masked preview are
+ * persisted. This does not encrypt business data or isolate an unlocked app
+ * from other code running as the same logged-in user.
  */
 import {
   createRevisionBroadcaster,
@@ -26,7 +26,7 @@ import type {
   ProviderConfigRecord,
 } from "../types.js";
 
-/** Fields accepted on write. `apiKey` is stored raw in the secrets DB only. */
+/** Fields accepted on write. Key protection is performed before any write. */
 export interface ProviderConfigInput {
   id: string;
   providerId: string;
@@ -62,7 +62,49 @@ export function maskApiKey(apiKey: string): string {
   return `••••${tail}`;
 }
 
-function toMasked(record: ProviderConfigRecord): ProviderConfigMasked {
+export type SecretProtectionErrorCode = NonNullable<ProviderConfigMasked["keyProtectionError"]>;
+
+/** This port has no Electron dependency and never receives a Dexie transaction. */
+export interface SecretProtector {
+  protect(value: string): Promise<string>;
+  unprotect(ciphertext: string): Promise<string>;
+}
+
+const PROTECTION_CODES = new Set<SecretProtectionErrorCode>([
+  "SECRET_PROTECTION_UNAVAILABLE", "SECRET_ENCRYPT_FAILED", "SECRET_DECRYPT_FAILED", "SECRET_INPUT_INVALID",
+]);
+
+/** Never attach native errors, causes, values or ciphertext to this error. */
+export class SecretProtectionError extends Error {
+  constructor(readonly code: SecretProtectionErrorCode) {
+    super(code);
+    this.name = "SecretProtectionError";
+  }
+}
+
+export function getSecretProtectionErrorCode(error: unknown): SecretProtectionErrorCode | undefined {
+  try {
+    if (error instanceof Error && error.name === "SecretProtectionError" && "code" in error &&
+        PROTECTION_CODES.has(error.code as SecretProtectionErrorCode)) {
+      return error.code as SecretProtectionErrorCode;
+    }
+  } catch { /* Untrusted exception properties must not escape the sanitizer. */ }
+  return undefined;
+}
+
+function protectionFailure(error: unknown, fallback: SecretProtectionErrorCode): SecretProtectionError {
+  return new SecretProtectionError(getSecretProtectionErrorCode(error) ?? fallback);
+}
+
+function toMasked(record: ProviderConfigRecord, migrationError?: SecretProtectionErrorCode): ProviderConfigMasked {
+  const protectedKey = record.keyProtection !== undefined;
+  // Never derive a preview from ciphertext or display untrusted stored text.
+  const preview = protectedKey
+    ? (record.keyProtection === 1 && typeof record.apiKeyPreview === "string" && /^••••.{0,4}$/u.test(record.apiKeyPreview)
+        ? record.apiKeyPreview : "••••")
+    : maskApiKey(record.apiKey);
+  const keyProtectionError = protectedKey && record.keyProtection !== 1
+    ? "SECRET_DECRYPT_FAILED" : !protectedKey && record.apiKey ? migrationError : undefined;
   return {
     id: record.id,
     providerId: record.providerId,
@@ -70,7 +112,8 @@ function toMasked(record: ProviderConfigRecord): ProviderConfigMasked {
     baseUrl: record.baseUrl,
     model: record.model,
     hasApiKey: record.apiKey.length > 0,
-    apiKeyPreview: maskApiKey(record.apiKey),
+    apiKeyPreview: record.apiKey ? preview : "",
+    ...(keyProtectionError ? { keyProtectionError } : {}),
     isDefault: record.isDefault,
     capabilities: record.capabilities ?? [],
     lastTestedAt: record.lastTestedAt ?? null,
@@ -82,6 +125,8 @@ function toMasked(record: ProviderConfigRecord): ProviderConfigMasked {
 export interface SecretsGatewayOptions extends SecretsDatabaseOptions {
   broadcaster?: RevisionBroadcaster;
   now?: () => string;
+  /** Omit only in Web mode; an unavailable desktop bridge must reject instead. */
+  protector?: SecretProtector;
 }
 
 export class SecretsGateway {
@@ -93,12 +138,62 @@ export class SecretsGateway {
   #db: SecretsDatabase;
   private readonly broadcaster: RevisionBroadcaster;
   private readonly now: () => string;
+  private readonly protector?: SecretProtector;
+  #migration: Promise<void> | null = null;
 
   constructor(options: SecretsGatewayOptions = {}) {
-    const { broadcaster, now, ...dbOptions } = options;
+    const { broadcaster, now, protector, ...dbOptions } = options;
     this.#db = new SecretsDatabase(dbOptions);
     this.broadcaster = broadcaster ?? createRevisionBroadcaster();
     this.now = now ?? (() => new Date().toISOString());
+    this.protector = protector;
+  }
+
+  private async protectKey(apiKey: string): Promise<Pick<ProviderConfigRecord, "apiKey" | "keyProtection" | "apiKeyPreview">> {
+    if (!this.protector || !apiKey) return { apiKey };
+    try {
+      const ciphertext = await this.protector.protect(apiKey);
+      if (typeof ciphertext !== "string" || ciphertext.length === 0 || ciphertext === apiKey) {
+        throw new SecretProtectionError("SECRET_ENCRYPT_FAILED");
+      }
+      return { apiKey: ciphertext, keyProtection: 1, apiKeyPreview: maskApiKey(apiKey) };
+    } catch (error) {
+      throw protectionFailure(error, "SECRET_ENCRYPT_FAILED");
+    }
+  }
+
+  /** Snapshot -> IPC outside IDB -> whole-snapshot CAS and one atomic write. */
+  private async migratePlaintextKeys(): Promise<void> {
+    if (!this.protector) return;
+    if (this.#migration) return this.#migration;
+    const migrate = async () => {
+      const table = this.#db.providerConfigs;
+      const snapshot = await table.toArray();
+      const legacy = snapshot.filter((row) => row.apiKey && row.keyProtection === undefined);
+      if (!legacy.length) return;
+      const protectedRows: ProviderConfigRecord[] = [];
+      for (const row of legacy) protectedRows.push({ ...row, ...await this.protectKey(row.apiKey) });
+      await this.#db.transaction("rw", table, async () => {
+        if (JSON.stringify(await table.toArray()) !== JSON.stringify(snapshot)) {
+          throw new SecretProtectionError("SECRET_ENCRYPT_FAILED");
+        }
+        await table.bulkPut(protectedRows);
+      });
+    };
+    const pending = migrate();
+    this.#migration = pending;
+    try { await pending; } finally { if (this.#migration === pending) this.#migration = null; }
+  }
+
+  private async migrateForMaskedRead(): Promise<SecretProtectionErrorCode | undefined> {
+    try {
+      await this.migratePlaintextKeys();
+      return undefined;
+    } catch (error) {
+      // Keep old rows recoverable when encryption is unavailable. The request
+      // channel remains strict; no failure path writes or sends plaintext.
+      return getSecretProtectionErrorCode(error) ?? "SECRET_ENCRYPT_FAILED";
+    }
   }
 
   /**
@@ -108,6 +203,7 @@ export class SecretsGateway {
    * preserved from the stored row when the input omits them.
    */
   async putProviderConfig(input: ProviderConfigInput): Promise<ProviderConfigMasked> {
+    const key = await this.protectKey(input.apiKey);
     const table = this.#db.providerConfigs;
     const record = await this.#db.transaction("rw", table, async () => {
       const existing = await table.get(input.id);
@@ -117,6 +213,7 @@ export class SecretsGateway {
       }
       const record: ProviderConfigRecord = {
         ...input,
+        ...key,
         capabilities: input.capabilities ?? existing?.capabilities,
         lastTestedAt:
           input.lastTestedAt !== undefined
@@ -143,6 +240,8 @@ export class SecretsGateway {
     id: string,
     patch: ProviderConfigUpdate,
   ): Promise<ProviderConfigMasked | undefined> {
+    // IPC must finish before opening the transaction; metadata never decrypts.
+    const key = patch.apiKey !== undefined ? await this.protectKey(patch.apiKey) : undefined;
     const table = this.#db.providerConfigs;
     const record = await this.#db.transaction("rw", table, async () => {
       const existing = await table.get(id);
@@ -156,7 +255,7 @@ export class SecretsGateway {
         ...(patch.displayName !== undefined ? { displayName: patch.displayName } : {}),
         ...(patch.baseUrl !== undefined ? { baseUrl: patch.baseUrl } : {}),
         ...(patch.model !== undefined ? { model: patch.model } : {}),
-        ...(patch.apiKey !== undefined ? { apiKey: patch.apiKey } : {}),
+        ...(key ? { ...key, keyProtection: key.keyProtection, apiKeyPreview: key.apiKeyPreview } : {}),
         ...(patch.isDefault !== undefined ? { isDefault: patch.isDefault } : {}),
         ...(patch.capabilities !== undefined ? { capabilities: patch.capabilities } : {}),
         ...(patch.lastTestedAt !== undefined ? { lastTestedAt: patch.lastTestedAt } : {}),
@@ -184,16 +283,18 @@ export class SecretsGateway {
 
   /** Masked read by id. The full key is never returned. */
   async getMasked(id: string): Promise<ProviderConfigMasked | undefined> {
+    const migrationError = await this.migrateForMaskedRead();
     const record = await this.#db.providerConfigs.get(id);
-    return record ? toMasked(record) : undefined;
+    return record ? toMasked(record, migrationError) : undefined;
   }
 
   /** Masked listing, optionally filtered by providerId. */
   async listMasked(providerId?: string): Promise<ProviderConfigMasked[]> {
+    const migrationError = await this.migrateForMaskedRead();
     const records = providerId
       ? await this.#db.providerConfigs.where("providerId").equals(providerId).toArray()
       : await this.#db.providerConfigs.toArray();
-    return records.map(toMasked);
+    return records.map((record) => toMasked(record, migrationError));
   }
 
   /**
@@ -205,8 +306,23 @@ export class SecretsGateway {
    * single deliberate exception that makes BYO-key requests possible.
    */
   async getApiKey(id: string): Promise<string | null> {
+    try { await this.migratePlaintextKeys(); } catch (error) { throw protectionFailure(error, "SECRET_ENCRYPT_FAILED"); }
     const record = await this.#db.providerConfigs.get(id);
-    return record && record.apiKey.length > 0 ? record.apiKey : null;
+    if (!record || !record.apiKey) return null;
+    if (record.keyProtection === undefined) {
+      // Re-read catches a concurrent legacy writer after the migration CAS.
+      if (this.protector) throw new SecretProtectionError("SECRET_ENCRYPT_FAILED");
+      return record.apiKey;
+    }
+    if (record.keyProtection !== 1) throw new SecretProtectionError("SECRET_DECRYPT_FAILED");
+    if (!this.protector) throw new SecretProtectionError("SECRET_PROTECTION_UNAVAILABLE");
+    try {
+      const key = await this.protector.unprotect(record.apiKey);
+      if (typeof key !== "string" || !key || key === record.apiKey) throw new SecretProtectionError("SECRET_DECRYPT_FAILED");
+      return key;
+    } catch (error) {
+      throw protectionFailure(error, "SECRET_DECRYPT_FAILED");
+    }
   }
 
   /** Deletes a provider config; returns whether a row was removed. */

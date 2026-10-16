@@ -19,6 +19,7 @@ import {
 import { CAPABILITY_LABELS, localDiagnosis } from "../_lib/connection-diagnostics";
 import { PROVIDER_PRESETS, getPreset, type ProviderPreset } from "../_lib/provider-presets";
 import { ApiServiceSection } from "./ApiServiceSection";
+import { isDesktopMode, desktopBridgeIsReady } from "../../_lib/desktop-bridge";
 import { ProviderConfigDialog, TestOutcomeView } from "./ProviderConfigDialog";
 
 function formatTime(iso: string): string {
@@ -37,6 +38,8 @@ export function SettingsClient() {
   const toast = useToast();
   const [configs, setConfigs] = useState<ProviderConfigMasked[] | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [desktop, setDesktop] = useState(false);
+  const [bridgeReady, setBridgeReady] = useState(false);
   const [editor, setEditor] = useState<{
     preset: ProviderPreset;
     config?: ProviderConfigMasked;
@@ -54,6 +57,8 @@ export function SettingsClient() {
   }, []);
 
   useEffect(() => {
+    setDesktop(isDesktopMode());
+    setBridgeReady(desktopBridgeIsReady());
     void reload();
   }, [reload]);
 
@@ -109,7 +114,17 @@ export function SettingsClient() {
         简历、JD、投递等全部非 AI 功能不受影响。
       </p>
 
-      <ApiServiceSection />
+      {desktop ? (
+        <section aria-label="API 服务" className="mt-8 rounded-[var(--radius)] border border-hairline bg-surface p-4">
+          <h2 className="text-lg font-medium">内置 API 服务</h2>
+          <p className="mt-2 text-sm text-ink-soft">
+            桌面版使用随应用启动的本机服务，API 地址固定为当前应用来源。原有网页覆盖地址不会生效。
+            {bridgeReady
+              ? " 新保存的 Key 经 Windows 系统保护后存入独立秘密库；业务简历数据未加密。"
+              : " 本机 Key 保护未就绪，无法保存新 Key；请重启应用。本地手工功能仍可使用。"}
+          </p>
+        </section>
+      ) : <ApiServiceSection />}
 
       <div className="mt-6 flex items-center gap-3">
         <button
@@ -225,6 +240,11 @@ export function SettingsClient() {
               {outcomes[config.id] ? (
                 <div className="mt-3">
                   <TestOutcomeView outcome={outcomes[config.id]!} />
+                </div>
+              ) : null}
+              {config.keyProtectionError ? (
+                <div className="mt-3">
+                  <TestOutcomeView outcome={{ status: "failed", diagnosis: localDiagnosis(config.keyProtectionError) }} />
                 </div>
               ) : null}
             </li>

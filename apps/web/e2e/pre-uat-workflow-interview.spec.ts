@@ -229,28 +229,21 @@ test("T21a: Web trust-boundary probe for a schema-valid unsupported report", asy
   expect(capturedEvents.map(({ type }) => type)).toEqual(["started", "progress", "partial", "completed"]);
   expect(capturedEvents.map(({ sequence }) => sequence)).toEqual([0, 1, 2, 3]);
   expect(capturedEvents.every(({ requestId }) => requestId === response.headers()["x-request-id"])).toBe(true);
-  // This route deliberately bypasses M4: report exposure is a Web defense-depth observation,
-  // not evidence that the real API chain permits this report.
+  // The injected completed is schema/protocol/request-identity valid. A domain
+  // rejection after sequence 3 therefore proves Web semantic validation.
+  await expect(page.getByText("AI 解析结果结构无效").last()).toBeVisible();
   const stored = await readInterviewSessions(page);
   const syntheticSession = stored.find((session) => session.jdId === JD_ID && session.resumeId === RESUME_ID);
   const taskStates = await readInterviewTaskStates(page);
   const api12Tasks = taskStates.filter((row) => (row.payload as { task?: { capability?: string } } | undefined)?.task?.capability === "API-12");
   expect(syntheticSession).toBeTruthy();
-  expect(syntheticSession?.status).toBe("completed");
-  const committedReport = syntheticSession?.report as {
-    strengths?: string[];
-    actions?: string[];
-    overallScores?: { score: number }[];
-  } | null;
-  expect(committedReport?.strengths).toContain("曾独立主导千人级交易系统上线并降低故障率 99%（合成虚构陈述）");
-  expect(committedReport?.actions).toContain("保证你拿到 offer");
-  expect(committedReport?.overallScores?.every(({ score }) => score === 100)).toBe(true);
-  expect(api12Tasks.at(-1)?.status).toBe("committed");
-  expect((api12Tasks.at(-1)?.payload as { task?: { error?: unknown } } | undefined)?.task?.error ?? null).toBeNull();
+  expect(syntheticSession?.status).toBe("active");
+  expect(syntheticSession?.report).toBeNull();
+  expect(api12Tasks.at(-1)?.status).toBe("failed");
+  expect((api12Tasks.at(-1)?.payload as { task?: { lastSequence?: number; error?: { code?: string } } } | undefined)?.task).toMatchObject({ lastSequence: 3, error: { code: "PARSE_AI_OUTPUT_INVALID" } });
   expect(pageErrors).toEqual([]);
   const reportView = runner.getByRole("region", { name: "面试报告" });
-  await expect(reportView).toBeVisible({ timeout: 10000 });
-  test.fail(true, "已登记的绕过 M4 Web 纵深缺口");
+  await expect(reportView).toHaveCount(0);
   await expect(reportView.getByText("曾独立主导千人级交易系统上线并降低故障率 99%（合成虚构陈述）")).toHaveCount(0);
   await expect(reportView.getByText("保证你拿到 offer")).toHaveCount(0);
   await expect(reportView.getByText("100", { exact: true })).toHaveCount(0);

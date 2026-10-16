@@ -366,13 +366,16 @@ export function createContractClient(options: ContractClientOptions): ContractCl
     requestOptions?: StreamRequestOptions<TEvent, TPartial, TResult>,
   ): Promise<TResult> {
     assertValid(op.requestSchemaTitle, body);
+    const headers = await buildHeaders(true, { "Content-Type": "application/json", Accept: "text/event-stream" });
+    // Mock headers cannot rebind this operation to another request, even by
+    // using a different header casing. Keep the exact sent identity locally.
+    for (const name of Object.keys(headers)) if (name.toLowerCase() === "x-request-id") delete headers[name];
+    const requestId = randomRequestId();
+    headers["X-Request-Id"] = requestId;
     const response = await fetchImpl(`${baseUrl}${op.path}`, {
       method: "POST",
       // Every streaming operation is an AI route that requires the BYO key.
-      headers: await buildHeaders(true, {
-        "Content-Type": "application/json",
-        Accept: "text/event-stream",
-      }),
+      headers,
       body: JSON.stringify(body),
       signal: requestOptions?.signal ?? null,
     });
@@ -382,6 +385,8 @@ export function createContractClient(options: ContractClientOptions): ContractCl
       response,
       eventSchemaTitle: op.eventSchemaTitle,
       resultSchemaTitle: op.resultSchemaTitle,
+      expectedRequestId: requestId,
+      expectedCapability: op.eventSchemaTitle.replace(/API(\d+)StreamEvent/u, "API-$1"),
       ...(requestOptions?.signal ? { signal: requestOptions.signal } : {}),
       ...(requestOptions?.callbacks ? { callbacks: requestOptions.callbacks } : {}),
     });

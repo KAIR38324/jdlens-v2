@@ -60,10 +60,13 @@ function harness(script: "completed" | "incomplete" | "failed" = "completed") {
     .trim().split(/\r?\n/).map((line) => JSON.parse(line) as API08StreamEvent)
     .filter((event) => script !== "incomplete" || event.type !== "completed");
   for (const event of events) expect(validateSchema("API08StreamEvent", event).valid).toBe(true);
-  const actual = createContractClient({ baseUrl: "http://synthetic.example.invalid", fetchImpl: async () => new Response(
-    events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(""),
-    { headers: { "Content-Type": "text/event-stream", "X-Contract-Version": "2.0.0" } },
-  ) });
+  const actual = createContractClient({ baseUrl: "http://synthetic.example.invalid", fetchImpl: async (_url, init) => {
+    const requestId = new Headers(init?.headers).get("X-Request-Id")!;
+    return new Response(
+      events.map((event) => `data: ${JSON.stringify({ ...event, requestId })}\n\n`).join(""),
+      { headers: { "Content-Type": "text/event-stream", "X-Contract-Version": "2.0.0", "X-Request-Id": requestId } },
+    );
+  } });
   const client = { ...actual, rewriteResume: async (...args: Parameters<typeof actual.rewriteResume>) => {
     try { return await actual.rewriteResume(...args); } finally { returned.resolve(); }
   } };
