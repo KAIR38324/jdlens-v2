@@ -17,7 +17,10 @@
     "contracts:check": "pnpm --filter @jdlens/contracts run check",
     "check": "pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run test:contract && pnpm run build",
     "mock": "pnpm --filter @jdlens/mock-server run start",
-    "dev": "turbo run dev"
+    "dev": "turbo run dev",
+    "desktop:build": "pnpm --filter @jdlens/desktop run build",
+    "desktop:package": "pnpm --filter @jdlens/desktop run package",
+    "desktop:smoke": "pnpm --filter @jdlens/desktop run smoke"
   },
   "devDependencies": {
     "eslint": "^9.30.0",
@@ -26,8 +29,12 @@
     "typescript-eslint": "^8.35.0"
   },
   "pnpm": {
+    "patchedDependencies": {
+      "pdfjs-dist@5.4.149": "apps/desktop/patches/pdfjs-dist-5.4.149.patch"
+    },
     "onlyBuiltDependencies": [
-      "esbuild"
+      "esbuild",
+      "electron"
     ],
     "overrides": {
       "playwright-core": "1.59.0",

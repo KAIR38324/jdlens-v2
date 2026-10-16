@@ -1,0 +1,41 @@
+appId: io.jdlens.desktop
+productName: JDLens
+electronVersion: 44.8.0
+asar: true
+npmRebuild: false
+forceCodeSigning: false
+directories:
+  output: release
+files:
+  - dist/main.cjs
+  - dist/preload.cjs
+  - dist/web-service.mjs
+  - dist/gateway-service.mjs
+  - package.json
+extraResources:
+  - from: resources/runtime
+    to: runtime
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+win:
+  icon: resources/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: JDLens-${version}-${arch}-Setup.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  packElevateHelper: false
+  runAfterFinish: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+  createDesktopShortcut: true
+  differentialPackage: false
+publish: null

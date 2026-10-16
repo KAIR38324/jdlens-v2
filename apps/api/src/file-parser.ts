@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { basename } from "node:path";
+import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
+import { basename, dirname, join } from "node:path";
 import { Readable } from "node:stream";
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRef, PDFStream, type PDFObject } from "pdf-lib";
 import yauzl, { type Entry, type ZipFile } from "yauzl";
@@ -7,6 +9,16 @@ import { SaxesParser } from "saxes";
 import { ApiError } from "./errors.js";
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+/** PDF.js Node factories read these local paths; never fall back to a CDN. */
+export function pdfResourceOptions(root = dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json"))): {
+  cMapUrl: string; cMapPacked: true; standardFontDataUrl: string; wasmUrl: string;
+} {
+  for (const asset of ["cmaps", "standard_fonts/LiberationSans-Regular.ttf", "wasm", "legacy/build/pdf.worker.mjs"]) {
+    if (!existsSync(join(root, asset))) throw new ApiError("PARSE_FILE_CORRUPT");
+  }
+  const directory = (name: string): string => `${join(root, name).replace(/\\/gu, "/")}/`;
+  return { cMapUrl: directory("cmaps"), cMapPacked: true, standardFontDataUrl: directory("standard_fonts"), wasmUrl: directory("wasm") };
+}
 const DOCX_MAX_ENTRIES = 2_048;
 const DOCX_MAX_ENTRY_BYTES = 16 * 1024 * 1024;
 const DOCX_MAX_TOTAL_BYTES = 32 * 1024 * 1024;
@@ -197,6 +209,7 @@ async function parsePdf(input: ResumeFileInput): Promise<unknown> {
     const graph = await scanPdfObjectGraph(input.bytes, input.signal);
     const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
     const task = pdfjs.getDocument({
+      ...pdfResourceOptions(),
       data: new Uint8Array(input.bytes), isEvalSupported: false, disableFontFace: true,
       useWorkerFetch: false, disableAutoFetch: true, disableStream: true,
     });
