@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-16。当前阶段：**Windows 桌面版及首次发布准备，转交用户新窗口**。这是动态唯一入口；旧逐次记录已全文归档（仅统一 LF 换行，原物理副本另存本地），不能用其中旧 OPEN/待执行句子替代本页现状。
+更新：2026-10-16。当前阶段：**新窗口 /root 已接任 Windows 桌面版及首次发布收尾，D0 资源与方案验证进行中**。这是动态唯一入口；旧逐次记录已全文归档（仅统一 LF 换行，原物理副本另存本地），不能用其中旧 OPEN/待执行句子替代本页现状。
 
 ## 0. 当前结论和唯一下一动作
 
@@ -15,6 +15,12 @@
 - 两份待创建计划：docs/plans/2026-10-16-windows-desktop-design.md、2026-10-16-windows-desktop-implementation.md。
 
 ## 1. 权威、权限和职责
+
+### 2026-10-16 新窗口接管实核
+
+用户明确指派本窗口 /root 接任桌面版与首发收尾负责人，自主计划、开发、独立复审和验收；推送及正式发布前确认。已完整恢复 AGENTS/主持手册/本页/桌面交接/首发清单。现场 main 为 e55b76a791f24d0e93827c5aac0fd5b5007d7820，clean；origin/main 经 ls-remote 为 b415a1dc8966cd9d3855f76db461769c6fcb2ae8，本地仅领先两次主持文档提交。全部 60 棵注册树已逐 HEAD/branch/status 核对，只有下列原三棵历史脏树，内容与交接一致。冻结 contracts tree 仍为 a289d77a3dae28e11ba0c3f4c4360fe66dbdf728。原件 temp/windows-desktop-recovery-2026-10-16.json。
+
+认领已有 codex/windows-desktop 树作为桌面作者独占树，不重复创建。当前并行三个只读调查：desktop_resource_probe（资源/启动闭集）、sse_release_probe（有限首发 SSE 风险）、desktop_secrets_probe（Key 保护适配）；尚无生产写操作、安装、桌面测试或完成结论。下一动作是完成必读产品资料和短程资源验证，提交两份计划，再分树实施；本地提交/独立复审后合并已授权，push/tag/Release/公开/部署/付费仍未授权。
 
 - PRD > 获批决策 > 冻结契约 > TRD > 验证实现 > 本页 > 聊天摘要。实施读 PRD/相关 TRD/M0，集成另读完整主持手册。禁止参考旧 C:/Users/KAIR/Desktop/JDLENS。
 - 主持角色跨压缩/长暂停持续；恢复核 main、worktree list、branch-vv、remote 与每树 HEAD/branch/status。未提交为进行中，作者交付为候选。
