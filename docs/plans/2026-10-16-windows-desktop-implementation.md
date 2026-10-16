@@ -103,6 +103,7 @@ else proxyToOwnedNext(req, res);
 API只import此compiled subpath并声明workspace运行依赖，不改domain tsconfig/rootDir/build；Web提交前用同一validator。未知事实strengths等红例失败闭合，合法fixture不回归。
 3. SSE必须started首帧、合法递增sequence、能力与本请求/响应头requestId一致、唯一终态；错误/缺失终态拒绝并取消reader。Mock回放仅在运行时绑定本次requestId，不改冻结fixture。
 4. T21a去掉expected-failure后原防线断言转普通成功。API13专用client仅注入runtime现有`reportingFetch`，保留固定捕获Key和重试隔离。
+   主持同日批准的有限测试前置补充：`apps/web/e2e/m4-interview.spec.ts` 原成功控制使用随机turnId/partial请求却回放固定API12 fixture身份，接入同一事实校验后会成为非法控制。仅在本E2E route helper按真实input.partial和原quote逐字匹配的实际回答绑定turnId/evidence身份，保留原文案、分数、事实及全部业务断言；无法匹配则不伪造成功。Mock生产回放不因此扩展语义变换，仍只绑定本次requestId。`m1-flow`既有SSE拦截仅修实际requestId身份前置。
 5. `pnpm --filter @jdlens/domain run build`先于API NodeNext/direct build；相关client/domain/mock/API/Web门禁与原sentinel/UI直接回归通过。SSE作者不改锁，由桌面owner串行更新并重验deploy内domain dist两文件和package.json。Commit `fix: reject mismatched streams and unsafe interview reports`；STOP候选。
 
 ## Task 7（D4/R01–04/R06）：安装包、真实UI与升级演练
