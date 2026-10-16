@@ -88,12 +88,15 @@ export async function runDesktop(options: Options): Promise<void> {
         });
         owner.once('destroyed', () => ipcMain.removeHandler(channel));
     }
-    await window.loadURL(page('STARTING', options.version));
-    window.show();
     let failureShown = false;
+    let preloadFailed = false, enteringWorkbench = false;
     const fail = async (code: string) => { if (failureShown || quitting)
         return; failureShown = true; await stop(); if (window && !window.isDestroyed())
-        await window.loadURL(page(code, options.version)); };
+        { await window.loadURL(page(code, options.version)); window.show(); } };
+    owner.on('preload-error', () => {
+        preloadFailed = true;
+        if (enteringWorkbench) { owner.stop(); void fail('DESKTOP_PRELOAD_FAILED'); }
+    });
     const fork = (name: string) => {
         const child = utilityProcess.fork(join(options.codeRoot, `${name}-service.mjs`), [], { env: serviceEnvironment(process.env), cwd: options.runtimeRoot, stdio: 'pipe', serviceName: `JDLens ${name}` });
         children.push(child);
@@ -104,6 +107,13 @@ export async function runDesktop(options: Options): Promise<void> {
         return child;
     };
     try {
+        if (!existsSync(join(options.codeRoot, 'preload.cjs')))
+            throw Error('DESKTOP_PRELOAD_FAILED');
+        await window.loadURL(page('STARTING', options.version));
+        window.show();
+        const bridgeReady = await owner.executeJavaScript(`(() => { const b = globalThis.jdlensDesktop; return !!b && typeof b === 'object' && Object.keys(b).sort().join(',') === 'protect,unprotect,version' && b.version === 1 && typeof b.protect === 'function' && typeof b.unprotect === 'function'; })()`);
+        if (preloadFailed || bridgeReady !== true)
+            throw Error('DESKTOP_PRELOAD_FAILED');
         for (const file of ['web/apps/web/server.js', 'api/apps/api/dist/app.js', 'web/apps/web/public/fonts/pdf/metrics.json'])
             if (!existsSync(join(options.runtimeRoot, file)))
                 throw Error('DESKTOP_RESOURCES_MISSING');
@@ -125,10 +135,13 @@ export async function runDesktop(options: Options): Promise<void> {
         }
         if (stopping)
             throw Error('DESKTOP_SERVICE_EXITED');
+        enteringWorkbench = true;
         await window.loadURL(`${ORIGIN}/app`);
+        if (preloadFailed)
+            throw Error('DESKTOP_PRELOAD_FAILED');
     }
     catch (error) {
-        const allowed = ['DESKTOP_PORT_IN_USE', 'DESKTOP_RESOURCES_MISSING', 'DESKTOP_START_TIMEOUT', 'DESKTOP_SERVICE_EXITED'];
+        const allowed = ['DESKTOP_PORT_IN_USE', 'DESKTOP_RESOURCES_MISSING', 'DESKTOP_START_TIMEOUT', 'DESKTOP_SERVICE_EXITED', 'DESKTOP_PRELOAD_FAILED'];
         const code = error instanceof Error && allowed.includes(error.message) ? error.message : 'DESKTOP_START_FAILED';
         await fail(code);
     }
