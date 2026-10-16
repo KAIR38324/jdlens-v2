@@ -148,6 +148,10 @@ R01作者以原installed API import ERR_MODULE_NOT_FOUND和正常/UNC stat均ENO
 
 fresh候选独立清单核另捕获**R05-A07阻断**：@jdlens/domain package存在，`dist/packages/domain/src/interview-report.js`和`interview-report-facts.js`两运行文件被generic src裁剪遗漏。已批准desktop owner仅在stage精确补两JS并增加stage/packaged强断言与真实ESM入口验证，不能泛保源码；package成功后自动跑静态smoke再写最终SHA。当前546探索包保留原红、不得安装/交付。QA已收到只在当前命令安全边界停后续链、保持6bafe不变并保全结果的通知，待小fix更新后完成真正稳定头完整门禁；尚未确认其当前执行阶段，不把未完成根门禁说成通过。
 
+A07有限修复9f94a049cfd3c0c7f3d60f1322e596de0c346d51已clean交付（父546，五文件79+/2-），主持与独立QA均全文审无新增A/B：精确两JS最终落点、实际ESM import条件/固定解析目标、禁TS剥离、冻结合法/虚构事实正负控制、stage+packaged共用guard、写SHA前自动smoke；作者缺文件/空文件/require-only负例与桌面14/2五gate均0。546失败Setup SHA4e0290dbf0cfb270b06f42fb1af117bc074e351e5ee0f719613da1c26014134f封存为失败探索，不用于安装。
+
+旧review 6bafe在contracts命令结束安全停止：frozen0/17.946秒、contracts0/27项/120.623秒；后续check/browser/normal从未开始。clean守卫主动停止的shell1为方法暂停，不是产品红，原件combined/method-stop-*保留。主持在QA明确safe窗口合9f94，当前稳定review **d1e06498d2b093d9d479f2c74228b6deb0a81d3a** clean/a289；新attempt temp/windows-desktop-review/combined-d1e06498已启动完整串行冻结/契约/无缓存check/原245browser/normalbuild，期间不得更新HEAD。桌面作者稳定9f94并行重新fresh默认package/自动静态smoke/原安装目标路径预算及独立port0 Provider DI，不安装/启动。尚无新包成功与实际安装接受，R01仍OPEN。
+
 ## 2. 实时 Git 核验（交接文档写入前）
 
 | 项目 | 核验值 |
