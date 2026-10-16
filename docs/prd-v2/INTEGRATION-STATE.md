@@ -73,6 +73,14 @@ SSE最终作者交付a12f888db30dad95c759e4e99c642d1539c6b95c clean/STOP，仅�
 
 正式EXE隔离准备：APPDATA环境变量不改变Electron Windows appData实际路径（作者无窗helper已核），主持现场默认Roaming/JDLens不存在。原样安装UI由主持独占，启动前再次核不存在才建立本轮junction→唯一Temp合成profile，结束验证目标后仅移除自建link、保留Temp；若已存在则停止此隔离策略，不读取/替换已有用户资料。当前尚未创建link/启动正式UI。主仓已从冻结原2.0合成fixture逐checksum/文件hash生成迁移ZIP（3737bytes，SHA256 1757b81164aa01639f3123daee4dac856d54f9d707fbf99c964f2403c365d1d1），原件temp/windows-desktop-host-review，未碰用户业务数据。
 
+### 桌面运行独立实测与D2候选收口
+
+主持对精确710d142的12个提交源码另行esbuild、独立Temp codeRoot/profile、不可变外置ONmKV2物化runtime，用真实Electron运行10组最终native0：缺/throw/畸形preload均0工作台/0本app fork；实际safeStorage往返、同profile重启解密、sandbox/contextIsolation/webSecurity开且Node关；无/错session、错Host/Origin403，有效请求200，内部Next API404；同origin非owner和owner错origin IPC拒绝；实际new-window事件进入默认取消/单一确认流程、未经确认/取消0外开/确认1 stub外开；退出gateway关闭。外链dialog choice与shell是测试stub，不冒称真实原生dialog操作/外部浏览器。R08/R09运行源码有限返修独立复核关闭，原样fuses包仍后置。原件temp/windows-desktop-host-review/electron-independent-{receipt.json,log}。两个测具错误红原样保留（Chromium Network Service误计app utility；第二Window未显式preload），仅修测具后绿，生产无改。结束实核31873零监听，已归还作者。
+
+D2物化候选4e8749483a48fb6bb1ea88d3332f4b5547083569，8个desktop文件；API适配独立710d142。主持完整读D2 diff，许可R13-A03已补canonical根/Next嵌套/PDF字体/Noto，作者114components/5513payload文件/137916942bytes/0links、fullhash/五门禁0（desktop9单元+2contract），迁移目录Next/API七组0。主持独立manifest逐hash/size、walk已匹配，运行后副本另有12个Next route-cache文件；集合红保留且披露为运行生成，不是漏打包，最终包须新stage且做只读程序目录验收。作者正修serialized Next配置三处原开发路径（小commit待交），另探索NSIS fuses验证0但packaged runtime fullhash gate1、差异正在定位；探索包不能称接受/可试用。
+
+Key测具稳定新SHA647e9ddaf4ab189ebc69df6960b42126399015df clean，第二次根check lint9/typecheck16/test17零cache通过（Web681/local-data233），后两phase继续；生产73776d9不变，仍待全链和报告后合入。SSE35件作者artifact含9trace已由主持逐size/SHA核0差异，收据temp/windows-desktop-host-review/sse-author-artifacts-verified.json；等待下一轮独立Web语义mutation。
+
 现场 gh repo view 确认 PRIVATE，gh release list 原生 0 返回 []；定向端口 3100/3103/4010/4012/31873 无监听（仅当时快照）。安全报告 private-vulnerability-reporting API 返回404，不能据此宣称公开报告渠道可用；首发资料须诚实记录并在最终发布审批集中解决联系人/渠道。主线 2fb105c 上冻结 contracts check 原生0：27项测试通过，旧107Schema/118fixtures、新127Schema/19fixtures、旧327hash与正式2.0baseline兼容比较通过，结束main clean/contracts tree仍a289d77。该结果只是本轮契约基线，不是桌面接受。Key树作者准备基线：冻结安装0、secrets13/13、settings20/20，未改源码或锁；尚待D0计划后实施。
 
 - PRD > 获批决策 > 冻结契约 > TRD > 验证实现 > 本页 > 聊天摘要。实施读 PRD/相关 TRD/M0，集成另读完整主持手册。禁止参考旧 C:/Users/KAIR/Desktop/JDLENS。
