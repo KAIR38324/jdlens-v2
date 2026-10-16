@@ -7,6 +7,7 @@ import { dirname, join, relative, resolve, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { materializePackages, copyRuntimeTree, isLicenseFile, relocateStandaloneConfiguration } from '../dist/package-copy.mjs';
+import { DOMAIN_RUNTIME_FILES, verifyDomainRuntime } from './verify-domain-runtime.mjs';
 const desktop=resolve(dirname(fileURLToPath(import.meta.url)),'..'),repo=resolve(desktop,'../..');
 const stage=join(desktop,'resources/runtime');
 const cleanEnvironment={...process.env,NODE_ENV:'production'};
@@ -52,14 +53,17 @@ const apiRoots=[];
 for(const name of Object.keys(manifest.dependencies)){
   if(name==='@jdlens/contract-client')continue; // compiled API references are type-only
   if(name==='@jdlens/domain'){
-    const subset=join(stage,'.domain-payload');await mkdir(join(subset,'dist/packages/domain/src'),{recursive:true});
+    const subset=join(stage,'.domain-payload');await mkdir(subset,{recursive:true});
     await cp(join(repo,'packages/domain/package.json'),join(subset,'package.json'));
-    for(const file of ['interview-report.js','interview-report-facts.js'])await cp(join(repo,'packages/domain/dist/packages/domain/src',file),join(subset,'dist/packages/domain/src',file));
     apiRoots.push({name,source:subset});continue;
   }
   apiRoots.push({name,source:dirname(apiRequire.resolve(`${name}/package.json`))});
 }
 await materializePackages(apiRoots,join(apiTarget,'node_modules'));
+// The compiled subpath includes a directory named src. Allow only these two
+// built JS files rather than weakening the generic source-directory exclusion.
+for(const file of DOMAIN_RUNTIME_FILES){const target=join(apiTarget,'node_modules/@jdlens/domain',file);await mkdir(dirname(target),{recursive:true});await cp(join(repo,'packages/domain',file),target);}
+await verifyDomainRuntime(apiTarget);
 if(existsSync(join(stage,'.domain-payload')))await rm(join(stage,'.domain-payload'),{recursive:true,force:true});
 for(const number of ['04','06','07','08','09','10','11','12'])for(const file of ['system.md','rules.zh-CN.md','rules.en-US.md','examples.json','provider-overrides.json']){
   const path=`apps/api/prompts/api${number}/2.0.0-prompt.1/${file}`;await mkdir(dirname(join(stage,'api',path)),{recursive:true});await cp(join(repo,path),join(stage,'api',path));

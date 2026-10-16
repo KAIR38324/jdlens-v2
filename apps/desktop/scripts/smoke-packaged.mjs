@@ -6,6 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { verifyRuntime } from '../dist/resources.mjs';
 import { verifyFuses } from './verify-fuses.mjs';
+import { verifyDomainRuntime } from './verify-domain-runtime.mjs';
 
 // This gate inspects the unchanged production payload. Actual installed UI and
 // upgrade acceptance are separate Windows runs, never inferred from this gate.
@@ -28,6 +29,7 @@ for (const file of allowed) if (file !== '/dist') assert.ok(asar.extractFile(arc
 for (const file of ['LICENSE.electron.txt', 'LICENSES.chromium.html']) assert.ok((await lstat(join(application, file))).size > 0);
 const runtime = join(application, 'resources/runtime');
 await verifyRuntime(runtime, expected.version, true);
+await verifyDomainRuntime(join(runtime, 'api/apps/api'));
 const notices = await readFile(join(runtime, 'THIRD-PARTY-NOTICES.txt'), 'utf8');
 for (const file of ['next/LICENSE.md', 'react/LICENSE', 'react-dom/LICENSE', 'styled-jsx/license.md', '@swc/helpers/LICENSE']) assert.ok(notices.toLowerCase().includes(`web/node_modules/${file}`.toLowerCase()), `Missing production license: ${file}`);
 assert.ok(notices.includes('LICENSE_FOXIT'), 'Missing PDF.js standard font license');

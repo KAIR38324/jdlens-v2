@@ -24,6 +24,7 @@ await writeFile(join(desktop,'resources/icon.ico'),Buffer.concat([header,...imag
 const cli=ownRequire.resolve('electron-builder/cli.js');
 const result=spawnSync(process.execPath,[cli,'--config',join(desktop,'electron-builder.yml'),'--win','--x64','--publish','never'],{cwd:desktop,stdio:'inherit',env:environment});
 if(result.status!==0)process.exit(result.status??1);
+node('smoke-packaged.mjs',['--verify-only']);
 const fuses=await verifyFuses(join(desktop,'release/win-unpacked/JDLens.exe'));
 const sums=[];
 for(const file of await readdir(join(desktop,'release'))){if(!file.endsWith('.exe'))continue;const bytes=await readFile(join(desktop,'release',file));sums.push(`${createHash('sha256').update(bytes).digest('hex')}  ${file}`);}
