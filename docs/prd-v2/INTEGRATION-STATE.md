@@ -45,6 +45,14 @@ D0最终外置资源探针原生0、7组：Next UI/static/三字体200，内部A
 
 SSE原T21a红已在6fe4000真实浏览器复现：Schema/实际请求身份/四帧序列均合法后仍session completed/task committed，旧负断言失败；native0仅因旧expected-failure，不作产品通过。原件SSE树temp/windows-release-sse/t21a-original及baseline浏览器log。主仓实施计划500e2f1补充有限m4-interview成功控制身份修正，旧断言/事实/预算保留。Key作者当前报告local-data223、Web672全测试原生0，normal build尚收尾；仍未提交候选，不当作接受。
 
+### 当前 Key 候选进入独立复审
+
+Key作者已提交73776d975fdb658f85f023f241dc3b7afc18d6cd，clean并STOP；13文件仅Task5分配域，冻结contracts a289保持，rootlock/API/domain/client/SSE/STATE零diff。作者local-data lint/typecheck/test223/build、Web lint/typecheck/test672/normal build均0；两包无test:contract脚本记N/A。作者原件Key树temp/desktop-key/{candidate.json,gates-receipt.json,DELIVERY.md,*log}，不是独立结论。
+
+主持仅为审阅在独立review树合入精确Key候选，review HEAD d7644532234869aee7415b0fdef177fe5d22fc96，clean；main尚未合任何桌面/Key/SSE生产。desktop_independent_qa已获正式首轮规格/质量审与独立负例/无缓存根门禁任务，唯一写域其自有tests/report，不能修生产/作者tests或自判PASS。真实DPAPI/IPC/packaged profile/安装升级后置组合验收，完全无bridge保留Web兼容故桌面main必须证明preload缺失启动失败，防落明文路径。
+
+桌面作者继续D2物化/PDF/安装及R08-A01独立commit修复，未授权合Key/SSE；原样正式EXE不能为测试关闭fuses/SSRF或混入debug/mock开关。合成Provider测试harness与原样安装验证明确分开，真实付费Provider仍NOT RUN。原样安装核心UI将由主持/QA尝试无TCP调试端口自动化，未执行不能称通过。SSE新增有限授权：仅qa1-a09-rewrite-completion.test.ts的fetch stub绑定实际requestId，原四条断言保持，match生产零改；同树生成/消费者并行曾导致暂缺生成JSON，已要求串行重跑并保留原失败日志，不以改测试规避。
+
 现场 gh repo view 确认 PRIVATE，gh release list 原生 0 返回 []；定向端口 3100/3103/4010/4012/31873 无监听（仅当时快照）。安全报告 private-vulnerability-reporting API 返回404，不能据此宣称公开报告渠道可用；首发资料须诚实记录并在最终发布审批集中解决联系人/渠道。主线 2fb105c 上冻结 contracts check 原生0：27项测试通过，旧107Schema/118fixtures、新127Schema/19fixtures、旧327hash与正式2.0baseline兼容比较通过，结束main clean/contracts tree仍a289d77。该结果只是本轮契约基线，不是桌面接受。Key树作者准备基线：冻结安装0、secrets13/13、settings20/20，未改源码或锁；尚待D0计划后实施。
 
 - PRD > 获批决策 > 冻结契约 > TRD > 验证实现 > 本页 > 聊天摘要。实施读 PRD/相关 TRD/M0，集成另读完整主持手册。禁止参考旧 C:/Users/KAIR/Desktop/JDLENS。
