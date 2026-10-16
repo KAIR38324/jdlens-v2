@@ -21,6 +21,14 @@
 - Next/React 与 Next 内嵌 compiled 模块：canonical 包许可与嵌套许可都要保留，不能因 standalone tracing 没复制根 LICENSE 就视作无需许可。
 - 原生 canvas、Windows 架构依赖及 Electron/Chromium：按实际安装包的依赖/资源和自带许可核对，不能用开发工具自身许可替代运行时许可。
 
+## PDF.js 本地修改声明
+
+随包 `pdfjs-dist@5.4.149` 包含 JDLens 修改，仍保留上游版权与 Apache 2.0 许可。根 `pnpm.patchedDependencies` 与锁文件固定补丁源 `apps/desktop/patches/pdfjs-dist-5.4.149.patch`，修改说明位于 `apps/desktop/patches/README.md`。补丁只在 `legacy/build/pdf.mjs` 与 `legacy/build/pdf.worker.mjs` 两处 Node 环境判别中额外允许 Electron `process.type === "utility"`；renderer 与 NW.js 继续排除，两份修改文件均有变更注释。
+
+在安装目录的 `resources/runtime/api/apps/api/node_modules/pdfjs-dist/` 查看 `NOTICE.jdlens` 与原补丁 `JDLENS-ELECTRON-UTILITY.patch`。声明同时进入 runtime 的 `THIRD-PARTY-NOTICES.txt`；`components.json` 的 PDF.js 项标记 `modified: true`，并提供 `patch.path` 与 `patch.sha256`。资源清单核对修改后的模块、补丁与声明，最终哈希以该精确包的实际清单为准。
+
+这是对已落地修改及归因入口的说明；作者的 Electron 解析红绿不代替 R05 的独立接受、最终安装 UI 或完整资源复验。
+
 ## 首发核对
 
 对最终包重新生成组件/资源/许可清单，核产品版本、列出的 SHA256 和实际文件，检查完整声明而非只检查许可证文件数量。安装路径移动后应仍能查看这些声明，包内不得带开发目录链接、真实资料、Key、`.env`、测试种子或本地视频。
