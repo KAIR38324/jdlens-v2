@@ -67,6 +67,12 @@ SSE作者已有分域提交，API167/契约98、client64、mock72、domain301、
 
 D2预审登记R13-A03（进行中）：当前物化Next pruned payload遗漏next/react/react-dom/styled-jsx/@swc/helpers的适用许可证，主持实际路径核均不存在，聚合notices也因此不完整；components含benchmark/benchmarks开发目录。已交桌面owner有限修复canonical许可补齐/编译内第三方许可/开发资源剔除及红绿收据，未关闭不接受D2。主持生产锁审计：npmmirror无audit endpoint失败保留；显式npm官方registry再跑原生0，173生产依赖、0已知漏洞，原件主仓temp/windows-desktop-host-review/production-audit.{json,stderr.log}。此审计不覆盖Electron/Chromium二进制公告或取代最终制品检查。
 
+Key独立首次根check于86215d4原生1：lint9/9、typecheck16/16零cache通过，test阶段仅QA新增runtime测试动态import/真DB测具初始化在全仓负载下超5000ms，旧680项未失败；不能称根门禁通过，后两阶段未执行。授权QA仅将初始化移至setup hook，保留默认预算/全部原断言/红log，提交新稳定SHA重跑；未发现新的生产缺陷。
+
+SSE最终作者交付a12f888db30dad95c759e4e99c642d1539c6b95c clean/STOP，仅比受测f432b068多作者报告WINDOWS-RELEASE-SSE-DELIVERY.md，35件原件摘要与9trace在SSE树temp/windows-release-sse/author-delivery-receipt.json；3100/4010无监听。Task8已授权原Key作者在原Key树73776d9之后单独做文案/docs/VERSIONING/最小Windows workflow；禁止写Key生产/main/STATE/安装接受/最终RC/根锁。保持alpha.0、private/未签名/尚未发布状态，安全报告渠道待用户集中决定，不编邮箱或假称Advisory已可用。
+
+正式EXE隔离准备：APPDATA环境变量不改变Electron Windows appData实际路径（作者无窗helper已核），主持现场默认Roaming/JDLens不存在。原样安装UI由主持独占，启动前再次核不存在才建立本轮junction→唯一Temp合成profile，结束验证目标后仅移除自建link、保留Temp；若已存在则停止此隔离策略，不读取/替换已有用户资料。当前尚未创建link/启动正式UI。主仓已从冻结原2.0合成fixture逐checksum/文件hash生成迁移ZIP（3737bytes，SHA256 1757b81164aa01639f3123daee4dac856d54f9d707fbf99c964f2403c365d1d1），原件temp/windows-desktop-host-review，未碰用户业务数据。
+
 现场 gh repo view 确认 PRIVATE，gh release list 原生 0 返回 []；定向端口 3100/3103/4010/4012/31873 无监听（仅当时快照）。安全报告 private-vulnerability-reporting API 返回404，不能据此宣称公开报告渠道可用；首发资料须诚实记录并在最终发布审批集中解决联系人/渠道。主线 2fb105c 上冻结 contracts check 原生0：27项测试通过，旧107Schema/118fixtures、新127Schema/19fixtures、旧327hash与正式2.0baseline兼容比较通过，结束main clean/contracts tree仍a289d77。该结果只是本轮契约基线，不是桌面接受。Key树作者准备基线：冻结安装0、secrets13/13、settings20/20，未改源码或锁；尚待D0计划后实施。
 
 - PRD > 获批决策 > 冻结契约 > TRD > 验证实现 > 本页 > 聊天摘要。实施读 PRD/相关 TRD/M0，集成另读完整主持手册。禁止参考旧 C:/Users/KAIR/Desktop/JDLENS。
