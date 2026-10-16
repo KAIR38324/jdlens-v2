@@ -430,8 +430,9 @@ async function replayStream(
       .split(/\r?\n/)
       .filter((line) => line.trim().length > 0);
 
+  const requestId = requestIdFor(req);
   res.writeHead(200, {
-    ...baseHeaders(req),
+    ...baseHeaders(req, CONTRACT_VERSION, requestId),
     "Content-Type": "text/event-stream; charset=utf-8",
     "Cache-Control": "no-cache",
     Connection: "keep-alive",
@@ -445,7 +446,9 @@ async function replayStream(
   const delay = streamDelayMs();
   for (const line of lines) {
     if (closed) return;
-    res.write(`data: ${line}\n\n`);
+    // Fixtures remain immutable; bind their wire envelope to this replay.
+    const event = JSON.parse(line) as Record<string, unknown>;
+    res.write(`data: ${JSON.stringify({ ...event, requestId })}\n\n`);
     if (delay > 0) await sleep(delay);
   }
 
