@@ -44,6 +44,9 @@ importers:
       '@jdlens/contract-client':
         specifier: workspace:*
         version: link:../../packages/contract-client
+      '@jdlens/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       ajv:
         specifier: 8.18.0
         version: 8.18.0
