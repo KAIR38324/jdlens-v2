@@ -9,6 +9,8 @@
  * conditional constraints, so this runtime narrowing is mandatory).
  *
  * Protocol enforcement (per frozen contract):
+ *  - the first event is started, exactly once;
+ *  - response/request identity and capability are bound before callbacks;
  *  - `sequence` must be strictly increasing;
  *  - `eventId` must be unique within the stream;
  *  - `completed.data` is validated a second time against the operation's
@@ -26,6 +28,7 @@ import { assertValid } from "./validator.js";
 export interface StreamEventWire {
   eventId: string;
   requestId: string;
+  capability: string;
   sequence: number;
   type: "started" | "progress" | "partial" | "warning" | "completed" | "failed";
   timestamp: string;
@@ -58,6 +61,9 @@ export interface ConsumeEventStreamOptions<TEvent = StreamEventWire, TPartial = 
   eventSchemaTitle: string;
   /** Schema title used to re-validate `completed.data`, e.g. "ResumeFieldAssistResult". */
   resultSchemaTitle: string;
+  /** Actual identity sent by the client, independent of the response headers. */
+  expectedRequestId?: string;
+  expectedCapability?: string;
   signal?: AbortSignal;
   callbacks?: StreamCallbacks<TEvent, TPartial, TResult>;
 }
@@ -153,11 +159,18 @@ export async function consumeEventStream<TEvent = StreamEventWire, TPartial = un
 
   const parser = new SseParser();
   const seenEventIds = new Set<string>();
+  let started = false;
   let lastSequence = -1;
   let lastPartial: TPartial | undefined;
-  let terminal: { ok: true; data: TResult } | { ok: false; error: ContractError } | undefined;
+  let terminal: { ok: true; data: TResult; event: TEvent } | { ok: false; error: ContractError; event: TEvent } | undefined;
+  const responseRequestId = response.headers.get("x-request-id");
+  const boundRequestId = options.expectedRequestId ?? responseRequestId;
+  const violation = (message: string): ContractError => new ContractError({
+    code: "STREAM_PROTOCOL_VIOLATION", message, retryable: false, partial: lastPartial,
+  });
 
   const dispatchEvent = (raw: RawSseEvent): void => {
+    if (signal?.aborted) throw new Cancelled();
     if (terminal) throw new ContractError({
       code: "STREAM_PROTOCOL_VIOLATION",
       message: "event received after a terminal event",
@@ -178,6 +191,9 @@ export async function consumeEventStream<TEvent = StreamEventWire, TPartial = un
     assertValid(eventSchemaTitle, parsed);
     const event = parsed as StreamEventWire;
 
+    if (event.requestId !== boundRequestId) throw violation("SSE requestId differs from the current request");
+    if (options.expectedCapability && event.capability !== options.expectedCapability) throw violation("SSE capability differs from the current operation");
+
     if (seenEventIds.has(event.eventId)) {
       throw new ContractError({
         code: "STREAM_PROTOCOL_VIOLATION",
@@ -194,10 +210,13 @@ export async function consumeEventStream<TEvent = StreamEventWire, TPartial = un
       });
     }
     lastSequence = event.sequence;
+    if (!started && event.type !== "started") throw violation("SSE first event must be started");
+    if (started && event.type === "started") throw violation("SSE started event must occur exactly once");
 
     const typed = event as unknown as TEvent;
     switch (event.type) {
       case "started":
+        started = true;
         callbacks?.onStarted?.(typed);
         break;
       case "progress":
@@ -214,8 +233,9 @@ export async function consumeEventStream<TEvent = StreamEventWire, TPartial = un
         // Second-pass validation of the payload against the Result schema.
         assertValid(resultSchemaTitle, event.data);
         const data = event.data as TResult;
-        terminal = { ok: true, data };
-        callbacks?.onCompleted?.(data, typed);
+        // Publish the terminal callback only after the whole received batch
+        // passes, so a second terminal in this batch cannot publish success.
+        terminal = { ok: true, data, event: typed };
         break;
       }
       case "failed": {
@@ -228,8 +248,7 @@ export async function consumeEventStream<TEvent = StreamEventWire, TPartial = un
           requestId: event.requestId,
           partial: lastPartial,
         });
-        terminal = { ok: false, error };
-        callbacks?.onFailed?.(error, typed);
+        terminal = { ok: false, error, event: typed };
         break;
       }
     }
@@ -240,15 +259,13 @@ export async function consumeEventStream<TEvent = StreamEventWire, TPartial = un
   const onAbort = (): void => {
     reader.cancel().catch(() => undefined);
   };
-  if (signal) {
-    if (signal.aborted) {
-      callbacks?.onCancelled?.(lastPartial);
-      throw new ContractError({ code: "CLIENT_CANCELLED", message: "stream cancelled by caller", retryable: false });
-    }
-    signal.addEventListener("abort", onAbort, { once: true });
-  }
+  signal?.addEventListener("abort", onAbort, { once: true });
 
   try {
+    if (signal?.aborted) throw new Cancelled();
+    if (!boundRequestId || !/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/.test(boundRequestId)
+      || responseRequestId !== boundRequestId) throw violation("SSE response X-Request-Id differs from the current request or is missing");
+    if (response.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase() !== "text/event-stream") throw violation("SSE response must use text/event-stream");
     for (;;) {
       if (signal?.aborted) throw new Cancelled();
       let chunk: ReadableStreamReadResult<Uint8Array>;
@@ -265,7 +282,6 @@ export async function consumeEventStream<TEvent = StreamEventWire, TPartial = un
       }
       if (terminal) {
         // Drain nothing further; the contract sends nothing after a terminal event.
-        await reader.cancel().catch(() => undefined);
         break;
       }
     }
@@ -283,7 +299,7 @@ export async function consumeEventStream<TEvent = StreamEventWire, TPartial = un
       });
     }
     if (err instanceof ContractError) {
-      if (!terminal) callbacks?.onFailed?.(err);
+      callbacks?.onFailed?.(err);
       throw err;
     }
     if (err instanceof ContractValidationError) {
@@ -308,6 +324,10 @@ export async function consumeEventStream<TEvent = StreamEventWire, TPartial = un
     throw wrapped;
   } finally {
     signal?.removeEventListener("abort", onAbort);
+    // Includes malformed/foreign events, incomplete streams, pre-abort and
+    // callback failures: do not leave the upstream reader running or locked.
+    void reader.cancel().catch(() => undefined);
+    reader.releaseLock();
   }
 
   if (!terminal) {
@@ -320,6 +340,10 @@ export async function consumeEventStream<TEvent = StreamEventWire, TPartial = un
     callbacks?.onFailed?.(error);
     throw error;
   }
-  if (!terminal.ok) throw terminal.error;
+  if (!terminal.ok) {
+    callbacks?.onFailed?.(terminal.error, terminal.event);
+    throw terminal.error;
+  }
+  callbacks?.onCompleted?.(terminal.data, terminal.event);
   return terminal.data;
 }

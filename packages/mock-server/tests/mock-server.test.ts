@@ -202,6 +202,19 @@ describe("error scenarios", () => {
 });
 
 describe("streaming scenarios", () => {
+  it("binds every replayed event and response header to this request without changing the fixture", async () => {
+    const f = fixture("api-02-stream-complete");
+    const raw = readFileSync(mock.contracts.fixturePath(f.streamFile!), "utf8");
+    const requestId = randomUUID();
+    const response = await fetch(`${baseUrl}${routeOf("API-02").path}`, { method: "POST", headers: { "content-type": "application/json", "x-mock-scenario": f.id, "x-request-id": requestId }, body: JSON.stringify(requestBodyOf(f)) });
+    expectContractHeaders(response.headers);
+    expect(response.headers.get("x-request-id")).toBe(requestId);
+    const events = (await response.text()).split("\n\n").filter(Boolean).map(frame => JSON.parse(frame.slice("data: ".length)) as Record<string, unknown>);
+    expect(events.every(event => event.requestId === requestId)).toBe(true);
+    const frozen = raw.trim().split(/\r?\n/u).map(line => JSON.parse(line) as Record<string, unknown>);
+    expect(events.map(({ requestId: _requestId, ...event }) => event)).toEqual(frozen.map(({ requestId: _requestId, ...event }) => event));
+    expect(readFileSync(mock.contracts.fixturePath(f.streamFile!), "utf8")).toBe(raw);
+  });
   it("API-02 stream-complete replays ordered events ending in completed", async () => {
     const f = fixture("api-02-stream-complete");
     const { status, contentType, events } = await readSse(

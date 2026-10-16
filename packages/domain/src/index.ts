@@ -2,6 +2,7 @@
  * Public entry point of @jdlens/domain: pure, IO-free business rules.
  * No React, HTTP, or IndexedDB imports are allowed in this package.
  */
+export { interviewReportSupported } from "./interview-report.js";
 export {
   ResumeAssemblyError,
   applyAssemblyRewrite,

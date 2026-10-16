@@ -2,7 +2,7 @@ import { ContractError, createContractClient, validateCurrentSchema, type Contra
 import { assembleResume, canonicalStringify } from "@jdlens/domain";
 import type { ProviderInvocation, ResumeAssemblyEvidenceRef, ResumeComposeRequest, ResumeComposeResult, ResumeContent } from "@jdlens/contract-client/generated/current";
 import type { AssemblyTaskPayload, ProviderConfigMasked, SecretsGateway } from "@jdlens/local-data";
-import { getApiBaseUrl, getSecretsGateway } from "../../../_lib/runtime";
+import { getApiBaseUrl, getSecretsGateway, reportingFetch } from "../../../_lib/runtime";
 
 export type SuggestionRequest = Extract<ResumeComposeRequest, { mode: "selection-suggestions" }>;
 export type SuggestionResult = Extract<ResumeComposeResult, { mode: "selection-suggestions" }>;
@@ -24,7 +24,7 @@ export function assemblyAiAccess(secrets: Pick<SecretsGateway, "listMasked" | "g
         const current = await secrets.getMasked(captured.id);
         if (!current || current.updatedAt !== captured.updatedAt || current.providerId !== captured.providerId || current.model !== captured.model || current.baseUrl !== captured.baseUrl) throw new Error("AI configuration changed");
       };
-      return { provider, client: createContractClient({ baseUrl: getApiBaseUrl(), getAuthToken: async () => {
+      return { provider, client: createContractClient({ baseUrl: getApiBaseUrl(), fetchImpl: reportingFetch, getAuthToken: async () => {
         await matches();
         const key = await secrets.getApiKey(captured.id);
         await matches();

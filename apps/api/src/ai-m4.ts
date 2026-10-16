@@ -3,12 +3,11 @@ import { resolveM4Prompt, type M4AiCapability, type ResolvedM4Prompt } from "./a
 import { ContractValidationError, ContractValidator, type ContractName } from "./contracts.js";
 import { ApiError } from "./errors.js";
 import type { Provider, ProviderInvocation, ProviderRequest, ProviderResult } from "./provider.js";
-import { reportNarrativeSupported } from "./interview-report-facts.js";
+import { interviewReportSupported } from "@jdlens/domain/interview-report";
 
 type JsonRecord = Record<string, unknown>;
 const MAX_REPAIR_CHARS = 12_000;
 const MAX_INTERVIEW_CONTEXT_CHARS = 48_000;
-const DIMENSIONS = new Set(["relevance", "structure", "factualCredibility", "evidenceSufficiency", "jobFit", "clarity"]);
 const hiringOutcome = /(?:offer|hired|hire\s+you|guarantee(?:d)?|employment\s+chance|hiring\s+(?:probability|odds|likelihood)|(?:very|highly)\s+likely.{0,24}(?:role|position|job|offer)|录用|被录取|录取机会|岗位.{0,12}(?:机会|可能性).{0,8}(?:高|大)|保证.{0,8}(?:录用|通过|offer)|确保.{0,8}(?:录用|通过)|通过(?:率|概率)|拿到\s*offer|面试成功率|入职概率)/iu;
 const answerGhostwriting = /(?:you (?:could|can|should) (?:say|answer)|(?:an?|the) (?:excellent|ideal|model) answer (?:is|would be)|建议(?:这样|你)回答|可以(?:这样|按以下)回答|回答如下|(?:优秀|完整|示范)回答(?:是|如下)|(?:直接|请)?照着(?:说|读)|代你回答)/iu;
 
@@ -99,27 +98,9 @@ function validateNextTurn(value: unknown, request: JsonRecord): JsonRecord {
 }
 function containsGhostwriting(value: unknown): boolean { if (typeof value === "string") return answerGhostwriting.test(value); if (Array.isArray(value)) return value.some(containsGhostwriting); const item = record(value); return !!item && Object.values(item).some(containsGhostwriting); }
 function feedbackFactsSupported(feedback: string, answer: string): boolean { const facts = [...feedback.matchAll(/\b\d+(?:[.,]\d+)?\b/gu), ...feedback.matchAll(/[一二三四五六七八九十百千万]+年/gu)].map((match) => match[0]); return facts.every((fact) => answer.includes(fact)); }
-function scoreValid(value: unknown, evidence: (ref: unknown) => boolean): boolean { const score = record(value); if (!score || !DIMENSIONS.has(String(score.dimension)) || typeof score.action !== "string" || score.action.length === 0) return false; if (score.score === null) return score.insufficientInformation === true; return typeof score.score === "number" && score.insufficientInformation === false && Array.isArray(score.evidenceRefs) && score.evidenceRefs.some(evidence); }
 function validateReport(value: unknown, request: JsonRecord): JsonRecord {
-  const result = record(value); const input = record(request.input); if (!result || !input || result.partial !== input.partial || result.hiringProbabilityIncluded !== false || containsOutcome(result)) throw new ApiError("PARSE_AI_OUTPUT_INVALID");
-  const evidence = (ref: unknown) => interviewEvidence(ref, input);
-  const overall = Array.isArray(result.overallScores) ? result.overallScores : []; if (overall.length !== 6 || new Set(overall.map((score) => String(record(score)?.dimension))).size !== 6 || !overall.every((score) => scoreValid(score, evidence))) throw new ApiError("PARSE_AI_OUTPUT_INVALID");
-  const fullyInsufficient = overall.every((score) => record(score)?.score === null && record(score)?.insufficientInformation === true);
-  if (result.insufficientInformation !== fullyInsufficient) throw new ApiError("PARSE_AI_OUTPUT_INVALID");
-  const turns = new Map((Array.isArray(input.turns) ? input.turns : []).map((turn) => [record(turn)?.turnId, record(turn)]));
-  // A valid score citation cannot authorize unrelated narrative experience.
-  // Questions, JD requirements and previous model feedback are not user facts.
-  const sources = [input.resumeFacts, ...Array.from(turns.values(), (turn) => turn?.answer)].filter((text): text is string => typeof text === "string");
-  const narrativesValid = (values: unknown, localSources: readonly string[], allowAdvice = false) => Array.isArray(values) && values.every((text) => typeof text === "string" && reportNarrativeSupported(text, localSources, allowAdvice));
-  if (!narrativesValid(result.strengths, sources) || !narrativesValid(result.risks, sources) || !narrativesValid(result.actions, sources, true) || !narrativesValid(result.recommendedQuestions, sources, true) || !overall.every((score) => reportNarrativeSupported(String(record(score)?.action ?? ""), sources, true))) throw new ApiError("PARSE_AI_OUTPUT_INVALID");
-  const perTurn = Array.isArray(result.perTurn) ? result.perTurn : []; if (perTurn.length === 0) throw new ApiError("PARSE_AI_OUTPUT_INVALID");
-  if (new Set(perTurn.map((entry) => String(record(entry)?.turnId))).size !== perTurn.length) throw new ApiError("PARSE_AI_OUTPUT_INVALID");
-  for (const value of perTurn) { const entry = record(value); const turn = turns.get(entry?.turnId); const scores = Array.isArray(entry?.scores) ? entry.scores : []; const localEvidence = (ref: unknown) => interviewEvidence(ref, input) && record(ref)?.entityId === entry?.turnId; if (!entry || !turn || scores.length === 0 || new Set(scores.map((score) => String(record(score)?.dimension))).size !== scores.length || !scores.every((score) => scoreValid(score, localEvidence))) throw new ApiError("PARSE_AI_OUTPUT_INVALID"); if (entry.quotedAnswerExcerpt !== null && (typeof entry.quotedAnswerExcerpt !== "string" || !String(turn.answer ?? "").includes(entry.quotedAnswerExcerpt))) throw new ApiError("PARSE_AI_OUTPUT_INVALID"); }
-  for (const value of perTurn) {
-    const entry = record(value)!; const localSources = [String(turns.get(entry.turnId)?.answer ?? "")];
-    if (!narrativesValid(entry.actions, localSources, true) || !(entry.scores as unknown[]).every((score) => reportNarrativeSupported(String(record(score)?.action ?? ""), localSources, true))) throw new ApiError("PARSE_AI_OUTPUT_INVALID");
-  }
-  return result;
+  if (!interviewReportSupported(value, request.input)) throw new ApiError("PARSE_AI_OUTPUT_INVALID");
+  return value as unknown as JsonRecord;
 }
 
 export type AiM4Output = Readonly<{ body: JsonRecord; result: JsonRecord; partial: JsonRecord; promptVersion: string }>;
