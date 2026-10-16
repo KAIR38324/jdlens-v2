@@ -37,6 +37,14 @@ D0最终外置资源探针原生0、7组：Next UI/static/三字体200，内部A
 
 正式实现授权已发给desktop_resource_probe（原桌面树D1–D4/根锁唯一owner/API parser）、desktop_secrets_probe（Key树Task5）、sse_release_probe（SSE树Task6）。各自Conventional提交、按域分离、五门禁、干净候选STOP，不merge/push；独立QA待首候选更新复审树，不能生产修复。SSE新API→domain运行依赖manifest由SSE作者写，根lock仅桌面作者后续串行更新。Task7 INSTALLATION-ACCEPTANCE桌面作者独占，Task8其他docs另行指派，最终RC由主持定稿。仍无push/正式发布授权。
 
+### 首个运行候选与有限返修（进行中，未接受）
+
+桌面运行候选fae132aaf77dda4222aa8061e122a7c0982d40a9已提交，作者当时clean，22文件（桌面工程/根manifest锁ignore）无禁区。作者五门禁原生0（5单元、2边界contract），Electron44.8隔离profile实际进入/app、sandbox/contextIsolation开/NodeIntegration关、safeStorage合成加解密、未授权curl403、两utility退出清理原生0；原件在桌面树temp/desktop-d0/electron-{receipt.json,probe.log}。仍用D0内部junction资源，不能称D2/安装/独立接受。作者继续D2，无权把后来改动混为fae证据。
+
+主持完整读runtime核心源码后登记R08-A01：desktop.ts任意合法HTTPS window.open直接shell.openExternal，未要求用户主动确认。源级独立负例从精确fae AST提取实际handler及URL检查，提供真实URL构造器，程序调用无userGesture仍externalOpenCalls=1，预期0、原生1；未真实联网/外开。主仓原件temp/windows-desktop-host-review/programmatic-external.{cjs,red.log}。生产作者已领有限独立commit修复：默认拒绝新窗口，main限长HTTPS/无凭据验证及默认取消/单一待确认，明确确认后才外开；无任意renderer bridge。独立QA后续实际Electron重验，未关闭前不合入runtime。
+
+SSE原T21a红已在6fe4000真实浏览器复现：Schema/实际请求身份/四帧序列均合法后仍session completed/task committed，旧负断言失败；native0仅因旧expected-failure，不作产品通过。原件SSE树temp/windows-release-sse/t21a-original及baseline浏览器log。主仓实施计划500e2f1补充有限m4-interview成功控制身份修正，旧断言/事实/预算保留。Key作者当前报告local-data223、Web672全测试原生0，normal build尚收尾；仍未提交候选，不当作接受。
+
 现场 gh repo view 确认 PRIVATE，gh release list 原生 0 返回 []；定向端口 3100/3103/4010/4012/31873 无监听（仅当时快照）。安全报告 private-vulnerability-reporting API 返回404，不能据此宣称公开报告渠道可用；首发资料须诚实记录并在最终发布审批集中解决联系人/渠道。主线 2fb105c 上冻结 contracts check 原生0：27项测试通过，旧107Schema/118fixtures、新127Schema/19fixtures、旧327hash与正式2.0baseline兼容比较通过，结束main clean/contracts tree仍a289d77。该结果只是本轮契约基线，不是桌面接受。Key树作者准备基线：冻结安装0、secrets13/13、settings20/20，未改源码或锁；尚待D0计划后实施。
 
 - PRD > 获批决策 > 冻结契约 > TRD > 验证实现 > 本页 > 聊天摘要。实施读 PRD/相关 TRD/M0，集成另读完整主持手册。禁止参考旧 C:/Users/KAIR/Desktop/JDLENS。
