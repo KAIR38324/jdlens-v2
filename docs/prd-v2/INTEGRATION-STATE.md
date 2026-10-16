@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-16。当前阶段：**D0 计划已复核合入，桌面 D1–D4、Key 与有限首发 SSE 修复分树实施中**。这是动态唯一入口；旧逐次记录已全文归档（仅统一 LF 换行，原物理副本另存本地），不能用其中旧 OPEN/待执行句子替代本页现状。
+更新：2026-10-16。当前阶段：**Key适配独立复审后已本地合入，桌面D4运行差异返修、SSE独立复审和首发资料候选审查继续**。这是动态唯一入口；旧逐次记录已全文归档（仅统一 LF 换行，原物理副本另存本地），不能用其中旧 OPEN/待执行句子替代本页现状。
 
 ## 0. 当前结论和唯一下一动作
 
@@ -80,6 +80,14 @@ SSE最终作者交付a12f888db30dad95c759e4e99c642d1539c6b95c clean/STOP，仅�
 D2物化候选4e8749483a48fb6bb1ea88d3332f4b5547083569，8个desktop文件；API适配独立710d142。主持完整读D2 diff，许可R13-A03已补canonical根/Next嵌套/PDF字体/Noto，作者114components/5513payload文件/137916942bytes/0links、fullhash/五门禁0（desktop9单元+2contract），迁移目录Next/API七组0。主持独立manifest逐hash/size、walk已匹配，运行后副本另有12个Next route-cache文件；集合红保留且披露为运行生成，不是漏打包，最终包须新stage且做只读程序目录验收。作者正修serialized Next配置三处原开发路径（小commit待交），另探索NSIS fuses验证0但packaged runtime fullhash gate1、差异正在定位；探索包不能称接受/可试用。
 
 Key测具稳定新SHA647e9ddaf4ab189ebc69df6960b42126399015df clean，第二次根check lint9/typecheck16/test17零cache通过（Web681/local-data233），后两phase继续；生产73776d9不变，仍待全链和报告后合入。SSE35件作者artifact含9trace已由主持逐size/SHA核0差异，收据temp/windows-desktop-host-review/sse-author-artifacts-verified.json；等待下一轮独立Web语义mutation。
+
+### Key适配接受及当前阻断
+
+Key独立最终review78c3e03998afc063cea1341978a9bfe43326e4d8 clean/STOP，报告KEY-INDEPENDENT-REVIEW.md；精确647e9dd上全根821.260秒原生0、五phase9/16/17/9/8全部0cache，Web681/local-data233/domain295。主持全文审报告、全部独立tests和setup diff、逐SHA核独立证据无异，裁决**Task5适配层PASS / REVIEWED**；本地合入main 9070f694e83247530ebfffb49711ad39cb29c559（17文件，first-parent禁区无漂移），合并前双方clean。真正main门禁接续执行，未转移为完整桌面/安装接受，未push。
+
+主持独立真实parser另在物化API全闭集复制体实际PDF/DOCX提取非空文本原生0，移走worker/关键标准字体分别PARSE_FILE_CORRUPT且恢复后成功，fetch guard外网0；原件temp/windows-desktop-host-review/parser-independent-{receipt.json,log}。初次误只复制apps/api导致相对contracts路径缺失的测具红保留，改完整API闭集后绿。该Node结果明确不替代Electron：桌面作者随后真实renderer multipart上传相同PDF连续两次422/PARSE_FILE_CORRUPT（Node200），登记R05-A04阻断，正在定位Electron utility/pdfjs/native差异，不放宽防线。探索包还未通过最终组合接受。
+
+Task8文案/资料/手动CI候选701161e4b84833900512fd773b08907d937d9cdd clean/STOP（父73776d9），16文件，Web672及lint/type/build、静态链接0，CI和最终包NOT RUN；主持全文审与另一个非作者只读技术复审继续。D2探索fullhash红已定位两枚undici/.gitkeep被builder过滤，作者从stage源头排除VCS元数据保留原红；Next生成配置三根开发路径的小修待提交。实际安装UI、程序目录只读、升级及合成Provider组合仍未接受。
 
 现场 gh repo view 确认 PRIVATE，gh release list 原生 0 返回 []；定向端口 3100/3103/4010/4012/31873 无监听（仅当时快照）。安全报告 private-vulnerability-reporting API 返回404，不能据此宣称公开报告渠道可用；首发资料须诚实记录并在最终发布审批集中解决联系人/渠道。主线 2fb105c 上冻结 contracts check 原生0：27项测试通过，旧107Schema/118fixtures、新127Schema/19fixtures、旧327hash与正式2.0baseline兼容比较通过，结束main clean/contracts tree仍a289d77。该结果只是本轮契约基线，不是桌面接受。Key树作者准备基线：冻结安装0、secrets13/13、settings20/20，未改源码或锁；尚待D0计划后实施。
 
