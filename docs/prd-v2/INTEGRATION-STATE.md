@@ -1,18 +1,19 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-16。当前阶段：**新窗口 /root 已接任 Windows 桌面版及首次发布收尾，D0 资源与方案验证进行中**。这是动态唯一入口；旧逐次记录已全文归档（仅统一 LF 换行，原物理副本另存本地），不能用其中旧 OPEN/待执行句子替代本页现状。
+更新：2026-10-16。当前阶段：**Key适配独立复审后已本地合入，桌面D4运行差异返修、SSE独立复审和首发资料候选审查继续**。这是动态唯一入口；旧逐次记录已全文归档（仅统一 LF 换行，原物理副本另存本地），不能用其中旧 OPEN/待执行句子替代本页现状。
 
 ## 0. 当前结论和唯一下一动作
 
 用户已明确“开始制定计划并执行开发”，随后要求“创建交接文档，我要新开窗口开始这个版本开发；完成后初版发布，顺便考虑成熟项目收尾”。
 
-旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。桌面作者 desktop_resource_probe 正在 D0 短程资源验证与两份计划，尚未交付生产代码或安装包，不称桌面版完成。
+旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。D0计划已合bc740a5；Key适配独立接受后已合9070f694并通过真正main无缓存门禁。桌面运行/打包、SSE及资料仍在独立复审与返修，尚无完整安装接受结论。
 
-**唯一下一动作：** 审查桌面作者 D0 可移植资源验证和设计/实施计划，再并行实施桌面壳、Key 保护与有限 SSE 首发风险修复，随后独立复审及主线验收。用户已批准自主开工，不重问；本次未创建 goal/用户聊天/automation。
+**唯一下一动作：** 独立复核R10桌面离线本机解析修复，收齐D4干净安装候选并进行组合树门禁；之后合main，完成原样安装升级/完整browser/最终main验收。R05精确源码的实际Electron红绿与SSE真实Web mutation已完成，不重复已关闭子项。用户已批准自主开工，不重问；本次未创建 goal/用户聊天/automation。
 
 - 交接入口：[WINDOWS-DESKTOP-HANDOFF.md](WINDOWS-DESKTOP-HANDOFF.md)，含可复制的新窗口提示词。
 - 首发缺口：[WINDOWS-FIRST-RELEASE-READINESS.md](WINDOWS-FIRST-RELEASE-READINESS.md)，含 P0/P1、环境/发布门槛和待决事项。
 - 两份待创建计划：docs/plans/2026-10-16-windows-desktop-design.md、2026-10-16-windows-desktop-implementation.md。
+- 两份计划现已创建并提交，内容与D0收据以381ef1ddf498d097e85aaae13b4fd45c30e399eb为准；本页早期准备段落为当时进展，不覆盖下列最新放行。
 
 ## 1. 权威、权限和职责
 
@@ -24,6 +25,84 @@
 
 后续同日进展：交接所列全部实施必读文件已完整阅读；只读调查结束后分配三树：桌面作者仍在 windows-desktop（基线 b415a1d）；SSE 作者在 C:/Users/KAIR/.codex/worktrees/windows-release-sse/JDLENS-V2 / codex/windows-release-sse；Key 作者在 C:/Users/KAIR/.codex/worktrees/windows-desktop-secrets/JDLENS-V2 / codex/windows-desktop-secrets。后两树均基线 6fe4000f1397c4db3fd99fd2d4bf1f9299f8228a，创建后 clean；注册总数现 62。SSE/Key 在计划批准前只准必读/冻结安装/基线测试，不能生产写入。桌面作者仅 D0 验证与计划提交；三者不写 main，不改冻结契约。独立 QA 尚未启动，作者自测不作接受。
 
+独立 QA 随后登记：desktop_independent_qa 独占 C:/Users/KAIR/.codex/worktrees/windows-desktop-review/JDLENS-V2 / codex/windows-desktop-review，基线 67c1728c283d81d1c7155fb072c30c0505e163f7，创建后 clean，注册总数 63。当前只读必读资料/设计草案并准备有限独立反例矩阵，未接受候选/测试桌面；严禁 QA 自修生产或自行 PASS/merge。桌面设计草案已在作者树形成，主持已完成初读并提出父进程 fuses、内部 Next 自有就绪识别与 realpath 资源闭集补充；计划未提交，D0外置资源实跑仍进行中。
+
+D0 后续实况（计划尚未提交）：主线主持与独立 QA 已审设计，主持完整审9任务实施草案，未发现需要重开产品决策的阻断。首选为正常 Next standalone utility＋唯一 gateway 内 Fastify app.routing（不listen）。D0冻结安装/Web/API build/deploy已执行；外置Temp资源首次真实启动原生1：Windows standalone junction全解引用后改变pnpm相邻依赖查找，Next缺 @swc/helpers/_/_interop_require_default。作者已退出本次自有服务，有限修正复制策略；不能称闭集已验证，若仍失败登记D2再关闭。探索包38142文件/745287534bytes/0links不是正式制品。SSE准备基线49client/71mock/47Web/26API原生0；历史ARCH-SSE哨兵1正通过+2负失败（原生1）真实复现。compiled domain subpath已用纯Node/NodeNext临时验证，正式路径为dist/packages/domain/src/interview-report.{js,d.ts}。Key与SSE作者均STOP等待计划批准，不sleep占槽；独立QA当前只有准备矩阵（ignored），所有桌面场景NOT RUN。
+
+### 最新放行：D0 计划候选已审并集成，生产实施开始
+
+桌面作者提交381ef1ddf498d097e85aaae13b4fd45c30e399eb，clean，仅两份计划318行，生产/manifest/lock零diff。主持完整读设计、实施和收据，独立QA全文规格复核无R01–14实质遗漏；两份计划本地合入main bc740a5126f9ea826027ab4c1b8ccb82a1d6811e，diff-check0/main clean/contracts仍a289d77。此为计划接受，不是桌面PASS。
+
+D0最终外置资源探针原生0、7组：Next UI/static/三字体200，内部API/health404；真实Fastify不listen经routing health/PDF200、提取合成文本；API13 400且2.1身份；缺Prompt/worker明确失败。最终资源8707条/178302203bytes/236内部links全realpath在独立Temp根；绝对junction移动/NSIS可移植性仍必须D2关闭，PDF.js standardFontDataUrl警告也待D2。原件在桌面树temp/desktop-d0，probe receipt SHA256 92f74509f3784b2a93a3ebd0295c4cb8c3031c793dac5a05b92e81a96daf185c，stage receipt 89a64cad02b2b3534f1d199dc58d3030d0a1c8206336517889b963785ce633ab均主持实核。61217/59857已实核无监听。Electron/IPC/Key/安装升级/桌面QA均NOT RUN。
+
+正式实现授权已发给desktop_resource_probe（原桌面树D1–D4/根锁唯一owner/API parser）、desktop_secrets_probe（Key树Task5）、sse_release_probe（SSE树Task6）。各自Conventional提交、按域分离、五门禁、干净候选STOP，不merge/push；独立QA待首候选更新复审树，不能生产修复。SSE新API→domain运行依赖manifest由SSE作者写，根lock仅桌面作者后续串行更新。Task7 INSTALLATION-ACCEPTANCE桌面作者独占，Task8其他docs另行指派，最终RC由主持定稿。仍无push/正式发布授权。
+
+### 首个运行候选与有限返修（进行中，未接受）
+
+桌面运行候选fae132aaf77dda4222aa8061e122a7c0982d40a9已提交，作者当时clean，22文件（桌面工程/根manifest锁ignore）无禁区。作者五门禁原生0（5单元、2边界contract），Electron44.8隔离profile实际进入/app、sandbox/contextIsolation开/NodeIntegration关、safeStorage合成加解密、未授权curl403、两utility退出清理原生0；原件在桌面树temp/desktop-d0/electron-{receipt.json,probe.log}。仍用D0内部junction资源，不能称D2/安装/独立接受。作者继续D2，无权把后来改动混为fae证据。
+
+主持完整读runtime核心源码后登记R08-A01：desktop.ts任意合法HTTPS window.open直接shell.openExternal，未要求用户主动确认。源级独立负例从精确fae AST提取实际handler及URL检查，提供真实URL构造器，程序调用无userGesture仍externalOpenCalls=1，预期0、原生1；未真实联网/外开。主仓原件temp/windows-desktop-host-review/programmatic-external.{cjs,red.log}。生产作者已领有限独立commit修复：默认拒绝新窗口，main限长HTTPS/无凭据验证及默认取消/单一待确认，明确确认后才外开；无任意renderer bridge。独立QA后续实际Electron重验，未关闭前不合入runtime。
+
+SSE原T21a红已在6fe4000真实浏览器复现：Schema/实际请求身份/四帧序列均合法后仍session completed/task committed，旧负断言失败；native0仅因旧expected-failure，不作产品通过。原件SSE树temp/windows-release-sse/t21a-original及baseline浏览器log。主仓实施计划500e2f1补充有限m4-interview成功控制身份修正，旧断言/事实/预算保留。Key作者当前报告local-data223、Web672全测试原生0，normal build尚收尾；仍未提交候选，不当作接受。
+
+### 当前 Key 候选进入独立复审
+
+Key作者已提交73776d975fdb658f85f023f241dc3b7afc18d6cd，clean并STOP；13文件仅Task5分配域，冻结contracts a289保持，rootlock/API/domain/client/SSE/STATE零diff。作者local-data lint/typecheck/test223/build、Web lint/typecheck/test672/normal build均0；两包无test:contract脚本记N/A。作者原件Key树temp/desktop-key/{candidate.json,gates-receipt.json,DELIVERY.md,*log}，不是独立结论。
+
+主持仅为审阅在独立review树合入精确Key候选，review HEAD d7644532234869aee7415b0fdef177fe5d22fc96，clean；main尚未合任何桌面/Key/SSE生产。desktop_independent_qa已获正式首轮规格/质量审与独立负例/无缓存根门禁任务，唯一写域其自有tests/report，不能修生产/作者tests或自判PASS。真实DPAPI/IPC/packaged profile/安装升级后置组合验收，完全无bridge保留Web兼容故桌面main必须证明preload缺失启动失败，防落明文路径。
+
+桌面作者继续D2物化/PDF/安装及R08-A01独立commit修复，未授权合Key/SSE；原样正式EXE不能为测试关闭fuses/SSRF或混入debug/mock开关。合成Provider测试harness与原样安装验证明确分开，真实付费Provider仍NOT RUN。原样安装核心UI将由主持/QA尝试无TCP调试端口自动化，未执行不能称通过。SSE新增有限授权：仅qa1-a09-rewrite-completion.test.ts的fetch stub绑定实际requestId，原四条断言保持，match生产零改；同树生成/消费者并行曾导致暂缺生成JSON，已要求串行重跑并保留原失败日志，不以改测试规避。
+
+### 继续实核与独立反例进展（尚未接受生产）
+
+上下文恢复已完整读AGENTS/本页并逐核63树HEAD/branch/status，main 697b904 clean，冻结tree a289保持；三历史脏树原样，桌面作者710d142上未提交D2为进行中，Key树73776d9 clean，review树86215d4 clean，SSE树f432b06 clean。收据temp/windows-desktop-recovery-continuation.json；未以摘要或作者交付代替接受。
+
+运行时有限返修各自独立提交：R08-A01为5446f8e（默认取消/单一确认后HTTPS外开），主持实际源码独立探针证明未确认0外开、取消0、并发1提示、确认1、非法0，原件temp/windows-desktop-host-review/external-confirmation-green.cjs；实际Electron确认仍待QA。R09-A02为09d16ca（preload缺失/错误/无有效bridge时停止进入工作台），作者保留原缺失preload进入/app红和修后错误页绿；独立Electron复验仍待做。API PDF静态资源适配710d142（标准字体/CMap/wasm定位和缺资源闭合）作者五门禁0、167测试/98契约，尚未独立接受。D2首版物化5462文件/137750261bytes/0links为作者探索收据，安装重定位和最终制品仍待验。
+
+Key独立19项测试已提交86215d42d8913bcda80e6f83920cfb7dcfce6ece，仅3个自有review tests；真实Dexie并发新增/删除CAS、整事务quota回滚、并发迁移一次、损坏密文/未知版本、运行时/UI失败恢复均绿；原API13 captured Key4项不变仍绿。移除CAS比较的独立mutation变红2项（native1），证明负例有效。稳定86215d4上contracts-check0、local-data四门禁233/233、Web lint/typecheck0，完整Web/normal build/无缓存根check继续，不能先记PASS。真实系统DPAPI及安装组合后置。
+
+SSE作者已有分域提交，API167/契约98、client64、mock72、domain301、Web649及契约全集作者门禁0；E2E build/有限浏览器/normal build收尾中。原T21a既定预期失败没有trace.zip，保全的是JSON/解析summary/error-context.md；新复测明确trace=on。上述均是作者候选证据，仍待独立复审，不称main接受。
+
+主持随后完整审SSE f432b068的24文件差异；对精确源码独立编译后用真实生成validator跑6场景（跨chunk混身份/整流与响应头伪造/缺started/pre-abort/partial取消/合法控制）原生0，删frame身份和首started检查各5绿1红原生1，原件主仓temp/windows-desktop-host-review/sse-*。作者真实Chromium有限9/9普通成功、T21a lastSequence3后语义失败而非协议早拒绝、normal build0；尚待独立真实Web复审。
+
+D2预审登记R13-A03（进行中）：当前物化Next pruned payload遗漏next/react/react-dom/styled-jsx/@swc/helpers的适用许可证，主持实际路径核均不存在，聚合notices也因此不完整；components含benchmark/benchmarks开发目录。已交桌面owner有限修复canonical许可补齐/编译内第三方许可/开发资源剔除及红绿收据，未关闭不接受D2。主持生产锁审计：npmmirror无audit endpoint失败保留；显式npm官方registry再跑原生0，173生产依赖、0已知漏洞，原件主仓temp/windows-desktop-host-review/production-audit.{json,stderr.log}。此审计不覆盖Electron/Chromium二进制公告或取代最终制品检查。
+
+Key独立首次根check于86215d4原生1：lint9/9、typecheck16/16零cache通过，test阶段仅QA新增runtime测试动态import/真DB测具初始化在全仓负载下超5000ms，旧680项未失败；不能称根门禁通过，后两阶段未执行。授权QA仅将初始化移至setup hook，保留默认预算/全部原断言/红log，提交新稳定SHA重跑；未发现新的生产缺陷。
+
+SSE最终作者交付a12f888db30dad95c759e4e99c642d1539c6b95c clean/STOP，仅比受测f432b068多作者报告WINDOWS-RELEASE-SSE-DELIVERY.md，35件原件摘要与9trace在SSE树temp/windows-release-sse/author-delivery-receipt.json；3100/4010无监听。Task8已授权原Key作者在原Key树73776d9之后单独做文案/docs/VERSIONING/最小Windows workflow；禁止写Key生产/main/STATE/安装接受/最终RC/根锁。保持alpha.0、private/未签名/尚未发布状态，安全报告渠道待用户集中决定，不编邮箱或假称Advisory已可用。
+
+正式EXE隔离准备：APPDATA环境变量不改变Electron Windows appData实际路径（作者无窗helper已核），主持现场默认Roaming/JDLens不存在。原样安装UI由主持独占，启动前再次核不存在才建立本轮junction→唯一Temp合成profile，结束验证目标后仅移除自建link、保留Temp；若已存在则停止此隔离策略，不读取/替换已有用户资料。当前尚未创建link/启动正式UI。主仓已从冻结原2.0合成fixture逐checksum/文件hash生成迁移ZIP（3737bytes，SHA256 1757b81164aa01639f3123daee4dac856d54f9d707fbf99c964f2403c365d1d1），原件temp/windows-desktop-host-review，未碰用户业务数据。
+
+### 桌面运行独立实测与D2候选收口
+
+主持对精确710d142的12个提交源码另行esbuild、独立Temp codeRoot/profile、不可变外置ONmKV2物化runtime，用真实Electron运行10组最终native0：缺/throw/畸形preload均0工作台/0本app fork；实际safeStorage往返、同profile重启解密、sandbox/contextIsolation/webSecurity开且Node关；无/错session、错Host/Origin403，有效请求200，内部Next API404；同origin非owner和owner错origin IPC拒绝；实际new-window事件进入默认取消/单一确认流程、未经确认/取消0外开/确认1 stub外开；退出gateway关闭。外链dialog choice与shell是测试stub，不冒称真实原生dialog操作/外部浏览器。R08/R09运行源码有限返修独立复核关闭，原样fuses包仍后置。原件temp/windows-desktop-host-review/electron-independent-{receipt.json,log}。两个测具错误红原样保留（Chromium Network Service误计app utility；第二Window未显式preload），仅修测具后绿，生产无改。结束实核31873零监听，已归还作者。
+
+D2物化候选4e8749483a48fb6bb1ea88d3332f4b5547083569，8个desktop文件；API适配独立710d142。主持完整读D2 diff，许可R13-A03已补canonical根/Next嵌套/PDF字体/Noto，作者114components/5513payload文件/137916942bytes/0links、fullhash/五门禁0（desktop9单元+2contract），迁移目录Next/API七组0。主持独立manifest逐hash/size、walk已匹配，运行后副本另有12个Next route-cache文件；集合红保留且披露为运行生成，不是漏打包，最终包须新stage且做只读程序目录验收。作者正修serialized Next配置三处原开发路径（小commit待交），另探索NSIS fuses验证0但packaged runtime fullhash gate1、差异正在定位；探索包不能称接受/可试用。
+
+Key测具稳定新SHA647e9ddaf4ab189ebc69df6960b42126399015df clean，第二次根check lint9/typecheck16/test17零cache通过（Web681/local-data233），后两phase继续；生产73776d9不变，仍待全链和报告后合入。SSE35件作者artifact含9trace已由主持逐size/SHA核0差异，收据temp/windows-desktop-host-review/sse-author-artifacts-verified.json；等待下一轮独立Web语义mutation。
+
+### Key适配接受及当前阻断
+
+Key独立最终review78c3e03998afc063cea1341978a9bfe43326e4d8 clean/STOP，报告KEY-INDEPENDENT-REVIEW.md；精确647e9dd上全根821.260秒原生0、五phase9/16/17/9/8全部0cache，Web681/local-data233/domain295。主持全文审报告、全部独立tests和setup diff、逐SHA核独立证据无异，裁决**Task5适配层PASS / REVIEWED**；本地合入main 9070f694e83247530ebfffb49711ad39cb29c559（17文件，first-parent禁区无漂移），合并前双方clean。真正main门禁接续执行，未转移为完整桌面/安装接受，未push。
+
+主持独立真实parser另在物化API全闭集复制体实际PDF/DOCX提取非空文本原生0，移走worker/关键标准字体分别PARSE_FILE_CORRUPT且恢复后成功，fetch guard外网0；原件temp/windows-desktop-host-review/parser-independent-{receipt.json,log}。初次误只复制apps/api导致相对contracts路径缺失的测具红保留，改完整API闭集后绿。该Node结果明确不替代Electron：桌面作者随后真实renderer multipart上传相同PDF连续两次422/PARSE_FILE_CORRUPT（Node200），登记R05-A04阻断，正在定位Electron utility/pdfjs/native差异，不放宽防线。探索包还未通过最终组合接受。
+
+Task8文案/资料/手动CI候选701161e4b84833900512fd773b08907d937d9cdd clean/STOP（父73776d9），16文件，Web672及lint/type/build、静态链接0，CI和最终包NOT RUN；主持全文审与另一个非作者只读技术复审继续。D2探索fullhash红已定位两枚undici/.gitkeep被builder过滤，作者从stage源头排除VCS元数据保留原红；Next生成配置三根开发路径的小修待提交。实际安装UI、程序目录只读、升级及合成Provider组合仍未接受。
+
+SSE独立轮已由主持准备：review树990626c635d97f2b434d878f7bfe91c4a24d3d98 clean，合入精确a12f888，仅用于复审、main未合SSE。独立QA负责真实T21a/合法报告及临时移除Web guard的mutation；可用offline --lockfile=false暂建本树workspace链接，明确不作冻结安装结论、根锁不得修改。为避免逐子项重复，SSE/桌面/资料组合后在review统一根门禁，最终main再验。
+
+R05-A04作者定位pdfjs-dist5.4.149两份生成JS把Electron非browser类型一律排除Node，utility实际因而缺Node canvas/DOMMatrix/本地factory。主持批准先诊断副本红绿，再仅用精确patchedDependencies两行允许实际utility（renderer仍排除），禁止伪造全局process/另带Node/削弱恶意文件防线；根manifest/lock及desktop patch仍桌面owner独占，单独commit、许可归因和hash、真实Electron PDF/DOCX/缺资源/恶意PDF及包级门禁必须完成后复审。当前是批准有限实现路线，不是补丁已交或R05关闭。Key合并后的真正main契约+无缓存根门禁即在本状态提交后启动，期间不改受测main。
+
+### 真正main Key门禁完成；两个有限桌面收口
+
+真正main受测2c99bc4053e0c732b36bdcce0b2ac71db2d9df98开始/结束同HEAD且clean，契约+无缓存check原生均0（共856.827秒），五phase9/16/17/9/8、全部0cache。Key适配已完成main合并后回归；全根log SHA256 ebcf836727c18dc89230966cf717deb4b93d16034364066663cfdcae974294eb，原件temp/windows-desktop-host-review/key-main-{contracts.log,check.log,gates-receipt.json}。独立Key25件证据SHA/size主持核0差异。当前不重复已关闭Key适配审查，后续只做真实安装组合。
+
+主持完整审Task8候选701161e4全部16文件，另非作者只读技术审解析YAML/7段PowerShell、独立官方API核Action SHA/Node版本及实际脚本无A/B。两处有限收口交回同作者：UPGRADE-RECOVERY区分启动DESKTOP和设置SECRET代码；追加仅app/app/layout.tsx侧栏旧v2.0.0→v2.0.0-alpha.0（原smoke18项绿）。再补真实PDF.js patch归因后单独docs commit，不改原701候选，尚未合main。
+
+R10-A05独立真实红：导入页所有parse入口沿Web全局online门禁，valid桌面bridge+外网offline仍按钮disabled，违背内置本机解析离线要求。QA自有f971632507adad052bdb9d58392075a88dda7d5d（review树当前HEAD）1个实际ImportClient反例：selected synthetic.pdf、navigator.onLine=false、version1有效桥，期望按钮enabled实际true/disabled，默认5000ms、动作218ms、native1；原qa1-a07十项与生产未改，原件review树temp/windows-desktop-review/sse/desktop-offline-import-red.{log,exit}。前端owner获新增ImportClient及自有tests所有权：仅本机API03用valid bridge放行，Web/畸形桥仍原门禁，AI仍外网限制且本机API成功不触发离线AI，恢复无自动请求；不改全局monitor/runtime/Key/SSE。独立修复commit/五门禁待交，本轮新真实源变化需完整Web复验。
+
+D2根路径/VCS元数据小修231bec5a3860b433f3651bc381ca7a8710799239已交，主持全文读3文件diff：生成Next配置仅三根按部署__dirname相对解析、未知格式失败，.git*占位源头剔除，无hash断言放宽。PDF utility补丁独立候选8b5efe62411ec54ab43124afbb2d67e583c9bd7c已交（6文件，rootlock7增2删且无无关升级），patch SHA bfb0ed14ab1966daf82949ecd06e4ae6f062bcf13a42109db99d06a84686a4ce；作者install/frozen0、API167/98和desktop11/2全门禁0，fresh stage5487文件/137916848bytes/114组件/0links/hash0，modified元数据及NOTICE/补丁归因随包。作者真实Electron9组PDF/DOCX/恶意/缺资源/生命周期0，资源副本Temp/JDLens-D2-patched-ysLSyX-中文 安装资源；主持独立复审尚待，R05不先关闭。D4仍dirty收尾NSIS/fullhash/只读目录/合成Provider独立harness，未接受整包。
+
 现场 gh repo view 确认 PRIVATE，gh release list 原生 0 返回 []；定向端口 3100/3103/4010/4012/31873 无监听（仅当时快照）。安全报告 private-vulnerability-reporting API 返回404，不能据此宣称公开报告渠道可用；首发资料须诚实记录并在最终发布审批集中解决联系人/渠道。主线 2fb105c 上冻结 contracts check 原生0：27项测试通过，旧107Schema/118fixtures、新127Schema/19fixtures、旧327hash与正式2.0baseline兼容比较通过，结束main clean/contracts tree仍a289d77。该结果只是本轮契约基线，不是桌面接受。Key树作者准备基线：冻结安装0、secrets13/13、settings20/20，未改源码或锁；尚待D0计划后实施。
 
 - PRD > 获批决策 > 冻结契约 > TRD > 验证实现 > 本页 > 聊天摘要。实施读 PRD/相关 TRD/M0，集成另读完整主持手册。禁止参考旧 C:/Users/KAIR/Desktop/JDLENS。
@@ -34,6 +113,18 @@
 - 视频及其制作源码/说明全部只保留本地；不得重新跟踪/同步 GitHub/打进安装包。普通项目功能代码和必要记录可跟踪；EXE/缓存/合成证据 ignored。
 - 不弱化旧断言、预算、超时或用 skip 取得通过；有限深审与登记项复核，已关闭阶段不重启。
 - Next 路由/config/handler/build 改前读安装版本 Next 16 对应指南。contracts 生成和同树消费者/门禁按依赖串行，不并发污染受测 HEAD。
+
+### 继续恢复实核与R05独立关闭
+
+主持本次恢复全文读AGENTS/本页，逐核63棵注册树及branch-vv；main 41a0f8d35f4ba7fa9980478c6dca0601b2afb7da clean，contracts a289保持，三棵历史脏树原样。桌面8b5efe6上D4未提交属于进行中；Key/docs/R10树1b9dcbdb clean候选；review 9441ed2 clean、SSE a12f888 clean，未把作者交付当作接受。新收据仍为temp/windows-desktop-recovery-continuation.json。
+
+R05-A04主持独立实际Electron复验完成：精确8b5efe62411ec54ab43124afbb2d67e583c9bd7c启动源码另编译，完整物理资源复制到自有Temp，真实renderer FormData经gateway/Fastify解析，PDF/DOCX均200非空；可解析active PDF拒绝SECURITY_MALICIOUS_DOCUMENT，移走font/worker均PARSE_FILE_CORRUPT。仅在独立副本撤回两处utility判别并同步测试manifest使其真正到达parser，同PDF422；恢复精确补丁后200。7组native0，收据SHA256 b41dd73ad03c91fc33ad1e663db14c516f2f6dfecf2722531232b573be4c5b34，log SHA256 925d2ad18dfbb6c00497230bdd31fb3e6f679191ae1031de18691da3ef698c1d，原件temp/windows-desktop-host-review/electron-parser-independent-*。据此关闭源码级R05有限阻断；不转移为原样fused安装接受。退出后31873实核空闲并归还桌面作者readonly资源探针。
+
+SSE独立QA真实候选浏览器9/9普通通过（57.29秒、0skip/0unexpected/0flaky、retry0/原60秒），语义guard独立mutation真正native1：合法HTTP/Schema/请求身份/四帧后出现禁止strength节点，原负断言expected0实际2；原有浏览器与预算未弱化。完整根门禁仍后置桌面组合，不重复已完成9项浏览器和mutation。
+
+R10作者交1b9dcbdb369719c16dd16bc8015e98df0ae41f7c，父docs小收口2859573f2dfd8615dd60e118bf9f811e86d5fe89，再父701161e4。主持全文读两文件patch与8新测试：本机解析仅valid bridge可放行，AI检查parse前/后及真实navigator hint；恢复只更新按钮不自发请求，全局monitor不改。作者Web680/lint/type/normalbuild0仅作输入。主持在QA明确空闲后合入review，现959443ee118f1e7e1cbf9c357d77e18c58d1e310 clean；独立原红复验/有限SSE包门禁进行中，尚未裁决R10或合main。
+
+D4作者探索Setup与静态ASAR/fullhash/fuses gate0，仍未含最后Key/SSE/R10组合，不作最终试用制品。第三位非作者只读D4复审已启动；正式EXE/default profile未启动，实际安装升级仍待主持。
 
 ## 2. 实时 Git 核验（交接文档写入前）
 
