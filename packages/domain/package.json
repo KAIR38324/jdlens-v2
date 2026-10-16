@@ -5,7 +5,11 @@
   "type": "module",
   "license": "MIT",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./interview-report": {
+      "types": "./dist/packages/domain/src/interview-report.d.ts",
+      "import": "./dist/packages/domain/src/interview-report.js"
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
