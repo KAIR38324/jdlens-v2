@@ -6,9 +6,9 @@
 
 用户已明确“开始制定计划并执行开发”，随后要求“创建交接文档，我要新开窗口开始这个版本开发；完成后初版发布，顺便考虑成熟项目收尾”。
 
-旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。D0两份计划381ef1d已复核并合入main bc740a5；三个作者已获正式实现授权，尚无桌面生产候选/安装包，不称桌面版完成。
+旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。D0两份计划381ef1d已复核并合入main bc740a5；桌面运行、Key及SSE已有作者候选，独立复审/门禁与安装包实施继续进行，尚无桌面生产合入main或安装验收结论。
 
-**唯一下一动作：** 三作者按已提交计划分树开发，先交干净可运行候选，主持/独立QA逐候选复审后本地集成，再做安装升级与最终main验收。用户已批准自主开工，不重问；本次未创建 goal/用户聊天/automation。
+**唯一下一动作：** 完成Key独立稳定HEAD门禁、SSE候选有限浏览器验证，以及桌面D2物化/安装候选；主持按候选复审后本地集成，再做原样安装升级与最终main验收。用户已批准自主开工，不重问；本次未创建 goal/用户聊天/automation。
 
 - 交接入口：[WINDOWS-DESKTOP-HANDOFF.md](WINDOWS-DESKTOP-HANDOFF.md)，含可复制的新窗口提示词。
 - 首发缺口：[WINDOWS-FIRST-RELEASE-READINESS.md](WINDOWS-FIRST-RELEASE-READINESS.md)，含 P0/P1、环境/发布门槛和待决事项。
@@ -52,6 +52,16 @@ Key作者已提交73776d975fdb658f85f023f241dc3b7afc18d6cd，clean并STOP；13�
 主持仅为审阅在独立review树合入精确Key候选，review HEAD d7644532234869aee7415b0fdef177fe5d22fc96，clean；main尚未合任何桌面/Key/SSE生产。desktop_independent_qa已获正式首轮规格/质量审与独立负例/无缓存根门禁任务，唯一写域其自有tests/report，不能修生产/作者tests或自判PASS。真实DPAPI/IPC/packaged profile/安装升级后置组合验收，完全无bridge保留Web兼容故桌面main必须证明preload缺失启动失败，防落明文路径。
 
 桌面作者继续D2物化/PDF/安装及R08-A01独立commit修复，未授权合Key/SSE；原样正式EXE不能为测试关闭fuses/SSRF或混入debug/mock开关。合成Provider测试harness与原样安装验证明确分开，真实付费Provider仍NOT RUN。原样安装核心UI将由主持/QA尝试无TCP调试端口自动化，未执行不能称通过。SSE新增有限授权：仅qa1-a09-rewrite-completion.test.ts的fetch stub绑定实际requestId，原四条断言保持，match生产零改；同树生成/消费者并行曾导致暂缺生成JSON，已要求串行重跑并保留原失败日志，不以改测试规避。
+
+### 继续实核与独立反例进展（尚未接受生产）
+
+上下文恢复已完整读AGENTS/本页并逐核63树HEAD/branch/status，main 697b904 clean，冻结tree a289保持；三历史脏树原样，桌面作者710d142上未提交D2为进行中，Key树73776d9 clean，review树86215d4 clean，SSE树f432b06 clean。收据temp/windows-desktop-recovery-continuation.json；未以摘要或作者交付代替接受。
+
+运行时有限返修各自独立提交：R08-A01为5446f8e（默认取消/单一确认后HTTPS外开），主持实际源码独立探针证明未确认0外开、取消0、并发1提示、确认1、非法0，原件temp/windows-desktop-host-review/external-confirmation-green.cjs；实际Electron确认仍待QA。R09-A02为09d16ca（preload缺失/错误/无有效bridge时停止进入工作台），作者保留原缺失preload进入/app红和修后错误页绿；独立Electron复验仍待做。API PDF静态资源适配710d142（标准字体/CMap/wasm定位和缺资源闭合）作者五门禁0、167测试/98契约，尚未独立接受。D2首版物化5462文件/137750261bytes/0links为作者探索收据，安装重定位和最终制品仍待验。
+
+Key独立19项测试已提交86215d42d8913bcda80e6f83920cfb7dcfce6ece，仅3个自有review tests；真实Dexie并发新增/删除CAS、整事务quota回滚、并发迁移一次、损坏密文/未知版本、运行时/UI失败恢复均绿；原API13 captured Key4项不变仍绿。移除CAS比较的独立mutation变红2项（native1），证明负例有效。稳定86215d4上contracts-check0、local-data四门禁233/233、Web lint/typecheck0，完整Web/normal build/无缓存根check继续，不能先记PASS。真实系统DPAPI及安装组合后置。
+
+SSE作者已有分域提交，API167/契约98、client64、mock72、domain301、Web649及契约全集作者门禁0；E2E build/有限浏览器/normal build收尾中。原T21a既定预期失败没有trace.zip，保全的是JSON/解析summary/error-context.md；新复测明确trace=on。上述均是作者候选证据，仍待独立复审，不称main接受。
 
 现场 gh repo view 确认 PRIVATE，gh release list 原生 0 返回 []；定向端口 3100/3103/4010/4012/31873 无监听（仅当时快照）。安全报告 private-vulnerability-reporting API 返回404，不能据此宣称公开报告渠道可用；首发资料须诚实记录并在最终发布审批集中解决联系人/渠道。主线 2fb105c 上冻结 contracts check 原生0：27项测试通过，旧107Schema/118fixtures、新127Schema/19fixtures、旧327hash与正式2.0baseline兼容比较通过，结束main clean/contracts tree仍a289d77。该结果只是本轮契约基线，不是桌面接受。Key树作者准备基线：冻结安装0、secrets13/13、settings20/20，未改源码或锁；尚待D0计划后实施。
 
