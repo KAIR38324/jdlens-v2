@@ -121,4 +121,60 @@ describe("desktop local parsing stays separate from external AI connectivity", (
     expect(state.structure).not.toHaveBeenCalled();
     expect(button("使用 AI 重新结构化").disabled).toBe(true);
   });
+
+  it.each([false, true])("requires explicit AI after an offline/online cycle during a pending local parse (batched=%s)", async (batched) => {
+    let release!: () => void;
+    state.parse.mockImplementationOnce(async () => {
+      await new Promise<void>(resolve => { release = resolve; });
+      reportApiSuccess(); return { data: PARSE };
+    });
+    render(<ImportClient />); await start();
+    await waitFor(() => expect(state.parse).toHaveBeenCalledTimes(1));
+    const reconnect = () => { onlineHint(true); window.dispatchEvent(new Event("online")); };
+    if (batched) {
+      act(() => { onlineHint(false); window.dispatchEvent(new Event("offline")); reconnect(); });
+    } else {
+      offline(); act(reconnect);
+    }
+    expect(state.structure).not.toHaveBeenCalled();
+    await act(async () => { release(); });
+    await screen.findByText(/解析原文（1 块/);
+    expect(task().parseResult).toEqual(PARSE);
+    expect(navigator.onLine).toBe(true);
+    expect(state.structure).not.toHaveBeenCalled();
+    expect(button("使用 AI 重新结构化").disabled).toBe(false);
+    fireEvent.click(button("使用 AI 重新结构化"));
+    await waitFor(() => expect(state.structure).toHaveBeenCalledTimes(1));
+    expect(state.parse).toHaveBeenCalledTimes(1);
+  });
+
+  it("also stops automatic AI when offline/online occurs while the structuring stage is being saved", async () => {
+    state.beforeSave = stage => {
+      if (stage === "structuring") {
+        onlineHint(false); window.dispatchEvent(new Event("offline"));
+        onlineHint(true); window.dispatchEvent(new Event("online"));
+      }
+    };
+    render(<ImportClient />); await start();
+    await screen.findByText("AI 结构化被中断");
+    expect(task().parseResult).toEqual(PARSE); expect(state.structure).not.toHaveBeenCalled();
+    state.beforeSave = null;
+    fireEvent.click(button("重试 AI 结构化"));
+    await waitFor(() => expect(state.structure).toHaveBeenCalledTimes(1));
+  });
+
+  it("preserves the Web import behavior when a request finishes after an offline/online cycle", async () => {
+    delete window.jdlensDesktop;
+    let release!: () => void;
+    state.parse.mockImplementationOnce(async () => {
+      await new Promise<void>(resolve => { release = resolve; });
+      reportApiSuccess(); return { data: PARSE };
+    });
+    render(<ImportClient />); await start();
+    await waitFor(() => expect(state.parse).toHaveBeenCalledTimes(1));
+    offline(); act(() => { onlineHint(true); window.dispatchEvent(new Event("online")); });
+    await act(async () => { release(); });
+    await waitFor(() => expect(state.structure).toHaveBeenCalledTimes(1));
+    expect(state.parse).toHaveBeenCalledTimes(1);
+  });
 });
