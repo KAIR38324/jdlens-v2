@@ -1,18 +1,19 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-16。当前阶段：**新窗口 /root 已接任 Windows 桌面版及首次发布收尾，D0 资源与方案验证进行中**。这是动态唯一入口；旧逐次记录已全文归档（仅统一 LF 换行，原物理副本另存本地），不能用其中旧 OPEN/待执行句子替代本页现状。
+更新：2026-10-16。当前阶段：**D0 计划已复核合入，桌面 D1–D4、Key 与有限首发 SSE 修复分树实施中**。这是动态唯一入口；旧逐次记录已全文归档（仅统一 LF 换行，原物理副本另存本地），不能用其中旧 OPEN/待执行句子替代本页现状。
 
 ## 0. 当前结论和唯一下一动作
 
 用户已明确“开始制定计划并执行开发”，随后要求“创建交接文档，我要新开窗口开始这个版本开发；完成后初版发布，顺便考虑成熟项目收尾”。
 
-旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。桌面作者 desktop_resource_probe 正在 D0 短程资源验证与两份计划，尚未交付生产代码或安装包，不称桌面版完成。
+旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。D0两份计划381ef1d已复核并合入main bc740a5；三个作者已获正式实现授权，尚无桌面生产候选/安装包，不称桌面版完成。
 
-**唯一下一动作：** 审查桌面作者 D0 可移植资源验证和设计/实施计划，再并行实施桌面壳、Key 保护与有限 SSE 首发风险修复，随后独立复审及主线验收。用户已批准自主开工，不重问；本次未创建 goal/用户聊天/automation。
+**唯一下一动作：** 三作者按已提交计划分树开发，先交干净可运行候选，主持/独立QA逐候选复审后本地集成，再做安装升级与最终main验收。用户已批准自主开工，不重问；本次未创建 goal/用户聊天/automation。
 
 - 交接入口：[WINDOWS-DESKTOP-HANDOFF.md](WINDOWS-DESKTOP-HANDOFF.md)，含可复制的新窗口提示词。
 - 首发缺口：[WINDOWS-FIRST-RELEASE-READINESS.md](WINDOWS-FIRST-RELEASE-READINESS.md)，含 P0/P1、环境/发布门槛和待决事项。
 - 两份待创建计划：docs/plans/2026-10-16-windows-desktop-design.md、2026-10-16-windows-desktop-implementation.md。
+- 两份计划现已创建并提交，内容与D0收据以381ef1ddf498d097e85aaae13b4fd45c30e399eb为准；本页早期准备段落为当时进展，不覆盖下列最新放行。
 
 ## 1. 权威、权限和职责
 
@@ -27,6 +28,14 @@
 独立 QA 随后登记：desktop_independent_qa 独占 C:/Users/KAIR/.codex/worktrees/windows-desktop-review/JDLENS-V2 / codex/windows-desktop-review，基线 67c1728c283d81d1c7155fb072c30c0505e163f7，创建后 clean，注册总数 63。当前只读必读资料/设计草案并准备有限独立反例矩阵，未接受候选/测试桌面；严禁 QA 自修生产或自行 PASS/merge。桌面设计草案已在作者树形成，主持已完成初读并提出父进程 fuses、内部 Next 自有就绪识别与 realpath 资源闭集补充；计划未提交，D0外置资源实跑仍进行中。
 
 D0 后续实况（计划尚未提交）：主线主持与独立 QA 已审设计，主持完整审9任务实施草案，未发现需要重开产品决策的阻断。首选为正常 Next standalone utility＋唯一 gateway 内 Fastify app.routing（不listen）。D0冻结安装/Web/API build/deploy已执行；外置Temp资源首次真实启动原生1：Windows standalone junction全解引用后改变pnpm相邻依赖查找，Next缺 @swc/helpers/_/_interop_require_default。作者已退出本次自有服务，有限修正复制策略；不能称闭集已验证，若仍失败登记D2再关闭。探索包38142文件/745287534bytes/0links不是正式制品。SSE准备基线49client/71mock/47Web/26API原生0；历史ARCH-SSE哨兵1正通过+2负失败（原生1）真实复现。compiled domain subpath已用纯Node/NodeNext临时验证，正式路径为dist/packages/domain/src/interview-report.{js,d.ts}。Key与SSE作者均STOP等待计划批准，不sleep占槽；独立QA当前只有准备矩阵（ignored），所有桌面场景NOT RUN。
+
+### 最新放行：D0 计划候选已审并集成，生产实施开始
+
+桌面作者提交381ef1ddf498d097e85aaae13b4fd45c30e399eb，clean，仅两份计划318行，生产/manifest/lock零diff。主持完整读设计、实施和收据，独立QA全文规格复核无R01–14实质遗漏；两份计划本地合入main bc740a5126f9ea826027ab4c1b8ccb82a1d6811e，diff-check0/main clean/contracts仍a289d77。此为计划接受，不是桌面PASS。
+
+D0最终外置资源探针原生0、7组：Next UI/static/三字体200，内部API/health404；真实Fastify不listen经routing health/PDF200、提取合成文本；API13 400且2.1身份；缺Prompt/worker明确失败。最终资源8707条/178302203bytes/236内部links全realpath在独立Temp根；绝对junction移动/NSIS可移植性仍必须D2关闭，PDF.js standardFontDataUrl警告也待D2。原件在桌面树temp/desktop-d0，probe receipt SHA256 92f74509f3784b2a93a3ebd0295c4cb8c3031c793dac5a05b92e81a96daf185c，stage receipt 89a64cad02b2b3534f1d199dc58d3030d0a1c8206336517889b963785ce633ab均主持实核。61217/59857已实核无监听。Electron/IPC/Key/安装升级/桌面QA均NOT RUN。
+
+正式实现授权已发给desktop_resource_probe（原桌面树D1–D4/根锁唯一owner/API parser）、desktop_secrets_probe（Key树Task5）、sse_release_probe（SSE树Task6）。各自Conventional提交、按域分离、五门禁、干净候选STOP，不merge/push；独立QA待首候选更新复审树，不能生产修复。SSE新API→domain运行依赖manifest由SSE作者写，根lock仅桌面作者后续串行更新。Task7 INSTALLATION-ACCEPTANCE桌面作者独占，Task8其他docs另行指派，最终RC由主持定稿。仍无push/正式发布授权。
 
 现场 gh repo view 确认 PRIVATE，gh release list 原生 0 返回 []；定向端口 3100/3103/4010/4012/31873 无监听（仅当时快照）。安全报告 private-vulnerability-reporting API 返回404，不能据此宣称公开报告渠道可用；首发资料须诚实记录并在最终发布审批集中解决联系人/渠道。主线 2fb105c 上冻结 contracts check 原生0：27项测试通过，旧107Schema/118fixtures、新127Schema/19fixtures、旧327hash与正式2.0baseline兼容比较通过，结束main clean/contracts tree仍a289d77。该结果只是本轮契约基线，不是桌面接受。Key树作者准备基线：冻结安装0、secrets13/13、settings20/20，未改源码或锁；尚待D0计划后实施。
 
