@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-16。当前阶段：**Key适配独立复审后已本地合入，桌面D4运行差异返修、SSE独立复审和首发资料候选审查继续**。这是动态唯一入口；旧逐次记录已全文归档（仅统一 LF 换行，原物理副本另存本地），不能用其中旧 OPEN/待执行句子替代本页现状。
+更新：2026-10-17。当前阶段：**Key适配已本地合入，原样安装存储故障及升级范围调查、组合浏览器收口继续**。这是动态唯一入口；旧逐次记录已全文归档（仅统一 LF 换行，原物理副本另存本地），不能用其中旧 OPEN/待执行句子替代本页现状。
 
 ## 0. 当前结论和唯一下一动作
 
@@ -161,6 +161,20 @@ A07有限修复9f94a049cfd3c0c7f3d60f1322e596de0c346d51已clean交付（父546�
 新增R02-A08：覆盖安装期间自有installationRoot直接siblings（旧Setup、synthetic-inputs、仅缓存synthetic-profile）被清理，目标程序leaf本应为其下中文安装/JDLens。只涉及本轮自建合成资料，无真实用户资料；旧运行时InstallLocation未保存，不能编造原因。新安装HKCU app GUID当前InstallLocation确为程序leaf，已保存；NSIS模板源码追查与受控sentinel复验待做。原自建Roaming/JDLens junction已核目标后重建指向主仓ignored temp/windows-desktop-host-review/isolated-installed-session/synthetic-profile，isolationRevision=2；不得读取/替换已有用户profile。Esc时启动结果未知；恢复后首次窗口清单无JDLens，后续须重新观察。程序ACL当前已恢复，不宣称只读启动通过。
 
 组合review精确d1e06498：frozen0、contracts0/27、无缓存pnpm run check原生0/806.431秒，五phase10/18/19/11/9全部0cache；E2E build0。完整245 browser中止前出现T16真实20秒得分区缺失，T17亦有context；70份trace保留，尾部主动中止context不计新产品红。用户Esc后QA只清理已核自有进程树、3100/4010归零，pipeline pause退出75，browser native1为中止整轮不能算245完成；normal build从未启动/最终报告未写。user-pause-receipt SHA256 31021537634fec33349bc2f476bfd52e387ff3368eac2aa2ad7ea1798881951d，artifact索引442faa428db3a9ef1f3cc8f1c38349e0f55de813d1f4cbc9e951e710030dbcad。独立QA仅获有界只读trace/代理身份诊断，不准自行生产修复/改预算断言/先重跑完整门禁。桌面作者仅获A08只读诊断；主持独占原样EXE/profile/31873。尚无新生产合main、push、tag或Release。
+
+### 2026-10-17 恢复实核与原样安装存储阻断
+
+用户明确继续开发。主持全文恢复AGENTS/本页，现场main c38d38c057ed92f966307b5463a2127ebabe7c36 clean、四当前功能/复审树HEAD均与前记录一致且clean，三历史dirty原样；远端b415a1d、contracts a289。注册树62：与昨日63对照仅qa1-a04-application-history不再注册，本轮未删除/重建或操作其目录，不能把其他历史树复用。全树实核收据temp/windows-desktop-recovery-2026-10-17.json。
+
+新版Computer Use恢复正常，主持实际启动9f94原样fused EXE进入/app，但StorageGate显示IndexedDB存在而无法写入，重新检测仍同。正常关窗、恢复原program ACL后相同原包可写对照仍失败，故不是只读目录足以解释；磁盘约197GB可用。原件installed-9f94-{readonly,writable}-storage-failure.{png,txt}和readonly retry text保留。新增R02-A09：实际原样安装不能写业务库，核心UI验收暂停，绝不能把窗口标题总览当正常工作台。仅本轮合成profile，无用户业务/Key。
+
+主持同一原样EXE只加Electron官方Chromium文件日志（不改fuses/安全/调试），具体错误为LevelDB 000001.dbtmp rename File not found (ChromeMethodBFE:14::RenameFile::4)；日志temp/windows-desktop-host-review/installed-9f94-chromium-storage.log。独立explorer在自有port0/全新Temp profile用精确Electron44.8两组真实对照：普通目录与自有junction、原sandbox/contextIsolation/webSecurity及deny-all权限，IDB open/put/get全绿、permission handler调用0。因此权限或junction并非必然原因，仍须取证正式失败；不先改生产存储选型。原自有Roaming/JDLens link保持，当前program ACL已恢复。
+
+组合T16/T17独立定位为测试代理遗漏incoming x-request-id：原两份trace的sent ID与HTTP200 SSE response/frame ID不同，真实client在回调前正确STREAM_PROTOCOL_VIOLATION。同一真实Fastify后端的API07/08原proxy两负、直连两正，共4控制native0；无生产缺陷证据。独立ignored报告review树temp/windows-desktop-review/t16-diagnosis/DIAGNOSIS.md，receipt SHA256 010b652b222c48b18f6ac3eccc1c00ecdc19893ada550e9510b8db2b043dccbf。最小修复仅helper转发header并强化原node tests发送与逐帧身份断言，旧浏览器断言/预算/retry保持；主持审批后再实施，不削弱client。
+
+A08作者及另一位只读复核均未发现NSIS栈/INSTDIR截断越界，历史旧InstallLocation未保存仍未知。有限建议报告桌面树temp/desktop-r02-a08-diagnosis/report.md（SHA256 ef3f5624ea015f7da4c7f29e1e1948251cee4a5a48fa237857bca9db14c25b22）：先对当前已保存精确leaf做原包sentinel覆盖，捕获旧卸载器commandline及4注册视图限定键；若复现再独立GUID诊断副本。控制绿不能倒推旧轮原因。未执行此新覆盖、不改正式品/注册表、尚无A08关闭。
+
+2026-10-17本轮末用户再次物理Esc停止Computer Use，主持立即停止所有后续UI输入并交回。原program ACL已恢复；原样EXE诊断日志窗口可能仍在运行，未强停、不移除活动profile link。T16测试harness两文件最小修复已授权独立QA树作者，尚未收到候选/门禁；已通知仅安全收尾并STOP。后续恢复须先核实际HEAD/status/自有进程，不将本轮暂停写为验收完成；未push/发布。
 
 ## 2. 实时 Git 核验（交接文档写入前）
 
