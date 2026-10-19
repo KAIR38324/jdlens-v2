@@ -272,6 +272,16 @@ upgrade_sentinel_harness获准在唯一updates树执行Task1–9及唯一根lock
 
 真实b264导出ZIP独立核3405bytes/SHA256 cf3b37e5426499eb8c01991e050d0aab518c28c78db0403341c75fc0fd3b2671：精确12成员/11集合、母版revision2/头衔正确/其他10空，全部hash/checksum/schema/依赖与真实inspect绿，三项篡改负控拒绝；主持全文读报告/收据。另主持对所有解压条目完整合成Key的UTF8/UTF16LE扫描0匹配，未读活动profile，原件installed-backup-key-scan-receipt.json。现有backup appVersion literal2.0.0与产品alpha.0差异另只读核语义，未改冻结契约。原样坏hash ZIP实际显示entities/resumes.json哈希不符且不进入写入确认；额外文件负例曾输错测具名而系统找不到，不能算产品红或闭集通过。实际合法恢复、PDF、Key解密及其余CU均后置，不冒称全桌面接受。
 
+### 远程更新分工与有限实现复审；备份元数据收口
+
+主持新增第65棵独占树 C:/Users/KAIR/.codex/worktrees/windows-update-release/JDLENS-V2 / codex/windows-update-release，基线b9da3ba34a4c5deb02e10596cbe472596bacddfc clean/a289，Task7离线keygen/prepare/sign与自有helper/tests/report交update_release_tool_author；主作者不再写其文件，仍独占Task1–6/8–9及根lock。双方固定provenance/v1字段、resources根updater-components/notices/app-update.yml，runtime原manifest闭集不变。只做本地开发，CU/正式NSIS/生产profile后置。
+
+作者D0真实Electron44.8/内嵌Node24.22无窗4控已交：成功进程同步pid及后续spawn先于SDK退出；不存在EXE pidundefined、普通txt同步EFTYPE均SDKquit0。有效pid/child预设exit7仍让SDK退出，只能证明OS交接，未证明NSIS完成；EACCES/UNKNOWN未真实OS复现。主持全文审报告及31原件size/SHA零异，采用syncpid最小方案，无需扩大before-quit gate。纯签名/config b9及transport/provider5c已由主持全文读；有限源码接受不替代最终候选/真实缓存与完整门禁。
+
+非作者精确b9真实83控制75绿8红，发现公钥拼PRIVATE/第二块/junk仍被build保留且宏消费会内联，及outer重复字段未拒；没有内层签名伪造绕过证据、当前正式入口尚未宏不能说已发布泄漏。两项已交原作者单独有限fix，原反例/去签名mutation均保留；未闭合前不接受协议功能。raw manifest digest同序号回放防线当前正确。
+
+真实备份appVersion定位为产品元数据偏差（非契约不兼容）：BackupPanel硬编码2.0.0。主持仅两行改为静态root package默认JSON导入并传version；非作者精确核6层路径/无秘密或恢复语义变化。原22backup测试、component lint/typecheck全0；首normalbuild0但有named JSON future警告，遂改default导入并重新lint/typecheck/normalbuild全部0（最终build93.54秒，stderr空），实际源SHA07674eebb8fe942b5ab05995dff08181f2b27d266a9d5653f37ab81c7b6f1e14。原件backup-product-version目录；本地独立fix提交已成，最终组合仍须真正main全门禁。旧ZIP与冻结contracts未改，CU不恢复。
+
 ## 2. 实时 Git 核验（交接文档写入前）
 
 | 项目 | 核验值 |
