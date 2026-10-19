@@ -252,6 +252,14 @@ cache/routes作者精确c9a94329d33f1e403621cf934739d882aba969ef（父7f8cd6d）
 
 主持核0自有app/31873空闲，在仅自有安装leaf保存installed-b264-original-acl.sddl后施加真实DenyWrite/Delete并写入拒绝控制；ctx.programAclRestricted=true、activeAclBackup指该新文件。随后原样EXE已启动，窗口332678，尚未首屏观察；结束或Esc须恢复该精确SDDL，普通profile不能作为junction删除。用户本轮仅确认更新体验，不据此宣称远程功能已实现或正式发布。
 
+### b264原样母版创建绿；远程更新计划复审进行中
+
+本次继续已完整恢复AGENTS/本页并逐核64棵注册树HEAD/status及branch-vv，main 8c8257f clean、冻结tree a289不变；三历史dirty原样，updates树仅两份计划待提交，未生产实施。收据temp/windows-desktop-recovery-update-continuation.json。主持全文读两份更新计划和独立NEXT-STARTUP-DESIGN-REVIEW，非作者正做最终有限计划复审；正式更新源、生产签名密钥与外部动作均未启用。
+
+真正b264原样EXE在程序leaf真实拒写ACL下正常读取旧向导和合成Provider，完成7/7创建母版并进入编辑器；母版5b80684f-38f3-4c58-9f38-0f0143bfa3b7，编辑头衔后保存中→已保存。原CSP字符串代码拒绝没有再次出现，原红与新installed-b264-mother-created.{txt,png}均保留。备份真实WebWorker完成并弹原生另存为，UI计数简历1/其他10集合0；尚未落盘ZIP，不能记备份通过。电脑工具对该owned原生对话框set_value索引缓存报不可用、坐标及Alt+n未改变焦点，已请用户仅手动保存已知合成备份路径，主持继续独立开发工作。
+
+programAclRestricted仍true，activeAclBackup为installed-b264-original-acl.sddl；活动profile为ownership标识普通目录，不能当junction清理。后续正常关闭/用户Esc必须恢复此精确SDDL。完整恢复、PDF、独立自定义版本、Key真实重启解密及新增更新能力仍未验收，不转移有限母版绿为全桌面PASS。
+
 ## 2. 实时 Git 核验（交接文档写入前）
 
 | 项目 | 核验值 |
