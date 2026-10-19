@@ -12,9 +12,16 @@ files:
   - dist/web-service.mjs
   - dist/gateway-service.mjs
   - package.json
+  - '!node_modules/**/*'
 extraResources:
   - from: resources/runtime
     to: runtime
+  - from: resources/updates/app-update.yml
+    to: app-update.yml
+  - from: resources/updates/updater-components.json
+    to: updater-components.json
+  - from: resources/updates/updater-notices.txt
+    to: updater-notices.txt
 electronFuses:
   runAsNode: false
   enableNodeOptionsEnvironmentVariable: false

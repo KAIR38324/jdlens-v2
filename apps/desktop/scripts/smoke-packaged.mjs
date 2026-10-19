@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { readFile, lstat } from 'node:fs/promises';
+import { readFile, lstat, readdir } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { verifyRuntime } from '../dist/resources.mjs';
 import { verifyFuses } from './verify-fuses.mjs';
 import { verifyDomainRuntime } from './verify-domain-runtime.mjs';
+import { verifyLocalUpdateConfig } from '../dist/update-config.mjs';
+import { parseConfig } from '../dist/update-protocol.mjs';
 
 // This gate inspects the unchanged production payload. Actual installed UI and
 // upgrade acceptance are separate Windows runs, never inferred from this gate.
@@ -20,6 +22,24 @@ const builderRequire = createRequire(ownRequire.resolve('electron-builder'));
 const libraryRequire = createRequire(builderRequire.resolve('app-builder-lib'));
 const asar = libraryRequire('@electron/asar');
 const archive = join(application, 'resources/app.asar');
+const resourceRoot=join(application,'resources');
+assert.deepEqual((await readdir(resourceRoot)).sort(),['app.asar','app-update.yml','runtime','updater-components.json','updater-notices.txt'].sort());
+await verifyLocalUpdateConfig(resourceRoot,parseConfig(JSON.parse(await readFile(join(desktop,'update-config.json'),'utf8'))));
+const updateComponents=JSON.parse(await readFile(join(resourceRoot,'updater-components.json'),'utf8'));
+assert.equal(updateComponents.format,'jdlens-updater-components/v1');
+assert.ok(updateComponents.components.some(component=>component.name==='electron-updater'&&component.version==='6.8.10'&&component.bundled===true));
+const updateNotices=await readFile(join(resourceRoot,'updater-notices.txt'));
+assert.equal(updateNotices.length,updateComponents.notices.bytes);
+assert.equal(createHash('sha256').update(updateNotices).digest('hex'),updateComponents.notices.sha256);
+for(const component of updateComponents.components){
+  assert.ok(component.licenses.length>0);
+  for(const license of [...component.licenses,...(component.licenseMetadata?[component.licenseMetadata]:[])]){
+    const marker=Buffer.from(`===== ${component.name}@${component.version}/${license.name} =====\n`);
+    const offset=updateNotices.indexOf(marker);assert.ok(offset>=0,`Missing updater notice ${component.name}/${license.name}`);
+    const text=updateNotices.subarray(offset+marker.length,offset+marker.length+license.bytes);
+    assert.equal(createHash('sha256').update(text).digest('hex'),license.sha256);
+  }
+}
 const packageManifest = JSON.parse(asar.extractFile(archive, 'package.json').toString('utf8'));
 assert.equal(packageManifest.version, expected.version);
 assert.equal(packageManifest.main, 'dist/main.cjs');
