@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import productPackage from "../../../../../../package.json";
 import {
   DEFAULT_BACKUP_BUDGETS,
   planBackupConflicts,
@@ -117,7 +118,7 @@ export function BackupPanel() {
       // (canonicalize, SHA-256 every file, zip) runs in the Web Worker.
       const gateway = getBusinessGateway();
       const entities = await gateway.exportEntities();
-      const { bytes, manifest } = await packBackupInWorker(entities, "2.0.0");
+      const { bytes, manifest } = await packBackupInWorker(entities, productPackage.version);
       await gateway.setMeta("lastBackupAt", manifest.exportedAt);
       const blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/zip" });
       const url = URL.createObjectURL(blob);
