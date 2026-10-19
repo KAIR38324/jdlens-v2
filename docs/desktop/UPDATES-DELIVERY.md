@@ -97,7 +97,7 @@ provenance schema 为 `jdlens-desktop-provenance/v1`：`sourceHead/sourceClean/b
 
 ## 后续接受与 STOP
 
-本作者停止生产改动，不生成最终包，不运行NSIS/CU。Task9增加 `smoke-updates.mjs --preflight` 和 `smoke-update-nsis.ps1 -FixturePlan <固定JSON>`，均只有只读前置、没有执行安装模式。前者核clean源/disabled配置/SDK并打印test-only身份方案，不建目录/启动程序/联网；后者只在已有固定制品时核普通路径/hash/0自有进程/端口，不验证实际GUID绑定、不写注册、不触碰profile。脚本语法检查通过；尚无真实test包，后者制品正控制仍NOT RUN。具体逐项限制见 [隔离安装测具](UPDATES-INSTALL-HARNESS.md)，不能把前置当作G8通过。
+本作者停止生产改动，不生成最终包，不运行NSIS/CU。Task9增加 `smoke-updates.mjs --preflight` 和 `smoke-update-nsis.ps1 -FixturePlan <固定JSON>`，均只有只读前置、没有执行安装模式。前者核clean源/disabled配置/SDK并打印test-only身份方案，不建目录/启动应用或安装器/联网，只调用Git只读子命令；后者只在已有固定制品时核普通路径/hash/0自有进程/端口，不验证实际GUID绑定、不写注册、不触碰profile。脚本语法检查通过；尚无真实test包，后者制品正控制仍NOT RUN。具体逐项限制见 [隔离安装测具](UPDATES-INSTALL-HARNESS.md)，不能把前置当作G8通过。
 
 隔离真安装必须先审临时构建副本的固定APP_ID/PRODUCT_NAME/partition/profile/cache identity、注册GUID/四视图、安装leaf与证据外置，不能仅靠环境变量猜production profile隔离，也不能给正式应用增加任意profile/feed开关。真实业务bundle/草稿/任务的Electron harness仍NOT RUN，controller stub不能替代。root后续将另用独立test-only启用配置/ephemeral公钥和更高版本的干净隔离树，实际fresh package→CLI prepare/sign/authenticate，仅静态不执行EXE；默认disabled正式包不能硬作此正控制，本作者不提前复制树或写配置。
 

@@ -1,6 +1,6 @@
 # 隔离更新安装：待 root 审的有限测具
 
-本方案和两个脚本只提供安全前置，不是完整安装执行器。真实 NSIS、工作台 Electron 草稿/运行任务及 CU 均 **NOT RUN**；用户已要求后置。`smoke-updates.mjs --preflight` 只核当前干净源、disabled配置和SDK版本，打印新的test-only身份及拟议路径，不创建目录/启动程序/联网。`smoke-update-nsis.ps1 -FixturePlan <固定JSON>` 只读核已有自有Temp路径、两份制品size/SHA256/SHA512、自有进程为0和三个保留端口空闲；它没有安装/清理/提权/registry写模式。不应把返回的前置结果当作运行授权。
+本方案和两个脚本只提供安全前置，不是完整安装执行器。真实 NSIS、工作台 Electron 草稿/运行任务及 CU 均 **NOT RUN**；用户已要求后置。`smoke-updates.mjs --preflight` 只核当前干净源、disabled配置和SDK版本，打印新的test-only身份及拟议路径，不创建目录/启动应用或安装器/联网；只调用Git只读子命令。`smoke-update-nsis.ps1 -FixturePlan <固定JSON>` 只读核已有自有Temp路径、两份制品size/SHA256/SHA512、自有进程为0和三个保留端口空闲；它没有安装/清理/提权/registry写模式。不应把返回的前置结果当作运行授权。
 
 ## 固定身份和复制体
 

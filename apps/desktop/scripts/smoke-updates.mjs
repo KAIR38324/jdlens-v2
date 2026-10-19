@@ -6,7 +6,8 @@ import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {sourceIdentity} from './package-provenance.mjs';
 
-// Read-only planning preflight. It never starts Electron, a server or an EXE.
+// Read-only planning preflight. Only Git read commands create child processes;
+// it never starts Electron, a server or an installer.
 // Runtime/NSIS acceptance remains a separate, explicitly authorized root task.
 if(process.argv.slice(2).some(value=>value!=='--preflight'))throw Error('Only --preflight is supported; no execution mode exists');
 const desktop=resolve(dirname(fileURLToPath(import.meta.url)),'..'),root=resolve(desktop,'../..');
@@ -25,4 +26,4 @@ console.log(JSON.stringify({format:'jdlens-update-preflight/v1',gate:'read-only-
   updateConfigSha256:createHash('sha256').update(config).digest('hex'),proposed,
   reviewRequired:'UPDATES-INSTALL-HARNESS.md: test-only identity patch and builder GUID binding require root review before constructing or executing anything',
   notRun:['Electron/BrowserWindow/utility','real business drafts or tasks','TLS server or real feed','fresh package and CLI real artifact binding','NSIS install/upgrade/uninstall','profile or Key retention','Computer Use','cloud/upload/release'],
-  createdDirectories:0,spawnedChildren:0,networkRequests:0},null,2));
+  createdDirectories:0,spawnedApplications:0,networkRequests:0},null,2));
