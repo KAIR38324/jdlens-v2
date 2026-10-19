@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
@@ -17,10 +18,14 @@ test("real Fastify API07/08 JSON and SSE derive evidence and three targets from 
       const fields = Object.keys(request.input.jd);
       request.input.jd = Object.fromEntries(fields.map((key) => [key, key === "id" ? seed.jd.meta.id : seed.jd[key as keyof typeof seed.jd]])) as typeof request.input.jd;
       matchValidator.assert(api.request, request);
-      const response = await fetch(`${stack.apiBase}${api.path}`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${syntheticMatchKey}`, accept: stream ? "text/event-stream" : "application/json" }, body: JSON.stringify(request) });
+      const requestId = randomUUID();
+      const response = await fetch(`${stack.apiBase}${api.path}`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${syntheticMatchKey}`, accept: stream ? "text/event-stream" : "application/json", "x-request-id": requestId }, body: JSON.stringify(request) });
       assert.equal(response.status, 200, await response.clone().text()); assert.equal(response.headers.get("x-contract-version"), "2.0.0");
+      assert.equal(response.headers.get("x-request-id"), requestId);
       const body = await response.text();
-      const result = stream ? matchEvents(body, api.api).at(-1)!.data : JSON.parse(body).data;
+      const events = stream ? matchEvents(body, api.api) : [];
+      for (const event of [...events, ...stack.wire.at(-1)!.sourceEvents]) assert.equal(event.requestId, requestId);
+      const result = stream ? events.at(-1)!.data : JSON.parse(body).data;
       matchValidator.assert(api.result, result);
       if (api.api === "07") {
         const report = result as { capabilities: Array<{ capability: string; status: string; evidenceRefs: Array<{ entityId: string; fieldPath: string; quote: string }> }>; questions: string[] };
@@ -44,9 +49,12 @@ test("network EOF forwards a real validated partial; upstream completes independ
     const request = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../../packages/contracts/fixtures/v2/api-08/success.request.json"), "utf8")) as ResumeRewriteRequest;
     const seed = matchSeed(); request.input.resume = { id: seed.resume.meta.id, content: seed.resume.content };
     request.input.jd.rawText = seed.jd.rawText; request.input.jd.requirements = seed.jd.requirements;
-    const response = await fetch(`${stack.apiBase}${matchApis[1].path}`, { method: "POST", headers: { "content-type": "application/json", accept: "text/event-stream", authorization: `Bearer ${syntheticMatchKey}` }, body: JSON.stringify(request) });
+    const requestId = randomUUID();
+    const response = await fetch(`${stack.apiBase}${matchApis[1].path}`, { method: "POST", headers: { "content-type": "application/json", accept: "text/event-stream", authorization: `Bearer ${syntheticMatchKey}`, "x-request-id": requestId }, body: JSON.stringify(request) });
     assert.equal(response.status, 200, await response.clone().text());
+    assert.equal(response.headers.get("x-request-id"), requestId);
     const delivered = matchEvents(await response.text(), "08");
+    for (const event of [...delivered, ...stack.wire[0]!.sourceEvents]) assert.equal(event.requestId, requestId);
     assert.equal(delivered.at(-1)!.type, "partial"); assert.equal(stack.wire[0]!.sourceEvents.at(-1)!.type, "completed");
     assert.deepEqual(delivered, stack.wire[0]!.sourceEvents.slice(0, -1));
     assert.equal(stack.wire[0]!.networkFault, "eof-after-first-partial");
