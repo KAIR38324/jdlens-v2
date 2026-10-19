@@ -8,7 +8,7 @@ export function checkFuses(fuses){
   if(Object.keys(fuses).sort().join(',')!==Object.keys(policy).sort().join(',')||Object.entries(policy).some(([key,value])=>fuses[key]!==value))throw Error('Unsafe package fuse policy');
 }
 export function sourceIdentity(root){
-  const env={...process.env};for(const key of Object.keys(env))if(key.startsWith('GIT_'))delete env[key];
+  const env={...process.env};for(const key of Object.keys(env))if(/^GIT_/iu.test(key))delete env[key];
   const git=(...args)=>execFileSync('git',['-C',root,...args],{encoding:'utf8',env}).trim();
   if(git('status','--porcelain'))throw Error('Package provenance requires a clean source tree');
   return git('rev-parse','HEAD');
