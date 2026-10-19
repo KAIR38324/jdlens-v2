@@ -68,6 +68,14 @@ Task8 5b1754910cebddd3cf4a97b559e9a486786cb91a + 运维cc5501已提交，主持/
 
 本次恢复新增候选（尚不判整体PASS）：controller `controller-review-80395cf/REPORT.md` SHA256 `37348d0a98a62479e22c12176381eccc93d204d7a1a8269303ab79d66b0a3ffe`，索引234项待主持核；Task7 47a7仅正常Git外C-locale明确128才允许，Git缺失/坏.git真实反例作者先红后绿及五gate0/35test/2contract待独立复验。c3992a74f2fb48fd10d06796442d7ac8d2f2ac33 仅PowerShell签名查询加固定ProgressPreference，实际非PE仍UnknownError/reject，CLIXML596B→0B，正签名未验；raw receipt a40babbdc284d2e305dd8b8dc92865bf6375e6add3ec1925c74070d8a77c8825待主持核。
 
+### 主持有限接受与新增producer返修（2026-10-19续）
+
+主持已全文读803 controller报告并核总索引234原件、10个精确Git源hash零异；首轮8原版native0/启动once单门变异native1，两个新增OS观察方法红完整保留，最后非PEUnknownError拒绝控制0。**controller/本地YAML/无提权交接边界有限PASS/REVIEWED**；成功apply是明示stub，真实业务UI/NSIS不在结论内。c399一行diff与5个raw/hash已核一致，仍要求error/stderr/非Valid拒绝，不冒称正签名接受。
+
+Task7 47a7最终非作者原49断言逐字不变49/49/native0，原CEILING/noGit及新增坏.git都实际拒绝且0密钥文件，正常Git外正控制仍0，sourceClean单谓词变异2/2→1/2/native1有效。主持已全文读最终报告，三轮独立receipt的34/36/43原件、各12合成产物+4依赖+5Git源及协议源全部hash核0；作者两fix各10原件+4Git源也核0。**CLI合成消费者与本地Git发现边界有限PASS/REVIEWED**，真实fresh制品正绑定仍待做。最终独立收据d3b28431eb220fab28b8d7e1a561c95b82e81507aa04b989e728bec8498331fd，复验者clean STOP；主持核据见`update-new-evidence-verified.json`、`release-independent-evidence-verified.json`。
+
+Task8主持全文读新增producer/notices/package/build/smoke/builder/运维文档，另实复现producer用大小写敏感过滤遗漏Windows `GiT_DIR/GiT_WORK_TREE`，在updates树错误返回release HEAD，原红`producer-mixed-case-git-red.json`已保留。作者944d4a77057addf4ce86012554dc2798e654daaa只改局部env为`/^GIT_/iu`并补真实twoGit正反测试，待非作者有限复验；Task8整体尚未接受。作者child原样协调器明确stub smoke17/build19均不产新/旧receipt，移invalidate或跳smoke两原断言真红；主持读报告并逐核实际总索引227项0异，非真实打包smoke。原作者消息410统计不作为结论。
+
 ## 5. 原样安装已验与CU后置安全状态
 
 - b264不可变中间Setup `C:/Users/KAIR/AppData/Local/Temp/JDLens-candidate-b264061-fGUFoE/JDLens-2.0.0-alpha.0-x64-Setup.exe`，128133111bytes，SHA256 `a4a49f41cbed11e4f12f6fc0fc7e11e0abb17d67fa629ead6af0843859c78ad4`，Setup/EXE NotSigned。默认fresh package0/344.07秒，24附件+receipt共25hash核0；4627payload+3metadata=4630/115组件/0links，最长原安装目标225。不是最终含updater包。
