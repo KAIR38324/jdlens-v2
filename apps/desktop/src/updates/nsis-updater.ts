@@ -16,7 +16,7 @@ function installEnvironment(): NodeJS.ProcessEnv {
 async function strictWindowsSignature(file: string): Promise<void> {
     if (process.platform !== 'win32' || !process.env.SystemRoot) reject('UPDATE_AUTHENTICODE');
     const encodedPath = Buffer.from(file).toString('base64');
-    const script = `$ErrorActionPreference='Stop';$s=Get-AuthenticodeSignature -LiteralPath ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${encodedPath}')));@{status=$s.Status.ToString();path=$s.Path;subject=$s.SignerCertificate.Subject}|ConvertTo-Json -Compress`;
+    const script = `$ProgressPreference='SilentlyContinue';$ErrorActionPreference='Stop';$s=Get-AuthenticodeSignature -LiteralPath ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${encodedPath}')));@{status=$s.Status.ToString();path=$s.Path;subject=$s.SignerCertificate.Subject}|ConvertTo-Json -Compress`;
     const executable = join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
     const output = await new Promise<string>((yes, no) => execFile(executable, ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { windowsHide: true, timeout: 20000, maxBuffer: 65536, env: installEnvironment() }, (error, stdout, stderr) => error || stderr ? no(Error('UPDATE_AUTHENTICODE')) : yes(stdout)));
     try { const result = JSON.parse(output) as Record<string, unknown>; if (result.status !== 'Valid' || typeof result.path !== 'string' || resolve(result.path).toLowerCase() !== resolve(file).toLowerCase() || typeof result.subject !== 'string' || !result.subject) reject('UPDATE_AUTHENTICODE'); } catch { reject('UPDATE_AUTHENTICODE'); }
