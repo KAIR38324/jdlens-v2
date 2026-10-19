@@ -1,42 +1,35 @@
 /**
- * Runtime Ajv (JSON Schema 2020-12) validation against the frozen contract.
+ * Runtime JSON Schema 2020-12 validation compiled from the frozen contract.
  *
- * All 107 schemas are loaded from the generated bundle
- * (src/generated/schemas-bundle.json, produced by scripts/generate.mjs from
- * packages/contracts/schemas/v2). Ajv resolves the internal $refs through
- * each schema's absolute $id, so the fictional base URL never hits the
- * network. This runtime layer is mandatory because the generated TypeScript
- * types drop the conditional if/then constraints of the stream events.
+ * Both frozen releases have independent generated functions and raw-schema
+ * bundles. Build-time Ajv resolves internal $refs through the absolute $ids;
+ * no schema URL is fetched. Strict CSP needs no dynamic string compilation.
+ * Runtime checks remain mandatory because TypeScript types drop conditional
+ * if/then constraints of the stream events.
  */
-import Ajv2020, { type ErrorObject, type ValidateFunction } from "ajv/dist/2020.js";
-import addFormats from "ajv-formats";
+import type { ErrorObject, ValidateFunction } from "ajv";
+import * as legacyValidators from "./generated/validators.js";
+import * as currentValidators from "./generated/current/validators.js";
+import { WizardDraft as relaxedWizardDraft } from "./generated/relaxed-WizardDraft.js";
+import { ImportTask as relaxedImportTask } from "./generated/relaxed-ImportTask.js";
 import schemasBundle from "./generated/schemas-bundle.json" with { type: "json" };
 import currentSchemasBundle from "./generated/current/schemas-bundle.json" with { type: "json" };
 import { ContractValidationError, type SchemaValidationIssue } from "./errors.js";
 
 const SCHEMAS = schemasBundle as unknown as Record<string, Record<string, unknown>>;
 
-/** Annotation keywords used by the frozen contract; registered so Ajv strict mode accepts them. */
-const ANNOTATION_KEYWORDS = [
-  "x-jdlens-contract-version",
-  "x-jdlens-source-hashes",
-  "x-jdlens-map",
-] as const;
+const LEGACY_VALIDATORS: Readonly<Record<string, ValidateFunction>> = legacyValidators;
+const CURRENT_VALIDATORS: Readonly<Record<string, ValidateFunction>> = currentValidators;
 
-let ajvInstance: Ajv2020 | undefined;
-
-function getAjv(): Ajv2020 {
-  if (ajvInstance) return ajvInstance;
-  const ajv = new Ajv2020({ strict: true, allErrors: true });
-  addFormats(ajv);
-  for (const keyword of ANNOTATION_KEYWORDS) {
-    ajv.addKeyword({ keyword, schemaType: ["boolean", "object", "string", "number", "array", "null"] });
+function compiledValidator(registry: Readonly<Record<string, ValidateFunction>>, schemas: Record<string, Record<string, unknown>>, title: string): ValidateFunction | undefined {
+  if (!Object.hasOwn(schemas, title) || !Object.hasOwn(registry, title)) return undefined;
+  const validate = registry[title];
+  if (validate && validate.schema === undefined) {
+    // Preserve the public ValidateFunction metadata without constructing Ajv.
+    validate.schema = schemas[title]!;
+    validate.errors ??= null;
   }
-  for (const schema of Object.values(SCHEMAS)) {
-    ajv.addSchema(schema);
-  }
-  ajvInstance = ajv;
-  return ajv;
+  return validate;
 }
 
 /** Titles of all 107 loaded schemas (bundle keys). */
@@ -53,19 +46,13 @@ function toIssues(errors: ErrorObject[] | null | undefined): SchemaValidationIss
 
 /** Returns the compiled Ajv validator for a schema title, or undefined when unknown. */
 export function getValidator(title: string): ValidateFunction | undefined {
-  if (!Object.hasOwn(SCHEMAS, title)) return undefined;
-  const schema = SCHEMAS[title];
-  if (!schema) return undefined;
-  const id = schema["$id"];
-  if (typeof id !== "string") return undefined;
-  return getAjv().getSchema(id);
+  return compiledValidator(LEGACY_VALIDATORS, SCHEMAS, title);
 }
 
 /**
  * Returns a DEEP COPY of the raw frozen schema object for a schema title, or
- * undefined when unknown. Callers may mutate the result freely (the wizard's
- * relaxed local-validation copy does exactly that); the shared frozen
- * registry entry can never be altered through this accessor.
+ * undefined when unknown. Callers may mutate the result freely; the shared
+ * frozen registry entry can never be altered through this accessor.
  */
 export function getFrozenSchema(title: string): Record<string, unknown> | undefined {
   if (!Object.hasOwn(SCHEMAS, title)) return undefined;
@@ -98,24 +85,18 @@ export function assertValid(title: string, data: unknown): asserts data {
   }
 }
 
-// Same $id in another release must never enter the legacy Ajv instance.
+// Same $id in another release is compiled in an independent build-time registry.
 const CURRENT_SCHEMAS = currentSchemasBundle as unknown as Record<string, Record<string, unknown>>;
 export const CURRENT_CONTRACT_VERSION = "2.1.0" as const;
 export const CURRENT_SCHEMA_TITLES: readonly string[] = Object.keys(CURRENT_SCHEMAS);
-let currentAjvInstance: Ajv2020 | undefined;
 
 export function getCurrentValidator(title: string): ValidateFunction | undefined {
-  if (!Object.hasOwn(CURRENT_SCHEMAS, title)) return undefined;
-  if (!currentAjvInstance) {
-    const ajv = new Ajv2020({ strict: true, allErrors: true });
-    addFormats(ajv);
-    for (const keyword of ANNOTATION_KEYWORDS) ajv.addKeyword({ keyword, schemaType: ["boolean", "object", "string", "number", "array", "null"] });
-    for (const schema of Object.values(CURRENT_SCHEMAS)) ajv.addSchema(schema);
-    currentAjvInstance = ajv;
-  }
-  const id = CURRENT_SCHEMAS[title]?.["$id"];
-  return typeof id === "string" ? currentAjvInstance.getSchema(id) : undefined;
+  return compiledValidator(CURRENT_VALIDATORS, CURRENT_SCHEMAS, title);
 }
+
+/** Existing half-filled local draft rules, compiled separately from the strict completion gates. */
+export function validateRelaxedWizardDraft(data: unknown): boolean { return relaxedWizardDraft(data) === true; }
+export function validateRelaxedImportTask(data: unknown): boolean { return relaxedImportTask(data) === true; }
 
 export function getCurrentFrozenSchema(title: string): Record<string, unknown> | undefined {
   return Object.hasOwn(CURRENT_SCHEMAS, title) ? structuredClone(CURRENT_SCHEMAS[title]) : undefined;

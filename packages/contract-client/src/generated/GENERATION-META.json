@@ -249,10 +249,12 @@
     "schemas/v2/WizardDraft.schema.json": "6abc1df8237aa6a6585938698e41a5d936dd43f0d3138af27a60da2a8a0d2a02"
   },
   "producers": {
-    "package.json": "0eacea029664bd7dd17e9bd18e0f4b90cfe57ad1407350b887641cdca05066bd",
+    "package.json": "4c09e2fd98b38098821eb9145bb2e83860cb9110a19a0b08cf375408e461f37e",
     "scripts/check-drift.mjs": "b8cdc9fa00fab9294a1c8c2575730f2d67a4280def1758b350a14ca44e869072",
-    "scripts/generate.mjs": "9ff16c552ac5035c99cd271362382fe7d21268c1355b605182354c1028f5796f",
-    "scripts/generation-sources.mjs": "006a132651eeab4e46bcf068e11453602d61b40cb3209544a12f0a51e6c04ec7",
+    "scripts/copy-validator-runtime.mjs": "0cfb48b272b036c2a54a22a000e79ae4c2485ac99acaa7cb9adaf545fc12cbc3",
+    "scripts/generate.mjs": "0e0a80fdd9f8640131aa8df3b713dee480630658771e023ec3d909117c2c5e09",
+    "scripts/generation-sources.mjs": "74b4caeed26d51ea02ad3165ba2c2eedbc0f875e64eb6fbba4a8cfaac9f7cbe2",
+    "scripts/standalone-validators.mjs": "162b2619642207b140b5f9fdcb9f3d7240a8b16c756d59b546680c850e2518fe",
     "scripts/verify-determinism.mjs": "9428825308dda0b55c983e80d4a72778c9ee7180787b594c7b32e2b799dff083"
   },
   "outputs": {
@@ -387,8 +389,14 @@
     "current/schemas/ViewConfig.ts": "665068e098ca4318a41e63a6a75c2b254846fb4674fb3aa8d010051e90f1bf3f",
     "current/schemas/Warning.ts": "4bf26e06275f57d7b9297e3f0eb7630af17c3d0e28b729f0fc536189293b3d9a",
     "current/schemas/WizardDraft.ts": "3f920e371f2208af64938d0dc0fd9f06379716320076fc172efe329bf8dd0959",
+    "current/validators.d.ts": "84c90056865203a637e7ce5b945d37219c8b45de6e85a45191aea5178e2f5304",
+    "current/validators.js": "8164a1a177a6be5fecf49ac7938d98339e3ded109e736cd555e04c3c4ec8fcf2",
     "META.json": "5f05f6464274f2bfde83896495bdb3b8f84fd96faae795d7d785aaf2382e2628",
     "openapi.d.ts": "6d17b7278d41066c23062341d22ddc9dd7b8a828a0fcc17f963c544500e67d01",
+    "relaxed-ImportTask.d.ts": "b993291926efa5ff005a760b7eac42b4e3a6f5a5d2ae8133935e96df70a365a4",
+    "relaxed-ImportTask.js": "936168b86c9f7e8f775e112861fd3c29da8908e5ab9021a54aba2296f72dabd4",
+    "relaxed-WizardDraft.d.ts": "c23477271576a35d2e7156f7611fe0e9e869774fb27971cbc660e5cf331c3dd2",
+    "relaxed-WizardDraft.js": "902fb67b90ce528dd3334d22af6f266ee696b3f927217b39f5889ee03e9bd929",
     "schemas-bundle.json": "41d2a6a8ff8433de5a2b4da9dc35c073dd8c5f084ac52b6b881e83af26c65004",
     "schemas/Activity.ts": "6d7423359fff02d42723ea68f3192ea4262dbe8b12da9393bbc93babbb1c1459",
     "schemas/AIProviderConfigPublic.ts": "e8776abbc75c5683406aa7ced30a15b2352a0711e01b18e5f6704163d776c33d",
@@ -498,6 +506,8 @@
     "schemas/ViewConfig.ts": "b52e03162d6996ac4b962789730d7a53b425a4079657a2afe955b771fb4dbae0",
     "schemas/Warning.ts": "be40898d84cfc4b6dbb206abee79a0686f2ad4000e4b74bd7d09f3a7ca0b28c7",
     "schemas/WizardDraft.ts": "357de8f59ab808841ba1bdee96c2f6b83a56950438b557b206ea88703c0c1f80",
+    "validators.d.ts": "b83a48e487023b3c3a014324ac5fbb9b244aab27a8fa75f324a26719849348ec",
+    "validators.js": "11d6b824b5cd50139935155801ab74398592fc12d688a14635eb4c9ced2749be",
     "version-registry.json": "05d31cf89e2dfe597fbabbfc46f9f9666e23dd8eea6f0282212f61805485a86d"
   }
 }

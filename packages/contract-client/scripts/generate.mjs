@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 import openapiTS, { astToString } from "openapi-typescript";
 import { compile } from "json-schema-to-typescript";
 import { CONTRACTS_ROOT, OUT_DIR, PACKAGE_ROOT, loadGenerationSources, sha256, snapshot } from "./generation-sources.mjs";
+import { generateStandaloneValidators } from "./standalone-validators.mjs";
 
 const ABSOLUTE_BASE = "https://schemas.jdlens.local/v2/";
 const banner = (version) => "/**\n * AUTO-GENERATED from @jdlens/contracts v" + version + " (frozen).\n * Do not edit by hand; run " + String.fromCharCode(96) + "pnpm --filter @jdlens/contract-client run generate" + String.fromCharCode(96) + ".\n */\n\n";
@@ -36,6 +37,7 @@ async function generateVersion({ version, entry, schemas, prefix }, schemaDirect
     }
     fs.writeFileSync(path.join(output, "schemas/index.ts"), banner(version) + schemas.map(({ schema }) => 'export type { ' + schema.title + ' } from "./' + schema.title + '.js";').join("\n") + "\n");
     fs.writeFileSync(path.join(output, "schemas-bundle.json"), JSON.stringify(bundle));
+    generateStandaloneValidators(output, schemas, version, banner(version));
     // Keep the historical legacy META format and bytes exactly intact.
     const meta = { contractVersion: version, sources: {
       [entry.openapi]: sha256(path.join(CONTRACTS_ROOT, entry.openapi)),
