@@ -8,7 +8,7 @@
 
 最新明确指令：**“先开发新功能吧，CU验收后置”**。当前不要调用 Computer Use；允许代码、无窗 Electron/port0 合成服务、自动化和独立审查。不是取消原桌面首发目标，也不是接受未验收项。远程更新体验已选“提示新版本，用户确认后下载安装”；实现为确认下载、正常关闭后下次新进程再确认安装。
 
-**下一动作：** 主持全文核 Task8 打包/许可/provenance 候选、Task7 47a7最终fix原反例复验及 controller 报告证据；两作者 clean STOP 后由主持组合，固定源跑完整门禁和fresh制品静态链。真正main全check/原245浏览器/最终normalbuild尚未完成本轮组合。CU/正式NSIS和线上国内分发仍后置，未发布。
+**下一动作：** 两作者与全部非作者复验已clean STOP，主持有限源码接受已完成；准备本地合入 updates 3e3f3af 和 CLI 47a7fb9，再固定main跑完整门禁与默认fresh制品静态链。另用独立test-only启用配置/ephemeral公钥/更高测试版本的干净树验证真实fresh包→CLI正绑定，绝不执行生成EXE。真正main全check/原245浏览器/最终normalbuild尚未完成本轮组合。CU/正式NSIS和线上国内分发仍后置，未发布。
 
 ## 2. Git、职责与恢复
 
@@ -19,11 +19,11 @@
 
 | 树（均 C:/Users/KAIR/.codex/worktrees/ 下 JDLENS-V2） | branch / 最后核HEAD | owner / 当前状态 |
 | --- | --- | --- |
-| windows-desktop-updates | codex/windows-desktop-updates / cc5501a1f32e4e66d2b92e05d39bf91eb81fb072 | upgrade_sentinel_harness；Task8 5b175已提交clean，Task9仅有限证据汇总/测具中；唯一根lock owner，未最终交付 |
+| windows-desktop-updates | codex/windows-desktop-updates / 3e3f3af8361f2225b7037696ee612919162d0c3e | clean STOP/写权交回root；生产944d4a7，后续仅两个无执行模式前置和docs；46源主持hash核0 |
 | windows-update-release | codex/windows-update-release / 47a7fb983570acae2056e957175135ffe093c063 | update_release_tool_author；第二次有限返修已提交clean STOP，待非作者复验；只拥有CLI/helper/release tests/report |
 | windows-desktop | codex/windows-desktop / b264061c07373b1e9b938913ec7ff501972745e6 | clean只读；封存中间安装包源，禁止再写 |
-| windows-desktop-review | codex/windows-desktop-review / 3f4e00551c4743a744694b1421ca92570eadf838 | tracked clean；803 controller报告已封存STOP，待主持核，Task8独立审查待空槽 |
-| windows-desktop-secrets | codex/windows-desktop-secrets / 6392e3ffbaacdeb6d2deec1b053f76d48c5719aa | clean；csp_independent_prepare正在Task7 47a7原49/noGit/坏.git有限复验，仅ignored/自有Temp |
+| windows-desktop-review | codex/windows-desktop-review / 3f4e00551c4743a744694b1421ca92570eadf838 | tracked clean STOP；controller与Task8独立审已完成，主持分别核234/138项0异 |
+| windows-desktop-secrets | codex/windows-desktop-secrets / 6392e3ffbaacdeb6d2deec1b053f76d48c5719aa | clean STOP；Task7 47a7原49/noGit/坏.git复验已关闭，历史证据保留 |
 | windows-desktop-csp | codex/windows-desktop-csp / 76b5c1eb1ddff88fae0613b461c16248a8f76730 | clean STOP，帮助页修正已合main |
 | windows-release-sse | codex/windows-release-sse / a12f888db30dad95c759e4e99c642d1539c6b95c | clean STOP，已审合main |
 
@@ -75,6 +75,10 @@ Task8 5b1754910cebddd3cf4a97b559e9a486786cb91a + 运维cc5501已提交，主持/
 Task7 47a7最终非作者原49断言逐字不变49/49/native0，原CEILING/noGit及新增坏.git都实际拒绝且0密钥文件，正常Git外正控制仍0，sourceClean单谓词变异2/2→1/2/native1有效。主持已全文读最终报告，三轮独立receipt的34/36/43原件、各12合成产物+4依赖+5Git源及协议源全部hash核0；作者两fix各10原件+4Git源也核0。**CLI合成消费者与本地Git发现边界有限PASS/REVIEWED**，真实fresh制品正绑定仍待做。最终独立收据d3b28431eb220fab28b8d7e1a561c95b82e81507aa04b989e728bec8498331fd，复验者clean STOP；主持核据见`update-new-evidence-verified.json`、`release-independent-evidence-verified.json`。
 
 Task8主持全文读新增producer/notices/package/build/smoke/builder/运维文档，另实复现producer用大小写敏感过滤遗漏Windows `GiT_DIR/GiT_WORK_TREE`，在updates树错误返回release HEAD，原红`producer-mixed-case-git-red.json`已保留。作者944d4a77057addf4ce86012554dc2798e654daaa只改局部env为`/^GIT_/iu`并补真实twoGit正反测试，待非作者有限复验；Task8整体尚未接受。作者child原样协调器明确stub smoke17/build19均不产新/旧receipt，移invalidate或跳smoke两原断言真红；主持读报告并逐核实际总索引227项0异，非真实打包smoke。原作者消息410统计不作为结论。
+
+Task8最终非作者报告`package-attempt-2026-10-19T03-41-41-366Z/REPORT.md` SHA256 `58ff1ac35d935c598aaafc05cde32e5a776bbbace21771b9d683803e203aefd7`已主持全文读并核138原件/41精确Git源0异。实际main重建178inputs，15bundled/17components/18许可原文及metadata逐canonical bytes/hash一致；独立--staged、--built、smoke17明确stub控制和只移invalidate后的同断言真红有效；944实际mixed-case Git返回正确clean updates HEAD且caller env原样。两个helper方法红保留。**Task8源码/许可闭集与父协调边界有限PASS/REVIEWED**，实际fresh/ASAR/fuses/真实CLI包绑定仍待固定main。
+
+最终作者3e3f3af clean，handoff receipt `595f031b016a1212c9e3cc55e99721fe07cba0accaea828e6ae6de952d5391d7`，46源逐Git字节已主持核0；fe364/cc5c/b0d/3e3最终前置脚本和说明主持全文核，两个脚本均无安装执行模式，G8与实际草稿/任务保持NOTRUN。b0d只修PS5无BOM中文literal兼容与局部hash变量；不改生产。原branch/source责任、契约a289、main产品alpha.0和CU后置保持。当前源码候选可本地组合，不等于完整产品或发布PASS。
 
 ## 5. 原样安装已验与CU后置安全状态
 
