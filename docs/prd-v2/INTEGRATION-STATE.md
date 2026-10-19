@@ -8,7 +8,7 @@
 
 旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。D0计划已合bc740a5；Key适配独立接受后已合9070f694并通过真正main无缓存门禁。桌面运行/打包、SSE及资料仍在独立复审与返修，尚无完整安装接受结论。
 
-**唯一下一动作：** 继续9f94原样安装版UI验收，并有界追查R02-A08覆盖安装清理范围异常与组合浏览器T16真实失败。R05-A07已修，fresh包及实际安装完整清单绿；完整浏览器被用户Esc暂停，不能声称完成。随后完成独立复验、最终组合树/真正main门禁与升级保留资料验证。R10、PDF utility和SSE已关闭有限复核不重复。用户已恢复电脑操作并授权继续；推送/正式发布前仍须确认。
+**唯一下一动作：** 继续9f94原样安装版在新建普通合成profile的核心UI/保存/重启/备份验收；T16仅测试代理身份透传返修正在review树实施。旧隔离profile存储故障原件保留，不据此迁移数据库或清空用户资料。随后做R02-A08原包sentinel覆盖及真实资料保留、组合浏览器和真正main门禁。R05/R10/SSE已关闭有限复核不重复；推送/正式发布前仍须确认。
 
 - 交接入口：[WINDOWS-DESKTOP-HANDOFF.md](WINDOWS-DESKTOP-HANDOFF.md)，含可复制的新窗口提示词。
 - 首发缺口：[WINDOWS-FIRST-RELEASE-READINESS.md](WINDOWS-FIRST-RELEASE-READINESS.md)，含 P0/P1、环境/发布门槛和待决事项。
@@ -175,6 +175,12 @@ A07有限修复9f94a049cfd3c0c7f3d60f1322e596de0c346d51已clean交付（父546�
 A08作者及另一位只读复核均未发现NSIS栈/INSTDIR截断越界，历史旧InstallLocation未保存仍未知。有限建议报告桌面树temp/desktop-r02-a08-diagnosis/report.md（SHA256 ef3f5624ea015f7da4c7f29e1e1948251cee4a5a48fa237857bca9db14c25b22）：先对当前已保存精确leaf做原包sentinel覆盖，捕获旧卸载器commandline及4注册视图限定键；若复现再独立GUID诊断副本。控制绿不能倒推旧轮原因。未执行此新覆盖、不改正式品/注册表、尚无A08关闭。
 
 2026-10-17本轮末用户再次物理Esc停止Computer Use，主持立即停止所有后续UI输入并交回。原program ACL已恢复；原样EXE诊断日志窗口可能仍在运行，未强停、不移除活动profile link。T16测试harness两文件最小修复已授权独立QA树作者，尚未收到候选/门禁；已通知仅安全收尾并STOP。后续恢复须先核实际HEAD/status/自有进程，不将本轮暂停写为验收完成；未push/发布。
+
+### 2026-10-19 恢复及普通profile原样EXE对照
+
+用户明确“可以继续了”。主持全文恢复AGENTS/本页，全62树HEAD/branch/status、branch-vv/远端实核；main 4105e6d8dc6e2501f510c89ca5815b8b958e7f7b clean，四当前树HEAD/clean及三历史dirty均不变，contracts a289/remote b415a1d。收据temp/windows-desktop-recovery-2026-10-19.json；现场无JDLens进程或3100/4010/31873监听。T16两文件修复上轮Esc时尚未动任何tracked代码，本轮重新授权t16_harness_fix独占review树：仅helper/node tests，先红后绿/lint/typecheck/单独commit，不能改生产/旧浏览器预算断言。
+
+R02-A09有界隔离对照：主持核自建Roaming/JDLens junction精确target、0自有进程和31873空闲后，逐hash保留旧合成缓存清单，只删除自己创建的junction（非递归，不动target）。在原本本批开始前不存在的Roaming/JDLens路径创建普通合成资料目录，写ownership标识；ctx isolationRevision=3、profileDirectoryCreated=true、旧target完整保留，不能把它与真实用户目录混淆。相同9f94原样fused EXE、相同ASAR SHA c13fe88dca66c4b2f6dfa6121e20f1dd5f93b69df754bb5a8a8fe47c3681b20c已真实进入正常总览，母版0/定制0、AI未配置，无StorageGate错误；截图/text为installed-9f94-physical-profile-overview.*。这只证明新普通profile控制成功，旧synthetic profile失败原因仍未知；保存/重启/只读程序目录及完整资料验收继续，不提前全桌面PASS。此控制未改生产源码/安全/fuses/数据库选型，没有清空任何用户资料。
 
 ## 2. 实时 Git 核验（交接文档写入前）
 
