@@ -37,7 +37,7 @@ export async function runDesktop(options: Options): Promise<void> {
     }
     let window: BrowserWindow | null = null, quitting = false, stopping: Promise<void> | undefined;
     const children: UtilityProcess[] = [];
-    let updates: UpdateController | undefined;
+    const updateState: { controller?: UpdateController } = {};
     const stop = () => stopping ??= (async () => { await stopChildren(children); })();
     app.on('second-instance', () => { if (window && !window.isDestroyed()) {
         if (window.isMinimized())
@@ -46,10 +46,11 @@ export async function runDesktop(options: Options): Promise<void> {
         window.focus();
     } });
     app.on('before-quit', event => { if (quitting)
-        return; event.preventDefault(); quitting = true; updates?.close(); void stop().finally(() => app.quit()); });
+        return; event.preventDefault(); quitting = true; updateState.controller?.close(); void stop().finally(() => app.quit()); });
     app.on('window-all-closed', () => app.quit());
     await app.whenReady();
-    updates = await createDesktopUpdates(options.version);
+    const updates = await createDesktopUpdates(options.version);
+    updateState.controller = updates;
     if (quitting) { updates.close(); return; }
     if (await updates.startup() === 'installing' || quitting) return;
     const ses = session.fromPartition(PARTITION, { cache: true });

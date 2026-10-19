@@ -13,7 +13,6 @@ export async function createDesktopUpdates(version: string): Promise<UpdateContr
     if (config.enabled && process.platform === 'win32' && process.arch === 'x64') {
         try { cache = new UpdateCache(await defaultCacheRoot(app.getPath('home'), process.env.LOCALAPPDATA), config, version); } catch { /* Updates fail closed; the workbench remains usable. */ }
     }
-    let controller: UpdateController;
     const render = () => Menu.setApplicationMenu(Menu.buildFromTemplate([
         { label: '文件', submenu: [{ role: 'quit', label: '退出' }] },
         { label: '编辑', submenu: [{ role: 'undo', label: '撤销' }, { role: 'redo', label: '重做' }, { type: 'separator' }, { role: 'cut', label: '剪切' }, { role: 'copy', label: '复制' }, { role: 'paste', label: '粘贴' }, { role: 'selectAll', label: '全选' }] },
@@ -34,7 +33,7 @@ export async function createDesktopUpdates(version: string): Promise<UpdateContr
         },
         notify(message) { void dialog.showMessageBox({ type: 'info', title: 'JDLens 更新', message }).catch(() => {}); },
     };
-    controller = new UpdateController(config, version, cache, { ui, async create(candidate, offline) {
+    const controller = new UpdateController(config, version, cache, { ui, async create(candidate, offline) {
         if (!cache || !config.enabled) throw Error('UPDATE_DISABLED');
         await verifyLocalUpdateConfig(process.resourcesPath, config);
         const sdk = new StartupUpdater(candidate, cache, config);
