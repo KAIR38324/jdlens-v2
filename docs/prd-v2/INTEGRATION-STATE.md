@@ -10,18 +10,19 @@
 
 本轮门禁、构建及复验进程已结束，原先 main HEAD/输出冻结周期解除。**不要重复已通过的测试/打包或重开关闭的源码审查。** 收尾与同步记录只改文档，生产和其他非文档 tracked 文件与受测 b14 逐字相同。GitHub 已接收交付及同步记录 aea04a2823bf2ed789f9062aa33bb0a29a3ce84e，普通 main-only/no-follow-tags 推送及 ls-remote 终核一致、0落后/0领先；收据 temp/windows-desktop-host-review/github-sync-receipt.json。用户后来再次要求“推送main”，实际再 push 返回 up to date，远端仍为 aea04a2。本次 OSS 前置运营记录是新的本地文档提交，未自动推送。CU/真实升级留待用户后续指示；未正式发布。当前实际源仍未创建、版本/生产公钥/私钥保管未定，默认更新关闭，不擅自选择付费或上线。
 
-### 当前下一动作：OSS 只读接入前置
+### 当前下一动作：确认香港 OSS 私有空桶创建
 
-- 用户已有阿里云账号、没有已备案域名，并表示已登录原 Edge 的 OSS 控制台；不能把这一用户陈述当作已独立核到 Bucket/费用/试用资格。
+- 用户已有阿里云账号、没有已备案域名，后续已完成独立 Playwright 窗口登录；root 实际读取 OSS 概览/列表/既有桶基本信息，确认 OSS 已开通、现有1个北京标准 LRS 私有桶（48KB/1对象）、生效资源包0；没有读取该对象正文或改动既有资源。资源包0不等于没有地区固定免费档。既有桶创建于2026-03-04，不能据此断定 OSS 首次开通日期；一次随机不存在路径的匿名 GET 返回403/AccessDenied/EC0003-00000001，收据 aliyun-endpoint-probe.json，仅证明该私有资源匿名不可读，不冒充默认域名有效下载正控或 PublicEndpointForbidden 结论。
 - 阿里云官方规则核实：2025-03-20 后新开通 OSS 的用户使用中国内地默认公网域名有数据 API 限制；香港节点默认 HTTPS 可作为先行测试方案，国内实际下载表现待测。香港 OSS 尚是建议，未创建资源、未接受开通协议、未改变公开读权限、未上传或付款，也未生成生产签名私钥。既有可用资源应先检查，不能让用户先买多余域名/服务器/CDN。
 - Cua 浏览器只读 inventory 定位原 OSS 页，getTab 一次超时/重试报 Debugger unattached；未取得页面 DOM 或进行云修改。用户明确建议 Playwright 后，按已装 CLI 0.1.7 检查：原 Edge 无 CDP port/pipe；一次 attach --extension=msedge 报 Extension connection timeout。不反复重试、不安装扩展、不重启用户浏览器。
-- 已新开独立 Playwright session **jdlens-oss-readonly**，已有 msedge/独立普通 Temp profile，未复制原 profile/Cookie；启动返回 Browser pid60172（恢复必须重核，不据旧PID操作）。唯一目录及 profile 指针在 ignored temp/windows-desktop-host-review/aliyun-playwright-context.json。CLI 现停阿里云登录页，已请求用户在新窗口扫码登录；原窗口已登录不等于独立会话已登录。
-- 下一步只在用户完成新窗口登录后，用同一 session 的 snapshot/tab-list 定位 OSS，读取开通状态、Bucket 与可用试用信息；不读取 Cookie/密钥、不自动登录/解决验证码、不创建云权限。确认具体费用与资源方案后才请用户决定是否开通/创建；正式公开上传与发布仍另获批准。当前待登录答复，不重做已关闭源码审查。
-- 本次主仓及68树核验 temp/windows-desktop-host-review/aliyun-setup-recovery-git.json：main aea04a2/clean、contracts a289、3历史 dirty 原样，其他树未动。本次仅运营文档变动，无生产源/版本/默认配置变更，无测试重跑。
+- 独立 Playwright session **jdlens-oss-readonly** 及独立普通 Temp profile 保留，未复制原 profile/Cookie；启动返回 Browser pid60172（恢复必须重核，不据旧PID操作）。唯一目录及 profile 指针在 ignored temp/windows-desktop-host-review/aliyun-playwright-context.json。新窗口已实际读到 OSS 页面，不再要求重复登录；页面 loading 时等待可见目标，优先局部 snapshot 或 DOM 文本，避免重复全页/截图。两个点击/复杂snapshot方法失败保留，不是云或产品失败。
+- 当前仅在创建页准备了 **jdlens-updates-hk-20261019**：中国香港、标准存储、本地冗余、版本控制关闭、私有、阻止公共访问开启，日志/备份/HDFS未开；**没有点击完成创建**。用户确认问题已发，范围严格为只创建私有空桶、不上传、不改公开权限、不买套餐。仅在明确同意后复核同一配置、再执行完成创建并验证结果；未同意不得创建。源仍disabled，正式公开上传/发布另获批准。
+- 官方中国站当前香港价表由独立角色核实：[OSS价格](https://www.aliyun.com/price/detail/oss)：标准LRS前5GB容量免费、超出0.136元/GB/月；外网流出每月前5GB免费、超出至10TB为0.75元/GB；标准PUT/GET每月前500万/2000万免费、超出各0.01元/万次。地区固定免费档与新用户试用分开；既有已开通OSS账号不满足重新领取新用户试用的“未开通OSS”条件，过去已领取剩余未核。免费档不是账单硬上限，也不保证永久免费；后续使用/公开访问可能产生按量费用，超出免费档按价计费，仍须明确授权。未买域名/服务器/CDN/加速/套餐，未付费或上传。
+- 本次68树核验 temp/windows-desktop-host-review/aliyun-oss-readonly-git.json：main 2ab2e91/clean、contracts a289、3历史 dirty 原样、其他树未动。本次仅运营文档变动，无生产源/版本/默认配置变更，无测试重跑。不读取Cookie/密钥，不自动登录/解决验证码；不重开已关闭源码复审。
 
 ## 2. Git 与职责
 
-- 固定主仓 C:/Users/KAIR/Desktop/JDLENS-V2，本次 OSS 前置记录提交前 main=aea04a2823bf2ed789f9062aa33bb0a29a3ce84e / clean，所有非文档 tracked 文件与受测 b14 相同；本次文档提交 HEAD 从实际 Git 读取，不猜测或循环回写自引用 SHA。恢复仍须全文读 AGENTS/本页、核 main/branch-vv/全部 worktree HEAD/status，再行动。
+- 固定主仓 C:/Users/KAIR/Desktop/JDLENS-V2，本次 OSS 资源核对记录提交前 main=2ab2e91daf3118b187f76051344e39ed87180f96 / clean，所有非文档 tracked 文件与受测 b14 相同；本次文档提交 HEAD 从实际 Git 读取，不猜测或循环回写自引用 SHA。恢复仍须全文读 AGENTS/本页、核 main/branch-vv/全部 worktree HEAD/status，再行动。
 - 冻结 contracts tree 恒为 a289d77a3dae28e11ba0c3f4c4360fe66dbdf728；无 CCR 不得改。业务存储仍 Dexie/IndexedDB，后端无状态，不增第二真值或服务器业务库，不因桌面壳改成 SQLite。
 - origin 私人仓库 https://github.com/KAIR38324/jdlens-v2.git；本次 fetch/ls-remote 已核 b415a1d 为 main 祖先、0落后/134领先；仅 refs/heads/main 普通快进、push.followTags=false，push native0，远端 ls-remote 与 7a0bb1427313bc59d16280f1397da48db210c17e 一致。独立路径级核134提交/189路径，contracts不变、proof16fb非祖先、无禁入路径；没有 tag/Release/部署/制品上传。新增 workflow 仅手动 workflow_dispatch，无 push 自动发布；本次未触发。同步记录的最终远端核验另存 ignored 收据。
 - 已注册68树；上批最终逐树核验及67其他树与3历史 dirty 不变已完成。本次同步前再次逐树核验，收据 temp/windows-desktop-host-review/pre-github-sync-git.json；同步记录提交后全量快照并比对。所有作者/复审 STOP、写权交回 root。不得擅自 reset/stash/clean/delete 历史树；不读/参考旧 JDLENS。feature owner 不写 main/STATE、不自判 PASS 或 merge。
