@@ -8,7 +8,7 @@
 
 旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。D0计划已合bc740a5；Key适配独立接受后已合9070f694并通过真正main无缓存门禁。桌面运行/打包、SSE及资料仍在独立复审与返修，尚无完整安装接受结论。
 
-**唯一下一动作：** 用户已确认提示后下载/安装的远程更新体验，新增独占updates树先交两份计划，主持及独立设计核后实施；国内线上地址/发布仍未启用。并行继续b264原样安装核心UI/备份/Key，原受控升级native0和真正安装hash、profile逐byte保留已核。帮助页76b5已独立审合入；最终组合稳定后再跑真正main完整门禁，不转移旧未完成check。推送/正式发布前仍须确认。
+**唯一下一动作：** 用户明确“先开发新功能吧，CU验收后置”，当前集中远程更新实施、自动化负例和独立代码复审，不调用CU。两计划已审合主线，updates树正在Task1–9，未交付功能；国内线上地址/发布仍未启用。b264已验部分与未验CU矩阵分别保留；原程序ACL已恢复，真实合成profile/app未清理。最终组合稳定后再跑真正main完整门禁，不转移旧未完成check。推送/正式发布前仍须确认。
 
 - 交接入口：[WINDOWS-DESKTOP-HANDOFF.md](WINDOWS-DESKTOP-HANDOFF.md)，含可复制的新窗口提示词。
 - 首发缺口：[WINDOWS-FIRST-RELEASE-READINESS.md](WINDOWS-FIRST-RELEASE-READINESS.md)，含 P0/P1、环境/发布门槛和待决事项。
@@ -265,6 +265,12 @@ programAclRestricted仍true，activeAclBackup为installed-b264-original-acl.sddl
 更新两计划精确12ef4d9已由主持与独立非作者完整审阅，无架构/授权阻断；两项有限明确（同sequence绑定原始signed manifest SHA256、package成功后固定schema provenance）由38513b5补齐，主持全文审diff后本地合入main f6dcfed0bef3c423aff1324088e29f30b28f9e98，contracts a289/main clean。独立报告PLAN-REVIEW-12ef4d9.md SHA ba257e05ee58f055883f77fe2f08412975750d6d16f214aab87dc7770f6946f7。这是计划接受，非更新实现/功能PASS。
 
 upgrade_sentinel_harness获准在唯一updates树执行Task1–9及唯一根lock写权，保持SDK6.8.10精确运行依赖和真实ASAR/许可闭集门禁；正式EXE/profile/31873/真NSIS执行仍须主持独占明确授权。D0先实证child.pid同步最小方案，不满足才用有界quit gate；不自动扩大业务IPC/全局flush或线上资源。用户已手动保存真实合成备份backup-before-negative.zip，独立export检查另在review树ignored域，不能与正在开发的更新源码证据混称。
+
+### 用户将CU后置，继续新功能开发
+
+本轮物理Escape后立即停止全部界面调用，主持已逐字核原SDDL并恢复仅自有程序leaf，ctx.programAclRestricted=false；普通合成profile/正在运行的原样app未清理/强停。随后用户明确“先开发新功能吧，CU验收后置”，所以仅恢复代码、自动化及独立审查，不恢复CU。updates当时HEAD6aa210e8d897f6c0d14e37a253297c19e23f1d96：精确SDK锁新增，无旧依赖漂移；两个未提交manifest测具为进行中，D0无窗探针当时NOT RUN，不能说更新完成。
+
+真实b264导出ZIP独立核3405bytes/SHA256 cf3b37e5426499eb8c01991e050d0aab518c28c78db0403341c75fc0fd3b2671：精确12成员/11集合、母版revision2/头衔正确/其他10空，全部hash/checksum/schema/依赖与真实inspect绿，三项篡改负控拒绝；主持全文读报告/收据。另主持对所有解压条目完整合成Key的UTF8/UTF16LE扫描0匹配，未读活动profile，原件installed-backup-key-scan-receipt.json。现有backup appVersion literal2.0.0与产品alpha.0差异另只读核语义，未改冻结契约。原样坏hash ZIP实际显示entities/resumes.json哈希不符且不进入写入确认；额外文件负例曾输错测具名而系统找不到，不能算产品红或闭集通过。实际合法恢复、PDF、Key解密及其余CU均后置，不冒称全桌面接受。
 
 ## 2. 实时 Git 核验（交接文档写入前）
 
