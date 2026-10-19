@@ -5,6 +5,9 @@ export type UpdateConfig = Readonly<{ enabled: false }> | EnabledConfig;
 export type Manifest = Readonly<{ format: 'jdlens-update/v1'; appId: 'io.jdlens.desktop'; platform: 'win32'; arch: 'x64'; channel: string; version: string; sequence: number; publishedAt: string; expiresAt: string; artifact: Readonly<{ name: string; bytes: number; sha512: string }> }>;
 export type Candidate = Readonly<{ manifest: Manifest; digest: string; envelope: string; url: string }>;
 export type Watermark = Readonly<{ format: 'jdlens-update-state/v1'; channel: string; sequence: number; manifestSha256: string; version: string; artifactSha512: string }>;
+export function localUpdateConfig(config: UpdateConfig): string {
+    return `updaterCacheDirName: JDLens-update-cache\n${config.enabled && config.publisherNames.length ? `publisherName: ${JSON.stringify(config.publisherNames)}\n` : ''}`;
+}
 export function reject(code: string): never { throw Error(code); }
 export function object(value: unknown, keys: readonly string[], code: string): Record<string, unknown> {
     if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join(',') !== [...keys].sort().join(',')) reject(code);

@@ -7,7 +7,7 @@ export type UpdateView = Readonly<{ status: 'disabled' | 'idle' | 'checking' | '
 export type UpdateUI = { changed(view: UpdateView): void; askDownload(candidate: Candidate): Promise<boolean>; askInstall(candidate: Candidate): Promise<boolean>; notify(message: string): void };
 type SDK = Pick<StartupUpdater, 'checkForUpdates' | 'downloadUpdate' | 'apply'> & { on(event: 'download-progress', listener: (info: { transferred: number }) => void): unknown; off(event: 'download-progress', listener: (info: { transferred: number }) => void): unknown };
 type Handle = { sdk: SDK; networkOff(): void };
-type Dependencies = { ui: UpdateUI; create(candidate: Candidate, offline: boolean): Handle; fetch?: typeof fetchEnvelope; now?: () => number };
+type Dependencies = { ui: UpdateUI; create(candidate: Candidate, offline: boolean): Handle | Promise<Handle>; fetch?: typeof fetchEnvelope; now?: () => number };
 export class UpdateController {
     view: UpdateView;
     private phase: 'boot' | 'waiting' | 'workbench' | 'installing' | 'closed' = 'boot';
@@ -18,7 +18,7 @@ export class UpdateController {
     private token: NonNullable<Awaited<ReturnType<SDK['checkForUpdates']>>>['cancellationToken'];
     private available: Candidate | undefined;
     constructor(private readonly config: UpdateConfig, private readonly version: string, private readonly cache: UpdateCache | undefined, private readonly deps: Dependencies) {
-        this.view = Object.freeze({ status: config.enabled ? 'idle' : 'disabled', message: config.enabled ? '检查更新' : '此版本未配置在线更新', percent: 0 });
+        this.view = Object.freeze({ status: !config.enabled ? 'disabled' : cache ? 'idle' : 'error', message: !config.enabled ? '此版本未配置在线更新' : cache ? '检查更新' : '更新缓存不可用，请按更新帮助恢复', percent: 0 });
     }
     private set(status: UpdateView['status'], message: string, percent = 0): void {
         if (this.phase === 'closed') return;
@@ -34,7 +34,7 @@ export class UpdateController {
             await this.cache.initialize();
             // Capture exactly once, before any online activity or workbench can exist.
             const candidate = await this.cache.startup(); if (!candidate || abort.signal.aborted) return 'continue';
-            handle = this.deps.create(candidate, true);
+            handle = await this.deps.create(candidate, true);
             const result = await handle.sdk.checkForUpdates();
             if (abort.signal.aborted) return 'continue';
             if (!result?.isUpdateAvailable || result.updateInfo.version !== candidate.manifest.version) throw Error('UPDATE_SNAPSHOT');
@@ -54,7 +54,8 @@ export class UpdateController {
         await this.check(true);
     }
     check(automatic = false): Promise<void> {
-        if (this.phase !== 'workbench' || !this.config.enabled || !this.cache) return Promise.resolve();
+        if (this.phase !== 'workbench' || !this.config.enabled) return Promise.resolve();
+        if (!this.cache) { if (!automatic) this.deps.ui.notify('更新缓存不可用，请按更新帮助恢复。资料仍保留在本机。'); return Promise.resolve(); }
         if (this.operation) return this.operation;
         const generation = ++this.generation;
         const active = () => generation === this.generation && this.phase === 'workbench';
@@ -81,7 +82,7 @@ export class UpdateController {
     private async download(candidate: Candidate, active: () => boolean): Promise<void> {
         if (!this.cache) return;
         await this.cache.prepareDownload(candidate); if (!active()) return;
-        const handle = this.deps.create(candidate, false); let completed = false;
+        const handle = await this.deps.create(candidate, false); let completed = false;
         let idle: ReturnType<typeof setTimeout> | undefined;
         const resetIdle = () => { clearTimeout(idle); idle = setTimeout(() => this.cancel(), 30000); };
         const deadline = setTimeout(() => this.cancel(), 30 * 60000);
