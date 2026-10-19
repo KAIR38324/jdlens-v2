@@ -122,7 +122,8 @@ export async function startMatchDecisionsStack(faultFirstRewrite = true) {
       const body = Buffer.concat(chunks).toString("utf8");
       matchValidator.assert(entry.request, JSON.parse(body));
       const upstream = await fetch(`${backendBase}${entry.path}`, { method: "POST", body,
-        headers: { "content-type": "application/json", accept: String(request.headers.accept ?? "application/json"), authorization: String(request.headers.authorization ?? "") } });
+        headers: { "content-type": "application/json", accept: String(request.headers.accept ?? "application/json"), authorization: String(request.headers.authorization ?? ""),
+          ...(typeof request.headers["x-request-id"] === "string" ? { "x-request-id": request.headers["x-request-id"] } : {}) } });
       if (upstream.status !== 200 || upstream.headers.get("x-contract-version") !== "2.0.0") throw new Error(`Actual API${entry.api} did not return frozen success: ${upstream.status} ${await upstream.text()}`);
       const source = await upstream.text();
       let delivered = source;
