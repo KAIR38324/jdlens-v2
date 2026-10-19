@@ -190,6 +190,14 @@ R04-A10真实阻断：9f94原样EXE普通合成profile中向导姓名/母版名/
 
 授权有限修复计划：新增独占C:/Users/KAIR/.codex/worktrees/windows-desktop-csp/JDLENS-V2 / codex/windows-desktop-csp，起点9f94 clean（注册现63），只从现有冻结Schema/原relaxed变换构建期生成Ajv standalone校验器；contract-client generator/META/drift/determinism及validator接口、两个Web relaxed入口/必要tests为允许域。保持2.0/2.1版本隔离、原错误映射与所有严格约束，禁止unsafe-eval/降低CSP/手写语义DTO/修改contracts/锁或API行为。开发owner须先红后绿、禁字符串代码生成真实正负例、五门禁及fresh原样安装复验后独立复审；不得main/PASS/merge/push。此为本批桌面兼容收口，未开启新业务或重审关闭阶段。主持已正常关闭正式EXE，保留实际普通profile草稿，31873须执行前再核。
 
+### CSP依赖例外与A08原包控制新发现
+
+CSP构建期自含ESM需要esbuild，主持批准仅client devDependency精确0.28.2（已锁同版本）及根lock importer四行例外，根锁唯一写权串行交CSP作者，其余树不写。chore8344e64仅client manifest/lock新增既有快照引用，frozen offline0，其他版本/graph不升级；不能为了生成器跨读desktop/node_modules。候选实现/门禁仍进行中，独立csp_independent_prepare已用稳定9f94同一真实browser bundle证明正常36/36、禁字符串代码生成28真实EvalError/8早拒绝，冻结229文件SHA与985调用基线已保全，待精确新SHA比较。
+
+A08原8c52受控覆盖已真实运行：receipt a08-original-control/20261019-095241-8cf50fe6b5454c4f84c36feb40ec3d55，安装native2并出现Failed to uninstall old application files:2，不能说升级通过。四外部canary完整hash不变、内部canary也回滚保留；FSW50064/0overflow，四次old-uninstaller命令捕获均指精确程序leaf并带KEEP_APP_DATA/currentuser/updated，HKCU限定注册前后正确。原外部清理未复现，但因卸载失败不能关闭旧A08。
+
+新增R02-A11直接线索：正常运行Next生成程序内route-cache，最长路径291，超过原打包stage225预算；FSW多轮删除/重建收尾落在route-cache，疑NSIS长路径回滚。主持核0自有进程/31873空闲、生成cache无reparse/零manifest条目，先逐66文件hash保存，再将仅该目录同盘移到ignored a11-preserved-generated-route-cache并逐hash验证，未删任何程序清单文件/业务数据。现正在相同原包、相同注册、相同参数复跑唯一cache移出对照；原红/缓存/所有sentinel证据完整保留，未先改生产卸载逻辑。原桌面owner只获Next安装版guide/typed config/flushToDisk有限核及最小桌面stage config返修，禁止Web全局配置/锁/CSP漂移；须原包对照与独立复核后关闭，不靠猜测PASS。
+
 ## 2. 实时 Git 核验（交接文档写入前）
 
 | 项目 | 核验值 |
