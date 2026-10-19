@@ -8,19 +8,20 @@
 
 最新明确指令：**“先开发新功能吧，CU验收后置”**。当前不要调用 Computer Use；允许代码、无窗 Electron/port0 合成服务、自动化和独立审查。不是取消原桌面首发目标，也不是接受未验收项。远程更新体验已选“提示新版本，用户确认后下载安装”；实现为确认下载、正常关闭后下次新进程再确认安装。
 
-**下一动作：** 两作者与全部非作者复验已clean STOP，主持有限源码接受已完成；准备本地合入 updates 3e3f3af 和 CLI 47a7fb9，再固定main跑完整门禁与默认fresh制品静态链。另用独立test-only启用配置/ephemeral公钥/更高测试版本的干净树验证真实fresh包→CLI正绑定，绝不执行生成EXE。真正main全check/原245浏览器/最终normalbuild尚未完成本轮组合。CU/正式NSIS和线上国内分发仍后置，未发布。
+**下一动作：** 已本地审合updates 3e3f3af（merge13acad7）和CLI 47a7fb9（mergee9de61b），无冲突/clean/contracts a289；本记录提交后固定main SHA跑完整门禁与默认fresh制品静态链，期间不得改源/HEAD。独立test-only树并行真实fresh包→CLI正绑定，只编译不执行EXE。真正main全check/原245浏览器/最终normalbuild尚未完成本轮组合。CU/正式NSIS和线上国内分发仍后置，未发布。
 
 ## 2. Git、职责与恢复
 
-- 主仓固定 `C:/Users/KAIR/Desktop/JDLENS-V2`，main 本记录前 `1755a966dd493f6b9dec93ad61ee54fa1efc4255` clean；本记录提交会更新HEAD。冻结 contracts tree始终 `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`，禁止无CCR改动。
+- 主仓固定 `C:/Users/KAIR/Desktop/JDLENS-V2`，main 本记录前 `e9de61bf026a977aacdbd8a5fef28e9c3dde643c` clean；本记录提交会更新HEAD并作为完整门禁固定源。冻结 contracts tree始终 `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`，禁止无CCR改动。
 - origin私人仓库 `https://github.com/KAIR38324/jdlens-v2.git`；最后现场远端main `b415a1dc8966cd9d3855f76db461769c6fcb2ae8`，Release列表[]。本批没有push/tag/Release/部署，后续外部动作前重新只读核实。
-- 注册65树。本轮完整逐HEAD/status/branch-vv恢复已实际完成，收据 `temp/windows-desktop-host-review/recovery-remote-task8.json`；除main本记录/新归档和下述三历史dirty外全clean，contracts a289。恢复时仍须按AGENTS重新核全部树，不能只信本表。
+- 注册66树。本轮原65逐HEAD/status/branch-vv恢复已实际完成，收据 `temp/windows-desktop-host-review/recovery-remote-task8.json`；第66 proof树由root实际创建并核e9de61b/clean/a289。三历史dirty保持。恢复时仍须按AGENTS重新核全部树，不能只信本表。
 - 永不读/参考旧 `C:/Users/KAIR/Desktop/JDLENS`。不reset/stash/clean/delete历史树；feature owner不得写main/STATE或自判PASS/merge。只有主持维护本页及本地合并。
 
 | 树（均 C:/Users/KAIR/.codex/worktrees/ 下 JDLENS-V2） | branch / 最后核HEAD | owner / 当前状态 |
 | --- | --- | --- |
 | windows-desktop-updates | codex/windows-desktop-updates / 3e3f3af8361f2225b7037696ee612919162d0c3e | clean STOP/写权交回root；生产944d4a7，后续仅两个无执行模式前置和docs；46源主持hash核0 |
 | windows-update-release | codex/windows-update-release / 47a7fb983570acae2056e957175135ffe093c063 | update_release_tool_author；第二次有限返修已提交clean STOP，待非作者复验；只拥有CLI/helper/release tests/report |
+| windows-update-package-proof | codex/windows-update-package-proof / 起点e9de61bf026a977aacdbd8a5fef28e9c3dde643c | csp_independent_prepare仅test-only root/desktop版本2.0.0-update-test.2与enabled公钥配置，授权本树仅3文件test提交；真实default fresh包及Git外ephemeral key/prepare/sign/authenticate，禁止执行生成EXE/改main或锁 |
 | windows-desktop | codex/windows-desktop / b264061c07373b1e9b938913ec7ff501972745e6 | clean只读；封存中间安装包源，禁止再写 |
 | windows-desktop-review | codex/windows-desktop-review / 3f4e00551c4743a744694b1421ca92570eadf838 | tracked clean STOP；controller与Task8独立审已完成，主持分别核234/138项0异 |
 | windows-desktop-secrets | codex/windows-desktop-secrets / 6392e3ffbaacdeb6d2deec1b053f76d48c5719aa | clean STOP；Task7 47a7原49/noGit/坏.git复验已关闭，历史证据保留 |
