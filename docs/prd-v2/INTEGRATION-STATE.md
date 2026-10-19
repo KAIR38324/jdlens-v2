@@ -8,13 +8,13 @@
 
 最新明确指令：**“先开发新功能吧，CU验收后置”**。当前不要调用 Computer Use；允许代码、无窗 Electron/port0 合成服务、自动化和独立审查。不是取消原桌面首发目标，也不是接受未验收项。远程更新体验已选“提示新版本，用户确认后下载安装”；实现为确认下载、正常关闭后下次新进程再确认安装。
 
-**下一动作：** 已本地审合updates 3e3f3af（merge13acad7）和CLI 47a7fb9（mergee9de61b）。固定main a7b2f162已完成frozen/contracts/无缓存完整check/E2E build，原245浏览器为244绿1真实超时；最终normalbuild和默认main fresh包尚未执行。打印竞态候选 **b3874d17052d55371b26e2b4e4c43aeb865f7344** 已clean交付并主持全文源码/149原件核0异；第68独立树已授权且实际ff至同commit，正在4unit/单谓词mutation/同新增1browser有限复验，未先判PASS/merge。通过后本地审合、更新记录并冻结最终main，跑无缓存根门禁/原245加新1共246浏览器/最后normalbuild/默认fresh包静态链。原245断言/逐项预算/retry不得弱化。真实test-only fresh包→CLI正绑定与同长篡改负例已完成并独立核验。CU/真实NSIS和线上国内分发仍后置，未发布。
+**下一动作：** 已本地审合updates 3e3f3af（merge13acad7）和CLI 47a7fb9（mergee9de61b）。固定main a7b2f162已完成frozen/contracts/无缓存完整check/E2E build，原245浏览器为244绿1真实超时；最终normalbuild和默认main fresh包尚未执行。打印竞态 **b3874d17052d55371b26e2b4e4c43aeb865f7344** 已主持全文源码/149作者与40独立原件核0异，独立4绿→单守门变异2真红→精确恢复4绿及真实1browser绿，**源码与print生命周期有限PASS/REVIEWED，可本地合main**。不是全仓、最终包或发布PASS。本记录后本地审合、更新记录并冻结最终main，跑无缓存根门禁/原245加新1共246浏览器/最后normalbuild/默认fresh包静态链。原245断言/逐项预算/retry不得弱化。真实test-only fresh包→CLI正绑定与同长篡改负例已完成并独立核验。CU/真实NSIS和线上国内分发仍后置，未发布。
 
 ## 2. Git、职责与恢复
 
-- 主仓固定 `C:/Users/KAIR/Desktop/JDLENS-V2`，main 本记录前 `65687aab0b88a08f0804f9d1506e9e15403dbe82` clean；自a7至此只有docs，不把a7门禁改绑新SHA。冻结 contracts tree始终 `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`，禁止无CCR改动。
+- 主仓固定 `C:/Users/KAIR/Desktop/JDLENS-V2`，main 本记录前 `38f0e0eb58b4fb7527ebe41df610198404d577d2` clean；自a7至此只有docs，不把a7门禁改绑新SHA。冻结 contracts tree始终 `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`，禁止无CCR改动。
 - origin私人仓库 `https://github.com/KAIR38324/jdlens-v2.git`；最后现场远端main `b415a1dc8966cd9d3855f76db461769c6fcb2ae8`，Release列表[]。本批没有push/tag/Release/部署，后续外部动作前重新只读核实。
-- 已注册68树。本次恢复逐原66树HEAD/status、main及branch-vv已完成，收据 `temp/windows-desktop-host-review/recovery-final-main-updates.json`；三历史dirty保持。第67作者树及第68复审树创建后均主持实际核HEAD/clean/contracts，当前两树HEAD均b3874d1；作者clean STOP，独立复验临时mutation期间可dirty，结束须精确恢复。主仓无运行中HEAD冻结；当前3100/4010仅独立浏览器复验者可用，其他角色不得占用/杀未知进程。恢复时仍须按AGENTS重新核全部树。
+- 已注册68树。本次恢复逐原66树HEAD/status、main及branch-vv已完成，收据 `temp/windows-desktop-host-review/recovery-final-main-updates.json`；三历史dirty保持。第67作者树及第68复审树当前均b3874d1/clean STOP，临时变异已精确恢复，已记录PID身份终检0存活、3100/4010 TCP0。主仓无运行中HEAD冻结；下一固定main全门禁期间端口及生成目录由root独占，其他角色禁止重建/改源。恢复时仍须按AGENTS重新核全部树。
 - 永不读/参考旧 `C:/Users/KAIR/Desktop/JDLENS`。不reset/stash/clean/delete历史树；feature owner不得写main/STATE或自判PASS/merge。只有主持维护本页及本地合并。
 
 | 树（均 C:/Users/KAIR/.codex/worktrees/ 下 JDLENS-V2） | branch / 最后核HEAD | owner / 当前状态 |
@@ -23,7 +23,7 @@
 | windows-update-release | codex/windows-update-release / 47a7fb983570acae2056e957175135ffe093c063 | clean STOP，独立复验及主持hash核已关闭，已审合main |
 | windows-update-package-proof | codex/windows-update-package-proof / 16fb06fd9097c6ac7431eeeabfebf99fc963c520 | clean STOP；仅3文件test-only提交，真实fresh/CLI正负链已核；禁止合main、执行Setup/JDLens或安装，私钥在自有Git外Temp |
 | windows-preview-print | codex/windows-preview-print / b3874d17052d55371b26e2b4e4c43aeb865f7344 | csp_independent_prepare clean STOP；仅分页器+新4unit/1browser，149原件主持核0异，不自判PASS；旧proof树只读 |
-| windows-preview-print-review | codex/windows-preview-print-review / b3874d17052d55371b26e2b4e4c43aeb865f7344 | update_network_independent有限复验进行中：4unit/单谓词mutation/恢复/同1browser；准许仅本树临时生产文件变异与ignored证据，不stage/commit，不跑原246；旧review树只读 |
+| windows-preview-print-review | codex/windows-preview-print-review / b3874d17052d55371b26e2b4e4c43aeb865f7344 | update_network_independent有限复验完成clean STOP；4unit/单谓词mutation/恢复/同1browser；40原件主持核0异；旧review树只读 |
 | windows-desktop | codex/windows-desktop / b264061c07373b1e9b938913ec7ff501972745e6 | clean只读；封存中间安装包源，禁止再写 |
 | windows-desktop-review | codex/windows-desktop-review / 3f4e00551c4743a744694b1421ca92570eadf838 | tracked clean STOP；controller与Task8独立审已完成，主持分别核234/138项0异 |
 | windows-desktop-secrets | codex/windows-desktop-secrets / 6392e3ffbaacdeb6d2deec1b053f76d48c5719aa | clean STOP；Task7 47a7原49/noGit/坏.git复验已关闭，历史证据保留 |
@@ -43,6 +43,7 @@
 - controller/YAML、CLI Git failclosed、Task8 producer混合大小写Git过滤/许可闭集均已有限PASS/REVIEWED并合main；下文“待核/未关闭”属于逐次历史，最终结论看本节及“主持有限接受”段。lazy-val metadata+补充MIT notice来源例外保留。真正默认main包、最终全浏览器及CU/NSIS仍未接受。
 - 新分页候选b3874d1：原a7三个unit实际RED/native1多页变1；同新增browser真实print隐藏测量后Expected3/Received1、native1，代理启动0tests方法红另封存。中间fix三unit/browser绿后，主持发现同步MQL true先于enter通知的恢复遗漏，新增第4例在中间组件821403d9上真红，最终fbf1b0af记住同步观察后同4例绿。unit1直接覆盖print中fonts settle，不单凭标题称其覆盖预排60ms；真实browser推进字体/自动密度生产任务。最终709unit、lint/type、E2E build、同1browser、最后normalbuild均0；仅3文件，2037其余既有文件逐字未变，原245未动。主持全文读源/report并核149原件+3Git源/13原生阶段0异，`print-author-evidence-verified.json`，receipt SHA `5da65fac4bc6ba73985b93b69c1a709bb524a74a956d201ee118e3584115792f`；尚待独立结论。
 - 第68独立树frozen0/37.512秒/clean/a289；预读生产fbf1b0af/unitca3f7dc9/E2Ed2850cd6三个完整SHA与候选Git一致，未确认新阻断。主持核前置10+预读8原件0异，`print-review-preparation-verified.json`。预读不等于测试或接受；已明确ff/有限独立运行授权，等待最终证据。
+- 打印修复最终独立report SHA `b570cabead767f6c6545b3c35d6914d2818de6594af2ea7ddbec3b154750f805`，receipt SHA `4dedb677bb13da0dc86552da5526aae314028a0fe652170dda4b0c7f4a566059`：4unit0/9.534秒→仅layout入口isPrinting谓词false，原2断言pages1>1真红/native1/9.730→精确恢复4unit0/9.133；domain0/2.282、E2E build0/80.604、同1browser0/11.114（原60秒/worker1/retry0/0skip/flaky/unexpected）。主持全文读报告并核40原件+3Git源、精确单行变异、JSON统计0异，`print-independent-evidence-verified.json`。外层CIM观察误计自身短暂conhost致native1方法红保留，实际browser native0不改；所有已记录PID/创建身份终检0存活，非重跑或放宽通过。**有限源码PASS/REVIEWED，可合main**；最终主线全门禁与默认fresh包另验。
 - 独立打印诊断report `browser-diagnosis-2026-10-19T04-27-08-852Z/REPORT.md` SHA `cca65513e4464aaedb6fa7912bea824e71deb7b664c3f072d6a547272e789361`；主持核17索引+原log/两trace+8Git源对象0异，收据`print-diagnosis-evidence-verified.json`。
 - 主持ignored最终打包测具有限审查发现M1副本不可变表述过界/M2转义与UTF16及ENCRYPTED完整PEM漏匹配/M3缺独立resources根闭集。只修测具：明确唯一副本复制后全hash、有限PEM模式扫描、精确5项普通类型；独立51非密钥控制和根闭集正负控0，修后report SHA `4c667a3c2f3e421dea48627440da9139ccc6705e358fe0009cd268c6aa1f615b`，主持核9索引/4当前输入0异，`package-helper-method-evidence-verified.json`。不当作默认main真实制品PASS，未改产品源。最终门禁runner仅父子进程NO_PROXY加入loopback，原预算/断言不改。
 
