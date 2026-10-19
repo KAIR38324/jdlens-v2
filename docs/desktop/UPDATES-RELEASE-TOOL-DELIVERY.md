@@ -57,3 +57,13 @@ node apps/desktop/scripts/update-release.mjs sign --prepared <发布目录/prepa
 provenance 能证明当前本地源、文件、hash 与成功包链记录一致，不能密码学证明 JSON 一定由 package.mjs 产生，也不防控制同一 Windows 用户的攻击者同时重写全部源与证据。真实 receipt 生产端由 Task 8 负责；此任务没有手拼真实发布 receipt。
 
 真实默认 fresh package → provenance → prepare/sign 绑定 **NOT RUN**；当前 disabled 配置与无生产密钥使正式签名本就不可执行。正式包/ASAR闭集、真实 SDK 下载/跨进程恢复/NSIS/业务及 Key 保留、根 check/完整浏览器、国内域名可达性与云发布均不在本任务的完成声明内。用户已将 CU 验收后置。作者交候选后 clean STOP，由主持组合 Task 8、独立复审并决定后续门禁；未自行 PASS、merge、push 或发布。
+
+## 独立复审 P2：固定 Git 检查不继承重定向环境
+
+独立复审在初次候选 `c5a1a2c11f09b817e0fc9d94cd7c08066c0048e6` 发现：`outsideGit` 的只读 Git 子进程继承 `GIT_CEILING_DIRECTORIES`，可把真实工作树内 nested 路径错误当作 Git 外，从而生成私钥。`GIT_DIR`/`GIT_WORK_TREE` 也会改变发现和来源 HEAD 检查。这是本机发布工具的 Git 外密钥边界缺陷，不是远端签名绕过；初次交付结论不能用来关闭它。
+
+有限返修仅给 helper 的两处固定只读 Git spawn 添加共同 `trustedGitEnv()`：构造新的子进程 env，大小写不敏感过滤全部 `GIT_*`，保留固定 `-C` 根、原 Git 元数据/bare/worktree 发现规则。没有修改调用方环境、用户 Git 配置、其他生产模块或协议。
+
+`git-environment-red.log` 先在原实现真实运行 CLI：CEILING、无效 GIT_DIR＋WORK_TREE 两子场景均 native0 意外生成合成私钥；来源 helper 读取了另一个合成仓库 HEAD。原断言共4失败、native1。最小修复后同一套 `git-environment-green.log` 为4/4、native0：CLI native1 正确拒绝，私钥和 `.pub` 均不存在；source helper 返回固定仓库 HEAD/clean，调用进程原 GIT_DIR/CEILING 值仍保留。测试只用自有 Temp Git 仓库及 ephemeral Key，没有将该红例私钥放入真实项目树或日志。
+
+最终在同一专属树串行重跑五项门禁，2026-10-19 03:24:28Z 至 03:25:08Z，Node24.19.0/pnpm10.5.2：lint native0/3.36s，typecheck native0/2.45s，test 32项 native0/30.29s，test:contract 2项 native0/2.23s，build native0/1.28s。原件在 `temp/update-release-author/git-environment-fix/`，保留初次全部收据不覆写；新收据逐 bytes/SHA 绑定受测源码。真实 fresh 包绑定与安装/CU 仍 NOT RUN。此次有限 fix 单独 Conventional commit，提交后 clean STOP，交主持按原例独立复验。

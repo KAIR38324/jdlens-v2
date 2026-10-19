@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash, generateKeyPairSync } from 'node:crypto';
-import { mkdtemp, mkdir, writeFile, readFile, symlink, chmod } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, symlink, chmod, lstat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -66,6 +66,35 @@ test('keygen writes only a new outside-Git key pair and CLI never prints private
     await assert.rejects(keygen(join(f.root, '.git/private.pem')), /UPDATE_RELEASE_GIT_PATH/u);
     const linked = join(f.outer, 'linked'); await symlink(f.root, linked, 'junction');
     await assert.rejects(keygen(join(linked, 'private.pem')), /UPDATE_RELEASE_PATH/u);
+});
+
+test('real CLI refuses inside-Git keys despite inherited Git discovery and repository redirects', async t => {
+    const f = await fixture(), nested = join(f.root, 'nested'); await mkdir(nested);
+    for (const [name, overrides] of [
+        ['ceiling', { GIT_CEILING_DIRECTORIES: f.root }],
+        ['redirect', { GIT_DIR: join(f.outer, 'not-a-git-directory'), GIT_WORK_TREE: f.outer }],
+    ] as const) await t.test(name, async () => {
+        const target = join(nested, `${name}.pem`);
+        const result = spawnSync(process.execPath, [cli, 'keygen', '--out', target], { encoding: 'utf8', windowsHide: true, env: { ...process.env, ...overrides } });
+        assert.equal(result.status, 1, `Git override ${name} must not authorize key creation`);
+        assert.match(result.stderr, /UPDATE_RELEASE_GIT_PATH/u);
+        assert.equal(await lstat(target).catch(() => null), null);
+        assert.equal(await lstat(`${target}.pub`).catch(() => null), null);
+        assert.doesNotMatch(result.stdout + result.stderr, /BEGIN PRIVATE KEY/u);
+    });
+});
+
+test('source identity Git reads use the fixed root despite inherited GIT_DIR and GIT_WORK_TREE', async () => {
+    const source = await fixture(), redirected = await fixture();
+    const script = "const {git}=await import(process.argv[1]);process.stdout.write(JSON.stringify({head:git(process.argv[2],['rev-parse','HEAD']),status:git(process.argv[2],['status','--porcelain']),gitDir:process.env.GIT_DIR,ceiling:process.env.GIT_CEILING_DIRECTORIES}));";
+    const result = spawnSync(process.execPath, ['--input-type=module', '--eval', script, pathToFileURL(join(desktop, 'scripts/update-release-provenance.mjs')).href, source.root], { encoding: 'utf8', windowsHide: true, env: { ...process.env, GIT_DIR: join(redirected.root, '.git'), GIT_WORK_TREE: redirected.root, GIT_CEILING_DIRECTORIES: source.root } });
+    assert.equal(result.status, 0, result.stderr);
+    const actual = JSON.parse(result.stdout);
+    assert.equal(actual.head, source.provenance.sourceHead);
+    assert.notEqual(actual.head, redirected.provenance.sourceHead);
+    assert.equal(actual.status, '');
+    assert.equal(actual.gitDir, join(redirected.root, '.git'));
+    assert.equal(actual.ceiling, source.root);
 });
 
 test('synthetic fixed provenance prepares immutable bytes and signs a protocol-authentic envelope', async () => {

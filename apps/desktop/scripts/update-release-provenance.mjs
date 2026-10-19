@@ -8,6 +8,11 @@ import { parseConfig, versionParts, object } from '../dist/update-protocol.mjs';
 import { verifyFuses } from './verify-fuses.mjs';
 
 export function fail(code) { throw Error(`UPDATE_RELEASE_${code}`); }
+function trustedGitEnv() {
+    // Inherited discovery ceilings, repository/index redirects and config injection
+    // must not change these fixed read-only repository checks. Do not mutate env.
+    return Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^GIT_/iu.test(name)));
+}
 export function inside(root, path) { const rel = relative(root, path); return rel === '' || (!isAbsolute(rel) && rel !== '..' && !rel.startsWith(`..${process.platform === 'win32' ? '\\' : '/'}`)); }
 const equalPath = (a, b) => process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b;
 export async function ordinary(path, kind = 'file') {
@@ -24,7 +29,7 @@ export async function jsonFile(path, max = 65536) {
     try { return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(await readFile(path))); } catch { return fail('JSON'); }
 }
 export function git(root, args) {
-    const result = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', windowsHide: true, maxBuffer: 4 * 1024 * 1024 });
+    const result = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', windowsHide: true, maxBuffer: 4 * 1024 * 1024, env: trustedGitEnv() });
     if (result.status !== 0) fail('SOURCE'); return result.stdout.trim();
 }
 export async function outsideGit(path) {
@@ -32,7 +37,7 @@ export async function outsideGit(path) {
     while (!(await lstat(parent).catch(() => null))) { const next = dirname(parent); if (next === parent) fail('PATH'); parent = next; }
     const info = await lstat(parent); if (info.isFile()) parent = dirname(parent);
     await ordinary(parent, 'directory');
-    const probe = spawnSync('git', ['-C', parent, 'rev-parse', '--absolute-git-dir'], { encoding: 'utf8', windowsHide: true });
+    const probe = spawnSync('git', ['-C', parent, 'rev-parse', '--absolute-git-dir'], { encoding: 'utf8', windowsHide: true, env: trustedGitEnv() });
     // Also reject .git storage and bare repositories, where --is-inside-work-tree
     // legitimately returns false but private material is still inside Git.
     if (probe.status === 0) fail('GIT_PATH');
