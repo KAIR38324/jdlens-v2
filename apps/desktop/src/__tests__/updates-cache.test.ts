@@ -38,3 +38,18 @@ test('cache parents cannot be junctions and unexpected files are never recursive
     await assert.rejects(cache.startup(), /UPDATE_CACHE/u);
     assert.equal(await readFile(join(outside, 'canary'), 'utf8'), 'retained');
 });
+test('signed download intent can clear only exact ordinary partial files and never qualifies for startup', async () => {
+    const root = join(await mkdtemp(join(tmpdir(), 'JDLens-update-partial-')), 'owned');
+    const config = parseConfig(testConfig); assert.ok(config.enabled);
+    const candidate = authenticate(envelope(), config, '2.0.0-alpha.0', testNow);
+    const cache = new UpdateCache(root, config, '2.0.0-alpha.0', () => testNow);
+    await cache.initialize(); await cache.accept(candidate); await cache.prepareDownload(candidate);
+    const partial = join(root, 'pending', `temp-${candidate.manifest.artifact.name}`);
+    await writeFile(partial, 'part');
+    assert.equal(await cache.startup(), undefined);
+    await cache.prepareDownload(candidate);
+    await assert.rejects(readFile(partial), { code: 'ENOENT' });
+    const unexpected = join(root, 'pending', 'external.exe'); await writeFile(unexpected, 'canary');
+    await assert.rejects(cache.prepareDownload(candidate), /UPDATE_CACHE/u);
+    assert.equal(await readFile(unexpected, 'utf8'), 'canary');
+});

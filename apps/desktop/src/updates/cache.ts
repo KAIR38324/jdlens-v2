@@ -16,7 +16,7 @@ async function directory(path: string): Promise<void> {
 async function regular(path: string, parent: string) {
     await directory(parent);
     const stat = await lstat(path);
-    if (!stat.isFile() || stat.isSymbolicLink() || !samePath(await realpath(path), join(await realpath(parent), path.slice(parent.length + 1)))) reject('UPDATE_CACHE');
+    if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1 || !samePath(await realpath(path), join(await realpath(parent), path.slice(parent.length + 1)))) reject('UPDATE_CACHE');
     return stat;
 }
 async function smallFile(path: string, parent: string, max: number): Promise<Buffer> {
@@ -26,7 +26,7 @@ async function smallFile(path: string, parent: string, max: number): Promise<Buf
         const opened = await file.stat(); if (opened.ino !== before.ino || opened.dev !== before.dev || opened.size !== before.size) reject('UPDATE_CACHE');
         while (total < bytes.length) { const { bytesRead } = await file.read(bytes, total, bytes.length - total); if (!bytesRead) break; total += bytesRead; }
         const after = await file.stat();
-        if (total > max || after.size !== before.size || after.mtimeMs !== before.mtimeMs || after.ctimeMs !== before.ctimeMs) reject('UPDATE_CACHE');
+        if (total > max || total !== before.size || after.size !== before.size || after.mtimeMs !== before.mtimeMs || after.ctimeMs !== before.ctimeMs) reject('UPDATE_CACHE');
         return bytes.subarray(0, total);
     } finally { await file.close(); }
 }
@@ -56,7 +56,7 @@ export class UpdateCache {
     private async layout(): Promise<void> {
         await directory(this.root);
         for (const item of await readdir(this.root)) {
-            if (!['pending', 'state.json', 'pending-envelope.json', 'last-check.json'].includes(item)) reject('UPDATE_CACHE');
+            if (!['pending', 'state.json', 'pending-envelope.json', 'download-envelope.json', 'last-check.json'].includes(item)) reject('UPDATE_CACHE');
             if (item === 'pending') await directory(join(this.root, item)); else await regular(join(this.root, item), this.root);
         }
     }
@@ -112,17 +112,35 @@ export class UpdateCache {
         for (const name of [candidate.manifest.artifact.name, 'update-info.json']) await unlink(join(this.root, 'pending', name));
         await unlink(join(this.root, 'pending-envelope.json'));
     }
+    private async clearIntent(candidate: Candidate): Promise<void> {
+        const pending = join(this.root, 'pending'), base = candidate.manifest.artifact.name;
+        const allowed = new Set([base, 'update-info.json', `temp-${base}`, `0-temp-${base}`, `1-temp-${base}`, `2-temp-${base}`]);
+        const names = await readdir(pending);
+        // Validate the entire set before unlinking even one file. No recursive cleanup.
+        for (const name of names) {
+            if (!allowed.has(name)) reject('UPDATE_CACHE');
+            const stat = await regular(join(pending, name), pending);
+            if (stat.size > (name === 'update-info.json' ? 2048 : candidate.manifest.artifact.bytes)) reject('UPDATE_CACHE');
+        }
+        for (const name of names) await unlink(join(pending, name));
+        await unlink(join(this.root, 'download-envelope.json'));
+    }
     async prepareDownload(candidate: Candidate): Promise<void> {
         await this.safe(async () => {
             await this.layout(); await directory(join(this.root, 'pending'));
             const old = await this.read('pending-envelope.json', 32768);
+            const intentRaw = await this.read('download-envelope.json', 32768);
+            const intent = intentRaw ? authenticate(intentRaw, this.config, '0.0.0-0', this.now()) : undefined;
             if (old) {
                 // This authenticates an owned old cache solely for bounded cleanup, never installation.
                 const previous = authenticate(old, this.config, '0.0.0-0', this.now());
+                if (intent && intent.digest !== previous.digest) reject('UPDATE_CACHE');
                 if (previous.digest === candidate.digest) { await this.verify(candidate); return; }
                 await this.removeComplete(previous);
             }
+            if (intent) await this.clearIntent(intent);
             if ((await readdir(join(this.root, 'pending'))).length !== 0) reject('UPDATE_CACHE');
+            await this.atomic('download-envelope.json', candidate.envelope);
         });
     }
     async complete(candidate: Candidate): Promise<void> {
@@ -133,11 +151,24 @@ export class UpdateCache {
             await this.verify(current); await this.atomic('pending-envelope.json', current.envelope);
         });
     }
+    async discardCompletion(candidate: Candidate): Promise<void> {
+        await this.safe(async () => {
+            await this.layout(); const bytes = await this.read('pending-envelope.json', 32768); if (!bytes) return;
+            const existing = authenticate(bytes, this.config, '0.0.0-0', this.now());
+            if (existing.digest !== candidate.digest) reject('UPDATE_CACHE');
+            await unlink(join(this.root, 'pending-envelope.json'));
+        });
+    }
     async startup(): Promise<Candidate | undefined> {
         return this.safe(async () => {
             await this.layout(); const bytes = await this.read('pending-envelope.json', 32768); if (!bytes) return undefined;
             const owned = authenticate(bytes, this.config, '0.0.0-0', this.now());
-            if (compareVersions(owned.manifest.version, this.currentVersion) <= 0) { await this.removeComplete(owned); return undefined; }
+            if (compareVersions(owned.manifest.version, this.currentVersion) <= 0) {
+                const intentRaw = await this.read('download-envelope.json', 32768);
+                const intent = intentRaw ? authenticate(intentRaw, this.config, '0.0.0-0', this.now()) : undefined;
+                if (intent && intent.digest !== owned.digest) reject('UPDATE_CACHE');
+                await this.removeComplete(owned); if (intent) await this.clearIntent(intent); return undefined;
+            }
             const state = await this.state(); if (!state) reject('UPDATE_CACHE');
             const candidate = authenticate(bytes, this.config, this.currentVersion, this.now(), state);
             await this.verify(candidate); return candidate;
