@@ -235,6 +235,10 @@ export function PaginatedPaper({
     () => typeof document === "undefined" || !document.fonts,
   );
   const [fontsTick, setFontsTick] = useState(0);
+  const [screenTick, setScreenTick] = useState(0);
+  const printingRef = useRef(false);
+  const pendingFontsRef = useRef(false);
+  const fontTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoRef = useRef(auto);
   autoRef.current = auto;
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -246,7 +250,25 @@ export function PaginatedPaper({
   const padVMm = BASE_PADDING_MM.vertical * spec.paddingScale;
   const padHMm = BASE_PADDING_MM.horizontal * spec.paddingScale;
 
-  const sig = `${model.templateId}|${model.paper}|${resolvedDensity}|${JSON.stringify(model)}|${retryTick}|${fontsTick}`;
+  const sig = `${model.templateId}|${model.paper}|${resolvedDensity}|${JSON.stringify(model)}|${retryTick}|${fontsTick}|${screenTick}`;
+
+  const isPrinting = useCallback(() => {
+    // Remember a synchronous media observation even before its change event.
+    if (typeof window !== "undefined" && window.matchMedia?.("print").matches) printingRef.current = true;
+    return printingRef.current;
+  }, []);
+
+  const measureFonts = useCallback(() => {
+    if (isPrinting()) { pendingFontsRef.current = true; return; }
+    pendingFontsRef.current = false;
+    setFontsTick((t) => t + 1);
+    if (fontTimerRef.current) clearTimeout(fontTimerRef.current);
+    fontTimerRef.current = setTimeout(() => {
+      fontTimerRef.current = null;
+      if (isPrinting()) { pendingFontsRef.current = true; return; }
+      setFontsTick((t) => t + 1);
+    }, 60);
+  }, [isPrinting]);
 
   // 仅在挂载时执行一次：字体落地后解锁评估并连测两轮（间隔一拍），为自动
   // 密度提供两次稳定评估。刻意不依赖 sig——fonts.ready 已 resolved 时若随
@@ -257,15 +279,37 @@ export function PaginatedPaper({
     void document.fonts.ready.then(() => {
       if (!alive) return;
       setFontsReady(true);
-      setFontsTick((t) => t + 1);
-      setTimeout(() => {
-        if (alive) setFontsTick((t) => t + 1);
-      }, 60);
+      measureFonts();
     });
     return () => {
       alive = false;
+      if (fontTimerRef.current) clearTimeout(fontTimerRef.current);
+      fontTimerRef.current = null;
     };
-  }, []);
+  }, [measureFonts]);
+
+  useEffect(() => {
+    const media = window.matchMedia?.("print");
+    const enter = () => { printingRef.current = true; };
+    const resume = () => {
+      if (media?.matches || !printingRef.current) return;
+      printingRef.current = false;
+      // Printing hides .pp-measure. Keep the last valid sheets until screen
+      // returns, then remount the latest model even if its signature is unchanged.
+      setScreenTick((t) => t + 1);
+      if (pendingFontsRef.current) measureFonts();
+    };
+    const change = () => { if (media?.matches) enter(); else resume(); };
+    printingRef.current = media?.matches ?? false;
+    media?.addEventListener("change", change);
+    window.addEventListener("beforeprint", enter);
+    window.addEventListener("afterprint", resume);
+    return () => {
+      media?.removeEventListener("change", change);
+      window.removeEventListener("beforeprint", enter);
+      window.removeEventListener("afterprint", resume);
+    };
+  }, [measureFonts]);
 
   // 每次布局的末页填充率先入队，去抖 flush 时按序过状态机：两次布局（挂载 +
   // 字体就绪重测）产生两次真实评估，满足「连续两次同向评估才切换」；输入
@@ -278,16 +322,20 @@ export function PaginatedPaper({
       pendingFillsRef.current.push(fill);
       if (debounceRef.current) clearTimeout(debounceRef.current);
       debounceRef.current = setTimeout(() => {
+        debounceRef.current = null;
+        // Retain queued evaluations; the next screen layout restarts the flush.
+        if (isPrinting()) return;
         const fills = pendingFillsRef.current;
         pendingFillsRef.current = [];
         setAuto((prev) => fills.reduce((state, f) => evaluateDensity(state, f), prev));
       }, 400);
     },
-    [densityMode],
+    [densityMode, isPrinting],
   );
   useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current); }, []);
 
   useLayoutEffect(() => {
+    if (isPrinting()) return;
     const measureHost = measureHostRef.current;
     const sheetsHost = sheetsHostRef.current;
     if (!measureHost || !sheetsHost) return;
