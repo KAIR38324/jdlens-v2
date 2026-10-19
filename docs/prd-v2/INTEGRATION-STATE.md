@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-19。当前阶段：**CSP与安装目录缓存有限修复已交付，浏览器245成功，准备组合新安装候选**。这是动态唯一入口；旧逐次记录已全文归档（仅统一 LF 换行，原物理副本另存本地），不能用其中旧 OPEN/待执行句子替代本页现状。
+更新：2026-10-19。当前阶段：**远程更新开发及独立复审进行中，CU验收按用户要求后置**。这是动态唯一入口；旧逐次记录已全文归档（仅统一 LF 换行，原物理副本另存本地），不能用其中旧 OPEN/待执行句子替代本页现状。
 
 ## 0. 当前结论和唯一下一动作
 
@@ -281,6 +281,12 @@ upgrade_sentinel_harness获准在唯一updates树执行Task1–9及唯一根lock
 非作者精确b9真实83控制75绿8红，发现公钥拼PRIVATE/第二块/junk仍被build保留且宏消费会内联，及outer重复字段未拒；没有内层签名伪造绕过证据、当前正式入口尚未宏不能说已发布泄漏。两项已交原作者单独有限fix，原反例/去签名mutation均保留；未闭合前不接受协议功能。raw manifest digest同序号回放防线当前正确。
 
 真实备份appVersion定位为产品元数据偏差（非契约不兼容）：BackupPanel硬编码2.0.0。主持仅两行改为静态root package默认JSON导入并传version；非作者精确核6层路径/无秘密或恢复语义变化。原22backup测试、component lint/typecheck全0；首normalbuild0但有named JSON future警告，遂改default导入并重新lint/typecheck/normalbuild全部0（最终build93.54秒，stderr空），实际源SHA07674eebb8fe942b5ab05995dff08181f2b27d266a9d5653f37ab81c7b6f1e14。原件backup-product-version目录；本地独立fix提交已成，最终组合仍须真正main全门禁。旧ZIP与冻结contracts未改，CU不恢复。
+
+### 签名/config两项独立反例关闭（仅纯模块）
+
+作者独立fix dfc8d4f3afe5b51f8032f5532be2cff64fe5cf0e为3行生产收口及对应原反例：公钥完整输入经CRLF规范化须等于单SPKI重新export，外envelope固定四字段canonical原字节匹配。主持全文读精确diff，非作者原83条不改断言从b9的75绿8红/native1变为dfc的83/83/native0；同4case签名gate 4绿/native0，移去真实签名条件后1绿3红/native1。原driver故意带mutation返回1，不误作fix失败。
+
+主持全文读红报告与fix报告并逐38红+24绿共62原件size/SHA核0异，收据update-manifest-independent-verified.json。此有限纯签名/config复审PASS/REVIEWED，两登记点关闭；尚未接受SDK/cache/controller/安装或整体更新。SDK源码cache b6b5df20b03447fbb366ac423162a7a24e6df684已交主持完整阅读，真实SDK双进程冷恢复探针正在准备；Task7 CLI亦在作者自测/五门禁中，均不先记交付或合入main。继续仅代码与自动化，不调用CU或发布。
 
 ## 2. 实时 Git 核验（交接文档写入前）
 
