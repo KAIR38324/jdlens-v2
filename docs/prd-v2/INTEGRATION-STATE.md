@@ -1,21 +1,21 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-19。当前阶段：**远程更新开发、本地完整自动门禁及最终默认包静态验收完成；CU、真实安装升级与首发外部验收后置**。本页为恢复入口。权威仍为 PRD > 获批决策 > 冻结共享契约 > TRD > 实现；历史归档不能覆盖当前事实。
+更新：2026-10-19。当前阶段：**远程更新开发、本地完整自动门禁及最终默认包静态验收完成，已按用户授权同步 GitHub；CU、真实安装升级与首发外部验收后置**。本页为恢复入口。权威仍为 PRD > 获批决策 > 冻结共享契约 > TRD > 实现；历史归档不能覆盖当前事实。
 
 ## 1. 授权、结论与下一动作
 
-本窗口 /root 继续担任持久主持、桌面与首发收尾负责人；自主计划、开发、独立复审、验收及本地 Conventional 提交/审后合并已授权。最新指令为“先开发新功能吧，CU验收后置”。本阶段不要调用 Computer Use 或运行产物 JDLens.exe/Setup。**push 和正式发布前须向用户确认；未授权 tag/Release/草稿、部署/上传、公开仓库、开云账号或付费。** 没有创建 goal 工具目标。
+本窗口 /root 继续担任持久主持、桌面与首发收尾负责人；自主计划、开发、独立复审、验收及本地 Conventional 提交/审后合并已授权。“先开发新功能吧，CU验收后置”继续有效；用户随后明确要求“github同步下”，已授权本批 main 及同步记录推送。本阶段不要调用 Computer Use 或运行产物 JDLens.exe/Setup。**后续新批次 push 和正式发布仍须向用户确认；本次未授权 tag/Release/草稿、部署/制品上传、公开仓库、开云账号或付费。** 没有创建 goal 工具目标。
 
 远程更新及离线发布 CLI 已独立审合；真实打印分页竞态已修复并经独立变异复验。固定 main 源 **b14ec5681130d3cdef807f4905476dc9b7c297b4** 完整无缓存检查、246 Chromium、最终普通 build、默认 fresh package 均原生0；最终默认包的有限静态范围已独立核对并由主持 **PASS / REVIEWED**。这不是安装、线上更新或完整产品发布 PASS。完整结论、证据与边界见 [UPDATES-INTEGRATION-REVIEW.md](../desktop/UPDATES-INTEGRATION-REVIEW.md)。
 
-本轮门禁、构建及复验进程已结束，原先 main HEAD/输出冻结周期解除。**不要重复已通过的测试/打包或重开关闭的源码审查。** 本次收尾只改文档，生产和其他非文档 tracked 文件须与受测 b14 逐字相同。下一外部动作是向用户提供可审结果并确认是否推送；CU/真实升级可留待用户后续指示。国内实际源仍缺已选域名、存储/CDN、频道/版本和生产公钥/私钥保管；默认更新关闭，不擅自选择付费或上线。
+本轮门禁、构建及复验进程已结束，原先 main HEAD/输出冻结周期解除。**不要重复已通过的测试/打包或重开关闭的源码审查。** 收尾与同步记录只改文档，生产和其他非文档 tracked 文件与受测 b14 逐字相同。GitHub 已接收审后交付 7a0bb1427313bc59d16280f1397da48db210c17e；本同步记录随同批推送，最终文档 HEAD 从实际 Git/远端核对，不循环回写自引用 SHA。CU/真实升级留待用户后续指示；未正式发布。国内实际源仍缺已选域名、存储/CDN、频道/版本和生产公钥/私钥保管；默认更新关闭，不擅自选择付费或上线。
 
 ## 2. Git 与职责
 
-- 固定主仓 C:/Users/KAIR/Desktop/JDLENS-V2，本记录提交前 main=b14ec5681130d3cdef807f4905476dc9b7c297b4 / clean；本次文档提交 HEAD 从实际 Git 读取，不猜测或循环回写自引用 SHA。恢复仍须全文读 AGENTS/本页、核 main/branch-vv/全部 worktree HEAD/status，再行动。
+- 固定主仓 C:/Users/KAIR/Desktop/JDLENS-V2，本同步记录提交前 main=7a0bb1427313bc59d16280f1397da48db210c17e / clean，所有非文档 tracked 文件与受测 b14 相同；本次文档提交 HEAD 从实际 Git 读取，不猜测或循环回写自引用 SHA。恢复仍须全文读 AGENTS/本页、核 main/branch-vv/全部 worktree HEAD/status，再行动。
 - 冻结 contracts tree 恒为 a289d77a3dae28e11ba0c3f4c4360fe66dbdf728；无 CCR 不得改。业务存储仍 Dexie/IndexedDB，后端无状态，不增第二真值或服务器业务库，不因桌面壳改成 SQLite。
-- origin 私人仓库 https://github.com/KAIR38324/jdlens-v2.git；最后已核远端 b415a1dc8966cd9d3855f76db461769c6fcb2ae8 / Releases=[]，只代表当时观察。本批没有 push/tag/Release/部署；外部动作前重新只读核实。
-- 已注册68树；收尾恢复逐树核验收据 temp/windows-desktop-host-review/recovery-final-docs-git.json。除三历史 dirty 均 clean；收尾提交后再全量快照并与该收据比对。所有作者/复审 STOP、写权交回 root。不得擅自 reset/stash/clean/delete 历史树；不读/参考旧 JDLENS。feature owner 不写 main/STATE、不自判 PASS 或 merge。
+- origin 私人仓库 https://github.com/KAIR38324/jdlens-v2.git；本次 fetch/ls-remote 已核 b415a1d 为 main 祖先、0落后/134领先；仅 refs/heads/main 普通快进、push.followTags=false，push native0，远端 ls-remote 与 7a0bb1427313bc59d16280f1397da48db210c17e 一致。独立路径级核134提交/189路径，contracts不变、proof16fb非祖先、无禁入路径；没有 tag/Release/部署/制品上传。新增 workflow 仅手动 workflow_dispatch，无 push 自动发布；本次未触发。同步记录的最终远端核验另存 ignored 收据。
+- 已注册68树；上批最终逐树核验及67其他树与3历史 dirty 不变已完成。本次同步前再次逐树核验，收据 temp/windows-desktop-host-review/pre-github-sync-git.json；同步记录提交后全量快照并比对。所有作者/复审 STOP、写权交回 root。不得擅自 reset/stash/clean/delete 历史树；不读/参考旧 JDLENS。feature owner 不写 main/STATE、不自判 PASS 或 merge。
 
 | 树（均 C:/Users/KAIR/.codex/worktrees/ 下 JDLENS-V2） | branch / 最后核HEAD | owner / 当前状态 |
 | --- | --- | --- |
