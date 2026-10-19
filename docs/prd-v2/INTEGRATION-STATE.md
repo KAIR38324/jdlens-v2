@@ -198,6 +198,16 @@ A08原8c52受控覆盖已真实运行：receipt a08-original-control/20261019-09
 
 新增R02-A11直接线索：正常运行Next生成程序内route-cache，最长路径291，超过原打包stage225预算；FSW多轮删除/重建收尾落在route-cache，疑NSIS长路径回滚。主持核0自有进程/31873空闲、生成cache无reparse/零manifest条目，先逐66文件hash保存，再将仅该目录同盘移到ignored a11-preserved-generated-route-cache并逐hash验证，未删任何程序清单文件/业务数据。现正在相同原包、相同注册、相同参数复跑唯一cache移出对照；原红/缓存/所有sentinel证据完整保留，未先改生产卸载逻辑。原桌面owner只获Next安装版guide/typed config/flushToDisk有限核及最小桌面stage config返修，禁止Web全局配置/锁/CSP漂移；须原包对照与独立复核后关闭，不靠猜测PASS。
 
+### A11原包cache隔离对照成功；有限A12编译路由误剪
+
+相同8c52原包第二次控制（aa573f1d94464f0aa260a6421017511d）native0/监视无错误，四外部canary全hash保留、内部canary按预期删除，旧卸载器精确leaf命令已捕获。唯一主动变更为将66个未列manifest的generated route-cache逐hash保全移出，原native2与新0形成直接红绿；无需修改原NSIS或注册表。主持随后独立真正安装全清单4624+3/hash/0links/6fuses/ASAR再验0，原件installed-payload-independent-a11-control.{json,log}。当前正确注册场景未见目录外清理，旧A08历史原因仍未知；真正业务/Key升级保留仍须后续原样UI，不冒称全通过。
+
+A11返修owner已读安装版Next16四guide及typed/source：experimental.isrFlushToDisk=false阻止promoteSeed/set写盘、保留不可变seed读取和bounded LRU。仅桌面stage生成配置设false与50MB内存，不改Web源next.config/CSP。真实standalone基线又捕获R05-A12：generic developmentDirectories裁剪误删.next/server/app/docs编译路由，/docs500；主持授权在A11后单独fix commit精确保留已编译manifest路由及其必要metadata，不能泛放源码docs/benchmark；须真实无排除全路由/静态/字体200及全文件集合hash无新增。两fix候选仍在作者树，不能先合main或重包。
+
+独立4a原T16/T17已2/2 native0/29.969秒，原trace三次请求sent UUID=HTTP头=所有SSE帧，EOF故障仍在真实partial边界；完整245尚在跑，不能先记完成。套件写4个历史tracked evidence产物，主持已明确仅逐byte/SHA保全fresh到ignored attempt、再git show 4a精确二进制恢复此4件，保留method guard退出并单独续normalbuild，不改任何断言或预算。
+
+主持重新验证原program SDDL、0自有进程与31873空闲，施加仅自有程序目录真实DenyWrite/Delete并写入拒绝控制，为原样EXE普通合成profile的重启/Key测试启动窗口。ctx.programAclRestricted=true；结束/用户Esc须按已保存installed-9f94-original-acl.sddl恢复，活动profile为普通Roaming/JDLens（ownership标识）不能当junction删除。当前尚无重启UI/Key接受结果。
+
 ## 2. 实时 Git 核验（交接文档写入前）
 
 | 项目 | 核验值 |
