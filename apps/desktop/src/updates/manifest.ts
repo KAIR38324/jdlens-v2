@@ -58,7 +58,9 @@ export function parseConfig(value: unknown): UpdateConfig {
         const trustedKeys = v.trustedKeys.map(item => {
             const k = object(item, ['id', 'pem'], 'UPDATE_CONFIG');
             if (!text(k.id, 64) || !/^[A-Za-z0-9_-]+$/u.test(k.id) || ids.has(k.id) || !text(k.pem, 1024) || !k.pem.startsWith('-----BEGIN PUBLIC KEY-----') || createPublicKey(k.pem).asymmetricKeyType !== 'ed25519') reject('UPDATE_CONFIG');
-            ids.add(k.id); return Object.freeze({ id: k.id, pem: k.pem });
+            const pem = createPublicKey(k.pem).export({ type: 'spki', format: 'pem' }).toString();
+            if (k.pem.replaceAll('\r\n', '\n') !== pem) reject('UPDATE_CONFIG');
+            ids.add(k.id); return Object.freeze({ id: k.id, pem });
         });
         const publishers = hasPublisher ? v.publisherNames : [];
         if (!Array.isArray(publishers) || publishers.length > 4 || publishers.some(n => !text(n, 256))) reject('UPDATE_CONFIG');
@@ -83,6 +85,7 @@ export function authenticate(bytes: Uint8Array, config: UpdateConfig, currentVer
     if (bytes.length > 32768) reject('UPDATE_ENVELOPE');
     let e: Record<string, unknown>;
     try { e = object(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)), ['format', 'keyId', 'manifest', 'signature'], 'UPDATE_ENVELOPE'); } catch { return reject('UPDATE_ENVELOPE'); }
+    if (JSON.stringify({ format: e.format, keyId: e.keyId, manifest: e.manifest, signature: e.signature }) !== Buffer.from(bytes).toString('utf8')) reject('UPDATE_ENVELOPE');
     if (e.format !== 'jdlens-update-envelope/v1') reject('UPDATE_ENVELOPE');
     const key = config.trustedKeys.find(k => k.id === e.keyId);
     const raw = base64(e.manifest, 8192, 'UPDATE_SIGNATURE'), signature = base64(e.signature, 64, 'UPDATE_SIGNATURE');

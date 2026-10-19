@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { parseConfig, authenticate, watermark } from '../updates/manifest.js';
 import { envelope, manifest, testConfig, testNow } from './updates-fixture.js';
+import { keys } from './updates-fixture.js';
 
 const config = () => parseConfig(testConfig);
 const read = (bytes: Buffer, state?: ReturnType<typeof watermark>) => authenticate(bytes, config(), '2.0.0-alpha.0', testNow, state);
@@ -40,4 +41,19 @@ test('build policy is disabled by default and cannot be configured by arbitrary 
     assert.throws(() => parseConfig({ enabled: false, httpsBase: 'https://example.test/' }), /UPDATE_CONFIG/u);
     assert.throws(() => parseConfig({ ...testConfig, trustedKeys: [] }), /UPDATE_CONFIG/u);
     assert.throws(() => authenticate(envelope(), parseConfig({ enabled: false }), '2.0.0-alpha.0', testNow), /UPDATE_DISABLED/u);
+});
+test('public key configuration rejects appended private keys, second blocks and junk', () => {
+    const key = testConfig.trustedKeys[0]!;
+    for (const suffix of [keys.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(), key.pem, 'junk']) {
+        assert.throws(() => parseConfig({ ...testConfig, trustedKeys: [{ id: key.id, pem: key.pem + suffix }] }), /UPDATE_CONFIG/u);
+    }
+    assert.equal(parseConfig({ ...testConfig, trustedKeys: [{ ...key, pem: key.pem.replaceAll('\n', '\r\n') }] }).enabled, true);
+});
+test('outer signed envelopes reject duplicate fields and noncanonical encodings', () => {
+    const raw = envelope().toString(), parsed = JSON.parse(raw) as Record<string, unknown>;
+    for (const key of ['format', 'keyId', 'manifest', 'signature']) {
+        const field = `${JSON.stringify(key)}:${JSON.stringify(parsed[key])}`;
+        assert.throws(() => read(Buffer.from(raw.replace(field, `${field},${field}`))), /UPDATE_ENVELOPE/u);
+    }
+    assert.throws(() => read(Buffer.from(` ${raw}`)), /UPDATE_ENVELOPE/u);
 });
