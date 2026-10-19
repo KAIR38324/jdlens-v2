@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-16。当前阶段：**Key适配独立复审后已本地合入，桌面D4运行差异返修、SSE独立复审和首发资料候选审查继续**。这是动态唯一入口；旧逐次记录已全文归档（仅统一 LF 换行，原物理副本另存本地），不能用其中旧 OPEN/待执行句子替代本页现状。
+更新：2026-10-19。当前阶段：**CSP与安装目录缓存有限修复已交付，浏览器245成功，准备组合新安装候选**。这是动态唯一入口；旧逐次记录已全文归档（仅统一 LF 换行，原物理副本另存本地），不能用其中旧 OPEN/待执行句子替代本页现状。
 
 ## 0. 当前结论和唯一下一动作
 
@@ -8,7 +8,7 @@
 
 旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。D0计划已合bc740a5；Key适配独立接受后已合9070f694并通过真正main无缓存门禁。桌面运行/打包、SSE及资料仍在独立复审与返修，尚无完整安装接受结论。
 
-**唯一下一动作：** 修复真实fused安装启动阻断R01-A06，独立复验R10断网时序返修，再进行最终组合树门禁；之后合main，完成原样安装升级/完整browser/最终main验收。R05精确源码的实际Electron红绿与SSE真实Web mutation已完成，不重复已关闭子项。用户已批准自主开工，不重问；本次未创建 goal/用户聊天/automation。
+**唯一下一动作：** 完成cache/routes精确候选c9a独立复核，组合CSP889、browser review3f及主线记录；随后默认fresh打包，继续原样NSIS升级、严格CSP核心UI/保存/重启/备份/Key与真正main完整门禁。旧隔离profile故障原件保留，不清空用户资料或变更数据库选型；推送/正式发布前仍须确认。
 
 - 交接入口：[WINDOWS-DESKTOP-HANDOFF.md](WINDOWS-DESKTOP-HANDOFF.md)，含可复制的新窗口提示词。
 - 首发缺口：[WINDOWS-FIRST-RELEASE-READINESS.md](WINDOWS-FIRST-RELEASE-READINESS.md)，含 P0/P1、环境/发布门槛和待决事项。
@@ -135,6 +135,90 @@ D4源码26f990fc3f43a5fb5133b6b957854df6fbefb92a（父8b5）11文件由主持完
 R10独立1+旧A07十项+作者8+API13捕获4先23绿，但QA新增三场景发现“在线开始parse→挂起期间offline→online→parse完成”自动AI调用1次；2绿1红native1，默认预算及全部旧断言不动。独立测具提交ab8ac0d21284640f6ef4925d0107c52fea4f4d2f。作者有限返修6392e3ffbaacdeb6d2deec1b053f76d48c5719aa仅原ImportClient/自有tests：本地offline epoch使单次desktop parse不可重新获得自动AI许可，阶段CAS保存后再查，显式AI重试可用，Web对照原行为。作者新增4项先3红1绿、最终26定向绿/Web684+lint/type/normalbuild0；主持全文审patch后合review现77582e24407cb2650d748d42935c989fbcbe85e5 clean，独立原样反例和有限包门禁/报告进行中。完整rootcheck等待桌面真实启动修复，不先跑已知不完整候选。
 
 R01安装差异进一步由主持完整Node审计证实native1：真正安装资源5487清单中249物理缺件，全在深层API依赖（含190个JS/JSON），路径长度256–322；实际普通文件5241=清单+3元数据−249，无extra/links，其余hash匹配。实际NSIS安装的ASAR仍恰为四生产入口和package，六fuses数值正确。原红与完整清单保留installed-payload-independent-{baseline-red.json,full-red.log}，不是只查unpacked。Windows LongPathsEnabled本已为1（只读核），不能要求修改系统策略代替修复。作者独立Temp使用原ASAR codeRoot/devElectron已进入app，排除ASAR utility ESM必然不可运行；正核安装器长路径缺件/浅化精确依赖上下文，尚未得新包。R10原样独立复验77582e2已34绿native0，有限包门禁继续。
+
+### 完整组合复审与fresh候选打包启动
+
+SSE/R10独立报告3ed194950c75970af3853f24e6c41c44e578cc5c已交clean；稳定77582e2上34定向绿、25项串行有限门禁全0（623.61秒），Web705/API167+98/client64/domain301/mock72，正常Web build0。主持全文审78行报告并逐84原件size/SHA核0异，索引SHA256 554f4e368dd4d0637c3a2785cc0af6c65f76adac9e6903ace1dbdfad8bf3cd67，主仓验证收据sse-offline-independent-artifacts-verified.json。有限源码复审无未解SSE/R10问题，完整组合/真正main门禁仍必做，不提前转为桌面PASS。
+
+R01作者以原installed API import ERR_MODULE_NOT_FOUND和正常/UNC stat均ENOENT确认物理缺件。有限物化修复5c7cb9bbc68d401716819eca46c90d309b7eaa54三文件：canonical闭集先收集、共同顶层提升、冲突按上下文嵌套并预先计划同层override；剔.github/.gitlab、保.next和许可。作者先红后13单元/2contract五gate绿；主持全文审diff，第三位非作者算法独立审继续，未关闭安装阻断。
+
+主持串行将6392及主线33cb91e记录合到桌面作者树，当前546351b06448d5a5afc35811eeb56cf7144638b3 clean；仅授权正常fresh desktop:package（不带staged/built），domain/API/normalWeb→stage→NSIS，固定sourceHEAD，按原中文空格安装目标核路径预算，不安装/不启动。主持又在独立QA clean3ed树合精确546，review现6bafe3919a6996202e74a00b6838724e568b4a71 clean/contracts a289；已授权冻结安装、契约、完整无缓存根check、原245浏览器及最终normalbuild串行。受测review期间不更新HEAD。主仓仍只有Key适配与文档、未合桌面/SSE/R10，原样新安装/升级/最终main尚待，未push或发布。
+
+5c7物化算法又经非作者只读精确审无A/B，canonical/roots优先/先规划override/cycle失败闭合/pruned许可均核；其内存布局推演与变异属于模型辅助，不冒称实际NSIS行为。fresh546资源4622payload，按主持原长中文空格安装目标最长225、>=256为0，缩短路径部分有据，但原安装缺件尚未复验。
+
+fresh候选独立清单核另捕获**R05-A07阻断**：@jdlens/domain package存在，`dist/packages/domain/src/interview-report.js`和`interview-report-facts.js`两运行文件被generic src裁剪遗漏。已批准desktop owner仅在stage精确补两JS并增加stage/packaged强断言与真实ESM入口验证，不能泛保源码；package成功后自动跑静态smoke再写最终SHA。当前546探索包保留原红、不得安装/交付。QA已收到只在当前命令安全边界停后续链、保持6bafe不变并保全结果的通知，待小fix更新后完成真正稳定头完整门禁；尚未确认其当前执行阶段，不把未完成根门禁说成通过。
+
+A07有限修复9f94a049cfd3c0c7f3d60f1322e596de0c346d51已clean交付（父546，五文件79+/2-），主持与独立QA均全文审无新增A/B：精确两JS最终落点、实际ESM import条件/固定解析目标、禁TS剥离、冻结合法/虚构事实正负控制、stage+packaged共用guard、写SHA前自动smoke；作者缺文件/空文件/require-only负例与桌面14/2五gate均0。546失败Setup SHA4e0290dbf0cfb270b06f42fb1af117bc074e351e5ee0f719613da1c26014134f封存为失败探索，不用于安装。
+
+旧review 6bafe在contracts命令结束安全停止：frozen0/17.946秒、contracts0/27项/120.623秒；后续check/browser/normal从未开始。clean守卫主动停止的shell1为方法暂停，不是产品红，原件combined/method-stop-*保留。主持在QA明确safe窗口合9f94，当前稳定review **d1e06498d2b093d9d479f2c74228b6deb0a81d3a** clean/a289；新attempt temp/windows-desktop-review/combined-d1e06498已启动完整串行冻结/契约/无缓存check/原245browser/normalbuild，期间不得更新HEAD。桌面作者稳定9f94并行重新fresh默认package/自动静态smoke/原安装目标路径预算及独立port0 Provider DI，不安装/启动。尚无新包成功与实际安装接受，R01仍OPEN。
+
+### 用户恢复电脑操作：真实安装清单绿，两个剩余阻断
+
+用户按Esc停止Computer Use后，主持停止UI操作并恢复自有测试程序目录原ACL；未操作真实资料。用户随后明确“可继续电脑操作，请继续”。恢复全文读AGENTS/本页，63棵树逐HEAD/branch/status与branch-vv实核；main 81d3c062c4baefd978e45ff87ca6be6f16c1379d、桌面9f94、review d1e06498、Key6392、SSEa12f888均clean，三历史dirty原样；远端仍b415a1d/contracts a289。收据temp/windows-desktop-recovery-resume-after-escape.json。此段后续文档提交会更新main，不影响上述受测源码身份。
+
+9f94默认fresh desktop:package成功，固定不可变本地Setup SHA256 8c52da96ae0a2bc300d97b7f7c0bf20cd47af728af0862974f0caf546bd1abd7，128070325bytes、NotSigned。自动及独立静态smoke、实际ESM domain正负控制和port0合成Provider DI六场景均0；DI不冒称原样安装AI/UI。主持在原中文空格目标覆盖安装native0后独立核真正安装文件：4624payload+3元数据，完整物理集合/逐hash/0links/6fuses/ASAR精确入口全0，最长225/零>=256。原249缺件红完整保留；安装资源部分已修复，成功启动与完整R01仍待真实UI，不提前PASS。
+
+新增R02-A08：覆盖安装期间自有installationRoot直接siblings（旧Setup、synthetic-inputs、仅缓存synthetic-profile）被清理，目标程序leaf本应为其下中文安装/JDLens。只涉及本轮自建合成资料，无真实用户资料；旧运行时InstallLocation未保存，不能编造原因。新安装HKCU app GUID当前InstallLocation确为程序leaf，已保存；NSIS模板源码追查与受控sentinel复验待做。原自建Roaming/JDLens junction已核目标后重建指向主仓ignored temp/windows-desktop-host-review/isolated-installed-session/synthetic-profile，isolationRevision=2；不得读取/替换已有用户profile。Esc时启动结果未知；恢复后首次窗口清单无JDLens，后续须重新观察。程序ACL当前已恢复，不宣称只读启动通过。
+
+组合review精确d1e06498：frozen0、contracts0/27、无缓存pnpm run check原生0/806.431秒，五phase10/18/19/11/9全部0cache；E2E build0。完整245 browser中止前出现T16真实20秒得分区缺失，T17亦有context；70份trace保留，尾部主动中止context不计新产品红。用户Esc后QA只清理已核自有进程树、3100/4010归零，pipeline pause退出75，browser native1为中止整轮不能算245完成；normal build从未启动/最终报告未写。user-pause-receipt SHA256 31021537634fec33349bc2f476bfd52e387ff3368eac2aa2ad7ea1798881951d，artifact索引442faa428db3a9ef1f3cc8f1c38349e0f55de813d1f4cbc9e951e710030dbcad。独立QA仅获有界只读trace/代理身份诊断，不准自行生产修复/改预算断言/先重跑完整门禁。桌面作者仅获A08只读诊断；主持独占原样EXE/profile/31873。尚无新生产合main、push、tag或Release。
+
+### 2026-10-17 恢复实核与原样安装存储阻断
+
+用户明确继续开发。主持全文恢复AGENTS/本页，现场main c38d38c057ed92f966307b5463a2127ebabe7c36 clean、四当前功能/复审树HEAD均与前记录一致且clean，三历史dirty原样；远端b415a1d、contracts a289。注册树62：与昨日63对照仅qa1-a04-application-history不再注册，本轮未删除/重建或操作其目录，不能把其他历史树复用。全树实核收据temp/windows-desktop-recovery-2026-10-17.json。
+
+新版Computer Use恢复正常，主持实际启动9f94原样fused EXE进入/app，但StorageGate显示IndexedDB存在而无法写入，重新检测仍同。正常关窗、恢复原program ACL后相同原包可写对照仍失败，故不是只读目录足以解释；磁盘约197GB可用。原件installed-9f94-{readonly,writable}-storage-failure.{png,txt}和readonly retry text保留。新增R02-A09：实际原样安装不能写业务库，核心UI验收暂停，绝不能把窗口标题总览当正常工作台。仅本轮合成profile，无用户业务/Key。
+
+主持同一原样EXE只加Electron官方Chromium文件日志（不改fuses/安全/调试），具体错误为LevelDB 000001.dbtmp rename File not found (ChromeMethodBFE:14::RenameFile::4)；日志temp/windows-desktop-host-review/installed-9f94-chromium-storage.log。独立explorer在自有port0/全新Temp profile用精确Electron44.8两组真实对照：普通目录与自有junction、原sandbox/contextIsolation/webSecurity及deny-all权限，IDB open/put/get全绿、permission handler调用0。因此权限或junction并非必然原因，仍须取证正式失败；不先改生产存储选型。原自有Roaming/JDLens link保持，当前program ACL已恢复。
+
+组合T16/T17独立定位为测试代理遗漏incoming x-request-id：原两份trace的sent ID与HTTP200 SSE response/frame ID不同，真实client在回调前正确STREAM_PROTOCOL_VIOLATION。同一真实Fastify后端的API07/08原proxy两负、直连两正，共4控制native0；无生产缺陷证据。独立ignored报告review树temp/windows-desktop-review/t16-diagnosis/DIAGNOSIS.md，receipt SHA256 010b652b222c48b18f6ac3eccc1c00ecdc19893ada550e9510b8db2b043dccbf。最小修复仅helper转发header并强化原node tests发送与逐帧身份断言，旧浏览器断言/预算/retry保持；主持审批后再实施，不削弱client。
+
+A08作者及另一位只读复核均未发现NSIS栈/INSTDIR截断越界，历史旧InstallLocation未保存仍未知。有限建议报告桌面树temp/desktop-r02-a08-diagnosis/report.md（SHA256 ef3f5624ea015f7da4c7f29e1e1948251cee4a5a48fa237857bca9db14c25b22）：先对当前已保存精确leaf做原包sentinel覆盖，捕获旧卸载器commandline及4注册视图限定键；若复现再独立GUID诊断副本。控制绿不能倒推旧轮原因。未执行此新覆盖、不改正式品/注册表、尚无A08关闭。
+
+2026-10-17本轮末用户再次物理Esc停止Computer Use，主持立即停止所有后续UI输入并交回。原program ACL已恢复；原样EXE诊断日志窗口可能仍在运行，未强停、不移除活动profile link。T16测试harness两文件最小修复已授权独立QA树作者，尚未收到候选/门禁；已通知仅安全收尾并STOP。后续恢复须先核实际HEAD/status/自有进程，不将本轮暂停写为验收完成；未push/发布。
+
+### 2026-10-19 恢复及普通profile原样EXE对照
+
+用户明确“可以继续了”。主持全文恢复AGENTS/本页，全62树HEAD/branch/status、branch-vv/远端实核；main 4105e6d8dc6e2501f510c89ca5815b8b958e7f7b clean，四当前树HEAD/clean及三历史dirty均不变，contracts a289/remote b415a1d。收据temp/windows-desktop-recovery-2026-10-19.json；现场无JDLens进程或3100/4010/31873监听。T16两文件修复上轮Esc时尚未动任何tracked代码，本轮重新授权t16_harness_fix独占review树：仅helper/node tests，先红后绿/lint/typecheck/单独commit，不能改生产/旧浏览器预算断言。
+
+R02-A09有界隔离对照：主持核自建Roaming/JDLens junction精确target、0自有进程和31873空闲后，逐hash保留旧合成缓存清单，只删除自己创建的junction（非递归，不动target）。在原本本批开始前不存在的Roaming/JDLens路径创建普通合成资料目录，写ownership标识；ctx isolationRevision=3、profileDirectoryCreated=true、旧target完整保留，不能把它与真实用户目录混淆。相同9f94原样fused EXE、相同ASAR SHA c13fe88dca66c4b2f6dfa6121e20f1dd5f93b69df754bb5a8a8fe47c3681b20c已真实进入正常总览，母版0/定制0、AI未配置，无StorageGate错误；截图/text为installed-9f94-physical-profile-overview.*。这只证明新普通profile控制成功，旧synthetic profile失败原因仍未知；保存/重启/只读程序目录及完整资料验收继续，不提前全桌面PASS。此控制未改生产源码/安全/fuses/数据库选型，没有清空任何用户资料。
+
+### T16候选复核与原样安装R04-A10
+
+测试harness修复4a6700fa01e72c7c20738b3b02018bf03f5f7032已clean交付，仅helper及原node test两文件13+/4-；新增精确UUID断言在旧helper两红native1，转发header后两绿native0，Web lint/typecheck0。主持全文审diff/receipt，条件透传保留缺header语义、未改生产/client/原业务断言。不同agent final_browser_qa接管同review树独立执行node/E2E build/原T16T17/完整245 worker1 retry0 60s traceon/最后normalbuild；尚未拿到完成结果，不当作PASS。
+
+R04-A10真实阻断：9f94原样EXE普通合成profile中向导姓名/母版名/正文/教育/技能已填、草稿显示已保存；最终创建母版时toast拒绝运行字符串代码，CSP不允许unsafe-eval，未进入编辑器。截图installed-9f94-create-csp-red.png保留。独立explorer只读链证实StepFinish108→WizardClient303→wizard-form-state149→contract-client validator83/61；Ajv addSchema/getSchema首次编译的new Function被gateway严格CSP正确拒绝，非数据库选型问题。另wizard relaxed与import relaxed同有运行时Ajv，不能只绕过一个完成按钮。
+
+授权有限修复计划：新增独占C:/Users/KAIR/.codex/worktrees/windows-desktop-csp/JDLENS-V2 / codex/windows-desktop-csp，起点9f94 clean（注册现63），只从现有冻结Schema/原relaxed变换构建期生成Ajv standalone校验器；contract-client generator/META/drift/determinism及validator接口、两个Web relaxed入口/必要tests为允许域。保持2.0/2.1版本隔离、原错误映射与所有严格约束，禁止unsafe-eval/降低CSP/手写语义DTO/修改contracts/锁或API行为。开发owner须先红后绿、禁字符串代码生成真实正负例、五门禁及fresh原样安装复验后独立复审；不得main/PASS/merge/push。此为本批桌面兼容收口，未开启新业务或重审关闭阶段。主持已正常关闭正式EXE，保留实际普通profile草稿，31873须执行前再核。
+
+### CSP依赖例外与A08原包控制新发现
+
+CSP构建期自含ESM需要esbuild，主持批准仅client devDependency精确0.28.2（已锁同版本）及根lock importer四行例外，根锁唯一写权串行交CSP作者，其余树不写。chore8344e64仅client manifest/lock新增既有快照引用，frozen offline0，其他版本/graph不升级；不能为了生成器跨读desktop/node_modules。候选实现/门禁仍进行中，独立csp_independent_prepare已用稳定9f94同一真实browser bundle证明正常36/36、禁字符串代码生成28真实EvalError/8早拒绝，冻结229文件SHA与985调用基线已保全，待精确新SHA比较。
+
+A08原8c52受控覆盖已真实运行：receipt a08-original-control/20261019-095241-8cf50fe6b5454c4f84c36feb40ec3d55，安装native2并出现Failed to uninstall old application files:2，不能说升级通过。四外部canary完整hash不变、内部canary也回滚保留；FSW50064/0overflow，四次old-uninstaller命令捕获均指精确程序leaf并带KEEP_APP_DATA/currentuser/updated，HKCU限定注册前后正确。原外部清理未复现，但因卸载失败不能关闭旧A08。
+
+新增R02-A11直接线索：正常运行Next生成程序内route-cache，最长路径291，超过原打包stage225预算；FSW多轮删除/重建收尾落在route-cache，疑NSIS长路径回滚。主持核0自有进程/31873空闲、生成cache无reparse/零manifest条目，先逐66文件hash保存，再将仅该目录同盘移到ignored a11-preserved-generated-route-cache并逐hash验证，未删任何程序清单文件/业务数据。现正在相同原包、相同注册、相同参数复跑唯一cache移出对照；原红/缓存/所有sentinel证据完整保留，未先改生产卸载逻辑。原桌面owner只获Next安装版guide/typed config/flushToDisk有限核及最小桌面stage config返修，禁止Web全局配置/锁/CSP漂移；须原包对照与独立复核后关闭，不靠猜测PASS。
+
+### A11原包cache隔离对照成功；有限A12编译路由误剪
+
+相同8c52原包第二次控制（aa573f1d94464f0aa260a6421017511d）native0/监视无错误，四外部canary全hash保留、内部canary按预期删除，旧卸载器精确leaf命令已捕获。唯一主动变更为将66个未列manifest的generated route-cache逐hash保全移出，原native2与新0形成直接红绿；无需修改原NSIS或注册表。主持随后独立真正安装全清单4624+3/hash/0links/6fuses/ASAR再验0，原件installed-payload-independent-a11-control.{json,log}。当前正确注册场景未见目录外清理，旧A08历史原因仍未知；真正业务/Key升级保留仍须后续原样UI，不冒称全通过。
+
+A11返修owner已读安装版Next16四guide及typed/source：experimental.isrFlushToDisk=false阻止promoteSeed/set写盘、保留不可变seed读取和bounded LRU。仅桌面stage生成配置设false与50MB内存，不改Web源next.config/CSP。真实standalone基线又捕获R05-A12：generic developmentDirectories裁剪误删.next/server/app/docs编译路由，/docs500；主持授权在A11后单独fix commit精确保留已编译manifest路由及其必要metadata，不能泛放源码docs/benchmark；须真实无排除全路由/静态/字体200及全文件集合hash无新增。两fix候选仍在作者树，不能先合main或重包。
+
+独立4a原T16/T17已2/2 native0/29.969秒，原trace三次请求sent UUID=HTTP头=所有SSE帧，EOF故障仍在真实partial边界；完整245尚在跑，不能先记完成。套件写4个历史tracked evidence产物，主持已明确仅逐byte/SHA保全fresh到ignored attempt、再git show 4a精确二进制恢复此4件，保留method guard退出并单独续normalbuild，不改任何断言或预算。
+
+主持重新验证原program SDDL、0自有进程与31873空闲，施加仅自有程序目录真实DenyWrite/Delete并写入拒绝控制，为原样EXE普通合成profile的重启/Key测试启动窗口。ctx.programAclRestricted=true；结束/用户Esc须按已保存installed-9f94-original-acl.sddl恢复，活动profile为普通Roaming/JDLens（ownership标识）不能当junction删除。当前尚无重启UI/Key接受结果。
+
+### 2026-10-19 有限候选独立证据核验完成
+
+本次恢复已全文读AGENTS/本页并核63树逐HEAD/status与branch-vv；main 38bda0b77e9004760cd5de0fa0f232ab55e156e5 clean、contracts a289保持，三历史dirty不变；桌面A12当时未提交明确为进行中，随后作者c9a clean STOP。收据temp/windows-desktop-recovery-2026-10-19-continuation.json。
+
+CSP候选889f25417db4f526287e17e4c45b64916c44e543（依赖小提交8344e64）clean STOP。主持全文审所有非generated源码/生成器/两Web入口及tests；作者client71/Web705、lint/type/build/drift/determinism252项两次字节相同全部0。独立非作者同一browser bundle禁/允字符串代码生成：各36smoke、各985catalog全部native0，与原运行时Ajv正常基线逐完整issues/path/message/keyword/params比较零差异；原9f94禁字符串代码生成28真实EvalError/native1保留。未改CSP/契约/API语义，生成4模块6.61MBraw/.603MBgzip为已记录成本。主持逐30作者/24独立原件size/SHA实核零异；有限源码兼容复核可进入组合，实际安装创建/导入仍待验。
+
+browser独立报告3f4e00551c4743a744694b1421ca92570eadf838 clean STOP，仅新增报告。稳定4a上node2/2、原T16/T17 2/2、完整原245全部普通成功（908.641秒、worker1/retry0/原60秒、0skip/unexpected/flaky）、E2Ebuild与最终清环境normalbuild均native0。主持全文审报告并核476原件size/SHA零异；generated证据clean guard和PS5数组方法退出1分别保留，不能冒称原runner整链0；实际五命令均0。此时不含新CSP889，真正main组合必须再验。主仓验证原件temp/windows-desktop-host-review/final-source-artifacts-verified.json。
+
+cache/routes作者精确c9a94329d33f1e403621cf934739d882aba969ef（父7f8cd6d）clean STOP，5文件仅desktop域。主持全文读helper/stage/tests及报告，Next安装指南已读；作者Node24完整runtime先manifest4627+3metadata/hash绿，两次Next正常退出，73HTTP全200含/docs HTML/RSC/static/fonts，整个4630文件+目录集合/hash无变化；desktop五gate18unit/2contract全0。独立非作者真实FS/边界/变异复核仍进行中，不先记接受/重包。
+
+原样9f94程序真实拒写ACL下，普通合成profile可保存向导草稿及合成Provider/Key（仅指loopback:9，不连接外部Provider），UI只显示掩码。主持正常关闭，核0自有进程/31873空闲后已恢复原SDDL，ctx.programAclRestricted=false；普通Roaming/JDLens为本轮原不存在目录上的ownership标识合成profile，不能当junction清除。保留此真实草稿/Key供新包升级，不提前宣称重启解密/备份无Key或全安装接受。未push/tag/Release/部署/付费。
 
 ## 2. 实时 Git 核验（交接文档写入前）
 
