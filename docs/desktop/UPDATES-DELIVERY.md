@@ -1,5 +1,7 @@
 # 确认式远程更新：作者候选与证据
 
+后续主持结论见[本地集成复审与验收记录](UPDATES-INTEGRATION-REVIEW.md)。下文保留作者交付时的候选状态与历史证据；不代表当前待办。
+
 2026-10-19，作者工作树 `codex/windows-desktop-updates`，基线 `4101aee1ab3de44e336f7b8376af24a74d9882ba`。生产实现候选为 `944d4a77057addf4ce86012554dc2798e654daaa`；后续Task9只增加前置测具与文档。冻结 contracts tree 仍为 `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`。
 
 这是本地作者候选，不是集成 PASS、安装接受或发布记录。当前 `update-config.json` 仍为 disabled，正式产品仍为 `2.0.0-alpha.0`。没有真实域名、生产更新私钥、云账号或上传动作；未推送、打 tag 或发布。用户要求先开发新功能、Computer Use 验收后置；root 要求本阶段在 clean 候选停止，再统一组合、fresh 包装和独立接受。
