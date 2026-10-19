@@ -35,7 +35,8 @@ if ($plan.appId -cne ('io.jdlens.desktop.update-test.' + $plan.token) -or
     $plan.cacheDirName -cne ('JDLens-update-test-' + $plan.token + '-cache')) { throw 'Production/shared identity is forbidden' }
 $installationRoot = Assert-OrdinaryPath $plan.installationRoot $true
 $leaf = Assert-OrdinaryPath $plan.installationLeaf $true
-if ($installationRoot -cne (Join-Path $fixture '安装 根') -or $leaf -cne (Join-Path $installationRoot 'JDLens')) { throw 'Unexpected installation target' }
+$installRootName = -join @([char]0x5B89,[char]0x88C5,' ',[char]0x6839)
+if ($installationRoot -cne (Join-Path $fixture $installRootName) -or $leaf -cne (Join-Path $installationRoot 'JDLens')) { throw 'Unexpected installation target' }
 Assert-Within $installationRoot $fixture
 Assert-Within $leaf $installationRoot
 if ($plan.old.version -cne '2.0.0-update-test.1' -or $plan.new.version -cne '2.0.0-update-test.2') { throw 'Only isolated test versions are supported' }
@@ -50,6 +51,7 @@ foreach ($slot in @('old','new')) {
     if ($artifact.bytes -le 0 -or $actual.Length -ne $artifact.bytes -or
         (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -cne $artifact.sha256) { throw 'Artifact size/hash mismatch' }
     $stream = [IO.File]::OpenRead($file)
+    $sha = $null
     try { $sha = [Security.Cryptography.SHA512]::Create(); $hash512 = [Convert]::ToBase64String($sha.ComputeHash($stream)) }
     finally { $stream.Dispose(); if ($null -ne $sha) { $sha.Dispose() } }
     if ($hash512 -cne $artifact.sha512) { throw 'Artifact SHA512 mismatch' }
