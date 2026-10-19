@@ -11,7 +11,7 @@ export default function HelpPage() {
     <EmptyState
       eyebrow="Help"
       title="帮助 / 隐私 / 版本"
-      description="使用指引随 M1 补全；隐私说明与文档现已可读。"
+      description="查看使用与自托管文档、数据隐私说明及当前版本信息。"
     >
       <ul className="mt-8 divide-y divide-hairline border-y border-hairline text-sm">
         {links.map((item) => (
@@ -32,7 +32,7 @@ export default function HelpPage() {
         ))}
         <li className="flex items-baseline justify-between py-4 text-ink-soft">
           <span>当前版本</span>
-          <span className="font-mono text-xs">2.0.0 · MIT 开源</span>
+          <span className="font-mono text-xs">2.0.0-alpha.0 · MIT 开源</span>
         </li>
       </ul>
     </EmptyState>
