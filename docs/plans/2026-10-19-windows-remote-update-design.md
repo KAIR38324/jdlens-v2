@@ -77,7 +77,7 @@ manifest 是签名的原始 UTF-8 字节，字段严格闭集：
 
 初始明确限额：envelope ≤ 32 KiB，manifest ≤ 8 KiB，Ed25519 signature 恰 64 bytes，SHA512 恰 64 bytes；keyId 为 `[A-Za-z0-9_-]{1,64}`；version 为无 build metadata 的严格 canonical SemVer，≤64 字符；sequence 为正安全整数；时间为严格 UTC ISO8601，时钟未来容差5分钟，有效期≤31天；artifact 为唯一完整 x64 NSIS、1 byte至512 MiB。artifact name 必须与本地 `JDLens-${version}-x64-Setup.exe` 完全相等，禁任何 slash/backslash/colon、编码路径、query、fragment、绝对路径、额外字段/文件/packages/admin 指令。owner 工具输出确定性 JSON；验签后要求已解析值按同一固定字段序列化与原 bytes 相等，拒绝重复字段及歧义编码，不借助代码生成/动态执行。
 
-当前版本必须严格小于候选；频道精确相等。状态只保存该频道已认证的最高 sequence 及其 version/hash 身份：低序号拒绝；同序号仅同一个未过期原始身份可重复检查/下载/恢复；更高序号但更旧或同产品版本仍拒绝。状态损坏时不安装或在线接收新候选，提示手动恢复更新缓存；不静默重置水位。取消下载不能下降水位。它防已见版本的回放，不声称阻挡控制同一 Windows 用户、可替换应用和状态的恶意软件；新安装仍需受信当前包和有效时钟。紧急回退发更高 sequence、更高版本的修复包，不常开 allowDowngrade；根 key 轮换先发含新公钥的过渡应用。
+当前版本必须严格小于候选；频道精确相等。状态保存该频道已认证的最高 sequence、原始signed manifest bytes的SHA256 digest及version/artifact hash：低序号拒绝；同序号必须原始manifest digest完全相同且未过期才可重复检查/下载/恢复，不能仅比较version/artifact hash；更高序号但更旧或同产品版本仍拒绝。状态损坏时不安装或在线接收新候选，提示手动恢复更新缓存；不静默重置水位。取消下载不能下降水位。它防已见版本的回放，不声称阻挡控制同一 Windows 用户、可替换应用和状态的恶意软件；新安装仍需受信当前包和有效时钟。紧急回退发更高 sequence、更高版本的修复包，不常开 allowDowngrade；根 key 轮换先发含新公钥的过渡应用。
 
 ## 5. 网络与下载
 
@@ -132,6 +132,8 @@ SDK doInstall 返回 boolean、随后排队 app.quit，不能把该返回值视�
 owner CLI 仅本地 `keygen` / `prepare` / `sign`；Ed25519 使用 Node crypto，无云 SDK。keygen 必须显式给 Git 外新路径，0600/Windows ACL 尽力收紧且不打印私钥；生产 key 从不自动生成，测试仅临时 ephemeral key。拒绝 repo/worktree、profile、安装目录、现存目标和 symlink 作为私钥/输出位置；不把私钥、密码、云凭据传命令行或写日志。准备/签名时公钥必须与目标 build 配置 keyId 对应。
 
 prepare 读取当前 root product version、精确源 HEAD/clean/锁哈希、固定 package receipt/Setup SHA256、Setup size/SHA512、fuses/ASAR/runtime 全清单证据，复制为不可变 versioned EXE；拒绝人工输入不同 version、复用 alpha.0 覆盖新字节、源身份不符、Not Run provenance 和已存在版本目录。签名把真实 bytes/hash 绑定到上述 manifest，一次输出完整 envelope 与本地发布清单；不生成未签名 generic YAML 供客户端读取。不在测试中 bump tracked 产品版本；两版本演练在隔离临时构建副本注入 harness 版本，不能成为正式发布包。
+
+provenance必须由实际package.mjs在本轮默认fresh链、真实静态smoke及fuses成功后原子生成固定schema `jdlens-desktop-provenance/v1`，包含sourceHead/clean、rootVersion、lock/config SHA256、Setup精确name/bytes/SHA256/SHA512、ASAR/runtime清单SHA256、fuses及smoke native0；开始即使旧成功receipt失效，任一步失败不得产生成功receipt。CLI prepare只消费此机制生成且重新逐项核实的receipt，不能由报告手拼或用旧包替代。
 
 部署流程须另获用户批准：先上传不可变 `releases/version/EXE` 并下载逐 hash 检查，再原子替换一个频道 envelope；EXE 长缓存 immutable，频道 no-cache/短缓存，零30x。支持 HTTPS 对象存储/CDN 的 Range 非必要，当前全下载。禁止覆盖已存在版本。更新失败不改变当前程序/profile；包回撤可以撤频道新指向，已见高 sequence 不倒退，修复用更高 sequence/版本。旧客户端始终只信任内置 keys；没有线上私钥或自动上传。
 

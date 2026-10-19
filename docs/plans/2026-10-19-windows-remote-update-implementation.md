@@ -39,7 +39,7 @@
 
 1. 红测试 G1/G4：ephemeral Ed25519 正控制；未知/缺key、bad signature、payload改字节、paired假feed+包、超限/非法UTF8/base64/重复字段/多余字段、错app/platform/arch/channel、非canonical semver、版本同/旧、低sequence、同sequence换hash、future/expired、非法basename与size均拒；disabled任何调用0网络。
 2. 跑两个单文件测试确认真实失败，保存 raw。manifest字段/32KiB envelope/8KiB payload/512MiB包/时间限额与 design 完全一致；不引入 AJV 动态编译或共享 DTO。
-3. 写最小纯函数与固定失败码。验证顺序必须是原 bytes 验签后才信任 manifest 字段；从已验值派生唯一 artifact URL。sequence 状态同身份幂等、不同身份拒绝；损坏状态不清水位。不信任 payload key/URL/flags。
+3. 写最小纯函数与固定失败码。验证顺序必须是原bytes验签后才信任manifest字段；从已验值派生唯一artifact URL。sequence水位绑定原始signed manifest bytes的SHA256 digest及version/artifact hash；同序号仅digest完全相同幂等，改时间/任一字段即拒，不能仅比较version/artifact hash；损坏状态不清水位。不信任payload key/URL/flags。
 4. `update-config.json` 默认 `{"enabled":false}`。build.mjs 只读取 tracked 固定文件并严格验证，然后 esbuild define 内联；无 env/CLI URL override。生成本地 app-update.yml 仅固定cacheDirName/可选publisherName；不得从远端拿配置。生成文件仍 ignored。
 5. 绿并增加 remove-signature/relax-channel 的有限变异，预期原断言红。提交 `feat(desktop): authenticate bounded update manifests`。
 
@@ -102,7 +102,7 @@ workbench download complete -> pending for NEXT process only (0quit/relaunch)
 
 1. 红测试：ephemeral key生成于Temp/Git外；拒Git内/已存在key/路径链接/覆写version、sourceHEAD不符/dirty、无package receipt、SetupHash不符、root版本不符、错keyId/公钥、输出覆盖与私钥日志泄露。先假制品验证CLI严格输入，再绑定真正fresh包receipt；不对假制品作发布结论。
 2. 实现显式 `keygen --out <outside-git-new-key>`；`prepare --receipt <fixed-package-receipt> --out <new-publish-root>`；`sign --prepared <prepared-receipt> --private-key <outside-git-key> --key-id <configured-id> --sequence N --published-at UTC --expires-at UTC`。不支持cloud/upload/任意版本覆盖，不自动扫描/选取旧Setup，不输出私钥或把秘密放argv内容。需要两个测试版本时只用隔离harness输入并明确test-only，不碰tracked product version。
-3. 从实际root版本、sourceHEAD/lock/Setup size SHA256 SHA512/ASAR/runtime/fuses证据生成不可变版本目录及签名envelope。写临时文件rename、拒已存在版本；输出用于人工审核的本地上传清单，无云SDK/凭据。调用相同验证器回读签名成品。
+3. 从实际root版本、sourceHEAD/lock/Setup size SHA256 SHA512/ASAR/runtime/fuses证据生成不可变版本目录及签名envelope。写临时文件rename、拒已存在版本；输出用于人工审核的本地上传清单，无云SDK/凭据。调用相同验证器回读签名成品。CLI只消费package.mjs真实成功后生成的固定schema provenance，逐项重新核实，不接受报告手拼或旧包。
 4. cli拒未验证provenance/不同编译公钥；key rotation只用过渡应用，不允许manifest新根。绿及篡改包/序号/receipt反例红；提交 `feat(desktop): prepare signed offline update releases`。
 
 ## Task 8: 打包闭集、资源许可和中文运维文档
@@ -112,6 +112,8 @@ workbench download complete -> pending for NEXT process only (0quit/relaunch)
 1. 红静态测试：main的metafile所有可达npm组件版本/许可证闭集；SDK/传递依赖缺license即失败。当前legalComments:none不能代替MIT/BSD许可；生成独立更新组件清单/notices并显式extraResources，不塞入Web runtime manifest假装原资源。
 2. 生成本地app-update.yml/updater-components.json/updater-notices.txt。静态smoke对新增资源精确集合/内容/hash，原ASAR仍仅 `/dist`、四个生产JS及package.json；不能泛放node_modules、任意脚本、privatekey、发布配置env、测试CA或harness。builder files加 `!node_modules/**/*` 并用实际ASAR证明有效，否则STOP负责人裁决。保留全部6fuses、无elevate.exe、forceCodeSigning/verifyUpdateCodeSignature不变、publish:null/--publish never。
 3. 更新package环境过滤器禁止把signing私钥路径/秘密读进制品；配置仅trackedbuild-time公钥。完整payload扫描不得含ephemeral/生产private key、业务数据、AI Key、session ID、测试CA或更新enabled测试配置；真实公钥/真实base尚缺保持disabled。
+
+   package.mjs仅在本轮默认fresh链、真实smoke及fuses成功后原子写release/update-provenance.json，固定schema jdlens-desktop-provenance/v1，含sourceHead/clean、rootVersion、lock/config SHA256、Setup精确name/bytes/SHA256/SHA512、ASAR/runtime清单SHA256、fuses及smoke native0；开始即使旧成功receipt失效，任一步非0不留成功receipt。补smoke失败0新receipt/旧receipt不能复用的真实反例，禁用delivery报告拼receipt。
 4. 文档说明手动首次安装、确认下载/下次启动确认、普通退出0安装、取消/缓存坏/断网/旧版本仍能用、无自动业务上传、服务商可能IP/时间日志、unsigned与Authenticode区别、手动修复与不删资料；只列实现已验证事实。
 5. 写国内部署步骤：先不可变EXE逐hash，再原子频道envelope，缓存/零redirect；云账号、域名、TLS证书/签名、付费、上传/push/发布等待用户批准。绿提交 `docs(desktop): document signed update distribution and recovery`（生产打包守卫可单独 `build(desktop)` 提交，避免混责任）。
 
