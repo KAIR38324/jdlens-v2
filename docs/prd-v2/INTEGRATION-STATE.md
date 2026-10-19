@@ -288,6 +288,12 @@ upgrade_sentinel_harness获准在唯一updates树执行Task1–9及唯一根lock
 
 主持全文读红报告与fix报告并逐38红+24绿共62原件size/SHA核0异，收据update-manifest-independent-verified.json。此有限纯签名/config复审PASS/REVIEWED，两登记点关闭；尚未接受SDK/cache/controller/安装或整体更新。SDK源码cache b6b5df20b03447fbb366ac423162a7a24e6df684已交主持完整阅读，真实SDK双进程冷恢复探针正在准备；Task7 CLI亦在作者自测/五门禁中，均不先记交付或合入main。继续仅代码与自动化，不调用CU或发布。
 
+### 更新缓存普通FS独立控制完成；CLI候选待审
+
+作者f8eb786df6cd8f8a50470c078820136369772953在b6上有界补G5 signed download intent，半包不获startup资格、全集合普通文件/无hardlink先验后仅unlink固定SDK文件名，未知/链接全保留。主持全文读b6源码及f8完整diff，从精确Git对象另编译、在新自有Temp实际Windows文件系统执行26控制全绿/native0；只移去实际SHA512比较的独立变异25绿1真红/native1，同断言能抓同size篡改。覆盖路径/metadata/admin/hash/缺件/坏state、未知文件与外部canary/硬链接/junction、半包重试/迟到不同digest不删marker、OS根错配和已安装有界清理。原件update-cache-independent-f8eb786/{REPORT.md,receipt.json,*json,*log,source/}。此普通FS边界有限复核PASS/REVIEWED；SDK metadata为明确合成形状，不替代真实SDK联网/跨进程冷恢复和controller/NSIS。
+
+Task7作者最终c5a1a2c11f09b817e0fc9d94cd7c08066c0048e6 clean STOP（实现62ecfcb，仅3文件390行+自有交付报告）；作者五gate全0/28unit/2contract及sourceClean变异红、frozen0为证据输入。主持已全文读两生产mjs，独立非作者在Key ignored和唯一新自有Temp根做固定provenance/真实crypto/路径负例；真实fresh包绑定仍NOT RUN，不能据合成receipt说已发布。Task7尚未合主线/尚未接受；主作者继续controller及真实SDK无窗探针。CU仍后置，未push/发布/开云或生成生产key。
+
 ## 2. 实时 Git 核验（交接文档写入前）
 
 | 项目 | 核验值 |
