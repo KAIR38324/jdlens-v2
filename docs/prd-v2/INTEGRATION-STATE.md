@@ -8,21 +8,21 @@
 
 远程更新及离线发布 CLI 已独立审合；真实打印分页竞态已修复并经独立变异复验。固定 main 源 **b14ec5681130d3cdef807f4905476dc9b7c297b4** 完整无缓存检查、246 Chromium、最终普通 build、默认 fresh package 均原生0；最终默认包的有限静态范围已独立核对并由主持 **PASS / REVIEWED**。这不是安装、线上更新或完整产品发布 PASS。完整结论、证据与边界见 [UPDATES-INTEGRATION-REVIEW.md](../desktop/UPDATES-INTEGRATION-REVIEW.md)。
 
-本轮门禁、构建及复验进程已结束，原先 main HEAD/输出冻结周期解除。**不要重复已通过的测试/打包或重开关闭的源码审查。** 收尾与同步记录只改文档，生产和其他非文档 tracked 文件与受测 b14 逐字相同。GitHub 已接收交付及同步记录 aea04a2823bf2ed789f9062aa33bb0a29a3ce84e，普通 main-only/no-follow-tags 推送及 ls-remote 终核一致、0落后/0领先；收据 temp/windows-desktop-host-review/github-sync-receipt.json。用户后来再次要求“推送main”，实际再 push 返回 up to date，远端仍为 aea04a2。本次 OSS 前置运营记录是新的本地文档提交，未自动推送。CU/真实升级留待用户后续指示；未正式发布。当前实际源仍未创建、版本/生产公钥/私钥保管未定，默认更新关闭，不擅自选择付费或上线。
+本轮门禁、构建及复验进程已结束，原先 main HEAD/输出冻结周期解除。**不要重复已通过的测试/打包或重开关闭的源码审查。** 收尾与同步记录只改文档，生产和其他非文档 tracked 文件与受测 b14 逐字相同。GitHub 已接收交付及同步记录 aea04a2823bf2ed789f9062aa33bb0a29a3ce84e，普通 main-only/no-follow-tags 推送及 ls-remote 终核一致、当时0落后/0领先；收据 temp/windows-desktop-host-review/github-sync-receipt.json。用户后来再次要求“推送main”，实际再 push 返回 up to date，远端仍为 aea04a2。本次 OSS 运营记录是新的本地文档提交，未自动推送。CU/真实升级留待用户后续指示；未正式发布。香港私有空桶已按专项授权创建，线上更新源尚未配置、版本/生产公钥/私钥保管未定，默认更新关闭，不擅自选择付费或上线。
 
-### 当前下一动作：确认香港 OSS 私有空桶创建
+### 香港 OSS 私有空桶已建；后续上传与访问方案待另行确认
 
 - 用户已有阿里云账号、没有已备案域名，后续已完成独立 Playwright 窗口登录；root 实际读取 OSS 概览/列表/既有桶基本信息，确认 OSS 已开通、现有1个北京标准 LRS 私有桶（48KB/1对象）、生效资源包0；没有读取该对象正文或改动既有资源。资源包0不等于没有地区固定免费档。既有桶创建于2026-03-04，不能据此断定 OSS 首次开通日期；一次随机不存在路径的匿名 GET 返回403/AccessDenied/EC0003-00000001，收据 aliyun-endpoint-probe.json，仅证明该私有资源匿名不可读，不冒充默认域名有效下载正控或 PublicEndpointForbidden 结论。
-- 阿里云官方规则核实：2025-03-20 后新开通 OSS 的用户使用中国内地默认公网域名有数据 API 限制；香港节点默认 HTTPS 可作为先行测试方案，国内实际下载表现待测。香港 OSS 尚是建议，未创建资源、未接受开通协议、未改变公开读权限、未上传或付款，也未生成生产签名私钥。既有可用资源应先检查，不能让用户先买多余域名/服务器/CDN。
+- 阿里云官方规则核实：2025-03-20 后新开通 OSS 的用户使用中国内地默认公网域名有数据 API 限制；香港节点默认 HTTPS 可作为先行测试方案，国内实际下载表现待测。用户专项批准后已创建下述香港私有空桶，未改变公开读权限、未上传或购买套餐，也未生成生产签名私钥。既有可用资源已先检查，不能让用户先买多余域名/服务器/CDN。
 - Cua 浏览器只读 inventory 定位原 OSS 页，getTab 一次超时/重试报 Debugger unattached；未取得页面 DOM 或进行云修改。用户明确建议 Playwright 后，按已装 CLI 0.1.7 检查：原 Edge 无 CDP port/pipe；一次 attach --extension=msedge 报 Extension connection timeout。不反复重试、不安装扩展、不重启用户浏览器。
 - 独立 Playwright session **jdlens-oss-readonly** 及独立普通 Temp profile 保留，未复制原 profile/Cookie；启动返回 Browser pid60172（恢复必须重核，不据旧PID操作）。唯一目录及 profile 指针在 ignored temp/windows-desktop-host-review/aliyun-playwright-context.json。新窗口已实际读到 OSS 页面，不再要求重复登录；页面 loading 时等待可见目标，优先局部 snapshot 或 DOM 文本，避免重复全页/截图。两个点击/复杂snapshot方法失败保留，不是云或产品失败。
-- 当前仅在创建页准备了 **jdlens-updates-hk-20261019**：中国香港、标准存储、本地冗余、版本控制关闭、私有、阻止公共访问开启，日志/备份/HDFS未开；**没有点击完成创建**。用户确认问题已发，范围严格为只创建私有空桶、不上传、不改公开权限、不买套餐。仅在明确同意后复核同一配置、再执行完成创建并验证结果；未同意不得创建。源仍disabled，正式公开上传/发布另获批准。
+- 用户明确回复 **“同意，只创建私有空桶”** 后，root 复核同一配置并提交创建，控制台显示 **创建成功**：**jdlens-updates-hk-20261019**，中国香港、标准存储、本地冗余、版本控制关闭、私有、阻止公共访问已开启，日志/备份/HDFS未开；创建时间2026-10-19 16:01。随后只读进入同桶文件列表，空搜索/无筛选的第一页显示“暂无数据”、下一页禁用；概览另显0Byte/文件数量0及“文件不可以被公共访问”（统计有1–2小时延迟，不替代实时列表）。独立角色核对创建成功快照与授权范围，未将旧北京桶48KB混为本桶。三份原件及hash收据 **temp/windows-desktop-host-review/aliyun-hk-private-bucket-created.json**。只创建空桶的授权至此完成；未上传文件、未改公开权限、未买套餐或接受额外服务。源仍disabled，测试上传/访问变更和正式发布须另获批准，不能把空桶创建冒充更新接入完成。
 - 官方中国站当前香港价表由独立角色核实：[OSS价格](https://www.aliyun.com/price/detail/oss)：标准LRS前5GB容量免费、超出0.136元/GB/月；外网流出每月前5GB免费、超出至10TB为0.75元/GB；标准PUT/GET每月前500万/2000万免费、超出各0.01元/万次。地区固定免费档与新用户试用分开；既有已开通OSS账号不满足重新领取新用户试用的“未开通OSS”条件，过去已领取剩余未核。免费档不是账单硬上限，也不保证永久免费；后续使用/公开访问可能产生按量费用，超出免费档按价计费，仍须明确授权。未买域名/服务器/CDN/加速/套餐，未付费或上传。
-- 本次68树核验 temp/windows-desktop-host-review/aliyun-oss-readonly-git.json：main 2ab2e91/clean、contracts a289、3历史 dirty 原样、其他树未动。本次仅运营文档变动，无生产源/版本/默认配置变更，无测试重跑。不读取Cookie/密钥，不自动登录/解决验证码；不重开已关闭源码复审。
+- 本次68树核验 **temp/windows-desktop-host-review/aliyun-oss-created-recovery-git.json**：main 6ec51ef/clean、contracts a289、3历史 dirty 原样、其他树未动。本次仅运营文档变动，无生产源/版本/默认配置变更，无测试重跑。不读取Cookie/密钥，不自动登录/解决验证码；不重开已关闭源码复审。
 
 ## 2. Git 与职责
 
-- 固定主仓 C:/Users/KAIR/Desktop/JDLENS-V2，本次 OSS 资源核对记录提交前 main=2ab2e91daf3118b187f76051344e39ed87180f96 / clean，所有非文档 tracked 文件与受测 b14 相同；本次文档提交 HEAD 从实际 Git 读取，不猜测或循环回写自引用 SHA。恢复仍须全文读 AGENTS/本页、核 main/branch-vv/全部 worktree HEAD/status，再行动。
+- 固定主仓 C:/Users/KAIR/Desktop/JDLENS-V2，本次 OSS 空桶创建记录提交前 main=6ec51ef94b2a96e0481d57411cb38235549ff7f9 / clean，origin/main...HEAD 为0落后/2领先（前两份本地运营文档提交），所有非文档 tracked 文件与受测 b14 相同；本次文档提交 HEAD 从实际 Git 读取，不猜测或循环回写自引用 SHA。恢复仍须全文读 AGENTS/本页、核 main/branch-vv/全部 worktree HEAD/status，再行动。
 - 冻结 contracts tree 恒为 a289d77a3dae28e11ba0c3f4c4360fe66dbdf728；无 CCR 不得改。业务存储仍 Dexie/IndexedDB，后端无状态，不增第二真值或服务器业务库，不因桌面壳改成 SQLite。
 - origin 私人仓库 https://github.com/KAIR38324/jdlens-v2.git；本次 fetch/ls-remote 已核 b415a1d 为 main 祖先、0落后/134领先；仅 refs/heads/main 普通快进、push.followTags=false，push native0，远端 ls-remote 与 7a0bb1427313bc59d16280f1397da48db210c17e 一致。独立路径级核134提交/189路径，contracts不变、proof16fb非祖先、无禁入路径；没有 tag/Release/部署/制品上传。新增 workflow 仅手动 workflow_dispatch，无 push 自动发布；本次未触发。同步记录的最终远端核验另存 ignored 收据。
 - 已注册68树；上批最终逐树核验及67其他树与3历史 dirty 不变已完成。本次同步前再次逐树核验，收据 temp/windows-desktop-host-review/pre-github-sync-git.json；同步记录提交后全量快照并比对。所有作者/复审 STOP、写权交回 root。不得擅自 reset/stash/clean/delete 历史树；不读/参考旧 JDLENS。feature owner 不写 main/STATE、不自判 PASS 或 merge。
