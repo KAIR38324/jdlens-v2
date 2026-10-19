@@ -8,7 +8,7 @@
 
 旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。D0计划已合bc740a5；Key适配独立接受后已合9070f694并通过真正main无缓存门禁。桌面运行/打包、SSE及资料仍在独立复审与返修，尚无完整安装接受结论。
 
-**唯一下一动作：** 用户Esc已停止本轮Computer Use；恢复后先核正在受控安装的b264 native/监视收据与实际窗口/profile，不重启或强停未知安装。帮助页76b5待独立接收；主线298完整check因该展示修正主动安全停止，尚无完整主线/browser结果。用户新问国内远程更新，方案研究/体验选项待回复，不已实现或上线。其余原样UI/保存/备份/Key/最终主线门禁继续待验，推送/正式发布前仍须确认。
+**唯一下一动作：** 用户已确认提示后下载/安装的远程更新体验，新增独占updates树先交两份计划，主持及独立设计核后实施；国内线上地址/发布仍未启用。并行继续b264原样安装核心UI/备份/Key，原受控升级native0和真正安装hash、profile逐byte保留已核。帮助页76b5已独立审合入；最终组合稳定后再跑真正main完整门禁，不转移旧未完成check。推送/正式发布前仍须确认。
 
 - 交接入口：[WINDOWS-DESKTOP-HANDOFF.md](WINDOWS-DESKTOP-HANDOFF.md)，含可复制的新窗口提示词。
 - 首发缺口：[WINDOWS-FIRST-RELEASE-READINESS.md](WINDOWS-FIRST-RELEASE-READINESS.md)，含 P0/P1、环境/发布门槛和待决事项。
@@ -239,6 +239,18 @@ cache/routes作者精确c9a94329d33f1e403621cf934739d882aba969ef（父7f8cd6d）
 用户新增“额外开发功能让我可以远程推送更新，这可行吗，国内网络”。主持已答技术可行并查官方v26 generic HTTPS/NSIS更新机制，发体验选择问题；国内存储/CDN可使客户端不依赖GitHub下载，但当前没有真实更新域名/云资源/签名方案或发布授权。两位只读研究在desktop/Key树ignored域进行，不写生产；v27新内建Ed25519 manifest能力不能套用锁版26.15.3。尚未生成生产发布密钥、接入线上更新或付费资源；远程更新是新增意向，不能冒称已有自动更新或绕过TLS/签名。既有首发目标保留。
 
 用户随后物理Esc，Computer Use明确要求停止本turn所有后续界面输入，主持立即停止并交回，研究agent安全封存STOP。正在运行的已授权NSIS不强杀，监视器会自行封存或超时；不将Esc改写为接受或发布。未push/tag/Release/公开/部署/付费。
+
+### 用户确认远程更新体验；b264真实升级与新树登记
+
+用户明确选择“提示新版本，用户确认后下载安装（推荐）”。这项新增功能纳入原自主计划/开发/独立复审范围，外部资源开通/上传/发布仍最后批准。主持恢复AGENTS/最新STATE/branch-vv和全部63树逐HEAD/status，只有三历史dirty原样；收据temp/windows-desktop-recovery-update-choice.json。帮助页76b5两行全文与4原件SHA独立核零异，低影响展示修正已本地合4101aee1ab3de44e336f7b8376af24a74d9882ba，contracts a289/双方clean；不新增镜像测试。
+
+原b264受控NSIS已自行结束native0（02:27:54–02:30:57Z）、无监视/注册异常，四外部canary hash全保留、内部canary正常删除，32061FSW/0overflow、17process记录含精确leaf旧卸载器。主持独立核实际新manifest等封存包，再全4630物理集合/4627payload逐hash/0links/6fuses/ASAR实核0，原件installed-payload-independent-b264.json；随后才把ctx.currentSource更新b264/a4a。普通合成profile升级前后144文件/16914371bytes逐文件hash、内容0差异、全合成Key明文匹配0；尚待真实UI重读/解密及备份，不能说全升级接受。
+
+新增独占C:/Users/KAIR/.codex/worktrees/windows-desktop-updates/JDLENS-V2 / codex/windows-desktop-updates，基线4101aee clean，注册现64。owner upgrade_sentinel_harness只先写两份2026-10-19-windows-remote-update-{design,implementation}.md计划并commit/STOP，生产须主持全文批准；原desktop b264从此只读。拟采用build-time固定HTTPS/公钥签名清单、自含技术协议、成熟NsisUpdater6.8.10精确锁版（尚未安装）、原生Help入口，默认无feed不联网；不改业务DB/API/冻结契约/preload/CSP/fuses。
+
+交互有限化：确认下载后只提示用户正常关闭再打开；仅下一全新进程拿单实例锁及appReady、工作台/utility创建前，重验进入时已有候选的签名/全hash/缓存canonical闭集并二次确认安装。工作中不quit/relaunch，普通关闭不自动安装，避免扩大为全局业务flush。非作者已只读核精确6.8.10并认定无架构阻断；必须通过公开check/download+离线绑定Provider恢复SDK安装状态、禁startup网络fallback/任意cache filename/晚到候选升格，不能写private字段或套v27能力。未生成生产私钥，线上信任配置及云费用仍待最终审批。
+
+主持核0自有app/31873空闲，在仅自有安装leaf保存installed-b264-original-acl.sddl后施加真实DenyWrite/Delete并写入拒绝控制；ctx.programAclRestricted=true、activeAclBackup指该新文件。随后原样EXE已启动，窗口332678，尚未首屏观察；结束或Esc须恢复该精确SDDL，普通profile不能作为junction删除。用户本轮仅确认更新体验，不据此宣称远程功能已实现或正式发布。
 
 ## 2. 实时 Git 核验（交接文档写入前）
 
