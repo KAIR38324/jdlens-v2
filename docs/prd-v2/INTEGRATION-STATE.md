@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-17。当前阶段：**Key适配已本地合入，原样安装存储故障及升级范围调查、组合浏览器收口继续**。这是动态唯一入口；旧逐次记录已全文归档（仅统一 LF 换行，原物理副本另存本地），不能用其中旧 OPEN/待执行句子替代本页现状。
+更新：2026-10-19。当前阶段：**CSP与安装目录缓存有限修复已交付，浏览器245成功，准备组合新安装候选**。这是动态唯一入口；旧逐次记录已全文归档（仅统一 LF 换行，原物理副本另存本地），不能用其中旧 OPEN/待执行句子替代本页现状。
 
 ## 0. 当前结论和唯一下一动作
 
@@ -8,7 +8,7 @@
 
 旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。D0计划已合bc740a5；Key适配独立接受后已合9070f694并通过真正main无缓存门禁。桌面运行/打包、SSE及资料仍在独立复审与返修，尚无完整安装接受结论。
 
-**唯一下一动作：** 修复R04-A10严格桌面CSP下运行时Ajv动态编译导致母版创建失败：构建期从冻结Schema生成standalone校验器，保持CSP/原约束。并行完成稳定4a的原浏览器复验及A08原包sentinel控制。修后fresh安装继续核心UI/保存/重启/备份/升级与真正main门禁。旧隔离profile故障原件保留，不清空用户资料或变更数据库选型；推送/正式发布前仍须确认。
+**唯一下一动作：** 完成cache/routes精确候选c9a独立复核，组合CSP889、browser review3f及主线记录；随后默认fresh打包，继续原样NSIS升级、严格CSP核心UI/保存/重启/备份/Key与真正main完整门禁。旧隔离profile故障原件保留，不清空用户资料或变更数据库选型；推送/正式发布前仍须确认。
 
 - 交接入口：[WINDOWS-DESKTOP-HANDOFF.md](WINDOWS-DESKTOP-HANDOFF.md)，含可复制的新窗口提示词。
 - 首发缺口：[WINDOWS-FIRST-RELEASE-READINESS.md](WINDOWS-FIRST-RELEASE-READINESS.md)，含 P0/P1、环境/发布门槛和待决事项。
@@ -207,6 +207,18 @@ A11返修owner已读安装版Next16四guide及typed/source：experimental.isrFlu
 独立4a原T16/T17已2/2 native0/29.969秒，原trace三次请求sent UUID=HTTP头=所有SSE帧，EOF故障仍在真实partial边界；完整245尚在跑，不能先记完成。套件写4个历史tracked evidence产物，主持已明确仅逐byte/SHA保全fresh到ignored attempt、再git show 4a精确二进制恢复此4件，保留method guard退出并单独续normalbuild，不改任何断言或预算。
 
 主持重新验证原program SDDL、0自有进程与31873空闲，施加仅自有程序目录真实DenyWrite/Delete并写入拒绝控制，为原样EXE普通合成profile的重启/Key测试启动窗口。ctx.programAclRestricted=true；结束/用户Esc须按已保存installed-9f94-original-acl.sddl恢复，活动profile为普通Roaming/JDLens（ownership标识）不能当junction删除。当前尚无重启UI/Key接受结果。
+
+### 2026-10-19 有限候选独立证据核验完成
+
+本次恢复已全文读AGENTS/本页并核63树逐HEAD/status与branch-vv；main 38bda0b77e9004760cd5de0fa0f232ab55e156e5 clean、contracts a289保持，三历史dirty不变；桌面A12当时未提交明确为进行中，随后作者c9a clean STOP。收据temp/windows-desktop-recovery-2026-10-19-continuation.json。
+
+CSP候选889f25417db4f526287e17e4c45b64916c44e543（依赖小提交8344e64）clean STOP。主持全文审所有非generated源码/生成器/两Web入口及tests；作者client71/Web705、lint/type/build/drift/determinism252项两次字节相同全部0。独立非作者同一browser bundle禁/允字符串代码生成：各36smoke、各985catalog全部native0，与原运行时Ajv正常基线逐完整issues/path/message/keyword/params比较零差异；原9f94禁字符串代码生成28真实EvalError/native1保留。未改CSP/契约/API语义，生成4模块6.61MBraw/.603MBgzip为已记录成本。主持逐30作者/24独立原件size/SHA实核零异；有限源码兼容复核可进入组合，实际安装创建/导入仍待验。
+
+browser独立报告3f4e00551c4743a744694b1421ca92570eadf838 clean STOP，仅新增报告。稳定4a上node2/2、原T16/T17 2/2、完整原245全部普通成功（908.641秒、worker1/retry0/原60秒、0skip/unexpected/flaky）、E2Ebuild与最终清环境normalbuild均native0。主持全文审报告并核476原件size/SHA零异；generated证据clean guard和PS5数组方法退出1分别保留，不能冒称原runner整链0；实际五命令均0。此时不含新CSP889，真正main组合必须再验。主仓验证原件temp/windows-desktop-host-review/final-source-artifacts-verified.json。
+
+cache/routes作者精确c9a94329d33f1e403621cf934739d882aba969ef（父7f8cd6d）clean STOP，5文件仅desktop域。主持全文读helper/stage/tests及报告，Next安装指南已读；作者Node24完整runtime先manifest4627+3metadata/hash绿，两次Next正常退出，73HTTP全200含/docs HTML/RSC/static/fonts，整个4630文件+目录集合/hash无变化；desktop五gate18unit/2contract全0。独立非作者真实FS/边界/变异复核仍进行中，不先记接受/重包。
+
+原样9f94程序真实拒写ACL下，普通合成profile可保存向导草稿及合成Provider/Key（仅指loopback:9，不连接外部Provider），UI只显示掩码。主持正常关闭，核0自有进程/31873空闲后已恢复原SDDL，ctx.programAclRestricted=false；普通Roaming/JDLens为本轮原不存在目录上的ownership标识合成profile，不能当junction清除。保留此真实草稿/Key供新包升级，不提前宣称重启解密/备份无Key或全安装接受。未push/tag/Release/部署/付费。
 
 ## 2. 实时 Git 核验（交接文档写入前）
 
