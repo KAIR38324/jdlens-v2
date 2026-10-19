@@ -67,3 +67,11 @@ provenance 能证明当前本地源、文件、hash 与成功包链记录一致�
 `git-environment-red.log` 先在原实现真实运行 CLI：CEILING、无效 GIT_DIR＋WORK_TREE 两子场景均 native0 意外生成合成私钥；来源 helper 读取了另一个合成仓库 HEAD。原断言共4失败、native1。最小修复后同一套 `git-environment-green.log` 为4/4、native0：CLI native1 正确拒绝，私钥和 `.pub` 均不存在；source helper 返回固定仓库 HEAD/clean，调用进程原 GIT_DIR/CEILING 值仍保留。测试只用自有 Temp Git 仓库及 ephemeral Key，没有将该红例私钥放入真实项目树或日志。
 
 最终在同一专属树串行重跑五项门禁，2026-10-19 03:24:28Z 至 03:25:08Z，Node24.19.0/pnpm10.5.2：lint native0/3.36s，typecheck native0/2.45s，test 32项 native0/30.29s，test:contract 2项 native0/2.23s，build native0/1.28s。原件在 `temp/update-release-author/git-environment-fix/`，保留初次全部收据不覆写；新收据逐 bytes/SHA 绑定受测源码。真实 fresh 包绑定与安装/CU 仍 NOT RUN。此次有限 fix 单独 Conventional commit，提交后 clean STOP，交主持按原例独立复验。
+
+### 同一 P2 续修：Git 不可用或异常发现不能授权写入
+
+独立复验确认 `b59bdfdce64b4171be4ca627c06f16bb37541558` 的原49断言与 CEILING 控制已绿，但只读 Git 不能启动时仍被当作 Git 外。作者在同一有限返修域增加真实 CLI 红例：仅子进程 PATH 限为 Windows System32（全路径 Node，whoami/icacls 仍可用），git ENOENT/status null，旧 CLI 意外 native0；损坏 `.git` 指向导致 Git128时旧 CLI也意外 native0。两子场景与父测试共3失败，原件 `git-unavailable-red.log`，未打印合成私钥。
+
+最小修复只认可 Git 在子进程固定 C locale 下的明确正常 Git 外结果：status128、空 stdout，stderr 精确为 `fatal: not a git repository (or any of the parent directories): .git`。status0仍拒 Git 内；spawn error、signal、未完成、其他退出码或其他诊断统一 `UPDATE_RELEASE_GIT_DISCOVERY`。不修改用户 PATH/locale/Git 配置，也不把异常128与正常Git外混同；无法可靠确认时要求维护者修复Git环境后重试。
+
+同一真实负例修后 CLI native1、私钥/.pub均不存在；正常 Git 外生成仍 native0，原 Git 内/`.git`/CEILING/重定向控制仍绿。聚焦 `git-unavailable-green.log` 共8断言 native0。最终五门禁于 2026-10-19 03:31:21Z 至 03:31:58Z 串行全 native0：lint3.27s、typecheck1.95s、test35项28.55s、contract2项1.92s、build1.16s，Node24.19.0/pnpm10.5.2。新原件另存 `temp/update-release-author/git-unavailable-fix/`，所有旧日志与收据保留；独立 Conventional 提交后 clean STOP，交主持复验，不自行关闭整个 P2 或宣称发布接受。

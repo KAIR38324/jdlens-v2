@@ -37,10 +37,14 @@ export async function outsideGit(path) {
     while (!(await lstat(parent).catch(() => null))) { const next = dirname(parent); if (next === parent) fail('PATH'); parent = next; }
     const info = await lstat(parent); if (info.isFile()) parent = dirname(parent);
     await ordinary(parent, 'directory');
-    const probe = spawnSync('git', ['-C', parent, 'rev-parse', '--absolute-git-dir'], { encoding: 'utf8', windowsHide: true, env: trustedGitEnv() });
+    const probe = spawnSync('git', ['-C', parent, 'rev-parse', '--absolute-git-dir'], { encoding: 'utf8', windowsHide: true, env: { ...trustedGitEnv(), LC_ALL: 'C', LANGUAGE: 'C' } });
     // Also reject .git storage and bare repositories, where --is-inside-work-tree
     // legitimately returns false but private material is still inside Git.
     if (probe.status === 0) fail('GIT_PATH');
+    // Exit 128 alone is ambiguous (corrupt metadata, permissions, configuration).
+    // Only Git's explicit, locale-fixed outside-repository result authorizes use.
+    // Missing executable, signals and every other diagnostic fail closed.
+    if (probe.error || probe.signal || probe.status !== 128 || probe.stdout !== '' || probe.stderr.trim() !== 'fatal: not a git repository (or any of the parent directories): .git') fail('GIT_DISCOVERY');
     // Profiles and standard per-user/system installation locations are never release storage.
     const absolute = resolve(path), home = homedir();
     const forbidden = [join(home, 'AppData/Roaming'), join(home, 'AppData/Local/Programs'), process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.SystemRoot].filter(Boolean);

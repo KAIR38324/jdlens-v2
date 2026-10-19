@@ -97,6 +97,36 @@ test('source identity Git reads use the fixed root despite inherited GIT_DIR and
     assert.equal(actual.ceiling, source.root);
 });
 
+test('real CLI fails closed when Git cannot start or discovery metadata is invalid', async t => {
+    const f = await fixture(), nested = join(f.root, 'nested'); await mkdir(nested);
+    await t.test('missing Git on the child PATH', async () => {
+        const systemPath = process.platform === 'win32' ? join(process.env.SystemRoot ?? 'C:/Windows', 'System32') : join(f.outer, 'empty-path');
+        if (process.platform !== 'win32') await mkdir(systemPath);
+        const env = { ...Object.fromEntries(Object.entries(process.env).filter(([name]) => name.toLowerCase() !== 'path')), PATH: systemPath };
+        const discovery = spawnSync('git', ['-C', nested, 'rev-parse', '--absolute-git-dir'], { env, encoding: 'utf8', windowsHide: true });
+        assert.equal(discovery.status, null);
+        assert.equal((discovery.error as NodeJS.ErrnoException | undefined)?.code, 'ENOENT');
+        const target = join(nested, 'no-git.pem');
+        const result = spawnSync(process.execPath, [cli, 'keygen', '--out', target], { env, encoding: 'utf8', windowsHide: true });
+        assert.equal(result.status, 1, 'missing Git must not authorize a key inside a real repository');
+        assert.match(result.stderr, /UPDATE_RELEASE_GIT_DISCOVERY/u);
+        assert.equal(await lstat(target).catch(() => null), null);
+        assert.equal(await lstat(`${target}.pub`).catch(() => null), null);
+    });
+    await t.test('real Git reports invalid repository metadata', async () => {
+        const invalid = join(f.outer, 'invalid-repository'), child = join(invalid, 'nested'); await mkdir(child, { recursive: true });
+        await writeFile(join(invalid, '.git'), 'gitdir: ../missing-git-metadata\n');
+        const discovery = spawnSync('git', ['-C', child, 'rev-parse', '--absolute-git-dir'], { encoding: 'utf8', windowsHide: true });
+        assert.equal(discovery.status, 128);
+        const target = join(child, 'invalid-metadata.pem');
+        const result = spawnSync(process.execPath, [cli, 'keygen', '--out', target], { encoding: 'utf8', windowsHide: true });
+        assert.equal(result.status, 1, 'abnormal Git discovery must not authorize a key');
+        assert.match(result.stderr, /UPDATE_RELEASE_GIT_DISCOVERY/u);
+        assert.equal(await lstat(target).catch(() => null), null);
+        assert.equal(await lstat(`${target}.pub`).catch(() => null), null);
+    });
+});
+
 test('synthetic fixed provenance prepares immutable bytes and signs a protocol-authentic envelope', async () => {
     const { prepareRelease, signRelease } = await load(), f = await fixture();
     await prepareRelease({ root: f.root, receipt: f.receipt, out: f.out });
