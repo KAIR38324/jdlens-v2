@@ -8,7 +8,7 @@
 
 旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。D0计划已合bc740a5；Key适配独立接受后已合9070f694并通过真正main无缓存门禁。桌面运行/打包、SSE及资料仍在独立复审与返修，尚无完整安装接受结论。
 
-**唯一下一动作：** 继续9f94原样安装版在新建普通合成profile的核心UI/保存/重启/备份验收；T16仅测试代理身份透传返修正在review树实施。旧隔离profile存储故障原件保留，不据此迁移数据库或清空用户资料。随后做R02-A08原包sentinel覆盖及真实资料保留、组合浏览器和真正main门禁。R05/R10/SSE已关闭有限复核不重复；推送/正式发布前仍须确认。
+**唯一下一动作：** 修复R04-A10严格桌面CSP下运行时Ajv动态编译导致母版创建失败：构建期从冻结Schema生成standalone校验器，保持CSP/原约束。并行完成稳定4a的原浏览器复验及A08原包sentinel控制。修后fresh安装继续核心UI/保存/重启/备份/升级与真正main门禁。旧隔离profile故障原件保留，不清空用户资料或变更数据库选型；推送/正式发布前仍须确认。
 
 - 交接入口：[WINDOWS-DESKTOP-HANDOFF.md](WINDOWS-DESKTOP-HANDOFF.md)，含可复制的新窗口提示词。
 - 首发缺口：[WINDOWS-FIRST-RELEASE-READINESS.md](WINDOWS-FIRST-RELEASE-READINESS.md)，含 P0/P1、环境/发布门槛和待决事项。
@@ -181,6 +181,14 @@ A08作者及另一位只读复核均未发现NSIS栈/INSTDIR截断越界，历�
 用户明确“可以继续了”。主持全文恢复AGENTS/本页，全62树HEAD/branch/status、branch-vv/远端实核；main 4105e6d8dc6e2501f510c89ca5815b8b958e7f7b clean，四当前树HEAD/clean及三历史dirty均不变，contracts a289/remote b415a1d。收据temp/windows-desktop-recovery-2026-10-19.json；现场无JDLens进程或3100/4010/31873监听。T16两文件修复上轮Esc时尚未动任何tracked代码，本轮重新授权t16_harness_fix独占review树：仅helper/node tests，先红后绿/lint/typecheck/单独commit，不能改生产/旧浏览器预算断言。
 
 R02-A09有界隔离对照：主持核自建Roaming/JDLens junction精确target、0自有进程和31873空闲后，逐hash保留旧合成缓存清单，只删除自己创建的junction（非递归，不动target）。在原本本批开始前不存在的Roaming/JDLens路径创建普通合成资料目录，写ownership标识；ctx isolationRevision=3、profileDirectoryCreated=true、旧target完整保留，不能把它与真实用户目录混淆。相同9f94原样fused EXE、相同ASAR SHA c13fe88dca66c4b2f6dfa6121e20f1dd5f93b69df754bb5a8a8fe47c3681b20c已真实进入正常总览，母版0/定制0、AI未配置，无StorageGate错误；截图/text为installed-9f94-physical-profile-overview.*。这只证明新普通profile控制成功，旧synthetic profile失败原因仍未知；保存/重启/只读程序目录及完整资料验收继续，不提前全桌面PASS。此控制未改生产源码/安全/fuses/数据库选型，没有清空任何用户资料。
+
+### T16候选复核与原样安装R04-A10
+
+测试harness修复4a6700fa01e72c7c20738b3b02018bf03f5f7032已clean交付，仅helper及原node test两文件13+/4-；新增精确UUID断言在旧helper两红native1，转发header后两绿native0，Web lint/typecheck0。主持全文审diff/receipt，条件透传保留缺header语义、未改生产/client/原业务断言。不同agent final_browser_qa接管同review树独立执行node/E2E build/原T16T17/完整245 worker1 retry0 60s traceon/最后normalbuild；尚未拿到完成结果，不当作PASS。
+
+R04-A10真实阻断：9f94原样EXE普通合成profile中向导姓名/母版名/正文/教育/技能已填、草稿显示已保存；最终创建母版时toast拒绝运行字符串代码，CSP不允许unsafe-eval，未进入编辑器。截图installed-9f94-create-csp-red.png保留。独立explorer只读链证实StepFinish108→WizardClient303→wizard-form-state149→contract-client validator83/61；Ajv addSchema/getSchema首次编译的new Function被gateway严格CSP正确拒绝，非数据库选型问题。另wizard relaxed与import relaxed同有运行时Ajv，不能只绕过一个完成按钮。
+
+授权有限修复计划：新增独占C:/Users/KAIR/.codex/worktrees/windows-desktop-csp/JDLENS-V2 / codex/windows-desktop-csp，起点9f94 clean（注册现63），只从现有冻结Schema/原relaxed变换构建期生成Ajv standalone校验器；contract-client generator/META/drift/determinism及validator接口、两个Web relaxed入口/必要tests为允许域。保持2.0/2.1版本隔离、原错误映射与所有严格约束，禁止unsafe-eval/降低CSP/手写语义DTO/修改contracts/锁或API行为。开发owner须先红后绿、禁字符串代码生成真实正负例、五门禁及fresh原样安装复验后独立复审；不得main/PASS/merge/push。此为本批桌面兼容收口，未开启新业务或重审关闭阶段。主持已正常关闭正式EXE，保留实际普通profile草稿，31873须执行前再核。
 
 ## 2. 实时 Git 核验（交接文档写入前）
 
