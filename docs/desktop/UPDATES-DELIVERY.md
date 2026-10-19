@@ -94,6 +94,7 @@ provenance schema 为 `jdlens-desktop-provenance/v1`：`sourceHead/sourceClean/b
 - `menu-lint.log` 两个prefer-const真实红，`80395cf`收口；未将之前build成功冒称lint成功。
 - D0 preflight路径错误时未启动helper；首份SDK attempt读取活动Chromium profile遇EBUSY、helper88，后两阶段未运行。两份方法红保留，之后新attempt缩小profile证据为列名/stat，不降低更新cache hash。
 - pnpm失败时有时在真实断言错误后附加“tsx not found”；同命令随后正常执行，不能把实际产品/测具红归咎于缺tsx。
+- 新NSIS前置脚本先在当前PowerShell解析0，随后用实际Windows PowerShell的Parser.ParseFile发现UTF8无BOM中文literal兼容红/native1；`final-powershell-syntax.stdout/stderr.log`保留。`b0d20bc`只把该前置脚本目录名改为ASCII的固定Unicode char构造，并初始化局部hash变量；未改生产。新一轮Node语法、实际Windows PowerShell语法和只读前置均native0，原件 `final-stop-receipt.json`，对应干净源 `b0d20bc17c737a4f1472786e058591910c11f8e0`，SHA256 `652e86940114425b3bc363188241f2d3758c1fbb45f80bbdf32d6f3e77da42d3`。其后仅本报告补记，不将红输出覆盖成绿。
 
 ## 后续接受与 STOP
 
