@@ -8,7 +8,7 @@
 
 旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。D0计划已合bc740a5；Key适配独立接受后已合9070f694并通过真正main无缓存门禁。桌面运行/打包、SSE及资料仍在独立复审与返修，尚无完整安装接受结论。
 
-**唯一下一动作：** 完成cache/routes精确候选c9a独立复核，组合CSP889、browser review3f及主线记录；随后默认fresh打包，继续原样NSIS升级、严格CSP核心UI/保存/重启/备份/Key与真正main完整门禁。旧隔离profile故障原件保留，不清空用户资料或变更数据库选型；推送/正式发布前仍须确认。
+**唯一下一动作：** 主线完整回归与默认fresh新包并行，随后原样NSIS升级、严格CSP核心UI/保存/重启/备份/Key验收。组合生产源b264已本地合main，尚无新主线门禁或新包安装接受结论。旧隔离profile故障原件保留，不清空用户资料或变更数据库选型；推送/正式发布前仍须确认。
 
 - 交接入口：[WINDOWS-DESKTOP-HANDOFF.md](WINDOWS-DESKTOP-HANDOFF.md)，含可复制的新窗口提示词。
 - 首发缺口：[WINDOWS-FIRST-RELEASE-READINESS.md](WINDOWS-FIRST-RELEASE-READINESS.md)，含 P0/P1、环境/发布门槛和待决事项。
@@ -219,6 +219,14 @@ browser独立报告3f4e00551c4743a744694b1421ca92570eadf838 clean STOP，仅新�
 cache/routes作者精确c9a94329d33f1e403621cf934739d882aba969ef（父7f8cd6d）clean STOP，5文件仅desktop域。主持全文读helper/stage/tests及报告，Next安装指南已读；作者Node24完整runtime先manifest4627+3metadata/hash绿，两次Next正常退出，73HTTP全200含/docs HTML/RSC/static/fonts，整个4630文件+目录集合/hash无变化；desktop五gate18unit/2contract全0。独立非作者真实FS/边界/变异复核仍进行中，不先记接受/重包。
 
 原样9f94程序真实拒写ACL下，普通合成profile可保存向导草稿及合成Provider/Key（仅指loopback:9，不连接外部Provider），UI只显示掩码。主持正常关闭，核0自有进程/31873空闲后已恢复原SDDL，ctx.programAclRestricted=false；普通Roaming/JDLens为本轮原不存在目录上的ownership标识合成profile，不能当junction清除。保留此真实草稿/Key供新包升级，不提前宣称重启解密/备份无Key或全安装接受。未push/tag/Release/部署/付费。
+
+### 有限cache/routes独立接受与主线生产组合
+
+独立非作者对7f8精确Git快照真实Next七组native0：seed HTML/RSC/segment及owner拒绝、APP_PAGE/APP_ROUTE/FETCH内存、56×1MiB真实LRU淘汰/零写；只把flush改true的同断言变异native1且真实184次写。首次大Buffer诊断格式化方法错误单独保留，等价布尔断言后普通三红，不改生产。c9精确helper/copy的21项真实FS控制native0（13非法entry/4坏manifest/junction越界写前拒绝），移去补拷loop 20绿1真实缺件红/native1；现有24路由/121编译及sidecar逐hash相等。50MiB是各cache近似accounting上限，不是RSS承诺。主持全文读报告，逐24独立/70作者原件及5源码SHA核零异；有限A11/A12源码复核PASS/REVIEWED，安装升级闭环仍待验。
+
+主持在唯一作者STOP/双方clean后串行组合CSP889、review3f、main1d3a，桌面为b264061c07373b1e9b938913ec7ff501972745e6 clean。此组合包含全部既有main记录；随后由主持将main fast-forward到完全相同b264，diff-check0/contracts仍a289。SSE/R10/桌面运行/资料/CSP已本地合主线，但这不是全桌面接受。桌面作者只获固定b264的冻结安装/generate/默认fresh desktop:package授权，不写tracked/HEAD、不安装；真正main完整门禁由主持独占，测试期间冻结生产与HEAD。紧随其后的本纯STATE提交不改变打包生产源码，最终报告分别列实际受测main与制品源并核生产字节对应。未push/tag/Release/公开/部署/付费。
+
+原样9f合成profile在应用正常退出后已保全144文件/16914371bytes hash快照，全合成Key UTF8/UTF16LE匹配0。Node realpath显示Roaming经当前Codex宿主文件虚拟化解析至其LocalCache/Roaming，初版测具过度假定canonical字符串等同展示路径而native1；方法原件保留，仅改为精确展示路径+原ownership/无link/每文件canonical闭集校验后native0。未读取真实用户目录或据此宣称跨Windows用户已验。
 
 ## 2. 实时 Git 核验（交接文档写入前）
 
