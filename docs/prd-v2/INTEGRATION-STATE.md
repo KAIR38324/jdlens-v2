@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-19。当前阶段：**远程更新已审合；完整回归发现打印媒体分页竞态，有限修复进行中；CU验收按用户要求后置**。本页为恢复唯一入口，不能用旧聊天摘要或归档中的 OPEN/PASS 覆盖当前事实。权威仍为 PRD > 获批决策 > 冻结共享契约 > TRD > 验证实现。
+更新：2026-10-19。当前阶段：**远程更新与打印竞态修复均已独立审合；冻结真正main最终全门禁与默认fresh包；CU验收按用户要求后置**。本页为恢复唯一入口，不能用旧聊天摘要或归档中的 OPEN/PASS 覆盖当前事实。权威仍为 PRD > 获批决策 > 冻结共享契约 > TRD > 验证实现。
 
 ## 1. 当前授权与唯一下一动作
 
@@ -8,11 +8,11 @@
 
 最新明确指令：**“先开发新功能吧，CU验收后置”**。当前不要调用 Computer Use；允许代码、无窗 Electron/port0 合成服务、自动化和独立审查。不是取消原桌面首发目标，也不是接受未验收项。远程更新体验已选“提示新版本，用户确认后下载安装”；实现为确认下载、正常关闭后下次新进程再确认安装。
 
-**下一动作：** 已本地审合updates 3e3f3af（merge13acad7）和CLI 47a7fb9（mergee9de61b）。固定main a7b2f162已完成frozen/contracts/无缓存完整check/E2E build，原245浏览器为244绿1真实超时；最终normalbuild和默认main fresh包尚未执行。打印竞态 **b3874d17052d55371b26e2b4e4c43aeb865f7344** 已主持全文源码/149作者与40独立原件核0异，独立4绿→单守门变异2真红→精确恢复4绿及真实1browser绿，**源码与print生命周期有限PASS/REVIEWED，可本地合main**。不是全仓、最终包或发布PASS。本记录后本地审合、更新记录并冻结最终main，跑无缓存根门禁/原245加新1共246浏览器/最后normalbuild/默认fresh包静态链。原245断言/逐项预算/retry不得弱化。真实test-only fresh包→CLI正绑定与同长篡改负例已完成并独立核验。CU/真实NSIS和线上国内分发仍后置，未发布。
+**唯一下一动作：** updates 3e3f3af（merge13acad7）、CLI 47a7fb9（mergee9de61b）及有限PASS/REVIEWED打印竞态b3874d1已本地审合，最后merge **03864af9157f0c394487a8215f159a160e3f6ce7** 无冲突/clean/a289。本记录提交后的完整main SHA固定用于 `final-main-updates-gates.ps1`：frozen→contracts→无缓存全check→E2E build→原245加新1共246浏览器→最后normalbuild；全部成功才默认fresh package并静态全资源/hash/fuses/许可/路径/来源链封存。该周期未完成前不得改main源/HEAD或重建共享输出，进度保留ignored原件，结束后统一更新本页；不能把此前a7门禁或作者/独立单例当最终main PASS。原245断言/逐项预算/retry不改，父进程局部NO_PROXY已有真实证据修正。真实test-only fresh包→CLI正绑定与同长篡改负例已核。CU/真实NSIS和线上国内分发仍后置，未发布。
 
 ## 2. Git、职责与恢复
 
-- 主仓固定 `C:/Users/KAIR/Desktop/JDLENS-V2`，main 本记录前 `38f0e0eb58b4fb7527ebe41df610198404d577d2` clean；自a7至此只有docs，不把a7门禁改绑新SHA。冻结 contracts tree始终 `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`，禁止无CCR改动。
+- 主仓固定 `C:/Users/KAIR/Desktop/JDLENS-V2`，main 本记录前 `03864af9157f0c394487a8215f159a160e3f6ce7` clean；打印候选3文件已审合，其余生产源等于a7。本记录提交后SHA由真实Git获得，不能猜测。冻结 contracts tree始终 `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`，禁止无CCR改动。
 - origin私人仓库 `https://github.com/KAIR38324/jdlens-v2.git`；最后现场远端main `b415a1dc8966cd9d3855f76db461769c6fcb2ae8`，Release列表[]。本批没有push/tag/Release/部署，后续外部动作前重新只读核实。
 - 已注册68树。本次恢复逐原66树HEAD/status、main及branch-vv已完成，收据 `temp/windows-desktop-host-review/recovery-final-main-updates.json`；三历史dirty保持。第67作者树及第68复审树当前均b3874d1/clean STOP，临时变异已精确恢复，已记录PID身份终检0存活、3100/4010 TCP0。主仓无运行中HEAD冻结；下一固定main全门禁期间端口及生成目录由root独占，其他角色禁止重建/改源。恢复时仍须按AGENTS重新核全部树。
 - 永不读/参考旧 `C:/Users/KAIR/Desktop/JDLENS`。不reset/stash/clean/delete历史树；feature owner不得写main/STATE或自判PASS/merge。只有主持维护本页及本地合并。
