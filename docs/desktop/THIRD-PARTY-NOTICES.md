@@ -14,6 +14,10 @@
 
 构建准备目录为 `apps/desktop/resources/runtime/`；unpacked 对应 `apps/desktop/release/win-unpacked/resources/runtime/`。安装程序外层还保留 `LICENSE.electron.txt` 和 `LICENSES.chromium.html`；这两份不位于 runtime 清单内，必须单独随包核对。不要通过某个开发机 node_modules 路径猜最终用户拿到的文件。
 
+主进程内联的更新依赖另在 `resources/updater-components.json` 和 `resources/updater-notices.txt` 随包，不冒充Web/API资源。构建按实际esbuild输入与SDK安装依赖闭集核对，分别标记是否bundled，拒绝未内联的第三方裸import或缺许可；安装依赖并不全部成为运行代码。组件清单引用notices及各许可原文的bytes/SHA256；app-update.yml仅受控本地缓存/发布者策略，不能提供第二份在线更新真值。
+
+有限来源例外：lazy-val1.0.5原npm包仅声明author Vladimir Krivosheev/license MIT，未附单独LICENSE或年份。随包保留原package.json和固定registry/SRI/上游commit来源，并附明确标注的JDLens标准MIT条款补充notice；不伪称上游原LICENSE、不发明版权年份或权利人。组件项标记 `licenseEvidence: package-metadata+supplemental-notice`，本地补充文件及hash可核。这是分发来源记录，不作法律保证；最终发行报告须列此例外。
+
 ## 重点资源
 
 - PDF Noto 子集：源资产在 `apps/web/public/fonts/pdf/`，保留 `OFL.txt` 与来源/再生说明 `README.md`；随本地字体一同打包，不能只放项目 MIT。

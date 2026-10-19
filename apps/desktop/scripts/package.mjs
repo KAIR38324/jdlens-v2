@@ -5,7 +5,13 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { verifyFuses } from './verify-fuses.mjs';
+import {invalidateProvenance,sourceIdentity,writeProvenance} from './package-provenance.mjs';
 const desktop=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+await invalidateProvenance(desktop);
+const args=process.argv.slice(2).filter(value=>value!=='--');
+if(args.some(value=>value!=='--staged'))throw Error('Unsupported package arguments');
+const freshDefault=args.length===0,startedAt=Date.now();
+const sourceHead=freshDefault?sourceIdentity(resolve(desktop,'../..')):undefined;
 const environment={...process.env,CSC_IDENTITY_AUTO_DISCOVERY:'false'};
 for(const name of Object.keys(environment))if(/(?:^(?:WIN_)?CSC_|^AZURE_|^AWS_|^NODE_OPTIONS$|^NODE_PATH$|E2E|MOCK|API_KEY|TOKEN)/u.test(name)&&name!=='CSC_IDENTITY_AUTO_DISCOVERY')delete environment[name];
 function node(script,args=[]){const result=spawnSync(process.execPath,[join(desktop,'scripts',script),...args],{cwd:desktop,stdio:'inherit',env:environment});if(result.status!==0)process.exit(result.status??1);}
@@ -31,3 +37,4 @@ for(const file of await readdir(join(desktop,'release'))){if(!file.endsWith('.ex
 await writeFile(join(desktop,'release/SHA256SUMS'),sums.join('\n')+'\n');
 await writeFile(join(desktop,'release/fuses.json'),JSON.stringify(fuses,null,2)+'\n');
 console.log(JSON.stringify({fuses,checksums:sums}));
+if(freshDefault)console.log(JSON.stringify({provenance:await writeProvenance(desktop,sourceHead,fuses,startedAt)}));

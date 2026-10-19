@@ -50,6 +50,7 @@ Node `24.22.0` 来自 [Node 官方分发索引](https://nodejs.org/dist/index.js
 | 源与门禁 | 精确 main/candidate SHA、clean 状态、冻结 contracts tree、锁文件、命令/原生码/缓存统计；独立复审结论 |
 | 最终制品 | `apps/desktop/release/JDLens-2.0.0-alpha.0-x64-Setup.exe`、`win-unpacked/JDLens.exe`、`SHA256SUMS`、`fuses.json`；版本、大小、SHA256、未签名状态 |
 | 资源与许可 | 实际 `components.json`、`resources-manifest.json`、聚合 notices、Electron/Chromium许可；源码外安装路径/零开发链接；缺字体/Prompt/Schema/worker负例 |
+| 更新实现与分发 | 默认disabled/0网络；真实SDK HTTPS下载与冷进程0网络恢复、签名/重放/路径/header/取消反例；主bundle metafile无第三方裸import、原ASAR闭集、updater组件/许可及lazy-val补充来源例外；真实smoke后package.mjs生成的固定schema provenance（非密码学attestation） |
 | 数据与核心链 | 安装→母版→无 Key 原文自定义→自动保存/独立编辑→重启→中英多页 A4/Letter PDF→ZIP→投递历史/面试；实际 native IDB |
 | 可靠性 | 同轮旧/新真实构建覆盖安装与完整关系比较；卸载重装保留；中文/空格/只读程序路径；第二实例、端口冲突、服务失败/退出清理 |
 | 安全与 AI | 非授权 Host/Origin/session/IPC/外链、Key 磁盘/日志/URL/备份负例；合成 Provider 成功/错误/断线/取消迟到/越界事实；SSE哨兵直接回归 |

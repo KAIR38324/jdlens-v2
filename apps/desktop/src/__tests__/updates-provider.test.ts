@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { mkdtemp, writeFile, readdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { SnapshotUpdater } from '../updates/provider.js';
+import { authenticate, parseConfig } from '../updates/manifest.js';
+import { envelope, testConfig, testNow } from './updates-fixture.js';
+test('real SDK checks the authenticated immutable snapshot without generating a staging ID', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'JDLens-update-provider-'));
+    const configPath = join(root, 'app-update.yml'); await writeFile(configPath, 'updaterCacheDirName: JDLens-update-cache\n');
+    const candidate = authenticate(envelope(), parseConfig(testConfig), '2.0.0-alpha.0', testNow);
+    const updater = new SnapshotUpdater(candidate, { version: '2.0.0-alpha.0', name: 'JDLens', isPackaged: true, appUpdateConfigPath: configPath, userDataPath: root, baseCachePath: root, whenReady: async () => {}, quit() {}, relaunch() {}, onQuit() {} });
+    const result = await updater.checkForUpdates();
+    assert.equal(result?.isUpdateAvailable, true);
+    assert.equal(result?.downloadPromise, null);
+    assert.equal(result?.updateInfo.version, candidate.manifest.version);
+    assert.equal(Object.isFrozen(result?.updateInfo.files), true);
+    assert.equal(updater.allowDowngrade, false); assert.equal(updater.autoInstallOnAppQuit, false);
+    assert.equal(updater.disableDifferentialDownload, true); assert.equal(updater.disableWebInstaller, true);
+    assert.deepEqual(await readdir(root), ['app-update.yml']);
+});

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, safeStorage, session, shell, utilityProcess, type UtilityProcess } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, safeStorage, session, shell, utilityProcess, type UtilityProcess } from 'electron';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,6 +9,8 @@ import { SESSION_HEADER } from './gateway.js';
 import { secretOperation } from './secret-ipc.js';
 import { externalLinkRequest } from './external-link.js';
 import { verifyRuntime } from './resources.js';
+import { createDesktopUpdates } from './updates/desktop-updates.js';
+import type { UpdateController } from './updates/controller.js';
 type Options = {
     runtimeRoot: string;
     appData: string;
@@ -35,6 +37,7 @@ export async function runDesktop(options: Options): Promise<void> {
     }
     let window: BrowserWindow | null = null, quitting = false, stopping: Promise<void> | undefined;
     const children: UtilityProcess[] = [];
+    const updateState: { controller?: UpdateController } = {};
     const stop = () => stopping ??= (async () => { await stopChildren(children); })();
     app.on('second-instance', () => { if (window && !window.isDestroyed()) {
         if (window.isMinimized())
@@ -43,10 +46,13 @@ export async function runDesktop(options: Options): Promise<void> {
         window.focus();
     } });
     app.on('before-quit', event => { if (quitting)
-        return; event.preventDefault(); quitting = true; void stop().finally(() => app.quit()); });
+        return; event.preventDefault(); quitting = true; updateState.controller?.close(); void stop().finally(() => app.quit()); });
     app.on('window-all-closed', () => app.quit());
     await app.whenReady();
-    Menu.setApplicationMenu(null);
+    const updates = await createDesktopUpdates(options.version);
+    updateState.controller = updates;
+    if (quitting) { updates.close(); return; }
+    if (await updates.startup() === 'installing' || quitting) return;
     const ses = session.fromPartition(PARTITION, { cache: true });
     ses.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
     ses.setPermissionCheckHandler(() => false);
@@ -141,6 +147,7 @@ export async function runDesktop(options: Options): Promise<void> {
         await window.loadURL(`${ORIGIN}/app`);
         if (preloadFailed)
             throw Error('DESKTOP_PRELOAD_FAILED');
+        void updates.workbenchReady();
     }
     catch (error) {
         const allowed = ['DESKTOP_PORT_IN_USE', 'DESKTOP_RESOURCES_MISSING', 'DESKTOP_START_TIMEOUT', 'DESKTOP_SERVICE_EXITED', 'DESKTOP_PRELOAD_FAILED'];
