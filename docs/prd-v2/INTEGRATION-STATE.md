@@ -260,6 +260,12 @@ cache/routes作者精确c9a94329d33f1e403621cf934739d882aba969ef（父7f8cd6d）
 
 programAclRestricted仍true，activeAclBackup为installed-b264-original-acl.sddl；活动profile为ownership标识普通目录，不能当junction清理。后续正常关闭/用户Esc必须恢复此精确SDDL。完整恢复、PDF、独立自定义版本、Key真实重启解密及新增更新能力仍未验收，不转移有限母版绿为全桌面PASS。
 
+### 更新计划接受并开始实施
+
+更新两计划精确12ef4d9已由主持与独立非作者完整审阅，无架构/授权阻断；两项有限明确（同sequence绑定原始signed manifest SHA256、package成功后固定schema provenance）由38513b5补齐，主持全文审diff后本地合入main f6dcfed0bef3c423aff1324088e29f30b28f9e98，contracts a289/main clean。独立报告PLAN-REVIEW-12ef4d9.md SHA ba257e05ee58f055883f77fe2f08412975750d6d16f214aab87dc7770f6946f7。这是计划接受，非更新实现/功能PASS。
+
+upgrade_sentinel_harness获准在唯一updates树执行Task1–9及唯一根lock写权，保持SDK6.8.10精确运行依赖和真实ASAR/许可闭集门禁；正式EXE/profile/31873/真NSIS执行仍须主持独占明确授权。D0先实证child.pid同步最小方案，不满足才用有界quit gate；不自动扩大业务IPC/全局flush或线上资源。用户已手动保存真实合成备份backup-before-negative.zip，独立export检查另在review树ignored域，不能与正在开发的更新源码证据混称。
+
 ## 2. 实时 Git 核验（交接文档写入前）
 
 | 项目 | 核验值 |
