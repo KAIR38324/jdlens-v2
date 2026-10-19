@@ -4,15 +4,24 @@
 
 ## 1. 授权、结论与下一动作
 
-本窗口 /root 继续担任持久主持、桌面与首发收尾负责人；自主计划、开发、独立复审、验收及本地 Conventional 提交/审后合并已授权。“先开发新功能吧，CU验收后置”继续有效；用户随后明确要求“github同步下”，已授权本批 main 及同步记录推送。本阶段不要调用 Computer Use 或运行产物 JDLens.exe/Setup。**后续新批次 push 和正式发布仍须向用户确认；本次未授权 tag/Release/草稿、部署/制品上传、公开仓库、开云账号或付费。** 没有创建 goal 工具目标。
+本窗口 /root 继续担任持久主持、桌面与首发收尾负责人；自主计划、开发、独立复审、验收及本地 Conventional 提交/审后合并已授权。“先开发新功能吧，CU验收后置”继续有效；用户随后明确要求“github同步下”，已授权该批 main 及同步记录推送并完成。桌面 CU 验收仍后置，不运行产物 JDLens.exe/Setup。后续用户因 token 成本要求精简验收，采用自动化优先、少量用户人工冒烟、CU 仅按需排障；这不取消资料/Key 保留、安装升级等实际验收条件。OSS 控制台只读前置检查及改用 Playwright 已明确授权，和桌面产品验收分开。**后续新批次 push 和正式发布仍须向用户确认；未授权 tag/Release/草稿、部署/制品上传、公开仓库、开云账号或付费。** 没有创建 goal 工具目标。
 
 远程更新及离线发布 CLI 已独立审合；真实打印分页竞态已修复并经独立变异复验。固定 main 源 **b14ec5681130d3cdef807f4905476dc9b7c297b4** 完整无缓存检查、246 Chromium、最终普通 build、默认 fresh package 均原生0；最终默认包的有限静态范围已独立核对并由主持 **PASS / REVIEWED**。这不是安装、线上更新或完整产品发布 PASS。完整结论、证据与边界见 [UPDATES-INTEGRATION-REVIEW.md](../desktop/UPDATES-INTEGRATION-REVIEW.md)。
 
-本轮门禁、构建及复验进程已结束，原先 main HEAD/输出冻结周期解除。**不要重复已通过的测试/打包或重开关闭的源码审查。** 收尾与同步记录只改文档，生产和其他非文档 tracked 文件与受测 b14 逐字相同。GitHub 已接收审后交付 7a0bb1427313bc59d16280f1397da48db210c17e；本同步记录随同批推送，最终文档 HEAD 从实际 Git/远端核对，不循环回写自引用 SHA。CU/真实升级留待用户后续指示；未正式发布。国内实际源仍缺已选域名、存储/CDN、频道/版本和生产公钥/私钥保管；默认更新关闭，不擅自选择付费或上线。
+本轮门禁、构建及复验进程已结束，原先 main HEAD/输出冻结周期解除。**不要重复已通过的测试/打包或重开关闭的源码审查。** 收尾与同步记录只改文档，生产和其他非文档 tracked 文件与受测 b14 逐字相同。GitHub 已接收交付及同步记录 aea04a2823bf2ed789f9062aa33bb0a29a3ce84e，普通 main-only/no-follow-tags 推送及 ls-remote 终核一致、0落后/0领先；收据 temp/windows-desktop-host-review/github-sync-receipt.json。用户后来再次要求“推送main”，实际再 push 返回 up to date，远端仍为 aea04a2。本次 OSS 前置运营记录是新的本地文档提交，未自动推送。CU/真实升级留待用户后续指示；未正式发布。当前实际源仍未创建、版本/生产公钥/私钥保管未定，默认更新关闭，不擅自选择付费或上线。
+
+### 当前下一动作：OSS 只读接入前置
+
+- 用户已有阿里云账号、没有已备案域名，并表示已登录原 Edge 的 OSS 控制台；不能把这一用户陈述当作已独立核到 Bucket/费用/试用资格。
+- 阿里云官方规则核实：2025-03-20 后新开通 OSS 的用户使用中国内地默认公网域名有数据 API 限制；香港节点默认 HTTPS 可作为先行测试方案，国内实际下载表现待测。香港 OSS 尚是建议，未创建资源、未接受开通协议、未改变公开读权限、未上传或付款，也未生成生产签名私钥。既有可用资源应先检查，不能让用户先买多余域名/服务器/CDN。
+- Cua 浏览器只读 inventory 定位原 OSS 页，getTab 一次超时/重试报 Debugger unattached；未取得页面 DOM 或进行云修改。用户明确建议 Playwright 后，按已装 CLI 0.1.7 检查：原 Edge 无 CDP port/pipe；一次 attach --extension=msedge 报 Extension connection timeout。不反复重试、不安装扩展、不重启用户浏览器。
+- 已新开独立 Playwright session **jdlens-oss-readonly**，已有 msedge/独立普通 Temp profile，未复制原 profile/Cookie；启动返回 Browser pid60172（恢复必须重核，不据旧PID操作）。唯一目录及 profile 指针在 ignored temp/windows-desktop-host-review/aliyun-playwright-context.json。CLI 现停阿里云登录页，已请求用户在新窗口扫码登录；原窗口已登录不等于独立会话已登录。
+- 下一步只在用户完成新窗口登录后，用同一 session 的 snapshot/tab-list 定位 OSS，读取开通状态、Bucket 与可用试用信息；不读取 Cookie/密钥、不自动登录/解决验证码、不创建云权限。确认具体费用与资源方案后才请用户决定是否开通/创建；正式公开上传与发布仍另获批准。当前待登录答复，不重做已关闭源码审查。
+- 本次主仓及68树核验 temp/windows-desktop-host-review/aliyun-setup-recovery-git.json：main aea04a2/clean、contracts a289、3历史 dirty 原样，其他树未动。本次仅运营文档变动，无生产源/版本/默认配置变更，无测试重跑。
 
 ## 2. Git 与职责
 
-- 固定主仓 C:/Users/KAIR/Desktop/JDLENS-V2，本同步记录提交前 main=7a0bb1427313bc59d16280f1397da48db210c17e / clean，所有非文档 tracked 文件与受测 b14 相同；本次文档提交 HEAD 从实际 Git 读取，不猜测或循环回写自引用 SHA。恢复仍须全文读 AGENTS/本页、核 main/branch-vv/全部 worktree HEAD/status，再行动。
+- 固定主仓 C:/Users/KAIR/Desktop/JDLENS-V2，本次 OSS 前置记录提交前 main=aea04a2823bf2ed789f9062aa33bb0a29a3ce84e / clean，所有非文档 tracked 文件与受测 b14 相同；本次文档提交 HEAD 从实际 Git 读取，不猜测或循环回写自引用 SHA。恢复仍须全文读 AGENTS/本页、核 main/branch-vv/全部 worktree HEAD/status，再行动。
 - 冻结 contracts tree 恒为 a289d77a3dae28e11ba0c3f4c4360fe66dbdf728；无 CCR 不得改。业务存储仍 Dexie/IndexedDB，后端无状态，不增第二真值或服务器业务库，不因桌面壳改成 SQLite。
 - origin 私人仓库 https://github.com/KAIR38324/jdlens-v2.git；本次 fetch/ls-remote 已核 b415a1d 为 main 祖先、0落后/134领先；仅 refs/heads/main 普通快进、push.followTags=false，push native0，远端 ls-remote 与 7a0bb1427313bc59d16280f1397da48db210c17e 一致。独立路径级核134提交/189路径，contracts不变、proof16fb非祖先、无禁入路径；没有 tag/Release/部署/制品上传。新增 workflow 仅手动 workflow_dispatch，无 push 自动发布；本次未触发。同步记录的最终远端核验另存 ignored 收据。
 - 已注册68树；上批最终逐树核验及67其他树与3历史 dirty 不变已完成。本次同步前再次逐树核验，收据 temp/windows-desktop-host-review/pre-github-sync-git.json；同步记录提交后全量快照并比对。所有作者/复审 STOP、写权交回 root。不得擅自 reset/stash/clean/delete 历史树；不读/参考旧 JDLENS。feature owner 不写 main/STATE、不自判 PASS 或 merge。
