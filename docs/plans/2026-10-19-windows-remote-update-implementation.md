@@ -31,7 +31,7 @@
 4. 检查官方精确分发所有可达 require、JS/d.ts/许可证，验证 bundle graph；在 ignored 独立目录用 esbuild 生成审查用 metafile，不改变正式ASAR。主入口只 external Electron 和 Node builtins；禁止运行期裸 require SDK/第三方或 node_modules 动态加载。构建 probe 不启动 updater/服务。
 5. 真实 TypeScript 小 subclass 只实现上述两个 typed protected 扩展点；不写 SDK private/internal。`getUpdateInfoAndProvider` 直接返回自己 captured SnapshotProvider，不能调用 super 触发 staging Lazy。测试 check→download 原策略仍起效。
 6. 现files白名单不能阻止builder独立收集production依赖。锁版source已核 `files` 的 `!node_modules/**/*` 负规则经getNodeModuleFileMatcher和moduleFullFilePath进入每依赖filter；按此最小规则保持运行依赖并内联。以实际包原ASAR精确集合证实，不能只信source推论；若需改依赖分类或大量替换SDK，先STOP root裁决，不泛放node_modules/afterPack删除。
-7. 绿测试，提交 `chore(desktop): pin reviewed update runtime`。交 D0：SDK真实缓存接口、无私有hack、bundle/静态资源、LocalAppData 的真实无窗 Electron 读取方案。该检查点不启动生产profile、窗口或utility；若安全OS cache根需要新native依赖/无可行typed扩展，STOP报告。
+7. 绿测试，提交 `chore(desktop): pin reviewed update runtime`。交D0：SDK真实缓存接口、无私有hack、bundle/静态资源、LocalAppData真实无窗Electron读取方案；仅一次owned spawn fixture对比child.pid同步可用/失败undefined与EACCES/ENOENT/UNKNOWN/晚error顺序。若同步返回足以可靠判定OS创建成功，优先它而不改before-quit；否则保留Task5有界gate，不继续扩大调查。该检查点不启动生产profile、窗口或utility；若安全OS cache根需要新native依赖/无可行typed扩展，STOP报告。
 
 ## Task 2: 有界签名 envelope、构建配置与版本策略
 
@@ -82,7 +82,7 @@ workbench download complete -> pending for NEXT process only (0quit/relaunch)
 ```
 
 2. 从同步 protected `doInstall(options): boolean` 写最小固定NSIS spawn适配：只接受本次verified installerPath、无package/admin=false；固定 `--updated,/S`、autoRun=false，无force-run、外来/D/env/shell。不调用默认EACCES/UNKNOWN elevate或ENOENT openPath；不替换SDK下载/缓存/版本/互斥。
-3. 使用自己owned child 的真实 `spawn` / `error` 事件确认，不以pid或SDKboolean判断成功。既有 before-quit 加安装专用一次性gate：SDK true之后必排队quit；先consume该quit，待spawn成功才最终放行；失败先吞已排队quit再启动工作台。同步throw/false路径无排队quit。测试所有事件相对顺序、取消/双击/late/错误，0重入/0elevate/0shell。不能及时判定时留在安全错误状态，不启动并行工作台+安装器。
+3. 按D0证据选择最小实现：若同步child.pid能可靠区分OS创建成功和失败，doInstall在undefined/throw时false，SDK不排队quit，正常工作台；仍监听spawn/error且只记录交接。否则使用owned spawn/error Promise和既有before-quit的一次性gate：SDK true后先consume排队quit，spawn确认才最终放行；失败先吞排队quit再工作台。同步throw/false无排队quit。测试所有事件顺序、取消/双击/late/错误，0重入/0elevate/0shell；SDKboolean/有效pid均不能记安装完成。不能及时判定时留安全错误状态，不启动并行工作台+安装器。
 4. `startupCandidate` 在锁+ready后、任何check/BrowserWindow/工作台session/utility前封闭读取，在线更新晚到不能提升资格；安装确认前重新验同一文件全hash/身份。所有controller generation关闭后late回调不写/弹/退出。
 5. 若publisherName存在，fresh/cache apply都调用SDK真实verifyUpdateCodeSignature，非null/抛错即拒；不得用缓存fastpath省略。Win11支持/PowerShell验证工具不可用必须拒而非视作null成功；补失败闭环验证，如SDK旧兼容fallback仍无法判定则禁用该publisher模式并报告。当前unsigned只称Ed25519+hash认证，不能写系统签名成功。
 6. 真实无窗Electron验证before-quit/spawn时序，故障使用自有不存在/无执行权限文件及自有进程，禁止跑正式NSIS。成功spawn只能记交接，spawn后晚安装失败仍需root后续真实安装/重启证据。绿、移去startup/queued-quit防线变异红；提交 `feat(desktop): confirm updates before workbench startup`。

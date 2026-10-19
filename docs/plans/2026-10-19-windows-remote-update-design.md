@@ -123,7 +123,7 @@ SDK 用自己的固定 cache/pending，应用状态/签名 envelope 放同一个
 
 固定 per-user 完整 NSIS、`allowElevation:false`、`packElevateHelper:false`、`differentialPackage:false`、`deleteAppDataOnUninstall:false`，appId/profile/Key 保护身份不变。窄 protected doInstall 同步实现只接受经过本次 gate 的固定 installerPath、`isAdminRightsRequired=false`、无 package；参数固定 `--updated` 与 `/S`，不 `--force-run`，不接受 feed/旧缓存提供 /D/命令/环境。沿用 NSIS 当前用户安装注册识别；不能自创目标目录或“修复”卸载器。
 
-Node spawn 是异步确认，而 SDK doInstall 返回 boolean、随后排队 app.quit。实现不得把 `pid` 存在或返回 true 视为安装器成功。最小适配为：doInstall 建立只属于该次安装的 spawn/error outcome Promise、返回是否已请求交接；启动阶段现有 before-quit handler 加一次性安装 gate，消费 SDK 排队的 quit，等到该子进程的 `spawn` 确认才允许最终退出。启动失败须先消费已排队 quit，再关闭该 gate、正常进入工作台，避免晚到 quit 关掉新工作台。同步 throw 返回 false 时没有 SDK 排队 quit，走明确失败分支。安装候选及状态机不可被外部回调修改。
+SDK doInstall 返回 boolean、随后排队 app.quit，不能把该返回值视为安装成功。D0只做一次有限对比：在真实目标Electron/Node用owned fixture验证child.pid同步可用/创建失败undefined，及EACCES/ENOENT/UNKNOWN/晚error的事件顺序；若精确证据证明同步pid分支足以判断进程创建是否成功，则优先doInstall失败返回false、不改before-quit。pid即便有效也只表示OS交接，绝非NSIS完成。若同步方案不能满足失败恢复，则采用有界备选：doInstall建立本次spawn/error outcome Promise；启动阶段既有before-quit加一次性安装gate，消费SDK排队quit，spawn确认才放行；失败先消费排队quit再正常进入工作台。同步throw/false无排队quit。两方案均禁止晚到quit关掉工作台；D0未证实不先扩大实施。安装候选及状态机不可被外部回调修改。
 
 确认 spawn 后只可称“已交给安装器”；native NSIS 退出码、安装清单/版本、下一次实际启动分别取证。spawn 后操作系统/杀毒/安装器晚失败可能发生在当前进程退出后，不能承诺自动回到同一进程；旧程序/资料须保留且可重新打开/手动安装。若窄 gate 无法通过真实 Electron 的顺序反例，停止报告，不扩大替代整个 SDK。禁止 EACCES/UNKNOWN 提权、ENOENT shell.openPath、shell:true、任意路径/参数或自动重启。
 
