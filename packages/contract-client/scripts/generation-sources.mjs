@@ -46,7 +46,7 @@ export function loadGenerationSources() {
     if (sources[entry.openapi] !== artifacts.files[entry.openapi]) throw new Error(`frozen OpenAPI changed: ${entry.openapi}`);
     versions.push({ version, entry, schemas, prefix: version === registry.current ? "current/" : "" });
   }
-  const producerFiles = ["check-drift.mjs", "generate.mjs", "generation-sources.mjs", "verify-determinism.mjs"];
+  const producerFiles = ["check-drift.mjs", "copy-validator-runtime.mjs", "generate.mjs", "generation-sources.mjs", "standalone-validators.mjs", "verify-determinism.mjs"];
   same(fs.readdirSync(path.join(PACKAGE_ROOT, "scripts")).sort(), producerFiles, "generation script file set");
   const producers = Object.fromEntries(["package.json", ...producerFiles.map((name) => `scripts/${name}`)].map((name) => [name, sha256(path.join(PACKAGE_ROOT, name))]));
   return { registry, versions, producers, sources: Object.fromEntries(Object.entries(sources).sort(([a], [b]) => a.localeCompare(b))) };
@@ -55,6 +55,8 @@ export function loadGenerationSources() {
 export function expectedOutputs(versions) {
   return ["GENERATION-META.json", "version-registry.json", ...versions.flatMap(({ prefix, schemas }) => [
     `${prefix}META.json`, `${prefix}openapi.d.ts`, `${prefix}schemas-bundle.json`, `${prefix}schemas/index.ts`,
+    `${prefix}validators.js`, `${prefix}validators.d.ts`,
+    ...(prefix === "" ? ["relaxed-WizardDraft.js", "relaxed-WizardDraft.d.ts", "relaxed-ImportTask.js", "relaxed-ImportTask.d.ts"] : []),
     ...schemas.map(({ schema }) => `${prefix}schemas/${schema.title}.ts`),
   ])].sort();
 }

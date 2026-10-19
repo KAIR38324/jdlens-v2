@@ -13,7 +13,7 @@
     "generate": "node scripts/generate.mjs",
     "check:drift": "node scripts/check-drift.mjs",
     "check:determinism": "node scripts/verify-determinism.mjs",
-    "build": "pnpm run generate && tsc -p tsconfig.json",
+    "build": "pnpm run generate && tsc -p tsconfig.json && node scripts/copy-validator-runtime.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
     "test": "vitest run"

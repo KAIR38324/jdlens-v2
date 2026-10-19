@@ -6,7 +6,7 @@
  * schemas enforce completion-time constraints (minLength 1, email/uri
  * formats). The frozen contract is untouched: the task is stored inside a
  * versioned envelope whose `task` is validated locally against a RELAXED
- * deep-copy of the reachable schemas. The completion gate re-validates the
+ * build-time deep-copy of the reachable schemas. The completion gate re-validates the
  * final Resume against the frozen strict schema inside the gateway's commit
  * transaction, so nothing half-filled can become an entity.
  *
@@ -15,10 +15,8 @@
  * commit transaction so an interrupted commit can detect an already-created
  * entity instead of double-creating.
  */
-import Ajv2020 from "ajv/dist/2020.js";
-import addFormats from "ajv-formats";
 import type { ImportTask } from "@jdlens/contract-client/generated";
-import { getFrozenSchema } from "@jdlens/contract-client";
+import { validateRelaxedImportTask } from "@jdlens/contract-client";
 import type { BusinessGateway, TaskStateRow } from "@jdlens/local-data";
 
 /** Versioned payload envelope stored in taskStates rows (kind "importTask"). */
@@ -36,77 +34,6 @@ export interface ImportTaskStateEnvelope {
 }
 
 const ENVELOPE_KIND = "jdlens.import-task-state";
-
-const ANNOTATION_KEYWORDS = [
-  "x-jdlens-contract-version",
-  "x-jdlens-source-hashes",
-  "x-jdlens-map",
-] as const;
-
-/**
- * Deep-copies a frozen schema while relaxing completion-time field
- * constraints (minLength 1 -> 0, format email/uri dropped). Everything else —
- * $ids included, so cross-$refs resolve to the relaxed copies — is preserved.
- */
-function relaxSchema(schema: Record<string, unknown>): Record<string, unknown> {
-  const walk = (node: unknown): unknown => {
-    if (Array.isArray(node)) return node.map(walk);
-    if (node !== null && typeof node === "object") {
-      const out: Record<string, unknown> = {};
-      for (const [key, value] of Object.entries(node)) {
-        if (key === "minLength" && value === 1) {
-          out[key] = 0;
-        } else if (key === "format" && (value === "email" || value === "uri")) {
-          // dropped — completion-time correctness stays enforced by the
-          // frozen strict validation inside the commit transaction
-        } else {
-          out[key] = walk(value);
-        }
-      }
-      return out;
-    }
-    return node;
-  };
-  return walk(schema) as Record<string, unknown>;
-}
-
-let relaxedValidator: ((data: unknown) => boolean) | undefined;
-
-/** Lazily builds (and caches) the relaxed ImportTask validator. */
-function getRelaxedValidator(): (data: unknown) => boolean {
-  if (relaxedValidator) return relaxedValidator;
-  const ajv = new Ajv2020({ strict: true, allErrors: true });
-  addFormats(ajv);
-  for (const keyword of ANNOTATION_KEYWORDS) {
-    ajv.addKeyword({
-      keyword,
-      schemaType: ["boolean", "object", "string", "number", "array", "null"],
-    });
-  }
-  let taskId: string | undefined;
-  for (const title of [
-    "ImportTask",
-    "FileParseResult",
-    "TextBlock",
-    "Warning",
-    "ResumeStructureResult",
-    "ResumeContent",
-    "PartialDate",
-    "EvidenceRef",
-    "ErrorObject",
-    "ErrorDetail",
-  ] as const) {
-    const frozen = getFrozenSchema(title);
-    if (!frozen) throw new Error(`frozen schema "${title}" not found`);
-    const relaxed = relaxSchema(frozen);
-    if (title === "ImportTask") taskId = relaxed["$id"] as string;
-    ajv.addSchema(relaxed);
-  }
-  const validate = ajv.getSchema(taskId!);
-  if (!validate) throw new Error("relaxed ImportTask schema failed to compile");
-  relaxedValidator = validate as (data: unknown) => boolean;
-  return relaxedValidator;
-}
 
 export interface ImportTaskExtras {
   fileName: string | null;
@@ -160,8 +87,7 @@ export function decodeImportTaskState(
   ) {
     return { ok: false };
   }
-  const validate = getRelaxedValidator();
-  if (validate(envelope["task"]) !== true) return { ok: false };
+  if (!validateRelaxedImportTask(envelope["task"])) return { ok: false };
   return {
     ok: true,
     task: envelope["task"] as ImportTask,
