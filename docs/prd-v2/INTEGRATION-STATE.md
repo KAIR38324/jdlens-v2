@@ -8,7 +8,7 @@
 
 旧窗口已停止 /root/desktop_windows_author；本窗口 /root 经用户明确指派接任主持/集成，完成全部工作树恢复，认领既有桌面树。D0计划已合bc740a5；Key适配独立接受后已合9070f694并通过真正main无缓存门禁。桌面运行/打包、SSE及资料仍在独立复审与返修，尚无完整安装接受结论。
 
-**唯一下一动作：** 主线完整回归与默认fresh新包并行，随后原样NSIS升级、严格CSP核心UI/保存/重启/备份/Key验收。组合生产源b264已本地合main，尚无新主线门禁或新包安装接受结论。旧隔离profile故障原件保留，不清空用户资料或变更数据库选型；推送/正式发布前仍须确认。
+**唯一下一动作：** 用户Esc已停止本轮Computer Use；恢复后先核正在受控安装的b264 native/监视收据与实际窗口/profile，不重启或强停未知安装。帮助页76b5待独立接收；主线298完整check因该展示修正主动安全停止，尚无完整主线/browser结果。用户新问国内远程更新，方案研究/体验选项待回复，不已实现或上线。其余原样UI/保存/备份/Key/最终主线门禁继续待验，推送/正式发布前仍须确认。
 
 - 交接入口：[WINDOWS-DESKTOP-HANDOFF.md](WINDOWS-DESKTOP-HANDOFF.md)，含可复制的新窗口提示词。
 - 首发缺口：[WINDOWS-FIRST-RELEASE-READINESS.md](WINDOWS-FIRST-RELEASE-READINESS.md)，含 P0/P1、环境/发布门槛和待决事项。
@@ -227,6 +227,18 @@ cache/routes作者精确c9a94329d33f1e403621cf934739d882aba969ef（父7f8cd6d）
 主持在唯一作者STOP/双方clean后串行组合CSP889、review3f、main1d3a，桌面为b264061c07373b1e9b938913ec7ff501972745e6 clean。此组合包含全部既有main记录；随后由主持将main fast-forward到完全相同b264，diff-check0/contracts仍a289。SSE/R10/桌面运行/资料/CSP已本地合主线，但这不是全桌面接受。桌面作者只获固定b264的冻结安装/generate/默认fresh desktop:package授权，不写tracked/HEAD、不安装；真正main完整门禁由主持独占，测试期间冻结生产与HEAD。紧随其后的本纯STATE提交不改变打包生产源码，最终报告分别列实际受测main与制品源并核生产字节对应。未push/tag/Release/公开/部署/付费。
 
 原样9f合成profile在应用正常退出后已保全144文件/16914371bytes hash快照，全合成Key UTF8/UTF16LE匹配0。Node realpath显示Roaming经当前Codex宿主文件虚拟化解析至其LocalCache/Roaming，初版测具过度假定canonical字符串等同展示路径而native1；方法原件保留，仅改为精确展示路径+原ownership/无link/每文件canonical闭集校验后native0。未读取真实用户目录或据此宣称跨Windows用户已验。
+
+### b264新包与帮助页收口；新增远程更新意向及Esc安全交回
+
+固定b264默认fresh package已作者clean STOP：Node24.19/pnpm10.5.2，frozen0/8.83秒、generate0/8.98秒、默认desktop:package0/344.07秒，不带built/staged。自动静态和额外fullset/hash/ASAR/fuses/domain实际ESM正负均0；4627payload+3metadata=4630文件/115组件/0links、原目标max225/零>=256。封存Setup C:/Users/KAIR/AppData/Local/Temp/JDLens-candidate-b264061-fGUFoE/JDLens-2.0.0-alpha.0-x64-Setup.exe，128133111bytes，SHA256 a4a49f41cbed11e4f12f6fc0fc7e11e0abb17d67fa629ead6af0843859c78ad4；Setup/EXE均NotSigned。主持全文审报告并核24列出文件+receipt共25原件hash零异；author receipt f1118162f1a057cf9d846c78903209b3bb2546a6b5138e81e3faf1c807abeac5。不是最终全安装接受。
+
+真正main纯记录298bf0acaa61230a9d2356329f9f13ecaff5d5bd上开始完整链，frozen0/11.18秒、contracts0/84.83秒；check运行中主持另发现实际help/page.tsx仍2.0.0及M1旧提示。为避免跨源混测，任何源码改前按精确root PID45076/创建时间/parent闭集保全并只停止自有40进程；原check未完成、browser/最终normal未开始，不能记产品红或主线PASS。原件final-main-298bf0ac/{gates-receipt.json,method-owner-stop.json,check.log,*stderr.log}保持。有限help单文件作者76b5c1eb1ddff88fae0613b461c16248a8f76730 clean STOP：只两行展示，版本alpha.0及面向用户说明；domain前置/Web lint/type/normalbuild0，收据temp/help-release-copy/receipt.json SHA f638791e14a9be734c797fc1deb0ce2bfbf5738d89ea7a3fb9c30ff8da6c1bba。尚未独立接受/合main，后续新稳定主线必须完整门禁。
+
+主持已用原414行控制脚本精确派生b264-over-9f，保持所有安装leaf/注册/原ACL/0进程/31873/四外部canary闭集，绑定新Setup a4a和旧context 9f，仅证据目录/候选身份相应替换；AST0，原件run-b264-controlled-upgrade.ps1。02:27:50Z起控制目录b264-controlled-upgrade/20261019-102750-18dce83aeb3744dd808f16527efdf77d，Setup PID38016、监视exec session35855；本轮Esc时仍无最终receipt，不能当升级完成。默认普通合成profile/已保存草稿和Key继续保留；ctx仍旧9f来源直至真正新payload实核后更新。programAclRestricted=false，未再次施加拒写ACL，不能删活动profile/强停卸载器。恢复须先查原监视/native状态。
+
+用户新增“额外开发功能让我可以远程推送更新，这可行吗，国内网络”。主持已答技术可行并查官方v26 generic HTTPS/NSIS更新机制，发体验选择问题；国内存储/CDN可使客户端不依赖GitHub下载，但当前没有真实更新域名/云资源/签名方案或发布授权。两位只读研究在desktop/Key树ignored域进行，不写生产；v27新内建Ed25519 manifest能力不能套用锁版26.15.3。尚未生成生产发布密钥、接入线上更新或付费资源；远程更新是新增意向，不能冒称已有自动更新或绕过TLS/签名。既有首发目标保留。
+
+用户随后物理Esc，Computer Use明确要求停止本turn所有后续界面输入，主持立即停止并交回，研究agent安全封存STOP。正在运行的已授权NSIS不强杀，监视器会自行封存或超时；不将Esc改写为接受或发布。未push/tag/Release/公开/部署/付费。
 
 ## 2. 实时 Git 核验（交接文档写入前）
 
