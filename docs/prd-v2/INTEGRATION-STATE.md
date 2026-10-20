@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-19。当前阶段：**远程更新开发、本地完整自动门禁及最终默认包静态验收完成，已按用户授权同步 GitHub；CU、真实安装升级与首发外部验收后置**。本页为恢复入口。权威仍为 PRD > 获批决策 > 冻结共享契约 > TRD > 实现；历史归档不能覆盖当前事实。
+更新：2026-10-20。当前阶段：**香港测试源已验，正在准备长期签名身份、正式源构建配置与新候选包；正式发布及push仍待确认**。本页为恢复入口。权威仍为 PRD > 获批决策 > 冻结共享契约 > TRD > 实现；历史归档不能覆盖当前事实。
 
 ## 1. 授权、结论与下一动作
 
@@ -9,6 +9,13 @@
 远程更新及离线发布 CLI 已独立审合；真实打印分页竞态已修复并经独立变异复验。固定 main 源 **b14ec5681130d3cdef807f4905476dc9b7c297b4** 完整无缓存检查、246 Chromium、最终普通 build、默认 fresh package 均原生0；最终默认包的有限静态范围已独立核对并由主持 **PASS / REVIEWED**。这不是安装、线上更新或完整产品发布 PASS。完整结论、证据与边界见 [UPDATES-INTEGRATION-REVIEW.md](../desktop/UPDATES-INTEGRATION-REVIEW.md)。
 
 本轮门禁、构建及复验进程已结束，原先 main HEAD/输出冻结周期解除。**不要重复已通过的测试/打包或重开关闭的源码审查。** 收尾与同步记录只改文档，生产和其他非文档 tracked 文件与受测 b14 逐字相同。GitHub 已接收交付及同步记录 aea04a2823bf2ed789f9062aa33bb0a29a3ce84e，普通 main-only/no-follow-tags 推送及 ls-remote 终核一致、当时0落后/0领先；收据 temp/windows-desktop-host-review/github-sync-receipt.json。用户后来再次要求“推送main”，实际再 push 返回 up to date，远端仍为 aea04a2。后续 OSS 运营记录仅本地提交，未自动推送。CU/真实升级仍后置；未正式发布。香港 OSS 独立测试源已实链验证，正式源/长期签名身份尚未配置，默认更新仍关闭。
+
+### 当前执行：正式源接入及候选包（进行中）
+
+- 用户在获知“长期签名/备份、正式源配置、新包与真实升级验证、最后发布确认”三步后于2026-10-20明确 **“继续吧，有需要的DD我”**。本轮本地准备及受控升级验证获准，无需再问是否开工；CU完整矩阵继续精简，运行/安装前先核owned实例与合成profile，缺人工环境先完成独立工作再只问必要操作。正式制品/频道上传、push、tag/Release及购买仍不执行。
+- 执行计划：[2026-10-20-production-update-source.md](../plans/2026-10-20-production-update-source.md)。新树 **C:/Users/KAIR/.codex/worktrees/windows-update-production/JDLENS-V2** / **codex/windows-update-production**，起点 **dbd4387a61da150b0c9b1f0f27e0344e09da2e82**，root独占功能写权；main仅主持记录。当前69树，旧68树及3历史dirty不动。新生产写域仅 `apps/desktop/update-config.json`，其余为限定文档与Git外秘密/ignored测具；保持版本alpha.0、contracts和业务源码。
+- 目标固定base为香港桶 `/updates/`、频道alpha，新的长期Ed25519根公钥；私钥只在Git外受限Windows ACL目录，以DPAPI CurrentUser作本机保护备份，不冒充跨机备份。先新配置包级门禁和独立复审，再本地合并/真实main check/fresh包/离线prepare-sign；冻结HEAD期间不提交状态破坏来源链。没有创建生产密钥或正式发布文件的完成声明，尚处准备中。
+- 本轮恢复收据 `temp/windows-desktop-host-review/production-source-recovery-20261020.json`：main dbd4387/clean、68树/3历史dirty和contracts a289均核实。以下10-19证据继续作为已关闭基线，不重复其源码复审；新配置需新构建、验证和产物身份，不能把旧disabled包移作新包PASS。
 
 ### 香港 OSS 测试源实链通过；正式源尚未启用
 
@@ -23,13 +30,14 @@
 
 ## 2. Git 与职责
 
-- 固定主仓 C:/Users/KAIR/Desktop/JDLENS-V2，本次 OSS 测试源记录提交前 main=96d833cfb681372952c9700bd43c20ab825bd41e / clean，origin/main...HEAD 为0落后/3领先（前三份本地运营文档提交），所有非文档 tracked 文件与受测 b14 相同；本次文档提交 HEAD 从实际 Git 读取，不猜测或循环回写自引用 SHA。恢复仍须全文读 AGENTS/本页、核 main/branch-vv/全部 worktree HEAD/status，再行动。
+- 固定主仓 C:/Users/KAIR/Desktop/JDLENS-V2，本轮恢复 main=dbd4387a61da150b0c9b1f0f27e0344e09da2e82 / clean，origin/main...HEAD 为0落后/4领先（此前本地运营文档提交），生产配置尚未改、所有非文档 tracked 文件仍与受测 b14 相同；本次文档提交 HEAD 从实际 Git 读取，不猜测或循环回写自引用 SHA。恢复仍须全文读 AGENTS/本页、核 main/branch-vv/全部 worktree HEAD/status，再行动。
 - 冻结 contracts tree 恒为 a289d77a3dae28e11ba0c3f4c4360fe66dbdf728；无 CCR 不得改。业务存储仍 Dexie/IndexedDB，后端无状态，不增第二真值或服务器业务库，不因桌面壳改成 SQLite。
 - origin 私人仓库 https://github.com/KAIR38324/jdlens-v2.git；本次 fetch/ls-remote 已核 b415a1d 为 main 祖先、0落后/134领先；仅 refs/heads/main 普通快进、push.followTags=false，push native0，远端 ls-remote 与 7a0bb1427313bc59d16280f1397da48db210c17e 一致。独立路径级核134提交/189路径，contracts不变、proof16fb非祖先、无禁入路径；没有 tag/Release/部署/制品上传。新增 workflow 仅手动 workflow_dispatch，无 push 自动发布；本次未触发。同步记录的最终远端核验另存 ignored 收据。
 - 已注册68树；上批最终逐树核验及67其他树与3历史 dirty 不变已完成。本次同步前再次逐树核验，收据 temp/windows-desktop-host-review/pre-github-sync-git.json；同步记录提交后全量快照并比对。所有作者/复审 STOP、写权交回 root。不得擅自 reset/stash/clean/delete 历史树；不读/参考旧 JDLENS。feature owner 不写 main/STATE、不自判 PASS 或 merge。
 
 | 树（均 C:/Users/KAIR/.codex/worktrees/ 下 JDLENS-V2） | branch / 最后核HEAD | owner / 当前状态 |
 | --- | --- | --- |
+| windows-update-production | codex/windows-update-production / dbd4387a61da150b0c9b1f0f27e0344e09da2e82 | root独占进行中；仅正式源构建配置及限定文档，旧树不复用 |
 | windows-desktop-updates | codex/windows-desktop-updates / 3e3f3af8361f2225b7037696ee612919162d0c3e | clean STOP/写权交回root；生产944d4a7，后续仅两个无执行模式前置和docs；46源主持hash核0 |
 | windows-update-release | codex/windows-update-release / 47a7fb983570acae2056e957175135ffe093c063 | clean STOP，独立复验及主持hash核已关闭，已审合main |
 | windows-update-package-proof | codex/windows-update-package-proof / 16fb06fd9097c6ac7431eeeabfebf99fc963c520 | clean STOP；仅3文件test-only提交，真实fresh/CLI正负链已核；禁止合main、执行Setup/JDLens或安装，私钥在自有Git外Temp |
