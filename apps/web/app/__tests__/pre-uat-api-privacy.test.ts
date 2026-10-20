@@ -54,7 +54,7 @@ describe("T25 connection test privacy sentinel", () => {
         baseUrl: "https://provider.example.test/v1",
       },
       outputLanguage: "zh-CN",
-      promptVersion: "settings-connection-test-v1",
+      promptVersion: "2.0.0-prompt.1",
       probe: { requireJson: true, requireStreaming: true },
     });
     expect(Object.keys(observed.request as object).sort()).toEqual([

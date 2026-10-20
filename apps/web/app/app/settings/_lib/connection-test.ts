@@ -24,8 +24,8 @@ import {
   type ConnectionDiagnosis,
 } from "./connection-diagnostics";
 
-/** Stable promptVersion marker for the settings probe (max 80 chars). */
-export const CONNECTION_TEST_PROMPT_VERSION = "settings-connection-test-v1";
+/** Stable prompt version accepted by API-01, shared with the other AI requests. */
+export const CONNECTION_TEST_PROMPT_VERSION = "2.0.0-prompt.1";
 
 /** Wire-faithful result type: the exact shape the generated client returns. */
 export type ConnectionTestResultData = TestConnectionResponse["data"];
