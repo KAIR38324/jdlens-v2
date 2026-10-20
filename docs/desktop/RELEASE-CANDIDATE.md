@@ -37,7 +37,7 @@
 
 目标为[安装包](https://jdlens-updates-hk-20261019.oss-cn-hongkong.aliyuncs.com/updates/releases/2.0.0-alpha.0/JDLens-2.0.0-alpha.0-x64-Setup.exe)、[SHA256SUMS](https://jdlens-updates-hk-20261019.oss-cn-hongkong.aliyuncs.com/updates/releases/2.0.0-alpha.0/SHA256SUMS)、同目录 INSTALL.txt/LICENSE.txt/release.json，以及最后切换的 `/updates/channels/alpha.json`。
 
-当前只确认控制台 5 个文件上传成功，Object ACL 私有。限定政策仅允许 HTTPS GetObject，保留原测试前缀并加入此版本目录和精确 alpha.json；不授权 List/写/删除，Bucket ACL 保持 private，不改北京桶或账号 BPA。政策尚未保存，下载与频道尚未接受。
+控制台 5 个文件上传成功，Object ACL 私有。已保存的限定政策只允许原测试前缀及此版本目录的 HTTPS GetObject；频道路径暂不公开，待私有配置完元数据再最后开放。不授权 List/写/删除，Bucket ACL 已重开核 private，不改北京桶或账号 BPA。实际 HTTPS 校验和 200/101 bytes/hash 正确，匿名 List、HTTP 读该存在文件、前缀外随机不存在 GET、新随机零字节 PUT 均 403/AccessDenied；不存在路径反例不冒充已有私有对象拒读。完整安装包下载尚在进行，未提前接受下载身份或频道。
 
 发布顺序：完整匿名下载实际 128MB Setup、SHA256/SHA512 与生产响应/缓存守门验证；四小文件逐字节验证；最后发布频道、核精确字节/长期根/坏签名拒绝/同版不升级；再核 Git main 同步。测试工具的低版本 `0.0.0-0` 仅用于协议认证，不冒充已安装 alpha.0 的真实升级。
 
