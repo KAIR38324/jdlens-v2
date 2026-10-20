@@ -1,12 +1,12 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-21。当前阶段：**4a03c0cb新包的全仓门禁、fresh打包、离线签名、真实NSIS覆盖及旧Key请求已接受；香港版本文件已开放限定HTTPS下载，128MB完整下载校验进行中。正式alpha频道尚未上传/开放；源码已推送GitHub b2efdd3，最终发布记录待收口。不能提前记RELEASED。**
+更新：2026-10-21。当前阶段：**4a03c0cb新包的全仓门禁、fresh打包、离线签名、真实NSIS覆盖及旧Key请求已接受；线上全128232085字节SHA256/SHA512、缓存变异及4小文件已验；首次200下载96%中断原红保留，主持Range补齐不等于产品续传PASS。正式alpha频道尚未上传/开放；源码已推送GitHub b2efdd3，最终发布记录待收口。不能提前记RELEASED。**
 
 ## 授权与唯一下一动作
 
 /root持续担任主持、桌面及首发收尾负责人。最新active goal原文：“继续开发收尾，遇到一切问题都自行想办法解决，尽可能注意额度，开子agent指定尽可能不要用太浪费的模型，尽可能不要用computer use，一直开发到直接发布”。无token预算；这一新授权覆盖本轮既定Windows 11 x64未签名预览、香港OSS正式制品/频道和必要main同步，替代此前“发布前再确认”的等待。源仓保持PRIVATE，不购买服务/证书，不调用真实付费Provider、不用个人资料。不把所有NOT RUN改PASS，不宣称稳定2.0或全平台可用。CU完整矩阵仍按用户要求后置，自动化优先；必要小范围UI已完成，不再等旧人工问题。
 
-**下一动作：** 继续等待已运行的完整下载验证，不重复启动128MB下载；成功后才上传签名alpha.json，在私有状态设置no-store，再恢复精确频道公共GET。核频道及Git远端，更新发布记录并交付真实下载链接。失败保留原件、修复后用新证据目录复验。不要重开已关闭的源码审查或重复全套旧测试。
+**下一动作：** 下载身份已完整接受，不重下128MB；上传已准备的签名alpha.json，在私有状态设置no-store，再恢复精确频道公共GET。核频道及Git远端，更新发布记录并交付真实下载链接。失败保留原件、修复后用新证据目录复验。不要重开已关闭的源码审查或重复全套旧测试。
 
 权威仍为PRD > 获批决策 > 冻结契约 > TRD；本页是运营快照。恢复须全文读AGENTS/本页、核main/branch-vv/全部worktree HEAD/status，不能从旧JDLENS或聊天摘要推断。
 
@@ -43,11 +43,12 @@ owned程序leaf `C:/Users/KAIR/AppData/Local/Temp/JDLens-installed-a2a9786479f24
 
 - 已实际上传5个文件：新Setup及SHA256SUMS/INSTALL.txt/LICENSE.txt/release.json，版本目录 **updates/releases/2.0.0-alpha.0/**；控制台成功5/上传中0/失败0，Object ACL私有。local-upload-index.json未上传。标准元数据重开核Setup为application/octet-stream、Cache-Control=public, max-age=31536000, immutable，source-head=4a03。原件oss-production-five-uploads-success.txt/oss-production-setup-metadata.txt。
 - 当前生效Policy只有Allow Principal *、oss:GetObject、SecureTransport=true，资源仅原connectivity-test/20261019/*及上述唯一版本目录。精确alpha.json公共读暂已移除，确保先私有配置频道头再最后开放。最终经过离线审的三资源Policy在ignored production-public-read-policy.json，最后恢复其中精确channels/alpha.json，不能扩大updates/*或授List/写/删。原件oss-production-policy-assets-only.txt；保存有正常“确定保存当前的策略语法设置吗？”UI二次确认，已实际确认，编辑按钮恢复。
-- **完整下载唯一活任务：native exec session39725**，`verify-public-preview-network.mjs assets .../public-preview-network-review/assets-20261021-run1`；SHA/脚本在上，不能重复运行同目录或并行重下。wrapper stdout/stderr/native收据在同前缀文件，progress.jsonl逐5秒更新；PowerShell stdout重定向可能缓冲，读progress.jsonl。最近34.71%/44514640bytes（2026-10-20T19:47:33Z），不是完成。保留当前半成品与所有原红；helper最多45分钟总时限/15秒idle，真实Node直连TLS、无Auth/Cookie/代理/重定向，未执行EXE，也不是完整Electron SDK。
+- **历史失败下载：native exec session39725已结束/native1（下段新收据取代等待）**，`verify-public-preview-network.mjs assets .../public-preview-network-review/assets-20261021-run1`；SHA/脚本在上，不能重复运行同目录或并行重下。wrapper stdout/stderr/native收据在同前缀文件，progress.jsonl逐5秒更新；PowerShell stdout重定向可能缓冲，读progress.jsonl。最近34.71%/44514640bytes（2026-10-20T19:47:33Z），不是完成。保留当前半成品与所有原红；helper最多45分钟总时限/15秒idle，真实Node直连TLS、无Auth/Cookie/代理/重定向，未执行EXE，也不是完整Electron SDK。
+- 首次200 GET在123501904字节中断，1362.439秒/native1、aborted，原partial/日志完整保留，不能改记成功。另建主持操作测具verify-public-preview-recovered.mjs，SHA256 **2a4915022c7ec9fb0ddd85aec421db123a0c9fc6f59dfc18da37f41f668f30c0**，原cb942…文件未改；严格TLS/206/Content-Range/长度/零编码/零重定向，仅5个Range补4730181bytes，新目录重建且原partial hash保全。新native92602已结束0/60.922秒，原件public-preview-network-review/assets-recovery-20261021-run1/及同前缀native/stdout/stderr。全128232085B SHA256 bb722fdb…/SHA512匹配，主持另重算全文件SHA256一致；真实UpdateCache正控→末字节变异UPDATE_CACHE→恢复正控，4小文件均200/精确字节hash。此有限源/身份接受关闭文案Minor；**不称产品续传或完整SDK单次下载成功**，未改生产超时/guard、执行EXE或碰app缓存。只有频道和最终发布记录待收口。
 - assets模式成功后必须读assets-receipt.json及wrapper原生码，核128232085B、SHA256/SHA512、生产响应守门/UpdateCache正控、末字节变异UPDATE_CACHE、恢复再绿，以及4小文件逐字节。此时才允许上传准备好的alpha.json；保持私有Policy下先设置application/json及Cache-Control=no-store, no-cache, must-revalidate，最后恢复精确频道GET。然后channel模式用新目录运行：真实fetchEnvelope/长期根认证、与本机728字节完全一致、坏签名UPDATE_SIGNATURE、实际alpha.0同版UPDATE_VERSION。低版本0.0.0-0仅认证测具，不称实际更新安装成功。
 - 已额外真实核当前访问边界：HTTPS SHA256SUMS 200/101B/hash正确；匿名List、HTTP读该存在文件、前缀外随机不存在GET、新随机零字节PUT均403/AccessDenied；原件public-preview-network-review/access-20261021.json，脚本native0。不存在路径403不冒充已有私有对象拒读实证。桶private原件oss-production-bucket-acl-private-verified.txt；第一次同名链接/标签严格定位失败原件保留，第二次精确link只读成功，无ACL修改。
 
-浏览器session **jdlens-oss-readonly**；CLI D:/Development/GlobalPackages/npm/playwright-cli.ps1；工作目录 **C:/Users/KAIR/AppData/Local/Temp/JDLens-oss-readonly-d1dd9e6317764c3493f38663c9dee097**，普通自建profile保留登录，不导出Cookie。当前在本桶permission/acl，无上传活任务，可以正常导航。CLI某些失败返回native0，必须看实际Error/DOM，不能只看shell码。完成一次动作后读UI状态；重复名称用已观察的role/link，任务侧栏遮挡时Escape关闭，不force点击。禁止刷新/关闭有上传活任务的页面。
+浏览器session **jdlens-oss-readonly**；CLI D:/Development/GlobalPackages/npm/playwright-cli.ps1；工作目录 **C:/Users/KAIR/AppData/Local/Temp/JDLens-oss-readonly-d1dd9e6317764c3493f38663c9dee097**，普通自建profile保留登录，不导出Cookie。当前在本桶object/upload?path=，指定updates/channels/、私有/外网域名，alpha.json728bytes/application/json已扫描待上传，尚未点上传。CLI某些失败返回native0，必须看实际Error/DOM，不能只看shell码。完成一次动作后读UI状态；重复名称用已观察的role/link，任务侧栏遮挡时Escape关闭，不force点击。禁止刷新/关闭有上传活任务的页面。
 
 ## Git、工作树与秘密边界
 
