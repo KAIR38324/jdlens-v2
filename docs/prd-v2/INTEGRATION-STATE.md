@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-21。当前阶段：**API-01错配经独立真实变异复审后已合main91e09d8；发布文案候选102fa3c待有限复审，随后组合门禁和新包。c031旧包暂停发布。用户最新目标要求持续收尾到直接发布，按既定Windows预览/香港OSS范围推进，不再等待旧批次最终确认**。本页为恢复入口。权威仍为 PRD > 获批决策 > 冻结共享契约 > TRD > 实现；历史归档不能覆盖当前事实。
+更新：2026-10-21。当前阶段：**API-01错配已审合91e09d8，发布文案已审合4ba2e07；即将固定clean main做无缓存组合门禁→新fresh包→离线签名，其间禁止改变HEAD。c031旧包暂停发布。用户最新目标要求持续收尾到直接发布，按既定Windows预览/香港OSS范围推进，不再等待旧批次最终确认**。本页为恢复入口。权威仍为 PRD > 获批决策 > 冻结共享契约 > TRD > 实现；历史归档不能覆盖当前事实。
 
 ## 1. 授权、结论与下一动作
 
@@ -38,6 +38,9 @@
 - 发布收尾计划 [2026-10-21-preview-publication.md](../plans/2026-10-21-preview-publication.md)。独立文案树 **C:/Users/KAIR/.codex/worktrees/windows-preview-publication/JDLENS-V2** / **codex/windows-preview-publication**，基点50321319f01439323675953937625304907b811e，root独占；71注册树，现仅准备固定下载/更新体验及真实公开联系方式说明，可与连接修复复审并行，不触碰其树。不改业务/契约/锁/版本；最终组合通过后才打包/发布。
 - 文案树现候选 **102fa3c4259f152effb5f5e17e1c8e3a8ecdc5cc / clean**，10文件（文档及唯一产品页docs/page.tsx），frozen install native0/lockChanged0；生产Web及依赖build0/84.363秒、lint0/typecheck0、原709测试workers2/min1全绿109.646秒，原预算/断言不变。门禁后仅校正文案两处“设置”为实际“帮助→检查更新”及UPDATES末段最新授权。`connection_contract_review`当前独占只读文案核对，root暂停该树写入；不重跑旧源码或大门禁。维护者GitHub API当前公开邮箱1972678321@qq.com、qq.com三MX已实际核；收据preview-contact-public-profile-20261021.json SHA256 baa8e5ff7cfd8ab67d36f2f0ca8693d5d4adb58a6e182d6e004676c7cc051b38。只采用已公开联系地址，不发测试邮件、不开新服务，不声称端到端投递已验。下载链接为待发布固定目标，不能声称已可下载。
 - 连接修复独立实际2绿→单常量撤回1红1绿（VALIDATION_SCHEMA）→原字节恢复2绿，native0/1/0、clean STOP。v2报告SHA256 61a2dd0f3f134ead741f3dcb0fef66674b29da168bac8de4f057afbb7a0b5f50；主持全文读日志/转录及24输入输出hash零异，有限源码复审接受并本地merge **91e09d850183c046dba489558f0c0a74d57c78d4**，first-parent仅5文件。详见[有限集成复审](../desktop/CONNECTION-TEST-INTEGRATION-REVIEW.md)；root check/新包/安装发布不随此结论自动PASS。收据connection-contract-review-accepted.json；71树合并前实核connection-review-before-merge-git.json仅文案10文件进行中及原3历史dirty。
+- 文案有限复审0 Critical/Important、1 Minor（发布前直链可能不可用）；主持全文核报告和26绑定零异，有限接受并本地merge **4ba2e07c6f2299cff064cf905b6f12efd489737d**，first-parent仅10文件。Minor不阻塞本地集成，作为发布硬顺序保留：在分发新app/docs或公告前两个精确URL必须实测200且字节/hash正确；当前仍待执行，不在已发布产品流里加入临时发布流程细节。独立报告SHA256 7b75a591ed8bb910702819b0be7b2b01045e23a24eef29b01d7860a3499b6add，主持收据publication-copy-review-accepted.json；两功能树均clean STOP。
+- 本运营记录提交后从实际Git取精确clean main固定来源，顺序运行真实无缓存check、默认fresh package、离线prepare/sign/认证；**到sign全部结束前不改main HEAD或tracked输出**，进度证据先写ignored新目录。旧c031同名产物先前已封存，不复用其发布文件。其后新包受控升级与实际分发仍待验，不因代码审合记录整阶段PASS。
+- 已复用自建Playwright profile重开原jdlens-oss-readonly session，实际OSS控制台登录仍保留；仅只读恢复，未上传或改权限。新进程pid38084仅本次观测，不据旧pid操作，不导出Cookie。
 - 本轮恢复收据 `temp/windows-desktop-host-review/production-source-recovery-20261020.json`：main dbd4387/clean、68树/3历史dirty和contracts a289均核实。10-21再恢复收据 `production-source-resume-20261021.json`：main **689077bfea36c6a72124e24e4c263aa07453e20b** / clean、69树、仅新增配置树dirty及原3历史dirty；配置树随后提交ea114e1/clean，旧树不变。以下10-19证据继续作为已关闭基线，不重复其源码复审；新配置需新构建、验证和产物身份，不能把旧disabled包移作新包PASS。
 
 ### 香港 OSS 测试源实链通过；正式源尚未启用
@@ -60,7 +63,7 @@
 
 | 树（均 C:/Users/KAIR/.codex/worktrees/ 下 JDLENS-V2） | branch / 最后核HEAD | owner / 当前状态 |
 | --- | --- | --- |
-| windows-preview-publication | codex/windows-preview-publication / 102fa3c4259f152effb5f5e17e1c8e3a8ecdc5cc | clean候选；connection_contract_review只读文案复审中，root暂停写入；不改业务/契约/依赖 |
+| windows-preview-publication | codex/windows-preview-publication / 102fa3c4259f152effb5f5e17e1c8e3a8ecdc5cc | clean STOP；有限独立文案审查及26绑定核已接受，已合main4ba2e07；1Minor以真实链接发布顺序收口 |
 | windows-connection-contract | codex/windows-connection-contract / 37ec8e4c8d51e2a2d824324358e60a85dbcf0db4 | clean STOP；有限独立变异及24绑定核验已接受，已合main91e09d8；组合门禁待做 |
 | windows-update-production | codex/windows-update-production / ea114e162d477007babc4ac8d6d203d50a119e50 | clean STOP；有限配置已独立审合main；新c031包已验保留但因连接测试阻断暂停发布，旧树不复用 |
 | windows-desktop-updates | codex/windows-desktop-updates / 3e3f3af8361f2225b7037696ee612919162d0c3e | clean STOP/写权交回root；生产944d4a7，后续仅两个无执行模式前置和docs；46源主持hash核0 |
