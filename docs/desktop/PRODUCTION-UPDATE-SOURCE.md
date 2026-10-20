@@ -1,8 +1,27 @@
 # 正式更新源与候选包准备
 
-2026-10-21，本地准备中。**c031候选在真实覆盖安装后发现设置页连接测试的前后端版本错配，已暂停发布并隔离修复；下述包和离线签名保留作证据，不得上传。** 香港测试源的实链范围见 [OSS 测试记录](OSS-UPDATE-SOURCE.md)，本轮不重复已经关闭的 updater 实现复审。
+2026-10-21。**c031旧候选的连接测试错配已修复并独立审合；新来源4a03c0cb已完成全仓门禁、fresh包与离线签名，真实覆盖安装进行中。旧c031包和签名仍仅作历史证据，不得上传。** 香港测试源的实链范围见 [OSS 测试记录](OSS-UPDATE-SOURCE.md)，本轮不重复已经关闭的 updater 实现复审。
 
 用户已授权长期签名身份、正式源构建配置、新候选包及受控升级验证。10-21最新goal进一步要求“一直开发到直接发布”：按既定Windows11 x64未签名预览及香港OSS范围完成验收后推进必要Git同步、正式制品/频道发布，替代旧的最终确认等待；保持源仓私有、不购买服务或调用付费Provider。**当前仍没有正式发布，也没有把云端 `/updates/` 开放下载；c031旧包不得上传。**
+
+## 最新修复来源与新制品
+
+精确来源 **4a03c0cb9c7ec2ebf5db3f79aec0ea45c07b46ab / clean**，包含独立审合的连接测试修复及使用说明；保持长期公钥、alpha.0、冻结契约和后端严格校验。功能审查见[连接测试有限复审](CONNECTION-TEST-INTEGRATION-REVIEW.md)，文案26绑定及1项非阻塞发布前直链可用性事项见运营快照；上线前两个直接下载链接必须真实验字节/hash。
+
+| 阶段 | 新来源实际结果 |
+| --- | --- |
+| `pnpm run check` | native0 /628.100秒；五phase成功10/18/19/11/9，缓存全部0；Web711，API与desktop原完整测试保持 |
+| 默认fresh `desktop:package` | native0 /355.605秒；非复用模式，static smoke0、fresh-default/sourceClean=true |
+| 静态及封存 | 4705普通文件全hash、0链接、6fuses、6项ASAR、固定长期根均核；合成完整Key/有限完整PEM扫描0；Setup/EXE实际NotSigned |
+| 离线prepare/sign/verify | native0/0/0；长期公钥实际认证、签名翻转拒绝、同alpha.0不提示升级；没有上传或执行EXE |
+
+新Setup **128232085 bytes / SHA256 bb722fdb4f58009a23fb86d1a50195c1d4c9610844b17c67b7d0c5795016bf88**。ASAR681873 bytes /c39b31ecbf894632e3c5ac7df1096718a3e68011b18aec7f07da67fdf3b30e35；桌面主模块未改，Web生产资源已重新构建。封存副本 `C:/Users/KAIR/AppData/Local/Temp/JDLens-production-updates-4a03c0cb-vOurCO/`。
+
+新离线目录 `C:/Users/KAIR/.jdlens-release/prepared/alpha0-4a03c0cb-7f43aea713474fd6b8ec34b881548d1d/`，sequence1，频道信封728bytes /SHA256 34a2cabbfd88008a767d96da9836f619b5c3de036c65387ae9c2d25dd0f4e517；2026-10-20T18:28:37.373Z至2026-11-03T18:28:37.373Z。首次未发布频道允许sequence1，不把旧c031签名当作已发布历史；未来在线更新须更高版本和序号。
+
+主仓ignored原件：`production-main-check-4a03c0cb-59e16cfd4a1f418ea032394da82e4483/`、`final-package-4a03c0cb-b542e6f393814ecb9e351afcca5c1c50/`、`production-offline-4a03c0cb-7f43aea713474fd6b8ec34b881548d1d/`；总链 `final-preview-chain-4a03c0cb-458020a2e1e74400b909d25ed2beea96/`，均在 `temp/windows-desktop-host-review/`。从check开始到sign/verify结束HEAD及clean保持，来源冻结已解除。
+
+用户已正常退出，安装前实际0 JDLens/0 listener31873；新版正真实覆盖owned c031 leaf。新的closed合成profile基线为 **208文件/24915725bytes**，完整合成Key明文0；不能拿旧184文件基线替代。安装结束后的payload、canary、注册项和profile比较仍待完成。云端实际只见connectivity-test/，Policy仍只HTTPS GET测试前缀；无正式对象/频道权限写入。
 
 ## 配置候选
 
