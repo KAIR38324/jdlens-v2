@@ -1,6 +1,6 @@
 # 设置页连接测试真实后端错配修复
 
-> root继续自主执行。使用 systematic-debugging、test-driven-development 先红后绿，合并前 requesting-code-review；push和正式发布仍待用户确认。
+> root继续自主执行。使用 systematic-debugging、test-driven-development 先红后绿，合并前 requesting-code-review。用户最新goal要求“一直开发到直接发布”，按既定Windows预览/香港OSS范围完成必要验收后执行，不再等待旧批次发布确认；保持私有源仓、不购买服务/付费调用。
 
 目标：修复真实桌面人工冒烟暴露的API-01请求版本错配，并用实际前端请求路径对实际后端拒绝/接受行为回归，避免只验证宽松mock。
 
@@ -12,4 +12,4 @@
 4. 新回归先红后绿、相关设置测试、web lint/typecheck/test/test:contract/build；按实际测试归属运行必要backend门禁。独立只读复审并真实撤回修复变异证明回归有效，主持审后本地合并。
 5. 真实main check、新默认fresh package、新来源的离线prepare/sign，精确HEAD冻结到sign完成；旧c031制品只作证据，不发布或覆盖其本地原件。
 6. 正常退出owned测试实例后，新包受控覆盖、程序/资料保留和小范围真实人工复验。每次来源/制品独立绑定，不把mock、metadata或旧包PASS移到新包。
-7. 具体交付准备好后再集中请求push/正式上传/频道发布批准；不购买、tag/Release或自动发布。
+7. 按最新goal继续：补齐真实可用支持/漏洞私报入口及最新说明，完成独立检查；具体新包验收后执行必要Git同步、正式安装包上传、实际匿名下载逐字节/hash及来源认证，最后发布签名频道。源仓不改公开，不购买服务或调用付费Provider；公开分发页只包含明确可发布的说明、许可、校验和与安装包。所有外部结果实核后才记录RELEASED。

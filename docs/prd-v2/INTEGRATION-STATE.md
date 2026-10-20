@@ -1,8 +1,10 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-21。当前阶段：**新配置包真实覆盖/资料字节保留已验；人工冒烟发现API-01连接测试前后端版本错配，正隔离修复，c031候选暂停发布；push及正式发布仍待确认**。本页为恢复入口。权威仍为 PRD > 获批决策 > 冻结共享契约 > TRD > 实现；历史归档不能覆盖当前事实。
+更新：2026-10-21。当前阶段：**API-01错配已修到clean候选37ec8e4，独立复审中；c031旧包暂停发布。用户最新目标要求持续收尾到直接发布，按既定Windows预览/香港OSS范围推进，不再等待旧批次最终确认**。本页为恢复入口。权威仍为 PRD > 获批决策 > 冻结共享契约 > TRD > 实现；历史归档不能覆盖当前事实。
 
 ## 1. 授权、结论与下一动作
+
+**最新授权优先于下述历史边界：** 用户本轮明确目标“继续开发收尾，遇到一切问题都自行想办法解决，尽可能注意额度，开子agent指定尽可能不要用太浪费的模型，尽可能不要用computer use，一直开发到直接发布”。当前goal实际active、无token预算。继续既定Windows11 x64 / 2.0.0-alpha.0未签名预览与香港OSS分发，必要Git同步/正式制品及签名频道发布作为本轮完成范围；此前“最终发布再确认”等待由此新目标替代。源仓保持private，不购买证书/服务、不调用真实付费Provider、不使用个人资料。先完成可审候选、必要验收及真实支持入口再外部发布；发布成功与下载身份必须实核，NOT RUN不得改PASS。自动化优先，CU仅确有需要，独立复审保持有限范围，不重复旧审查。若使用新的子代理按任务难度选择节省额度模型。
 
 本窗口 /root 继续担任持久主持、桌面与首发收尾负责人；自主计划、开发、独立复审、验收及本地 Conventional 提交/审后合并已授权。“先开发新功能吧，CU验收后置”继续有效；用户随后明确要求“github同步下”，已授权该批 main 及同步记录推送并完成。桌面完整 CU 矩阵仍后置；最新“继续”已覆盖下述受控合成实例的本地安装验证，不沿用前批禁止运行产物的历史执行冻结。后续用户因 token 成本要求精简验收，采用自动化优先、少量用户人工冒烟、CU 仅按需排障；这不取消资料/Key 保留、安装升级等实际验收条件。OSS 控制台及改用 Playwright 已明确授权，和桌面产品验收分开。用户明确授权 **“继续配置更新源吧，先测试上传和下载，正式发布前再向我确认”**，已覆盖本轮无用户数据的测试文件上传和限定测试目录的下载权限配置，替代此前仅私有空桶的范围。**后续新批次 push 和正式发布仍须向用户确认；未授权 tag/Release/草稿、正式制品上传/正式频道发布、公开仓库、开云账号或购买服务。** 没有创建 goal 工具目标。
 
@@ -32,6 +34,7 @@
 - 真实前端函数/生成client/实际Fastify+API-01版本校验的新增2回归：旧标记正控真实VALIDATION_SCHEMA红，未知标记反控绿；只将前端标记对齐2.0.0-prompt.1后，实际后端2项及设置/Key相关共28绿。旧隐私wire断言仅同步预期版本，原exact keys/无业务正文断言均保留。功能树仍未提交，不能视为交付。
 - 默认并发全量先因旧隐私预期1红，更新唯一版本预期后另次708绿/3失败（新回归5秒、旧Key测试hook10秒、旧application视图等待）；保留原日志。未改断言/时限/重试，同源maxWorkers=2/minWorkers=1实际73文件/711全绿（127.029秒），普通生产Web build native0/115.445秒。当前lint/typecheck均native0。据此仅补必要测试并发设置及实际后端源码的Turbo缓存输入，再完成正常命令门禁和独立复审，不放松产品校验。原件在功能树ignored temp/connection-contract-review*及temp/connection-contract-bounded/。
 - 本次恢复收据 `temp/windows-desktop-host-review/connection-contract-resume-20261021.json`：main b8f0c52a73d543b7c7b70ed3560e43b946dd2580 / clean，70树，仅新连接修复树3文件进行中及原3历史dirty；其他树不动、contracts a289不变。当前交付暂停仍以本段为准。
+- 实际候选现为 **37ec8e4c8d51e2a2d824324358e60a85dbcf0db4 / clean**，前一fix提交c510a08，后为test配置，共5文件；正常命令lint0/typecheck0/test73文件711绿116.427秒，普通生产build0证据同生产/测试源码。Turbo dry实际390输入/58 API项且原dependsOn保持。`production_config_review`受requesting-code-review技能指派新有限复审及单常量撤回变异，独占该树临时变异权；root停止该树写入/测试，main只写运营记录。没有合并或新包。
 - 本轮恢复收据 `temp/windows-desktop-host-review/production-source-recovery-20261020.json`：main dbd4387/clean、68树/3历史dirty和contracts a289均核实。10-21再恢复收据 `production-source-resume-20261021.json`：main **689077bfea36c6a72124e24e4c263aa07453e20b** / clean、69树、仅新增配置树dirty及原3历史dirty；配置树随后提交ea114e1/clean，旧树不变。以下10-19证据继续作为已关闭基线，不重复其源码复审；新配置需新构建、验证和产物身份，不能把旧disabled包移作新包PASS。
 
 ### 香港 OSS 测试源实链通过；正式源尚未启用
@@ -54,7 +57,7 @@
 
 | 树（均 C:/Users/KAIR/.codex/worktrees/ 下 JDLENS-V2） | branch / 最后核HEAD | owner / 当前状态 |
 | --- | --- | --- |
-| windows-connection-contract | codex/windows-connection-contract / e989a253ac65d9d116e497f78953785d8b99ed46 | root独占进行中；API-01前端连接测试版本及实际后端回归，限定必要测试；不改contracts/backend |
+| windows-connection-contract | codex/windows-connection-contract / 37ec8e4c8d51e2a2d824324358e60a85dbcf0db4 | clean候选；production_config_review独占有限变异复审中，root停止写入；5文件，不改contracts/backend |
 | windows-update-production | codex/windows-update-production / ea114e162d477007babc4ac8d6d203d50a119e50 | clean STOP；有限配置已独立审合main；新c031包已验保留但因连接测试阻断暂停发布，旧树不复用 |
 | windows-desktop-updates | codex/windows-desktop-updates / 3e3f3af8361f2225b7037696ee612919162d0c3e | clean STOP/写权交回root；生产944d4a7，后续仅两个无执行模式前置和docs；46源主持hash核0 |
 | windows-update-release | codex/windows-update-release / 47a7fb983570acae2056e957175135ffe093c063 | clean STOP，独立复验及主持hash核已关闭，已审合main |
