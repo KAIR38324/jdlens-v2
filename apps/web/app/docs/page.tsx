@@ -30,7 +30,7 @@ const sections = [
     id: "self-host",
     title: "开源部署（自托管）",
     items: [
-      "源码采用 MIT 开源许可，当前仓库私有；取得源码访问权后可按仓库 README 安装固定依赖并运行。公开下载与支持/漏洞私报渠道仍待维护者确认。",
+      "源码采用 MIT 开源许可，当前仓库私有；取得源码访问权后可按仓库 README 安装固定依赖并运行。Windows 安装包使用独立下载渠道。",
       "生产部署：docker compose up --build 一键启动 web + api + nginx 同源反代（无数据库），详见仓库 docs/deployment.md。",
       "自托管实例同样本地优先：数据仍在访问者自己的浏览器中，服务端不持久化业务数据与密钥。",
     ],
@@ -64,12 +64,21 @@ const sections = [
   },
   {
     id: "desktop",
-    title: "Windows 预览候选",
+    title: "Windows 预览版",
     items: [
-      "当前产品版本 2.0.0-alpha.0，范围为 Windows 11 x64 未签名安装预览候选；最终独立安装接受与公开发布尚待确认。",
+      "当前产品版本 2.0.0-alpha.0，适用于 Windows 11 x64，为未签名预览版；其他系统和稳定版尚未提供。",
       "维护者交付安装包与 SHA256 后，核验并按当前用户安装。使用者无需 Node、pnpm、PowerShell 或数据库；不要关闭系统防护来绕过信誉提示。",
-      "桌面资料保存在当前 Windows 用户的 AppData/JDLens；升级用新包手动覆盖，默认卸载保留资料，重要操作前先导出业务 ZIP。",
-      "仓库 docs/desktop/ 提供上手、迁移、隐私、升级恢复、已知限制与许可说明。没有自动更新、云同步或其他桌面平台承诺。",
+      "桌面资料保存在当前 Windows 用户的 AppData/Roaming/JDLens；默认卸载保留资料，重要操作前先导出业务 ZIP。",
+      "选择应用顶部「帮助 → 检查更新」，有新版本时由你确认下载；保存工作并正常关闭，下次打开时再次确认安装。也可下载新安装包手动覆盖。",
+      "仓库 docs/desktop/ 提供上手、迁移、隐私、升级恢复、已知限制与许可说明。当前没有账号或云同步。",
+    ],
+  },
+  {
+    id: "feedback",
+    title: "反馈与安全报告",
+    items: [
+      "联系维护者：1972678321@qq.com（维护者 GitHub 公开联系邮箱）。普通反馈主题注明「JDLens 反馈」，安全漏洞主题注明「JDLens 安全」。",
+      "提供版本、错误码和脱敏复现即可；不要发送真实 Key、简历正文、完整备份或 Windows profile。安全漏洞请私下报告，不发到公开讨论区。",
     ],
   },
   {
@@ -116,6 +125,20 @@ export default function DocsPage() {
         </h1>
         <p className="mt-4 max-w-2xl leading-relaxed text-ink-soft">
           使用路径与自托管要点。完整的部署、扩展、离线与浏览器支持文档见文末「更多文档」。
+        </p>
+        <p className="mt-4 flex flex-wrap gap-4 text-sm">
+          <a
+            href="https://jdlens-updates-hk-20261019.oss-cn-hongkong.aliyuncs.com/updates/releases/2.0.0-alpha.0/JDLens-2.0.0-alpha.0-x64-Setup.exe"
+            className="underline underline-offset-4"
+          >
+            下载 Windows 11 x64 预览版
+          </a>
+          <a
+            href="https://jdlens-updates-hk-20261019.oss-cn-hongkong.aliyuncs.com/updates/releases/2.0.0-alpha.0/SHA256SUMS"
+            className="underline underline-offset-4"
+          >
+            核对 SHA256
+          </a>
         </p>
 
         <div className="mt-10 divide-y divide-hairline border-y border-hairline">
