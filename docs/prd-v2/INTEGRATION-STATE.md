@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-21。当前阶段：**新配置整仓门禁、默认fresh包及长期密钥离线签名已通过，接着受控覆盖安装；正式发布及push仍待确认**。本页为恢复入口。权威仍为 PRD > 获批决策 > 冻结共享契约 > TRD > 实现；历史归档不能覆盖当前事实。
+更新：2026-10-21。当前阶段：**新配置包真实覆盖/资料字节保留已验；人工冒烟发现API-01连接测试前后端版本错配，正隔离修复，c031候选暂停发布；push及正式发布仍待确认**。本页为恢复入口。权威仍为 PRD > 获批决策 > 冻结共享契约 > TRD > 实现；历史归档不能覆盖当前事实。
 
 ## 1. 授权、结论与下一动作
 
@@ -20,7 +20,15 @@
 - 当前main配置enabled=true，固定根/alpha；本轮没有向云端 `/updates/` 上传对象或开放权限。精确冻结源 **c0315c136e5e79f94f7448c741dded8586545666** / clean：真实 `pnpm run check` native0 /545.841秒，五phase 10/18/19/11/9成功、缓存全0，Web709/desktop50/API168；默认fresh package native0 /321.651秒及实际static smoke0。没有重跑不受配置变更影响的旧246浏览器矩阵。
 - 新包 **128232658 bytes / SHA256 8a35926a838fcd40367edb44d2a647d21af97387a693beb7ba27a1f185098060**；新ASAR681873 bytes /c39b31ecbf894632e3c5ac7df1096718a3e68011b18aec7f07da67fdf3b30e35，4705普通文件/0链接、6fuses、精确6项ASAR、实际嵌入固定长期公钥均核；完整合成Key UTF8/16LE和有限完整PEM扫描均0。Setup/程序实际NotSigned，不把Ed25519频道签名当Windows签名。逐hash封存副本 **C:/Users/KAIR/AppData/Local/Temp/JDLens-production-updates-c0315c13-sBHZQY/**，不声称密码学不可变。
 - 同一冻结HEAD的生产CLI prepare0/sign0/实际协议verify0，长期keyId、alpha、sequence1，离线文件 **C:/Users/KAIR/.jdlens-release/prepared/alpha0-c0315c13-cb34df20291741c2abc2f6d005baddf1/**。有效期2026-10-20T16:28:26.933Z至2026-11-03T16:28:26.933Z；实际签名翻转拒绝UPDATE_SIGNATURE，同alpha.0客户端不触发升级UPDATE_VERSION，未来须更高alpha.N。本地新包/离线范围接受，不等于在线下载、安装或发布PASS。所有prepare/sign结束时仍c031/clean，**来源冻结周期已解除**，可以补运营记录。具体原件路径见准备报告；无网络/上传/EXE执行。
-- 下一步只运行新候选对既有owned b264安装leaf的受控覆盖：已核profile ownership revision3普通目录、程序ACL精确恢复、旧程序关闭/31873空闲；旧安装4703普通文件、runtime闭集、最长225/无>=256/无.next/cache。已准备并全文差异复核现有控制脚本的新身份常量，先重新核进程、登记/ACL、即时profile快照再执行；真正Key解密、资料界面/备份/PDF仍需精简人工观察，不把静态证据替代它。
+- c031新Setup已真实覆盖owned b264：NSIS native0，2026-10-20T16:38:27.6606137Z至16:44:44.9655627Z；32082FSW事件/0overflow、17进程、旧卸载器CAPTURED，4外部canary完整，内部正常移除。实际安装4705payload全hash一致，仅额外普通卸载器，6fuses/策略均核；closed synthetic profile **184文件/23165477 bytes逐字节一致**，完整合成Key明文0。原件 `temp/windows-desktop-host-review/production-controlled-upgrade/20261021-003822-4778d2af037f485a82573ddd0c062cd9/`；45绑定索引 `PRODUCTION-SOURCE-EVIDENCE.json`。这不是线上SDK下载/交接更新PASS。
+- 已真实启动新EXE/端口归属：主PID52556（创建2026-10-20T16:47:30.5432300Z），31873 owner44632为其直系子。最初用Hidden启动仅确认进程，用户报告“没打开”；随后sky.launch_app同一安装EXE触发已有实例显示，返回窗口72012/“总览 — JDLens — JDLens · 2.0.0-alpha.0”。CU置前两次均failed to activate captured window，按指引停止；用户后来确认能看到工作台、原测试母版和“验收配置-ONLY-SYNTHETIC”保留、Key末4 b3e4匹配。startup/window-display-correction原件保留，不把初始进程启动误写为UI已验。
+
+### 当前阻断：设置页连接测试版本错配（新发现，修复中）
+
+- 用户真实测试返回 `VALIDATION_SCHEMA`、requestId `e1da02ca-8c86-4d41-97cd-ac30b9d3be03`。前端 `connection-test.ts` 发送 `settings-connection-test-v1`，实际后端 `Api01Service.validateRequest` 仅接受 `2.0.0-prompt.1`；其他AI功能已用后者。本次HTTP到达服务器前请求头会解析受保护Key，未见SECRET_*，但不冒充真实Provider成功；测试端点/模型仍为刻意不可用的合成输入。
+- 不能将该错误简单视为测试Key无效或忽略后正式发布。**c031包及其离线签名保留作证据，暂停作为发布候选；不得上传其EXE或alpha清单。** 长期根/OSS已关闭测试及配置有限review不重开；不改冻结contracts或放松后端版本校验。
+- 新树 **C:/Users/KAIR/.codex/worktrees/windows-connection-contract/JDLENS-V2** / **codex/windows-connection-contract**，基点 **e989a253ac65d9d116e497f78953785d8b99ed46**，root独占；70注册树，旧69树/3历史dirty不动。计划 [2026-10-21-connection-test-contract-fix.md](../plans/2026-10-21-connection-test-contract-fix.md)。按systematic-debugging/TDD先真实后端红再最小修复、独立复审、本地集成和新包；不凭mock契约接受掩盖业务版本拒绝。
+- 用户已被告知暂不重复点测试，并请求正常退出当前测试窗口以供后续覆盖；回复及实际进程/端口均须重核。不擅自强杀或删profile。首次显示修正属测试启动方法，尚无产品源改动。
 - 本轮恢复收据 `temp/windows-desktop-host-review/production-source-recovery-20261020.json`：main dbd4387/clean、68树/3历史dirty和contracts a289均核实。10-21再恢复收据 `production-source-resume-20261021.json`：main **689077bfea36c6a72124e24e4c263aa07453e20b** / clean、69树、仅新增配置树dirty及原3历史dirty；配置树随后提交ea114e1/clean，旧树不变。以下10-19证据继续作为已关闭基线，不重复其源码复审；新配置需新构建、验证和产物身份，不能把旧disabled包移作新包PASS。
 
 ### 香港 OSS 测试源实链通过；正式源尚未启用
@@ -43,7 +51,8 @@
 
 | 树（均 C:/Users/KAIR/.codex/worktrees/ 下 JDLENS-V2） | branch / 最后核HEAD | owner / 当前状态 |
 | --- | --- | --- |
-| windows-update-production | codex/windows-update-production / ea114e162d477007babc4ac8d6d203d50a119e50 | clean STOP；有限配置已独立审合main，root继续main门禁/包，旧树不复用 |
+| windows-connection-contract | codex/windows-connection-contract / e989a253ac65d9d116e497f78953785d8b99ed46 | root独占进行中；API-01前端连接测试版本及实际后端回归，限定必要测试；不改contracts/backend |
+| windows-update-production | codex/windows-update-production / ea114e162d477007babc4ac8d6d203d50a119e50 | clean STOP；有限配置已独立审合main；新c031包已验保留但因连接测试阻断暂停发布，旧树不复用 |
 | windows-desktop-updates | codex/windows-desktop-updates / 3e3f3af8361f2225b7037696ee612919162d0c3e | clean STOP/写权交回root；生产944d4a7，后续仅两个无执行模式前置和docs；46源主持hash核0 |
 | windows-update-release | codex/windows-update-release / 47a7fb983570acae2056e957175135ffe093c063 | clean STOP，独立复验及主持hash核已关闭，已审合main |
 | windows-update-package-proof | codex/windows-update-package-proof / 16fb06fd9097c6ac7431eeeabfebf99fc963c520 | clean STOP；仅3文件test-only提交，真实fresh/CLI正负链已核；禁止合main、执行Setup/JDLens或安装，私钥在自有Git外Temp |

@@ -1,6 +1,6 @@
 # 正式更新源与候选包准备
 
-2026-10-21，本地准备中。香港测试源的实链范围见 [OSS 测试记录](OSS-UPDATE-SOURCE.md)，本轮不重复已经关闭的 updater 实现复审。
+2026-10-21，本地准备中。**c031候选在真实覆盖安装后发现设置页连接测试的前后端版本错配，已暂停发布并隔离修复；下述包和离线签名保留作证据，不得上传。** 香港测试源的实链范围见 [OSS 测试记录](OSS-UPDATE-SOURCE.md)，本轮不重复已经关闭的 updater 实现复审。
 
 用户已授权长期签名身份、正式源构建配置、新候选包及受控升级验证。**正式制品/频道上传、Git push、tag/Release 和购买服务仍待用户确认。** 当前没有正式发布，也没有把云端 `/updates/` 开放下载。
 
@@ -77,8 +77,14 @@
 
 到此只接受本轮新配置、主线门禁和本地静态/离线签名范围；没有执行EXE、在线实际包下载或安装接受。来源冻结已解除，可以提交运营记录。
 
-## 接着受控覆盖安装
+## 已完成受控覆盖安装，连接测试阻断待修
 
-既有测试leaf与revision3合成profile ownership、原ACL、停止状态已核；旧安装最长225，无长路径缓存，不清理用户资料。下一步先即时重核进程/31873、登记和ACL，再快照合成profile，使用同一新EXE覆盖安装并逐文件验证新程序及资料保留；Key真实重启解密、界面资料/备份/PDF仍需精简人工观察。不能沿用旧 disabled 包的安装 PASS。
+既有测试leaf与revision3合成profile ownership、原ACL、停止状态已核；旧安装最长225，无长路径缓存，不清理用户资料。新Setup真实覆盖b264原生0，4外部canary保留，32082FSW事件/0overflow、17进程及旧卸载器已捕获。安装4705payload全hash一致，仅额外普通卸载器；6fuses与本地更新策略均通过。升级前后关闭状态的合成profile 184文件/23165477 bytes逐字节相同，完整合成Key明文0。
+
+新EXE真实启动及31873直系子归属已核；首次Hidden启动未显窗，用户指出后通过已安装EXE的已有实例显示恢复为“总览”窗口；CU两次置前失败，停止重试。用户随后确认工作台、原测试母版、合成Provider保留，Key掩码末4与原件相同。这些输入与进程/窗口修正范围逐项保留，不把端口或掩码单独当作完整Key接受。
+
+人工连接测试返回 `VALIDATION_SCHEMA`，requestId `e1da02ca-8c86-4d41-97cd-ac30b9d3be03`。已定位前端发送 `settings-connection-test-v1`，后端只接受 `2.0.0-prompt.1`；不是本轮更新源配置造成，但必须在首发前修复。计划与当前状态见 [连接测试修复计划](../plans/2026-10-21-connection-test-contract-fix.md)及集成快照。c031包/alpha清单暂停发布，不能将合成测试输入当成忽略真实版本错配的理由。
+
+原件 `temp/windows-desktop-host-review/production-controlled-upgrade/20261021-003822-4778d2af037f485a82573ddd0c062cd9/`，45绑定索引 `temp/windows-desktop-host-review/PRODUCTION-SOURCE-EVIDENCE.json`。新修复后需新来源/新包，旧静态或安装范围不移为新包PASS。完整ZIP/PDF、干净VM及线上真实包链仍按现有验收边界，不冒充完成。
 
 云端已有权限只覆盖 `connectivity-test/20261019/*`，不覆盖 `/updates/`。正式源发布前，新包检查可能提示暂不可用，业务工作台仍可使用。正式发布顺序为先获批准、上传不可变安装包、核真实下载字节、最后发布签名频道；本轮不提前执行。
