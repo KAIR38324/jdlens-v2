@@ -21,7 +21,11 @@
 
 主仓ignored原件：`production-main-check-4a03c0cb-59e16cfd4a1f418ea032394da82e4483/`、`final-package-4a03c0cb-b542e6f393814ecb9e351afcca5c1c50/`、`production-offline-4a03c0cb-7f43aea713474fd6b8ec34b881548d1d/`；总链 `final-preview-chain-4a03c0cb-458020a2e1e74400b909d25ed2beea96/`，均在 `temp/windows-desktop-host-review/`。从check开始到sign/verify结束HEAD及clean保持，来源冻结已解除。
 
-用户已正常退出，安装前实际0 JDLens/0 listener31873；新版正真实覆盖owned c031 leaf。新的closed合成profile基线为 **208文件/24915725bytes**，完整合成Key明文0；不能拿旧184文件基线替代。安装结束后的payload、canary、注册项和profile比较仍待完成。云端实际只见connectivity-test/，Policy仍只HTTPS GET测试前缀；无正式对象/频道权限写入。
+用户已正常退出，安装前实际0 JDLens/0 listener31873；新版真实覆盖owned c031 leaf native0，32089FSW/0overflow、18进程及旧卸载器捕获，4外部canary与精确注册leaf保留。主持安装后4705payload全hash一致、0links/6fuses/策略正确，仅额外普通卸载器；新的closed合成profile **208文件/24915725bytes逐字节相同、完整合成Key明文0**，没有拿旧184文件基线替代。
+
+新安装版正常启动，实际总览窗口852036及主进程36664/直系31873 owner5608已核；安装EXE实际NotSigned。实际installed settings chunk30771bytes/SHA256 6a57b22d9a3e57331d10a658116e40215a982dfe217a45505f3dbfc82a471f77，真实请求的新版本/probe唯一正控、旧标记0，与封存新源逐字同。一次人工合成Key连接测试待回；不把静态chunk或进程启动当成解密接受。原件 `connection-contract-controlled-upgrade/20261021-023322-cc660159ab654b9e893651ecf6c7c82b/`。
+
+已开始将精确新Setup上传至香港桶私有 `updates/releases/2.0.0-alpha.0/`，上传任务初见6%/1进行中；尚未确认上传成功，不能刷新/关闭浏览器。公共Policy仍只HTTPS GET测试前缀，未开放正式目录或上传alpha频道。4个公开使用材料（SHA256SUMS/INSTALL.txt/LICENSE.txt/release.json）已在ignored本机目录准备；未包含本机索引、私钥、业务资料或整个源仓。
 
 ## 配置候选
 
