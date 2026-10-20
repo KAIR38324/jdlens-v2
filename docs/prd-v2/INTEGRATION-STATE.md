@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-21。当前阶段：**API-01错配已修到clean候选37ec8e4，独立复审中；c031旧包暂停发布。用户最新目标要求持续收尾到直接发布，按既定Windows预览/香港OSS范围推进，不再等待旧批次最终确认**。本页为恢复入口。权威仍为 PRD > 获批决策 > 冻结共享契约 > TRD > 实现；历史归档不能覆盖当前事实。
+更新：2026-10-21。当前阶段：**API-01错配经独立真实变异复审后已合main91e09d8；发布文案候选102fa3c待有限复审，随后组合门禁和新包。c031旧包暂停发布。用户最新目标要求持续收尾到直接发布，按既定Windows预览/香港OSS范围推进，不再等待旧批次最终确认**。本页为恢复入口。权威仍为 PRD > 获批决策 > 冻结共享契约 > TRD > 实现；历史归档不能覆盖当前事实。
 
 ## 1. 授权、结论与下一动作
 
@@ -36,7 +36,8 @@
 - 本次恢复收据 `temp/windows-desktop-host-review/connection-contract-resume-20261021.json`：main b8f0c52a73d543b7c7b70ed3560e43b946dd2580 / clean，70树，仅新连接修复树3文件进行中及原3历史dirty；其他树不动、contracts a289不变。当前交付暂停仍以本段为准。
 - 实际候选现为 **37ec8e4c8d51e2a2d824324358e60a85dbcf0db4 / clean**，前一fix提交c510a08，后为test配置，共5文件；正常命令lint0/typecheck0/test73文件711绿116.427秒，普通生产build0证据同生产/测试源码。Turbo dry实际390输入/58 API项且原dependsOn保持。`production_config_review`的新跟进一直pending_init、未执行；按用户节省模型额度要求中断撤销并明确STOP。改由显式gpt-6-luna/high、无全历史fork的 `connection_contract_review` 做同一有限复审及单常量撤回变异，独占该树临时变异权；root停止该树写入/测试，main只写运营记录。没有合并或新包。
 - 发布收尾计划 [2026-10-21-preview-publication.md](../plans/2026-10-21-preview-publication.md)。独立文案树 **C:/Users/KAIR/.codex/worktrees/windows-preview-publication/JDLENS-V2** / **codex/windows-preview-publication**，基点50321319f01439323675953937625304907b811e，root独占；71注册树，现仅准备固定下载/更新体验及真实公开联系方式说明，可与连接修复复审并行，不触碰其树。不改业务/契约/锁/版本；最终组合通过后才打包/发布。
-- 文案树已有10文件进行中（文档及唯一产品页docs/page.tsx），frozen install native0/lockChanged0。维护者GitHub API当前公开邮箱1972678321@qq.com、qq.com三MX已实际核；收据preview-contact-public-profile-20261021.json SHA256 baa8e5ff7cfd8ab67d36f2f0ca8693d5d4adb58a6e182d6e004676c7cc051b38。只采用已公开联系地址，不发测试邮件、不开新服务，不声称端到端投递已验。文案/包级门禁/独立核对尚未完成，下载链接为待发布的固定目标地址，不能声称已可下载。
+- 文案树现候选 **102fa3c4259f152effb5f5e17e1c8e3a8ecdc5cc / clean**，10文件（文档及唯一产品页docs/page.tsx），frozen install native0/lockChanged0；生产Web及依赖build0/84.363秒、lint0/typecheck0、原709测试workers2/min1全绿109.646秒，原预算/断言不变。门禁后仅校正文案两处“设置”为实际“帮助→检查更新”及UPDATES末段最新授权。`connection_contract_review`当前独占只读文案核对，root暂停该树写入；不重跑旧源码或大门禁。维护者GitHub API当前公开邮箱1972678321@qq.com、qq.com三MX已实际核；收据preview-contact-public-profile-20261021.json SHA256 baa8e5ff7cfd8ab67d36f2f0ca8693d5d4adb58a6e182d6e004676c7cc051b38。只采用已公开联系地址，不发测试邮件、不开新服务，不声称端到端投递已验。下载链接为待发布固定目标，不能声称已可下载。
+- 连接修复独立实际2绿→单常量撤回1红1绿（VALIDATION_SCHEMA）→原字节恢复2绿，native0/1/0、clean STOP。v2报告SHA256 61a2dd0f3f134ead741f3dcb0fef66674b29da168bac8de4f057afbb7a0b5f50；主持全文读日志/转录及24输入输出hash零异，有限源码复审接受并本地merge **91e09d850183c046dba489558f0c0a74d57c78d4**，first-parent仅5文件。详见[有限集成复审](../desktop/CONNECTION-TEST-INTEGRATION-REVIEW.md)；root check/新包/安装发布不随此结论自动PASS。收据connection-contract-review-accepted.json；71树合并前实核connection-review-before-merge-git.json仅文案10文件进行中及原3历史dirty。
 - 本轮恢复收据 `temp/windows-desktop-host-review/production-source-recovery-20261020.json`：main dbd4387/clean、68树/3历史dirty和contracts a289均核实。10-21再恢复收据 `production-source-resume-20261021.json`：main **689077bfea36c6a72124e24e4c263aa07453e20b** / clean、69树、仅新增配置树dirty及原3历史dirty；配置树随后提交ea114e1/clean，旧树不变。以下10-19证据继续作为已关闭基线，不重复其源码复审；新配置需新构建、验证和产物身份，不能把旧disabled包移作新包PASS。
 
 ### 香港 OSS 测试源实链通过；正式源尚未启用
@@ -59,8 +60,8 @@
 
 | 树（均 C:/Users/KAIR/.codex/worktrees/ 下 JDLENS-V2） | branch / 最后核HEAD | owner / 当前状态 |
 | --- | --- | --- |
-| windows-preview-publication | codex/windows-preview-publication / 50321319f01439323675953937625304907b811e | root独占文案/支持/下载说明进行中；不改业务/契约/依赖 |
-| windows-connection-contract | codex/windows-connection-contract / 37ec8e4c8d51e2a2d824324358e60a85dbcf0db4 | clean候选；production_config_review独占有限变异复审中，root停止写入；5文件，不改contracts/backend |
+| windows-preview-publication | codex/windows-preview-publication / 102fa3c4259f152effb5f5e17e1c8e3a8ecdc5cc | clean候选；connection_contract_review只读文案复审中，root暂停写入；不改业务/契约/依赖 |
+| windows-connection-contract | codex/windows-connection-contract / 37ec8e4c8d51e2a2d824324358e60a85dbcf0db4 | clean STOP；有限独立变异及24绑定核验已接受，已合main91e09d8；组合门禁待做 |
 | windows-update-production | codex/windows-update-production / ea114e162d477007babc4ac8d6d203d50a119e50 | clean STOP；有限配置已独立审合main；新c031包已验保留但因连接测试阻断暂停发布，旧树不复用 |
 | windows-desktop-updates | codex/windows-desktop-updates / 3e3f3af8361f2225b7037696ee612919162d0c3e | clean STOP/写权交回root；生产944d4a7，后续仅两个无执行模式前置和docs；46源主持hash核0 |
 | windows-update-release | codex/windows-update-release / 47a7fb983570acae2056e957175135ffe093c063 | clean STOP，独立复验及主持hash核已关闭，已审合main |
