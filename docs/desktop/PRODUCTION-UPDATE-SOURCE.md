@@ -46,12 +46,39 @@
 - `temp/production-config-build-first-b9c5eea663cb4535b5be82bf1ad3df77/`：build、同50测试、2契约测试。
 - `temp/production-config-verification.json`：实际配置及编译核验、每份门禁日志 SHA256；主持已逐份重算匹配。
 
-## 尚需完成
+## 独立配置结论
 
 独立复审为0 Critical/Important/Minor；生产解析及实际编译AST逐字段一致，私钥/备份只检查ACL元数据；旧OSS测试签名正控有效，生产根及改为production keyId均拒绝为 `UPDATE_SIGNATURE`，仅频道反例为 `UPDATE_MANIFEST`。主持全文核报告/测具，20输入绑定及4输出SHA256零异，接受本次**有限配置 PASS / REVIEWED**，不等于软件发布或安装验收。
 
 独立报告 `C:/Users/KAIR/AppData/Local/Temp/JDLens-production-config-review-86fbef40a0244ed08aaa94d17547981a/REPORT.md`，SHA256 `474186ddaa9f6f53a3a3cc19aa594e20f091f59e05fd0a07235032cfa07e25a7`；主持收据 `temp/windows-desktop-host-review/production-config-review-accepted.json`。
 
-真实 main 检查、新默认 fresh 安装包、同一冻结 HEAD 的离线 prepare/sign、最终候选受控覆盖安装与资料/Key 实际保留验证尚未完成。本轮不能沿用旧 disabled 包的静态或安装 PASS。
+## 新主线、默认包与离线签名
+
+实际冻结来源 `c0315c136e5e79f94f7448c741dded8586545666`，从整仓检查到 prepare/sign 完成始终 clean，contracts 未变。只接入固定配置，其他非文档文件与已验 b14 逐字相同；不重复旧246浏览器矩阵。
+
+| 阶段 | 真实结果 |
+| --- | --- |
+| `pnpm run check` | native0 /545.841秒；lint/typecheck/test/contract/build 10/18/19/11/9成功，五phase缓存全0；Web709、desktop50、API168 |
+| 默认 `pnpm run desktop:package` | native0 /321.651秒；非 --built/--staged，真实static smoke0，fresh-default/sourceClean=true |
+| 静态及复制封存 | 4705普通文件全hash /0链接、6fuses、6项ASAR闭集、编译长期公钥与固定源一致；合成Key和有限完整PEM扫描0 |
+| 生产离线CLI prepare/sign/verify | 原生0/0/0；实际长期私钥签名、公钥认证及文件字节绑定；篡改签名拒绝，同版本不触发升级 |
+
+新 Setup `JDLens-2.0.0-alpha.0-x64-Setup.exe`：128232658 bytes，SHA256 `8a35926a838fcd40367edb44d2a647d21af97387a693beb7ba27a1f185098060`。ASAR 681873 bytes，SHA256 `c39b31ecbf894632e3c5ac7df1096718a3e68011b18aec7f07da67fdf3b30e35`。Setup及程序通过Windows实际查询均为 **NotSigned**；Ed25519来源认证不等于Windows发布者认证。DEP0190原警告保留，未据builder signing日志声称签名成功。
+
+逐hash核对封存副本 `C:/Users/KAIR/AppData/Local/Temp/JDLens-production-updates-c0315c13-sBHZQY/`；这是本地校验副本，不声称同用户不可修改或密码学不可变。
+
+离线发布目录 `C:/Users/KAIR/.jdlens-release/prepared/alpha0-c0315c13-cb34df20291741c2abc2f6d005baddf1/`，含真实EXE、签名alpha频道和上传顺序清单。sequence=1；有效期 `2026-10-20T16:28:26.933Z` 至 `2026-11-03T16:28:26.933Z`，超过有效期需重新准备批准的清单。实际签名信封728 bytes / SHA256 `ef1207fe0740cd602da2336b5aa2f2f0f92e6d5254854472c504c83c524708f5`；翻转签名返回 `UPDATE_SIGNATURE`，当前alpha.0作为已安装版本返回 `UPDATE_VERSION`，下次在线更新须高于alpha.0。
+
+主仓 ignored 原件：
+
+- `temp/windows-desktop-host-review/production-main-check-c0315c13-d628568607004c75a11966a22c66c010/`：真实check原始日志/原生码/首尾HEAD。
+- `temp/windows-desktop-host-review/final-package-c0315c13-8546f535f8894849b10ce3d3840c06b6/`：默认package原始日志、静态报告、实际签名状态。
+- `temp/windows-desktop-host-review/production-offline-c0315c13-cb34df20291741c2abc2f6d005baddf1/`：CLI prepare/sign原件、纯协议正负验及复制EXE逐hash。
+
+到此只接受本轮新配置、主线门禁和本地静态/离线签名范围；没有执行EXE、在线实际包下载或安装接受。来源冻结已解除，可以提交运营记录。
+
+## 接着受控覆盖安装
+
+既有测试leaf与revision3合成profile ownership、原ACL、停止状态已核；旧安装最长225，无长路径缓存，不清理用户资料。下一步先即时重核进程/31873、登记和ACL，再快照合成profile，使用同一新EXE覆盖安装并逐文件验证新程序及资料保留；Key真实重启解密、界面资料/备份/PDF仍需精简人工观察。不能沿用旧 disabled 包的安装 PASS。
 
 云端已有权限只覆盖 `connectivity-test/20261019/*`，不覆盖 `/updates/`。正式源发布前，新包检查可能提示暂不可用，业务工作台仍可使用。正式发布顺序为先获批准、上传不可变安装包、核真实下载字节、最后发布签名频道；本轮不提前执行。

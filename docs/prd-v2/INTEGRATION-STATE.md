@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-21。当前阶段：**正式源配置已独立审合main，准备真实整仓门禁、新默认包和离线签名；正式发布及push仍待确认**。本页为恢复入口。权威仍为 PRD > 获批决策 > 冻结共享契约 > TRD > 实现；历史归档不能覆盖当前事实。
+更新：2026-10-21。当前阶段：**新配置整仓门禁、默认fresh包及长期密钥离线签名已通过，接着受控覆盖安装；正式发布及push仍待确认**。本页为恢复入口。权威仍为 PRD > 获批决策 > 冻结共享契约 > TRD > 实现；历史归档不能覆盖当前事实。
 
 ## 1. 授权、结论与下一动作
 
@@ -17,7 +17,10 @@
 - 长期Ed25519身份已由已审CLI生成：keyId `jdlens-production-20261020`，公开PEM SHA256 `89e48ed752ba75cee2a2e12eb204dbe8eee4bb87153e0beea4a4fb346dc3dd23`。私钥只在Git外 `C:/Users/KAIR/.jdlens-release/production-20261020/`；私钥/DPAPI备份ACL均仅当前Windows用户和SYSTEM、无继承，实际内存恢复逐字节相同，不打印私钥、不生成恢复明文。DPAPI CurrentUser只作本机保护，不是跨机灾难恢复。非秘密收据 `temp/windows-desktop-host-review/production-key-metadata-20261020.json`。
 - 功能候选 **ea114e162d477007babc4ac8d6d203d50a119e50** / clean，只改配置到香港桶 `/updates/`、频道alpha和上述公钥。配置SHA256 `236c9be143b70ead767679cecb914cec2541b62c3018a97c1f0e3db0701e47dd`；实际parseConfig、main/bootstrap编译值、app-update.yml无feed覆写均核实。desktop lint/typecheck/build/test50/test:contract2均native0。首次test遗漏新树CLI所需dist构建而native1，原红保留；build后同50测试绿，未改源码/测试。两次原始门禁目录及逐log hash见 [正式源准备记录](../desktop/PRODUCTION-UPDATE-SOURCE.md)。
 - 只读 `production_config_review` 已STOP：0 Critical/Important/Minor，实际编译配置AST逐字段一致，原OSS测试签名正控有效，生产根拒绝/改production keyId仍UPDATE_SIGNATURE、仅频道反例UPDATE_MANIFEST。主持全文核报告/脚本及20输入绑定、4输出hash零异，有限配置 **PASS / REVIEWED**，本地合并 **b082dd50e412a65e7932ba9b9b3d8b959d57d6fe**。收据 `temp/windows-desktop-host-review/production-config-review-accepted.json`；独立报告SHA256 `474186ddaa9f6f53a3a3cc19aa594e20f091f59e05fd0a07235032cfa07e25a7`。该review不代替安装、正式源或发布验收。
-- 当前main配置enabled=true，固定根/alpha；云端 `/updates/` 无新对象/公开授权。接着真实main check/fresh包/离线prepare-sign；本次运营记录提交后冻结实际干净HEAD到sign结束，不提交状态破坏来源链。正式文件仍未生成/上传。
+- 当前main配置enabled=true，固定根/alpha；本轮没有向云端 `/updates/` 上传对象或开放权限。精确冻结源 **c0315c136e5e79f94f7448c741dded8586545666** / clean：真实 `pnpm run check` native0 /545.841秒，五phase 10/18/19/11/9成功、缓存全0，Web709/desktop50/API168；默认fresh package native0 /321.651秒及实际static smoke0。没有重跑不受配置变更影响的旧246浏览器矩阵。
+- 新包 **128232658 bytes / SHA256 8a35926a838fcd40367edb44d2a647d21af97387a693beb7ba27a1f185098060**；新ASAR681873 bytes /c39b31ecbf894632e3c5ac7df1096718a3e68011b18aec7f07da67fdf3b30e35，4705普通文件/0链接、6fuses、精确6项ASAR、实际嵌入固定长期公钥均核；完整合成Key UTF8/16LE和有限完整PEM扫描均0。Setup/程序实际NotSigned，不把Ed25519频道签名当Windows签名。逐hash封存副本 **C:/Users/KAIR/AppData/Local/Temp/JDLens-production-updates-c0315c13-sBHZQY/**，不声称密码学不可变。
+- 同一冻结HEAD的生产CLI prepare0/sign0/实际协议verify0，长期keyId、alpha、sequence1，离线文件 **C:/Users/KAIR/.jdlens-release/prepared/alpha0-c0315c13-cb34df20291741c2abc2f6d005baddf1/**。有效期2026-10-20T16:28:26.933Z至2026-11-03T16:28:26.933Z；实际签名翻转拒绝UPDATE_SIGNATURE，同alpha.0客户端不触发升级UPDATE_VERSION，未来须更高alpha.N。本地新包/离线范围接受，不等于在线下载、安装或发布PASS。所有prepare/sign结束时仍c031/clean，**来源冻结周期已解除**，可以补运营记录。具体原件路径见准备报告；无网络/上传/EXE执行。
+- 下一步只运行新候选对既有owned b264安装leaf的受控覆盖：已核profile ownership revision3普通目录、程序ACL精确恢复、旧程序关闭/31873空闲；旧安装4703普通文件、runtime闭集、最长225/无>=256/无.next/cache。已准备并全文差异复核现有控制脚本的新身份常量，先重新核进程、登记/ACL、即时profile快照再执行；真正Key解密、资料界面/备份/PDF仍需精简人工观察，不把静态证据替代它。
 - 本轮恢复收据 `temp/windows-desktop-host-review/production-source-recovery-20261020.json`：main dbd4387/clean、68树/3历史dirty和contracts a289均核实。10-21再恢复收据 `production-source-resume-20261021.json`：main **689077bfea36c6a72124e24e4c263aa07453e20b** / clean、69树、仅新增配置树dirty及原3历史dirty；配置树随后提交ea114e1/clean，旧树不变。以下10-19证据继续作为已关闭基线，不重复其源码复审；新配置需新构建、验证和产物身份，不能把旧disabled包移作新包PASS。
 
 ### 香港 OSS 测试源实链通过；正式源尚未启用
@@ -33,7 +36,7 @@
 
 ## 2. Git 与职责
 
-- 固定主仓 C:/Users/KAIR/Desktop/JDLENS-V2，最新已核本地合并 main=b082dd50e412a65e7932ba9b9b3d8b959d57d6fe / clean（另见当前执行段），非文档diff仅新 `apps/desktop/update-config.json`；本次文档提交 HEAD 从实际 Git 读取，不猜测或循环回写自引用 SHA。恢复仍须全文读 AGENTS/本页、核 main/branch-vv/全部 worktree HEAD/status，再行动。
+- 固定主仓 C:/Users/KAIR/Desktop/JDLENS-V2，最新已验包源 main=c0315c136e5e79f94f7448c741dded8586545666 / clean（另见当前执行段），非文档diff仅新 `apps/desktop/update-config.json`；本次文档提交 HEAD 从实际 Git 读取，不猜测或循环回写自引用 SHA。69树收据 production-source-integrated-git.json / production-other-worktrees-verified.json 核67其他树与3历史dirty零异。恢复仍须全文读 AGENTS/本页、核 main/branch-vv/全部 worktree HEAD/status，再行动。
 - 冻结 contracts tree 恒为 a289d77a3dae28e11ba0c3f4c4360fe66dbdf728；无 CCR 不得改。业务存储仍 Dexie/IndexedDB，后端无状态，不增第二真值或服务器业务库，不因桌面壳改成 SQLite。
 - origin 私人仓库 https://github.com/KAIR38324/jdlens-v2.git；本次 fetch/ls-remote 已核 b415a1d 为 main 祖先、0落后/134领先；仅 refs/heads/main 普通快进、push.followTags=false，push native0，远端 ls-remote 与 7a0bb1427313bc59d16280f1397da48db210c17e 一致。独立路径级核134提交/189路径，contracts不变、proof16fb非祖先、无禁入路径；没有 tag/Release/部署/制品上传。新增 workflow 仅手动 workflow_dispatch，无 push 自动发布；本次未触发。同步记录的最终远端核验另存 ignored 收据。
 - 当前注册69树；此前同步的68树逐树核验及67其他树与3历史 dirty 不变已完成，收据 temp/windows-desktop-host-review/pre-github-sync-git.json。新配置树及只读review状态见当前执行段，其他历史作者/复审 STOP、写权交回 root。不得擅自 reset/stash/clean/delete 历史树；不读/参考旧 JDLENS。feature owner 不写 main/STATE、不自判 PASS 或 merge。
@@ -54,7 +57,7 @@
 
 三历史dirty保持原样：pre-uat-qa e6020c954af4df500448e18844ba67592f888c86 的两tracked（pre-uat-local-privacy.spec.ts/PRE-UAT-QA-1-Delivery-Report.md）；rs3-review detached341dac080d2168ba86b542904827719c5a9ae87c 的 untracked rs3-review-pdf-parity.test.ts；uat-a01-review detached56da57fab2a618825e009f084a2af614d44368c2 的两untracked uat-a01-host-probe.mts/uat-a01-jd-page-probe.mts。其余历史作者/复审树不擅自复用。
 
-## 3. 最终主线与实际默认包
+## 3. 此前主线与 disabled 默认包（历史基线）
 
 源 b14ec5681130d3cdef807f4905476dc9b7c297b4，产品 2.0.0-alpha.0，Node24.19.0/pnpm10.5.2。完整门禁原件目录 temp/windows-desktop-host-review/final-main-updates-b14ec568-37689a708f494160920bfcc74600247e/：
 
@@ -97,7 +100,7 @@
 - b264不可变中间Setup `C:/Users/KAIR/AppData/Local/Temp/JDLens-candidate-b264061-fGUFoE/JDLens-2.0.0-alpha.0-x64-Setup.exe`，128133111bytes，SHA256 `a4a49f41cbed11e4f12f6fc0fc7e11e0abb17d67fa629ead6af0843859c78ad4`，Setup/EXE NotSigned。默认fresh package0/344.07秒，24附件+receipt共25hash核0；4627payload+3metadata=4630/115组件/0links，最长原安装目标225。不是最终含updater包。
 - 真b264-over-9f NSIS已native0，四外部canary全hash保留、内部正常删除；32061FSW/0overflow、17process含精确leaf旧卸载器。真正安装全4630集合/hash/0links/6fuses/ASAR再验0；profile升级前后144文件/16914371bytes逐字同，完整合成Key UTF8/16LE明文0。
 - 原样b264真实拒写program ACL下，旧向导/Provider保留，创建母版 `5b80684f-38f3-4c58-9f38-0f0143bfa3b7`，编辑头衔已保存revision2，CSP原红不再出现。ZIP实际3405bytes/SHA256 `cf3b37e5426499eb8c01991e050d0aab518c28c78db0403341c75fc0fd3b2671`，用户手动SaveAs；非作者12成员/11集合/全部checksum/schema/依赖/三篡改控制绿，主持完整合成Key解压扫描0。原样坏hash ZIP明确拒写确认；额外成员曾输错测具名，不算产品红/闭集通过。
-- **CU按用户指令后置；此前物理 Esc 后未再调用。** 程序原SDDL已精确恢复，`temp/windows-desktop-host-review/installed-ui-context.json` 的programAclRestricted=false，activeAclBackup为installed-b264-original-acl.sddl。实际安装leaf：`C:/Users/KAIR/AppData/Local/Temp/JDLens-installed-a2a9786479f246db832e2b1042c06cfc/中文 安装/JDLens`。原样app最后仍在运行，未强停，后续任何安装先核owned PID/31873。
+- **CU按用户指令后置；此前物理 Esc 后未再调用。** 程序原SDDL已精确恢复，`temp/windows-desktop-host-review/installed-ui-context.json` 的programAclRestricted=false，activeAclBackup为installed-b264-original-acl.sddl。实际安装leaf：`C:/Users/KAIR/AppData/Local/Temp/JDLens-installed-a2a9786479f246db832e2b1042c06cfc/中文 安装/JDLens`。10-21新批开始实际已无JDLens进程/31873监听；不依旧PID行动，任何安装仍先即时重核。
 - 活动profile为普通 `C:/Users/KAIR/AppData/Roaming/JDLens`，本轮开始前不存在、ownership标识合成；isolationRevision3，**不是junction，不能当link删除**。Codex宿主虚拟化realpath可映射LocalCache/Roaming，不能靠字符串不等误判/乱清理。旧自建junction target完整保留在ignored synthetic-profile；禁止读/替换真实用户目录。ctx.syntheticKey是仅测试标记，不打印/提交。
 - 仍NOT RUN：合法2.0/2.1 ZIP实际恢复/往返、新独立自定义版本和母版不变、真正多页A4/Letter PDF、安装后Key真实重启解密/恢复、原样外链取消/键盘缩放、最终含updater安装升级及真NSIS。真实无Node干净VM/Windows新用户、真实付费Provider、云CI、公开下载链路/真实国内CDN也未验。保持源码/合成/实际安装分层，不移旧PASS。
 - 历史A08曾旧siblings被清理原因未知，正确注册受控后未复现；A11原包cache291长路径卸载native2→仅66生成cache保全移出→同包native0直接因果已修。旧R02 LevelDB junction profile失败根因未知，新普通profile原样可用；不因此迁SQLite。不要重新开启已关闭源码审查，保留历史红。
