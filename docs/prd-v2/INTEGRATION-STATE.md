@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-21。当前阶段：**4a03c0cb全仓/fresh/离线签名0，真实NSIS覆盖0；安装4705文件及208文件合成profile逐字一致，工作台窗口/服务已核。新128MB包正在香港私有目录上传，频道/公共读未上线；一次人工合成Key连接结果待回。c031旧包不得发布。按最新goal持续推进直接发布**。本页为恢复入口。权威仍为 PRD > 获批决策 > 冻结共享契约 > TRD > 实现；历史归档不能覆盖当前事实。
+更新：2026-10-21。当前阶段：**4a03c0cb全仓/fresh/离线签名0，真实NSIS覆盖0；4705安装文件及208文件合成profile一致，实际已安装旧Key连接请求已抵达预期SECURITY_ENDPOINT_BLOCKED，旧版本错配已闭。新128MB包正在香港私有目录上传，频道/公共读未上线。c031旧包不得发布。按最新goal持续推进直接发布**。本页为恢复入口。权威仍为 PRD > 获批决策 > 冻结共享契约 > TRD > 实现；历史归档不能覆盖当前事实。
 
 ## 1. 授权、结论与下一动作
 
@@ -43,6 +43,7 @@
 - 新4a03Setup真实覆盖c031 native0，2026-10-20T18:33:25.2573507Z至18:36:39.800531Z；32089FSW/0overflow、18进程、旧卸载器CAPTURED，4外部canary/精确注册leaf均保留。原件connection-contract-controlled-upgrade/20261021-023322-cc660159ab654b9e893651ecf6c7c82b/，native session48779已结束，不重启。runner身份常量hash a104b91551b575324409dc131c367ef1573dceb17c48c1df8f22615b23c3d2cb、PS parse0，未改Setup。
 - 主持安装后独立全量核：4705payload全部hash等于封存新源，0links/6fuses/策略正确，仅额外普通卸载器167208bytes；closed普通合成profile **208文件/24915725bytes逐字节相同、完整Key明文0**。installed-static.json在上述attempt，ctx已仅在比较成功后更新currentSource=4a03及Setup bb722fdb…；程序ACL保持原样，不删真实用户资料。实际已安装前端settings chunk30771bytes/SHA256 6a57b22d9a3e57331d10a658116e40215a982dfe217a45505f3dbfc82a471f77，真实请求内新版本/probe正控唯一、旧标记0，与封存chunk逐字同；compiled-settings-request.json不冒充UI或Key解密。
 - 正常sky.launch_app启动后实际窗口852036/“总览 — JDLens — JDLens · 2.0.0-alpha.0”，仅启动/窗口inventory两个CU调用、未做全矩阵；进程36664及31873 owner5608为其直系utility child，真实安装EXE仍NotSigned，startup.json已存。一次人工问题已异步请求：原合成配置点测试连接，回传文字/错误码以核实际Key读取和请求；尚未回复，不据进程/掩码/静态chunk单独宣称Key解密接受。
+- 上述人工问题已由root完成实际小范围CU替代，已告知用户无需重做：初次无截图的索引点击报coordinate input geometry is unavailable，刷新截图支持的观察后一次恢复成功；真实总览仍见原母版ID/名称及原合成配置。导航AI设置，原Key掩码末4 b3e4、https://127.0.0.1:9/v1及synthetic-model保留；仅点一次原配置“连接测试”，实际返回 **SECURITY_ENDPOINT_BLOCKED / requestId 4eea9c6f-a0cd-43af-af55-4a7a51b70fa3**，旧VALIDATION_SCHEMA和SECRET_*均未出现。真实Key读取/请求链已越过旧版本拒绝，回环端点按预期被挡；不声称真实Provider认证或付费调用成功。ui-settings-before-test.txt、ui-connection-test-result.txt、ui-connection-test-receipt.json保存于新attempt；未扩展完整CU矩阵。
 - Playwright控制台显示原仅connectivity-test/、原Policy仍只有该测试前缀的HTTPS GET。新正式Setup source hash再次核bb722fdb…，在指定updates/releases/2.0.0-alpha.0/、Object ACL私有、外网域名下触发实际上传；当前任务1/上传中1/6%，不能刷新或关闭此浏览器（会取消任务）。固定session jdlens-oss-readonly、独立Temp profile如前，当前在object/upload?path=。未写公共Policy或上传频道；不要把任务触发当作上传完成。公开4个小文件在ignored public-preview-extras-4a03c0cb/，local-upload-index.json只作本机索引不得上传。
 - 已复用自建Playwright profile重开原jdlens-oss-readonly session，实际OSS控制台登录仍保留；仅只读恢复，未上传或改权限。新进程pid38084仅本次观测，不据旧pid操作，不导出Cookie。
 - 本轮恢复收据 `temp/windows-desktop-host-review/production-source-recovery-20261020.json`：main dbd4387/clean、68树/3历史dirty和contracts a289均核实。10-21再恢复收据 `production-source-resume-20261021.json`：main **689077bfea36c6a72124e24e4c263aa07453e20b** / clean、69树、仅新增配置树dirty及原3历史dirty；配置树随后提交ea114e1/clean，旧树不变。以下10-19证据继续作为已关闭基线，不重复其源码复审；新配置需新构建、验证和产物身份，不能把旧disabled包移作新包PASS。

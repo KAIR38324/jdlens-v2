@@ -1,6 +1,6 @@
 # 正式更新源与候选包准备
 
-2026-10-21。**c031旧候选的连接测试错配已修复并独立审合；新来源4a03c0cb已完成全仓门禁、fresh包与离线签名，真实覆盖安装进行中。旧c031包和签名仍仅作历史证据，不得上传。** 香港测试源的实链范围见 [OSS 测试记录](OSS-UPDATE-SOURCE.md)，本轮不重复已经关闭的 updater 实现复审。
+2026-10-21。**新来源4a03c0cb已完成全仓、fresh包、离线签名、真实覆盖与资料保留；实际已安装Key连接请求到达预期端点安全拒绝，旧版本错配关闭。私有上传进行中，尚未正式分发。旧c031包和签名仅作历史证据，不得上传。** 香港测试源的实链范围见 [OSS 测试记录](OSS-UPDATE-SOURCE.md)，本轮不重复已经关闭的 updater 实现复审。
 
 用户已授权长期签名身份、正式源构建配置、新候选包及受控升级验证。10-21最新goal进一步要求“一直开发到直接发布”：按既定Windows11 x64未签名预览及香港OSS范围完成验收后推进必要Git同步、正式制品/频道发布，替代旧的最终确认等待；保持源仓私有、不购买服务或调用付费Provider。**当前仍没有正式发布，也没有把云端 `/updates/` 开放下载；c031旧包不得上传。**
 
@@ -23,7 +23,9 @@
 
 用户已正常退出，安装前实际0 JDLens/0 listener31873；新版真实覆盖owned c031 leaf native0，32089FSW/0overflow、18进程及旧卸载器捕获，4外部canary与精确注册leaf保留。主持安装后4705payload全hash一致、0links/6fuses/策略正确，仅额外普通卸载器；新的closed合成profile **208文件/24915725bytes逐字节相同、完整合成Key明文0**，没有拿旧184文件基线替代。
 
-新安装版正常启动，实际总览窗口852036及主进程36664/直系31873 owner5608已核；安装EXE实际NotSigned。实际installed settings chunk30771bytes/SHA256 6a57b22d9a3e57331d10a658116e40215a982dfe217a45505f3dbfc82a471f77，真实请求的新版本/probe唯一正控、旧标记0，与封存新源逐字同。一次人工合成Key连接测试待回；不把静态chunk或进程启动当成解密接受。原件 `connection-contract-controlled-upgrade/20261021-023322-cc660159ab654b9e893651ecf6c7c82b/`。
+新安装版正常启动，实际总览窗口852036及主进程36664/直系31873 owner5608已核；安装EXE实际NotSigned。实际installed settings chunk30771bytes/SHA256 6a57b22d9a3e57331d10a658116e40215a982dfe217a45505f3dbfc82a471f77，真实请求的新版本/probe唯一正控、旧标记0，与封存新源逐字同。
+
+人工问题已由root完成最小必要实际CU替代，用户无需重做：原母版、合成配置、掩码末4 b3e4均在；仅点一次原连接测试，真实返回 **SECURITY_ENDPOINT_BLOCKED / requestId 4eea9c6f-a0cd-43af-af55-4a7a51b70fa3**，无旧VALIDATION_SCHEMA或SECRET_*。已安装程序的受保护Key读取和实际请求已越过旧版本拒绝，回环地址按预期被安全守门阻断，不冒充真实Provider认证/付费成功或完整CU矩阵。首个text-only索引点击缺geometry，刷新截图观察后恢复成功，原失败不抹去。原件 `connection-contract-controlled-upgrade/20261021-023322-cc660159ab654b9e893651ecf6c7c82b/` 的ui-*与startup/installed-static/compiled-settings-request。
 
 已开始将精确新Setup上传至香港桶私有 `updates/releases/2.0.0-alpha.0/`，上传任务初见6%/1进行中；尚未确认上传成功，不能刷新/关闭浏览器。公共Policy仍只HTTPS GET测试前缀，未开放正式目录或上传alpha频道。4个公开使用材料（SHA256SUMS/INSTALL.txt/LICENSE.txt/release.json）已在ignored本机目录准备；未包含本机索引、私钥、业务资料或整个源仓。
 
