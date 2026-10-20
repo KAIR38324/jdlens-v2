@@ -28,7 +28,10 @@
 - 用户真实测试返回 `VALIDATION_SCHEMA`、requestId `e1da02ca-8c86-4d41-97cd-ac30b9d3be03`。前端 `connection-test.ts` 发送 `settings-connection-test-v1`，实际后端 `Api01Service.validateRequest` 仅接受 `2.0.0-prompt.1`；其他AI功能已用后者。本次HTTP到达服务器前请求头会解析受保护Key，未见SECRET_*，但不冒充真实Provider成功；测试端点/模型仍为刻意不可用的合成输入。
 - 不能将该错误简单视为测试Key无效或忽略后正式发布。**c031包及其离线签名保留作证据，暂停作为发布候选；不得上传其EXE或alpha清单。** 长期根/OSS已关闭测试及配置有限review不重开；不改冻结contracts或放松后端版本校验。
 - 新树 **C:/Users/KAIR/.codex/worktrees/windows-connection-contract/JDLENS-V2** / **codex/windows-connection-contract**，基点 **e989a253ac65d9d116e497f78953785d8b99ed46**，root独占；70注册树，旧69树/3历史dirty不动。计划 [2026-10-21-connection-test-contract-fix.md](../plans/2026-10-21-connection-test-contract-fix.md)。按systematic-debugging/TDD先真实后端红再最小修复、独立复审、本地集成和新包；不凭mock契约接受掩盖业务版本拒绝。
-- 用户已被告知暂不重复点测试，并请求正常退出当前测试窗口以供后续覆盖；回复及实际进程/端口均须重核。不擅自强杀或删profile。首次显示修正属测试启动方法，尚无产品源改动。
+- 用户已回复“已正常退出”；2026-10-20T17:26:08.7956654Z实际0 JDLens.exe/0 listener31873，安装前仍须即时重核。不擅自强杀或删profile。首次显示修正属测试启动方法，不改产品启动源码。
+- 真实前端函数/生成client/实际Fastify+API-01版本校验的新增2回归：旧标记正控真实VALIDATION_SCHEMA红，未知标记反控绿；只将前端标记对齐2.0.0-prompt.1后，实际后端2项及设置/Key相关共28绿。旧隐私wire断言仅同步预期版本，原exact keys/无业务正文断言均保留。功能树仍未提交，不能视为交付。
+- 默认并发全量先因旧隐私预期1红，更新唯一版本预期后另次708绿/3失败（新回归5秒、旧Key测试hook10秒、旧application视图等待）；保留原日志。未改断言/时限/重试，同源maxWorkers=2/minWorkers=1实际73文件/711全绿（127.029秒），普通生产Web build native0/115.445秒。当前lint/typecheck均native0。据此仅补必要测试并发设置及实际后端源码的Turbo缓存输入，再完成正常命令门禁和独立复审，不放松产品校验。原件在功能树ignored temp/connection-contract-review*及temp/connection-contract-bounded/。
+- 本次恢复收据 `temp/windows-desktop-host-review/connection-contract-resume-20261021.json`：main b8f0c52a73d543b7c7b70ed3560e43b946dd2580 / clean，70树，仅新连接修复树3文件进行中及原3历史dirty；其他树不动、contracts a289不变。当前交付暂停仍以本段为准。
 - 本轮恢复收据 `temp/windows-desktop-host-review/production-source-recovery-20261020.json`：main dbd4387/clean、68树/3历史dirty和contracts a289均核实。10-21再恢复收据 `production-source-resume-20261021.json`：main **689077bfea36c6a72124e24e4c263aa07453e20b** / clean、69树、仅新增配置树dirty及原3历史dirty；配置树随后提交ea114e1/clean，旧树不变。以下10-19证据继续作为已关闭基线，不重复其源码复审；新配置需新构建、验证和产物身份，不能把旧disabled包移作新包PASS。
 
 ### 香港 OSS 测试源实链通过；正式源尚未启用
@@ -44,10 +47,10 @@
 
 ## 2. Git 与职责
 
-- 固定主仓 C:/Users/KAIR/Desktop/JDLENS-V2，最新已验包源 main=c0315c136e5e79f94f7448c741dded8586545666 / clean（另见当前执行段），非文档diff仅新 `apps/desktop/update-config.json`；本次文档提交 HEAD 从实际 Git 读取，不猜测或循环回写自引用 SHA。69树收据 production-source-integrated-git.json / production-other-worktrees-verified.json 核67其他树与3历史dirty零异。恢复仍须全文读 AGENTS/本页、核 main/branch-vv/全部 worktree HEAD/status，再行动。
+- 固定主仓 C:/Users/KAIR/Desktop/JDLENS-V2，恢复时main b8f0c52a73d543b7c7b70ed3560e43b946dd2580 / clean；最新已验包源c0315c136e5e79f94f7448c741dded8586545666已因新发现API-01错配暂停发布。连接修复尚在独立树进行中。文档提交HEAD从实际Git读取，不猜测或循环回写自引用SHA。当前70树及历史dirty核验见connection-contract-resume-20261021.json；旧69树收据为历史基线。恢复仍须全文读AGENTS/本页、核main/branch-vv/全部worktree HEAD/status，再行动。
 - 冻结 contracts tree 恒为 a289d77a3dae28e11ba0c3f4c4360fe66dbdf728；无 CCR 不得改。业务存储仍 Dexie/IndexedDB，后端无状态，不增第二真值或服务器业务库，不因桌面壳改成 SQLite。
 - origin 私人仓库 https://github.com/KAIR38324/jdlens-v2.git；本次 fetch/ls-remote 已核 b415a1d 为 main 祖先、0落后/134领先；仅 refs/heads/main 普通快进、push.followTags=false，push native0，远端 ls-remote 与 7a0bb1427313bc59d16280f1397da48db210c17e 一致。独立路径级核134提交/189路径，contracts不变、proof16fb非祖先、无禁入路径；没有 tag/Release/部署/制品上传。新增 workflow 仅手动 workflow_dispatch，无 push 自动发布；本次未触发。同步记录的最终远端核验另存 ignored 收据。
-- 当前注册69树；此前同步的68树逐树核验及67其他树与3历史 dirty 不变已完成，收据 temp/windows-desktop-host-review/pre-github-sync-git.json。新配置树及只读review状态见当前执行段，其他历史作者/复审 STOP、写权交回 root。不得擅自 reset/stash/clean/delete 历史树；不读/参考旧 JDLENS。feature owner 不写 main/STATE、不自判 PASS 或 merge。
+- 当前注册70树；此前同步68树及后续69树核验收据均为历史基线，当前新连接修复树进行中、配置树clean STOP及3历史dirty如上，其他历史作者/复审STOP、写权交回root。不得擅自reset/stash/clean/delete历史树；不读/参考旧JDLENS。feature owner不写main/STATE、不自判PASS或merge。
 
 | 树（均 C:/Users/KAIR/.codex/worktrees/ 下 JDLENS-V2） | branch / 最后核HEAD | owner / 当前状态 |
 | --- | --- | --- |
