@@ -3,7 +3,7 @@
 用户最新目标要求持续开发到直接发布，减少额度与CU开销；本计划接续连接测试修复，不重开已关闭的更新、安全、SSE或分页审查。产品范围保持2.0.0-alpha.0 / Windows11 x64未签名预览，源仓private，不购买服务或调用付费Provider。
 
 1. 接受37ec8e4有限独立复审及真实单常量撤回反例，主持核原件后本地集成。旧c031包永不上传。
-2. 在root独占的收尾写域修正文案：apps/web/app/docs/page.tsx、README.md、SECURITY.md、CHANGELOG.md，以及docs/desktop/README.md、QUICKSTART.md、KNOWN-LIMITATIONS.md、UPGRADE-RECOVERY.md、UPDATES.md、RELEASE-CHECKLIST.md。只更新下载、当前更新体验、支持与验收边界，不改路由/业务/契约/依赖/版本。
+2. 在独立树C:/Users/KAIR/.codex/worktrees/windows-preview-publication/JDLENS-V2、分支codex/windows-preview-publication（基点5032131）由root独占修正文案，可与步骤1只读复审并行：apps/web/app/docs/page.tsx、README.md、SECURITY.md、CHANGELOG.md，以及docs/desktop/README.md、QUICKSTART.md、KNOWN-LIMITATIONS.md、UPGRADE-RECOVERY.md、UPDATES.md、RELEASE-CHECKLIST.md。只更新下载、当前更新体验、支持与验收边界，不改路由/业务/契约/依赖/版本。
 3. 下载沿用已建香港OSS固定updates路径，不开新付费服务。支持使用维护者当前GitHub公开资料中的联系邮箱，核账号/公开地址与MX并保存非秘密原件；不得发测试邮件冒充用户，不承诺收信或回复时限。公开入口资料证明和端到端邮件投递测试分开记录，后者未执行则NOT RUN。无需为支持创建新公开源码仓库。
 4. 文案通过有限独立核对，必要包级门禁与最终main无缓存check；保留所有断言、时限、重试预算。旧246浏览器主线对未改业务仍为历史证据，直接设置请求回归另证，不无限重跑。
 5. 固定clean main HEAD后默认fresh打包、静态/许可/fuses/秘密标记扫描、来源收据、离线prepare/sign/正负认证。冻结HEAD到签名完成，不复用旧制品或覆盖证据。

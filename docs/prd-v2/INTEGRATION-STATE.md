@@ -35,6 +35,7 @@
 - 默认并发全量先因旧隐私预期1红，更新唯一版本预期后另次708绿/3失败（新回归5秒、旧Key测试hook10秒、旧application视图等待）；保留原日志。未改断言/时限/重试，同源maxWorkers=2/minWorkers=1实际73文件/711全绿（127.029秒），普通生产Web build native0/115.445秒。当前lint/typecheck均native0。据此仅补必要测试并发设置及实际后端源码的Turbo缓存输入，再完成正常命令门禁和独立复审，不放松产品校验。原件在功能树ignored temp/connection-contract-review*及temp/connection-contract-bounded/。
 - 本次恢复收据 `temp/windows-desktop-host-review/connection-contract-resume-20261021.json`：main b8f0c52a73d543b7c7b70ed3560e43b946dd2580 / clean，70树，仅新连接修复树3文件进行中及原3历史dirty；其他树不动、contracts a289不变。当前交付暂停仍以本段为准。
 - 实际候选现为 **37ec8e4c8d51e2a2d824324358e60a85dbcf0db4 / clean**，前一fix提交c510a08，后为test配置，共5文件；正常命令lint0/typecheck0/test73文件711绿116.427秒，普通生产build0证据同生产/测试源码。Turbo dry实际390输入/58 API项且原dependsOn保持。`production_config_review`受requesting-code-review技能指派新有限复审及单常量撤回变异，独占该树临时变异权；root停止该树写入/测试，main只写运营记录。没有合并或新包。
+- 发布收尾计划 [2026-10-21-preview-publication.md](../plans/2026-10-21-preview-publication.md)。独立文案树 **C:/Users/KAIR/.codex/worktrees/windows-preview-publication/JDLENS-V2** / **codex/windows-preview-publication**，基点50321319f01439323675953937625304907b811e，root独占；71注册树，现仅准备固定下载/更新体验及真实公开联系方式说明，可与连接修复复审并行，不触碰其树。不改业务/契约/锁/版本；最终组合通过后才打包/发布。
 - 本轮恢复收据 `temp/windows-desktop-host-review/production-source-recovery-20261020.json`：main dbd4387/clean、68树/3历史dirty和contracts a289均核实。10-21再恢复收据 `production-source-resume-20261021.json`：main **689077bfea36c6a72124e24e4c263aa07453e20b** / clean、69树、仅新增配置树dirty及原3历史dirty；配置树随后提交ea114e1/clean，旧树不变。以下10-19证据继续作为已关闭基线，不重复其源码复审；新配置需新构建、验证和产物身份，不能把旧disabled包移作新包PASS。
 
 ### 香港 OSS 测试源实链通过；正式源尚未启用
@@ -53,10 +54,11 @@
 - 固定主仓 C:/Users/KAIR/Desktop/JDLENS-V2，恢复时main b8f0c52a73d543b7c7b70ed3560e43b946dd2580 / clean；最新已验包源c0315c136e5e79f94f7448c741dded8586545666已因新发现API-01错配暂停发布。连接修复尚在独立树进行中。文档提交HEAD从实际Git读取，不猜测或循环回写自引用SHA。当前70树及历史dirty核验见connection-contract-resume-20261021.json；旧69树收据为历史基线。恢复仍须全文读AGENTS/本页、核main/branch-vv/全部worktree HEAD/status，再行动。
 - 冻结 contracts tree 恒为 a289d77a3dae28e11ba0c3f4c4360fe66dbdf728；无 CCR 不得改。业务存储仍 Dexie/IndexedDB，后端无状态，不增第二真值或服务器业务库，不因桌面壳改成 SQLite。
 - origin 私人仓库 https://github.com/KAIR38324/jdlens-v2.git；本次 fetch/ls-remote 已核 b415a1d 为 main 祖先、0落后/134领先；仅 refs/heads/main 普通快进、push.followTags=false，push native0，远端 ls-remote 与 7a0bb1427313bc59d16280f1397da48db210c17e 一致。独立路径级核134提交/189路径，contracts不变、proof16fb非祖先、无禁入路径；没有 tag/Release/部署/制品上传。新增 workflow 仅手动 workflow_dispatch，无 push 自动发布；本次未触发。同步记录的最终远端核验另存 ignored 收据。
-- 当前注册70树；此前同步68树及后续69树核验收据均为历史基线，当前新连接修复树进行中、配置树clean STOP及3历史dirty如上，其他历史作者/复审STOP、写权交回root。不得擅自reset/stash/clean/delete历史树；不读/参考旧JDLENS。feature owner不写main/STATE、不自判PASS或merge。
+- 当前注册71树；此前同步68树及后续69/70树核验收据均为历史基线，当前新连接修复树复审、发布文案树root独占、配置树clean STOP及3历史dirty如上，其他历史作者/复审STOP、写权交回root。不得擅自reset/stash/clean/delete历史树；不读/参考旧JDLENS。feature owner不写main/STATE、不自判PASS或merge。
 
 | 树（均 C:/Users/KAIR/.codex/worktrees/ 下 JDLENS-V2） | branch / 最后核HEAD | owner / 当前状态 |
 | --- | --- | --- |
+| windows-preview-publication | codex/windows-preview-publication / 50321319f01439323675953937625304907b811e | root独占文案/支持/下载说明进行中；不改业务/契约/依赖 |
 | windows-connection-contract | codex/windows-connection-contract / 37ec8e4c8d51e2a2d824324358e60a85dbcf0db4 | clean候选；production_config_review独占有限变异复审中，root停止写入；5文件，不改contracts/backend |
 | windows-update-production | codex/windows-update-production / ea114e162d477007babc4ac8d6d203d50a119e50 | clean STOP；有限配置已独立审合main；新c031包已验保留但因连接测试阻断暂停发布，旧树不复用 |
 | windows-desktop-updates | codex/windows-desktop-updates / 3e3f3af8361f2225b7037696ee612919162d0c3e | clean STOP/写权交回root；生产944d4a7，后续仅两个无执行模式前置和docs；46源主持hash核0 |
