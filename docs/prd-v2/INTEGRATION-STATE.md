@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-21。当前阶段：**4a03c0cb新包的全仓门禁、fresh打包、离线签名、真实NSIS覆盖及旧Key请求已接受；香港版本文件已开放限定HTTPS下载，128MB完整下载校验进行中。正式alpha频道尚未上传/开放；GitHub待本轮同步。不能提前记RELEASED。**
+更新：2026-10-21。当前阶段：**4a03c0cb新包的全仓门禁、fresh打包、离线签名、真实NSIS覆盖及旧Key请求已接受；香港版本文件已开放限定HTTPS下载，128MB完整下载校验进行中。正式alpha频道尚未上传/开放；源码已推送GitHub b2efdd3，最终发布记录待收口。不能提前记RELEASED。**
 
 ## 授权与唯一下一动作
 
@@ -52,7 +52,7 @@ owned程序leaf `C:/Users/KAIR/AppData/Local/Temp/JDLens-installed-a2a9786479f24
 ## Git、工作树与秘密边界
 
 - 本次恢复主仓main cbb7e8f931f44ed44edcaa264d27194b495bfb71/clean，全部71树、原3历史dirty不变；收据release-resume-20261021-upload-done.json。本快照写入前main **a8c9552f21c668b0c240621813a63e7a0e133296/clean**；提交后的HEAD以实际Git为准，不循环回写自引用SHA。
-- origin=https://github.com/KAIR38324/jdlens-v2.git，实际gh repo view isPrivate=true。最近HTTP/1.1 fetch/ls-remote native0，远端main **aea04a2823bf2ed789f9062aa33bb0a29a3ce84e**，当时0落后/28领先；新文档将增加领先数。默认fetch曾schannel握手失败，单次`-c http.version=HTTP/1.1`有效，不关闭TLS或改全局配置。
+- origin=https://github.com/KAIR38324/jdlens-v2.git，实际gh repo view isPrivate=true。HTTP/1.1普通main推送及ls-remote均native0，2026-10-20T19:50:50.0444441Z远端main **b2efdd3e2851bcac93d9a01ad0e0dbbb649de1db**，当时0落后/0领先；收据github-preview-code-sync-20261021.json。后续仅运营文档将在最终发布收口后同步。默认fetch曾schannel握手失败，单次`-c http.version=HTTP/1.1`有效，不关闭TLS或改全局配置。
 - pre-release-git-scope-20261021.json已核28提交/24路径、每提交禁入路径零、contracts不变、test-only proof16fb06f非main祖先、4a03后只docs；最终推送前按新HEAD再核。授权仅普通fast-forward **main-only / push.followTags=false**，核ls-remote一致后才能说已同步。不得公开源仓、force、推alltags或触发云工作流。
 - 本地annotated tag app-v2.0.0-alpha.0仍指向历史fe4bbfcbc21209dd9a15d9adaaf64ef8695be260，远端该tag查询为空；**不移动或删除恢复标签**。OSS为真实公开分发，本次不需要私有GitHub Release冒充公众下载，也不为标签重打包或改版本。
 - 功能树均clean STOP：windows-connection-contract/37ec8e4、windows-preview-publication/102fa3c、windows-update-production/ea114e1；旧桌面/updater/CLI/print等树不复用。唯一写权root/main运营文档；全部其他历史树按快照保留。
