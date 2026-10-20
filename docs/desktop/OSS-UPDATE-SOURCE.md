@@ -2,7 +2,7 @@
 
 2026-10-19，主仓源 `96d833cfb681372952c9700bd43c20ab825bd41e`。用户授权继续配置更新源、测试上传下载，并要求正式发布前确认。
 
-**测试源的上传、匿名 HTTPS 下载、签名认证及损坏文件拒绝已实测通过。正式渠道与客户端更新开关尚未启用。** 没有上传或执行真正安装包，没有正式发布或推送 Git。
+**测试源的上传、匿名 HTTPS 下载、签名认证及损坏文件拒绝已实测通过。** 本文记录10-19测试时的状态；10-21长期签名身份与客户端固定alpha配置已本地审合，最新候选范围见[正式源准备记录](PRODUCTION-UPDATE-SOURCE.md)。云端正式目录仍未发布，本轮没有上传真正安装包或推送 Git。
 
 ## 当前配置
 
@@ -15,7 +15,7 @@
 | 唯一公开读取授权 | `connectivity-test/20261019/*` 的 `oss:GetObject`，附加 `acs:SecureTransport=true` |
 | 测试更新 base | `https://jdlens-updates-hk-20261019.oss-cn-hongkong.aliyuncs.com/connectivity-test/20261019/updater/` |
 | 测试频道 / 版本 | `oss-test` / `2.0.0-oss-test.1` |
-| 客户端构建配置 | `apps/desktop/update-config.json` 保持 `{"enabled":false}` |
+| 测试时客户端构建配置 | 当时 `apps/desktop/update-config.json` 为 `{"enabled":false}`；当前配置见正式源准备记录 |
 
 策略没有授予匿名列目录、写入或删除权限；既有北京桶未改动。匿名读取需要账号和目标桶两级 BPA 均关闭，ACL 仍可保持私有，由路径策略授权。[阿里云 BPA 规则](https://help.aliyun.com/zh/oss/user-guide/block-public-access/)、[Bucket Policy](https://help.aliyun.com/zh/oss/user-guide/use-bucket-policy-to-grant-permission-to-access-oss/)
 
@@ -42,6 +42,6 @@
 
 主仓 ignored `temp/windows-desktop-host-review/OSS-SOURCE-EVIDENCE.json` 绑定测具、上传原件、下载副本、界面快照及首轮失败/最终成功收据。最终协议收据的完成时间为 `2026-10-19T08:33:45.262Z`；生产3模块哈希与准备时一致。独立角色只读检查了测试测具、实际字节、权限快照及最终收据，主持仅接受上述有限测试源结论。
 
-正式接入预案：独立使用 `/updates/` 路径、为预发布采用 `alpha` 频道，准备长期签名身份及 Git 外备份，将受信公钥和固定 base 编入新包。**上述正式配置尚未执行**；不得复用临时测试公钥、把云端公钥当新的信任根，或把临时签名 URL 直接填进配置（生产协议拒绝 query）。正式版本及配置、真实包验收完成后，向用户展示具体发布内容并确认，再上传真实不可变制品、核下载哈希、最后更新频道清单。测试目录的公开 GET 授权不覆盖正式目录。
+正式接入采用独立 `/updates/` 路径和 `alpha` 频道；长期签名身份、Git外本机保护备份及固定base/受信公钥配置已本地完成，见准备记录。不得复用临时测试公钥、把云端公钥当新的信任根，或把临时签名 URL 直接填进配置（生产协议拒绝 query）。真实包验收完成后，向用户展示具体发布内容并确认，再上传真实不可变制品、核下载哈希、最后更新频道清单。测试目录的公开 GET 授权不覆盖正式目录。
 
 若暂停使用该测试源，可删除本轮唯一测试策略或重新开启本桶 BPA，以关闭匿名读取；保留本地证据。不要修改账号级开关或既有北京桶。

@@ -6,7 +6,7 @@
 
 ## 配置候选
 
-候选提交 `ea114e162d477007babc4ac8d6d203d50a119e50`，起点 `dbd4387a61da150b0c9b1f0f27e0344e09da2e82`；只改 `apps/desktop/update-config.json`。候选已 clean，独立复审尚在进行，未合 main。
+配置提交 `ea114e162d477007babc4ac8d6d203d50a119e50`，起点 `dbd4387a61da150b0c9b1f0f27e0344e09da2e82`；只改 `apps/desktop/update-config.json`。独立复审后已本地合入 main `b082dd50e412a65e7932ba9b9b3d8b959d57d6fe`，未推送。
 
 | 项 | 实际值 |
 | --- | --- |
@@ -48,6 +48,10 @@
 
 ## 尚需完成
 
-独立配置复审、本地集成和真实 main 检查、新默认 fresh 安装包、同一冻结 HEAD 的离线 prepare/sign、最终候选受控覆盖安装与资料/Key 实际保留验证尚未完成。本轮不能沿用旧 disabled 包的静态或安装 PASS。
+独立复审为0 Critical/Important/Minor；生产解析及实际编译AST逐字段一致，私钥/备份只检查ACL元数据；旧OSS测试签名正控有效，生产根及改为production keyId均拒绝为 `UPDATE_SIGNATURE`，仅频道反例为 `UPDATE_MANIFEST`。主持全文核报告/测具，20输入绑定及4输出SHA256零异，接受本次**有限配置 PASS / REVIEWED**，不等于软件发布或安装验收。
+
+独立报告 `C:/Users/KAIR/AppData/Local/Temp/JDLens-production-config-review-86fbef40a0244ed08aaa94d17547981a/REPORT.md`，SHA256 `474186ddaa9f6f53a3a3cc19aa594e20f091f59e05fd0a07235032cfa07e25a7`；主持收据 `temp/windows-desktop-host-review/production-config-review-accepted.json`。
+
+真实 main 检查、新默认 fresh 安装包、同一冻结 HEAD 的离线 prepare/sign、最终候选受控覆盖安装与资料/Key 实际保留验证尚未完成。本轮不能沿用旧 disabled 包的静态或安装 PASS。
 
 云端已有权限只覆盖 `connectivity-test/20261019/*`，不覆盖 `/updates/`。正式源发布前，新包检查可能提示暂不可用，业务工作台仍可使用。正式发布顺序为先获批准、上传不可变安装包、核真实下载字节、最后发布签名频道；本轮不提前执行。
