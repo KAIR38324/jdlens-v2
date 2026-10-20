@@ -1,1 +1,12 @@
-{"enabled":false}
+{
+  "enabled": true,
+  "httpsBase": "https://jdlens-updates-hk-20261019.oss-cn-hongkong.aliyuncs.com/updates/",
+  "channel": "alpha",
+  "trustedKeys": [
+    {
+      "id": "jdlens-production-20261020",
+      "pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAvn3Z8WGAu/lWGw7UijWeaeGd+DwVbd0L/KocPbnHYUo=\n-----END PUBLIC KEY-----\n"
+    }
+  ],
+  "publisherNames": []
+}
