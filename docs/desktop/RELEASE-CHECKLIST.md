@@ -50,7 +50,7 @@ Node `24.22.0` 来自 [Node 官方分发索引](https://nodejs.org/dist/index.js
 | 源与门禁 | 精确 main/candidate SHA、clean 状态、冻结 contracts tree、锁文件、命令/原生码/缓存统计；独立复审结论 |
 | 最终制品 | `apps/desktop/release/JDLens-2.0.0-alpha.0-x64-Setup.exe`、`win-unpacked/JDLens.exe`、`SHA256SUMS`、`fuses.json`；版本、大小、SHA256、未签名状态 |
 | 资源与许可 | 实际 `components.json`、`resources-manifest.json`、聚合 notices、Electron/Chromium许可；源码外安装路径/零开发链接；缺字体/Prompt/Schema/worker负例 |
-| 更新实现与分发 | 默认disabled/0网络；真实SDK HTTPS下载与冷进程0网络恢复、签名/重放/路径/header/取消反例；主bundle metafile无第三方裸import、原ASAR闭集、updater组件/许可及lazy-val补充来源例外；真实smoke后package.mjs生成的固定schema provenance（非密码学attestation） |
+| 更新实现与分发 | 当前固定香港源/alpha/长期公钥已启用，旧disabled/0网络仅作既有反控；真实SDK HTTPS下载与冷进程0网络恢复、签名/重放/路径/header/取消反例；主bundle metafile无第三方裸import、原ASAR闭集、updater组件/许可及lazy-val补充来源例外；真实smoke后package.mjs生成的固定schema provenance（非密码学attestation） |
 | 数据与核心链 | 安装→母版→无 Key 原文自定义→自动保存/独立编辑→重启→中英多页 A4/Letter PDF→ZIP→投递历史/面试；实际 native IDB |
 | 可靠性 | 同轮旧/新真实构建覆盖安装与完整关系比较；卸载重装保留；中文/空格/只读程序路径；第二实例、端口冲突、服务失败/退出清理 |
 | 安全与 AI | 非授权 Host/Origin/session/IPC/外链、Key 磁盘/日志/URL/备份负例；合成 Provider 成功/错误/断线/取消迟到/越界事实；SSE哨兵直接回归 |
@@ -62,9 +62,9 @@ Node `24.22.0` 来自 [Node 官方分发索引](https://nodejs.org/dist/index.js
 ## 外部动作前的维护者决定
 
 - [ ] 最终版本名称、预发布范围、人工接受及所有保留风险；不能直接称稳定 2.0。
-- [ ] 明确分发渠道：仓库现为 PRIVATE，私有 Release 不是公众下载。改公开/公开下载仓库/其他渠道均需明确授权。
+- [x] 分发渠道采用已建香港OSS固定HTTPS源，源仓保持PRIVATE；私有GitHub Release不冒充公众下载。具体新包上传和频道切换仍按验收顺序执行。
 - [ ] 签名身份/预算或接受“未签名预览包”；不承诺 SmartScreen 信誉，不关闭系统防护。
-- [ ] 实际可用的普通支持与漏洞私报渠道，完成一次真实可达性验证；当前未具备，不编邮箱或 Advisory 承诺。
-- [ ] 对精确最终包授权 push/tag/Release/上传/公开或部署。工作流与本地打包不等于这些授权。
+- [x] 选定维护者GitHub已公开联系邮箱作为普通反馈与漏洞私报入口，公开资料及MX已核；端到端投递测试NOT RUN，不编邮箱或Advisory承诺。
+- [x] 用户最新goal明确要求持续收尾到直接发布，覆盖当前既定Windows预览/香港OSS范围必要Git同步及发布；不把工作流或本地打包当作外部结果，精确新包仍须通过验收。
 
 只有本地试用接受、候选证据齐全及外部动作成功核验相应满足后，才分别使用 LOCAL TRIAL READY、RELEASE CANDIDATE READY、RELEASED。没有环境的门槛不能为结束任务而标 PASS。

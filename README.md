@@ -6,10 +6,10 @@ JDLens V2 是一个**本地优先（local-first）的 AI 求职工作台**：以
 
 ## 当前状态
 
-- 产品版本：`2.0.0-alpha.0`，未发布。本轮范围为 **Windows 11 x64 未签名预览候选**，尚未取得最终独立安装接受或正式发布批准。
+- 产品版本：`2.0.0-alpha.0`，本轮范围为 **Windows 11 x64 未签名预览版**；正在完成首发验收，实际发布与制品身份以[运营状态](docs/prd-v2/INTEGRATION-STATE.md)为准。
 - 原网页功能及 CCR-13 自定义简历已经通过主线本地试用验收；这不代表本轮桌面安装、升级或全平台稳定版已通过。最新集成结论见 [运营状态](docs/prd-v2/INTEGRATION-STATE.md)。
 - 冻结共享契约：`2.0.0`（12 APIs / 107 Schemas / 118 fixtures）；已批准的 `2.1.0` 增量独立提供 API-13 与自定义简历，保留原 2.0 原件，见 `packages/contracts/manifest.json`。
-- 仓库当前私有，无公开 Release 或公开下载渠道；分发、签名及可用支持/漏洞私报渠道仍需发布前确认。
+- 源仓保持私有，Windows 安装包通过香港 HTTPS 源分发；不提供全平台稳定版承诺。反馈与漏洞私报使用维护者公开联系邮箱，见 [SECURITY.md](SECURITY.md)。
 - 浏览器支持、离线能力与已知限制：见 [docs/browser-matrix.md](docs/browser-matrix.md) 与 [docs/offline-matrix.md](docs/offline-matrix.md)
 
 JDLens V2 为全新实现（greenfield），与旧版 JDLens 代码库无关，不读取、复制或迁移任何旧实现。权威产品与契约文档位于 `docs/prd-v2/`。
@@ -39,9 +39,11 @@ JDLens V2 为全新实现（greenfield），与旧版 JDLens 代码库无关，�
 
 ## Windows 预览版使用
 
-最终验收包的文件名为 `JDLens-2.0.0-alpha.0-x64-Setup.exe`。取得维护者明确交付的包与 `SHA256SUMS` 后，核对 SHA256，再按用户安装并打开 JDLens；普通用户不需要安装 Node、pnpm、PowerShell 或数据库。本页不是现有公开下载承诺。
+下载 [Windows 11 x64 安装包](https://jdlens-updates-hk-20261019.oss-cn-hongkong.aliyuncs.com/updates/releases/2.0.0-alpha.0/JDLens-2.0.0-alpha.0-x64-Setup.exe)及 [SHA256SUMS](https://jdlens-updates-hk-20261019.oss-cn-hongkong.aliyuncs.com/updates/releases/2.0.0-alpha.0/SHA256SUMS)，核对 SHA256 后按当前用户安装并打开 JDLens。普通用户不需要安装 Node、pnpm、PowerShell 或数据库。发布前这些地址可能尚未开放；成功分发后由运营记录关闭该状态。
 
 从 [5 分钟上手](docs/desktop/QUICKSTART.md) 开始，已有网页资料先看 [备份迁移](docs/desktop/MIGRATION.md)。数据位置、覆盖升级、卸载保留和故障恢复见 [升级与恢复](docs/desktop/UPGRADE-RECOVERY.md)。未签名程序可能出现系统信誉提示，不保证没有 SmartScreen 提示，也不建议关闭系统防护。
+
+应用顶部「帮助 → 检查更新」可获取新版本提示，由用户确认下载；保存工作并正常关闭后，下次启动再次确认安装。日常使用不会因更新自动退出；也可手动下载安装包覆盖。
 
 ## 架构
 
