@@ -1,12 +1,12 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-21。当前阶段：**4a03c0cb新包的全仓门禁、fresh打包、离线签名、真实NSIS覆盖及旧Key请求已接受；线上全128232085字节SHA256/SHA512、缓存变异及4小文件已验；首次200下载96%中断原红保留，主持Range补齐不等于产品续传PASS。正式alpha频道尚未上传/开放；源码已推送GitHub b2efdd3，最终发布记录待收口。不能提前记RELEASED。**
+更新：2026-10-21。当前阶段：**Windows 11 x64未签名预览2.0.0-alpha.0已正式分发，固定源4a03c0cb。门禁/fresh/真实安装/旧Key、线上全文件SHA256/SHA512与签名alpha均有限接受；首轮中断及主持补齐不冒充产品续传。代码已推送b2efdd3，本发布记录最后Git收据需核。完整CU/干净VM/真实付费Provider等仍NOT RUN。**
 
 ## 授权与唯一下一动作
 
-/root持续担任主持、桌面及首发收尾负责人。最新active goal原文：“继续开发收尾，遇到一切问题都自行想办法解决，尽可能注意额度，开子agent指定尽可能不要用太浪费的模型，尽可能不要用computer use，一直开发到直接发布”。无token预算；这一新授权覆盖本轮既定Windows 11 x64未签名预览、香港OSS正式制品/频道和必要main同步，替代此前“发布前再确认”的等待。源仓保持PRIVATE，不购买服务/证书，不调用真实付费Provider、不用个人资料。不把所有NOT RUN改PASS，不宣称稳定2.0或全平台可用。CU完整矩阵仍按用户要求后置，自动化优先；必要小范围UI已完成，不再等旧人工问题。
+/root持续担任主持、桌面及首发收尾负责人。本轮goal原文：“继续开发收尾，遇到一切问题都自行想办法解决，尽可能注意额度，开子agent指定尽可能不要用太浪费的模型，尽可能不要用computer use，一直开发到直接发布”。无token预算；这一新授权覆盖本轮既定Windows 11 x64未签名预览、香港OSS正式制品/频道和必要main同步，替代此前“发布前再确认”的等待。源仓保持PRIVATE，不购买服务/证书，不调用真实付费Provider、不用个人资料。不把所有NOT RUN改PASS，不宣称稳定2.0或全平台可用。CU完整矩阵仍按用户要求后置，自动化优先；必要小范围UI已完成，不再等旧人工问题。
 
-**下一动作：** 下载身份已完整接受，不重下128MB；上传已准备的签名alpha.json，在私有状态设置no-store，再恢复精确频道公共GET。核频道及Git远端，更新发布记录并交付真实下载链接。失败保留原件、修复后用新证据目录复验。不要重开已关闭的源码审查或重复全套旧测试。
+**收尾唯一动作：** 提交本次发布文档，普通main-only / no-follow-tags推送，并核远端HEAD及clean、全部71树/原3历史dirty。收据`temp/windows-desktop-host-review/github-preview-final-sync-20261021.json`若已存在且pushNative=0、lsRemoteNative=0、match=true、远端等于当前main，则发布收尾已完成，不重复推送/测试、不开新里程碑。goal只在上述实际核实后complete。
 
 权威仍为PRD > 获批决策 > 冻结契约 > TRD；本页是运营快照。恢复须全文读AGENTS/本页、核main/branch-vv/全部worktree HEAD/status，不能从旧JDLENS或聊天摘要推断。
 
@@ -32,7 +32,7 @@ owned程序leaf `C:/Users/KAIR/AppData/Local/Temp/JDLens-installed-a2a9786479f24
 ## 已关闭的有限独立复审
 
 - 连接修复37ec8e4（前c510a08），只5文件，真实前端/生成client/Fastify/API-01版本2.0.0-prompt.1；独立2绿→只撤单常量1红1绿→原字节恢复2绿，native0/1/0。主持全文核24绑定零异，报告61a2dd0f3f134ead741f3dcb0fef66674b29da168bac8de4f057afbb7a0b5f50，合main91e09d8。[有限集成复审](../desktop/CONNECTION-TEST-INTEGRATION-REVIEW.md)。原断言/时限/重试不变，仅必要workers2/min1和真实API Turbo输入；最终组合门禁另已过。
-- 文案102fa3c，10文件，独立0 Critical/Important、1 Minor（发布前精确下载链接需实核）；主持26绑定零异，报告7b75a591ed8bb910702819b0be7b2b01045e23a24eef29b01d7860a3499b6add，合main4ba2e07。Minor仍等待本轮完整下载证据关闭；不在产品流里加临时发布流程。公开支持1972678321@qq.com来自维护者实际GitHub公开资料/MX，未发邮件，不承诺投递/回复时限。
+- 文案102fa3c，10文件，独立0 Critical/Important、1 Minor（发布前精确下载链接需实核）；主持26绑定零异，报告7b75a591ed8bb910702819b0be7b2b01045e23a24eef29b01d7860a3499b6add，合main4ba2e07。Minor已由本轮全文件字节身份与校验和200/hash证据关闭，首轮中断/主持补齐边界保留；不在产品流里加临时发布流程。公开支持1972678321@qq.com来自维护者实际GitHub公开资料/MX，未发邮件，不承诺投递/回复时限。
 - 配置ea114e1只update-config，独立有限审0问题，主持20输入/4输出绑定零异，已合mainb082dd5；长期配置及旧测试源审查不重开。
 - 当前经济型复审agent connection_contract_review为显式gpt-6-luna/high、fork none，已STOP/写权交回root；生产配置agent的新跟进pending_init已中断撤销，不能复活旧任务。旧源码审查均关闭。不要另开昂贵全量复审。
 - 网络离线预检报告00f96fb8c0ec5ffba8e72023215729a8bafe0c55c04e71aed3c88fb2ed97b866，主持全文核19绑定零异。主持随后修ignored测具未绑定responseAllowed、Windows路径归一化、header后idle回调，补确切缓存/类型断言；**执行测具SHA256 cb942af2ca974eb8ab85fb25373d8c307c4c634d4a75347bf46190621db2a971**，node--check0，不改产品。收据public-preview-network-review/host-preflight-bindings.json及host-harness-adjustments.json。
@@ -42,19 +42,19 @@ owned程序leaf `C:/Users/KAIR/AppData/Local/Temp/JDLens-installed-a2a9786479f24
 固定桶jdlens-updates-hk-20261019，中国香港/标准LRS；Bucket ACL仍private，已重开UI核checked。本桶BPA此前已off，账号BPA原本off且未改；不碰北京桶schoolszzu、OSS Agent、购买或资源套餐。香港OSS默认HTTPS已在本机真实可用，不代表全国速度保证。
 
 - 已实际上传5个文件：新Setup及SHA256SUMS/INSTALL.txt/LICENSE.txt/release.json，版本目录 **updates/releases/2.0.0-alpha.0/**；控制台成功5/上传中0/失败0，Object ACL私有。local-upload-index.json未上传。标准元数据重开核Setup为application/octet-stream、Cache-Control=public, max-age=31536000, immutable，source-head=4a03。原件oss-production-five-uploads-success.txt/oss-production-setup-metadata.txt。
-- 当前生效Policy只有Allow Principal *、oss:GetObject、SecureTransport=true，资源仅原connectivity-test/20261019/*及上述唯一版本目录。精确alpha.json公共读暂已移除，确保先私有配置频道头再最后开放。最终经过离线审的三资源Policy在ignored production-public-read-policy.json，最后恢复其中精确channels/alpha.json，不能扩大updates/*或授List/写/删。原件oss-production-policy-assets-only.txt；保存有正常“确定保存当前的策略语法设置吗？”UI二次确认，已实际确认，编辑按钮恢复。
-- **历史失败下载：native exec session39725已结束/native1（下段新收据取代等待）**，`verify-public-preview-network.mjs assets .../public-preview-network-review/assets-20261021-run1`；SHA/脚本在上，不能重复运行同目录或并行重下。wrapper stdout/stderr/native收据在同前缀文件，progress.jsonl逐5秒更新；PowerShell stdout重定向可能缓冲，读progress.jsonl。最近34.71%/44514640bytes（2026-10-20T19:47:33Z），不是完成。保留当前半成品与所有原红；helper最多45分钟总时限/15秒idle，真实Node直连TLS、无Auth/Cookie/代理/重定向，未执行EXE，也不是完整Electron SDK。
-- 首次200 GET在123501904字节中断，1362.439秒/native1、aborted，原partial/日志完整保留，不能改记成功。另建主持操作测具verify-public-preview-recovered.mjs，SHA256 **2a4915022c7ec9fb0ddd85aec421db123a0c9fc6f59dfc18da37f41f668f30c0**，原cb942…文件未改；严格TLS/206/Content-Range/长度/零编码/零重定向，仅5个Range补4730181bytes，新目录重建且原partial hash保全。新native92602已结束0/60.922秒，原件public-preview-network-review/assets-recovery-20261021-run1/及同前缀native/stdout/stderr。全128232085B SHA256 bb722fdb…/SHA512匹配，主持另重算全文件SHA256一致；真实UpdateCache正控→末字节变异UPDATE_CACHE→恢复正控，4小文件均200/精确字节hash。此有限源/身份接受关闭文案Minor；**不称产品续传或完整SDK单次下载成功**，未改生产超时/guard、执行EXE或碰app缓存。只有频道和最终发布记录待收口。
-- assets模式成功后必须读assets-receipt.json及wrapper原生码，核128232085B、SHA256/SHA512、生产响应守门/UpdateCache正控、末字节变异UPDATE_CACHE、恢复再绿，以及4小文件逐字节。此时才允许上传准备好的alpha.json；保持私有Policy下先设置application/json及Cache-Control=no-store, no-cache, must-revalidate，最后恢复精确频道GET。然后channel模式用新目录运行：真实fetchEnvelope/长期根认证、与本机728字节完全一致、坏签名UPDATE_SIGNATURE、实际alpha.0同版UPDATE_VERSION。低版本0.0.0-0仅认证测具，不称实际更新安装成功。
+- 当前最终Policy已恢复且主持逐字段核等于production-public-read-policy.json：仅Allow Principal *、oss:GetObject、SecureTransport=true，资源为原connectivity-test/20261019/*、唯一updates/releases/2.0.0-alpha.0/*、精确updates/channels/alpha.json。无List/写/删，桶ACL仍private；最终原件oss-production-policy-final.txt和PUBLIC-PREVIEW-RELEASE-AUDIT.json。频道先私有保存application/json、no-store, no-cache, must-revalidate，再开放。元数据首次UI读空导致本机断言中断，随后显式填写/保存/重开及真实HTTP均核正确，原红与corrected收据保留。
+- **首轮200下载已结束/native1**：1362.439秒/aborted，保留123501904字节；原始headers200、guard正控成立，整次下载不能改记PASS。原件assets-20261021-run1/及同前缀native/stdout/stderr。新恢复字节身份接受见下，不重下或覆盖旧原件。
+- 首次200 GET在123501904字节中断，1362.439秒/native1、aborted，原partial/日志完整保留，不能改记成功。另建主持操作测具verify-public-preview-recovered.mjs，SHA256 **2a4915022c7ec9fb0ddd85aec421db123a0c9fc6f59dfc18da37f41f668f30c0**，原cb942…文件未改；严格TLS/206/Content-Range/长度/零编码/零重定向，仅5个Range补4730181bytes，新目录重建且原partial hash保全。新native92602已结束0/60.922秒，原件public-preview-network-review/assets-recovery-20261021-run1/及同前缀native/stdout/stderr。全128232085B SHA256 bb722fdb…/SHA512匹配，主持另重算全文件SHA256一致；真实UpdateCache正控→末字节变异UPDATE_CACHE→恢复正控，4小文件均200/精确字节hash。此有限源/身份接受关闭文案Minor；**不称产品续传或完整SDK单次下载成功**，未改生产超时/guard、执行EXE或碰app缓存。频道后续接受见下，最终Git按收据核。
+- 频道真实验证已完成：原测具cb942…的channel模式native0/2.504秒，原件public-preview-network-review/channel-20261021-run1/。真实生产fetchEnvelope/长期根认证、728bytes/SHA34a2…逐字等于本机、坏签名UPDATE_SIGNATURE、实际alpha.0同版UPDATE_VERSION。主持另读回同字节并核最终List/HTTP频道403，最终云接受于2026-10-20T20:12:49.928Z；PUBLIC-PREVIEW-RELEASE-AUDIT.json绑定10份原件，auditor native0。低版0.0.0-0仅认证测具，不冒充实际升级。
 - 已额外真实核当前访问边界：HTTPS SHA256SUMS 200/101B/hash正确；匿名List、HTTP读该存在文件、前缀外随机不存在GET、新随机零字节PUT均403/AccessDenied；原件public-preview-network-review/access-20261021.json，脚本native0。不存在路径403不冒充已有私有对象拒读实证。桶private原件oss-production-bucket-acl-private-verified.txt；第一次同名链接/标签严格定位失败原件保留，第二次精确link只读成功，无ACL修改。
 
-浏览器session **jdlens-oss-readonly**；CLI D:/Development/GlobalPackages/npm/playwright-cli.ps1；工作目录 **C:/Users/KAIR/AppData/Local/Temp/JDLens-oss-readonly-d1dd9e6317764c3493f38663c9dee097**，普通自建profile保留登录，不导出Cookie。当前在本桶object/upload?path=，指定updates/channels/、私有/外网域名，alpha.json728bytes/application/json已扫描待上传，尚未点上传。CLI某些失败返回native0，必须看实际Error/DOM，不能只看shell码。完成一次动作后读UI状态；重复名称用已观察的role/link，任务侧栏遮挡时Escape关闭，不force点击。禁止刷新/关闭有上传活任务的页面。
+浏览器session **jdlens-oss-readonly**，CLI D:/Development/GlobalPackages/npm/playwright-cli.ps1，工作目录C:/Users/KAIR/AppData/Local/Temp/JDLens-oss-readonly-d1dd9e6317764c3493f38663c9dee097，保留自建普通profile登录、不导出Cookie。当前本桶permission/policy只读，上传均已结束，无需继续CU或浏览器操作。CLI某些失败native0，必须核实际Error/DOM；旧几次遮挡/严格定位/空元数据观察失败未当云成功。
 
 ## Git、工作树与秘密边界
 
 - 本次恢复主仓main cbb7e8f931f44ed44edcaa264d27194b495bfb71/clean，全部71树、原3历史dirty不变；收据release-resume-20261021-upload-done.json。本快照写入前main **a8c9552f21c668b0c240621813a63e7a0e133296/clean**；提交后的HEAD以实际Git为准，不循环回写自引用SHA。
 - origin=https://github.com/KAIR38324/jdlens-v2.git，实际gh repo view isPrivate=true。HTTP/1.1普通main推送及ls-remote均native0，2026-10-20T19:50:50.0444441Z远端main **b2efdd3e2851bcac93d9a01ad0e0dbbb649de1db**，当时0落后/0领先；收据github-preview-code-sync-20261021.json。后续仅运营文档将在最终发布收口后同步。默认fetch曾schannel握手失败，单次`-c http.version=HTTP/1.1`有效，不关闭TLS或改全局配置。
-- pre-release-git-scope-20261021.json已核28提交/24路径、每提交禁入路径零、contracts不变、test-only proof16fb06f非main祖先、4a03后只docs；最终推送前按新HEAD再核。授权仅普通fast-forward **main-only / push.followTags=false**，核ls-remote一致后才能说已同步。不得公开源仓、force、推alltags或触发云工作流。
+- pre-release-git-scope-20261021.json已核28提交/24路径、每提交禁入路径零、contracts不变、test-only proof16fb06f非main祖先、4a03后只docs；最终推送前按新HEAD再核，收据pre-push-final-preview-20261021.json。授权仅普通fast-forward **main-only / push.followTags=false**，核ls-remote一致后才能说已同步。不得公开源仓、force、推alltags或触发云工作流。
 - 本地annotated tag app-v2.0.0-alpha.0仍指向历史fe4bbfcbc21209dd9a15d9adaaf64ef8695be260，远端该tag查询为空；**不移动或删除恢复标签**。OSS为真实公开分发，本次不需要私有GitHub Release冒充公众下载，也不为标签重打包或改版本。
 - 功能树均clean STOP：windows-connection-contract/37ec8e4、windows-preview-publication/102fa3c、windows-update-production/ea114e1；旧桌面/updater/CLI/print等树不复用。唯一写权root/main运营文档；全部其他历史树按快照保留。
 - 原3历史dirty：pre-uat-qa/e6020c9两tracked（pre-uat-local-privacy.spec.ts、PRE-UAT-QA-1-Delivery-Report.md）；rs3-review detached341dac0的untracked rs3-review-pdf-parity.test.ts；uat-a01-review detached56da57f的两untracked uat-a01-host-probe.mts/uat-a01-jd-page-probe.mts。不reset/stash/clean/delete这些树。

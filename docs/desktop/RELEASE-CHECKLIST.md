@@ -1,6 +1,6 @@
-# Windows 预览候选首发检查清单
+# Windows 预览首发检查清单
 
-适用 `2.0.0-alpha.0` / Windows 11 x64 / 未签名。本清单列出剩余门槛，不是发布接受记录。R01–R14 的权威要求见 [首发准备](../prd-v2/WINDOWS-FIRST-RELEASE-READINESS.md)，最终精确 SHA、制品与结论由集成负责人记录；未运行一律 NOT RUN。
+适用 `2.0.0-alpha.0` / Windows 11 x64 / 未签名。有限预览已于2026-10-21发布，实际接受见[交付记录](RELEASE-CANDIDATE.md)；本清单保留其他环境门槛，不表示全R01–R14均PASS。R01–R14 的权威要求见 [首发准备](../prd-v2/WINDOWS-FIRST-RELEASE-READINESS.md)，最终精确 SHA、制品与结论由集成负责人记录；未运行一律 NOT RUN。
 
 ## 本地可复现命令
 
@@ -61,9 +61,9 @@ Node `24.22.0` 来自 [Node 官方分发索引](https://nodejs.org/dist/index.js
 
 ## 外部动作前的维护者决定
 
-- [ ] 最终版本名称、预发布范围、人工接受及所有保留风险；不能直接称稳定 2.0。
+- [x] 本轮按既定2.0.0-alpha.0 / Windows 11 x64有限预览发布；自动门禁、真实安装/Key冒烟及公开下载/频道接受已记录，完整人工矩阵等NOT RUN保留，不称稳定2.0。
 - [x] 分发渠道采用已建香港OSS固定HTTPS源，源仓保持PRIVATE；私有GitHub Release不冒充公众下载。具体新包上传和频道切换仍按验收顺序执行。
-- [ ] 签名身份/预算或接受“未签名预览包”；不承诺 SmartScreen 信誉，不关闭系统防护。
+- [x] 本轮既定未签名预览范围已明确，Setup/EXE真实NotSigned；不承诺SmartScreen信誉，不关闭系统防护、不购买证书。
 - [x] 选定维护者GitHub已公开联系邮箱作为普通反馈与漏洞私报入口，公开资料及MX已核；端到端投递测试NOT RUN，不编邮箱或Advisory承诺。
 - [x] 用户最新goal明确要求持续收尾到直接发布，覆盖当前既定Windows预览/香港OSS范围必要Git同步及发布；不把工作流或本地打包当作外部结果，精确新包仍须通过验收。
 
