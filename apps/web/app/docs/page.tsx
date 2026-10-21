@@ -66,7 +66,7 @@ const sections = [
     id: "desktop",
     title: "Windows 预览版",
     items: [
-      "当前产品版本 2.0.0-alpha.0，适用于 Windows 11 x64，为未签名预览版；其他系统和稳定版尚未提供。",
+      "当前产品版本 2.0.0-alpha.1，适用于 Windows 11 x64，为未签名预览版；其他系统和稳定版尚未提供。",
       "维护者交付安装包与 SHA256 后，核验并按当前用户安装。使用者无需 Node、pnpm、PowerShell 或数据库；不要关闭系统防护来绕过信誉提示。",
       "桌面资料保存在当前 Windows 用户的 AppData/Roaming/JDLens；默认卸载保留资料，重要操作前先导出业务 ZIP。",
       "选择应用顶部「帮助 → 检查更新」，有新版本时由你确认下载；保存工作并正常关闭，下次打开时再次确认安装。也可下载新安装包手动覆盖。",
@@ -128,13 +128,13 @@ export default function DocsPage() {
         </p>
         <p className="mt-4 flex flex-wrap gap-4 text-sm">
           <a
-            href="https://jdlens-updates-hk-20261019.oss-cn-hongkong.aliyuncs.com/updates/releases/2.0.0-alpha.0/JDLens-2.0.0-alpha.0-x64-Setup.exe"
+            href="https://jdlens-updates-hk-20261019.oss-cn-hongkong.aliyuncs.com/updates/releases/2.0.0-alpha.1/JDLens-2.0.0-alpha.1-x64-Setup.exe"
             className="underline underline-offset-4"
           >
             下载 Windows 11 x64 预览版
           </a>
           <a
-            href="https://jdlens-updates-hk-20261019.oss-cn-hongkong.aliyuncs.com/updates/releases/2.0.0-alpha.0/SHA256SUMS"
+            href="https://jdlens-updates-hk-20261019.oss-cn-hongkong.aliyuncs.com/updates/releases/2.0.0-alpha.1/SHA256SUMS"
             className="underline underline-offset-4"
           >
             核对 SHA256
@@ -167,7 +167,7 @@ export default function DocsPage() {
 
       <footer className="border-t border-hairline">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-ink-soft">
-          <p>JDLens · 版本 2.0.0-alpha.0 · Windows 预览候选 · MIT 开源许可</p>
+          <p>JDLens · 版本 2.0.0-alpha.1 · Windows 预览候选 · MIT 开源许可</p>
           <nav aria-label="页脚导航" className="flex items-center gap-6">
             <Link href="/" className="hover:text-ink">
               首页

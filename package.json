@@ -1,6 +1,6 @@
 {
   "name": "jdlens-v2",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "private": true,
   "description": "JDLens V2.0 — local-first AI job-hunting workbench (monorepo)",
   "license": "MIT",

@@ -158,7 +158,7 @@ export default function LandingPage() {
       </main>
 
       <footer className="home-footer">
-        <div className="home-width"><p><span className="home-footer-brand">JDLens</span> · 版本 2.0.0-alpha.0 · Windows 预览候选 · MIT 开源许可</p><nav aria-label="页脚导航"><Link href="/privacy">隐私</Link><Link href="/docs">文档</Link><Link href="/app">进入工作台</Link></nav></div>
+        <div className="home-width"><p><span className="home-footer-brand">JDLens</span> · 版本 2.0.0-alpha.1 · Windows 预览候选 · MIT 开源许可</p><nav aria-label="页脚导航"><Link href="/privacy">隐私</Link><Link href="/docs">文档</Link><Link href="/app">进入工作台</Link></nav></div>
       </footer>
     </div>
   );
