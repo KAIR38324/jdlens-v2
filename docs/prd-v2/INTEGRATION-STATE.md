@@ -4,6 +4,10 @@
 
 用户最新明确“推送并发包”，覆盖下文此前待确认状态；授权本轮普通main同步、既有香港OSS新版本制品及alpha频道发布，不需重复确认。恢复已全文读AGENTS/本页，main19afa682/clean、72树/仅原3历史dirty、contracts a289；nav-release-resume-20261021.json。计划[alpha.1发布](../plans/2026-10-21-alpha1-release.md)。发布版本2.0.0-alpha.1、sequence2，不覆写alpha.0；版本元数据提交cbfa49a（10文件机械替换，契约/锁未动）。固定来源后检查、fresh包、prepare/sign、只读有限复审、上传及核验、频道最后替换、main同步。当前未上传新版、未推送。旧浏览器进程已结束，原普通profile重开OSS控制台仍已登录，未导出凭据。不安装覆盖用户当前程序或重做完整CU。
 
+**最新实态：源代码已推送，发包继续中。** 固定clean来源0b539caa631d02ce5d85764b13a83b72f44e8fa9，从check到prepare/sign/verify完成无漂移。首次check因Web4项超时native1保留；有限并发Web711绿后根check native0（10/18/19/11/9成功、缓存10/18/18/9/9）。默认fresh包native0/499.220秒、static封存0、prepare/sign/verify 0/0/0；详见[alpha.1记录](../desktop/RELEASE-ALPHA1.md)。Setup128234276B/SHA2566654019ab19f976e483432866c03f211740d7320de81a7304bb9ff8bd1fa137b；4705文件/0links/6fuses/NotSigned。sequence2，频道SHA3dc78a49…，有效至2026-11-04T07:36:29.458Z。长期根/锁/contracts不变。机械metadata独立只读复审0问题，实际编译导航标记及新HTML版本已核；所有工具/失败原件在temp/windows-desktop-host-review/alpha1-release/。
+
+Git source-push.json核普通main-only/no-follow-tags push0、ls-remote0、远端精确0b539caa，源仓仍PRIVATE。首次5文件上传均失败；tooltip实际“账号登录超时”，不是已上传或新源网络不可用。用户现已回复重新登录；旧CLI浏览器已关闭，重新用原profile打开，正在恢复新上传页。政策曾在旧tab本地填入仅新版本资源，但**未保存**；云端仍旧alpha.0/sequence1，真实preflight-channel.json/previous-alpha.json已备。待新5文件上传→只扩新目录GET→下载身份核验→频道最后切换。发布包/签名已经固定，**不要重建、重签或重跑已闭门禁**；当前仅根文档可更新，准备目录和源receipt仍指向固定0b539。新包真实安装/完整CU等NOT RUN保留。
+
 ## 当前新任务：侧栏导航闪烁（2026-10-21）
 
 用户在首发收尾完成后新要求“点击左侧导航栏跳转页面的时候有闪烁，定位并修复”，随后“继续”。本轮只授权本地修复/复审/验收；推送与新包安装/发布前确认。上轮goal已complete，不能继承为未来自动发布授权。
