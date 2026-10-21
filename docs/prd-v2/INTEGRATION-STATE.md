@@ -1,5 +1,13 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 当前新任务：侧栏导航闪烁（2026-10-21）
+
+用户在首发收尾完成后新要求“点击左侧导航栏跳转页面的时候有闪烁，定位并修复”，随后“继续”。本轮只授权本地修复/复审/验收；推送与新包安装/发布前确认。上轮goal已complete，不能继承为未来自动发布授权。
+
+恢复已全文读AGENTS/本页、核main及71树：main33e986f53dc8a6f910a4c10dd8de7e05a09bca70/clean，仍仅原3历史dirty，contracts a289不变；nav-flicker-recovery-20261021.json。已核github-preview-final-sync-20261021.json与PREVIEW-PUBLICATION-COMPLETION.json：上轮实际push/ls-remote0、0落后/0领先，已发布交付关闭，下文“最后Git收据需核”是当时写入历史，不重做。
+
+新第72树 `C:/Users/KAIR/.codex/worktrees/windows-navigation-flicker/JDLENS-V2` / codex/windows-navigation-flicker，起点33e986f，root独占；旧树不动。计划[导航闪烁修复](../plans/2026-10-21-navigation-flicker.md)。当前调查发现RouteSurface每次pathname改变会整体opacity0.82→1/140ms，待真实浏览器复现；不先改代码。固定依赖安装在新树进行，原件nav-flicker-install.*；main仅主持文档。
+
 更新：2026-10-21。当前阶段：**Windows 11 x64未签名预览2.0.0-alpha.0已正式分发，固定源4a03c0cb。门禁/fresh/真实安装/旧Key、线上全文件SHA256/SHA512与签名alpha均有限接受；首轮中断及主持补齐不冒充产品续传。代码已推送b2efdd3，本发布记录最后Git收据需核。完整CU/干净VM/真实付费Provider等仍NOT RUN。**
 
 ## 授权与唯一下一动作
