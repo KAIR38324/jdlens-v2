@@ -1,5 +1,11 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 当前开发：桌面扩展交接与离线入门（2026-10-21）
+
+用户新授权“浏览器拓展启动开发”，并选择“离线图文指南，关键步骤以后补视频”。alpha.1 发布已闭；本批不继承其推送/发布授权。恢复实核 main c7ea665/clean、72树仍仅原3历史dirty、contracts a289；原件 extension-start-worktrees-20261021.json。新增第73树 C:/Users/KAIR/.codex/worktrees/desktop-extension-onboarding/JDLENS-V2，codex/desktop-extension-onboarding，起点c7ea665，root独占开发；其余树STOP不动。
+
+计划[桌面扩展和离线入门](../plans/2026-10-21-desktop-extension-onboarding.md)。新增一次配对的窄loopback接收，冻结CapturePayload、两次确认、十分钟TTL、撤销、无API/业务读取权限；保留Web交接。新增无需域名的离线逐步图文指南，真实合成资料截图，帮助入口与可单独分发资源。当前仅完成恢复和计划，尚未实现/验收；不将候选称PASS。root可本地提交、独立复审后合并；新push、发包或商店上架前确认。
+
 ## 当前收尾：alpha.1 已上线（2026-10-21）
 
 用户明确授权“推送并发包”，本轮Windows 11 x64未签名预览 **2.0.0-alpha.1 / RELEASED**。包含已接受导航闪烁修复，根/页面/包版本一致。固定构建来源0b539caa631d02ce5d85764b13a83b72f44e8fa9，Setup128234276B、SHA2566654019ab19f976e483432866c03f211740d7320de81a7304bb9ff8bd1fa137b；实际NotSigned，不称稳定版或全平台验收。用户当前程序未被强制关闭或覆盖。
