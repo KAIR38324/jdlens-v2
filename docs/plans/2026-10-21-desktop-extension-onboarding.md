@@ -22,6 +22,8 @@
 
 Create apps/desktop/src/extension-inbox.ts and src/__tests__/extension-inbox.test.ts. Modify gateway.ts/gateway-service.ts/desktop.ts only to wire isolated handler and a fixed profile config leaf. Add contract-client workspace dependency if required; regenerate only corresponding lock importer.
 
+Implementation clarification: packages/contract-client/package.json adds a validation-only export; its generated producer hash updates mechanically. This avoids importing its unrelated HTTP client under desktop exactOptionalPropertyTypes. Frozen source contracts and DTOs remain unchanged.
+
 Tests first: wrong Host/Origin, missing credential, replay, altered same captureId, expired/cancelled handoff, payload unknown fields, content-type/body bound, rate/capacity limits and revoked credential. Real HTTP tests must show extension credentials cannot reach /api or protected pages. Persist only bounded origin/hash config; malformed config fails closed. Run desktop lint/typecheck/test/test:contract/build.
 
 ## Task 2: Extension desktop destination

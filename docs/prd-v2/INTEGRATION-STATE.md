@@ -6,6 +6,8 @@
 
 计划[桌面扩展和离线入门](../plans/2026-10-21-desktop-extension-onboarding.md)。新增一次配对的窄loopback接收，冻结CapturePayload、两次确认、十分钟TTL、撤销、无API/业务读取权限；保留Web交接。新增无需域名的离线逐步图文指南，真实合成资料截图，帮助入口与可单独分发资源。当前仅完成恢复和计划，尚未实现/验收；不将候选称PASS。root可本地提交、独立复审后合并；新push、发包或商店上架前确认。
 
+执行进展（仍进行中，非PASS）：功能树已实现receiver/配对撤销/限量内存收件、扩展目标/短TTL发件箱、桌面提示及既有确认页传输适配、离线指南正文和本地ZIP脚本。新增contract-client只导出validation子入口，避免desktop严格类型牵入无关HTTPclient；锁仅desktop workspace导入，冻结contracts未动。作者desktop56/56、extension81/81、Web新transport3/3，受影响类型/构建有限通过；未运行最终root check。独立extension_security_review首审2项Important：坏配对配置阻断全工作台、丢回执后的本地取消不撤回桌面；已实现隔离重置、按captureId撤回和迟到墓碑，直接测试6绿，待最终独立复核。真实MV3发现旧Promise onMessage不回传以及native fetch this绑定错误，已定向修复。用户已在隔离Chrome测试窗口允许loopback权限；复用该已授权合成profile，不反复要求授权。测试脚本temp-extension-runtime*原红保留，run5进行中；真实renderer截图/完整交接尚未接受，完整CU/安装NSIS本批不冒称通过。主仓仅运营记录，功能树未提交内容仍属进行中。
+
 ## 当前收尾：alpha.1 已上线（2026-10-21）
 
 用户明确授权“推送并发包”，本轮Windows 11 x64未签名预览 **2.0.0-alpha.1 / RELEASED**。包含已接受导航闪烁修复，根/页面/包版本一致。固定构建来源0b539caa631d02ce5d85764b13a83b72f44e8fa9，Setup128234276B、SHA2566654019ab19f976e483432866c03f211740d7320de81a7304bb9ff8bd1fa137b；实际NotSigned，不称稳定版或全平台验收。用户当前程序未被强制关闭或覆盖。
