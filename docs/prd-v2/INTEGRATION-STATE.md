@@ -1,6 +1,16 @@
 # JDLens V2 集成状态（当前运营快照）
 
-## 当前执行：alpha.1 推送与发包（2026-10-21）
+## 当前收尾：alpha.1 已上线（2026-10-21）
+
+用户明确授权“推送并发包”，本轮Windows 11 x64未签名预览 **2.0.0-alpha.1 / RELEASED**。包含已接受导航闪烁修复，根/页面/包版本一致。固定构建来源0b539caa631d02ce5d85764b13a83b72f44e8fa9，Setup128234276B、SHA2566654019ab19f976e483432866c03f211740d7320de81a7304bb9ff8bd1fa137b；实际NotSigned，不称稳定版或全平台验收。用户当前程序未被强制关闭或覆盖。
+
+实际新目录5文件上传成功/0失败，原alpha.0保留。政策保存且全文结构核仅增加alpha.1精确资源，仍桶private/HTTPS GET，无匿名List/写/删。Setup下载完整身份验收native0：31 Range/4并发、128234276字节、落盘重读SHA256/SHA512全匹配，4个小文件逐字一致；发布方测具不冒充SDK单次下载/续传。频道最后实际替换并metadata复核，真实生产fetchEnvelope/长期根认证native0，alpha.0接受alpha.1/sequence2，坏签名及同版拒绝；728B/SHA3dc78a4941a28b21903e38ce50bfdd706fc089126afc556c835f8be2239977d0，有效至2026-11-04T07:36:29.458Z。HTTP读存在新文件及匿名List均403。详见[alpha.1发布记录](../desktop/RELEASE-ALPHA1.md)。
+
+原件在主仓ignored temp/windows-desktop-host-review/alpha1-release/：run2/build-receipt.json、assets.native.json/public-assets/receipt.json、channel-run2.native.json/public-channel-run2/receipt.json、policy-saved.json、public-access.json。原4项超时、登录超时、首次频道缓存头缺失等红保留，均已有限转绿；完整CU/干净VM/真实付费Provider/alpha.1真实安装/完整应用在线更高版下载后安装等仍NOT RUN。不重跑已闭门禁、重建/重签或重下128MB。
+
+源码main0b539已实际推送/ls-remote核一致、源仓PRIVATE。最后仅发布文档同步：提交当前docs后普通main-only/no-follow-tags推送，核HEAD/clean和全部72树。若alpha1-release/final-git-push.json已存在且pushNative=0、lsRemoteNative=0、match=true、remote等于实际main，则本轮全部交付已闭，**不要重复推送、上传或开新里程碑**。HEAD以实际Git为准，不循环回写自引用。旧tag app-v2.0.0-alpha.0不动，不推tags。root/main唯一运营写权；全部功能树clean STOP、原3历史dirty保持。此次发布授权只覆盖本轮alpha.1，不自动授权未来版本。
+
+## alpha.1 执行经过（已闭）
 
 用户最新明确“推送并发包”，覆盖下文此前待确认状态；授权本轮普通main同步、既有香港OSS新版本制品及alpha频道发布，不需重复确认。恢复已全文读AGENTS/本页，main19afa682/clean、72树/仅原3历史dirty、contracts a289；nav-release-resume-20261021.json。计划[alpha.1发布](../plans/2026-10-21-alpha1-release.md)。发布版本2.0.0-alpha.1、sequence2，不覆写alpha.0；版本元数据提交cbfa49a（10文件机械替换，契约/锁未动）。固定来源后检查、fresh包、prepare/sign、只读有限复审、上传及核验、频道最后替换、main同步。当前未上传新版、未推送。旧浏览器进程已结束，原普通profile重开OSS控制台仍已登录，未导出凭据。不安装覆盖用户当前程序或重做完整CU。
 
@@ -8,7 +18,7 @@
 
 Git source-push.json核普通main-only/no-follow-tags push0、ls-remote0、远端精确0b539caa，源仓仍PRIVATE。首次5文件上传均失败；tooltip实际“账号登录超时”，不是已上传或新源网络不可用。用户现已回复重新登录；旧CLI浏览器已关闭，重新用原profile打开，正在恢复新上传页。政策曾在旧tab本地填入仅新版本资源，但**未保存**；云端仍旧alpha.0/sequence1，真实preflight-channel.json/previous-alpha.json已备。待新5文件上传→只扩新目录GET→下载身份核验→频道最后切换。发布包/签名已经固定，**不要重建、重签或重跑已闭门禁**；当前仅根文档可更新，准备目录和源receipt仍指向固定0b539。新包真实安装/完整CU等NOT RUN保留。
 
-## 当前新任务：侧栏导航闪烁（2026-10-21）
+## 侧栏导航闪烁修复经过（已闭）
 
 用户在首发收尾完成后新要求“点击左侧导航栏跳转页面的时候有闪烁，定位并修复”，随后“继续”。本轮只授权本地修复/复审/验收；推送与新包安装/发布前确认。上轮goal已complete，不能继承为未来自动发布授权。
 

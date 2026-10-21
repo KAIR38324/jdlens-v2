@@ -1,6 +1,6 @@
 # Windows 2.0.0-alpha.1 发布记录
 
-用户在导航闪烁修复本地接受后明确授权“推送并发包”。本页当前记录候选包及发布进展，云端下载和频道验收完成前不称RELEASED。范围仍为Windows 11 x64未签名预览；不是稳定版或全平台接受。
+用户在导航闪烁修复本地接受后明确授权“推送并发包”。本轮已完成公开下载和签名频道验收：**RELEASED / Windows 11 x64未签名预览**。不是稳定版或全平台接受。
 
 ## 固定来源与制品
 
@@ -33,5 +33,14 @@ Setup：`JDLens-2.0.0-alpha.1-x64-Setup.exe`，128234276 bytes。
 源仓仍PRIVATE。main-only/no-follow-tags普通推送及ls-remote均native0，远端main实为0b539caa，source-push.json。旧alpha.0目录和频道不覆写为新制品。
 
 首次上传5文件均提示网络异常，悬停详情实际为账号登录超时，不能记成功；用户已回复重新登录，正在恢复浏览器并继续。拟仅向原HTTPS GET政策增加精确alpha.1目录，尚未保存，未切换频道。首轮UI文件扫描/文件选择器及立即读渲染旧值等工具失败保留，不作为产品验收结果。
+
+后续用户在当前独立窗口完成登录并保持打开；实际新目录5文件上传成功、0失败。最终政策只比原件增加精确`updates/releases/2.0.0-alpha.1/*`资源，保留alpha.0和测试目录及精确频道；仍仅HTTPS GET，无匿名List/写/删。Setup实际application/octet-stream、public max-age一年immutable；频道application/json、no-store/no-cache/must-revalidate。初次频道HTTP验证因Cache-Control缺失native1，等待原元数据加载后显式保存、重开及真实HTTP复核转绿，原红保留。
+
+实际匿名网络验收：assets native0，4个附属文件逐字相同；31个严格206 Range、4并发核全部128234276字节，再重读落盘完整文件SHA256/SHA512均匹配，生产响应头guard正控成立。这是发布方完整字节身份核验，**不冒充Electron SDK单次下载、产品续传或新包实际安装**。频道随后替换并真实生产fetchEnvelope/authenticate验证native0，728字节逐字等于离线签名；alpha.0接受更高alpha.1/sequence2，坏签名UPDATE_SIGNATURE、同版UPDATE_VERSION，缓存头正确。匿名List及HTTP读取存在的新SHA256SUMS均403/AccessDenied。
+
+- [安装包](https://jdlens-updates-hk-20261019.oss-cn-hongkong.aliyuncs.com/updates/releases/2.0.0-alpha.1/JDLens-2.0.0-alpha.1-x64-Setup.exe)
+- [SHA256SUMS](https://jdlens-updates-hk-20261019.oss-cn-hongkong.aliyuncs.com/updates/releases/2.0.0-alpha.1/SHA256SUMS)
+
+最终网络原件：alpha1-release/assets.native.json、public-assets/receipt.json及完整下载文件；channel.native.json/首次失败与channel-run2.native.json、public-channel-run2/receipt.json；policy-saved.json/public-access.json。旧alpha.0制品保持原字节；现有用户自行在帮助→检查更新确认下载，或使用新包手动覆盖。最后发布文档普通main同步以alpha1-release/final-git-push.json的实际push/ls-remote/HEAD收据为准；不重推旧tag，不重打包已接受制品。
 
 alpha.1真实安装/覆盖没有重做；既有alpha.0实际安装/合成资料和Key保留证据不冒充新包安装。完整CU、干净Windows用户/VM、真实付费Provider、完整应用在线下载更高版本后安装、读屏/实际打印/全国网络等仍NOT RUN。用户当前安装程序未被强制关闭或覆盖。
