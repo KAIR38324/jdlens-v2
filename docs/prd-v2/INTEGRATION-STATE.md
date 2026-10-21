@@ -10,6 +10,8 @@
 
 真实Chromium旧生产构建复现：新增逐帧浏览器回归native1，正常动效在/app/resumes实测opacity0.82，减少动效正控1绿；共享sidebar/main/surface节点保留。初次测具固定300ms观测与settings链接定位错误已修正为完整导航加结束200ms逐帧采样、精确导航class，原初误红不当产品红。真实红原件在功能树apps/web/temp/navigation-flicker/red.log。候选仅移除RouteSurface整页淡入effect，保留preview几何标记；根check正在运行，未复审/未接受。没有改后端、契约、版本、云源或安装包；main仅主持文档。
 
+候选已提交c879c93971cdf29be25ed30d0af276cc60ffec3e/clean。修复后正常生产构建Chromium同一回归native0、2/2（共40次切换）通过；green.log/green.native.json。独立只读navigation_flicker_review审两文件及必要上下文，0 Critical/Important/Minor，写权始终root；主持已核diff和真实红/绿。详见[有限复审](NAVIGATION-FLICKER-REVIEW.md)。根check尚未结束，当前不记录最终PASS、不合入或推送。
+
 更新：2026-10-21。当前阶段：**Windows 11 x64未签名预览2.0.0-alpha.0已正式分发，固定源4a03c0cb。门禁/fresh/真实安装/旧Key、线上全文件SHA256/SHA512与签名alpha均有限接受；首轮中断及主持补齐不冒充产品续传。代码已推送b2efdd3，本发布记录最后Git收据需核。完整CU/干净VM/真实付费Provider等仍NOT RUN。**
 
 ## 授权与唯一下一动作
