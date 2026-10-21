@@ -8,9 +8,11 @@
 
 新第72树 `C:/Users/KAIR/.codex/worktrees/windows-navigation-flicker/JDLENS-V2` / codex/windows-navigation-flicker，起点33e986f，root独占；旧树不动。计划[导航闪烁修复](../plans/2026-10-21-navigation-flicker.md)。固定依赖安装native0、锁未改；nav-flicker-install.*。恢复main dc827374/clean、72树仍仅原3历史dirty、contracts a289，nav-resume-20261021.json。
 
-真实Chromium旧生产构建复现：新增逐帧浏览器回归native1，正常动效在/app/resumes实测opacity0.82，减少动效正控1绿；共享sidebar/main/surface节点保留。初次测具固定300ms观测与settings链接定位错误已修正为完整导航加结束200ms逐帧采样、精确导航class，原初误红不当产品红。真实红原件在功能树apps/web/temp/navigation-flicker/red.log。候选仅移除RouteSurface整页淡入effect，保留preview几何标记；根check正在运行，未复审/未接受。没有改后端、契约、版本、云源或安装包；main仅主持文档。
+真实Chromium旧生产构建复现：新增逐帧浏览器回归native1，正常动效在/app/resumes实测opacity0.82，减少动效正控1绿；共享sidebar/main/surface节点保留。初次测具固定300ms观测与settings链接定位错误已修正为完整导航加结束200ms逐帧采样、精确导航class，原初误红不当产品红。真实红原件在功能树apps/web/temp/navigation-flicker/red.log。修复仅移除RouteSurface整页淡入effect，保留preview几何标记，没有改后端、契约、版本、云源或安装包。
 
-候选已提交c879c93971cdf29be25ed30d0af276cc60ffec3e/clean。修复后正常生产构建Chromium同一回归native0、2/2（共40次切换）通过；green.log/green.native.json。独立只读navigation_flicker_review审两文件及必要上下文，0 Critical/Important/Minor，写权始终root；主持已核diff和真实红/绿。候选根check native0，Web73文件711测试实跑通过，五阶段10/18/19/11/9成功。主持有限接受并已合main9290e57ece1416c282892a559462adbd7645ee8b；两交付文件逐字hash等于候选，contracts仍a289，navigation-flicker-source-bindings.json。详见[有限复审](NAVIGATION-FLICKER-REVIEW.md)。main合入后check运行中；未推送或发布/安装新包。
+候选已提交c879c93971cdf29be25ed30d0af276cc60ffec3e/clean。修复后正常生产构建Chromium同一回归native0、2/2（共40次切换）通过；green.log/green.native.json。独立只读navigation_flicker_review审两文件及必要上下文，0 Critical/Important/Minor，写权始终root；主持已核diff和真实红/绿。候选根check native0，Web73文件711测试实跑通过，五阶段10/18/19/11/9成功。主持有限接受并已合main9290e57ece1416c282892a559462adbd7645ee8b；两交付文件逐字hash等于候选，contracts仍a289，navigation-flicker-source-bindings.json。
+
+**本地收尾完成：PASS / REVIEWED。** main合入后根check亦native0，五阶段10/18/19/11/9成功、缓存10/17/19/11/9，主线Web重建，其余复用相同输入缓存；navigation-flicker-main-check.log/.native.json。final-snapshot核main4b9ece8/clean、72树/仅原3历史dirty、contracts a289不变。详见[有限复审](NAVIGATION-FLICKER-REVIEW.md)。root拥有main运营写权，功能树c879c93 clean STOP；未推送或发布/安装新包，用户当前安装版未含修复。下一步仅在用户确认后推送main；新版本打包及公开发布另行确认，不能覆写已发布alpha.0。下文首发goal和“唯一下一动作”均为已关闭的上轮历史，不重新执行。
 
 更新：2026-10-21。当前阶段：**Windows 11 x64未签名预览2.0.0-alpha.0已正式分发，固定源4a03c0cb。门禁/fresh/真实安装/旧Key、线上全文件SHA256/SHA512与签名alpha均有限接受；首轮中断及主持补齐不冒充产品续传。代码已推送b2efdd3，本发布记录最后Git收据需核。完整CU/干净VM/真实付费Provider等仍NOT RUN。**
 

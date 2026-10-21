@@ -15,6 +15,8 @@
 
 独立只读审查navigation_flicker_review（gpt-6-luna/high）核两文件差异、计划、layout/NavLink/StorageGate与相关CSS，未发现Critical/Important/Minor问题；没有改代码或另启测试，结论为候选可进入主持集成裁决。主持另核实际diff与浏览器原红/绿色，不以代理结论代替主线验收。
 
-候选仓库pnpm run check native0：lint/typecheck/test/test:contract/build五阶段10/18/19/11/9成功；缓存分别9/16/18/11/9。Web实际重建、lint/typecheck及73文件711测试通过，未改变重试或断言。原件功能树temp/navigation-flicker/check.log及check.native.json。主持据真实原红、绿色、门禁与有限独立复审接受此修复，已本地合入main 9290e57ece1416c282892a559462adbd7645ee8b；两个交付文件SHA256逐字等于候选，冻结contracts仍a289d77a3dae28e11ba0c3f4c4360fe66dbdf728。合入后main门禁尚在运行，最终结果另补。
+候选仓库pnpm run check native0：lint/typecheck/test/test:contract/build五阶段10/18/19/11/9成功；缓存分别9/16/18/11/9。Web实际重建、lint/typecheck及73文件711测试通过，未改变重试或断言。原件功能树temp/navigation-flicker/check.log及check.native.json。主持据真实原红、绿色、门禁与有限独立复审接受此修复，已本地合入main 9290e57ece1416c282892a559462adbd7645ee8b；两个交付文件SHA256逐字等于候选，冻结contracts仍a289d77a3dae28e11ba0c3f4c4360fe66dbdf728。
+
+合入后main的pnpm run check亦native0：五阶段10/18/19/11/9成功，缓存10/17/19/11/9；Web主线重建、其余复用相同输入缓存，不冒充全量无缓存复跑。主仓原件temp/windows-desktop-host-review/navigation-flicker-main-check.log、同前缀.native.json。主仓navigation-flicker-final-snapshot.json核72树，main与功能树clean，仅原3历史dirty不变；冻结契约、锁和版本不变。主持结论：此有限修复 **PASS / REVIEWED，本地交付关闭**。没有执行push。
 
 未重做完整桌面CU、未覆盖当前安装程序、未上传或发布新包；已发布alpha.0保持原字节。用户当前安装版本不会因本地代码合入自动更新。
