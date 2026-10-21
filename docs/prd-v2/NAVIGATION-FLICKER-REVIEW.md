@@ -15,4 +15,6 @@
 
 独立只读审查navigation_flicker_review（gpt-6-luna/high）核两文件差异、计划、layout/NavLink/StorageGate与相关CSS，未发现Critical/Important/Minor问题；没有改代码或另启测试，结论为候选可进入主持集成裁决。主持另核实际diff与浏览器原红/绿色，不以代理结论代替主线验收。
 
-仓库pnpm run check仍在运行，尚未记录最终PASS；通过后更新本页和INTEGRATION-STATE并本地合入。未重做完整桌面CU、未覆盖当前安装程序、未上传或发布新包；已发布alpha.0保持原字节。
+候选仓库pnpm run check native0：lint/typecheck/test/test:contract/build五阶段10/18/19/11/9成功；缓存分别9/16/18/11/9。Web实际重建、lint/typecheck及73文件711测试通过，未改变重试或断言。原件功能树temp/navigation-flicker/check.log及check.native.json。主持据真实原红、绿色、门禁与有限独立复审接受此修复，已本地合入main 9290e57ece1416c282892a559462adbd7645ee8b；两个交付文件SHA256逐字等于候选，冻结contracts仍a289d77a3dae28e11ba0c3f4c4360fe66dbdf728。合入后main门禁尚在运行，最终结果另补。
+
+未重做完整桌面CU、未覆盖当前安装程序、未上传或发布新包；已发布alpha.0保持原字节。用户当前安装版本不会因本地代码合入自动更新。
