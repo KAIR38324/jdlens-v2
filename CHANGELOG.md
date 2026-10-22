@@ -4,12 +4,12 @@
 
 格式约定：记录已接受的网页基线，并把已发布的有限 Windows 预览范围单列。产品版本不等于共享契约版本。
 
-## [2.0.0-alpha.2] - Unreleased
+## [2.0.0-alpha.2] - 2026-10-22
 
 - 浏览器扩展新增 Windows 桌面目标：帮助页一次配对、主动采集预览、桌面二次确认保存 JD；保留 Web 目标和现有去重流程。
 - 新增限量短时收件/失败发件箱、幂等重试、撤回、撤销配对和过期清理。专用投递凭据不能访问工作台、API 或管理接口，正文不由本机服务器持久化。
 - 新增16节、12张合成界面截图的离线入门指南，可从帮助页打开并返回，也可单独分发 Chrome/Edge 扩展与指南 ZIP；视频以后补。
-- 本地源码已完成独立复审、整仓门禁及真实 Chromium 关键流程；alpha.2 正在准备安装包，尚未上传或更新正式频道。完整原生 CU、干净机器及其他未验范围保持 NOT RUN，详[本批复审](docs/prd-v2/DESKTOP-EXTENSION-ONBOARDING-REVIEW.md)。
+- 独立复审、整仓门禁、真实 Chromium 与隔离Electron关键流程已完成；Windows未签名预览安装包及配套ZIP已在香港OSS发布，安装包完整SHA256/SHA512、配套文件字节身份及签名频道sequence3已核。完整原生CU、新版实际覆盖安装、干净机器及其他未验范围保持NOT RUN，详[alpha.2发布记录](docs/desktop/RELEASE-ALPHA2.md)及[功能复审](docs/prd-v2/DESKTOP-EXTENSION-ONBOARDING-REVIEW.md)。
 
 ## [2.0.0-alpha.1] - 2026-10-21
 

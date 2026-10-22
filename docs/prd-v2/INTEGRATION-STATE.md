@@ -1,10 +1,14 @@
 # JDLens V2 集成状态（当前运营快照）
 
-## 当前执行：alpha.2正式发布（2026-10-22）
+## 当前完成：alpha.2已上线（2026-10-22）
 
-用户在具体安装包、指南及有限验收边界交付后明确“发布吧”，现授权本批既有香港OSS正式分发及alpha频道切换、必要普通main同步，不重复确认。恢复main8bcf7c5 clean、73树/原3历史dirty不变。预检现网仍alpha.1/sequence2/SHA3dc78a49；alpha.2离线清单sequence3有效至2026-11-05，6文件重新核hash并复制至独立上传目录。原件ignored alpha2-release/recovery.json、preflight.json、previous-alpha.json、delivery-bound.json。
+用户在具体安装包、指南及有限验收边界交付后明确“发布吧”，授权本批既有香港OSS正式分发及alpha频道切换、必要普通main同步，不重复确认。现 **RELEASED / Windows 11 x64未签名预览2.0.0-alpha.2**。恢复main8bcf7c5 clean、73树/原3历史dirty不变；预检旧alpha.1/sequence2备份保留。固定构建来源6bc030f、Setup129123862B/SHA256106d7126…、新配套ZIP750745B/SHA3811ba81…；不重建/重签，不安装覆盖用户程序。详[alpha.2发布记录](../desktop/RELEASE-ALPHA2.md)。
 
-root/main独占发布运营写权。顺序：上传已封存6版本文件→仅扩新版本HTTPS GET政策→匿名全文件身份与访问边界核验→最后替换频道并生产认证→同步发布记录。来源6bc030f/Setup106d7126不重建、不重签，不安装覆盖用户程序，不重开已闭功能/CU门禁。旧alpha.0/1保留，源仓保持PRIVATE。最终结果待补；下方“未授权发布/等待确认”是被本次明确授权覆盖的历史。
+6个版本文件实际上传成功/0失败；仅增alpha.2目录HTTPS GET政策，全文重开核相等，桶ACL仍private，无List/写/删。匿名assets native0，5附属文件逐字相同，31 Range/4并发核全部Setup字节、重组落盘重读SHA256/SHA512匹配；不称SDK单次下载或产品续传。随后最后替换alpha频道，生产fetchEnvelope/长期根认证native0，alpha.1接受alpha.2/sequence3，坏签名及同版拒绝；728B/SHA ef5044c3267612476f2a0bf4063699424b0162cdebdd082e29cdca36056d4ccc，有效至2026-11-05T04:00:22.397Z，application/json及no-store/no-cache/must-revalidate已重开和HTTP核对。浏览器曾在上传频道后关闭；同profile恢复后补缓存头，首轮channel因缺头native1原红保留，run2转绿。匿名List、HTTP读现存新SHA256SUMS403；旧alpha.0/1Setup HEAD200/原长度保持。
+
+ignored alpha2-release/PUBLICATION-ACCEPTANCE.json为主持实际核16原件及完整下载字节后的RELEASED接受；assets.native/public-assets、channel首红/public-channel、channel-run2.native/public-channel-run2、policy-saved/public-access、上传/ACL/元数据UI原件保留。原根门禁/独立复审/本地Electron及指南证据不重开；新版产出EXE/NSIS覆盖和资料保留、干净VM、完整CU、付费Provider、完整应用在线更高版安装、全国网络等仍NOT RUN。
+
+root/main独占发布运营写权，最后只同步发布文档并普通main-only/no-follow-tags推送。收据alpha2-release/final-git-push.json若pushNative=0、lsRemoteNative=0、match=true、远端等于实际main且mainclean，则本批已全部闭合，不重推/重传/重签，不自动启动下一批。final-worktrees.json核全部73树、仅原3历史dirty保持、源仓PRIVATE；下方“未授权发布/等待确认”均为本次授权覆盖的历史。
 
 ## 当前完成：main同步与alpha.2本地候选（2026-10-22）
 

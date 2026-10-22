@@ -14,7 +14,7 @@ The app must not claim stable `2.0.0` before M5 and release acceptance. Contract
 
 The current release-preparation scope is an **unsigned Windows 11 x64 preview**, not a stable cross-platform Web release. Root/app manifests, window title, installer filename, page footers and CHANGELOG must agree on `2.0.0-alpha.2`. The desktop bridge protocol's `version: 1` is a separate IPC format, not the product or contract version. A public prerelease name or version increment is a maintainer decision; preparing an installer does not authorize changing tags or publishing it.
 
-The alpha.2 source is currently a local package candidate, not a published release. The latest publicly distributed version remains alpha.1 until the user approves a separate publication. Planned alpha.2 download URLs are not accepted as live links during preparation.
+The current publicly distributed preview is alpha.2, published with explicit user authorization on 2026-10-22. The exact setup, companion extension/guide ZIP, signed channel and limited acceptance are recorded in [desktop/RELEASE-ALPHA2.md](desktop/RELEASE-ALPHA2.md). This does not mark the remaining stable-release gates passed.
 
 ## Branches and worktrees
 

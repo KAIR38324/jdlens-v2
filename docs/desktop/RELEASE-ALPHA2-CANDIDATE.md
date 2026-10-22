@@ -1,5 +1,7 @@
 # Windows alpha.2 本地发布候选
 
+后续状态：用户已明确批准，本候选于2026-10-22完成发布，见[实际发布记录](RELEASE-ALPHA2.md)。下文保留准备时的身份和验收边界，其中等待确认/未发布表述是当时历史，不重新执行。
+
 2026-10-22：**UNRELEASED / LOCAL CANDIDATE READY**。用户授权推送 main 和准备新版安装包，并明确正式发布前确认。本轮未上传 OSS、未替换 alpha 频道、未创建 Release/tag、未覆盖用户程序。最新已发布版本仍为 [alpha.1](RELEASE-ALPHA1.md)。
 
 本版包含已接受的浏览器扩展桌面交接和离线图文入门：帮助页配对、扩展预览发送、桌面再次确认保存 JD、撤回/去重及过期草稿；指南16节、12张真实合成截图。功能复审及原有负向验收见 [交接与指南复审](../prd-v2/DESKTOP-EXTENSION-ONBOARDING-REVIEW.md)。版本元数据13文件独立只读复核为0 Critical/Important/Minor；冻结业务契约、锁和长期更新根不变。

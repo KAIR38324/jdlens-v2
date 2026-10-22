@@ -1,8 +1,8 @@
 # Windows 预览版交付记录
 
-最新已发布版本为 **2.0.0-alpha.1**，见[alpha.1 发布记录](RELEASE-ALPHA1.md)。下文保留 alpha.0 的历史来源与有限验收范围，不把旧包证据移用于新版。
+最新已发布版本为 **2.0.0-alpha.2**，见[alpha.2 发布记录](RELEASE-ALPHA2.md)。下文保留 alpha.0 的历史来源与有限验收范围，不把旧包证据移用于新版。
 
-新版 **2.0.0-alpha.2 本地候选已准备，尚未发布**，见[alpha.2候选记录](RELEASE-ALPHA2-CANDIDATE.md)；上传及频道切换等待用户确认。
+alpha.2的[固定候选记录](RELEASE-ALPHA2-CANDIDATE.md)保留准备时的身份及验证范围，实际云端结果见其发布记录。
 
 日期：2026-10-21。**RELEASED：2.0.0-alpha.0 / Windows 11 x64未签名预览**，香港OSS分发与签名alpha频道于2026-10-20T20:12:49.928Z完成主持有限接受。源仓保持私有；全原生矩阵及未测环境不随此变为PASS。代码main b2efdd3已实际推送；本发布记录的最终main-only推送与远端核验收据为ignored `github-preview-final-sync-20261021.json`，实际HEAD以Git/收据为准。
 

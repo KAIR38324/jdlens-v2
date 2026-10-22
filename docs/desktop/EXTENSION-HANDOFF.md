@@ -1,6 +1,6 @@
-# 桌面扩展交接（开发候选）
+# 桌面扩展交接
 
-本批在现有 F08 Web handoff 旁增加 Windows 桌面目标，不修改冻结 CapturePayload/ExtensionHandoff 或后端 HTTP/SSE 契约。正式可用版本以未来发布记录为准；已发布 alpha.1 不因源码开发而自动获得该功能。
+本批在现有 F08 Web handoff 旁增加 Windows 桌面目标，不修改冻结 CapturePayload/ExtensionHandoff 或后端 HTTP/SSE 契约。已随[alpha.2预览版](RELEASE-ALPHA2.md)发布；旧alpha.1需更新后使用。
 
 ## 使用与分发
 
