@@ -10,6 +10,8 @@
 
 补充检查点：候选已本地分组提交，最终HEAD **71cd774d998da78436c4143afdd4b59ee21af44d / clean**，共享入口/desktop/extension/Web/指南五提交分离。run15完整真实Chromium MV3 + 普通生产Next + 生产gateway/inbox native0：真实配对、采集popup文档、发送、确认保存JD=1、取消第二条、重复发送无新草稿、专用Key读/app及/api均403。不是已安装Electron验收；popup使用后台tab渲染原文档，renderer为合成session注入而屏蔽SW。指南12图、本地file离线/零HTTP请求、锚点、390px无溢出、打印样式及ZIP逐字身份均native0；ZIP750714B/SHA2560fa4ee77f8f9221ad4623da7d2dd824c01ee87cbcba24368fb09bb0141262714，37文件。原件在功能树temp/desktop-extension-runtime/及temp/desktop-extension-delivery/；旧红保留。最终pnpm run check进行中；按requesting-code-review复审要求新启只读extension_final_review（旧agent不在当前运行树），只核登记修复与直接风险，不写作者树、不做开放式重审。尚未裁决PASS或合并。
 
+最终复审进展：`extension_final_review` 对71cd774及最后指南返回链接 b82708b 均0 Critical/Important/Minor，主持读独立脚本并重跑22项真实HTTP反例native0、两生产dist hash相同；详[本批有限复审](DESKTOP-EXTENSION-ONBOARDING-REVIEW.md)。首轮根check仅两既有5秒超时native1（保留原红）；包级并发2重跑所有测试native0，桌面56/扩展81/Web714/API168全过，随后根check2 native0（10/18/19/11/9成功）。补返回入口后精确最终候选 **b82708bab286dcf8058cde0b9e689f009a83c758 / clean** 再跑根门禁中，指南离线检查再次native0；最终ZIP750745B/SHA256a1e44f5c5f5bce615cb2ebfd5bfb28aa848149bd14636b09ddf73ed24877f5ae，旧包保留记录而被新包取代。root保有main独占写权，待最终门禁→本地合并→主线门禁/关键浏览器重放；不推送或发布。
+
 ## 当前收尾：alpha.1 已上线（2026-10-21）
 
 用户明确授权“推送并发包”，本轮Windows 11 x64未签名预览 **2.0.0-alpha.1 / RELEASED**。包含已接受导航闪烁修复，根/页面/包版本一致。固定构建来源0b539caa631d02ce5d85764b13a83b72f44e8fa9，Setup128234276B、SHA2566654019ab19f976e483432866c03f211740d7320de81a7304bb9ff8bd1fa137b；实际NotSigned，不称稳定版或全平台验收。用户当前程序未被强制关闭或覆盖。
