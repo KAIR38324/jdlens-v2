@@ -35,7 +35,7 @@ export default function HelpPage() {
         ))}
         <li className="flex items-baseline justify-between py-4 text-ink-soft">
           <span>当前版本</span>
-          <span className="font-mono text-xs">2.0.0-alpha.1 · MIT 开源</span>
+          <span className="font-mono text-xs">2.0.0-alpha.2 · MIT 开源</span>
         </li>
       </ul>
     </EmptyState>

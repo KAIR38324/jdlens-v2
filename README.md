@@ -2,11 +2,12 @@
 
 JDLens V2 是一个**本地优先（local-first）的 AI 求职工作台**：以唯一的简历事实母版，管理独立简历版本、JD、投递和面试准备。业务数据由本机 IndexedDB / Dexie 保存，无需账号或数据库服务器。你主动调用 AI 时，必要内容与自己的 BYO Key 经无状态 API 转发给你配置的模型服务；API 不持久化这些内容或 Key。
 
-> **English summary**: JDLens V2 is a local-first job-hunting workbench with a Next.js web app, stateless Fastify API, Chrome/Edge extension, and a released Windows 11 x64 unsigned desktop preview. Business data stays in local IndexedDB. Windows desktop provider keys use Electron safeStorage / DPAPI; ordinary Web keys remain plaintext in a separate local database. AI requests send the required content and BYO key through the stateless API to your configured provider. The API never persists them. Product version: `2.0.0-alpha.1`, preview released 2026-10-21; MIT licensed. See the release record for the exact installer and untested environments.
+> **English summary**: JDLens V2 is a local-first job-hunting workbench with a Next.js web app, stateless Fastify API, Chrome/Edge extension, and a Windows 11 x64 unsigned desktop preview. Business data stays in local IndexedDB. Windows desktop provider keys use Electron safeStorage / DPAPI; ordinary Web keys remain plaintext in a separate local database. AI requests send the required content and BYO key through the stateless API to your configured provider. The API never persists them. Source product version: `2.0.0-alpha.2` (local package preparation, not published); latest published preview: `2.0.0-alpha.1`, released 2026-10-21; MIT licensed. See the release record for the exact installer and untested environments.
 
 ## 当前状态
 
-- 产品版本：`2.0.0-alpha.1`，本轮范围为 **Windows 11 x64 未签名预览版**；已于 2026-10-21 发布，精确制品及有限验收见[交付记录](docs/desktop/RELEASE-ALPHA1.md)。
+- 源码产品版本：`2.0.0-alpha.2`，正在准备 **Windows 11 x64 未签名预览候选包**，尚未正式发布。已发布版本仍为 `2.0.0-alpha.1`（2026-10-21），精确制品及有限验收见[交付记录](docs/desktop/RELEASE-ALPHA1.md)。
+- 新版新增桌面扩展配对交接和[离线图文入门](apps/web/public/guide/index.html)；现有 alpha.1 安装版尚无桌面接收功能，需要未来新版安装包。
 - 原网页功能及 CCR-13 自定义简历已经通过主线本地试用验收；此前 alpha.0 已验证受控覆盖安装及合成资料/Key保留，alpha.1 的真实覆盖安装未重做；干净机器与全平台稳定版验收仍未完成。最新集成结论见 [运营状态](docs/prd-v2/INTEGRATION-STATE.md)。
 - 冻结共享契约：`2.0.0`（12 APIs / 107 Schemas / 118 fixtures）；已批准的 `2.1.0` 增量独立提供 API-13 与自定义简历，保留原 2.0 原件，见 `packages/contracts/manifest.json`。
 - 源仓保持私有，Windows 安装包通过香港 HTTPS 源分发；不提供全平台稳定版承诺。反馈与漏洞私报使用维护者公开联系邮箱，见 [SECURITY.md](SECURITY.md)。

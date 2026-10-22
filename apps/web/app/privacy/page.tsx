@@ -164,7 +164,7 @@ export default function PrivacyPage() {
 
       <footer className="border-t border-hairline">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-ink-soft">
-          <p>JDLens · 版本 2.0.0-alpha.1 · Windows 预览候选 · MIT 开源许可</p>
+          <p>JDLens · 版本 2.0.0-alpha.2 · Windows 预览候选 · MIT 开源许可</p>
           <nav aria-label="页脚导航" className="flex items-center gap-6">
             <Link href="/" className="hover:text-ink">
               首页
