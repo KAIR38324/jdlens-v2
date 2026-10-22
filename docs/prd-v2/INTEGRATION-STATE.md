@@ -12,6 +12,8 @@
 
 最终复审进展：`extension_final_review` 对71cd774及最后指南返回链接 b82708b 均0 Critical/Important/Minor，主持读独立脚本并重跑22项真实HTTP反例native0、两生产dist hash相同；详[本批有限复审](DESKTOP-EXTENSION-ONBOARDING-REVIEW.md)。首轮根check仅两既有5秒超时native1（保留原红）；包级并发2重跑所有测试native0，桌面56/扩展81/Web714/API168全过，随后根check2 native0（10/18/19/11/9成功）。补返回入口后精确最终候选 **b82708bab286dcf8058cde0b9e689f009a83c758 / clean** 再跑根门禁中，指南离线检查再次native0；最终ZIP750745B/SHA256a1e44f5c5f5bce615cb2ebfd5bfb28aa848149bd14636b09ddf73ed24877f5ae，旧包保留记录而被新包取代。root保有main独占写权，待最终门禁→本地合并→主线门禁/关键浏览器重放；不推送或发布。
 
+本地合并检查点：精确 b82708b 根check3 native0，五阶段10/18/19/11/9成功；Web714实跑绿，首次超时原红保留。主持已接受有限源码 `PASS / REVIEWED` 并本地合入 **f6e4a867a01aabee9bb7533b9630064986ca271d**；合前两树clean，合后46交付路径与候选逐字相同，contracts a289不变。main frozen/offline install native0、合后根门禁进行中，下一步只重放主线关键浏览器流程并写最终运营收口。不推送/发包，功能树b82708b clean STOP。
+
 ## 当前收尾：alpha.1 已上线（2026-10-21）
 
 用户明确授权“推送并发包”，本轮Windows 11 x64未签名预览 **2.0.0-alpha.1 / RELEASED**。包含已接受导航闪烁修复，根/页面/包版本一致。固定构建来源0b539caa631d02ce5d85764b13a83b72f44e8fa9，Setup128234276B、SHA2566654019ab19f976e483432866c03f211740d7320de81a7304bb9ff8bd1fa137b；实际NotSigned，不称稳定版或全平台验收。用户当前程序未被强制关闭或覆盖。
