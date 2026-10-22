@@ -1,5 +1,9 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 当前补充：个人母版已整理，窗口操作由用户停止（2026-10-22）
+
+用户提供本人完整简历，要求改用实际经历。已在Git外local-validation/han-master使用正式packBackupPackage整理单份母版，Schema/归档检查0；桌面JDLens-个人母版有内容JSON及ZIP。个人内容不进入Git、未外发或调用AI。prepared.json记录id c5daca40-a93a-46ef-a377-4f1c39d0860f、ZIP16903B/SHA d30f4b8c53661ef81ca1190df8e6f7ad3a0f52362865ccd8bf718ba0178b17f6。**尚未导入应用。** 当前真实窗口处于新建向导；恢复最小化后用户物理Esc停止Computer Use，禁止在本轮继续操作窗口。用户转问PDF导入设计，仅只读核PRD F03和ImportClient：支持PDF/DOCX≤10MB→文本解析→可选AI或人工归类→校对→创建新母版，入口为资产库“导入文件”，与七步手工向导分开。无产品代码改动；原虚构母版已完成状态不变。后续个人母版仅待用户重新授权恢复窗口操作，合并前仍核新增1/冲突0，不推送个人文件。
+
 ## 当前完成：本机alpha.2及完整测试母版（2026-10-22）
 
 用户要求核对本机最新版、创建内容全面的虚构母版供实机验证。本机注册实际为alpha.0，当前无运行实例；先在Git外local-validation/20261022-123638完整冷备份profile212文件/24999903字节，再运行已发布唯一alpha.2 Setup。安装器native0，注册alpha.2；首次启动前212原文件hash一致，实际安装ASAR hash等于候选f17906e3…，真实产出EXE已启动，UI明确alpha.2，原母版1份及ONLY-SYNTHETIC配置仍可见。桌面JDLens.lnk已存在。不把此单机操作扩为干净VM或全矩阵PASS。
