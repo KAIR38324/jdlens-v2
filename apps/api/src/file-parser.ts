@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, join } from "node:path";
 import { Readable } from "node:stream";
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRef, PDFStream, type PDFObject } from "pdf-lib";
+import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRef, PDFStream, PDFString, type PDFObject } from "pdf-lib";
 import yauzl, { type Entry, type ZipFile } from "yauzl";
 import { SaxesParser } from "saxes";
 import { ApiError } from "./errors.js";
@@ -121,6 +121,19 @@ export async function scanPdfObjectGraph(bytes: Buffer, signal?: AbortSignal): P
     return resolved;
   };
   const dictName = (dict: PDFDict, key: string): string | null => nameValue(resolve(dict.get(pdfName(key))));
+  const isPassiveLink = (annotation: PDFDict): boolean => {
+    if (dictName(annotation, "Subtype") !== "Link") return false;
+    const action = resolve(annotation.get(pdfName("A")));
+    if (!(action instanceof PDFDict) || dictName(action, "S") !== "URI" || action.has(pdfName("Next"))) return false;
+    const uri = resolve(action.get(pdfName("URI")));
+    if (!(uri instanceof PDFString || uri instanceof PDFHexString)) return false;
+    const target = uri.decodeText();
+    if (target !== target.trim() || [...target].some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) return false;
+    try {
+      // Link targets are inspected only; the text parser never follows or returns them.
+      return ["http:", "https:", "mailto:", "tel:"].includes(new URL(target).protocol);
+    } catch { return false; }
+  };
   const visit = (object: PDFObject | undefined, depth: number): void => {
     if (signal?.aborted) throw new ApiError("TIMEOUT");
     if (!object) return;
@@ -138,7 +151,7 @@ export async function scanPdfObjectGraph(bytes: Buffer, signal?: AbortSignal): P
     if (type === "EmbeddedFile") semanticSignals.add("embedded-file");
     if (type === "Catalog" && object.has(pdfName("OpenAction"))) semanticSignals.add("catalog:OpenAction");
     if (object.has(pdfName("AA"))) semanticSignals.add("additional-actions");
-    if (type === "Annot" && object.has(pdfName("A"))) semanticSignals.add("annotation:action");
+    if (type === "Annot" && object.has(pdfName("A")) && !isPassiveLink(object)) semanticSignals.add("annotation:action");
     if (object.has(pdfName("EmbeddedFiles"))) semanticSignals.add("names:EmbeddedFiles");
     if (object.has(pdfName("JavaScript"))) semanticSignals.add("names:JavaScript");
     for (const [, value] of object.entries()) visit(value, depth + 1);
