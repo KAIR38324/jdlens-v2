@@ -1,12 +1,12 @@
 # JDLens V2 集成状态（当前运营快照）
 
-## 当前执行：本机升级与完整测试母版（2026-10-22）
+## 当前完成：本机alpha.2及完整测试母版（2026-10-22）
 
 用户要求核对本机最新版、创建内容全面的虚构母版供实机验证。本机注册实际为alpha.0，当前无运行实例；先在Git外local-validation/20261022-123638完整冷备份profile212文件/24999903字节，再运行已发布唯一alpha.2 Setup。安装器native0，注册alpha.2；首次启动前212原文件hash一致，实际安装ASAR hash等于候选f17906e3…，真实产出EXE已启动，UI明确alpha.2，原母版1份及ONLY-SYNTHETIC配置仍可见。桌面JDLens.lnk已存在。不把此单机操作扩为干净VM或全矩阵PASS。
 
 已使用正式packBackupPackage生成只含1份新母版的合法合成ZIP，Schema/归档检查通过，不直接写用户库；桌面JDLens-实机验证目录有ZIP、内容MD/JSON和验证步骤。母版“实机验证母版｜林予安｜全栈工程师（虚构）”，id2a81ae0b-a164-43a4-a4cc-532faada56f0，2工作/3项目/2教育/6技能/2证书/2奖项/2语言/2自定义章节。原件ignored local-master/sample-created.json；ZIP13421B/SHA582f74887d0d29612cb6f693ce8b466b0a7efe993e1197875f27acea01d85c25。
 
-**尚未导入用户应用，不能称母版已创建完成。** Computer Use真实可读工作台，但点击37及刷新选择后的activate_window均GetCursorPos拒绝访问0x80070005；按恢复规则停止旧索引，已异步请用户解锁/切JDLens前台。待输入恢复后仅走数据中心正常“合并”，必须检查新增1/冲突0、保留已有数据，再打开新母版核内容。无AI调用/Key改动、无源码功能改动、未额外push。alpha.2发布本身已闭，不重传或重签。
+**SAVED IN INSTALLED APP / 用户实机验证就绪。** 用户回复“JDLENS是关闭了吗，再来”，实查进程已关闭，重新启动真实alpha.2 EXE。前次GetCursorPos拒绝原记录保留；本次文字观察缺geometry，补截图后输入恢复。正常数据中心选合成ZIP（原生打开框Return），实见检查通过/新增1/冲突0，保持“合并”，确认后报告新增1/覆盖0/跳过0、完整性通过。资产库实见新旧两份母版，新母版100%；已打开新母版编辑器，实见姓名/全部模块及“已保存”，留程序供用户操作。未使用假bridge或直接写用户库、无AI/Key改动。主持核UI文本和包身份生成ignored local-master/CREATION-RECEIPT.json，绑定merge-ui/library-ui/editor-ui原件。无源码功能改动、此本机操作记录只本地提交，未额外push；alpha.2发布已闭，不重传/重签。下一动作由用户自行实机验证并反馈。
 
 ## 当前完成：alpha.2已上线（2026-10-22）
 
