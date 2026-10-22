@@ -12,12 +12,13 @@
     "lint": "eslint src",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "tsx --test src/__tests__/*.test.ts",
-    "test:contract": "tsx --test src/__tests__/gateway.test.ts src/__tests__/secret-ipc.test.ts",
+    "test:contract": "tsx --test src/__tests__/gateway.test.ts src/__tests__/secret-ipc.test.ts src/__tests__/extension-inbox.test.ts",
     "stage": "node scripts/stage-runtime.mjs",
     "package": "node scripts/package.mjs",
     "smoke": "node scripts/smoke-packaged.mjs"
   },
   "dependencies": {
+    "@jdlens/contract-client": "workspace:*",
     "electron-updater": "6.8.10"
   },
   "devDependencies": {
