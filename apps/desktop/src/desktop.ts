@@ -129,7 +129,7 @@ export async function runDesktop(options: Options): Promise<void> {
         web.postMessage({ type: 'start', root: options.runtimeRoot, parentPid: process.pid });
         const webInfo = await webReady;
         const gateway = fork('gateway'), gatewayReady = waitForReady(gateway);
-        gateway.postMessage({ type: 'start', root: options.runtimeRoot, parentPid: process.pid, token, nextPort: webInfo.port });
+        gateway.postMessage({ type: 'start', root: options.runtimeRoot, parentPid: process.pid, token, nextPort: webInfo.port, extensionConfig: join(profile, 'extension-pairing.json') });
         await gatewayReady;
         const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 30000);
         try {

@@ -6,6 +6,7 @@ type Options = {
     port: number;
     nextPort: number;
     api: (req: IncomingMessage, res: ServerResponse) => void;
+    extension?: (req: IncomingMessage, res: ServerResponse, trusted: boolean) => void;
 };
 const CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self' blob:; base-uri 'none'; object-src 'none'; form-action 'self'; frame-ancestors 'none'";
 function matches(value: unknown, token: string): boolean {
@@ -19,13 +20,21 @@ export function createGateway(options: Options) {
         const port = options.port || req.socket.localPort;
         const host = `127.0.0.1:${port}`, origin = `http://${host}`;
         const hosts = req.rawHeaders.filter((_, i) => i % 2 === 0 && req.rawHeaders[i]?.toLowerCase() === 'host').length;
-        if (hosts !== 1 || req.headers.host !== host || (req.headers.origin !== undefined && req.headers.origin !== origin) || !matches(req.headers[SESSION_HEADER], options.token) || !req.url?.startsWith('/') || req.url.startsWith('//')) {
+        const extensionPath = req.url?.startsWith('/desktop-extension/');
+        const session = matches(req.headers[SESSION_HEADER], options.token);
+        if (hosts !== 1 || req.headers.host !== host || (!extensionPath && req.headers.origin !== undefined && req.headers.origin !== origin) || (!extensionPath && !session) || !req.url?.startsWith('/') || req.url.startsWith('//')) {
             res.writeHead(403, { 'cache-control': 'no-store' }).end();
             return;
         }
         delete req.headers[SESSION_HEADER];
         res.setHeader('x-content-type-options', 'nosniff');
         res.setHeader('referrer-policy', 'no-referrer');
+        if (extensionPath && options.extension) {
+            if (session && req.headers.origin !== undefined && req.headers.origin !== origin) { res.writeHead(403).end(); return; }
+            options.extension(req, res, session);
+            return;
+        }
+        if (extensionPath) { res.writeHead(403).end(); return; }
         const pathname = req.url.split('?')[0]!;
         if (pathname.startsWith('/api/') || pathname.startsWith('/health/')) {
             options.api(req, res);

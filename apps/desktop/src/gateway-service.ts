@@ -4,6 +4,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createGateway } from './gateway.js';
 import { ORIGIN, PORT } from './paths.js';
 import { watchParent } from './service-parent.js';
+import { ExtensionInbox } from './extension-inbox.js';
 type Api = {
     ready(): Promise<void>;
     routing(req: IncomingMessage, res: ServerResponse): void;
@@ -31,6 +32,7 @@ process.parentPort.on('message', event => {
         token?: string;
         nextPort?: number;
         parentPid?: number;
+        extensionConfig?: string;
     };
     if (m.type === 'stop') {
         void stop();
@@ -45,7 +47,11 @@ process.parentPort.on('message', event => {
         };
         api = module.buildApp({ runtime: { host: '127.0.0.1', port: PORT, corsOrigins: [ORIGIN], trustProxy: false, rateLimitWindowMs: 60000, rateLimitMax: 60, aiConcurrency: 4, aiTimeoutMs: 120000, nonAiTimeoutMs: 30000, shutdownGraceMs: 2000 } });
         await api.ready();
-        server = createGateway({ token: m.token!, port: PORT, nextPort: m.nextPort!, api: (req, res) => api!.routing(req, res) });
+        if (typeof m.extensionConfig !== 'string') throw Error('DESKTOP_EXTENSION_CONFIG');
+        const inbox = new ExtensionInbox(m.extensionConfig);
+        await inbox.load();
+        setInterval(() => inbox.tick(), 10_000).unref();
+        server = createGateway({ token: m.token!, port: PORT, nextPort: m.nextPort!, api: (req, res) => api!.routing(req, res), extension: (req, res, trusted) => { void inbox.handle(req, res, trusted); } });
         server.once('error', (error: NodeJS.ErrnoException) => { process.parentPort.postMessage({ type: 'failed', code: error.code === 'EADDRINUSE' ? 'DESKTOP_PORT_IN_USE' : 'DESKTOP_GATEWAY_FAILED' }); void stop(); });
         server.listen(PORT, '127.0.0.1', () => process.parentPort.postMessage({ type: 'ready', port: PORT, pid: process.pid }));
     })().catch(() => { process.parentPort.postMessage({ type: 'failed', code: 'DESKTOP_API_FAILED' }); void stop(); });

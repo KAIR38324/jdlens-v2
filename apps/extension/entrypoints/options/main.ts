@@ -86,8 +86,10 @@ async function init(): Promise<void> {
   const response = (await browser.runtime.sendMessage({ type: "jdlens-ext/get-config" })) as {
     ok: boolean;
     config?: ExtConfig;
+    desktop?: { enabled: boolean; paired: boolean };
   };
   const config = response.config;
+  $("desktop-status").textContent = response.desktop?.paired ? (response.desktop.enabled ? '当前发送到：已配对桌面版' : '已有桌面配对，当前发送到 Web 工作台') : '尚未连接桌面版';
   if (config?.webOrigin) {
     originInput.value = config.webOrigin;
     devAck.checked = config.devLoopbackAcknowledged;
@@ -100,4 +102,23 @@ originInput.addEventListener("input", refreshDevWrap);
 $("opt-save").addEventListener("click", () => void save());
 $("opt-check").addEventListener("click", () => void checkOnly());
 
-void init();
+void init().catch(() => { $('desktop-status').textContent = '无法读取扩展配置，请在扩展管理页重新加载 JDLens 后重试。'; });
+
+async function desktopAction(type: 'pair-desktop' | 'select-desktop' | 'forget-desktop') {
+  const status = $('desktop-status');
+  const button = $(`desktop-${type === 'pair-desktop' ? 'pair' : type === 'select-desktop' ? 'select' : 'forget'}`) as HTMLButtonElement;
+  button.disabled = true;
+  status.textContent = '正在请求连接权限并检查桌面，请稍候…';
+  try {
+    if (type !== 'forget-desktop' && !await browser.permissions.request({ origins: ['http://127.0.0.1/*'] })) throw Error('未授予本机连接权限，配置未修改。');
+    const response = await browser.runtime.sendMessage({ type: `jdlens-ext/${type}`, code: ($('desktop-code') as HTMLInputElement).value.trim(), enabled: true }) as { ok: boolean; error?: string };
+    if (!response.ok) throw Error(response.error ?? '连接失败');
+    ($('desktop-code') as HTMLInputElement).value = '';
+    await init();
+    status.className = 'status ok';
+  } catch (error) { status.textContent = error instanceof Error ? error.message : '请先打开 JDLens 桌面版，并重新生成配对码。'; status.className = 'status err'; }
+  finally { button.disabled = false; }
+}
+$('desktop-pair').addEventListener('click', () => void desktopAction('pair-desktop'));
+$('desktop-select').addEventListener('click', () => void desktopAction('select-desktop'));
+$('desktop-forget').addEventListener('click', () => void desktopAction('forget-desktop'));

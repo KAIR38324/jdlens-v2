@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EmptyState } from "../_components/EmptyState";
+import { DesktopExtensionPanel } from './_components/DesktopExtensionPanel';
 
 const links = [
   { href: "/docs", label: "使用与自托管文档" },
@@ -13,6 +14,8 @@ export default function HelpPage() {
       title="帮助 / 隐私 / 版本"
       description="查看使用与自托管文档、数据隐私说明及当前版本信息。"
     >
+      <p className="mt-6"><a className="text-accent-ink underline" href="/guide/index.html">新手入门 · 从安装到备份的逐步图文指南（可离线使用）</a></p>
+      <DesktopExtensionPanel />
       <ul className="mt-8 divide-y divide-hairline border-y border-hairline text-sm">
         {links.map((item) => (
           <li key={item.href}>

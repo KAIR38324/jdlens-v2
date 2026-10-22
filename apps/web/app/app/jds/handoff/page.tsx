@@ -9,12 +9,12 @@ export const metadata: Metadata = {
 export default async function JdHandoffPage({
   searchParams,
 }: {
-  searchParams: Promise<{ handoffId?: string }>;
+  searchParams: Promise<{ handoffId?: string; transport?: string }>;
 }) {
-  const { handoffId } = await searchParams;
+  const { handoffId, transport } = await searchParams;
   return (
     <Suspense>
-      <HandoffClient handoffId={handoffId ?? null} />
+      <HandoffClient handoffId={handoffId ?? null} transport={transport === 'desktop' ? 'desktop' : 'web'} />
     </Suspense>
   );
 }

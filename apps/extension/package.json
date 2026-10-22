@@ -7,6 +7,7 @@
   "scripts": {
     "build": "node scripts/build-validators.mjs && wxt build -b chrome && wxt build -b edge && node scripts/audit-build.mjs",
     "zip": "wxt zip -b chrome && wxt zip -b edge",
+    "bundle:guide": "node scripts/bundle-guide.mjs",
     "prepare": "wxt prepare",
     "typecheck": "wxt prepare && tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",

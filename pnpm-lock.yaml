@@ -102,6 +102,9 @@ importers:
 
   apps/desktop:
     dependencies:
+      '@jdlens/contract-client':
+        specifier: workspace:*
+        version: link:../../packages/contract-client
       electron-updater:
         specifier: 6.8.10
         version: 6.8.10
