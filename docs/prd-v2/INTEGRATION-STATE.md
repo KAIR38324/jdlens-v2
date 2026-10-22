@@ -1,5 +1,9 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 当前进行：PDF 普通链接安全误报修复（2026-10-22）
+
+用户明确“修复啊”。main99f4056 clean；已核73树HEAD/status，仅原3历史dirty不变。用户指定的本机PDF只读对象图结果仅annotation:action，Link/URI协议为tel、mailto、https；合成普通HTTPS链接同样复现。个人文件/正文不入Git、不外发。计划见../plans/2026-10-22-pdf-passive-links.md。新增第74树C:/Users/KAIR/.codex/worktrees/pdf-passive-links/JDLENS-V2，codex/pdf-passive-links，起点99f4056，root独占实现；main仅运营。候选尚未完成；先红后绿、API/根门禁、有限独立复审及本地合并。保留脚本/启动/附件/自动动作防护；不改契约、版本或已发布alpha.2。本批未授权push/安装覆盖/正式发布，待具体交付后确认。
+
 ## 当前补充：个人母版已整理，窗口操作由用户停止（2026-10-22）
 
 用户提供本人完整简历，要求改用实际经历。已在Git外local-validation/han-master使用正式packBackupPackage整理单份母版，Schema/归档检查0；桌面JDLens-个人母版有内容JSON及ZIP。个人内容不进入Git、未外发或调用AI。prepared.json记录id c5daca40-a93a-46ef-a377-4f1c39d0860f、ZIP16903B/SHA d30f4b8c53661ef81ca1190df8e6f7ad3a0f52362865ccd8bf718ba0178b17f6。**尚未导入应用。** 当前真实窗口处于新建向导；恢复最小化后用户物理Esc停止Computer Use，禁止在本轮继续操作窗口。用户转问PDF导入设计，仅只读核PRD F03和ImportClient：支持PDF/DOCX≤10MB→文本解析→可选AI或人工归类→校对→创建新母版，入口为资产库“导入文件”，与七步手工向导分开。无产品代码改动；原虚构母版已完成状态不变。后续个人母版仅待用户重新授权恢复窗口操作，合并前仍核新增1/冲突0，不推送个人文件。
