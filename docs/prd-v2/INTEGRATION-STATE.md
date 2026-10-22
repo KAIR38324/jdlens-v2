@@ -1,8 +1,10 @@
 # JDLens V2 集成状态（当前运营快照）
 
-## 当前进行：PDF 普通链接安全误报修复（2026-10-22）
+## 当前完成：PDF 普通链接安全误报修复（2026-10-22）
 
-最新：候选完整pnpm run check native0，五阶段10/18/19/11/9；后端173/前端714全绿。已按有限独立复审及主持实证接受候选，合入main1ac42bef64805312d9211f78f97045647ccbf467；两产品文件与候选逐字相同、contracts仍a289。合后main完整check正在运行，最终验收尚待原生结果。详PDF-PASSIVE-LINKS-REVIEW.md。主线原件temp/windows-desktop-host-review/pdf-passive-links。未推送、未打新包或覆盖安装；本机alpha.2仍旧解析器。
+**PASS / REVIEWED / LOCAL FIX COMPLETE。** 候选完整pnpm run check native0，五阶段10/18/19/11/9；后端173/前端714全绿。已按有限独立复审及主持实证接受候选，合入main1ac42bef64805312d9211f78f97045647ccbf467；两产品文件与候选逐字相同、contracts仍a289。合后main完整check亦native0，10/18/19/11/9成功、缓存10/17/19/11/9；相同输入测试复用候选缓存，主线Web重新构建。最终核74树仍仅原3历史dirty；功能树14246df clean STOP。详PDF-PASSIVE-LINKS-REVIEW.md；主线原件temp/windows-desktop-host-review/pdf-passive-links，final-worktrees.json/main-check.exit=0及最终ACCEPTANCE.json绑定。未推送、未打新包或覆盖安装；本机alpha.2仍旧解析器。下一步仅待后续本地安装包准备及用户推送/发布授权，不能把代码修复称已更新用户程序。
+
+下段为本批执行经过，现已由上方完成状态覆盖：
 
 用户明确“修复啊”。main99f4056 clean；已核73树HEAD/status，仅原3历史dirty不变。用户指定的本机PDF只读对象图结果仅annotation:action，Link/URI协议为tel、mailto、https；合成普通HTTPS链接同样复现。个人文件/正文不入Git、不外发。计划见../plans/2026-10-22-pdf-passive-links.md。新增第74树C:/Users/KAIR/.codex/worktrees/pdf-passive-links/JDLENS-V2，codex/pdf-passive-links，起点99f4056，root独占实现；main仅运营。候选14246df仅解析器及新合成测试2文件；普通链接旧规则2红，定向12绿；新增完整5项含HTTP canary绿。主程序仅允许明确Link/URI且无Next、URI为字符串及白名单协议，原对象图遍历与其他安全检查保留。独立有限复审0 C/I/M，5/5及额外8负向native0；OS-temp报告pdf-passive-links-review-14246df4.md/SHA d5dfc615a70f2bb0b085fea0f5480b6fedaf4bfc47ef65317f466a1f22be8491，初ESM测具失败保留叙述，额外测具已被复审者删除，不能宣称其原脚本可重放。主持实际本机正式API03 multipart+Schema验证HTTP200、1页1517块、仅顺序校对warning，未调用AI或写业务库。功能树temp/pdf-passive-links有红绿/检查及不含正文real-api收据。首次lint规则问题已修，首次typecheck缺依赖build及测试可选类型已修，首次完整API172/173（新树未先build导致API13 dist缺失）原红保留，补齐build后标准根check正在运行；尚未集成接受或合并。保留脚本/启动/附件/自动动作防护；不改契约、版本或已发布alpha.2。本批未授权push/安装覆盖/正式发布，待具体交付后确认。
 
