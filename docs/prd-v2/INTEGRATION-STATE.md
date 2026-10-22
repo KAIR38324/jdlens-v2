@@ -1,12 +1,18 @@
 # JDLens V2 集成状态（当前运营快照）
 
-## 当前执行：main同步与alpha.2本地包准备（2026-10-22）
+## 当前完成：main同步与alpha.2本地候选（2026-10-22）
 
 用户最新明确“推送main，继续准备新版安装包，正式发布前再向我确认”，覆盖下文等待push状态；只授权本批main普通同步及本地包准备，**未授权阿里云上传/频道切换或正式发布**。root/main执行，恢复d713e2a clean、73树仍原3历史dirty、contracts a289不变；alpha2-preparation/recovery.json。已fetch实核远端main c7ea665，本地领先16/落后0，源仓仍PRIVATE，唯一workflow仅workflow_dispatch，普通push不会触发云构建或发布。
 
 计划[alpha.2准备](../plans/2026-10-22-alpha2-preparation.md)。先同步已接受源码，再只机械升产品元数据到2.0.0-alpha.2、有限复核/门禁、固定clean源默认fresh安装包和离线更新材料。最终交付可审本地包，正式发布前集中确认；不重复请求已授权push、不重开已闭功能复审。
 
-进展：初次普通main-only/no-follow-tags push native0，ls-remote精确a0b328f；initial-push.json。机械metadata ec1e51c（13文件）独立extension_final_review只读复核0 C/I/M，版本/计划URL一致、明确alpha.2未发布、契约/fixtures/锁/认证根零变化。根check进行中。当前准备固定clean源进入默认fresh包，完成prepare/sign离线验证前禁止源码/运营提交漂移；不上传/安装覆盖，最终结果另补。
+**LOCAL CANDIDATE READY / UNRELEASED。** 初次普通main-only/no-follow-tags push native0，ls-remote精确a0b328f；机械metadata ec1e51c（13文件）独立只读复核0 C/I/M，契约/fixtures/锁/认证根零变化。固定clean来源 **6bc030f2472687c7857cc7f488f60e325f9b1dc4** 的根check native0（五阶段10/18/19/11/9、缓存10/18/18/9/9），默认fresh包native0/475.657秒，封存/prepare/sign/verify全0。构建来源冻结现已结束，之后仅运营文档。
+
+唯一Setup **129123862B / SHA256 106d7126754d8ef511ba9dcb2df51d46a62a154c2ec9ce45e56c3f6818536109**；实际NotSigned、4981文件/0links/6fuses。独立实际包身份有限复核0 C/I/M。隔离development Electron+真实生产bootstrap/preload/gateway+封存runtime配对、保存/取消/重复、12图返回、重启保留JD/配对native0；不是产出EXE/NSIS实际安装。Chrome/Edge fresh审计及离线指南检查0，新配套ZIP750745B/SHA256 **3811ba81cba4ba8822799c49afafec05d153cf3969ef8e945635dac735762f4f**。旧路径观测225导致seal1原件保留；独立确认不是正式预算，新测具精确227且原256保护保留，真实95字符中文leaf读写0，新seal0，不重建包。首次Web5项既有超时原红保留，有限并发714绿后完整check绿。
+
+完整本地6文件及alpha清单已准备，详[alpha.2候选记录](../desktop/RELEASE-ALPHA2-CANDIDATE.md)。Git外prepared/alpha2-6bc030f-053d24d9a70a4dc9abc657dfdc51ff4d；sequence3、频道728B/SHA ef5044c3267612476f2a0bf4063699424b0162cdebdd082e29cdca36056d4ccc，有效至2026-11-05T04:00:22.397Z。alpha.1接受alpha.2、坏签名/同版拒绝0；没有网络/EXE执行。原件alpha2-preparation/LOCAL-DELIVERY.json、build2原fresh/旧seal红、build3新seal/prepare/sign/verify、electron-handoff及guide-*。正式发布前核有效期，不重复打包签名。
+
+本批main最终普通同步及全73树核验结果以alpha2-preparation/final-git-push.json、final-worktrees.json为准；应为push/ls-remote0、远端等于实际main、mainclean，原3历史dirty保持。下面旧“等待push/发包”均是已关闭历史，不重新行动。**唯一下一动作：用户确认正式发布后，才上传新6版本文件、核验、最后替换频道；本轮未上传、未安装覆盖、未改云策略，线上最新已发布仍alpha.1。** 新NSIS覆盖安装/数据保留、干净VM/完整CU/付费Provider/在线更高版安装/全国网络等NOT RUN保留。
 
 ## 当前已完成：桌面扩展交接与离线入门（2026-10-22）
 
@@ -22,7 +28,7 @@
 
 Git责任：root/main独占运营写权；第73功能树 `C:/Users/KAIR/.codex/worktrees/desktop-extension-onboarding/JDLENS-V2` / codex/desktop-extension-onboarding / b82708b clean STOP，不复用旧树。恢复快照extension-recovery-final-20261022.json核73树仍原3历史dirty；最终快照final-worktrees.json以实态为准。原pre-uat-qa、rs3-review、uat-a01-review内容不动。
 
-**唯一下一动作：等待用户确认本批推送main及新版发包。** 本批未push、未改产品版本/线上OSS频道、未制作或覆盖已发布同版本Setup、未上架商店、未安装覆盖用户程序。当前用户安装版仍alpha.1；新源码本地完成不表示用户已自动获得新功能。旧alpha.1发布授权不继承；后续推送和正式发布均须本批确认，视频按用户选择后补。
+**历史检查点，已由上方alpha.2准备覆盖：** 当时等待本批push/发包确认；现用户已授权main同步和本地准备，正式发布仍待确认。新源码本地完成不表示用户已自动获得新功能；当前实际安装版本本轮未重读，最新已发布版为alpha.1。视频按用户选择后补。
 
 ## 当前收尾：alpha.1 已上线（2026-10-21）
 
