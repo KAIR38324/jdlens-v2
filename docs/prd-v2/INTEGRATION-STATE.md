@@ -1,5 +1,11 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 当前执行：alpha.2正式发布（2026-10-22）
+
+用户在具体安装包、指南及有限验收边界交付后明确“发布吧”，现授权本批既有香港OSS正式分发及alpha频道切换、必要普通main同步，不重复确认。恢复main8bcf7c5 clean、73树/原3历史dirty不变。预检现网仍alpha.1/sequence2/SHA3dc78a49；alpha.2离线清单sequence3有效至2026-11-05，6文件重新核hash并复制至独立上传目录。原件ignored alpha2-release/recovery.json、preflight.json、previous-alpha.json、delivery-bound.json。
+
+root/main独占发布运营写权。顺序：上传已封存6版本文件→仅扩新版本HTTPS GET政策→匿名全文件身份与访问边界核验→最后替换频道并生产认证→同步发布记录。来源6bc030f/Setup106d7126不重建、不重签，不安装覆盖用户程序，不重开已闭功能/CU门禁。旧alpha.0/1保留，源仓保持PRIVATE。最终结果待补；下方“未授权发布/等待确认”是被本次明确授权覆盖的历史。
+
 ## 当前完成：main同步与alpha.2本地候选（2026-10-22）
 
 用户最新明确“推送main，继续准备新版安装包，正式发布前再向我确认”，覆盖下文等待push状态；只授权本批main普通同步及本地包准备，**未授权阿里云上传/频道切换或正式发布**。root/main执行，恢复d713e2a clean、73树仍原3历史dirty、contracts a289不变；alpha2-preparation/recovery.json。已fetch实核远端main c7ea665，本地领先16/落后0，源仓仍PRIVATE，唯一workflow仅workflow_dispatch，普通push不会触发云构建或发布。
