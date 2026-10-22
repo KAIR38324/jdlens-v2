@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AiStatusBadge } from "./_components/AiStatusBadge";
+import { DesktopInboxNotice } from './_components/DesktopInboxNotice';
 import { NavLink } from "./_components/NavLink";
 import { NetworkBootstrap } from "./_components/NetworkBootstrap";
 import { NetworkIndicator } from "./_components/NetworkIndicator";
@@ -99,6 +100,7 @@ export default function AppLayout({
       {/* 移动端为底部导航栏留出空间 */}
       <main id="main" className={`jd-app-main min-w-0 flex-1 md:pb-0 ${homeNavigation.content}`}>
         <ToastProvider>
+          <DesktopInboxNotice />
           <RouteSurface>
             <StorageGate>{children}</StorageGate>
           </RouteSurface>

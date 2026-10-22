@@ -19,6 +19,7 @@ import {
   type HandoffUnavailableReason,
 } from "../../_lib/handoff-envelope";
 import { buildJdFromHandoff } from "../../_lib/handoff-build";
+import { startDesktopHandoffSession } from '../../_lib/desktop-handoff-client';
 
 type HandoffView =
   | { kind: "connecting" }
@@ -126,12 +127,14 @@ export function HandoffClient({
   gateway: injectedGateway,
   timeoutMs,
   ackTimeoutMs,
+  transport = 'web',
 }: {
   handoffId: string | null;
   gateway?: BusinessGateway;
   timeoutMs?: number;
   /** 终局 ack 单次等待窗口（测试注入；默认 3000ms，见 handoff-client）。 */
   ackTimeoutMs?: number;
+  transport?: 'web' | 'desktop';
 }) {
   const toast = useToast();
   const gatewayRef = useRef<BusinessGateway | null>(null);
@@ -160,7 +163,7 @@ export function HandoffClient({
       });
       return;
     }
-    const session = startHandoffSession({
+    const session = (transport === 'desktop' ? startDesktopHandoffSession : startHandoffSession)({
       handoffId,
       timeoutMs,
       ackTimeoutMs,
@@ -191,7 +194,7 @@ export function HandoffClient({
       sessionRef.current = null;
       session.dispose();
     };
-  }, [handoffId, timeoutMs, ackTimeoutMs]);
+  }, [handoffId, timeoutMs, ackTimeoutMs, transport]);
 
   // 状态切换后把焦点移到主标题，屏幕阅读器可感知页面语境变化。
   useEffect(() => {
@@ -517,7 +520,9 @@ export function HandoffClient({
       {view.kind === "success" ? (
         <section aria-label="交接完成" className="mt-6 space-y-4">
           <p role="status" className="text-sm text-ink-soft">
-            {view.ackConfirmed
+            {transport === 'desktop' ? (view.ackConfirmed
+              ? (view.merged ? 'JD 库中已有相同岗位，已保留现有记录并清除待接收草稿。' : '岗位已保存到本地 JD 库，待接收草稿已清除。本次交接已完成，不能重复使用。')
+              : '岗位已保存到本地 JD 库，但桌面接收通道的清理确认尚未收到。可安全重试确认；未清理草稿将在有效期后清除。') : view.ackConfirmed
               ? view.merged
                 ? "JD 库中已有相同岗位，已保留现有记录；扩展侧已收到确认并清除交接内容。"
                 : "岗位已保存到本地 JD 库，扩展侧已收到确认并清除交接内容。本次交接已完成，不能重复使用。"
@@ -556,7 +561,9 @@ export function HandoffClient({
       {view.kind === "cancelled" ? (
         <section aria-label="交接已取消" className="mt-6 space-y-4">
           <p role="status" className="text-sm text-ink-soft">
-            {view.ackConfirmed
+            {transport === 'desktop' ? (view.ackConfirmed
+              ? '已取消本次交接，待接收草稿已清除，本地没有创建任何 JD。'
+              : '已请求取消，但桌面接收通道的清理确认尚未收到。请重试确认或等待草稿过期；本地没有创建任何 JD。') : view.ackConfirmed
               ? "已通知扩展取消本次交接，扩展侧的内容已清除，本地没有创建任何记录。"
               : "已发送取消请求，但未收到扩展侧的清除确认——交接内容仍保留在扩展中，将在 10 分钟有效期后自动清除；本地没有创建任何记录。"}
           </p>
