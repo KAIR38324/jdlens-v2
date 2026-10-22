@@ -1,5 +1,11 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 当前执行：main同步与alpha.2本地包准备（2026-10-22）
+
+用户最新明确“推送main，继续准备新版安装包，正式发布前再向我确认”，覆盖下文等待push状态；只授权本批main普通同步及本地包准备，**未授权阿里云上传/频道切换或正式发布**。root/main执行，恢复d713e2a clean、73树仍原3历史dirty、contracts a289不变；alpha2-preparation/recovery.json。已fetch实核远端main c7ea665，本地领先16/落后0，源仓仍PRIVATE，唯一workflow仅workflow_dispatch，普通push不会触发云构建或发布。
+
+计划[alpha.2准备](../plans/2026-10-22-alpha2-preparation.md)。先同步已接受源码，再只机械升产品元数据到2.0.0-alpha.2、有限复核/门禁、固定clean源默认fresh安装包和离线更新材料。最终交付可审本地包，正式发布前集中确认；不重复请求已授权push、不重开已闭功能复审。
+
 ## 当前已完成：桌面扩展交接与离线入门（2026-10-22）
 
 **PASS / REVIEWED / LOCAL FEATURE-COMPLETE。** 用户要求启动浏览器扩展，并选择离线图文指南、关键视频以后补。本批候选 b82708bab286dcf8058cde0b9e689f009a83c758 已本地合入 **f6e4a867a01aabee9bb7533b9630064986ca271d**；合后源码46文件逐字等于候选、contracts仍a289d77a3dae28e11ba0c3f4c4360fe66dbdf728。主线之后只提交运营文档，HEAD以实际Git为准。
