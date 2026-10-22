@@ -1,6 +1,6 @@
 # 桌面扩展与离线入门有限集成复审
 
-日期：2026-10-22。主持：root。候选：`b82708bab286dcf8058cde0b9e689f009a83c758`（原71cd774仅补指南返回链接），基线：`c7ea6655e2f1b37399e4a6c876d9db042040fc85`。原候选整仓通过，最后指南改动独立复核/离线验收通过；待最终门禁与合并后验证，不提前作最终 PASS。
+日期：2026-10-22。主持：root。候选：`b82708bab286dcf8058cde0b9e689f009a83c758`（原71cd774仅补指南返回链接），基线：`c7ea6655e2f1b37399e4a6c876d9db042040fc85`。**PASS / REVIEWED / LOCAL FEATURE-COMPLETE**，已本地合入 `f6e4a867a01aabee9bb7533b9630064986ca271d`，合后门禁及关键浏览器流程通过。不是新安装包或正式发布结论。
 
 ## 交付范围
 
@@ -23,7 +23,17 @@
 
 指南 `temp-extension-guide-runtime2.log` native0：本地 file 在浏览器 offline 模式打开，12 图加载、全部锚点有效、CSS 加载、390px 无横向溢出、打印样式生效、HTTP 请求0、ZIP 中 HTML/CSS/图与源逐字一致，Chrome/Edge manifest 权限审计。最终ZIP750745字节、37文件，SHA256 `a1e44f5c5f5bce615cb2ebfd5bfb28aa848149bd14636b09ddf73ed24877f5ae`（取代仅缺返回链接的旧750714B包）。主持已查看桌面/手机指南及关键截图，没有可用配对码或真实 Key。返回链接明确仅应用内使用；独立 reviewer 对此唯一 HTML 差异已定向接受。
 
-首轮整仓 lint/typecheck 通过，test 因扩展既有权限审计及 client 既有 parity 的5秒超时 native1；原红 `temp-extension-root-check.log` 保留。只降低包级测试并发至2重跑，不改断言/超时，native0；桌面56、扩展81、Web714、API168均全过。随后完整 `pnpm run check` native0：五阶段10/18/19/11/9成功，缓存10/18/19/9/9；功能树 `temp-extension-root-check2.log` 及 temp/desktop-extension-runtime 下对应原收据。最后指南单行改动再次离线 native0，最终精确候选门禁在进行。
+首轮整仓 lint/typecheck 通过，test 因扩展既有权限审计及 client 既有 parity 的5秒超时 native1；原红 `temp-extension-root-check.log` 保留。只降低包级测试并发至2重跑，不改断言/超时，native0；桌面56、扩展81、Web714、API168均全过。随后完整 `pnpm run check` native0：五阶段10/18/19/11/9成功，缓存10/18/19/9/9；功能树 `temp-extension-root-check2.log` 及 temp/desktop-extension-runtime 下对应原收据。最后指南单行改动再次离线 native0，精确最终 b82708b 根check3 native0，Web714实跑，五阶段10/18/19/11/9成功。
+
+## 合并后接受
+
+合并前两树clean。合后46交付文件 SHA256 逐字相同，`temp/windows-desktop-host-review/extension-final/source-bindings.json`；冻结 contracts tree 不变。main frozen/offline install native0，主线 `pnpm run check` native0（验证时HEAD f963563），五阶段10/18/19/11/9成功，缓存10/17/19/11/9，主线 Web 生产重建、相同输入测试缓存复用；`main-check.log/.native.json`。此后只改运营文档。
+
+主线 `main-guide.log` native0，离线 ZIP/12图/锚点/手机/打印/零网络再次全过。初次扩展产物身份预检拒绝了缓存覆盖后残留的两个旧 chunk；直接 fresh Chrome/Edge 构建与权限/CSP审计 native0 后，11个 Chrome 文件与已授权合成测试目录逐字相同，`extension-build-bindings.json`。没有修改生产安全规则或另授权限。
+
+主线 `main-runtime.log/.native.json` native0，2026-10-22T01:33:54.411Z：使用主线生产 Next/gateway/inbox，复用已获用户允许且与主线逐字相同的扩展构建目录，重放真实配对、采集发送、保存JD=1、重复不新增、取消及403边界；另实际打开主线指南再点返回链接回帮助页。截图写 ignored temp，不覆盖已提交指南图。测具为作者探针的显式主线导入/临时图目录适配，SHA256 `51b14cf4feb10f542a076171943427237f0be123d81138171d5dc3944e44ebff`；本批完整原生安装边界仍见下文。
+
+独立探针 SHA256 `3f86bebac8405604f06f7d8a24d0bf689f918ee0983216aa002e04e3f45df643`；gateway生产副本 `d26965bdb0061f93af2b7cb6b07cc7c6f1d97809ebc591cf372c179158734f08`、inbox生产副本 `010ad9eb081ff1419c210a1bd3e40e10470336cf39a7edeed6d799ee5a47f8df`。标注候选SHA不单独充当构建证明，结合主持源码审查、独立副本hash、精确候选门禁及主线46文件身份接受。原独立执行收据是工具stdout，未虚构独立receipt文件。
 
 ## 尚未运行与发布边界
 

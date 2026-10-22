@@ -1,18 +1,20 @@
 # JDLens V2 集成状态（当前运营快照）
 
-## 当前开发：桌面扩展交接与离线入门（2026-10-21）
+## 当前已完成：桌面扩展交接与离线入门（2026-10-22）
 
-用户新授权“浏览器拓展启动开发”，并选择“离线图文指南，关键步骤以后补视频”。alpha.1 发布已闭；本批不继承其推送/发布授权。恢复实核 main c7ea665/clean、72树仍仅原3历史dirty、contracts a289；原件 extension-start-worktrees-20261021.json。新增第73树 C:/Users/KAIR/.codex/worktrees/desktop-extension-onboarding/JDLENS-V2，codex/desktop-extension-onboarding，起点c7ea665，root独占开发；其余树STOP不动。
+**PASS / REVIEWED / LOCAL FEATURE-COMPLETE。** 用户要求启动浏览器扩展，并选择离线图文指南、关键视频以后补。本批候选 b82708bab286dcf8058cde0b9e689f009a83c758 已本地合入 **f6e4a867a01aabee9bb7533b9630064986ca271d**；合后源码46文件逐字等于候选、contracts仍a289d77a3dae28e11ba0c3f4c4360fe66dbdf728。主线之后只提交运营文档，HEAD以实际Git为准。
 
-计划[桌面扩展和离线入门](../plans/2026-10-21-desktop-extension-onboarding.md)。新增一次配对的窄loopback接收，冻结CapturePayload、两次确认、十分钟TTL、撤销、无API/业务读取权限；保留Web交接。新增无需域名的离线逐步图文指南，真实合成资料截图，帮助入口与可单独分发资源。当前仅完成恢复和计划，尚未实现/验收；不将候选称PASS。root可本地提交、独立复审后合并；新push、发包或商店上架前确认。
+已实现 Windows 帮助页一次配对、扩展职位预览发送、桌面再次确认保存JD、去重/撤回/短时草稿/过期清理；原Web目标保留。扩展只持有窄投递能力，不能访问工作台、API或管理接口；正文不入桌面服务器持久化。离线指南16节、12张真实合成截图，含帮助入口及返回入口，覆盖安装到备份/更新；无域名、外部资源或视频要求。详[计划](../plans/2026-10-21-desktop-extension-onboarding.md)、[有限复审与精确证据](DESKTOP-EXTENSION-ONBOARDING-REVIEW.md)、[架构与使用](../desktop/EXTENSION-HANDOFF.md)。
 
-执行进展（2026-10-22，仍进行中，非PASS）：功能树已实现receiver/配对撤销/限量内存收件、扩展目标/短TTL发件箱、桌面提示及既有确认页传输适配、离线指南正文和本地ZIP脚本。新增contract-client只导出validation子入口，避免desktop严格类型牵入无关HTTPclient；锁仅desktop workspace导入，冻结contracts未动。作者desktop56/56、extension81/81、Web新transport3/3，受影响类型/构建有限通过；未运行最终root check。独立extension_security_review首审2项Important：坏配对配置阻断全工作台、丢回执后的本地取消不撤回桌面；已实现隔离重置、按captureId撤回和迟到墓碑，直接测试6绿，待最终独立复核。真实MV3发现旧Promise onMessage不回传以及native fetch this绑定错误，已定向修复；另将capture摘要按字段排序，存储后重试键顺序改变仍幂等，直接红1→绿6证据保留。用户已在隔离Chrome测试窗口允许loopback权限；复用该已授权合成profile，不反复要求授权。run13已实际通过配对、发送、普通生产Next确认页保存JD=1、重发不新增草稿和扩展Key读/app及/api均403；该整次probe因最后action popup不产生Playwright page事件仍native1，不能冒称全绿。指南真实合成截图11/12；run14改用后台标签渲染原popup文档，继续检查真实提取发送撤回。完整CU/安装NSIS本批NOT RUN。恢复全73树/原3历史dirty不变，原件extension-recovery-final-20261022.json。主仓仅运营记录，功能树未提交内容仍属进行中。下一步：补齐预览图和离线资源验收→提交候选→整仓门禁及有限独立复核→本地合并，不推送/发布。
+独立最终复审0 Critical/Important/Minor；首审2 Important（坏配对配置阻主工作台、丢回执取消不撤回）已实际关闭。独立真实HTTP负向22项native0，主持读脚本/核生产dist hash并重跑native0。作者真实Chromium MV3+普通生产Next+gateway/inbox run15 native0；主线相同范围重放亦native0，实际采集/配对/发送、确认保存JD=1、取消、重复不新增、专用Key读/app和/api403；指南打开/返回也实测。复用用户已允许loopback的隔离合成profile，不再要求权限。不是安装Electron：renderer测具注入session且屏蔽SW，popup为后台tab原文档；Edge仅构建审计，完整原生CU/新NSIS/真实招聘站矩阵等仍NOT RUN。
 
-补充检查点：候选已本地分组提交，最终HEAD **71cd774d998da78436c4143afdd4b59ee21af44d / clean**，共享入口/desktop/extension/Web/指南五提交分离。run15完整真实Chromium MV3 + 普通生产Next + 生产gateway/inbox native0：真实配对、采集popup文档、发送、确认保存JD=1、取消第二条、重复发送无新草稿、专用Key读/app及/api均403。不是已安装Electron验收；popup使用后台tab渲染原文档，renderer为合成session注入而屏蔽SW。指南12图、本地file离线/零HTTP请求、锚点、390px无溢出、打印样式及ZIP逐字身份均native0；ZIP750714B/SHA2560fa4ee77f8f9221ad4623da7d2dd824c01ee87cbcba24368fb09bb0141262714，37文件。原件在功能树temp/desktop-extension-runtime/及temp/desktop-extension-delivery/；旧红保留。最终pnpm run check进行中；按requesting-code-review复审要求新启只读extension_final_review（旧agent不在当前运行树），只核登记修复与直接风险，不写作者树、不做开放式重审。尚未裁决PASS或合并。
+首轮根check因两既有5秒超时native1保留；包级并发2不改断言/超时重跑所有测试native0，桌面56/扩展81/Web714/API168全绿。随后原候选、精确最终候选及合后main完整pnpm run check均native0。主线五阶段10/18/19/11/9成功（缓存10/17/19/11/9），主线Web生产重建；冻结/offline安装0、fresh Chrome/Edge构建及权限/CSP审计0。首次构建身份预检拒绝两个缓存残留旧chunk，fresh后11个Chrome文件逐字相同，原红不改绿。主线离线file/12图/锚点/390px/打印/ZIP/零HTTP验收亦native0。
 
-最终复审进展：`extension_final_review` 对71cd774及最后指南返回链接 b82708b 均0 Critical/Important/Minor，主持读独立脚本并重跑22项真实HTTP反例native0、两生产dist hash相同；详[本批有限复审](DESKTOP-EXTENSION-ONBOARDING-REVIEW.md)。首轮根check仅两既有5秒超时native1（保留原红）；包级并发2重跑所有测试native0，桌面56/扩展81/Web714/API168全过，随后根check2 native0（10/18/19/11/9成功）。补返回入口后精确最终候选 **b82708bab286dcf8058cde0b9e689f009a83c758 / clean** 再跑根门禁中，指南离线检查再次native0；最终ZIP750745B/SHA256a1e44f5c5f5bce615cb2ebfd5bfb28aa848149bd14636b09ddf73ed24877f5ae，旧包保留记录而被新包取代。root保有main独占写权，待最终门禁→本地合并→主线门禁/关键浏览器重放；不推送或发布。
+交付 ZIP：主仓 ignored `temp/desktop-extension-delivery/JDLens-扩展与入门.zip`，750745字节、37文件，SHA256 **a1e44f5c5f5bce615cb2ebfd5bfb28aa848149bd14636b09ddf73ed24877f5ae**；内含Chrome/Edge解压加载目录及指南。该ZIP不是桌面Setup，已发布alpha.1尚无此接收能力。主要合后原件在主仓 `temp/windows-desktop-host-review/extension-final/` 及 `temp/desktop-extension-runtime/`；作者原红/绿在功能树temp-extension-*日志和temp下，独立原件在OS temp，详复审记录。
 
-本地合并检查点：精确 b82708b 根check3 native0，五阶段10/18/19/11/9成功；Web714实跑绿，首次超时原红保留。主持已接受有限源码 `PASS / REVIEWED` 并本地合入 **f6e4a867a01aabee9bb7533b9630064986ca271d**；合前两树clean，合后46交付路径与候选逐字相同，contracts a289不变。main frozen/offline install native0、合后根门禁进行中，下一步只重放主线关键浏览器流程并写最终运营收口。不推送/发包，功能树b82708b clean STOP。
+Git责任：root/main独占运营写权；第73功能树 `C:/Users/KAIR/.codex/worktrees/desktop-extension-onboarding/JDLENS-V2` / codex/desktop-extension-onboarding / b82708b clean STOP，不复用旧树。恢复快照extension-recovery-final-20261022.json核73树仍原3历史dirty；最终快照final-worktrees.json以实态为准。原pre-uat-qa、rs3-review、uat-a01-review内容不动。
+
+**唯一下一动作：等待用户确认本批推送main及新版发包。** 本批未push、未改产品版本/线上OSS频道、未制作或覆盖已发布同版本Setup、未上架商店、未安装覆盖用户程序。当前用户安装版仍alpha.1；新源码本地完成不表示用户已自动获得新功能。旧alpha.1发布授权不继承；后续推送和正式发布均须本批确认，视频按用户选择后补。
 
 ## 当前收尾：alpha.1 已上线（2026-10-21）
 
