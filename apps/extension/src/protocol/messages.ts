@@ -10,6 +10,9 @@ export const EXT_MESSAGE_PREFIX = "jdlens-ext/";
 export type ExtMessage =
   | { type: "jdlens-ext/extract-result"; tabUrl: string; result: ExtractBroadcast }
   | { type: "jdlens-ext/get-config" }
+  | { type: 'jdlens-ext/pair-desktop'; code: string }
+  | { type: 'jdlens-ext/select-desktop'; enabled: boolean }
+  | { type: 'jdlens-ext/forget-desktop' }
   | { type: "jdlens-ext/save-config"; webOrigin: string; devLoopbackAcknowledged: boolean }
   | { type: "jdlens-ext/list-handoffs" }
   | { type: "jdlens-ext/create-handoff"; payload: CapturePayload }
@@ -44,7 +47,7 @@ export interface PendingHandoffView {
 }
 
 export type ExtResponse =
-  | { ok: true; config: ExtConfig }
+  | { ok: true; config: ExtConfig; desktop?: { enabled: boolean; paired: boolean } }
   | { ok: true; handoffs: PendingHandoffView[] }
   | { ok: true; handoffId: string }
   | { ok: true }

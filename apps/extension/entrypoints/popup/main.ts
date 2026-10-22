@@ -55,6 +55,7 @@ let activeTab: { id: number; url: string } | null = null;
 let currentDraft: CaptureDraft | null = null;
 let currentVia: string | null = null;
 let rawTextDirty = false;
+let desktop = { enabled: false, paired: false };
 
 function originPattern(origin: string): string {
   return `${origin}/*`;
@@ -163,7 +164,7 @@ async function confirmAndSend(): Promise<void> {
   show("view-sending");
   try {
     // ADR §3.2：用户手势内请求目标 origin host 权限；拒绝即终止。
-    const granted = await browser.permissions.request({ origins: [originPattern(config.webOrigin)] });
+    const granted = await browser.permissions.request({ origins: [originPattern(desktop.enabled ? 'http://127.0.0.1' : config.webOrigin)] });
     if (!granted) {
       showError("未获得 JDLens 工作台站点权限，交接已取消。请重试并允许权限请求。");
       return;
@@ -173,6 +174,7 @@ async function confirmAndSend(): Promise<void> {
       payload,
     });
     if (!response.ok) {
+      await refreshPending();
       showError(response.error ?? "创建交接失败");
       return;
     }
@@ -205,16 +207,18 @@ async function refreshPending(): Promise<void> {
     const reopen = document.createElement("button");
     reopen.type = "button";
     reopen.className = "secondary";
-    reopen.textContent = "重开";
+    reopen.textContent = item.handoffId.startsWith('desktop-') ? '重试发送' : '重开';
     reopen.addEventListener("click", () => {
-      void send({ type: "jdlens-ext/reopen-handoff", handoffId: item.handoffId });
+      reopen.disabled = true;
+      void send<{ ok: boolean; error?: string }>({ type: "jdlens-ext/reopen-handoff", handoffId: item.handoffId }).then(async r => { if (!r.ok) showError(r.error ?? '重试失败，请先打开桌面版。'); await refreshPending(); }).finally(() => { reopen.disabled = false; });
     });
     const discard = document.createElement("button");
     discard.type = "button";
     discard.className = "secondary";
     discard.textContent = "放弃";
     discard.addEventListener("click", () => {
-      void send({ type: "jdlens-ext/discard-handoff", handoffId: item.handoffId }).then(refreshPending);
+      discard.disabled = true;
+      void send<{ ok: boolean; error?: string }>({ type: "jdlens-ext/discard-handoff", handoffId: item.handoffId }).then(async r => { if (!r.ok) showError(r.error ?? '取消尚未确认'); await refreshPending(); }).finally(() => { discard.disabled = false; });
     });
     li.append(title, expire, reopen, discard);
     ul.append(li);
@@ -259,10 +263,11 @@ function startManual(notice: string | null): void {
 }
 
 async function init(): Promise<void> {
-  const configResponse = await send<{ ok: boolean; config?: ExtConfig }>({ type: "jdlens-ext/get-config" });
+  const configResponse = await send<{ ok: boolean; config?: ExtConfig; desktop?: typeof desktop }>({ type: "jdlens-ext/get-config" });
   config = configResponse.config ?? config;
+  desktop = configResponse.desktop ?? desktop;
   await refreshPending();
-  if (!config.webOrigin) {
+  if (desktop.enabled ? !desktop.paired : !config.webOrigin) {
     show("view-unconfigured");
     return;
   }

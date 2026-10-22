@@ -11,7 +11,17 @@
       <h1>JDLens 扩展设置</h1>
 
       <section>
-        <h2>JDLens Web 地址（webOrigin）</h2>
+        <h2>连接 Windows 桌面版（推荐）</h2>
+        <ol><li>打开新版 JDLens，进入“帮助 / 隐私 / 版本”。</li><li>点击“生成配对码”，复制完整配对码。</li><li>粘贴到下方，点击“配对桌面版”，按提示允许本机连接权限。</li></ol>
+        <label>配对码<input id="desktop-code" type="password" autocomplete="off" spellcheck="false" maxlength="32" placeholder="粘贴桌面生成的配对码" /></label>
+        <p>配对码 5 分钟有效、仅使用一次。配对后发送职位时须保持桌面版打开，无需域名或 Web 地址。</p>
+        <p id="desktop-status" class="status" role="status"></p>
+        <div class="actions"><button id="desktop-pair" type="button">配对桌面版</button><button id="desktop-select" type="button" class="secondary">改用已配对桌面</button><button id="desktop-forget" type="button" class="secondary">清除本浏览器连接</button></div>
+      </section>
+
+      <section>
+        <h2>使用 Web 工作台（可选）</h2>
+        <p>桌面用户无需填写。保存成功后，发送目标切换为此 Web 工作台。</p>
         <p>
           扩展只向该 origin 打开交接页并注册交接脚本。仅支持
           <code>https://主机[:端口]</code>；开发模式可使用
