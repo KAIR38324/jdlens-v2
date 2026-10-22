@@ -5,6 +5,7 @@
   "type": "module",
   "license": "MIT",
   "exports": {
+    "./validation": "./src/validator.ts",
     ".": "./src/index.ts",
     "./generated": "./src/generated/schemas/index.ts",
     "./generated/current": "./src/generated/current/schemas/index.ts"
