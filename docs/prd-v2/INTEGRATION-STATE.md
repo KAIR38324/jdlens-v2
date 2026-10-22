@@ -6,6 +6,8 @@
 
 计划[alpha.2准备](../plans/2026-10-22-alpha2-preparation.md)。先同步已接受源码，再只机械升产品元数据到2.0.0-alpha.2、有限复核/门禁、固定clean源默认fresh安装包和离线更新材料。最终交付可审本地包，正式发布前集中确认；不重复请求已授权push、不重开已闭功能复审。
 
+进展：初次普通main-only/no-follow-tags push native0，ls-remote精确a0b328f；initial-push.json。机械metadata ec1e51c（13文件）独立extension_final_review只读复核0 C/I/M，版本/计划URL一致、明确alpha.2未发布、契约/fixtures/锁/认证根零变化。根check进行中。当前准备固定clean源进入默认fresh包，完成prepare/sign离线验证前禁止源码/运营提交漂移；不上传/安装覆盖，最终结果另补。
+
 ## 当前已完成：桌面扩展交接与离线入门（2026-10-22）
 
 **PASS / REVIEWED / LOCAL FEATURE-COMPLETE。** 用户要求启动浏览器扩展，并选择离线图文指南、关键视频以后补。本批候选 b82708bab286dcf8058cde0b9e689f009a83c758 已本地合入 **f6e4a867a01aabee9bb7533b9630064986ca271d**；合后源码46文件逐字等于候选、contracts仍a289d77a3dae28e11ba0c3f4c4360fe66dbdf728。主线之后只提交运营文档，HEAD以实际Git为准。
