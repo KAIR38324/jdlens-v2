@@ -1,5 +1,9 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 当前进行：本机独立测试入口（2026-10-22）
+
+用户要求小修复本机测试、不逐次推送/OSS，并明确选择复制一次正式资料、之后各自独立。实现是Git外本机helper，不修改产品源码/正式入口/更新源/已发布包，不新建安装；main仅运营文档。当前来源138e3b4 clean，沿用前批已接受PDF修复；desktop build及stage --built native0，4903文件/0links。Git外~/.jdlens-local-test已准备快照138e3b43，使用同runDesktop且本地bootstrap更新固定disabled；独立profile-base/JDLens、源码窗口标识、桌面本地测试入口准备中。首次复制仅在关闭正式程序后执行，源/副本/源哈希相等才记录完成；已有目标拒写。尚未复制资料或启动，正在有限独立helper复审。详../desktop/LOCAL-TESTING.md。未授权push/正式发布，本轮均不执行。
+
 ## 当前完成：PDF 普通链接安全误报修复（2026-10-22）
 
 **PASS / REVIEWED / LOCAL FIX COMPLETE。** 候选完整pnpm run check native0，五阶段10/18/19/11/9；后端173/前端714全绿。已按有限独立复审及主持实证接受候选，合入main1ac42bef64805312d9211f78f97045647ccbf467；两产品文件与候选逐字相同、contracts仍a289。合后main完整check亦native0，10/18/19/11/9成功、缓存10/17/19/11/9；相同输入测试复用候选缓存，主线Web重新构建。最终核74树仍仅原3历史dirty；功能树14246df clean STOP。详PDF-PASSIVE-LINKS-REVIEW.md；主线原件temp/windows-desktop-host-review/pdf-passive-links，final-worktrees.json/main-check.exit=0及最终ACCEPTANCE.json绑定。未推送、未打新包或覆盖安装；本机alpha.2仍旧解析器。下一步仅待后续本地安装包准备及用户推送/发布授权，不能把代码修复称已更新用户程序。
