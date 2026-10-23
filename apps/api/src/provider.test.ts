@@ -4,6 +4,43 @@ import test from "node:test";
 import { ApiError } from "./errors.js";
 import { OpenAiCompatibleProvider } from "./provider.js";
 
+test("JSON connection probes satisfy the upstream JSON prompt requirement for complete and streaming requests", async () => {
+  const seen: boolean[] = [];
+  const server = createServer((request, response) => {
+    let body = "";
+    request.on("data", (chunk: Buffer) => { body += chunk; });
+    request.on("end", () => {
+      const input = JSON.parse(body) as { stream: boolean; response_format?: { type: string }; messages: Array<{ content: string }> };
+      seen.push(input.stream);
+      if (input.response_format?.type === "json_object" && !input.messages.some((message) => /json/iu.test(message.content))) {
+        response.writeHead(400, { "content-type": "application/json" }).end(JSON.stringify({ error: { code: "invalid_request_error", message: "JSON mode requires json in the prompt" } }));
+        return;
+      }
+      if (input.stream) {
+        response.writeHead(200, { "content-type": "text/event-stream" });
+        response.end(`data: ${JSON.stringify({ choices: [{ delta: { content: '{"ok":true}' } }] })}\n\ndata: [DONE]\n\n`);
+      } else {
+        response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ choices: [{ message: { content: '{"ok":true}' } }] }));
+      }
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+  try {
+    const provider = new OpenAiCompatibleProvider({ allowDevelopmentLoopbackHttp: true });
+    const result = await provider.testConnection({
+      provider: { providerId: "deepseek", model: "synthetic-model", baseUrl: `http://127.0.0.1:${address.port}` },
+      apiKey: "synthetic-key", messages: [], signal: AbortSignal.timeout(5000),
+    }, { requireJson: true, requireStreaming: true });
+    assert.ok(result.capabilities.includes("json"));
+    assert.ok(result.capabilities.includes("streaming"));
+    assert.deepEqual(seen, [false, true]);
+  } finally {
+    await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  }
+});
+
 test("custom provider endpoints reject insecure and loopback destinations before sending a key", async () => {
   const provider = new OpenAiCompatibleProvider();
   await assert.rejects(
