@@ -3,7 +3,6 @@ import test from 'node:test';
 import { PDFDocument, StandardFonts, degrees } from 'pdf-lib';
 import type { FileParseResult } from '@jdlens/contract-client/generated';
 import { parseResumeFile } from './file-parser.js';
-import { emptyResumeContent } from '@jdlens/domain';
 import { AiM2Service } from './ai-m2.js';
 import { ContractValidator } from './contracts.js';
 
@@ -35,7 +34,7 @@ test('actual resume fact validation accepts years evidenced by coalesced oblique
   const parsed = await parseObliqueDates(false);
   let generations = 0;
   const value = {
-    draft:{...emptyResumeContent(),basics:{fullName:'Alex Example',summary:''},education:[{itemId:'11111111-1111-4111-8111-111111111111',title:'Example University',startDate:{year:2023,month:9},endDate:{year:2026,month:7},current:false,bullets:[],keywords:[],details:{}}]},
+    draft:{work:[],projects:[],skills:[],basics:{fullName:'Alex Example',summary:''},education:[{itemId:'11111111-1111-4111-8111-111111111111',title:'Example University',startDate:{year:2023,month:9},endDate:{year:2026,month:7},current:false,bullets:[],keywords:[],details:{}}]},
     fieldEvidence:[{entityType:'sourceText',entityId:'22222222-2222-4222-8222-222222222222',itemId:parsed.blocks[0]!.blockId,fieldPath:'/basics/fullName',quote:'Alex Example',range:null}],confidence:0.9,warnings:[],unclassifiedFragments:[],
   };
   new ContractValidator().assert('ResumeStructureResult',value);
