@@ -1,5 +1,13 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 当前补充：测试版 DeepSeek 配置完成，连接被系统 DNS 阻断（2026-10-23）
+
+**CONFIGURED / CONNECTION BLOCKED。** 用户授权使用其提供的 Key 和 `deepseek-flash` 测试，并要求避免 Computer Use、先不推送或发布。实核 main8ca9a03 clean、74工作树仍原3历史dirty。仅在 Git 外 helper 通过本机临时命名管道接收凭据，组合实际前端 SecretsGateway、桌面保护器与实际 bootstrap/preload 保存到原独立测试 profile；DeepSeek Flash / https://api.deepseek.com 已设为默认。原配置保留；Key 不写入 helper、argv、环境变量或运营记录。Windows GUI stdin 首两次未能接收输入，未据此宣称保存成功；改用临时管道后 saved=true。正常退出配置实例后重启，实际 Gateway 读取验证 saved/readable/hasApiKey/isDefault 均 true，证明重启后可解密；无新母版写入或个人简历外发。
+
+真实连接测试返回 SECURITY_ENDPOINT_BLOCKED；系统 dns.lookup、resolve4、Windows Resolve-DnsName 及指定223.5.5.5查询均将 api.deepseek.com 返回为100.64.0.0。只读 Clash 配置显示 TUN=false、Fake-IP 为198.18.0.1/16；其本地命名管道 /dns/query 返回200、公网A记录，故不能简单归因为 Clash Fake-IP。另实见 SDP-Adapter 与 AliyunSDPClientSrv/AliyunSDPKeep，用户不清楚其用途；负责改写解析的具体组件尚未证实，不擅停服务、改系统网络、写hosts或绕过应用地址校验。对阿里DNS的无凭据HTTPS探测解析超时；未发送真实 Provider 推理请求，Key有效性/模型能力及个人PDF的AI结构化仍未验收。
+
+当前测试实例保持设置页可见，PID58220（后续操作须重新核进程身份），runtime-status ready/visible=true、updates=false，标题含本地测试版138e3b43。Git外 provider-configuration-initial-blocked.json、provider-restart-verification.json、provider-network-diagnosis.json 仅保存安全元数据；正式profile重核289文件/32522805B、SHA7a789f30…完全未变。桌面原测试入口继续使用既有快照及同一独立资料。无产品源码、契约、正式安装、GitHub、OSS或发布变更；本地PDF解析修复仍可由用户验证，AI导入需先解决系统DNS路径。不要因本节重开已闭源码根门禁，也不要把配置成功记为连接成功。
+
 ## 当前完成：本机独立测试入口（2026-10-23）
 
 **LOCAL TEST READY / 本机入口验收完成。** 桌面“JDLens 本地测试版”现可用，已真实启动并保持可见的总览窗口；标题带“本地测试版 · 138e3b43”。runtime-status.json记录ready=true/visible=true/updates=false，实际userData为Git外~/.jdlens-local-test/profile-base/JDLens，与正式目录分开。仍使用昨晚271文件冷复制的独立副本，不重seed或覆盖；本次启动前后正式profile289文件/32522805B哈希7a789f30…一致。正式安装alpha.2和原快捷方式不动。
