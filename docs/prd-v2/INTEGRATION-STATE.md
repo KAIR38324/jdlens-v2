@@ -1,6 +1,14 @@
 # JDLens V2 集成状态（当前运营快照）
 
-## 当前进行：本机独立测试入口（2026-10-22）
+## 当前完成：本机独立测试入口（2026-10-23）
+
+**LOCAL TEST READY / 本机入口验收完成。** 桌面“JDLens 本地测试版”现可用，已真实启动并保持可见的总览窗口；标题带“本地测试版 · 138e3b43”。runtime-status.json记录ready=true/visible=true/updates=false，实际userData为Git外~/.jdlens-local-test/profile-base/JDLens，与正式目录分开。仍使用昨晚271文件冷复制的独立副本，不重seed或覆盖；本次启动前后正式profile289文件/32522805B哈希7a789f30…一致。正式安装alpha.2和原快捷方式不动。
+
+启动修复仅在Git外helper：WindowsPowerShell5.1按ANSI误读无BOM中文，Parser8错误/native1→加UTF8 BOM后0/native0；另原Start-Process把Electron设Hidden，实见进程活着但无可见主窗口，改为Normal，外层PowerShell仍隐藏，并在本地entry显式show/focus。第二次真实启动确认visible=true及非零MainWindowHandle。首个隐藏测试实例正常终止尝试未成功后，仅对已核身份的两owned测试PID清理，无业务编辑；新实例正常读取独立测试库。保留first-hidden收据，不以URL就绪冒充可见。新start编码正文及窗口显式性外，路径保护逻辑保持；原独立11项复审报告f4a77aa7…、首红及原测具保留，主持以仅增加删除目录校验的guard-replay-safe.mjs直接回放全部组native0。
+
+测试runtime解析器SHA e7de67b8cf71934dae6bf20db985a0d50e38c13cc58d5dad2bdec0fb4c29fcf3与已接受修复编译产物一致；主持在本机调用快照实际模块读取用户指定PDF，1页1517块，仅PARSE_FILE_ORDER_UNCERTAIN，无AI/业务写入。此为runtime解析验证，不冒充本轮UI逐步导入/AI结构化/新母版保存；窗口留给用户实机验证。Git外ACCEPTANCE-20261023.json绑定编码、helper、入口、真实启动/正式资料未变与PDF收据；主线仅本机流程文档，不重开已闭源码根门禁。**用户明确先不推送、不发布，本轮无GitHub/OSS/安装包操作。** 以后小修复更新同一测试入口/资料，累计验证后再统一发布；详../desktop/LOCAL-TESTING.md。
+
+以下为前次中断与本次恢复经过（已由上方验收覆盖）：
 
 2026-10-23恢复：用户要求完成本机测试版启动/PDF验证，明确不推送发布。实核main5ecab51 clean、74树仍原3历史dirty。纠正下段陈旧“尚未复制”：Git外profile-seed.json已记录冷复制271文件/27721220B、源/副本/源一致，sha068baf24065de882893e4fd6b03b24f54a5c2d65b4d7240bf37798f9ba7eb061；不重新seed。桌面本地测试快捷方式已建，但首轮启动因Windows PowerShell5.1按ANSI误读无BOM UTF8中文，原生Parser8错误/native1，尚未启动应用。已只加UTF8 BOM三字节，正文SHA仍等于独立复审start版本9fddc806…，5.1 Parser0错误/native0。前次helper路径保护两Important已修，OS-temp local-test-helper-review-138e3b4-followup.md记录11检查/4组通过（f4a77aa7…），本轮不重开。正继续真实测试入口/PDF验收；未改产品源码或已安装alpha.2。
 
