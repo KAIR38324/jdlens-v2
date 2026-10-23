@@ -1,5 +1,13 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 当前完成：真实 PDF 结构化时延与旧页面回写修复（2026-10-24）
+
+**PASS / REVIEWED / LOCAL TEST READY（有限范围）。** 三批候选3c37860、0729b7c、1b4b6a2均独立有限复核0 C/I/M，候选及合后主线完整check native0；最新主线源码来源4621caf106cb1f4a6ae5cd51c56187ca5410d079（业务merge15664a3e），API184/Web718。冻结contracts仍a289，原地址/事实/证据防线不变。已修复按字拆块（实际1518→68，所有非空白原字符/原序一致）、限定API04官方Flash关闭thinking，以及旧页面卸载/真实冲突时取消请求、拒绝迟到写入。详[本轮有限验收](PDF-AI-IMPORT-LOCAL-REVIEW-2026-10-24.md)。
+
+**普通来源真实文件最终复测成功：parse445ms / AI14681ms / total15126ms**，Git外real-pdf-timing-4621-final-success.json，实际Electron/生产gateway/生成client/API03/API04/Schema与事实证据校验/buildReviewModel，reviewModelBuilt=true、masterCreated=false、taskMetadataUnchanged=true。先前普通来源120秒取消、24.937秒和33.414秒校验失败均原件保留；被动观察副本41.141秒成功仅作诊断：首次Schema/事实通过但引用无效，一次现有修复后52/52有效，不能冒充普通入口。早期26秒仅虚构七块PDF。仍可能偶发PARSE_AI_OUTPUT_INVALID，不声称每次成功或原生UI全矩阵；不另开第四批修复或无限付费测试。
+
+测时进程正常退出，已恢复无自动测试/无观察器的普通桌面入口，PID40156（后续先核身份），ready/visible=true、updates=false，标题含本地测试版4621caf1。current.json来源仍4621caf，原独立profile不重seed；正式profile289文件/32522805B、SHA7a789f30…未变，12份desktop code/原guard/已审TCP DNS身份相同。79树仅原3历史dirty；#77/#78/#79 clean STOP。下一步由用户在本地测试版**重新选择PDF发起新导入**，校对后手动建档；旧失败任务只点重试仍用旧解析块。不用CU、不推送/发布、不安装或动OSS，运营记录只本地提交；下列“正在处理”均是本批已闭执行历史。
+
 ## 正在处理：斜体修复已合入，更新最终测试入口（2026-10-24）
 
 1b4b6a2最终候选完整check native0，独立3/3/0 C/I/M且2源码SHA相符，已有限接受并本地合入；contracts仍a289。主线关键文件逐字等于候选，第79树clean STOP。接下来主线完整check/定向日期回归→新本地快照（原TCP DNS/原profile不变）→一次真实文件AI验证，不用实验Provider/诊断clone，不推送发布。
