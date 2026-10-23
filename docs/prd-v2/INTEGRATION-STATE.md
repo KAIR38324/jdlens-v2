@@ -2,6 +2,8 @@
 
 ## 当前进行：本机独立测试入口（2026-10-22）
 
+2026-10-23恢复：用户要求完成本机测试版启动/PDF验证，明确不推送发布。实核main5ecab51 clean、74树仍原3历史dirty。纠正下段陈旧“尚未复制”：Git外profile-seed.json已记录冷复制271文件/27721220B、源/副本/源一致，sha068baf24065de882893e4fd6b03b24f54a5c2d65b4d7240bf37798f9ba7eb061；不重新seed。桌面本地测试快捷方式已建，但首轮启动因Windows PowerShell5.1按ANSI误读无BOM UTF8中文，原生Parser8错误/native1，尚未启动应用。已只加UTF8 BOM三字节，正文SHA仍等于独立复审start版本9fddc806…，5.1 Parser0错误/native0。前次helper路径保护两Important已修，OS-temp local-test-helper-review-138e3b4-followup.md记录11检查/4组通过（f4a77aa7…），本轮不重开。正继续真实测试入口/PDF验收；未改产品源码或已安装alpha.2。
+
 用户要求小修复本机测试、不逐次推送/OSS，并明确选择复制一次正式资料、之后各自独立。实现是Git外本机helper，不修改产品源码/正式入口/更新源/已发布包，不新建安装；main仅运营文档。当前来源138e3b4 clean，沿用前批已接受PDF修复；desktop build及stage --built native0，4903文件/0links。Git外~/.jdlens-local-test已准备快照138e3b43，使用同runDesktop且本地bootstrap更新固定disabled；独立profile-base/JDLens、源码窗口标识、桌面本地测试入口准备中。首次复制仅在关闭正式程序后执行，源/副本/源哈希相等才记录完成；已有目标拒写。尚未复制资料或启动，正在有限独立helper复审。详../desktop/LOCAL-TESTING.md。未授权push/正式发布，本轮均不执行。
 
 ## 当前完成：PDF 普通链接安全误报修复（2026-10-22）
