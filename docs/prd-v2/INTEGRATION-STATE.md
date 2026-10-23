@@ -4,6 +4,8 @@
 
 用户实机反馈02版PDF在API04等待3–4分钟后TIMEOUT，并出现任务只读冲突。不用CU、不推送/发布继续有效。恢复main b570ebc clean及76树，仅原3历史dirty；前次约26秒仅1页7块虚构PDF完整链路，不代表个人文件性能。当前仅本机实际快照解析02版PDF：1页1518块、1514单字、1533字符、含坐标输入321935B，449ms；无正文日志/AI调用/业务写入。root独占新第77树 C:/Users/KAIR/.codex/worktrees/pdf-glyph-import/JDLENS-V2 / codex/pdf-glyph-import / 起点b570ebc，调查相邻glyph合并，保留原序/页码/证据/安全限制；另复现TIMEOUT保存及跨页冲突，不先假定其原因。旧已闭连接/Schema审查不重开。
 
+候选3c37860（4文件、API与前端分开提交）已完成：仅按原序合并可信同基线水平glyph，保留原始10000非空项上限；实际02版输出124块，真实UI无坐标输入236567B→22812B，所有非空白字符及原序精确一致。旧页面迟到超时/完成2红已复现，卸载/真实冲突取消及迟到保护后20项导入组件回归绿；真实当前TIMEOUT仍可重试，其他窗口写入仍保护。独立首审I-01坐标包围不足已合成真实PDF复现，新增基线累积测试原红后修为原组基线锚定/矩形union并clone transform，3项parser绿。正在有限复核与精确最终候选完整门禁；首次门禁运行中存在源码返修，不能用其native0冒充精确最终来源验收。未读取个人正文日志或调用真实文件AI。
+
 ## 当前完成：本地 DeepSeek 连接及 PDF AI 导入链路（2026-10-24）
 
 **PASS / REVIEWED / LOCAL PDF AI READY。** 用户要求解决DNS并自行验证个人PDF，明确不用CU、不推送或发布。本轮在独立第75/76树修复两个实际付费Provider联调发现的问题：流式JSON连接探针缺JSON词（96f15bb，合da7fcf1）及API04只给结构名/内部URL而未提供实际Schema（10d1bcb，合1227ee1）。两候选与两次合后主线完整pnpm run check均native0，后者API177/Web714绿；冻结contracts恒a289，未改DTO、版本、其他AI能力或事实/证据校验。有限独立复核报告分别4e60ccc8…/a2cfaa47…，均0 C/I/M；探针单词撤回能唯一复现400，结构合法但把Schema词当雇主仍经实际AiM2Service拒绝。原红与对照实验均保留，不冒充首轮全部成功。
