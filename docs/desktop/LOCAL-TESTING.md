@@ -30,6 +30,14 @@
 
 Windows PowerShell 5.1 启动脚本含中文时必须保存为 **UTF-8 with BOM**；无 BOM 会被按系统 ANSI 读取而无法启动。外层 PowerShell 后台运行，Electron 必须以 Normal 窗口启动；本地 entry 显式显示窗口。验收同时检查 `ready=true` 和 `visible=true`，不能只凭端口或后台进程判定用户可用。更改脚本后用本机5.1执行 `check-start-syntax.ps1` 验证。
 
+## 本机 DeepSeek 的 DNS 适配
+
+本机系统的 UDP DNS 将 DeepSeek 返回为受限地址，而同一公共 DNS 的 TCP 查询可返回正常公网地址。Git 外 `deepseek-tcp-dns.mjs` 因此只对精确的 `api.deepseek.com` 使用 TCP DNS，最多缓存 30 秒且尊重更短 TTL；其他主机继续使用原系统解析。它通过原 Provider 的 `lookupAll` 接口接入，所有返回地址仍经过生产安全检查，TLS 域名和证书校验、连接地址固定及重定向限制保持。不会修改系统 DNS、hosts、Clash 或 SDP 服务。
+
+`prepare-network-overlay.mjs` 从当前快照的桌面 code 创建新副本，只改变 gateway 的 Provider 构造配置，并写 `network-overlay-candidate.json`；不会自行启用。维护者须核对复审绑定、实际 code/runtime 字节及资料路径，再备份当前 `current.json`、切换到候选。更新源码快照后，需要重新准备并核对该适配；不能只把测试入口切回缺少适配的原快照。回退入口配置也不会恢复或覆盖 `profile-base/JDLens`。
+
+测试版的 DeepSeek 配置通过实际 SecretsGateway 与桌面加密保护器保存，不放入脚本、命令行或环境变量。后续使用同一测试入口即可，用户不需要配置 DNS 或重新填写 Key。真实连接成功只代表连接探针通过；PDF AI 导入还必须通过实际解析、结构化和校对模型检查。当前验收结果以 `INTEGRATION-STATE.md` 为准。
+
 ## 后续更新测试代码
 
 维护者完成修复及适用检查、提交到本地干净源码后：
