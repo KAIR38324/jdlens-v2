@@ -273,6 +273,7 @@ export class AiM2Service {
       apiKey,
       messages,
       signal,
+      ...(capability === "API-04" ? { disableThinking: true } : {}),
     });
     let generated = await invoke(prompt.messages);
     let checked: ReturnType<typeof validateResumeResult>;

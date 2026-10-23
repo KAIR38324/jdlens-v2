@@ -16,6 +16,8 @@ export type ProviderRequest = Readonly<{
   signal: AbortSignal;
   /** JSON-only complete-result operations cannot accept a token-limit stop. */
   rejectIncomplete?: boolean;
+  /** Internal preference for bounded extraction; never part of the public invocation. */
+  disableThinking?: true;
 }>;
 
 export type ProviderUsage = Readonly<{ inputTokens: number; outputTokens: number; totalTokens: number }>;
@@ -67,6 +69,16 @@ function safeParameters(parameters: ProviderInvocation["parameters"]): Record<st
     output[name] = value;
   }
   return output;
+}
+
+
+/** Flash defaults to thinking; literal extraction uses the bounded non-thinking mode.
+ * Apply only to the known official adapter, never arbitrary compatible endpoints.
+ */
+function extractionMode(request: ProviderRequest, endpoint: URL): Record<string, unknown> {
+  return request.disableThinking === true && request.provider.providerId === "deepseek" &&
+    request.provider.model === "deepseek-flash" && endpoint.origin === "https://api.deepseek.com"
+    ? { thinking: { type: "disabled" } } : {};
 }
 
 export function classifyProviderStatus(status: number): ApiError {
@@ -153,7 +165,7 @@ export class OpenAiCompatibleProvider implements Provider {
       response = await undiciFetch(endpoint, {
         method: "POST",
         headers: { authorization: `Bearer ${request.apiKey}`, "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({ ...parameters, model: request.provider.model, messages: request.messages, ...(capability.nativeJson ? { response_format: { type: "json_object" } } : {}), stream: false }),
+        body: JSON.stringify({ ...parameters, ...extractionMode(request, endpoint), model: request.provider.model, messages: request.messages, ...(capability.nativeJson ? { response_format: { type: "json_object" } } : {}), stream: false }),
         signal: request.signal,
         dispatcher,
         redirect: "manual",
@@ -196,7 +208,7 @@ export class OpenAiCompatibleProvider implements Provider {
       response = await undiciFetch(endpoint, {
         method: "POST",
         headers: { authorization: `Bearer ${request.apiKey}`, "content-type": "application/json", accept: "text/event-stream" },
-        body: JSON.stringify({ ...parameters, model: request.provider.model, messages: request.messages, ...(capability.nativeJson ? { response_format: { type: "json_object" } } : {}), stream: true }),
+        body: JSON.stringify({ ...parameters, ...extractionMode(request, endpoint), model: request.provider.model, messages: request.messages, ...(capability.nativeJson ? { response_format: { type: "json_object" } } : {}), stream: true }),
         signal: request.signal,
         dispatcher,
         redirect: "manual",
