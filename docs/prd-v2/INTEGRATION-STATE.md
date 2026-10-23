@@ -1,5 +1,11 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 正在处理：本机 TCP DNS 已通，补齐 DeepSeek JSON 探针要求（2026-10-23）
+
+用户继续授权解决 DNS 并准备 PDF AI 导入，明确不用 CU、不推送或发布。系统默认/UDP仍返回CGNAT，但同一公共DNS223.5.5.5的TCP查询返回公网地址，正常官方域名TLS1.3校验通过。Git外仅精确api.deepseek.com的TCP DNS适配器已完成主持11项及独立15项有限检查；原生产URL/任一受限地址拒绝、选址固定和TLS均保留。独立报告OS-temp/jdlens-tcp-dns-review.md/SHA963c06fb…，12份桌面code仅gateway工厂构造注入不同，证据哈希已实核；新overlay已激活并保留原current备份，不改系统DNS、hosts、Clash、SDP服务或正式版。
+
+实际测试版已到达DeepSeek，后遇PROVIDER_CONTENT_POLICY；固定合成流式请求进一步取得官方400明确原因为JSON mode提示必须含json。原provider流式探针只有“return {ok:true}”而漏了JSON一词。正在新建隔离codex/deepseek-json-probe工作树，仅修探针及真实HTTP回归；主线仅运营，冻结契约/用户资料不动。先保留首次400收据，不冒充连接或PDF AI导入完成；后续适用检查、有限独立复核和新本机快照完成后再验证真实Key。原用户PDF不自动外发。
+
 ## 当前补充：测试版 DeepSeek 配置完成，连接被系统 DNS 阻断（2026-10-23）
 
 **CONFIGURED / CONNECTION BLOCKED。** 用户授权使用其提供的 Key 和 `deepseek-flash` 测试，并要求避免 Computer Use、先不推送或发布。实核 main8ca9a03 clean、74工作树仍原3历史dirty。仅在 Git 外 helper 通过本机临时命名管道接收凭据，组合实际前端 SecretsGateway、桌面保护器与实际 bootstrap/preload 保存到原独立测试 profile；DeepSeek Flash / https://api.deepseek.com 已设为默认。原配置保留；Key 不写入 helper、argv、环境变量或运营记录。Windows GUI stdin 首两次未能接收输入，未据此宣称保存成功；改用临时管道后 saved=true。正常退出配置实例后重启，实际 Gateway 读取验证 saved/readable/hasApiKey/isDefault 均 true，证明重启后可解密；无新母版写入或个人简历外发。
