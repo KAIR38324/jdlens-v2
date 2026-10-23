@@ -1,5 +1,15 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 当前完成：本地 DeepSeek 连接及 PDF AI 导入链路（2026-10-24）
+
+**PASS / REVIEWED / LOCAL PDF AI READY。** 用户要求解决DNS并自行验证个人PDF，明确不用CU、不推送或发布。本轮在独立第75/76树修复两个实际付费Provider联调发现的问题：流式JSON连接探针缺JSON词（96f15bb，合da7fcf1）及API04只给结构名/内部URL而未提供实际Schema（10d1bcb，合1227ee1）。两候选与两次合后主线完整pnpm run check均native0，后者API177/Web714绿；冻结contracts恒a289，未改DTO、版本、其他AI能力或事实/证据校验。有限独立复核报告分别4e60ccc8…/a2cfaa47…，均0 C/I/M；探针单词撤回能唯一复现400，结构合法但把Schema词当雇主仍经实际AiM2Service拒绝。原红与对照实验均保留，不冒充首轮全部成功。
+
+本机Git外最终来源1b430bec750347ff0bc8aeee19b3755496de4d1f，新快照4903文件/0links，解析器SHA仍e7de67b8…。仅精确api.deepseek.com启用已独立15项复核的TCP DNS配置，原系统/UDP仍CGNAT；不修改系统DNS、hosts、Clash或SDP服务。12份桌面code逐字等于已复核overlay，原net-safety SHA13355f82…不变，provider/ai-prompts/file-parser实际模块均匹配主线编译产物。原测试profile继续使用，不重新seed，Key维持加密存储和默认deepseek-flash。详../desktop/LOCAL-TESTING.md。
+
+**实际新快照客户端验收完成。** PID48180（后续须重新核身份），真实Electron bootstrap/preload/认证gateway/生成client：保存Key的JSON与流式连接探针成功2576ms；虚构PDF真实API03解析1页7块→DeepSeek API04结构化→客户端Schema验证→正式buildReviewModel成功，未创建母版。窗口已打开导入页，ready/visible=true、updates=false，标题含“本地测试版·1b430bec”。不是对个人PDF的AI结果或完整原生UI矩阵验收；用户下一步在该窗口自行选文件、校对并建档。无个人简历外发、无CU/GitHub/OSS/安装包或正式发布操作；正式profile289文件/32522805B、SHA7a789f30…保持。Git外provider-tcp-connection-result.json、synthetic-pdf-ai-import-result.json、runtime-status.json及最终tcp-dns-acceptance.json仅绑定安全元数据。第75/76树clean STOP，原3历史dirty保留；源代码及记录仅本地提交，不自动开始新阶段。
+
+以下“正在处理”是本轮执行历史，已由上方最终验收覆盖。
+
 ## 正在处理：连接已恢复，补齐 PDF AI 输出结构上下文（2026-10-24）
 
 主线add3bdb完整check native0；新本机快照及原TCP DNS适配已启动，12份桌面code逐字等于独立复审版本，原net-safety SHA13355f82…不变，新provider编译字节仅增加JSON一词。真实保存Key连接成功，JSON+streaming探针2940ms、能力/测试时间已保存；不把metadata声明long-context当成实测极限。合成PDF完整客户端链路仍失败（首次generic诊断保留synthetic-pdf-ai-import-result.json），故不提前宣称PDF AI可用。
