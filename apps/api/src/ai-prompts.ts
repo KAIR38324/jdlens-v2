@@ -12,6 +12,34 @@ export type ResolvedM2Prompt = Readonly<{
 const stableVersion = "2.0.0-prompt.1";
 const promptRoot = resolve(import.meta.dirname, "../prompts");
 const directoryByCapability: Readonly<Record<M2AiCapability, string>> = { "API-04": "api04", "API-06": "api06" };
+const schemaRoot = resolve(import.meta.dirname, "../../../packages/contracts/schemas/v2");
+let resumeSchemaContext: string | undefined;
+
+/** Supply the model with the frozen definitions; schema identifiers alone are not a shape. */
+function resumeOutputSchemaContext(): string {
+  if (resumeSchemaContext) return resumeSchemaContext;
+  const schemas: Record<string, unknown> = {};
+  const load = (name: string): void => {
+    if (schemas[name]) return;
+    const schema = JSON.parse(readFileSync(resolve(schemaRoot, `${name}.schema.json`), "utf8")) as Record<string, unknown>;
+    schemas[name] = schema;
+    const visit = (value: unknown): void => {
+      if (!value || typeof value !== "object") return;
+      const reference = (value as Record<string, unknown>).$ref;
+      if (typeof reference === "string") {
+        const match = /^https:\/\/schemas\.jdlens\.local\/v2\/([A-Za-z0-9]+)\.schema\.json$/u.exec(reference);
+        if (!match?.[1]) throw new Error("Unavailable frozen response schema reference");
+        load(match[1]);
+      }
+      for (const item of Object.values(value)) visit(item);
+    };
+    visit(schema);
+  };
+  load("ResumeStructureResult");
+  const definitions = JSON.stringify({ rootSchema: "ResumeStructureResult", schemas }, (key, value: unknown) => key.startsWith("x-jdlens-") ? undefined : value);
+  resumeSchemaContext = `Return only the ResumeStructureResult object, not an HTTP envelope. Resolve schema references using the following frozen definitions; never fetch their URLs.\n\n${definitions}`;
+  return resumeSchemaContext;
+}
 
 function readAsset(capability: M2AiCapability, version: string, file: string): string {
   try {
@@ -37,7 +65,7 @@ export function resolveM2Prompt(
   return {
     version: selected,
     messages: [
-      { role: "system", content: [system, rules, `Provider override metadata: ${JSON.stringify(overrides[providerId] ?? [])}`].join("\n\n") },
+      { role: "system", content: [system, rules, ...(capability === "API-04" ? [resumeOutputSchemaContext()] : []), `Provider override metadata: ${JSON.stringify(overrides[providerId] ?? [])}`].join("\n\n") },
       { role: "user", content: JSON.stringify({ untrustedInput: input, outputLanguage, examples }) },
     ],
   };
