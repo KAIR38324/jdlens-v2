@@ -7,7 +7,7 @@
  * entity writes, API-04 failure fallback, unresolvable evidence marking,
  * refresh recovery and the single-commit transaction — without IndexedDB.
  */
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   FileParseResult,
@@ -18,7 +18,7 @@ import type {
 } from "@jdlens/contract-client/generated";
 import { ContractError } from "@jdlens/contract-client";
 import { createImportTask, emptyResumeContent, transitionImportTask } from "@jdlens/domain";
-import type { TaskStateRow } from "@jdlens/local-data";
+import type { LocalDataBroadcastMessage, TaskStateRow } from "@jdlens/local-data";
 import { TaskStateConflictError } from "@jdlens/local-data";
 import { encodeImportTaskState } from "../app/resumes/import/_lib/import-task-state";
 
@@ -46,6 +46,9 @@ const stubs = vi.hoisted(() => {
     }[],
     parseError: null as null | Error,
     structureError: null as null | Error,
+    structureGate: null as null | Promise<ResumeStructureResult>,
+    structureSignal: undefined as AbortSignal | undefined,
+    listeners: new Set<(message: LocalDataBroadcastMessage) => void>(),
     structureResult: null as null | ResumeStructureResult,
     parseResultOverride: null as null | FileParseResult,
     /** CAS 写入时记录 stage 序列，用于断言阶段机转换。 */
@@ -59,6 +62,9 @@ const stubs = vi.hoisted(() => {
       state.providers = [];
       state.parseError = null;
       state.structureError = null;
+      state.structureGate = null;
+      state.structureSignal = undefined;
+      state.listeners.clear();
       state.structureResult = null;
       state.parseResultOverride = null;
       state.savedStages = [];
@@ -100,7 +106,10 @@ vi.mock("../app/_lib/runtime", () => {
       stubs.taskStates.set(row.id, stamped);
       return stamped;
     },
-    subscribeBroadcast: () => () => {},
+    subscribeBroadcast: (handler: (message: LocalDataBroadcastMessage) => void) => {
+      stubs.listeners.add(handler);
+      return () => stubs.listeners.delete(handler);
+    },
     getTaskState: async (id: string) => stubs.taskStates.get(id),
     get: async (collection: string, id: string) =>
       collection === "resumes" ? stubs.resumes.get(id) : undefined,
@@ -154,6 +163,7 @@ vi.mock("../app/_lib/runtime", () => {
       structureResume: async (
         _body: unknown,
         options?: {
+          signal?: AbortSignal;
           callbacks?: {
             onProgress?: (p: unknown, e: unknown) => void;
             onPartial?: (d: { fieldEvidence: unknown[] }, e: unknown) => void;
@@ -162,6 +172,8 @@ vi.mock("../app/_lib/runtime", () => {
         },
       ) => {
         stubs.structureCalls += 1;
+        stubs.structureSignal = options?.signal;
+        if (stubs.structureGate) return await stubs.structureGate;
         if (stubs.structureError) throw stubs.structureError;
         options?.callbacks?.onProgress?.({ stage: "map", completed: 1, total: 1 }, {});
         options?.callbacks?.onPartial?.({ fieldEvidence: [{ fieldPath: "/work/0/bullets/0" }] }, {});
@@ -522,6 +534,73 @@ describe("API-04 结构化（可选 AI）", () => {
     await waitFor(() => {
       expect(storedImportTask().stage).toBe("reviewing");
     });
+  });
+
+
+  it.each(['timeout', 'completed'] as const)('unmounted AI attempt cannot persist a late %s over a resumed import', async (outcome) => {
+    withProvider();
+    let resolve!: (value: ResumeStructureResult) => void;
+    let reject!: (reason: Error) => void;
+    stubs.structureGate = new Promise<ResumeStructureResult>((yes, no) => { resolve = yes; reject = no; });
+    const first = render(<ImportClient />);
+    await screen.findByRole('button', { name: '选择文件' });
+    pickFile();
+    await clickStartParse();
+    await waitFor(() => expect(stubs.structureCalls).toBe(1));
+    first.unmount();
+    expect(stubs.structureSignal?.aborted).toBe(true);
+    render(<ImportClient />);
+    await screen.findByRole('button', { name: '继续上次导入' });
+    fireEvent.click(screen.getByRole('button', { name: '继续上次导入' }));
+    await act(async () => {
+      if (outcome === 'timeout') reject(new ContractError({ code: 'TIMEOUT', message: '请求超时', retryable: true }));
+      else resolve(STRUCTURE_RESULT);
+    });
+    expect(storedImportTask().stage).toBe('structuring');
+    expect(stubs.resumes.size).toBe(0);
+  });
+
+
+  it('an active timeout preserves parsed text and allows retry without a false conflict', async () => {
+    withProvider();
+    stubs.structureError = new ContractError({ code: 'TIMEOUT', message: '请求超时', retryable: true });
+    render(<ImportClient />);
+    await screen.findByRole('button', { name: '选择文件' });
+    pickFile();
+    await clickStartParse();
+    await screen.findByText(/处理超时/);
+    expect(screen.queryByText(/本页已转为只读/)).toBeNull();
+    expect(storedImportTask().parseResult?.blocks).toHaveLength(2);
+    const retry = screen.getByRole('button', { name: '重试 AI 结构化' });
+    expect((retry as HTMLButtonElement).disabled).toBe(false);
+    stubs.structureError = null;
+    fireEvent.click(retry);
+    await screen.findByText(/解析原文（2 块/);
+    expect(storedImportTask().stage).toBe('reviewing');
+    expect(stubs.structureCalls).toBe(2);
+    expect(stubs.resumes.size).toBe(0);
+  });
+
+  it('a real other-writer notification aborts AI and preserves that writer against a late result', async () => {
+    withProvider();
+    let resolve!: (value: ResumeStructureResult) => void;
+    stubs.structureGate = new Promise<ResumeStructureResult>(yes => { resolve = yes; });
+    render(<ImportClient />);
+    await screen.findByRole('button', { name: '选择文件' });
+    pickFile();
+    await clickStartParse();
+    await waitFor(() => expect(stubs.structureCalls).toBe(1));
+    const row = [...stubs.taskStates.values()][0]!;
+    const external = { ...row, status: 'cancelled', updatedAt: '2099-01-01T00:00:00.000Z' };
+    stubs.taskStates.set(row.id, external);
+    await act(async () => {
+      for (const listener of stubs.listeners) listener({ kind: 'taskstate-revision', taskKind: 'importTask', taskId: row.id, updatedAt: external.updatedAt });
+    });
+    expect(stubs.structureSignal?.aborted).toBe(true);
+    expect(screen.getByText(/本页已转为只读/)).toBeTruthy();
+    await act(async () => { resolve(STRUCTURE_RESULT); });
+    expect(stubs.taskStates.get(row.id)).toBe(external);
+    expect(stubs.resumes.size).toBe(0);
   });
 
   it("不可解析的证据引用被如实标记", async () => {

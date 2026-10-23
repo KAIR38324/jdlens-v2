@@ -197,6 +197,7 @@ export function ImportClient() {
 
   const markConflicted = useCallback(() => {
     conflictedRef.current = true;
+    abortRef.current?.abort();
     setConflicted(true);
   }, []);
 
@@ -247,6 +248,9 @@ export function ImportClient() {
     return () => {
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      // A route change must release this attempt before another mount resumes it.
+      abortRef.current?.abort();
+      abortRef.current = null;
       flush();
     };
   }, [flushTask]);
@@ -355,6 +359,7 @@ export function ImportClient() {
       // 恢复的 structuring 任务仍在同一阶段；显式重试无需非法自转换。
       if (taskRef.current?.stage === "structuring") await flushTask();
       else await transitionTo("structuring", { progress: 0.6 });
+      if (controller.signal.aborted) return;
       // 保存阶段期间可能断网；不发送请求，也不在联网事件后自动恢复。
       if (!requestAllowed()) {
         setStructureInterrupted(true);
@@ -387,6 +392,7 @@ export function ImportClient() {
             },
           },
         );
+        if (controller.signal.aborted) return;
         const final = result ?? completedData;
         // completed.data passed the frozen ResumeStructureResult validation
         // inside the contract client — only then may the task enter review.
@@ -435,8 +441,10 @@ export function ImportClient() {
           },
           { signal: controller.signal },
         );
+        if (controller.signal.aborted) return;
         const parseResult = response.data as FileParseResult;
         await transitionTo("extracting", { progress: 0.4, parseResult });
+        if (controller.signal.aborted) return;
         // API-04 optional structuring: without an AI provider the task goes
         // straight to manual classification (empty draft + every block as a
         // pending fragment) — nothing depends on AI (F03 异常).
