@@ -1,5 +1,9 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 正在处理：斜体修复已合入，更新最终测试入口（2026-10-24）
+
+1b4b6a2最终候选完整check native0，独立3/3/0 C/I/M且2源码SHA相符，已有限接受并本地合入；contracts仍a289。主线关键文件逐字等于候选，第79树clean STOP。接下来主线完整check/定向日期回归→新本地快照（原TCP DNS/原profile不变）→一次真实文件AI验证，不用实验Provider/诊断clone，不推送发布。
+
 ## 正在处理：斜体日期碎字直接回归（2026-10-24）
 
 延迟修复主线完整check native0（API182/Web718），新正常快照f446ed8已实核4个API模块/12个desktop code及原guard/DNS适配器身份，正式profile仍未变。正常入口实际PDF124块parse420ms、总24937ms返回PARSE_AI_OUTPUT_INVALID，任务元数据不变，未创建母版；不冒充正常入口成功或整体已完成。保留real-pdf-timing-result.json原红，实验成功仍仅原范围。
