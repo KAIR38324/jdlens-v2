@@ -224,6 +224,7 @@ export function assertDocxEntrySafe(metadata: ZipEntryMetadata, state: ZipSafety
 function coalescePdfTextItems(items: ReadonlyArray<PdfTextItem>) {
   const groups: Array<PdfTextItem> = [];
   let previous: PdfTextItem | undefined;
+  let baseline = 0;
   for (const item of items) {
     if (!item.str.trim()) {
       if (item.hasEOL) previous = undefined;
@@ -235,16 +236,21 @@ function coalescePdfTextItems(items: ReadonlyArray<PdfTextItem>) {
     const gap = previous ? item.transform[4] - previous.transform[4] - previous.width : Infinity;
     const adjacent = previous && group && height > 0 && horizontal(previous) && horizontal(item) &&
       Math.abs(previous.height - item.height) <= height * 0.15 &&
-      Math.abs(previous.transform[5] - item.transform[5]) <= height * 0.1 &&
+      Math.abs(baseline - item.transform[5]) <= height * 0.1 &&
       gap >= -height * 0.1 && gap <= height * 0.5 &&
       group.str.length + item.str.length < 20000;
     if (adjacent && group) {
       const separator = gap > height * 0.15 && !/\s$/u.test(group.str) && !/^\s/u.test(item.str) ? ' ' : '';
       group.str += separator + item.str;
-      group.width = Math.max(group.width, item.transform[4] + item.width - group.transform[4]);
-      group.height = Math.max(group.height, item.height);
+      const x = Math.min(group.transform[4], item.transform[4]);
+      const y = Math.min(group.transform[5], item.transform[5]);
+      group.width = Math.max(group.transform[4] + group.width, item.transform[4] + item.width) - x;
+      group.height = Math.max(group.transform[5] + group.height, item.transform[5] + item.height) - y;
+      group.transform[4] = x;
+      group.transform[5] = y;
     } else {
-      groups.push({ ...item });
+      groups.push({ ...item, transform: [...item.transform] });
+      baseline = item.transform[5];
     }
     previous = item.hasEOL ? undefined : item;
   }

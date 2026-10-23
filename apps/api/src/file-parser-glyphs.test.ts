@@ -41,3 +41,29 @@ test('disabling output coordinates still coalesces glyphs without crossing colum
   assert.ok(result.blocks.every(b => b.bbox === null));
   assert.ok(result.warnings.some(w => w.code === 'PARSE_FILE_ORDER_UNCERTAIN'));
 });
+
+test('small baseline shifts cannot accumulate into one false line and merged boxes cover every glyph', async () => {
+  const doc = await PDFDocument.create();
+  const fonts = await Promise.all([doc.embedFont(StandardFonts.Helvetica), doc.embedFont(StandardFonts.HelveticaBold)]);
+  const page = doc.addPage([600, 800]);
+  const text = 'ABCDEFGHIJKLMNO';
+  const glyphs: Array<{char: string; x: number; y: number; width: number}> = [];
+  let x = 30;
+  for (const [i, char] of [...text].entries()) {
+    const font = fonts[i % 2]!;
+    const width = font.widthOfTextAtSize(char, 10);
+    const y = 700 + i * 0.8;
+    glyphs.push({ char, x, y, width });
+    page.drawText(char, { x, y, size: 10, font });
+    x += width;
+  }
+  const result = await parseResumeFile({ fileName: 'synthetic-baselines.pdf', mediaType: 'application/pdf', bytes: Buffer.from(await doc.save()), signal: new AbortController().signal }) as {blocks: Block[]};
+  assert.equal(result.blocks.map(b=>b.text).join(''), text);
+  assert.ok(result.blocks.length > 1, 'adjacent tolerance must not accumulate across baselines');
+  for (const glyph of glyphs) {
+    const box = result.blocks.find(b=>b.text.includes(glyph.char))!.bbox!;
+    assert.ok(box.x <= glyph.x + 0.001 && box.y <= glyph.y + 0.001);
+    assert.ok(box.x + box.width >= glyph.x + glyph.width - 0.001);
+    assert.ok(box.y + box.height >= glyph.y + 10 - 0.001);
+  }
+});
