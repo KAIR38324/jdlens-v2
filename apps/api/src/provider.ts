@@ -260,7 +260,7 @@ export class OpenAiCompatibleProvider implements Provider {
     const supported = this.capabilities(request.provider.providerId);
     if (probe.requireStreaming && supported.streaming) {
       let completed = false;
-      for await (const event of this.streamJson({ ...request, messages: [{ role: "user", content: "Synthetic stream probe: return {\"ok\":true}." }] })) {
+      for await (const event of this.streamJson({ ...request, messages: [{ role: "user", content: "Synthetic stream probe: return JSON {\"ok\":true}." }] })) {
         if (event.type === "completed") completed = true;
       }
       if (!completed) throw new ApiError("PROVIDER_RESPONSE_INVALID");
