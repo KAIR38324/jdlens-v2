@@ -4,7 +4,7 @@
 
 主线add3bdb完整check native0；新本机快照及原TCP DNS适配已启动，12份桌面code逐字等于独立复审版本，原net-safety SHA13355f82…不变，新provider编译字节仅增加JSON一词。真实保存Key连接成功，JSON+streaming探针2940ms、能力/测试时间已保存；不把metadata声明long-context当成实测极限。合成PDF完整客户端链路仍失败（首次generic诊断保留synthetic-pdf-ai-import-result.json），故不提前宣称PDF AI可用。
 
-进一步只用相同虚构PDF、正式解析器/AiM2Service/Provider及原事实/Schema校验做对照：原API04提示只给ResumeStructureResult名称/内部URL，没有实际结构；加入冻结5份Schema的完整引用闭集后，1次模型生成通过原Schema及领域校验，7解析块，无母版写入。Git外synthetic-schema-experiment.json及合成结果仅供本机诊断，无用户简历或Key正文。现开启独立codex/api04-schema-context阶段，将实际结构定义从冻结契约只读加载到API04可信system上下文，不改契约、不放宽事实/证据校验、不扩大到其他能力。root继续不用CU、不推送发布，完成适用门禁/独立复核/本机链路后供用户验证个人PDF。
+进一步只用相同虚构PDF、正式解析器/AiM2Service/Provider及原事实/Schema校验做对照：原API04提示只给ResumeStructureResult名称/内部URL，没有实际结构；加入冻结5份Schema的完整引用闭集后，1次模型生成通过原Schema及领域校验，7解析块，无母版写入。Git外synthetic-schema-experiment.json及合成结果仅供本机诊断，无用户简历或Key正文。第76树C:/Users/KAIR/.codex/worktrees/api04-schema-context/JDLENS-V2，codex/api04-schema-context，起点0e301ec，root独占实现。候选10d1bcb仅ai-prompts.ts及新增schema测试2文件，原2红/1绿→修后3绿；只读冻结Schema闭集加入API04可信system上下文，API06不变，不改契约、资产promptVersion或事实/证据校验。正执行完整根check及有限独立复核。root继续不用CU、不推送发布，完成本机链路后供用户验证个人PDF。
 
 ## 正在处理：本机 TCP DNS 已通，补齐 DeepSeek JSON 探针要求（2026-10-23）
 
