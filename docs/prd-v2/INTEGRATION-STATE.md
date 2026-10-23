@@ -4,7 +4,7 @@
 
 用户继续授权解决 DNS 并准备 PDF AI 导入，明确不用 CU、不推送或发布。系统默认/UDP仍返回CGNAT，但同一公共DNS223.5.5.5的TCP查询返回公网地址，正常官方域名TLS1.3校验通过。Git外仅精确api.deepseek.com的TCP DNS适配器已完成主持11项及独立15项有限检查；原生产URL/任一受限地址拒绝、选址固定和TLS均保留。独立报告OS-temp/jdlens-tcp-dns-review.md/SHA963c06fb…，12份桌面code仅gateway工厂构造注入不同，证据哈希已实核；新overlay已激活并保留原current备份，不改系统DNS、hosts、Clash、SDP服务或正式版。
 
-实际测试版已到达DeepSeek，后遇PROVIDER_CONTENT_POLICY；固定合成流式请求进一步取得官方400明确原因为JSON mode提示必须含json。原provider流式探针只有“return {ok:true}”而漏了JSON一词。正在新建隔离codex/deepseek-json-probe工作树，仅修探针及真实HTTP回归；主线仅运营，冻结契约/用户资料不动。先保留首次400收据，不冒充连接或PDF AI导入完成；后续适用检查、有限独立复核和新本机快照完成后再验证真实Key。原用户PDF不自动外发。
+实际测试版已到达DeepSeek，后遇PROVIDER_CONTENT_POLICY；固定合成流式请求进一步取得官方400明确原因为JSON mode提示必须含json。原provider流式探针只有“return {ok:true}”而漏了JSON一词。第75隔离树C:/Users/KAIR/.codex/worktrees/deepseek-json-probe/JDLENS-V2，codex/deepseek-json-probe，起点e0f8ade，root独占实现；主线仅运营。候选96f15bb仅provider.ts加JSON一词及provider.test.ts真实HTTP回归，共2文件；原规则1红/3绿，修后4绿，正在完整根check及有限独立复核。冻结契约/用户资料不动。先保留首次400收据，不冒充连接或PDF AI导入完成；通过后准备新本机快照再验证真实Key。原用户PDF不自动外发。
 
 ## 当前补充：测试版 DeepSeek 配置完成，连接被系统 DNS 阻断（2026-10-23）
 
