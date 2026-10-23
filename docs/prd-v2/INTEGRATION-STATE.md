@@ -1,5 +1,11 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 正在处理：连接已恢复，补齐 PDF AI 输出结构上下文（2026-10-24）
+
+主线add3bdb完整check native0；新本机快照及原TCP DNS适配已启动，12份桌面code逐字等于独立复审版本，原net-safety SHA13355f82…不变，新provider编译字节仅增加JSON一词。真实保存Key连接成功，JSON+streaming探针2940ms、能力/测试时间已保存；不把metadata声明long-context当成实测极限。合成PDF完整客户端链路仍失败（首次generic诊断保留synthetic-pdf-ai-import-result.json），故不提前宣称PDF AI可用。
+
+进一步只用相同虚构PDF、正式解析器/AiM2Service/Provider及原事实/Schema校验做对照：原API04提示只给ResumeStructureResult名称/内部URL，没有实际结构；加入冻结5份Schema的完整引用闭集后，1次模型生成通过原Schema及领域校验，7解析块，无母版写入。Git外synthetic-schema-experiment.json及合成结果仅供本机诊断，无用户简历或Key正文。现开启独立codex/api04-schema-context阶段，将实际结构定义从冻结契约只读加载到API04可信system上下文，不改契约、不放宽事实/证据校验、不扩大到其他能力。root继续不用CU、不推送发布，完成适用门禁/独立复核/本机链路后供用户验证个人PDF。
+
 ## 正在处理：本机 TCP DNS 已通，补齐 DeepSeek JSON 探针要求（2026-10-23）
 
 用户继续授权解决 DNS 并准备 PDF AI 导入，明确不用 CU、不推送或发布。系统默认/UDP仍返回CGNAT，但同一公共DNS223.5.5.5的TCP查询返回公网地址，正常官方域名TLS1.3校验通过。Git外仅精确api.deepseek.com的TCP DNS适配器已完成主持11项及独立15项有限检查；原生产URL/任一受限地址拒绝、选址固定和TLS均保留。独立报告OS-temp/jdlens-tcp-dns-review.md/SHA963c06fb…，12份桌面code仅gateway工厂构造注入不同，证据哈希已实核；新overlay已激活并保留原current备份，不改系统DNS、hosts、Clash、SDP服务或正式版。
