@@ -4,7 +4,7 @@
 
 延迟修复主线完整check native0（API182/Web718），新正常快照f446ed8已实核4个API模块/12个desktop code及原guard/DNS适配器身份，正式profile仍未变。正常入口实际PDF124块parse420ms、总24937ms返回PARSE_AI_OUTPUT_INVALID，任务元数据不变，未创建母版；不冒充正常入口成功或整体已完成。保留real-pdf-timing-result.json原红，实验成功仍仅原范围。
 
-进一步仅本地几何统计：70个剩余单字符块中48数字、20标点、2汉字；数字transform有[11.05,0,3.536,11.05]，是基线水平的字体shear（斜体），现横排判据错误要求c≈0，导致斜体数字仍无法组成完整日期。第79树C:/Users/KAIR/.codex/worktrees/pdf-oblique-glyphs/JDLENS-V2 / codex/pdf-oblique-glyphs / 起点66f9ac0，root独占。候选c2eb690只2文件，b≈0仍隔离旋转，只允许c轴shear≤d*0.5。校正合成ySkew及完整草稿后，撤回原判据2红（含实际PARSE_AI_OUTPUT_INVALID）→修后10个parser定向绿。实际PDF68块/14276B，所有非空白字符及原序完全保留；正在完整check与有限复审，尚未对新快照调用个人文件AI。不改事实防线或模型设置；不改事实防线或模型设置，不重开已闭审查。
+进一步仅本地几何统计：70个剩余单字符块中48数字、20标点、2汉字；数字transform有[11.05,0,3.536,11.05]，是基线水平的字体shear（斜体），现横排判据错误要求c≈0，导致斜体数字仍无法组成完整日期。第79树C:/Users/KAIR/.codex/worktrees/pdf-oblique-glyphs/JDLENS-V2 / codex/pdf-oblique-glyphs / 起点66f9ac0，root独占。候选现1b4b6a2（原c2eb690生产parser逐字不变）只2文件，b≈0仍隔离旋转，只允许c轴shear≤d*0.5。校正合成ySkew及完整草稿后，撤回原判据2红（含实际PARSE_AI_OUTPUT_INVALID）→修后10个parser定向绿。实际PDF68块/14276B，所有非空白字符及原序完全保留；首轮check因测试import emptyResumeContent把前端domain源码带入后端strict编译native2（18.6s），已移除跨边界import并使用仍通过冻结Schema的完整最小合成值，2定向绿；最终候选check/有限复核继续。实际PDF剩余单字0数字/2汉字/8标点，尚未对新快照调用个人文件AI。不改事实防线或模型设置；不改事实防线或模型设置，不重开已闭审查。
 
 ## 正在处理：正常测试入口最终验收（2026-10-24）
 
