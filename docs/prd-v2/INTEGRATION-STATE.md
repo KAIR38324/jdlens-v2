@@ -6,6 +6,8 @@
 
 实际测试版已到达DeepSeek，后遇PROVIDER_CONTENT_POLICY；固定合成流式请求进一步取得官方400明确原因为JSON mode提示必须含json。原provider流式探针只有“return {ok:true}”而漏了JSON一词。第75隔离树C:/Users/KAIR/.codex/worktrees/deepseek-json-probe/JDLENS-V2，codex/deepseek-json-probe，起点e0f8ade，root独占实现；主线仅运营。候选96f15bb仅provider.ts加JSON一词及provider.test.ts真实HTTP回归，共2文件；原规则1红/3绿，修后4绿，正在完整根check及有限独立复核。冻结契约/用户资料不动。先保留首次400收据，不冒充连接或PDF AI导入完成；通过后准备新本机快照再验证真实Key。原用户PDF不自动外发。
 
+源码修复现已有限接受并本地合入：候选完整pnpm run check native0，API174/Web714绿；独立报告jdlens-json-probe-review.md/SHA4e60ccc8…，0 C/I/M、4项通过，内存撤回JSON单词使唯一新用例PROVIDER_CONTENT_POLICY失败，候选文件未动。主持已全文核报告及两文件SHA、完整diff，合后两源码文件逐字等于96f15bb，contracts仍a289；正在执行主线完整check，再准备更新本机快照。功能树96f15bb clean STOP；未推送或发布，尚未声明真实连接/合成PDF AI成功。
+
 ## 当前补充：测试版 DeepSeek 配置完成，连接被系统 DNS 阻断（2026-10-23）
 
 **CONFIGURED / CONNECTION BLOCKED。** 用户授权使用其提供的 Key 和 `deepseek-flash` 测试，并要求避免 Computer Use、先不推送或发布。实核 main8ca9a03 clean、74工作树仍原3历史dirty。仅在 Git 外 helper 通过本机临时命名管道接收凭据，组合实际前端 SecretsGateway、桌面保护器与实际 bootstrap/preload 保存到原独立测试 profile；DeepSeek Flash / https://api.deepseek.com 已设为默认。原配置保留；Key 不写入 helper、argv、环境变量或运营记录。Windows GUI stdin 首两次未能接收输入，未据此宣称保存成功；改用临时管道后 saved=true。正常退出配置实例后重启，实际 Gateway 读取验证 saved/readable/hasApiKey/isDefault 均 true，证明重启后可解密；无新母版写入或个人简历外发。
