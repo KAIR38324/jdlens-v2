@@ -231,7 +231,8 @@ function coalescePdfTextItems(items: ReadonlyArray<PdfTextItem>) {
       continue;
     }
     const group = groups.at(-1);
-    const horizontal = (value: typeof item) => value.dir === 'ltr' && value.transform[0] > 0 && value.transform[3] > 0 && Math.abs(value.transform[1]) < 0.001 && Math.abs(value.transform[2]) < 0.001;
+    // A small c-axis shear is oblique type; b-axis rotation still breaks the run.
+    const horizontal = (value: typeof item) => value.dir === 'ltr' && value.transform[0] > 0 && value.transform[3] > 0 && Math.abs(value.transform[1]) < 0.001 && Math.abs(value.transform[2]) <= value.transform[3] * 0.5;
     const height = previous ? Math.min(previous.height, item.height) : 0;
     const gap = previous ? item.transform[4] - previous.transform[4] - previous.width : Infinity;
     const adjacent = previous && group && height > 0 && horizontal(previous) && horizontal(item) &&
