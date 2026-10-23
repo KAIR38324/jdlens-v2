@@ -6,6 +6,8 @@
 
 进一步只用相同虚构PDF、正式解析器/AiM2Service/Provider及原事实/Schema校验做对照：原API04提示只给ResumeStructureResult名称/内部URL，没有实际结构；加入冻结5份Schema的完整引用闭集后，1次模型生成通过原Schema及领域校验，7解析块，无母版写入。Git外synthetic-schema-experiment.json及合成结果仅供本机诊断，无用户简历或Key正文。第76树C:/Users/KAIR/.codex/worktrees/api04-schema-context/JDLENS-V2，codex/api04-schema-context，起点0e301ec，root独占实现。候选10d1bcb仅ai-prompts.ts及新增schema测试2文件，原2红/1绿→修后3绿；只读冻结Schema闭集加入API04可信system上下文，API06不变，不改契约、资产promptVersion或事实/证据校验。正执行完整根check及有限独立复核。root继续不用CU、不推送发布，完成本机链路后供用户验证个人PDF。
 
+10d1bcb现已有限接受并本地合入：完整根check native0，独立jdlens-api04-schema-review.md/SHAa2cfaa47…，0 C/I/M、4项通过。实际AiM2Service正控1次成功；把schema上下文中的ResumeStructureResult当作雇主（原文不含）虽Schema合法，仍在至多一次修复后PARSE_AI_OUTPUT_INVALID拒绝。主持已核全文报告及两源文件SHA；合后逐字等于候选、contracts仍a289。正在主线完整check及最后客户端合成PDF链路，不据对照实验提前记实际新快照成功。第75/76功能树均clean STOP，不重开旧复审。
+
 ## 正在处理：本机 TCP DNS 已通，补齐 DeepSeek JSON 探针要求（2026-10-23）
 
 用户继续授权解决 DNS 并准备 PDF AI 导入，明确不用 CU、不推送或发布。系统默认/UDP仍返回CGNAT，但同一公共DNS223.5.5.5的TCP查询返回公网地址，正常官方域名TLS1.3校验通过。Git外仅精确api.deepseek.com的TCP DNS适配器已完成主持11项及独立15项有限检查；原生产URL/任一受限地址拒绝、选址固定和TLS均保留。独立报告OS-temp/jdlens-tcp-dns-review.md/SHA963c06fb…，12份桌面code仅gateway工厂构造注入不同，证据哈希已实核；新overlay已激活并保留原current备份，不改系统DNS、hosts、Clash、SDP服务或正式版。
