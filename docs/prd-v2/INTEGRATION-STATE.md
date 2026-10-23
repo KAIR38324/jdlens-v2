@@ -4,7 +4,7 @@
 
 碎字/旧页面请求修复3c37860已独立关闭I-01，报告SHA5388c978…、4源码绑定相符；候选与合后66952ecd完整根check均native0，API180/Web718，主线定向3+20绿。新独立测试快照66952ecd已激活，12份desktop code与原复核overlay逐字一致，原guard未变，正式profile仍7a789f30…；77树原3历史dirty。
 
-**真实PDF AI尚未在正常测试入口验收通过。** 原设置124块实测parse424ms后120431ms CLIENT_CANCELLED；收据real-pdf-timing-initial-120s.json保留。相同实际解析/API04/AiM2Service/原Schema及事实校验、只对官方deepseek-flash出站体加入thinking.disabled的Git外隔离实验：首次38.149s PARSE_AI_OUTPUT_INVALID；第二次parse433ms、AI37839ms、合计38272ms成功并buildReviewModel，无母版写入、任务元数据不变。两次原失败均不改绿。诊断clone漏导入ContractValidator，schemaValid=false/空issues不可用；不据该字段断言产品Schema失败，实际生产校验及客户端成功才是有效证据。正文/Key未落诊断文件，仅布尔/路径。官方API文档2026-10-24核thinking默认enabled，原Provider未设置；正常current.json未指向实验，当前实验PID51208须后续核身份。准备新隔离源码修复，只对API04且精确官方Flash请求关闭思考，不扩大到其他功能/端点/模型，保留120s/一轮修复/事实证据防线。
+**真实PDF AI尚未在正常测试入口验收通过。** 原设置124块实测parse424ms后120431ms CLIENT_CANCELLED；收据real-pdf-timing-initial-120s.json保留。相同实际解析/API04/AiM2Service/原Schema及事实校验、只对官方deepseek-flash出站体加入thinking.disabled的Git外隔离实验：首次38.149s PARSE_AI_OUTPUT_INVALID；第二次parse433ms、AI37839ms、合计38272ms成功并buildReviewModel，无母版写入、任务元数据不变。两次原失败均不改绿。诊断clone漏导入ContractValidator，schemaValid=false/空issues不可用；不据该字段断言产品Schema失败，实际生产校验及客户端成功才是有效证据。正文/Key未落诊断文件，仅布尔/路径。官方API文档2026-10-24核thinking默认enabled，原Provider未设置；正常current.json未指向实验，当前实验PID51208须后续核身份。第78树C:/Users/KAIR/.codex/worktrees/api04-deepseek-latency/JDLENS-V2 / codex/api04-deepseek-latency / 起点0a1a735，root独占。准备源码修复，只对API04且精确官方Flash请求关闭思考，不扩大到其他功能/端点/模型，保留120s/一轮修复/事实证据防线。
 
 ## 正在处理：真实 PDF 碎字输入及超时（2026-10-24）
 
