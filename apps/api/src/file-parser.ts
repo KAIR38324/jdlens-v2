@@ -1,3 +1,4 @@
+import type { TextItem as PdfTextItem } from "pdfjs-dist/types/src/display/api.js";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -215,6 +216,41 @@ export function assertDocxEntrySafe(metadata: ZipEntryMetadata, state: ZipSafety
   return canonical;
 }
 
+
+/** Coalesce adjacent horizontal PDF glyphs in content order, never by sorting.
+ * PDF text items are drawing operations, so a producer may emit one per letter.
+ * Keep uncertain gaps, baselines, directions and rotations as separate blocks.
+ */
+function coalescePdfTextItems(items: ReadonlyArray<PdfTextItem>) {
+  const groups: Array<PdfTextItem> = [];
+  let previous: PdfTextItem | undefined;
+  for (const item of items) {
+    if (!item.str.trim()) {
+      if (item.hasEOL) previous = undefined;
+      continue;
+    }
+    const group = groups.at(-1);
+    const horizontal = (value: typeof item) => value.dir === 'ltr' && value.transform[0] > 0 && value.transform[3] > 0 && Math.abs(value.transform[1]) < 0.001 && Math.abs(value.transform[2]) < 0.001;
+    const height = previous ? Math.min(previous.height, item.height) : 0;
+    const gap = previous ? item.transform[4] - previous.transform[4] - previous.width : Infinity;
+    const adjacent = previous && group && height > 0 && horizontal(previous) && horizontal(item) &&
+      Math.abs(previous.height - item.height) <= height * 0.15 &&
+      Math.abs(previous.transform[5] - item.transform[5]) <= height * 0.1 &&
+      gap >= -height * 0.1 && gap <= height * 0.5 &&
+      group.str.length + item.str.length < 20000;
+    if (adjacent && group) {
+      const separator = gap > height * 0.15 && !/\s$/u.test(group.str) && !/^\s/u.test(item.str) ? ' ' : '';
+      group.str += separator + item.str;
+      group.width = Math.max(group.width, item.transform[4] + item.width - group.transform[4]);
+      group.height = Math.max(group.height, item.height);
+    } else {
+      groups.push({ ...item });
+    }
+    previous = item.hasEOL ? undefined : item;
+  }
+  return groups;
+}
+
 async function parsePdf(input: ResumeFileInput): Promise<unknown> {
   try {
     // This strict, xref-aware parse is deliberately before PDF.js: disagreement
@@ -238,16 +274,19 @@ async function parsePdf(input: ResumeFileInput): Promise<unknown> {
       await assertNoPdfActiveContent(document, graph, activeAnnotationTypes);
       const blocks: unknown[] = [];
       const warnings: unknown[] = [];
+      let rawItemCount = 0;
       for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
         if (input.signal.aborted) throw new ApiError("TIMEOUT");
         const page = await document.getPage(pageNumber);
         const content = await page.getTextContent({ disableNormalization: false });
-        const items = content.items.filter((item): item is typeof item & { str: string; transform: number[]; width: number; height: number } => "str" in item && typeof item.str === "string" && item.str.trim().length > 0);
+        const items = content.items.filter((item): item is PdfTextItem => "str" in item && typeof item.str === "string");
+        rawItemCount += items.filter((item) => item.str.trim().length > 0).length;
+        if (rawItemCount > MAX_BLOCKS) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
         const xValues = items.map((item) => item.transform[4] ?? 0).sort((a, b) => a - b);
         if (xValues.length >= 6 && (xValues.at(-1)! - xValues[0]!) > (page.view[2] ?? 0) * 0.45) {
           warnings.push(warning("PARSE_FILE_ORDER_UNCERTAIN", "检测到可能的多栏布局，文本顺序需要重点校对", "review_required"));
         }
-        for (const item of items) {
+        for (const item of coalescePdfTextItems(items)) {
           if (blocks.length >= MAX_BLOCKS) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
           blocks.push({
             blockId: randomUUID(), blockIndex: blocks.length, pageNumber, text: item.str.trim(),
