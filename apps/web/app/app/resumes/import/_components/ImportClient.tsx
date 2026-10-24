@@ -11,7 +11,7 @@ import type {
   ResumeContent,
   ResumeStructureResult,
 } from "@jdlens/contract-client/generated";
-import type { ImportSourceResult as FileParseResult, ResumeImportTask as ImportTask } from '@jdlens/contract-client';
+import type { ImportSourceResult as FileParseResult, ResumeImportTask as ImportTask } from '@jdlens/contract-client/markdown';
 import { isMarkdownFileName, readMarkdownFile } from '../_lib/markdown-import';
 import {
   buildReviewModel,

@@ -1,4 +1,5 @@
-import { ContractError, validateMarkdownParseResult, type MarkdownParseResult } from '@jdlens/contract-client';
+import { ContractError } from '@jdlens/contract-client';
+import { validateMarkdownParseResult, type MarkdownParseResult } from '@jdlens/contract-client/markdown';
 import { preflightImportFileMeta, IMPORT_FILE_MAX_BYTES } from '@jdlens/domain';
 
 export const MARKDOWN_MAX_CODE_POINTS = 20_000;

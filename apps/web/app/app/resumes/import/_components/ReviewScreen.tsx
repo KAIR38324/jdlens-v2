@@ -8,7 +8,7 @@ import type {
   TextBlock,
   Warning,
 } from "@jdlens/contract-client/generated";
-import type { ImportSourceResult as FileParseResult } from '@jdlens/contract-client';
+import type { ImportSourceResult as FileParseResult } from '@jdlens/contract-client/markdown';
 import {
   decisionForFragment,
   FRAGMENT_TARGET_FIELDS,
