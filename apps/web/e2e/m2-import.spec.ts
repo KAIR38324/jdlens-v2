@@ -66,7 +66,7 @@ async function readBusinessState(page: Page) {
 }
 
 test.describe("F03 文件导入", () => {
-  test("1. 合法导入全流程：API-03 解析 + API-04 流式结构化 + 校对提交建档（F03-AC01）", async ({ page }) => {
+  test("1. 合法导入全流程：API-03 解析 + API-04 流式结构化 + 校对提交建档（F03-AC01）", async ({ page }, testInfo) => {
     await page.addInitScript(
       ([key]) => window.localStorage.setItem(key as string, "api-03-success"),
       [MOCK_SCENARIO_KEY],
@@ -83,9 +83,22 @@ test.describe("F03 文件导入", () => {
     await page.getByRole("button", { name: "重试 AI 结构化" }).click();
 
     // completed.data 校验通过后进入校对：AI 草稿填充、原文块展示
-    await expect(page.getByText(/解析原文（1 块/)).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: "完善母版" })).toBeVisible({ timeout: 15000 });
     await expect(page.getByLabel(/姓名/)).toHaveValue("林示例");
+    const source = page.locator("details").filter({ has: page.getByText("查看原文", { exact: true }) }).first();
+    await expect(source).not.toHaveAttribute("open", "");
+    await expect(page.getByLabel("解析原文", { exact: true })).toHaveCount(0);
+    await page.getByText("查看原文", { exact: true }).click();
     await expect(page.getByText("林示例 后端工程师 TypeScript")).toBeVisible();
+    await page.getByText("查看原文", { exact: true }).click();
+    const template = page.getByRole("region", { name: "母版内容" });
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      const layout = await template.evaluate(element => ({ width: element.getBoundingClientRect().width, parentWidth: element.parentElement!.getBoundingClientRect().width, overflow: document.documentElement.scrollWidth > window.innerWidth + 1 }));
+      expect(layout.width).toBeGreaterThan(layout.parentWidth * 0.95);
+      expect(layout.overflow).toBe(false);
+      await page.screenshot({ path: testInfo.outputPath(`import-review-${width}.png`) });
+    }
 
     // 提交建档：单事务创建唯一母版并跳转编辑器
     await page.getByRole("button", { name: "确认并创建母版" }).click();
@@ -112,13 +125,14 @@ test.describe("F03 文件导入", () => {
     // PROVIDER_UNAVAILABLE：错误可见，原文保留
     await expect(page.getByText(/AI 提供方暂时不可用/)).toBeVisible({ timeout: 15000 });
     await page.getByRole("button", { name: "进入人工归类（保留原文）" }).click();
-    await expect(page.getByText(/解析原文（1 块/)).toBeVisible();
-    // 人工归类路径下同一文本同时出现在原文块与待归类片段中：限定到原文区。
+    await expect(page.getByRole("heading", { name: "完善母版" })).toBeVisible();
+    await page.getByText("查看原文", { exact: true }).click();
+    // 原文按需展开，仍完整保留。
     await expect(
       page.getByLabel("解析原文", { exact: true }).getByText("林示例 后端工程师 TypeScript"),
     ).toBeVisible();
     // 全部原文块进入待归类片段，不静默丢失
-    await expect(page.getByText(/待归类片段（1，待处理 1）/)).toBeVisible();
+    await expect(page.getByText(/待补充内容（1，待处理 1）/)).toBeVisible();
   });
 
   test("3. 取消导入：不创建实体、任务行 cancelled（F03-AC05）", async ({ page }) => {
@@ -129,7 +143,7 @@ test.describe("F03 文件导入", () => {
     await page.goto("/app/resumes/import");
     // 不预置 AI provider：解析后直接进入人工归类
     await selectFileAndStart(page);
-    await expect(page.getByText(/解析原文（1 块/)).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: "完善母版" })).toBeVisible({ timeout: 15000 });
 
     await page.getByRole("button", { name: "取消导入" }).click();
     await page.getByRole("button", { name: "确认取消导入" }).click();
@@ -193,7 +207,7 @@ test.describe("F03 文件导入", () => {
     );
     await page.goto("/app/resumes/import");
     await selectFileAndStart(page);
-    await expect(page.getByText(/解析原文（1 块/)).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: "完善母版" })).toBeVisible({ timeout: 15000 });
 
     await page.reload();
     const dialog = page.getByRole("dialog");
@@ -201,8 +215,9 @@ test.describe("F03 文件导入", () => {
     await expect(dialog).toContainText("resume.pdf");
     await page.getByRole("button", { name: "继续上次导入" }).click();
     // 不再请求解析，直接从 parseResult/reviewDraft 恢复
-    await expect(page.getByText(/解析原文（1 块/)).toBeVisible();
-    // 人工归类路径下同一文本同时出现在原文块与待归类片段中：限定到原文区。
+    await expect(page.getByRole("heading", { name: "完善母版" })).toBeVisible();
+    await page.getByText("查看原文", { exact: true }).click();
+    // 原文按需展开，仍完整保留。
     await expect(
       page.getByLabel("解析原文", { exact: true }).getByText("林示例 后端工程师 TypeScript"),
     ).toBeVisible();

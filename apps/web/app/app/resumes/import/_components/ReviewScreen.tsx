@@ -99,21 +99,27 @@ export interface ReviewScreenProps {
   onStructure: () => void;
 }
 
-/**
- * Side-by-side proofreading UI (F03-AC03/AC04): source text blocks with page
- * numbers and warnings on the left; the fully editable structured draft on
- * the right; verifiable field evidence and the unclassified-fragment panel
- * below. No fragment is ever silently dropped — pending ones are included
- * into 导入附加信息 at commit.
- */
+/** Edit the mother template first; source text remains available on demand. */
 export function ReviewScreen(props: ReviewScreenProps) {
   const { draft, parseResult, fragments, decisions, disabled } = props;
+  const [sourceOpen, setSourceOpen] = useState(false);
   const [highlight, setHighlight] = useState<{ blockId: string; excerpt: string } | null>(null);
   const highlightRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     highlightRef.current?.scrollIntoView({ block: "center" });
   }, [highlight]);
+
+  const sourcePages = useMemo(() => {
+    const pages: { page: number | null; blocks: TextBlock[] }[] = [];
+    for (const block of parseResult.blocks) {
+      const page = block.pageNumber ?? null;
+      const last = pages.at(-1);
+      if (last && last.page === page) last.blocks.push(block);
+      else pages.push({ page, blocks: [block] });
+    }
+    return pages;
+  }, [parseResult.blocks]);
 
   const blockingIssues = useMemo(() => validateImportCommit(draft), [draft]);
   const pendingCount = fragments.filter(
@@ -126,11 +132,12 @@ export function ReviewScreen(props: ReviewScreenProps) {
   );
 
   const locateBlock = (blockId: string, excerpt: string) => {
+    setSourceOpen(true);
     setHighlight({ blockId, excerpt });
   };
 
   return (
-    <fieldset disabled={disabled} className="min-w-0">
+    <fieldset disabled={disabled} className="mx-auto min-w-0 w-full max-w-4xl">
       {/* 结果级警告（多栏错序等 review_required 显著提示重点校对） */}
       {parseResult.warnings.length > 0 ? (
         <div
@@ -139,7 +146,7 @@ export function ReviewScreen(props: ReviewScreenProps) {
           role="status"
         >
           <span className="jd-alert__label">
-            解析警告{reviewWarnings.length > 0 ? "（需要重点校对）" : ""}
+            识别提示{reviewWarnings.length > 0 ? "（请重点核对）" : ""}
           </span>
           <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
             {parseResult.warnings.map((warning, index) => (
@@ -149,70 +156,52 @@ export function ReviewScreen(props: ReviewScreenProps) {
             ))}
           </ul>
           {reviewWarnings.length > 0 ? (
-            <p className="mt-2 text-sm">文本块阅读顺序可信度较低，请按页码与块序重点校对。</p>
+            <p className="mt-2 text-sm">文件可能包含多栏排版，请核对文字顺序。</p>
           ) : null}
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* 左列：原文块（页码 / 块序 / 置信度 / 块级警告） */}
-        <section aria-label="解析原文" className="min-w-0">
-          <h2 className="font-display text-lg font-semibold">
-            解析原文（{parseResult.blocks.length} 块
-            {parseResult.pageCount ? ` · ${parseResult.pageCount} 页` : ""}）
-          </h2>
-          <ol className="mt-3 space-y-3">
-            {parseResult.blocks.map((block) => (
-              <BlockCard
-                key={block.blockId}
-                block={block}
-                highlight={highlight?.blockId === block.blockId ? highlight.excerpt : null}
-                highlightRef={highlight?.blockId === block.blockId ? highlightRef : undefined}
-              />
-            ))}
-          </ol>
-
-          {/* 字段证据 */}
-          {props.structureEvidence.length > 0 ? (
-            <section aria-label="字段证据" className="mt-6">
-              <h3 className="font-display text-base font-semibold">
-                字段证据（{props.structureEvidence.length}）
-              </h3>
-              <ul className="mt-2 space-y-2">
-                {props.structureEvidence.map((ref, index) => {
-                  const resolution = resolveImportEvidence(ref, parseResult.blocks);
-                  return (
-                    <li key={index} className="jd-evidence text-sm">
-                      <code className="jd-evidence__path">{ref.fieldPath}</code>
-                      {resolution.resolved ? (
-                        <span className="ml-2">
-                          命中原文：{resolution.excerpt.slice(0, 60)}
-                          {resolution.excerpt.length > 60 ? "…" : ""}
-                          <button
-                            type="button"
-                            className="jd-btn jd-btn--secondary ml-2 px-2 py-0.5 text-xs"
-                            onClick={() => locateBlock(resolution.blockId, resolution.excerpt)}
-                          >
-                            定位原文{resolution.pageNumber ? `（第 ${resolution.pageNumber} 页）` : ""}
-                          </button>
-                        </span>
-                      ) : (
-                        <span className="ml-2 text-[var(--danger)]">
-                          无法解析的证据引用：{resolution.reason}（已如实标记，不影响字段本身）
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
+      <div className="space-y-6">
+        <details open={sourceOpen} onToggle={(event) => setSourceOpen(event.currentTarget.open)} className="rounded-[var(--radius)] border border-hairline bg-surface p-4">
+          <summary className="cursor-pointer text-sm font-medium"><span>查看原文</span></summary>
+          {sourceOpen ? (
+            <div className="mt-4 max-h-[65vh] space-y-6 overflow-y-auto overscroll-contain pr-2">
+              <section aria-label="解析原文" className="space-y-5">
+                {sourcePages.map((group, index) => (
+                  <SourcePage key={index} page={group.page} blocks={group.blocks} highlight={highlight} highlightRef={highlightRef} />
+                ))}
+              </section>
+              {props.structureEvidence.length > 0 ? (
+                <section aria-label="字段出处" className="border-t border-hairline pt-4">
+                  <h3 className="text-sm font-medium">字段出处</h3>
+                  <ul className="mt-3 space-y-3">
+                    {props.structureEvidence.map((ref, index) => {
+                      const resolution = resolveImportEvidence(ref, parseResult.blocks);
+                      return (
+                        <li key={index} className="text-sm">
+                          <span className="font-medium">{reviewFieldLabel(ref.fieldPath)}</span>
+                          {resolution.resolved ? (
+                            <div className="mt-1 text-ink-soft">
+                              <q>{resolution.excerpt}</q>
+                              <button type="button" className="jd-btn jd-btn--secondary ml-2 px-2 py-0.5 text-xs" onClick={() => locateBlock(resolution.blockId, resolution.excerpt)}>
+                                定位原文{resolution.pageNumber ? `（第 ${resolution.pageNumber} 页）` : ""}
+                              </button>
+                            </div>
+                          ) : <p className="mt-1 text-ink-soft">暂时无法定位这条信息的原文，请按文件核对。</p>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ) : null}
+            </div>
           ) : null}
-        </section>
+        </details>
 
-        {/* 右列：可编辑的结构化草稿 */}
-        <section aria-label="结构化草稿" className="min-w-0">
+        {/* 主要内容：直接完善母版 */}
+        <section aria-label="母版内容" className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-lg font-semibold">结构化草稿（全部可编辑）</h2>
+            <h2 className="font-display text-lg font-semibold">完善母版</h2>
             {!props.hasStructureResult && props.aiAvailable ? (
               <button
                 type="button"
@@ -224,6 +213,7 @@ export function ReviewScreen(props: ReviewScreenProps) {
               </button>
             ) : null}
           </div>
+          <p className="mt-2 text-sm text-ink-soft">识别到的内容已填入下方，你可以直接修改和补充，确认后再保存为母版。</p>
           {!props.hasStructureResult ? (
             <div className="jd-alert mt-3" data-tone="info" role="status">
               <span className="jd-alert__label">
@@ -231,8 +221,8 @@ export function ReviewScreen(props: ReviewScreenProps) {
               </span>
               <p className="mt-1 text-sm">
                 {props.aiAvailable
-                  ? "当前草稿由人工归类产生：左侧原文全部进入「待归类片段」，请逐项归类或直接编辑字段。"
-                  : "本设备还没有配置 AI 提供方，已直接进入人工归类：左侧原文全部进入「待归类片段」，你可以逐项归类或直接编辑字段，全部流程不依赖 AI。"}
+                  ? "原文保留在「待补充内容」，请按需要归类，或直接填写母版。"
+                  : "本设备还没有配置 AI 提供方，你可以直接填写母版，或将「待补充内容」归类到对应字段，全部流程不依赖 AI。"}
               </p>
             </div>
           ) : null}
@@ -417,15 +407,14 @@ export function ReviewScreen(props: ReviewScreenProps) {
 
       {/* 待归类片段面板：任何片段不得静默丢失 */}
       {fragments.length > 0 ? (
-        <section aria-label="待归类片段" className="mt-8">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-lg font-semibold">
-              待归类片段（{fragments.length}，待处理 {pendingCount}）
-            </h2>
+        <section aria-label="待归类片段" className="mt-8 rounded-[var(--radius)] border border-hairline bg-surface p-4">
+          <p className="text-xs text-ink-soft">未处理的内容会在保存时保留到「{IMPORT_EXTRA_SECTION_TITLE}」，不会丢失。</p>
+          <details open={!props.hasStructureResult} className="mt-3">
+            <summary className="cursor-pointer font-medium">待补充内容（{fragments.length}，待处理 {pendingCount}）</summary>
             {pendingCount > 1 ? (
               <button
                 type="button"
-                className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
+                className="jd-btn jd-btn--secondary mt-3 px-2 py-1 text-xs"
                 onClick={() => {
                   for (const fragment of fragments) {
                     const current = decisionForFragment(decisions, fragment.fragmentId);
@@ -438,10 +427,6 @@ export function ReviewScreen(props: ReviewScreenProps) {
                 全部并入附加信息
               </button>
             ) : null}
-          </div>
-          <p className="mt-1 text-xs text-ink-soft">
-            未处理的片段在创建母版时会自动并入「{IMPORT_EXTRA_SECTION_TITLE}」小节，不会被丢弃。
-          </p>
           <ul className="mt-3 space-y-3">
             {fragments.map((fragment, index) => {
               const decision = decisionForFragment(decisions, fragment.fragmentId);
@@ -471,7 +456,7 @@ export function ReviewScreen(props: ReviewScreenProps) {
                             className="jd-btn jd-btn--secondary px-2 py-0.5 text-xs"
                             onClick={() => locateBlock(blockId, "")}
                           >
-                            来源块{block ? ` #${block.blockIndex + 1}` : ""}
+                            查看原文
                             {block?.pageNumber ? `（第 ${block.pageNumber} 页）` : ""}
                           </button>
                         );
@@ -533,6 +518,7 @@ export function ReviewScreen(props: ReviewScreenProps) {
               );
             })}
           </ul>
+          </details>
         </section>
       ) : null}
 
@@ -544,7 +530,7 @@ export function ReviewScreen(props: ReviewScreenProps) {
             <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
               {blockingIssues.map((issue, index) => (
                 <li key={index}>
-                  <code>{issue.fieldPath}</code> {issue.message}
+                  {reviewFieldLabel(issue.fieldPath)}：{issue.message}
                 </li>
               ))}
             </ul>
@@ -576,56 +562,52 @@ export function ReviewScreen(props: ReviewScreenProps) {
 function WarningText({ warning }: { warning: Warning }) {
   return (
     <span>
-      <code className="text-xs">{warning.code}</code> {warning.message}
+      {warning.message}
       {warning.action ? <span className="text-ink-soft">（{warning.action}）</span> : null}
     </span>
   );
 }
 
-function BlockCard({
-  block,
+function reviewFieldLabel(path: string): string {
+  const parts = path.replace(/^\/draft(?=\/)/, "").split("/").slice(1);
+  if (parts[0] === "basics") return ({ fullName: "姓名", headline: "职业头衔", email: "邮箱", phone: "电话", location: "城市", summary: "个人总结", links: "个人链接" } as Record<string, string>)[parts[1] ?? ""] ?? "基本信息";
+  const section = SECTIONS.find((item) => item.key === parts[0]);
+  if (!section) return parts[0] === "targetRoles" ? "求职方向" : "其他资料";
+  const entry = /^\d+$/.test(parts[1] ?? "") ? ` ${Number(parts[1]) + 1}` : "";
+  const field = ({ title: section.titleLabel, subtitle: section.subtitleLabel, startDate: "开始时间", endDate: "结束时间", current: "至今", bullets: "要点", keywords: "关键词", details: "补充说明" } as Record<string, string>)[parts[2] ?? ""];
+  return section.label + entry + (field ? ` · ${field}` : "");
+}
+
+function SourcePage({
+  page,
+  blocks,
   highlight,
   highlightRef,
 }: {
-  block: TextBlock;
-  highlight: string | null;
-  highlightRef?: React.RefObject<HTMLElement | null>;
+  page: number | null;
+  blocks: TextBlock[];
+  highlight: { blockId: string; excerpt: string } | null;
+  highlightRef: React.RefObject<HTMLElement | null>;
 }) {
-  const excerpt = highlight && highlight.length > 0 ? highlight : null;
-  const parts = excerpt ? splitOnce(block.text, excerpt) : null;
   return (
-    <li
-      id={`import-block-${block.blockId}`}
-      ref={highlightRef as React.RefObject<HTMLLIElement>}
-      className={`rounded-[var(--radius)] border bg-surface p-3 ${
-        highlight !== null ? "border-accent" : "border-hairline"
-      }`}
-      data-highlighted={highlight !== null || undefined}
-    >
-      <div className="flex flex-wrap items-center gap-2 text-xs text-ink-soft">
-        <span>
-          块 #{block.blockIndex + 1}
-          {block.pageNumber ? ` · 第 ${block.pageNumber} 页` : " · 页码未知"}
-        </span>
-        <span>置信度 {Math.round(block.confidence * 100)}%</span>
-        {block.warnings.map((warning, index) => (
-          <span key={index} className="jd-m1-badge" data-tone={warning.severity}>
-            {warning.code}
-          </span>
-        ))}
-      </div>
-      <p className="mt-2 whitespace-pre-wrap text-sm">
-        {parts ? (
-          <>
-            {parts[0]}
-            <mark className="jd-evidence">{excerpt}</mark>
-            {parts[1]}
-          </>
-        ) : (
-          block.text
-        )}
+    <section>
+      <h3 className="mb-2 text-xs font-medium text-ink-soft">{page ? `第 ${page} 页` : "文档原文"}</h3>
+      <p className="whitespace-pre-wrap break-words text-sm leading-7">
+        {blocks.map((block) => {
+          const selected = highlight?.blockId === block.blockId;
+          const excerpt = selected ? highlight.excerpt : "";
+          const parts = excerpt ? splitOnce(block.text, excerpt) : null;
+          return <span key={block.blockId} id={`import-block-${block.blockId}`} ref={selected ? highlightRef as React.RefObject<HTMLSpanElement> : undefined} data-highlighted={selected || undefined}>
+            {parts ? <>{parts[0]}<mark className="jd-evidence">{excerpt}</mark>{parts[1]}</> : selected ? <mark className="jd-evidence">{block.text}</mark> : block.text}{"\n"}
+          </span>;
+        })}
       </p>
-    </li>
+      {blocks.some((block) => block.warnings.length > 0) ? (
+        <ul className="mt-2 space-y-1 text-xs text-ink-soft">
+          {blocks.flatMap((block) => block.warnings).map((warning, index) => <li key={index}><WarningText warning={warning} /></li>)}
+        </ul>
+      ) : null}
+    </section>
   );
 }
 
