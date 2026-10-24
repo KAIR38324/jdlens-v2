@@ -4,7 +4,7 @@
 
 用户在新版真实68块任务仍遇PARSE_AI_OUTPUT_INVALID；安全元数据实核最新失败任务为68块，非旧1518块重试。上一批15.126秒成功保留原范围，不宣称稳定。恢复main bf54ad3 clean、79树/原3历史dirty。只读源码确认原文证据失败仅给domain-validation通码，修复system却要求只改JSON且保持证据exactly，无具体错误位置/原因；前次被动观察已有Schema/事实通过但44证据全无效的证据。当前新增被动元数据诊断首轮15.027秒/21证据通过，不据此重记用户失败为绿，也不无限实调用。
 
-第80独立树 C:/Users/KAIR/.codex/worktrees/api04-evidence-repair/JDLENS-V2 / codex/api04-evidence-repair / 起点bf54ad3，root独占实现；main只运营。范围：API04证据引用失败的固定安全原因/位置进入现有一次结构修复，明确修复引用元数据且不修改事实；提示优先字面quote、可不提供range。先合成红绿，原事实/Schema/证据/一次修复/超时/公共DTO不放宽，API06不变。详../plans/2026-10-24-api04-evidence-repair.md。继续不用CU、不推送发布、同一独立profile不重seed。
+第80独立树 C:/Users/KAIR/.codex/worktrees/api04-evidence-repair/JDLENS-V2 / codex/api04-evidence-repair / 起点bf54ad3，root独占实现；main只运营。 候选3091ff1只3文件：有效新回归8红/1绿→9绿，连原m2/prompt共23绿；lint/typecheck绿。新树首轮原合同测具因缺domain dist失败、typecheck因测试相对路径导入生成类型越rootDir失败，已补原依赖build并改用正式package类型出口，不改产品断言；最终23绿。有限独立12/12，0 C/I/M，报告SHA9977796b…；主持已全文核报告/独立测具及3源码SHA。精确候选根check继续，尚未合入或切换正常测试入口。范围：API04证据引用失败的固定安全原因/位置进入现有一次结构修复，明确修复引用元数据且不修改事实；提示优先字面quote、可不提供range。先合成红绿，原事实/Schema/证据/一次修复/超时/公共DTO不放宽，API06不变。详../plans/2026-10-24-api04-evidence-repair.md。继续不用CU、不推送发布、同一独立profile不重seed。
 
 ## 当前完成：真实 PDF 结构化时延与旧页面回写修复（2026-10-24）
 
