@@ -1,5 +1,11 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 当前交接：简历编辑工作台结构重构（2026-10-24）
+
+**HANDOFF READY / IMPLEMENTATION NOT STARTED。** 用户将自己新开对话实现，原/root继续主持、独立复审和集成。详[完整交接与首条提示词](../plans/2026-10-24-editor-workbench-refactor-handoff.md)。范围为可调编辑/预览分隔线、拖选/画布平移/滚轮隔离、母版与来源入口、模板临时预览、右侧默认折叠样式栏及必要真实字体/排版接线；保持保存/CAS/撤销、现有视觉动效和统一分页/PDF。不用CU/真实AI，不推送发布、不动用户资料。
+
+本轮仅文档：准备前main287fade clean、82树仍原3历史dirty，contracts实际tree6ab133c（含CCR14本地增量；不要误用旧a289整树）。已核EditorWorkbench固定grid、模板直接写命令、ZoomedSheets无平移处理、样式appearance尚未完整进入RenderModel；用户滚轮/整页拖动仍待运行时复现，不宣称根因/修复。授权新对话恢复核对后创建codex/editor-workbench-layout、C:/Users/KAIR/.codex/worktrees/editor-workbench-layout/JDLENS-V2，现均未创建；只该树前端写权和自己的提交/报告，不得改main运营或自审自合。普通本地快照仍2a71207d不自动更新；候选回来由本主持复审接续。
+
 ## 当前完成：本地逐步图文演示文档（2026-10-24）
 
 **LOCAL ARTIFACT VERIFIED。** 用户确认完整流程、重点展开导入。桌面 `JDLens-操作演示-20261024/index.html` 已生成15章/89个配图步骤，含MD/PDF虚构练习文件、文字版和同名ZIP（95文件/10473610B/SHA29e45af6…）。命令行CLI与Playwright批量操作真实生产UI；85新图，4张沿用已核V2扩展合成图逐一注明；AI成功/超时用明确标注的本地预设响应，不冒充真实模型验证。Windows安装/保存/权限等原生窗口仅文字说明，未声称全系统每点击实拍。无需CU/云端，不使用用户Key或个人PDF，不推送发布。
