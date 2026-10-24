@@ -13,6 +13,7 @@ const stableVersion = "2.0.0-prompt.1";
 const promptRoot = resolve(import.meta.dirname, "../prompts");
 const directoryByCapability: Readonly<Record<M2AiCapability, string>> = { "API-04": "api04", "API-06": "api06" };
 const schemaRoot = resolve(import.meta.dirname, "../../../packages/contracts/schemas/v2");
+const markdownSceneVersion = '2.0.0-prompt.1+markdown.1';
 let resumeSchemaContext: string | undefined;
 
 export const resumeEvidenceInstructions = "Source-reference rules: prefer literal quote-only EvidenceRef and omit range. Copy itemId exactly from the chosen input block's blockId, not a draft item's ID or blockIndex. Copy quote verbatim from that one block, including whitespace; never join different blocks. A range is optional; if supplied its start/end must be zero-based Unicode code-point offsets (start inclusive, end exclusive) selecting exactly the quote. Do not guess offsets. Keep all supported facts unchanged.";
@@ -64,10 +65,14 @@ export function resolveM2Prompt(
   const rules = readAsset(capability, selected, outputLanguage === "en-US" ? "rules.en-US.md" : "rules.zh-CN.md");
   const examples = JSON.parse(readAsset(capability, selected, "examples.json")) as unknown;
   const overrides = JSON.parse(readAsset(capability, selected, "provider-overrides.json")) as Record<string, unknown>;
+  const blocks = input !== null && typeof input === 'object' ? (input as Record<string, unknown>).blocks : undefined;
+  const block = Array.isArray(blocks) && blocks.length === 1 ? blocks[0] as Record<string, unknown> | undefined : undefined;
+  const markdown = capability === 'API-04' && block?.pageNumber === null && Array.isArray(block.styleHints) && block.styleHints.includes('source:markdown');
+  const scene = markdown ? readFileSync(resolve(promptRoot, 'api04/markdown-v1', outputLanguage === 'en-US' ? 'scene.en-US.md' : 'scene.zh-CN.md'), 'utf8').trim() : undefined;
   return {
-    version: selected,
+    version: markdown ? markdownSceneVersion : selected,
     messages: [
-      { role: "system", content: [system, rules, ...(capability === "API-04" ? [resumeOutputSchemaContext(), resumeEvidenceInstructions] : []), `Provider override metadata: ${JSON.stringify(overrides[providerId] ?? [])}`].join("\n\n") },
+      { role: "system", content: [system, rules, ...(capability === "API-04" ? [resumeOutputSchemaContext(), resumeEvidenceInstructions] : []), ...(scene ? [scene] : []), `Provider override metadata: ${JSON.stringify(overrides[providerId] ?? [])}`].join("\n\n") },
       { role: "user", content: JSON.stringify({ untrustedInput: input, outputLanguage, examples }) },
     ],
   };
