@@ -254,7 +254,7 @@
     "schemas/v2/WizardDraft.schema.json": "6abc1df8237aa6a6585938698e41a5d936dd43f0d3138af27a60da2a8a0d2a02"
   },
   "producers": {
-    "package.json": "01cd3b4ff0c198312ac8428d8e224101e4ab9ece5a34ad8bc9864e7bd8ed23c1",
+    "package.json": "b8c91c8ca4d3be6624b0ea9f98366421d26101f9e4a9590d9aab0f59a5c60614",
     "scripts/check-drift.mjs": "b8cdc9fa00fab9294a1c8c2575730f2d67a4280def1758b350a14ca44e869072",
     "scripts/copy-validator-runtime.mjs": "a4c5ca63d5bc89b9cb8257808b78473419253d5f2120221ce15cfc3fb6bd56f4",
     "scripts/generate.mjs": "e25511727d95dac0af8955c55c7f58de4220ba4d6eff60ece940160b1c4e55a7",

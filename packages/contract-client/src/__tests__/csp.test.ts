@@ -17,6 +17,7 @@ beforeAll(() => {
   buildSync({
     stdin: { contents: [
       'export * from "./packages/contract-client/src/index.ts";',
+      'export * from "./packages/contract-client/src/markdown.ts";',
       'export * from "./apps/web/app/app/resumes/new/_lib/wizard-form-state.ts";',
       'export * from "./apps/web/app/app/resumes/import/_lib/import-task-state.ts";',
     ].join("\n"), resolveDir: repo },
@@ -27,7 +28,7 @@ beforeAll(() => {
 
 afterAll(() => { if (directory) rmSync(directory, { recursive: true, force: true }); });
 
-it.each(["legacy", "current", "wizard", "import"])("validates %s through the real browser entry with string code generation forbidden", (scenario) => {
+it.each(["legacy", "current", "wizard", "import", "markdown"])("validates %s through the real browser entry with string code generation forbidden", (scenario) => {
   const output = execFileSync(process.execPath, [
     "--disallow-code-generation-from-strings", runner, moduleFile, repo, scenario,
   ], { encoding: "utf8" });

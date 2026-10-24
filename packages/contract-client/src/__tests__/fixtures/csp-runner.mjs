@@ -41,15 +41,22 @@ if (scenario === "legacy") {
     assert.equal(validators.decodeWizardFormState({ ...draft, currentStep: "3" }).ok, false);
     assert.equal(validators.decodeWizardFormState({ ...draft, expiresAt: "invalid-date" }).ok, false);
     assert.equal(validators.decodeWizardFormState({ ...draft, masterResumeName: "😀".repeat(201) }).ok, false);
-  } else if (scenario === "import") {
+  } else if (scenario === "import" || scenario === 'markdown') {
     const task = { taskId: draft.taskId, stage: "reviewing", progress: 1,
       parseResult: null, structureResult: null, reviewDraft: draft.content,
       unclassifiedFragmentDecisions: [], error: null, expiresAt: now, updatedAt: now };
+    if (scenario === 'markdown') task.parseResult = { mediaType: 'text/markdown', sizeBytes: 20, pageCount: null, blocks: [{ blockId: draft.taskId, blockIndex: 0, pageNumber: null, text: '# CSP 合成 😀\r\n', styleHints: ['source:markdown'], confidence: 1, warnings: [] }], warnings: [] };
     const encode = (value) => validators.encodeImportTaskState(value, { fileName: "synthetic.pdf", resumeId: null, resumeName: "" });
     assert.equal(validators.decodeImportTaskState(encode(task)).ok, true);
     assert.equal(validators.validateSchema("ImportTask", task).valid, false);
     assert.equal(validators.decodeImportTaskState(encode({ ...task, progress: 2 })).ok, false);
     assert.equal(validators.decodeImportTaskState(encode({ ...task, unexpected: true })).ok, false);
+    if (scenario === 'markdown') {
+      assert.equal(validators.validateMarkdownParseResult(task.parseResult), true);
+      assert.equal(validators.decodeImportTaskState(encode({ ...task, parseResult: { ...task.parseResult, mediaType: 'application/zip' } })).ok, false);
+      assert.equal(validators.decodeImportTaskState(encode({ ...task, parseResult: { ...task.parseResult, blocks: [...task.parseResult.blocks, ...task.parseResult.blocks] } })).ok, false);
+      assert.equal(validators.decodeImportTaskState(encode(task)).task.parseResult.blocks[0].text, '# CSP 合成 😀\r\n');
+    }
   } else throw new Error("unknown scenario");
 }
 process.stdout.write(JSON.stringify({ scenario, passed: true }));
