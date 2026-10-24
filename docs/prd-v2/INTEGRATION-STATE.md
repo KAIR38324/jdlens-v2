@@ -1,5 +1,9 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 正在处理：Markdown 整篇导入（2026-10-24）
+
+用户新增MD导入及分场景Prompt要求；恢复main adedbb3 clean、81树仅原3历史dirty，contracts仍a289。新第82树C:/Users/KAIR/.codex/worktrees/markdown-import/JDLENS-V2 / codex/markdown-import / 起点adedbb3，root独占实现，main仅运营。原UI批次已闭，不重跑旧评审。设计/计划见../plans/2026-10-24-markdown-import.md；CCR14 MARKDOWN-IMPORT-CCR14.md批准本地契约扩展，冻结2.0/2.1发行字节不改。普通MD本机UTF8单块完整读取，最多20000码点，超限明确拒绝、不拆碎或截断；一次API04按MD场景提取，原文/证据/恢复/人工归类/确认建档不变。不用CU、真实付费AI、推送/发布/安装/OSS，继续更新同一独立本地测试资料。
+
 ## 当前完成：导入后直接完善母版（2026-10-24）
 
 **PASS / REVIEWED / LOCAL UI READY。** 按用户明确方向，改为单列母版表单；原文默认收起、按页原序连续阅读，技术字段路径/块号/置信度不再显示；待补充内容集中收纳、保留计数及自动保留说明。原文/警告/出处定位和归类未丢失，确认后才保存，领域/CAS/只读/取消/后端不变。详[本轮有限验收](IMPORT-REVIEW-UX-REVIEW.md)。
