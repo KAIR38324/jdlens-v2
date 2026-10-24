@@ -1,5 +1,11 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 正在处理：导入校对改为直接完善母版（2026-10-24）
+
+用户明确不要左侧碎片化原文/技术字段及左右长短不齐，要求AI后直接填写母版。按其明确方向实施：单列母版表单、原文默认收起并按页连续阅读、字段出处改人类可读名称、待补充内容集中收纳，仍确认后保存、原文及未归类内容不丢失。设计和计划见../plans/2026-10-24-import-review-design.md及../plans/2026-10-24-import-review-ux.md。不改变API/领域/CAS/取消/安全或正式数据，不用CU/付费AI/推送发布。
+
+恢复main8a478d6 clean、80树仍原3历史dirty；新增第81树 C:/Users/KAIR/.codex/worktrees/import-review-ux/JDLENS-V2 / codex/import-review-ux / 起点8a478d6，root独占前端，main仅运营。先交互回归、真实headless合成浏览器视口/原文定位/提交取消，再有限独立复核与候选/主线根check，最后更新同一本地测试入口；不重开已闭后端审查或调用个人PDF AI。
+
 ## 当前完成：API04 原文证据自动修正指导（2026-10-24）
 
 **PASS / REVIEWED / LOCAL FIX COMPLETE（有限范围）。** 用户新版68块真实任务再次失败后，已针对“全无效引用只有通码、修复却要求证据不变”的确定缺口修复，不把前次单次成功当稳定性证明。候选3091ff1三文件，独立12/12、0 C/I/M，报告SHA9977796b…，主持全文核报告/测具及三源码SHA；本地merge69c06773，实际快照来源ecd23d705967da9c374c654a8c354c735897c101。候选及主线完整check native0（327.036s/91.082s），API193/Web718，主线直接9绿。引用接受条件、事实/Schema/一次修复/超时及contracts a289未变，API06指令逐字保持。详[本轮有限验收](API04-EVIDENCE-REPAIR-LOCAL-REVIEW.md)。
