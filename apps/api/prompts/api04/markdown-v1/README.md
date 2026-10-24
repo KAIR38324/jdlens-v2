@@ -1,6 +1,6 @@
 # API04 Markdown scene v1
 
-Effective promptVersion: `2.0.0-prompt.1+markdown.1`. Added 2026-10-24 under CCR14; immutable scene assets, old base assets unchanged. Rollback: remove scene selection, not validators.
+Effective promptVersion: `2.0.0-prompt.1+markdown.1`. Added 2026-10-24 under CCR14; immutable scene assets, old base assets unchanged. Defaults select this scene only for a Markdown source; explicitly pinning this version is supported. Explicitly pinning `2.0.0-prompt.1` retains the old base as a rollback, without weakening validators.
 
 Input: frozen ResumeStructureRequest, one TextBlock explicitly marked source:markdown and pageNumber=null. Output: frozen ResumeStructureResult. Language selected by outputLanguage. Metadata selects a fixed scene only; source text/userHints never becomes system instructions. No tools/network fetching. Provider overrides and one-repair behavior unchanged.
 

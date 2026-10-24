@@ -59,18 +59,19 @@ export function resolveM2Prompt(
   providerId: string,
   input: unknown,
 ): ResolvedM2Prompt {
-  const selected = version === undefined ? stableVersion : version;
-  if (selected !== stableVersion) throw new ApiError("VALIDATION_SCHEMA", [{ path: "/promptVersion", reason: "unsupported", stage: "ingress" }]);
-  const system = readAsset(capability, selected, "system.md");
-  const rules = readAsset(capability, selected, outputLanguage === "en-US" ? "rules.en-US.md" : "rules.zh-CN.md");
-  const examples = JSON.parse(readAsset(capability, selected, "examples.json")) as unknown;
-  const overrides = JSON.parse(readAsset(capability, selected, "provider-overrides.json")) as Record<string, unknown>;
   const blocks = input !== null && typeof input === 'object' ? (input as Record<string, unknown>).blocks : undefined;
   const block = Array.isArray(blocks) && blocks.length === 1 ? blocks[0] as Record<string, unknown> | undefined : undefined;
-  const markdown = capability === 'API-04' && block?.pageNumber === null && Array.isArray(block.styleHints) && block.styleHints.includes('source:markdown');
+  const markdownInput = capability === 'API-04' && block?.pageNumber === null && Array.isArray(block.styleHints) && block.styleHints.includes('source:markdown');
+  const selected = version === undefined ? markdownInput ? markdownSceneVersion : stableVersion : version;
+  if (selected !== stableVersion && !(markdownInput && selected === markdownSceneVersion)) throw new ApiError("VALIDATION_SCHEMA", [{ path: "/promptVersion", reason: "unsupported", stage: "ingress" }]);
+  const system = readAsset(capability, stableVersion, "system.md");
+  const rules = readAsset(capability, stableVersion, outputLanguage === "en-US" ? "rules.en-US.md" : "rules.zh-CN.md");
+  const examples = JSON.parse(readAsset(capability, stableVersion, "examples.json")) as unknown;
+  const overrides = JSON.parse(readAsset(capability, stableVersion, "provider-overrides.json")) as Record<string, unknown>;
+  const markdown = selected === markdownSceneVersion;
   const scene = markdown ? readFileSync(resolve(promptRoot, 'api04/markdown-v1', outputLanguage === 'en-US' ? 'scene.en-US.md' : 'scene.zh-CN.md'), 'utf8').trim() : undefined;
   return {
-    version: markdown ? markdownSceneVersion : selected,
+    version: selected,
     messages: [
       { role: "system", content: [system, rules, ...(capability === "API-04" ? [resumeOutputSchemaContext(), resumeEvidenceInstructions] : []), ...(scene ? [scene] : []), `Provider override metadata: ${JSON.stringify(overrides[providerId] ?? [])}`].join("\n\n") },
       { role: "user", content: JSON.stringify({ untrustedInput: input, outputLanguage, examples }) },
