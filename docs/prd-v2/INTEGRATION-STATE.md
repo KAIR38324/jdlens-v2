@@ -1,5 +1,11 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 正在处理：API04 原文证据自动修正缺失（2026-10-24）
+
+用户在新版真实68块任务仍遇PARSE_AI_OUTPUT_INVALID；安全元数据实核最新失败任务为68块，非旧1518块重试。上一批15.126秒成功保留原范围，不宣称稳定。恢复main bf54ad3 clean、79树/原3历史dirty。只读源码确认原文证据失败仅给domain-validation通码，修复system却要求只改JSON且保持证据exactly，无具体错误位置/原因；前次被动观察已有Schema/事实通过但44证据全无效的证据。当前新增被动元数据诊断首轮15.027秒/21证据通过，不据此重记用户失败为绿，也不无限实调用。
+
+第80独立树 C:/Users/KAIR/.codex/worktrees/api04-evidence-repair/JDLENS-V2 / codex/api04-evidence-repair / 起点bf54ad3，root独占实现；main只运营。范围：API04证据引用失败的固定安全原因/位置进入现有一次结构修复，明确修复引用元数据且不修改事实；提示优先字面quote、可不提供range。先合成红绿，原事实/Schema/证据/一次修复/超时/公共DTO不放宽，API06不变。详../plans/2026-10-24-api04-evidence-repair.md。继续不用CU、不推送发布、同一独立profile不重seed。
+
 ## 当前完成：真实 PDF 结构化时延与旧页面回写修复（2026-10-24）
 
 **PASS / REVIEWED / LOCAL TEST READY（有限范围）。** 三批候选3c37860、0729b7c、1b4b6a2均独立有限复核0 C/I/M，候选及合后主线完整check native0；最新主线源码来源4621caf106cb1f4a6ae5cd51c56187ca5410d079（业务merge15664a3e），API184/Web718。冻结contracts仍a289，原地址/事实/证据防线不变。已修复按字拆块（实际1518→68，所有非空白原字符/原序一致）、限定API04官方Flash关闭thinking，以及旧页面卸载/真实冲突时取消请求、拒绝迟到写入。详[本轮有限验收](PDF-AI-IMPORT-LOCAL-REVIEW-2026-10-24.md)。
