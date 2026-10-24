@@ -1,5 +1,13 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 当前完成：API04 原文证据自动修正指导（2026-10-24）
+
+**PASS / REVIEWED / LOCAL FIX COMPLETE（有限范围）。** 用户新版68块真实任务再次失败后，已针对“全无效引用只有通码、修复却要求证据不变”的确定缺口修复，不把前次单次成功当稳定性证明。候选3091ff1三文件，独立12/12、0 C/I/M，报告SHA9977796b…，主持全文核报告/测具及三源码SHA；本地merge69c06773，实际快照来源ecd23d705967da9c374c654a8c354c735897c101。候选及主线完整check native0（327.036s/91.082s），API193/Web718，主线直接9绿。引用接受条件、事实/Schema/一次修复/超时及contracts a289未变，API06指令逐字保持。详[本轮有限验收](API04-EVIDENCE-REPAIR-LOCAL-REVIEW.md)。
+
+**普通来源真实PDF连续两次通过：25.887秒、23.047秒**（AI25.441秒/22.938秒），均68块、实际生产gateway/生成client/Schema/事实证据/buildReviewModel，masterCreated=false，taskMetadataUnchanged=true；原件Git外evidence-real-pdf-two-runs-ecd23d70.json。没有诊断Provider或修改校验器；不宣称99%稳定或每次成功。用户该次原始输出未保存，不能回溯具体坏字段；原失败任务保持，先前被动观察的44条坏引用及各红绿原件保留范围。
+
+已正常退出测时进程并恢复普通本地入口，PID12424（后续先核身份），ready/visible=true、updates=false、标题含本地测试版ecd23d70；无自动付费测试。原profile不重seed，正式profile289文件/32522805B、SHA7a789f30…未变，12 desktop code逐字相同、四API编译模块及原guard/DNS身份已核。80树仅原3历史dirty，第80树3091ff1 clean STOP。用户下一步在**JDLens本地测试版**重试当前68块任务或重新选PDF，人工校对后保存。继续不用CU、不推送发布、不安装或动OSS；以下为已闭执行经过，不重开旧门禁。
+
 ## 正在处理：API04 原文证据自动修正缺失（2026-10-24）
 
 用户在新版真实68块任务仍遇PARSE_AI_OUTPUT_INVALID；安全元数据实核最新失败任务为68块，非旧1518块重试。上一批15.126秒成功保留原范围，不宣称稳定。恢复main bf54ad3 clean、79树/原3历史dirty。只读源码确认原文证据失败仅给domain-validation通码，修复system却要求只改JSON且保持证据exactly，无具体错误位置/原因；前次被动观察已有Schema/事实通过但44证据全无效的证据。当前新增被动元数据诊断首轮15.027秒/21证据通过，不据此重记用户失败为绿，也不无限实调用。
