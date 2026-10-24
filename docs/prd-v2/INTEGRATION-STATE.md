@@ -4,7 +4,7 @@
 
 用户明确不要左侧碎片化原文/技术字段及左右长短不齐，要求AI后直接填写母版。按其明确方向实施：单列母版表单、原文默认收起并按页连续阅读、字段出处改人类可读名称、待补充内容集中收纳，仍确认后保存、原文及未归类内容不丢失。设计和计划见../plans/2026-10-24-import-review-design.md及../plans/2026-10-24-import-review-ux.md。不改变API/领域/CAS/取消/安全或正式数据，不用CU/付费AI/推送发布。
 
-恢复main8a478d6 clean、80树仍原3历史dirty；新增第81树 C:/Users/KAIR/.codex/worktrees/import-review-ux/JDLENS-V2 / codex/import-review-ux / 起点8a478d6，root独占前端，main仅运营。候选8780eca只4个前端/测试文件，新增交互3红→3绿，与原20共23绿；真实headless E2E 6/6含1280/390单列比例及零横向溢出、唯一建档/取消/刷新恢复，已看合成桌面截图。首E2Ebuild因新树缺domain dist失败，补原依赖后构建0；首浏览器探针被shell代理误判3100占用，进程级NO_PROXY后6绿，不改系统代理。有限复核及精确候选根check继续，之后主线check并更新同一本地测试入口；不重开已闭后端审查或调用个人PDF AI。
+恢复main8a478d6 clean、80树仍原3历史dirty；新增第81树 C:/Users/KAIR/.codex/worktrees/import-review-ux/JDLENS-V2 / codex/import-review-ux / 起点8a478d6，root独占前端，main仅运营。候选8780eca只4个前端/测试文件，新增交互3红→3绿，与原20共23绿；真实headless E2E 6/6含1280/390单列比例及零横向溢出、唯一建档/取消/刷新恢复，已看合成桌面截图。首E2Ebuild因新树缺domain dist失败，补原依赖后构建0；首浏览器探针被shell代理误判3100占用，进程级NO_PROXY后6绿，不改系统代理。首轮完整check native1（213.132s），四个旧离线规格18项只因原文标题选择器失败；其余703项绿，原红保留。最终候选c4bae99追加6个测试适配，共10文件、仅1产品组件；原4个已审文件及产品SHA逐字不变，定向49/49绿，补充规格不删除任何业务断言。有限补核及最终精确候选根check继续，之后主线check并更新同一本地测试入口；不重开已闭后端审查或调用个人PDF AI。
 
 ## 当前完成：API04 原文证据自动修正指导（2026-10-24）
 
