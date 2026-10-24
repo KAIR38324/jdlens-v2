@@ -8,6 +8,8 @@
 
 最新精确候选49e0e9b（clean、43变更文件）：新MD Chromium3/3绿，原6绿保留；已补桌面stage固定中英scene资源（1红→1绿）。首根check native1/150.899s，client两既有CSP子进程5秒超时、其余70绿；原件保留，不记整仓PASS。发现新可选验证器由全局入口eager-export，真实esbuild负载隔离1红后改专用./markdown出口，原index回到基线字节；domain及4Web仅import机械改指，生成META随producer身份更新。client低并发全73绿及新增MD场景后CSP/隔离7绿（原超时/断言不改）。独立已核4额外控件、资源1、追加7绿及drift247源/259产物，正在报告；精确最终根check运行中，尚未合入或切测试入口。不读个人简历或调用真实AI。
 
+最终有限复审已完成：025b4fb4fb5524c1d15e054022b81c470ed2c296 clean、44文件；独立去重47项、4独立正负控、C/I/M=0，报告OS-temp/jdlens-markdown-import-review.md SHA4f36140e…；主持已全文核报告/保留测具及44源码SHA，Git外markdown-reviewed-bindings-verified.json。第二gate49 native1/163.026s为并发下esbuild5秒/CSP beforeAll10秒超时（原红保留）；仅追加client vitest.config.ts max2/min1，原断言/超时均不动，第三精确根check markdown-candidate-bounded-check.*仍运行，API197已绿。不据有限审查先记集成PASS；仅该gate0且精确clean后合main，主线gate及核心浏览器重放、stage/实际scene与同一测试profile正常入口更新尚待。review代理STOP，不再重开已闭深审。
+
 ## 当前完成：导入后直接完善母版（2026-10-24）
 
 **PASS / REVIEWED / LOCAL UI READY。** 按用户明确方向，改为单列母版表单；原文默认收起、按页原序连续阅读，技术字段路径/块号/置信度不再显示；待补充内容集中收纳、保留计数及自动保留说明。原文/警告/出处定位和归类未丢失，确认后才保存，领域/CAS/只读/取消/后端不变。详[本轮有限验收](IMPORT-REVIEW-UX-REVIEW.md)。
