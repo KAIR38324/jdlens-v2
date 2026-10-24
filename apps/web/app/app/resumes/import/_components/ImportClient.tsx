@@ -7,12 +7,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type {
   API04StreamProgress,
-  FileParseResult,
-  ImportTask,
   ProviderInvocation,
   ResumeContent,
   ResumeStructureResult,
 } from "@jdlens/contract-client/generated";
+import type { ImportSourceResult as FileParseResult, ResumeImportTask as ImportTask } from '@jdlens/contract-client';
+import { isMarkdownFileName, readMarkdownFile } from '../_lib/markdown-import';
 import {
   buildReviewModel,
   canTransitionImportStage,
@@ -92,8 +92,8 @@ function now(): string {
   return new Date().toISOString();
 }
 
-function canParseFile(): boolean {
-  return desktopBridgeIsReady() || isNetworkFeatureAllowed();
+function canParseFile(file?: File | null): boolean {
+  return (file != null && isMarkdownFileName(file.name)) || desktopBridgeIsReady() || isNetworkFeatureAllowed();
 }
 
 function browserHasNetworkHint(): boolean {
@@ -110,7 +110,7 @@ function subscribeBrowserNetworkHint(onChange: () => void): () => void {
 }
 
 function canStructureWithAi(): boolean {
-  return isNetworkFeatureAllowed() && (!desktopBridgeIsReady() || browserHasNetworkHint());
+  return isNetworkFeatureAllowed() && browserHasNetworkHint();
 }
 
 function toErrorObject(view: ImportErrorView): ImportTask["error"] {
@@ -119,7 +119,7 @@ function toErrorObject(view: ImportErrorView): ImportTask["error"] {
 }
 
 /**
- * F03 PDF/DOCX 导入校对 (/app/resumes/import).
+ * F03 PDF/DOCX and CCR14 local Markdown import (/app/resumes/import).
  *
  * The ImportTask (taskStates, kind "importTask") is the single source of
  * truth; every stage transition and every review edit is CAS-persisted
@@ -141,8 +141,8 @@ export function ImportClient() {
   const networkStatus = useNetworkStatus();
   const browserNetworkHint = useSyncExternalStore(subscribeBrowserNetworkHint, browserHasNetworkHint, () => true);
   const desktopParseAvailable = desktopBridgeIsReady();
-  const networkAllowed = networkStatus === "online" && (!desktopParseAvailable || browserNetworkHint);
-  const parseAllowed = desktopParseAvailable || networkStatus === "online";
+  const networkAllowed = networkStatus === "online" && browserNetworkHint;
+  const documentParseAllowed = desktopParseAvailable || networkStatus === "online";
   const offline = networkStatus === "offline" || (desktopParseAvailable && !browserNetworkHint);
   const networkNotice = !networkAllowed ? (
     <OfflineNotice
@@ -150,8 +150,8 @@ export function ImportClient() {
         ? offline ? "AI 结构化已暂停：当前离线" : "AI 结构化已暂停：服务不可达"
         : offline ? "文件导入已暂停：当前离线" : "文件导入已暂停：服务不可达"}
       description={desktopParseAvailable
-        ? "桌面 PDF/DOCX 在本机解析，可离线使用；AI 结构化仍需联网。文件、已解析原文与校对草稿保留，不会排队上传或自动调用 AI；联网后请主动操作。人工归类和本地建档仍可使用。"
-        : "文件解析和 AI 结构化需要联网。本页已选择的文件、已解析原文与校对草稿保留，不会排队上传；联网后请主动点击解析或重试。人工归类和本地建档仍可使用。"}
+        ? "桌面 PDF/DOCX 在本机解析；Markdown 也在本机读取，可离线使用。AI 结构化仍需联网。文件、已解析原文与校对草稿保留，不会排队上传或自动调用 AI；联网后请主动操作。人工归类和本地建档仍可使用。"
+        : "Markdown 可在本机读取；PDF/DOCX 解析和 AI 结构化需要联网。本页已选择的文件、已解析原文与校对草稿保留，不会排队上传；联网后请主动点击解析或重试。人工归类和本地建档仍可使用。"}
     />
   ) : null;
 
@@ -164,6 +164,8 @@ export function ImportClient() {
     resumeId: null,
     resumeName: null,
   });
+  const markdownSelected = isMarkdownFileName(extras.fileName ?? '');
+  const parseAllowed = documentParseAllowed || markdownSelected;
   const [aiProvider, setAiProvider] = useState<AiProviderInfo | null | undefined>(undefined);
   const [preflightError, setPreflightError] = useState<ImportErrorView | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("idle");
@@ -417,11 +419,11 @@ export function ImportClient() {
 
   const runParse = useCallback(
     async (file: File) => {
-      if (!canParseFile()) return;
+      if (!canParseFile(file)) return;
       // A loopback parse can report API success while the external network is
       // unavailable. It must not authorize an automatic AI request in this run.
       const aiAllowedAtStart = canStructureWithAi();
-      const desktopRun = desktopBridgeIsReady();
+      const desktopRun = desktopBridgeIsReady() || isMarkdownFileName(file.name);
       const offlineEpochAtStart = externalOfflineEpochRef.current;
       const automaticAiAllowed = () => aiAllowedAtStart &&
         (!desktopRun || externalOfflineEpochRef.current === offlineEpochAtStart);
@@ -429,20 +431,20 @@ export function ImportClient() {
       abortRef.current = controller;
       await transitionTo("uploading", { progress: 0.1 });
       try {
-        if (!canParseFile()) {
+        if (controller.signal.aborted) return;
+        if (!canParseFile(file)) {
           await transitionTo("failed", { error: toErrorObject(importErrorViewFromCode("NETWORK", "文件尚未上传：网络已断开，请联网后手动重试。", true)) });
           return;
         }
-        const response = await getContractClient().parseResumeFile(
+        const parseResult = isMarkdownFileName(file.name) ? await readMarkdownFile(file, controller.signal) : (await getContractClient().parseResumeFile(
           {
             file,
             fileName: file.name,
             options: { preserveCoordinates: false, includeStyleHints: false, languageHint: "unknown" },
           },
           { signal: controller.signal },
-        );
+        )).data as FileParseResult;
         if (controller.signal.aborted) return;
-        const parseResult = response.data as FileParseResult;
         await transitionTo("extracting", { progress: 0.4, parseResult });
         if (controller.signal.aborted) return;
         // API-04 optional structuring: without an AI provider the task goes
@@ -480,7 +482,7 @@ export function ImportClient() {
       const nextExtras: ImportTaskExtras = {
         fileName: file.name,
         resumeId: null,
-        resumeName: file.name.replace(/\.(pdf|docx)$/i, ""),
+        resumeName: file.name.replace(/\.(pdf|docx|md|markdown)$/i, ""),
       };
       extrasRef.current = nextExtras;
       stampRef.current = null;
@@ -496,8 +498,8 @@ export function ImportClient() {
   );
 
   const startParse = useCallback(() => {
-    if (!canParseFile()) return;
     const file = fileRef.current;
+    if (!canParseFile(file)) return;
     if (!file || !taskRef.current || taskRef.current.stage !== "selected") return;
     void runParse(file);
   }, [runParse]);
@@ -676,8 +678,8 @@ export function ImportClient() {
 
   /** Failed-stage actions. */
   const retryParse = useCallback(() => {
-    if (!canParseFile()) return;
     const file = fileRef.current;
+    if (!canParseFile(file)) return;
     if (!file || !taskRef.current || taskRef.current.stage !== "failed") return;
     void runParse(file);
   }, [runParse]);
@@ -908,7 +910,7 @@ export function ImportClient() {
       <div className="mx-auto max-w-3xl px-6 py-10">
         <p className="jd-eyebrow">导入简历</p>
         <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">
-          从 PDF / DOCX 导入并校对
+          从 PDF / DOCX / Markdown 导入母版
         </h1>
         <p className="mt-2 text-sm text-ink-soft">
           上传已有简历文件，解析为文本后逐项校对，确认后生成唯一的简历母版。
@@ -985,7 +987,7 @@ export function ImportClient() {
                     : "border-hairline bg-surface text-ink-soft"
                 }`}
               >
-                {index + 1}. {STAGE_LABEL[pipelineStage]}
+                {index + 1}. {pipelineStage === 'uploading' && markdownSelected ? '读取文件' : STAGE_LABEL[pipelineStage]}
               </span>
             </li>
           ))}
@@ -1012,8 +1014,8 @@ export function ImportClient() {
                   : ""}
               </p>
               <p className="mt-2 text-xs leading-relaxed text-ink-soft">
-                {desktopParseAvailable ? "文件仅发送至内置本机解析接口用于提取文本；" : "文件仅发送至解析接口用于提取文本；"}JDLens 不保存原始文件，文件内容不进入本地备份。
-                服务端还会独立校验文件魔数。
+                {markdownSelected ? 'Markdown 在本机整篇读取，不上传到文件解析接口；如使用 AI，原文会发给你配置的 AI 提供方。最多 20000 字符，不按段落拆分。' : <>{desktopParseAvailable ? "文件仅发送至内置本机解析接口用于提取文本；" : "文件仅发送至解析接口用于提取文本；"}服务端还会独立校验文件魔数。</>}
+                JDLens 不保存原始文件，导入任务不进入本地备份。
               </p>
             </div>
             <div className="mt-4 flex gap-3">
@@ -1042,7 +1044,7 @@ export function ImportClient() {
           <section aria-label="解析中" className="max-w-2xl" aria-busy="true">
             <div className="rounded-[var(--radius)] border border-hairline bg-surface p-6">
               <p className="text-sm font-medium">
-                {stage === "uploading" ? "正在上传文件…" : "正在解析文本…"}
+                {stage === "uploading" ? markdownSelected ? '正在本机读取 Markdown…' : "正在上传文件…" : "正在解析文本…"}
               </p>
               <progress
                 className="mt-3 w-full"

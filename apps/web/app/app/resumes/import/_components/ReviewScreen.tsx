@@ -3,12 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   EvidenceRef,
-  FileParseResult,
   PartialDate,
   ResumeContent,
   TextBlock,
   Warning,
 } from "@jdlens/contract-client/generated";
+import type { ImportSourceResult as FileParseResult } from '@jdlens/contract-client';
 import {
   decisionForFragment,
   FRAGMENT_TARGET_FIELDS,

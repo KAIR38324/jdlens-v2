@@ -36,6 +36,7 @@ const stubs = vi.hoisted(() => {
     pushCalls: [] as string[],
     parseCalls: 0,
     structureCalls: 0,
+    structureInput: undefined as unknown,
     providers: [] as {
       id: string;
       providerId: string;
@@ -59,6 +60,7 @@ const stubs = vi.hoisted(() => {
       state.pushCalls = [];
       state.parseCalls = 0;
       state.structureCalls = 0;
+      state.structureInput = undefined;
       state.providers = [];
       state.parseError = null;
       state.structureError = null;
@@ -172,6 +174,7 @@ vi.mock("../app/_lib/runtime", () => {
         },
       ) => {
         stubs.structureCalls += 1;
+        stubs.structureInput = _body;
         stubs.structureSignal = options?.signal;
         if (stubs.structureGate) return await stubs.structureGate;
         if (stubs.structureError) throw stubs.structureError;
@@ -494,6 +497,28 @@ describe("API-04 结构化（可选 AI）", () => {
       },
     ];
   };
+
+  it('Markdown reads one intact local source, bypasses API03 and fills the mother form once', async () => {
+    withProvider();
+    const raw = '# 林示例\r\n\r\n## 工作\r\n- 将批处理耗时从 30 分钟降至 12 分钟\r\n';
+    render(<ImportClient />);
+    await screen.findByRole('button', { name: '选择文件' });
+    fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files: [new File([raw], '完整母版.md', { type: 'text/plain' })] } });
+    await clickStartParse();
+    await screen.findByRole('heading', { name: '完善母版' });
+    expect(stubs.parseCalls).toBe(0);
+    expect(stubs.structureCalls).toBe(1);
+    expect(stubs.structureInput).toMatchObject({ input: { blocks: [{ text: raw, pageNumber: null, styleHints: ['source:markdown'] }] } });
+    expect((stubs.structureInput as { input: { blocks: unknown[] } }).input.blocks).toHaveLength(1);
+    expect(screen.getByLabelText(/母版名称/)).toHaveProperty('value', '完整母版');
+    expect(screen.getByLabelText(/姓名/)).toHaveProperty('value', '林示例');
+    expect(stubs.resumes.size).toBe(0);
+    const row = [...stubs.taskStates.values()][0]!;
+    const { decodeImportTaskState } = await import('../app/resumes/import/_lib/import-task-state');
+    const decoded = decodeImportTaskState(row.payload);
+    expect(decoded.ok).toBe(true);
+    if (decoded.ok) expect(decoded.task.parseResult?.blocks[0]?.text).toBe(raw);
+  });
 
   it("成功流：completed 校验后进入 reviewing，草稿来自 AI 且片段为空", async () => {
     withProvider();
