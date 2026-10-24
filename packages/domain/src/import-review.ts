@@ -16,7 +16,7 @@ import type {
   ResumeStructureResult,
   TextBlock,
 } from "@jdlens/contract-client/generated";
-import type { ImportSourceResult as FileParseResult, ResumeImportTask as ImportTask } from '@jdlens/contract-client';
+import type { ImportSourceResult as FileParseResult, ResumeImportTask as ImportTask } from '@jdlens/contract-client/markdown';
 import {
   blockingWizardIssues,
   computeCompleteness,
