@@ -1,0 +1,10 @@
+{
+  "version": "markdown-import/1",
+  "scope": "local import task only; API contracts and entity versions unchanged",
+  "files": {
+    "source.mjs": "9ab53c537f50974af3f35436190209fe48cc36de5a59448705e8f8626afc5520",
+    "generate.mjs": "1abeb857e48a0ac4a8ea29a52e3eee23f6fb8391ef1c7fd0a24de90df1823f3e",
+    "MarkdownParseResult.schema.json": "893cae9dd989d8b70d9dcfb5d967d3c3c4b6f5f3fe6f146349f76da631ca755e",
+    "ResumeImportTask.schema.json": "a7001555ab9d1ed522e848e89f236eee830b7bc1672472ddeac8f117a0011f80"
+  }
+}

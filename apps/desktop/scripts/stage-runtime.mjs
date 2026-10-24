@@ -10,6 +10,7 @@ import { materializePackages, copyRuntimeTree, isLicenseFile, relocateStandalone
 import { DOMAIN_RUNTIME_FILES, verifyDomainRuntime } from './verify-domain-runtime.mjs';
 import { configureDesktopNextRuntime } from './desktop-next-config.mjs';
 import { copyCompiledNextAppRoutes } from './next-app-routes.mjs';
+import { copyMarkdownPromptAssets } from './markdown-prompt-assets.mjs';
 const desktop=resolve(dirname(fileURLToPath(import.meta.url)),'..'),repo=resolve(desktop,'../..');
 const stage=join(desktop,'resources/runtime');
 const cleanEnvironment={...process.env,NODE_ENV:'production'};
@@ -71,6 +72,7 @@ if(existsSync(join(stage,'.domain-payload')))await rm(join(stage,'.domain-payloa
 for(const number of ['04','06','07','08','09','10','11','12'])for(const file of ['system.md','rules.zh-CN.md','rules.en-US.md','examples.json','provider-overrides.json']){
   const path=`apps/api/prompts/api${number}/2.0.0-prompt.1/${file}`;await mkdir(dirname(join(stage,'api',path)),{recursive:true});await cp(join(repo,path),join(stage,'api',path));
 }
+await copyMarkdownPromptAssets(repo,join(stage,'api'));
 for(const path of ['manifest.json','errors/error-codes.v2.json','schemas/v2','schemas/v2.1']){
   const target=join(stage,'api/packages/contracts',path);await mkdir(dirname(target),{recursive:true});await cp(join(repo,'packages/contracts',path),target,{recursive:true});
 }

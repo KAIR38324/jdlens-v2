@@ -32,7 +32,7 @@ const COPY: Record<string, Copy> = {
   PARSE_FILE_UNSUPPORTED: {
     title: "不支持的文件格式",
     dataSafe: true,
-    nextStep: "请选择 PDF 或 DOCX 文件，或改用七步向导手工创建。",
+    nextStep: "请选择 PDF、DOCX 或 Markdown 文件，或改用七步向导手工创建。",
   },
   PARSE_FILE_ENCRYPTED: {
     title: "文件已加密，无法读取",
@@ -62,12 +62,12 @@ const COPY: Record<string, Copy> = {
   VALIDATION_PAYLOAD_TOO_LARGE: {
     title: "文件超过大小上限",
     dataSafe: true,
-    nextStep: "单文件上限 10MB，请压缩或拆分后再试。",
+    nextStep: "单文件上限 10MB；Markdown 整篇最多 20000 字符。请精简或分成多份文件后再试。",
   },
   VALIDATION_UNSUPPORTED_MEDIA_TYPE: {
     title: "文件类型与要求不符",
     dataSafe: true,
-    nextStep: "仅支持 PDF/DOCX；如果确认文件无误，可能是扩展名与实际内容不一致。",
+    nextStep: "仅支持 PDF/DOCX/Markdown；如果确认文件无误，可能是扩展名与实际内容不一致。",
   },
   TIMEOUT: {
     title: "处理超时",

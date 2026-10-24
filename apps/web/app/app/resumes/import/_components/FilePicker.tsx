@@ -7,7 +7,8 @@ import type { ImportErrorView } from "../_lib/import-errors";
 /**
  * File selection / drop zone with client-side preflight (F03 输入限制).
  * Extension + MIME + size (File.size checked BEFORE any read — the file
- * content is never read locally, it is only handed to the parse request).
+ * content is not read by this picker; the pipeline chooses local Markdown
+ * reading or the PDF/DOCX parse endpoint).
  * Illegal input produces a structured error immediately and no request is
  * ever sent.
  */
@@ -47,7 +48,7 @@ export function FilePicker({
           nextStep:
             preflight.code === "VALIDATION_PAYLOAD_TOO_LARGE"
               ? "请压缩或拆分文件后再试；也可以改用七步向导手工创建。"
-              : "请选择 PDF 或 DOCX 文件，或改用七步向导手工创建。",
+              : "请选择 PDF、DOCX 或 Markdown 文件，或改用七步向导手工创建。",
         });
         return;
       }
@@ -74,14 +75,14 @@ export function FilePicker({
         dragOver ? "border-accent bg-surface" : "border-hairline bg-surface"
       }`}
     >
-      <p className="font-display text-xl font-semibold">拖入 PDF / DOCX 简历文件</p>
+      <p className="font-display text-xl font-semibold">拖入 PDF / DOCX / Markdown 简历文件</p>
       <p className="mt-2 text-sm text-ink-soft">
-        支持 .pdf 与 .docx，单文件不超过 10MB。加密、损坏或纯扫描文件无法保证解析。
+        支持 .pdf、.docx、.md 与 .markdown，单文件不超过 10MB。Markdown 使用 UTF-8，整篇不超过 20000 字符；加密、损坏或纯扫描文件无法保证解析。
       </p>
       <input
         ref={inputRef}
         type="file"
-        accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        accept=".pdf,.docx,.md,.markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/markdown,text/x-markdown"
         className="sr-only"
         aria-label="选择简历文件"
         disabled={disabled}
@@ -99,8 +100,8 @@ export function FilePicker({
         选择文件
       </button>
       <p className="mt-6 text-xs leading-relaxed text-ink-soft">
-        隐私说明：文件仅发送至解析接口用于提取文本；JDLens 不保存原始文件，文件内容也不会进入本地备份。
-        解析服务是无状态的，请求完成后不保留文件或正文。
+        Markdown 在本机读取；PDF/DOCX 由无状态解析接口提取文本。使用 AI 时，提取原文会发送给你配置的 AI 提供方。
+        JDLens 不保存原始文件；已提取原文和草稿仅在本地保留用于恢复导入，导入任务不进入备份。
       </p>
     </div>
   );

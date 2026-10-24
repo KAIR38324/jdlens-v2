@@ -15,8 +15,7 @@
  * commit transaction so an interrupted commit can detect an already-created
  * entity instead of double-creating.
  */
-import type { ImportTask } from "@jdlens/contract-client/generated";
-import { validateRelaxedImportTask } from "@jdlens/contract-client";
+import { validateLocalImportTask, type ResumeImportTask as ImportTask } from '@jdlens/contract-client/markdown';
 import type { BusinessGateway, TaskStateRow } from "@jdlens/local-data";
 
 /** Versioned payload envelope stored in taskStates rows (kind "importTask"). */
@@ -87,7 +86,7 @@ export function decodeImportTaskState(
   ) {
     return { ok: false };
   }
-  if (!validateRelaxedImportTask(envelope["task"])) return { ok: false };
+  if (!validateLocalImportTask(envelope["task"])) return { ok: false };
   return {
     ok: true,
     task: envelope["task"] as ImportTask,

@@ -11,13 +11,12 @@
 
 import type {
   EvidenceRef,
-  FileParseResult,
-  ImportTask,
   Resume,
   ResumeContent,
   ResumeStructureResult,
   TextBlock,
 } from "@jdlens/contract-client/generated";
+import type { ImportSourceResult as FileParseResult, ResumeImportTask as ImportTask } from '@jdlens/contract-client/markdown';
 import {
   blockingWizardIssues,
   computeCompleteness,
@@ -42,7 +41,7 @@ export interface ReviewFragment {
 
 export const IMPORT_FILE_MAX_BYTES = 10 * 1024 * 1024;
 
-export const IMPORT_ACCEPTED_FILE_EXTENSIONS = [".pdf", ".docx"] as const;
+export const IMPORT_ACCEPTED_FILE_EXTENSIONS = [".pdf", ".docx", '.md', '.markdown'] as const;
 
 export const IMPORT_ACCEPTED_MIME_TYPES = [
   "application/pdf",
@@ -79,17 +78,19 @@ export function preflightImportFileMeta(input: ImportPreflightInput): ImportPref
     return {
       ok: false,
       code: "PARSE_FILE_UNSUPPORTED",
-      message: "仅支持 PDF 或 DOCX 文件（扩展名 .pdf / .docx）。",
+      message: "仅支持 PDF、DOCX 或 Markdown 文件（.pdf / .docx / .md / .markdown）。",
     };
   }
   if (
     input.mimeType.length > 0 &&
-    !(IMPORT_ACCEPTED_MIME_TYPES as readonly string[]).includes(input.mimeType)
+    !(/\.(md|markdown)$/iu.test(lower)
+      ? ['text/markdown', 'text/x-markdown', 'text/plain', 'application/octet-stream'].includes(input.mimeType)
+      : (IMPORT_ACCEPTED_MIME_TYPES as readonly string[]).includes(input.mimeType))
   ) {
     return {
       ok: false,
       code: "VALIDATION_UNSUPPORTED_MEDIA_TYPE",
-      message: `文件的媒体类型（${input.mimeType}）与 PDF/DOCX 不符，可能是伪装或损坏的文件。`,
+      message: `文件的媒体类型（${input.mimeType}）与所选简历格式不符，请检查文件。`,
     };
   }
   if (input.sizeBytes < 1) {

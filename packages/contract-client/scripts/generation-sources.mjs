@@ -49,11 +49,23 @@ export function loadGenerationSources() {
   const producerFiles = ["check-drift.mjs", "copy-validator-runtime.mjs", "generate.mjs", "generation-sources.mjs", "standalone-validators.mjs", "verify-determinism.mjs"];
   same(fs.readdirSync(path.join(PACKAGE_ROOT, "scripts")).sort(), producerFiles, "generation script file set");
   const producers = Object.fromEntries(["package.json", ...producerFiles.map((name) => `scripts/${name}`)].map((name) => [name, sha256(path.join(PACKAGE_ROOT, name))]));
-  return { registry, versions, producers, sources: Object.fromEntries(Object.entries(sources).sort(([a], [b]) => a.localeCompare(b))) };
+  const extensionRoot = 'extensions/markdown-import/';
+  const manifestName = extensionRoot + 'manifest.json';
+  const extension = readJson(path.join(CONTRACTS_ROOT, manifestName));
+  if (extension.version !== 'markdown-import/1') throw new Error('unsupported local import version');
+  same(Object.keys(extension.files).sort(), ['MarkdownParseResult.schema.json', 'ResumeImportTask.schema.json', 'generate.mjs', 'source.mjs'], 'local import source set');
+  sources[manifestName] = sha256(path.join(CONTRACTS_ROOT, manifestName));
+  for (const [name, hash] of Object.entries(extension.files)) {
+    const source = extensionRoot + name;
+    if (sha256(path.join(CONTRACTS_ROOT, source)) !== hash) throw new Error('local import source drift: ' + name);
+    sources[source] = hash;
+  }
+  const markdown = ['MarkdownParseResult', 'ResumeImportTask'].map(title => ({ name: extensionRoot + title + '.schema.json', schema: readJson(path.join(CONTRACTS_ROOT, extensionRoot + title + '.schema.json')) }));
+  return { registry, versions, markdown, producers, sources: Object.fromEntries(Object.entries(sources).sort(([a], [b]) => a.localeCompare(b))) };
 }
 
 export function expectedOutputs(versions) {
-  return ["GENERATION-META.json", "version-registry.json", ...versions.flatMap(({ prefix, schemas }) => [
+  return ["GENERATION-META.json", "version-registry.json", 'markdown/schemas/MarkdownParseResult.ts', 'markdown/schemas/ResumeImportTask.ts', 'markdown/schemas/index.ts', 'markdown/validators.js', 'markdown/validators.d.ts', 'markdown/relaxed-ResumeImportTask.js', 'markdown/relaxed-ResumeImportTask.d.ts', ...versions.flatMap(({ prefix, schemas }) => [
     `${prefix}META.json`, `${prefix}openapi.d.ts`, `${prefix}schemas-bundle.json`, `${prefix}schemas/index.ts`,
     `${prefix}validators.js`, `${prefix}validators.d.ts`,
     ...(prefix === "" ? ["relaxed-WizardDraft.js", "relaxed-WizardDraft.d.ts", "relaxed-ImportTask.js", "relaxed-ImportTask.d.ts"] : []),
