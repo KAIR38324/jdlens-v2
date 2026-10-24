@@ -76,7 +76,7 @@ describe("independent local parse and external AI transition boundary", () => {
         setHint(true); expect(state.structure).not.toHaveBeenCalled();
       }
       await act(async () => { state.release(); });
-      await screen.findByText(/解析原文（1 块/);
+      await screen.findByRole("heading", { name: "完善母版" });
       // The local request really changed the shared monitor back to online.
       // The external-network hint and an interrupted run still restrict AI.
       expect(getNetworkStatus()).toBe("online");

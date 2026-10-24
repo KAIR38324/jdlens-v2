@@ -150,15 +150,17 @@ test("T04: synthetic DOCX traverses real Fastify parse and structure APIs, evide
     await page.locator('input[type="file"]').setInputFiles({ name: "pre-uat-synthetic.docx", mimeType: DOCX_TYPE, buffer: Buffer.from(makeSyntheticDocx()) });
     await page.getByRole("button", { name: "开始解析" }).click();
 
-    await expect(page.getByText(/解析原文（1 块/)).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("heading", { name: "完善母版" })).toBeVisible({ timeout: 20_000 });
+    await page.locator("summary").filter({ hasText: /^查看原文$/ }).click();
     await expect(page.getByLabel("解析原文", { exact: true })).toContainText("林示例 后端工程师 示例大学 计算机科学 熟悉 TypeScript 待完善项目");
     await expect(page.getByLabel(/姓名/)).toHaveValue("林示例");
-    const evidence = page.getByRole("region", { name: "字段证据" });
+    const evidence = page.getByRole("region", { name: "字段出处" });
     await expect(evidence).toContainText("林示例 后端工程师 示例大学 计算机科学 熟悉 TypeScript 待完善项目");
     const unclassified = page.getByRole("region", { name: "待归类片段" });
     await expect(page.getByLabel("教育经历 1 学校")).toHaveValue("示例大学");
     await expect(page.getByLabel("技能 1 技能或技能组")).toHaveValue("TypeScript");
     await expect(unclassified).toContainText("待完善项目");
+    await unclassified.locator("summary").click();
     const includeFragment = unclassified.getByRole("button", { name: "并入附加信息" });
     await includeFragment.click();
     await expect(includeFragment).toHaveAttribute("aria-pressed", "true");

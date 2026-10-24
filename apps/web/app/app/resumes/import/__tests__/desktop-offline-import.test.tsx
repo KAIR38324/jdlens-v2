@@ -71,7 +71,7 @@ describe("desktop local parsing stays separate from external AI connectivity", (
     expect(state.parse).not.toHaveBeenCalled();
     expect(screen.queryByText(/文件解析和 AI 结构化需要联网/)).toBeNull();
     fireEvent.click(button("开始解析"));
-    await screen.findByText(/解析原文（1 块/);
+    await screen.findByRole("heading", { name: "完善母版" });
     expect(state.parse).toHaveBeenCalledTimes(1); expect(state.structure).not.toHaveBeenCalled();
     expect(button("使用 AI 重新结构化").disabled).toBe(true);
     fireEvent.change(screen.getByLabelText(/姓名/), { target: { value: "离线本机姓名" } });
@@ -95,7 +95,7 @@ describe("desktop local parsing stays separate from external AI connectivity", (
     offline(); render(<ImportClient />); await start();
     await screen.findByRole("region", { name: "导入失败" });
     expect(button("重试解析").disabled).toBe(false);
-    fireEvent.click(button("重试解析")); await screen.findByText(/解析原文（1 块/);
+    fireEvent.click(button("重试解析")); await screen.findByRole("heading", { name: "完善母版" });
     expect(state.parse).toHaveBeenCalledTimes(2);
     expect(state.parse.mock.calls[1]![0].file).toBe(state.parse.mock.calls[0]![0].file);
     expect(state.structure).not.toHaveBeenCalled();
@@ -111,13 +111,13 @@ describe("desktop local parsing stays separate from external AI connectivity", (
 
   it("does not treat local API success as permission for automatic AI after an unreachable start", async () => {
     act(() => reportApiTransportFailure()); render(<ImportClient />); await start();
-    await screen.findByText(/解析原文（1 块/);
+    await screen.findByRole("heading", { name: "完善母版" });
     expect(state.parse).toHaveBeenCalledTimes(1); expect(state.structure).not.toHaveBeenCalled();
   });
 
   it("rechecks the browser hint after parsing even when local success overwrites the monitor status", async () => {
     state.parse.mockImplementationOnce(async () => { offline(); reportApiSuccess(); return { data: PARSE }; });
-    render(<ImportClient />); await start(); await screen.findByText(/解析原文（1 块/);
+    render(<ImportClient />); await start(); await screen.findByRole("heading", { name: "完善母版" });
     expect(state.structure).not.toHaveBeenCalled();
     expect(button("使用 AI 重新结构化").disabled).toBe(true);
   });
@@ -138,7 +138,7 @@ describe("desktop local parsing stays separate from external AI connectivity", (
     }
     expect(state.structure).not.toHaveBeenCalled();
     await act(async () => { release(); });
-    await screen.findByText(/解析原文（1 块/);
+    await screen.findByRole("heading", { name: "完善母版" });
     expect(task().parseResult).toEqual(PARSE);
     expect(navigator.onLine).toBe(true);
     expect(state.structure).not.toHaveBeenCalled();

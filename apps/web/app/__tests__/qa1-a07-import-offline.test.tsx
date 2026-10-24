@@ -79,7 +79,7 @@ describe("QA1-A07 文件导入网络门禁与显式恢复", () => {
     expect(button("开始解析").disabled).toBe(false);
     expect(state.parse).not.toHaveBeenCalled();
     fireEvent.click(button("开始解析"));
-    await screen.findByText(/解析原文（1 块/);
+    await screen.findByRole("heading", { name: "完善母版" });
     expect(state.parse).toHaveBeenCalledTimes(1);
     expect(state.parse.mock.calls[0]![0].file.name).toBe("synthetic.pdf");
   });
@@ -91,7 +91,7 @@ describe("QA1-A07 文件导入网络门禁与显式恢复", () => {
     offline(); expect(button("重试解析").disabled).toBe(true);
     fireEvent.click(button("重试解析")); expect(state.parse).toHaveBeenCalledTimes(1);
     online(); expect(state.parse).toHaveBeenCalledTimes(1);
-    fireEvent.click(button("重试解析")); await screen.findByText(/解析原文（1 块/);
+    fireEvent.click(button("重试解析")); await screen.findByRole("heading", { name: "完善母版" });
     expect(state.parse).toHaveBeenCalledTimes(2);
   });
 
@@ -102,7 +102,7 @@ describe("QA1-A07 文件导入网络门禁与显式恢复", () => {
     expect(state.parse).not.toHaveBeenCalled();
     expect(savedTask().stage).toBe("failed");
     state.beforeSave = null; online(); expect(state.parse).not.toHaveBeenCalled();
-    fireEvent.click(button("重试解析")); await screen.findByText(/解析原文（1 块/);
+    fireEvent.click(button("重试解析")); await screen.findByRole("heading", { name: "完善母版" });
     expect(state.parse).toHaveBeenCalledTimes(1);
   });
 
@@ -113,7 +113,7 @@ describe("QA1-A07 文件导入网络门禁与显式恢复", () => {
     offline(); expect(button("重试 AI 结构化").disabled).toBe(true);
     fireEvent.click(button("重试 AI 结构化")); expect(state.structure).toHaveBeenCalledTimes(1);
     fireEvent.click(button("进入人工归类（保留原文）"));
-    await screen.findByText(/解析原文（1 块/);
+    await screen.findByRole("heading", { name: "完善母版" });
     expect(savedTask().parseResult).toEqual(PARSE);
     online(); expect(state.structure).toHaveBeenCalledTimes(1);
   });
@@ -122,7 +122,7 @@ describe("QA1-A07 文件导入网络门禁与显式恢复", () => {
     state.provider = true;
     state.parse.mockImplementationOnce(async () => { offline(); return { data: PARSE }; });
     render(<ImportClient />); await parseOnline();
-    await screen.findByText(/解析原文（1 块/);
+    await screen.findByRole("heading", { name: "完善母版" });
     expect(savedTask().parseResult).toEqual(PARSE);
     expect(button("使用 AI 重新结构化").disabled).toBe(true);
     expect(state.structure).not.toHaveBeenCalled();
@@ -138,7 +138,7 @@ describe("QA1-A07 文件导入网络门禁与显式恢复", () => {
       expect(button("重试 AI 结构化").disabled).toBe(true);
       fireEvent.click(button("进入人工归类"));
     }
-    await screen.findByText(/解析原文（1 块/);
+    await screen.findByRole("heading", { name: "完善母版" });
     expect(button("使用 AI 重新结构化").disabled).toBe(true);
     fireEvent.change(screen.getByLabelText(/姓名/), { target: { value: "离线合成姓名" } });
     await waitFor(() => expect(savedTask().reviewDraft?.basics.fullName).toBe("离线合成姓名"));

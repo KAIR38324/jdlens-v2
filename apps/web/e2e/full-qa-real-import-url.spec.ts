@@ -142,10 +142,13 @@ test("T04/T05 real PDF evidence review cancels without entities, then edited con
   const file = { name: "full-qa-real.pdf", mimeType: "application/pdf", buffer: await syntheticPdf() };
   const review = async () => {
     await page.locator('input[type="file"]').setInputFiles(file); await page.getByRole("button", { name: "开始解析" }).click();
+    await expect(page.getByRole("heading", { name: "完善母版" })).toBeVisible();
+    await page.locator("summary").filter({ hasText: /^查看原文$/ }).click();
     await expect(page.getByLabel("解析原文", { exact: true })).toContainText(pdfText);
     await expect(page.getByLabel(/姓名/)).toHaveValue("Alex Example");
-    await expect(page.getByRole("region", { name: "字段证据" })).toContainText("Example University");
+    await expect(page.getByRole("region", { name: "字段出处" })).toContainText("Example University");
     await expect(page.getByRole("region", { name: "待归类片段" })).toContainText("Additional project notes");
+    await page.getByRole("region", { name: "待归类片段" }).locator("summary").click();
   };
   await review(); expect(await rows(page, "resumes")).toEqual([]);
   await page.getByRole("button", { name: "取消导入", exact: true }).click();
