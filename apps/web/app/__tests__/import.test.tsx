@@ -269,7 +269,7 @@ async function reachReviewing(): Promise<void> {
   await screen.findByRole("button", { name: "选择文件" });
   pickFile();
   await clickStartParse();
-  await screen.findByText(/解析原文（2 块/);
+  await screen.findByRole("heading", { name: "完善母版" });
 }
 
 beforeEach(() => stubs.reset());
@@ -325,11 +325,12 @@ describe("ImportTask 阶段机与持久化（F03-AC01）", () => {
     expect(task.parseResult?.blocks).toHaveLength(2);
     expect(task.reviewDraft).toBeTruthy();
     // 原文块与页码展示
-    expect(screen.getByText(/块 #1 · 第 1 页/)).toBeTruthy();
+    fireEvent.click(screen.getByText("查看原文", { exact: true }));
+    expect(await screen.findByText("第 1 页")).toBeTruthy();
     expect(screen.getAllByText("将批处理耗时从 30 分钟降至 12 分钟")[0]!).toBeTruthy();
     // 无 AI 配置：明确说明并直接进人工归类，全部块进入待归类片段
     expect(screen.getByText(/未配置 AI/)).toBeTruthy();
-    expect(screen.getByText(/待归类片段（2，待处理 2）/)).toBeTruthy();
+    expect(screen.getByText(/待补充内容（2，待处理 2）/)).toBeTruthy();
   });
 
   it("刷新恢复：reviewing 阶段的任务从持久化数据恢复（无需原始文件）", async () => {
@@ -366,7 +367,7 @@ describe("ImportTask 阶段机与持久化（F03-AC01）", () => {
     expect(dialog.textContent).toContain("人工校对");
     fireEvent.click(screen.getByRole("button", { name: "继续上次导入" }));
     // 直接从持久化的 parseResult/reviewDraft 恢复，不再请求解析
-    await screen.findByText(/解析原文（2 块/);
+    await screen.findByRole("heading", { name: "完善母版" });
     expect(stubs.parseCalls).toBe(0);
     expect(((await screen.findByLabelText(/母版名称/)) as HTMLInputElement).value).toBe("我的简历");
   });
@@ -500,7 +501,7 @@ describe("API-04 结构化（可选 AI）", () => {
     await screen.findByRole("button", { name: "选择文件" });
     pickFile();
     await clickStartParse();
-    await screen.findByText(/解析原文（2 块/);
+    await screen.findByRole("heading", { name: "完善母版" });
     await waitFor(() => {
       const task = storedImportTask();
       expect(task.stage).toBe("reviewing");
@@ -510,7 +511,7 @@ describe("API-04 结构化（可选 AI）", () => {
     expect(stubs.structureCalls).toBe(1);
     expect((screen.getByLabelText(/姓名/) as HTMLInputElement).value).toBe("林示例");
     // AI 路径无未归类片段
-    expect(screen.queryByText(/待归类片段（/)).toBeNull();
+    expect(screen.queryByText(/待补充内容（/)).toBeNull();
   });
 
   it("失败保留原文：PROVIDER_UNAVAILABLE → failed 展示错误，人工归类路径完整", async () => {
@@ -528,9 +529,9 @@ describe("API-04 结构化（可选 AI）", () => {
     expect(screen.getByText(/PROVIDER_UNAVAILABLE/)).toBeTruthy();
     // 原文保留：进入人工归类后文本块与待归类片段完整
     fireEvent.click(screen.getByRole("button", { name: "进入人工归类（保留原文）" }));
-    await screen.findByText(/解析原文（2 块/);
+    await screen.findByRole("heading", { name: "完善母版" });
     expect(screen.getAllByText("将批处理耗时从 30 分钟降至 12 分钟")[0]!).toBeTruthy();
-    expect(screen.getByText(/待归类片段（2，待处理 2）/)).toBeTruthy();
+    expect(screen.getByText(/待补充内容（2，待处理 2）/)).toBeTruthy();
     await waitFor(() => {
       expect(storedImportTask().stage).toBe("reviewing");
     });
@@ -575,7 +576,7 @@ describe("API-04 结构化（可选 AI）", () => {
     expect((retry as HTMLButtonElement).disabled).toBe(false);
     stubs.structureError = null;
     fireEvent.click(retry);
-    await screen.findByText(/解析原文（2 块/);
+    await screen.findByRole("heading", { name: "完善母版" });
     expect(storedImportTask().stage).toBe('reviewing');
     expect(stubs.structureCalls).toBe(2);
     expect(stubs.resumes.size).toBe(0);
@@ -625,8 +626,12 @@ describe("API-04 结构化（可选 AI）", () => {
     await screen.findByRole("button", { name: "选择文件" });
     pickFile();
     await clickStartParse();
-    expect(await screen.findByText(/无法解析的证据引用/)).toBeTruthy();
-    expect(screen.getByText("/work/0/bullets/0")).toBeTruthy();
+    await screen.findByRole("heading", { name: "完善母版" });
+    fireEvent.click(screen.getByText("查看原文", { exact: true }));
+    expect(await screen.findByText(/暂时无法定位这条信息的原文/)).toBeTruthy();
+    expect(screen.getByText("工作经历 1 · 要点")).toBeTruthy();
+    expect(screen.queryByText("/work/0/bullets/0")).toBeNull();
+    fireEvent.click(screen.getByText(/待补充内容（/));
     // AI 产生的未归类片段也进入待归类面板
     expect(screen.getByText("未识别的一行")).toBeTruthy();
   });

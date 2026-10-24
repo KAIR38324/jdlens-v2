@@ -64,7 +64,7 @@ describe("independent R10-A05 desktop offline PDF import", () => {
     expect(start.disabled).toBe(false);
     expect(state.parse).not.toHaveBeenCalled();
     fireEvent.click(start);
-    await screen.findByText(/解析原文（1 块/);
+    await screen.findByRole("heading", { name: "完善母版" });
     expect(state.parse).toHaveBeenCalledTimes(1);
     expect(state.parse.mock.calls[0]![0].file.name).toBe("synthetic.pdf");
     expect(state.structure).not.toHaveBeenCalled();
