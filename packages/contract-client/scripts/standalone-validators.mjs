@@ -64,3 +64,9 @@ export function generateStandaloneValidators(output, schemas, version, banner) {
     }
   }
 }
+
+export function generateLocalImportValidators(output, legacy, extension, banner) {
+  const values = [...legacy, ...extension].map(({ schema }) => schema);
+  writeModule(output, 'validators', values, ['MarkdownParseResult', 'ResumeImportTask'], banner);
+  writeModule(output, 'relaxed-ResumeImportTask', values.map(relaxDraftSchema), ['ResumeImportTask'], banner);
+}

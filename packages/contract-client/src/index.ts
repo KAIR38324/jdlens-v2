@@ -41,3 +41,5 @@ export type { ConsumeEventStreamOptions, StreamCallbacks, StreamEventWire } from
 export { SCHEMA_TITLES, assertValid, getFrozenSchema, getValidator, validateSchema, validateRelaxedWizardDraft, validateRelaxedImportTask } from "./validator.js";
 export type { SchemaValidationResult } from "./validator.js";
 export { CURRENT_CONTRACT_VERSION, CURRENT_SCHEMA_TITLES, assertCurrentValid, getCurrentFrozenSchema, getCurrentValidator, validateCurrentSchema, validateVersionedSchema } from "./validator.js";
+export { validateLocalImportTask, validateMarkdownParseResult } from './markdown.js';
+export type { MarkdownParseResult, ResumeImportTask, ImportSourceResult } from './markdown.js';
