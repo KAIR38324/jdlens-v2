@@ -1,5 +1,13 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 当前完成：Markdown 整篇导入（2026-10-24）
+
+**PASS / REVIEWED / LOCAL TEST READY。** 已支持.md/.markdown，本机UTF8完整单块读取，最多20000码点/10MB，超限明确拒绝不截断；直接一次API04按中英MD场景填写母版。标题/表格列/列表归属、各类经历、校园论文、日期精度/数字关系、缺项与原文引用均有专用规则；原文/人工归类/恢复/取消/确认建档保留。CCR14仅本地契约增量，冻结2.0/2.1既有发行物及HTTP不改。详[本轮有限验收](MARKDOWN-IMPORT-LOCAL-REVIEW.md)。
+
+最终候选025b4fb（44文件）独立去重47项、4额外正负控、0 C/I/M，报告SHA4f36140e…；主持全文核报告/测具与44源码SHA，合后逐字相同。业务merge1d7ca572，主线/普通快照来源2a71207d421ad1be0ce6b8254a2137564b25e794。候选及主线完整check native0/330.493s和92.851s，API197/Web726/client74/desktop57；主线直接28绿、普通生产Chromium核心MD2绿，新MD合成AI浏览器3绿及旧6绿保持原范围。首两次根门禁并发时限红、两次合成流缺字段红均完整保留；专用子入口及client两worker控制后精确gate才绿，原断言/时限未变。独立审查STOP，不重开旧DNS/PDF/UI审查。
+
+普通本地测试版已正常更新并显示：PID40624（后续先核身份）、ready/visible=true、updates=false、标题含本地测试版2a71207d；stage实际双语scene解析/编译模块/新UI chunk核来源，11个普通desktop JS字节等于前入口，原guard/DNS身份不变。沿用同profile不重seed，正式profile289文件/32522805B、SHA7a789f30…前后不变。用户从“导入文件”选择MD→开始解析→校对确认即可；本轮无真实付费AI/CU/个人MD外发/安装包/OSS/推送发布，不宣称实际模型准确率。以下“正在处理”是已闭执行经过。
+
 ## 正在处理：Markdown 整篇导入（2026-10-24）
 
 用户新增MD导入及分场景Prompt要求；恢复main adedbb3 clean、81树仅原3历史dirty，contracts仍a289。新第82树C:/Users/KAIR/.codex/worktrees/markdown-import/JDLENS-V2 / codex/markdown-import / 起点adedbb3，root独占实现，main仅运营。原UI批次已闭，不重跑旧评审。设计/计划见../plans/2026-10-24-markdown-import.md；CCR14 MARKDOWN-IMPORT-CCR14.md批准本地契约扩展，冻结2.0/2.1发行字节不改。普通MD本机UTF8单块完整读取，最多20000码点，超限明确拒绝、不拆碎或截断；一次API04按MD场景提取，原文/证据/恢复/人工归类/确认建档不变。不用CU、真实付费AI、推送/发布/安装/OSS，继续更新同一独立本地测试资料。
