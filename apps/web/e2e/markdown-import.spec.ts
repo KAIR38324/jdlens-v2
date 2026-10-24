@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { seedAiProvider } from './helpers';
+import { validateSchema } from '@jdlens/contract-client';
 
 const raw = '# 林示例 😀\r\n\r\n## 教育\r\n| 学校 | 专业 |\r\n|---|---|\r\n| 示例大学 | 软件 |\r\n\r\n## 技能\r\n- Python\r\n\r\n<img src="https://example.invalid/md-no-fetch">';
 async function choose(page: Page, text = raw) {
@@ -29,9 +30,10 @@ test('whole MD uses one API04 request, no API03/remote-image fetch, and confirms
     expect(body.input.blocks).toHaveLength(1); expect(body.input.blocks[0]!.text).toBe(raw); expect(body.input.blocks[0]!.styleHints).toEqual(['source:markdown']);
     const id = body.input.blocks[0]!.blockId;
     const entry = (title: string) => ({ itemId: randomUUID(), title, subtitle: '', startDate: null, endDate: null, current: false, bullets: [], keywords: [], details: {} });
-    const data = { draft: { basics: { fullName: '林示例' }, work: [], projects: [], education: [entry('示例大学')], skills: [entry('Python')] }, fieldEvidence: [{ entityType: 'sourceText', entityId: id, itemId: id, fieldPath: '/basics/fullName', quote: '林示例' }], confidence: 0.9, warnings: [], unclassifiedFragments: [] };
+    const data = { draft: { basics: { fullName: '林示例', summary: '' }, work: [], projects: [], education: [entry('示例大学')], skills: [entry('Python')] }, fieldEvidence: [{ entityType: 'sourceText', entityId: id, itemId: id, fieldPath: '/basics/fullName', quote: '林示例' }], confidence: 0.9, warnings: [], unclassifiedFragments: [] };
     const base = { requestId: route.request().headers()['x-request-id'], capability: 'API-04', timestamp: new Date().toISOString() };
     const events = [{ ...base, eventId: randomUUID(), sequence: 0, type: 'started' }, { ...base, eventId: randomUUID(), sequence: 1, type: 'completed', data, provider: 'custom', model: 'synthetic', promptVersion: '2.0.0-prompt.1+markdown.1' }];
+    for (const event of events) expect(validateSchema('API04StreamEvent', event)).toMatchObject({ valid: true });
     await route.fulfill({ status: 200, headers: { 'Content-Type': 'text/event-stream', 'X-Contract-Version': '2.0.0', 'X-Request-Id': base.requestId!, 'Access-Control-Allow-Origin': 'http://127.0.0.1:3100', 'Access-Control-Expose-Headers': 'X-Contract-Version, X-Request-Id' }, body: events.map(event => `id: ${event.eventId}\nevent: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join('') });
   });
   await page.goto('/app/resumes/import'); await seedAiProvider(page); await page.reload();
