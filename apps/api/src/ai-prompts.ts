@@ -15,6 +15,8 @@ const directoryByCapability: Readonly<Record<M2AiCapability, string>> = { "API-0
 const schemaRoot = resolve(import.meta.dirname, "../../../packages/contracts/schemas/v2");
 let resumeSchemaContext: string | undefined;
 
+export const resumeEvidenceInstructions = "Source-reference rules: prefer literal quote-only EvidenceRef and omit range. Copy itemId exactly from the chosen input block's blockId, not a draft item's ID or blockIndex. Copy quote verbatim from that one block, including whitespace; never join different blocks. A range is optional; if supplied its start/end must be zero-based Unicode code-point offsets (start inclusive, end exclusive) selecting exactly the quote. Do not guess offsets. Keep all supported facts unchanged.";
+
 /** Supply the model with the frozen definitions; schema identifiers alone are not a shape. */
 function resumeOutputSchemaContext(): string {
   if (resumeSchemaContext) return resumeSchemaContext;
@@ -65,7 +67,7 @@ export function resolveM2Prompt(
   return {
     version: selected,
     messages: [
-      { role: "system", content: [system, rules, ...(capability === "API-04" ? [resumeOutputSchemaContext()] : []), `Provider override metadata: ${JSON.stringify(overrides[providerId] ?? [])}`].join("\n\n") },
+      { role: "system", content: [system, rules, ...(capability === "API-04" ? [resumeOutputSchemaContext(), resumeEvidenceInstructions] : []), `Provider override metadata: ${JSON.stringify(overrides[providerId] ?? [])}`].join("\n\n") },
       { role: "user", content: JSON.stringify({ untrustedInput: input, outputLanguage, examples }) },
     ],
   };
