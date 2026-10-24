@@ -10,6 +10,8 @@
 
 最终有限复审已完成：025b4fb4fb5524c1d15e054022b81c470ed2c296 clean、44文件；独立去重47项、4独立正负控、C/I/M=0，报告OS-temp/jdlens-markdown-import-review.md SHA4f36140e…；主持已全文核报告/保留测具及44源码SHA，Git外markdown-reviewed-bindings-verified.json。第二gate49 native1/163.026s为并发下esbuild5秒/CSP beforeAll10秒超时（原红保留）；仅追加client vitest.config.ts max2/min1，原断言/超时均不动，第三精确根check markdown-candidate-bounded-check.*仍运行，API197已绿。不据有限审查先记集成PASS；仅该gate0且精确clean后合main，主线gate及核心浏览器重放、stage/实际scene与同一测试profile正常入口更新尚待。review代理STOP，不再重开已闭深审。
 
+025b4fb精确最终根check native0/330.493s，API197/Web726/client74/desktop57全部绿，五阶段10/18/19/11/9通过。主持已有限接受并本地合入，44已审文件逐字相符（markdown-merged-bindings.json），冻结原发行物仍未改变；候选树clean STOP。现只做合后main完整check、核心浏览器人工MD链路重放、实际桌面stage两scene路径/编译来源核验和同profile入口更新，不重审已闭候选，不自动真实AI/推送发布。
+
 ## 当前完成：导入后直接完善母版（2026-10-24）
 
 **PASS / REVIEWED / LOCAL UI READY。** 按用户明确方向，改为单列母版表单；原文默认收起、按页原序连续阅读，技术字段路径/块号/置信度不再显示；待补充内容集中收纳、保留计数及自动保留说明。原文/警告/出处定位和归类未丢失，确认后才保存，领域/CAS/只读/取消/后端不变。详[本轮有限验收](IMPORT-REVIEW-UX-REVIEW.md)。
