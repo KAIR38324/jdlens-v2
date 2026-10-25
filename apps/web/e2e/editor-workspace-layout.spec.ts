@@ -54,6 +54,7 @@ test("real wheel stays in preview and both paper edges stay reachable", async ({
   await page.mouse.wheel(0, 700);
   await page.waitForTimeout(150);
   expect((await coordinates(page)).window).toBe(before.window);
+  const pageCount = await page.locator(".pp-sheets .resume-page").count();
   await page.getByRole("button", { name: "实际大小", exact: true }).click();
   const geometry = await preview.evaluate(el => {
     el.scrollLeft = 0;
@@ -62,6 +63,15 @@ test("real wheel stays in preview and both paper edges stay reachable", async ({
     return { paperLeft: paper.left, viewportLeft: viewport.left };
   });
   expect(geometry.paperLeft).toBeGreaterThanOrEqual(geometry.viewportLeft);
+  for (let step = 0; step < 5; step++) await page.getByRole("button", { name: "放大预览", exact: true }).click();
+  await expect(page.getByLabel("观察缩放")).toHaveText("150%");
+  const edges = await preview.evaluate(el => {
+    el.scrollLeft = 0; const left = el.querySelector(".resume-page")!.getBoundingClientRect().left;
+    el.scrollLeft = el.scrollWidth; const right = el.querySelector(".resume-page")!.getBoundingClientRect().right;
+    const box = el.getBoundingClientRect(); return { left, right, viewportLeft: box.left, viewportRight: box.right };
+  });
+  expect(edges.left).toBeGreaterThanOrEqual(edges.viewportLeft); expect(edges.right).toBeLessThanOrEqual(edges.viewportRight);
+  await expect(page.locator(".pp-sheets .resume-page")).toHaveCount(pageCount);
 });
 
 test("splitter supports real pointer, keyboard, reset, cancellation and UI-only persistence", async ({ page }, info) => {
