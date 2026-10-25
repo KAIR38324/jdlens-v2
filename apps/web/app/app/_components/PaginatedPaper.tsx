@@ -375,7 +375,19 @@ export function PaginatedPaper({
       // 可写容量 = 纸张高度 − 上下页边距（与可见纸张同一 mm 口径）。
       // 不能用 measureHost.clientHeight：它包含页边距，会高估约 2×padV，把内容
       // 排到纸张下缘之外再被 overflow:hidden 裁切（A01 根因）。
-      const capacity = (paper.height - 2 * padVMm) * MM_TO_PX;
+      const columnInsets = Math.max(0, ...units.filter(unit => unit.kind === "columns").map(unit => {
+        const style = getComputedStyle(unit.el);
+        const margin = (parseFloat(style.marginTop) || 0) + (parseFloat(style.marginBottom) || 0);
+        const padding = Math.max(0, ...Array.from(unit.el.children).map(column => {
+          const columnStyle = getComputedStyle(column);
+          return (parseFloat(columnStyle.paddingTop) || 0) + (parseFloat(columnStyle.paddingBottom) || 0);
+        }));
+        return margin + padding;
+      }));
+      // Column flows exclude their grid's margin and column padding. Reserve
+      // that real container space on every page before using the unchanged
+      // pagination allocator, including at 100% observation scale.
+      const capacity = (paper.height - 2 * padVMm) * MM_TO_PX - columnInsets;
       // 退化环境（jsdom 等无法测量）→ 单页承载全部内容，不报错不裁切
       const measurable = units.some((u) => u.height > 0);
       if (!measurable) {

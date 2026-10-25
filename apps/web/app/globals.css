@@ -278,9 +278,6 @@ body {
 .resume-appearance[data-accent-color] article > header { border-color: var(--resume-accent) !important; }
 .resume-appearance[data-accent-color] article h2 > span[aria-hidden="true"] { background-color: var(--resume-accent) !important; }
 .resume-appearance[data-accent-color] article aside h2 { color: #f2f3f5 !important; border-color: #aab0ba !important; }
-/* Styled columns consume only their measured column flows. A grid's external
-   top margin otherwise adds unmeasured space again on each continuation page. */
-.resume-appearance[data-custom-appearance] article > .grid { margin-top: 0 !important; }
 @media print { .rs2-workbench-body { display: block; } .rs2-style-inspector, .rs2-separator { display: none; } }
 .resume-preview-shell { height: calc(100dvh - var(--mobile-nav-height, 48px)); min-height: 0; min-width: 0; }
 .resume-preview-shell > .no-print { flex-shrink: 0; }

@@ -255,6 +255,7 @@ test.describe("RS1 纸张与分页", () => {
     await seedResume(page, { email: null, phone: null });
     await page.goto(`/app/resumes/${RESUME_ID}/preview`);
     await expect(page.locator(".pp-sheets .resume-page")).toHaveCount(1);
+    await page.getByRole("button", { name: "版式检查", exact: true }).click();
     await expect(page.getByText("missing-contact")).toBeVisible();
   });
 
@@ -296,6 +297,7 @@ test.describe("RS1 纸张与分页", () => {
       links: [{ label: "GitHub", url: `https://github.com/${"a".repeat(80)}/repo` }],
     });
     await page.goto(`/app/resumes/${RESUME_ID}/preview`);
+    await page.getByRole("button", { name: "版式检查", exact: true }).click();
     await expect(page.getByText("long-link")).toBeVisible();
     await expect(page.getByRole("button", { name: "导出 PDF" })).toBeEnabled();
 
@@ -322,6 +324,9 @@ test.describe("RS1 纸张与分页", () => {
   });
 
   test("缩放只改观察尺寸：实际大小 vs 适宽，纸张布局盒不变", async ({ page }) => {
+    // The wider canvas can now fit a sheet at 100%. Use a genuinely narrow
+    // viewport to keep exercising a non-unit fit transform and physical size.
+    await page.setViewportSize({ width: 768, height: 1024 });
     await seedResume(page, { workCount: 3 });
     await page.goto(`/app/resumes/${RESUME_ID}/preview`);
     await page.getByRole("button", { name: "实际大小" }).click();

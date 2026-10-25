@@ -4,6 +4,7 @@ import { seedMaster } from "./resume-assembly-helper";
 import { rows, exportPdf, pdfText } from "./resume-assembly-helper";
 import type { Resume } from "@jdlens/contract-client/generated";
 import AxeBuilder from "@axe-core/playwright";
+import { writeFile } from "node:fs/promises";
 
 const ID = "ea111111-1111-4111-8111-111111111111";
 test.use({ serviceWorkers: "block" });
@@ -46,6 +47,7 @@ test("real wheel stays in preview and both paper edges stay reachable", async ({
   await page.mouse.wheel(0, 550);
   await page.waitForTimeout(250);
   const after = await coordinates(page);
+  await writeFile(info.outputPath("wheel-coordinates.json"), JSON.stringify({ before, after }, null, 2));
   await info.attach("wheel-observation", { body: JSON.stringify({ before, after }, null, 2), contentType: "application/json" });
   expect(after.preview).toBeGreaterThan(before.preview);
   expect(after.editor).toBe(before.editor);
@@ -132,6 +134,7 @@ test("text selection and explicit hand or blank canvas dragging own only the pre
   expect((await coordinates(page)).preview).toBeGreaterThan(after.preview);
   const beforeLeft = await coordinates(page); await page.locator(".rs2-editor-column").hover(); await page.mouse.wheel(0, 400); await page.waitForTimeout(200);
   const afterLeft = await coordinates(page); expect(afterLeft.editor).toBeGreaterThan(beforeLeft.editor); expect(afterLeft.preview).toBe(beforeLeft.preview); expect(afterLeft.window).toBe(beforeLeft.window);
+  await writeFile(info.outputPath("pan-coordinates.json"), JSON.stringify({ before, after, beforeLeft, afterLeft }, null, 2));
   await info.attach("pan-coordinates", { body: JSON.stringify({ before, after, beforeLeft, afterLeft }), contentType: "application/json" });
 });
 
@@ -174,6 +177,7 @@ test("all fifteen template candidates are zero-write; apply, undo, save and relo
   await page.screenshot({ path: info.outputPath("template-trying.png") });
   await page.getByRole("button", { name: "取消试穿", exact: true }).click();
   expect((await rows<Resume>(page, "resumes"))[0]).toEqual(before);
+  await page.screenshot({ path: info.outputPath("template-cancelled.png") });
   await page.getByRole("button", { name: "关闭样式快捷栏" }).click();
   await expect(page.locator(".pp-sheets .resume-page")).toHaveCount(pages);
   await page.getByRole("button", { name: "模板", exact: true }).click();
@@ -204,6 +208,7 @@ for (const [template, paper] of [["墨线 ATS", "A4"], ["技档清单", "Letter"
   await page.getByRole("combobox", { name: "预览密度", exact: true }).selectOption("standard");
   await expect.poll(() => page.locator(".pp-sheets .resume-page").first().evaluate(el => parseFloat(getComputedStyle(el).paddingTop))).toBeCloseTo(68.03, 1);
   await expect(page.locator(".pp-sheets h1").first()).toHaveCSS("color", "rgb(36, 72, 156)");
+  await page.screenshot({ path: info.outputPath("style-inspector-open.png") });
   await page.getByRole("button", { name: "应用样式", exact: true }).click(); await expect(page.locator(".rs2-save-state")).toHaveText("已保存");
   const stored = (await rows<Resume>(page, "resumes"))[0]!; expect(stored.content).toEqual(before.content); expect(stored.meta.revision).toBe(before.meta.revision + 1);
   await page.getByRole("button", { name: "关闭样式快捷栏" }).click();
