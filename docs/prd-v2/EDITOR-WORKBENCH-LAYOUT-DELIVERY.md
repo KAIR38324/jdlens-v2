@@ -54,7 +54,7 @@
 | RS2 排序/抽屉回归 | 先前来源 **5/5**；`browser-candidate-e2e.log` 中对应五项。之后 EditorWorkbench/排序实现未变，只补纸张测量适配；不冒称这五项在最终来源重跑 |
 | 普通 production 构建补验 | **3/3**：实际两标签 CAS、原生 IDB put 失败/重试、保存样式后的真实 Letter PDF；`browser-ordinary-production.log/.exit` |
 | 新样式/字体恢复与原分页/PDF 定向单元 | 26 项通过；`spacing-unit.log/.exit`；字体就绪先红后绿、无纸页来源拒绝导出均有独立原件 |
-| diff 与边界 | `git diff --check` 0；23 源码/测试/实施文档路径，追加本报告后 24 路径；禁区零改动 |
+| diff 与边界 | `git diff --check` 0；24 源码/测试/实施文档路径，追加本报告后 25 路径；禁区零改动 |
 
 根门禁五阶段成功数为 10/18/19/11/9，缓存数为 9/16/18/11/9。Web 测试实际运行 733 项；其余相同输入存在缓存复用，不称“零缓存全仓重测”。
 
