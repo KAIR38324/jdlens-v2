@@ -26,24 +26,32 @@ for (const surface of surfaces) test(`accent remains readable on ${surface.templ
   await seedMaster(page, master);
   await page.goto(`/app/resumes/${master.meta.id}/preview`);
   const heading = page.locator(`.pp-sheets .resume-page ${surface.selector}`).first();
-  await expect(heading).toHaveCSS("color", surface.foreground);
-  const observation = await heading.evaluate(el => {
-    const rgb = (value: string) => value.match(/[\d.]+/g)!.slice(0, 3).map(Number);
-    let ancestor: Element | null = el;
-    let background = "rgb(255, 255, 255)";
-    while (ancestor) {
-      const color = getComputedStyle(ancestor).backgroundColor;
-      if (color !== "rgba(0, 0, 0, 0)" && color !== "transparent") { background = color; break; }
-      ancestor = ancestor.parentElement;
-    }
-    const foreground = getComputedStyle(el).color;
-    const luminance = (value: string) => rgb(value).map(channel => {
-      const s = channel / 255;
-      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-    }).reduce((sum, channel, i) => sum + channel * [0.2126, 0.7152, 0.0722][i]!, 0);
-    const a = luminance(foreground), b = luminance(background);
-    return { text: el.textContent, foreground, background, contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
-  });
+  const captured: { current: { text: string | null; foreground: string; background: string; contrast: number } | null } = { current: null };
+  // Pagination can replace a sheet after fonts/density settle. Read the colors
+  // atomically from a connected heading rather than retaining a detached node.
+  await expect.poll(async () => {
+    captured.current = await heading.evaluate(el => {
+      if (!el.isConnected) return null;
+      const rgb = (value: string) => value.match(/[\d.]+/g)!.slice(0, 3).map(Number);
+      let ancestor: Element | null = el;
+      let background = "rgb(255, 255, 255)";
+      while (ancestor) {
+        const color = getComputedStyle(ancestor).backgroundColor;
+        if (color !== "rgba(0, 0, 0, 0)" && color !== "transparent") { background = color; break; }
+        ancestor = ancestor.parentElement;
+      }
+      const foreground = getComputedStyle(el).color;
+      const luminance = (value: string) => rgb(value).map(channel => {
+        const s = channel / 255;
+        return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      }).reduce((sum, channel, i) => sum + channel * [0.2126, 0.7152, 0.0722][i]!, 0);
+      const a = luminance(foreground), b = luminance(background);
+      return { text: el.textContent, foreground, background, contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
+    });
+    return captured.current?.foreground;
+  }).toBe(surface.foreground);
+  const observation = captured.current;
+  if (!observation) throw new Error("No connected paper heading was observed");
   await writeFile(info.outputPath("surface-observation.json"), JSON.stringify(observation, null, 2));
   expect(observation.contrast).toBeGreaterThanOrEqual(4.5);
   await page.screenshot({ path: info.outputPath("readable-surface.png") });
