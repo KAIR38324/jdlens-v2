@@ -4,7 +4,7 @@
 
 **CANDIDATE RECEIVED / REVIEW IN PROGRESS。** 用户交回EDITOR-WORKBENCH-LAYOUT-DELIVERY.md，原/root继续主持；候选codex/editor-workbench-layout@28e93941b5a7479256291cfba9d312280f3ba5a6 clean，base6ba658d，25路径/1183增65删；作者实际受测代码90d1e3e，后两提交仅报告。main仍6ba658d clean，83树仅原3历史dirty，contracts6ab133c未改。交接中的“未创建/未实现”已被本节实态覆盖。
 
-root新增第84只读复审树 C:/Users/KAIR/.codex/worktrees/editor-workbench-layout-review/JDLENS-V2 / codex/review-editor-workbench-layout / 28e9394；不修改作者树。root审布局、滚动、试穿和数据边界；requesting-code-review技能触发一个有限独立字体/分页/PDF复核（editor_style_review，只读；报告OS-temp/jdlens-editor-style-review），不重开旧审查。正在核diff、作者原件及独立正负控，尚未PASS/合并/更新普通测试入口。继续不用CU/真实AI/个人资料，不推送发布。恢复快照Git外editor-review-recovery-20261026.json。
+root新增第84复审树 C:/Users/KAIR/.codex/worktrees/editor-workbench-layout-review/JDLENS-V2 / codex/review-editor-workbench-layout / 28e9394；不修改作者树。root审布局、滚动、试穿和数据边界；requesting-code-review技能触发一个有限独立字体/分页/PDF复核（editor_style_review，只读；报告OS-temp/jdlens-editor-style-review），不重开旧审查。候选完整check native0/79.630s（等输入缓存已披露）、直接Web20绿、主持普通生产Edge四组独立行为验证通过，零AI请求。独立初审0 C/1 I/0 M：I01全局accent/aside规则使作品辑姓名同色隐形、浅色侧栏标题近白；真实DOM及PDF红保留。报告SHA231e9eeb…。root现独占本人复审树，仅修I01颜色表面识别并添加有限回归，独立代理之后只复核该项；原作者树clean不动。尚未PASS/合并/更新普通测试入口。继续不用CU/真实AI/个人资料，不推送发布。恢复快照Git外editor-review-recovery-resume-20261026.json核84树仍原3历史dirty，main为e359139 clean（本记录提交后以Git为准）。
 
 ## 当前交接：简历编辑工作台结构重构（2026-10-24）
 
