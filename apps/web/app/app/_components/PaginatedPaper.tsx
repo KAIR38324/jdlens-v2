@@ -24,6 +24,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { TemplateBody } from "./ResumePaper";
 import { getTemplate } from "../_lib/templates";
 import type { RenderModel } from "../_lib/render/model";
+import { appearanceAttributes, appearanceStyle } from "../_lib/render/appearance";
+import { usePaperFonts } from "../_lib/render/paper-fonts";
 import {
   DENSITY_SPEC,
   evaluateDensity,
@@ -210,7 +212,7 @@ function cloneSectionCell(unit: MeasuredElUnit, cell: {
 
 export function PaginatedPaper({
   model,
-  densityMode = "auto",
+  densityMode = model.appearance?.density ?? "auto",
   onLayout,
   className = "",
 }: {
@@ -244,13 +246,14 @@ export function PaginatedPaper({
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const paper = PAPER_MM[model.paper];
+  const localFonts = usePaperFonts(model.appearance?.fontFamily === "noto-sans-sc", retryTick);
   const resolvedDensity: Density = densityMode === "auto" ? auto.density : densityMode;
   const spec = DENSITY_SPEC[resolvedDensity];
-  const fontMm = BASE_FONT_MM * spec.fontScale;
-  const padVMm = BASE_PADDING_MM.vertical * spec.paddingScale;
-  const padHMm = BASE_PADDING_MM.horizontal * spec.paddingScale;
+  const fontMm = model.appearance?.fontSize !== undefined ? model.appearance.fontSize * 25.4 / 72 : BASE_FONT_MM * spec.fontScale;
+  const padVMm = model.appearance?.margin ?? BASE_PADDING_MM.vertical * spec.paddingScale;
+  const padHMm = model.appearance?.margin ?? BASE_PADDING_MM.horizontal * spec.paddingScale;
 
-  const sig = `${model.templateId}|${model.paper}|${resolvedDensity}|${JSON.stringify(model)}|${retryTick}|${fontsTick}|${screenTick}`;
+  const sig = `${model.templateId}|${model.paper}|${resolvedDensity}|${JSON.stringify(model)}|${retryTick}|${fontsTick}|${screenTick}|${localFonts.ready}|${localFonts.error}`;
 
   const isPrinting = useCallback(() => {
     // Remember a synchronous media observation even before its change event.
@@ -339,6 +342,12 @@ export function PaginatedPaper({
     const measureHost = measureHostRef.current;
     const sheetsHost = sheetsHostRef.current;
     if (!measureHost || !sheetsHost) return;
+    if (!localFonts.ready) {
+      const message = localFonts.error ?? "正在加载本地字体…";
+      setError(message);
+      onLayout?.({ pageCount: 0, issues: [], lastPageFill: 0, resolvedDensity, error: message });
+      return;
+    }
     try {
       measureHost.style.display = "";
       const article = measureHost.firstElementChild as HTMLElement | null;
@@ -385,7 +394,8 @@ export function PaginatedPaper({
       const sheets: HTMLElement[] = [];
       for (let i = 0; i < sheetCount; i++) {
         const sheet = document.createElement("div");
-        sheet.className = `resume-page bg-white ${className}`;
+        sheet.className = `resume-page resume-appearance bg-white ${className}`;
+        for (const [key, value] of Object.entries(appearanceAttributes(model.appearance))) if (value !== undefined) sheet.setAttribute(key, String(value));
         sheet.dataset.paper = model.paper;
         sheet.dataset.page = String(i + 1);
         sheet.style.cssText = [
@@ -400,6 +410,11 @@ export function PaginatedPaper({
           "display: flex",
           "flex-direction: column",
         ].join(";");
+        const styles = appearanceStyle(model.appearance);
+        for (const [key, value] of Object.entries(styles)) {
+          if (key.startsWith("--")) sheet.style.setProperty(key, String(value));
+          else if (key === "fontFamily") sheet.style.fontFamily = String(value);
+        }
         sheets.push(sheet);
       }
 
@@ -527,7 +542,8 @@ export function PaginatedPaper({
       {/* 隐藏测量容器：key 变化时 React 重挂全新模板树 */}
       <div
         ref={measureHostRef}
-        className="pp-measure"
+        className="pp-measure resume-appearance"
+        {...appearanceAttributes(model.appearance)}
         aria-hidden="true"
         style={{
           width: `${paper.width}mm`,
@@ -543,6 +559,7 @@ export function PaginatedPaper({
           overflow: "hidden",
           visibility: "hidden",
           pointerEvents: "none",
+          ...appearanceStyle(model.appearance),
         }}
       >
         {measuredSig === sig ? null : <TemplateBody key={sig} model={model} />}
@@ -550,7 +567,7 @@ export function PaginatedPaper({
 
       {error ? (
         <div className="flex flex-col items-center gap-3 rounded-[var(--radius)] border border-hairline bg-surface px-6 py-10 text-center" role="alert">
-          <p className="text-sm font-semibold">预览渲染失败</p>
+          <p className="text-sm font-semibold">{!localFonts.ready && !localFonts.error ? "正在加载本地字体" : "预览渲染失败"}</p>
           <p className="max-w-xs text-xs text-ink-soft">
             {error}。你的编辑内容未受影响，可重试渲染。
           </p>
@@ -558,9 +575,8 @@ export function PaginatedPaper({
             重试渲染
           </button>
         </div>
-      ) : (
-        <div ref={sheetsHostRef} className="pp-sheets flex flex-col items-center gap-6" />
-      )}
+      ) : null}
+      <div ref={sheetsHostRef} hidden={!!error} style={{ display: error ? "none" : undefined }} className="pp-sheets flex flex-col items-center gap-6" />
     </div>
   );
 }

@@ -4,6 +4,7 @@
  */
 
 import type { RenderModel } from "../render/model";
+import { hasCustomAppearance } from "../render/appearance";
 import { renderModelToPdfBytes } from "./engine";
 import { loadPdfFonts, type PdfFontSource } from "./fonts";
 import { capturePreviewPdfLayout, readPreviewPdfLayout, previewLayoutToPdfBytes, type PreviewPdfSource } from "./preview-layout";
@@ -25,6 +26,9 @@ export async function generateResumePdf(
   model: RenderModel,
   options: ExportPdfOptions = {},
 ): Promise<Uint8Array> {
+  if (!options.preview && hasCustomAppearance(model.appearance)) {
+    throw new Error("自定义样式需要当前纸页预览，请在预览页导出 PDF。");
+  }
   const preview = options.preview ? await capturePreviewPdfLayout(model, options.preview) : null;
   let fonts;
   try {

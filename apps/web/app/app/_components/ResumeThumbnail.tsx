@@ -4,6 +4,7 @@ import { Component, type ReactNode } from "react";
 import type { ResumeContent, ResumePresentation } from "@jdlens/contract-client/generated";
 import { buildRenderModel } from "../_lib/render/model";
 import { ResumePaper } from "./ResumePaper";
+import { usePaperFonts } from "../_lib/render/paper-fonts";
 
 /**
  * Real template thumbnail for library cards (F04: 真实缩略预览). Rendering
@@ -14,8 +15,10 @@ export function ResumeThumbnail({
   presentation,
 }: {
   content: ResumeContent;
-  presentation: Pick<ResumePresentation, "templateId" | "paper" | "sectionOrder" | "hiddenSections">;
+  presentation: Pick<ResumePresentation, "templateId" | "paper" | "sectionOrder" | "hiddenSections"> & Partial<Pick<ResumePresentation, "appearance">>;
 }) {
+  const fonts = usePaperFonts(presentation.appearance?.fontFamily === "noto-sans-sc");
+  if (!fonts.ready) return <StructuredSummary content={content} />;
   return (
     <ThumbnailBoundary fallback={<StructuredSummary content={content} />}>
       <ResumePaper model={buildRenderModel(content, presentation)} scale={0.24} />

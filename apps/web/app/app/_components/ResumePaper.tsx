@@ -5,6 +5,7 @@ import {
   resolveTemplateId,
 } from "../_lib/templates";
 import type { RenderModel } from "../_lib/render/model";
+import { appearanceAttributes, appearanceStyle } from "../_lib/render/appearance";
 
 /** Warn once per unknown id instead of on every render. */
 const warnedUnknownTemplates = new Set<string>();
@@ -69,14 +70,16 @@ export function ResumePaper({
   const paper = PAPER_MM[model.paper];
   const inner = (
     <div
-      className={`resume-page bg-white ${className}`}
+      className={`resume-page resume-appearance bg-white ${className}`}
+      {...appearanceAttributes(model.appearance)}
       data-paper={model.paper}
       style={{
         width: `${paper.width}mm`,
         ...(mode === "page" ? { height: `${paper.height}mm`, overflow: "hidden" } : {}),
-        padding: "14mm 16mm",
-        fontSize: "3.4mm",
+        padding: model.appearance?.margin !== undefined ? `${model.appearance.margin}mm` : "14mm 16mm",
+        fontSize: model.appearance?.fontSize !== undefined ? `${model.appearance.fontSize}pt` : "3.4mm",
         boxSizing: "border-box",
+        ...appearanceStyle(model.appearance),
       }}
     >
       <TemplateBody model={model} />
