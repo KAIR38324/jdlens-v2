@@ -1,10 +1,10 @@
 # JDLens V2 集成状态（当前运营快照）
 
-## 当前复审：编辑工作台候选已交回（2026-10-26）
+## 当前集成：编辑工作台已本地合入（2026-10-26）
 
-**PASS / REVIEWED / LOCAL MERGE NEXT。** 用户交回作者候选28e9394；独立首审I01主题色隐形已由root本人复审树04beb185修复，有限同项复核0 C/I/M、五表面/五实际PDF绿，初审红完整保留。最终clean候选28路径/1242增67删，完整根check native0/222.622s（Web733本轮实跑，其余等输入缓存披露），主生产5表面+2PDF绿、主持4组写入/滚动边界及直接20绿。详[有限集成复审](EDITOR-WORKBENCH-LAYOUT-INTEGRATION-REVIEW.md)。主持全文核报告/测具/28源SHA，冻结contracts6ab133c及其他禁区零改动。现在仅合main→主线门禁/核心浏览器→同profile普通测试入口；不扩新审、不推送/发布。交接中的“未创建/未实现”已被本节实态覆盖。
+**PASS / REVIEWED / MERGED / MAIN VERIFICATION。** 用户交回作者候选28e9394；独立首审I01主题色隐形已由root本人复审树04beb185修复，有限同项复核0 C/I/M、五表面/五实际PDF绿，初审红完整保留。最终clean候选28路径/1242增67删，完整根check native0/222.622s（Web733本轮实跑，其余等输入缓存披露），主生产5表面+2PDF绿、主持4组写入/滚动边界及直接20绿。详[有限集成复审](EDITOR-WORKBENCH-LAYOUT-INTEGRATION-REVIEW.md)。主持全文核报告/测具/28源SHA，冻结contracts6ab133c及其他禁区零改动。已本地合入8b81dec106b3e1f1162351573f9334d95d2c0d24，正在主线门禁/核心浏览器，之后同profile普通测试入口；不扩新审、不推送/发布。交接中的“未创建/未实现”已被本节实态覆盖。
 
-root新增第84复审树 C:/Users/KAIR/.codex/worktrees/editor-workbench-layout-review/JDLENS-V2 / codex/review-editor-workbench-layout / 28e9394；不修改作者树。root审布局、滚动、试穿和数据边界；requesting-code-review技能触发一个有限独立字体/分页/PDF复核（editor_style_review，只读；报告OS-temp/jdlens-editor-style-review），不重开旧审查。候选完整check native0/79.630s（等输入缓存已披露）、直接Web20绿、主持普通生产Edge四组独立行为验证通过，零AI请求。独立初审0 C/1 I/0 M：I01全局accent/aside规则使作品辑姓名同色隐形、浅色侧栏标题近白；真实DOM及PDF红保留。报告SHA231e9eeb…。root现独占本人复审树，仅修I01颜色表面识别并添加有限回归，独立代理之后只复核该项；原作者树clean不动。尚未PASS/合并/更新普通测试入口。继续不用CU/真实AI/个人资料，不推送发布。恢复快照Git外editor-review-recovery-resume-20261026.json核84树仍原3历史dirty，main为e359139 clean（本记录提交后以Git为准）。
+责任与首审经过：第84树 C:/Users/KAIR/.codex/worktrees/editor-workbench-layout-review/JDLENS-V2 / codex/review-editor-workbench-layout / 最终04beb185，root独占修复，现clean STOP；作者树28e9394 clean不动。独立代理只读初审及同项跟进完成STOP，报告SHA231e9eeb…/cec48ca0…。首审原候选check79.630s、4组Edge和直接20绿保持原范围。恢复快照Git外editor-review-recovery-resume-20261026.json核84树仍原3历史dirty；普通快照仍2a71207d，尚未更新，不把源码合入称已更新应用。继续不用CU/真实AI/个人资料，不推送发布。
 
 ## 当前交接：简历编辑工作台结构重构（2026-10-24）
 
