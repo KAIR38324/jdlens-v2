@@ -4,7 +4,7 @@
 
 **PASS / REVIEWED / MERGED / MAIN VERIFICATION。** 用户交回作者候选28e9394；独立首审I01主题色隐形已由root本人复审树04beb185修复，有限同项复核0 C/I/M、五表面/五实际PDF绿，初审红完整保留。最终clean候选28路径/1242增67删，完整根check native0/222.622s（Web733本轮实跑，其余等输入缓存披露），主生产5表面+2PDF绿、主持4组写入/滚动边界及直接20绿。详[有限集成复审](EDITOR-WORKBENCH-LAYOUT-INTEGRATION-REVIEW.md)。主持全文核报告/测具/28源SHA，冻结contracts6ab133c及其他禁区零改动。已本地合入8b81dec106b3e1f1162351573f9334d95d2c0d24，正在主线门禁/核心浏览器，之后同profile普通测试入口；不扩新审、不推送/发布。交接中的“未创建/未实现”已被本节实态覆盖。
 
-责任与首审经过：第84树 C:/Users/KAIR/.codex/worktrees/editor-workbench-layout-review/JDLENS-V2 / codex/review-editor-workbench-layout / 最终04beb185，root独占修复，现clean STOP；作者树28e9394 clean不动。独立代理只读初审及同项跟进完成STOP，报告SHA231e9eeb…/cec48ca0…。首审原候选check79.630s、4组Edge和直接20绿保持原范围。恢复快照Git外editor-review-recovery-resume-20261026.json核84树仍原3历史dirty；普通快照仍2a71207d，尚未更新，不把源码合入称已更新应用。继续不用CU/真实AI/个人资料，不推送发布。
+责任与首审经过：第84树 C:/Users/KAIR/.codex/worktrees/editor-workbench-layout-review/JDLENS-V2 / codex/review-editor-workbench-layout / 最终04beb185，root独占修复，现clean STOP；作者树28e9394 clean不动。独立代理只读初审及同项跟进完成STOP，报告SHA231e9eeb…/cec48ca0…。首审原候选check79.630s、4组Edge和直接20绿保持原范围。恢复快照Git外editor-review-recovery-resume-20261026.json核84树仍原3历史dirty；main99ff7ce完整check native0/97.917s，28源合后逐字相同。生产关键浏览器9/9绿/30.2s；首6绿3红为测具读到分页替换后的脱离节点，test-only修为原子连接节点读取（原5秒/业务断言不变），产品不动，原红保留。正做该最终test提交后精确根门禁；stage native0/4911文件/0links。普通快照仍2a71207d，尚未更新，不把源码合入称已更新应用。继续不用CU/真实AI/个人资料，不推送发布。
 
 ## 当前交接：简历编辑工作台结构重构（2026-10-24）
 
