@@ -24,6 +24,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { TemplateBody } from "./ResumePaper";
 import { getTemplate } from "../_lib/templates";
 import type { RenderModel } from "../_lib/render/model";
+import { appearanceAttributes, appearanceStyle } from "../_lib/render/appearance";
+import { usePaperFonts } from "../_lib/render/paper-fonts";
 import {
   DENSITY_SPEC,
   evaluateDensity,
@@ -82,6 +84,19 @@ function marginBox(el: HTMLElement): number {
 }
 
 function measureSection(el: HTMLElement, id: string): MeasuredElUnit {
+  if (el.closest('[data-custom-appearance="true"]')) {
+    // Formal section spacing must also exist on partial page clones. Keeping
+    // it inside the section's measured header prevents an all-entry slice
+    // from leaving an empty continuation heading for its external margin.
+    const style = getComputedStyle(el);
+    const top = parseFloat(style.marginTop) || 0;
+    const bottom = parseFloat(style.marginBottom) || 0;
+    el.style.setProperty("padding-top", `${(parseFloat(style.paddingTop) || 0) + top}px`, "important");
+    el.style.setProperty("padding-bottom", `${(parseFloat(style.paddingBottom) || 0) + bottom}px`, "important");
+    el.style.setProperty("margin-top", "0px", "important");
+    el.style.setProperty("margin-bottom", "0px", "important");
+    el.dataset.measuredSpacing = "true";
+  }
   const list = el.querySelector(":scope > ol") as HTMLElement | null;
   const items = list ? Array.from(list.querySelectorAll(":scope > li")) : [];
   if (items.length === 0 || !list) {
@@ -184,7 +199,7 @@ function cloneSectionCell(unit: MeasuredElUnit, cell: {
     return el.cloneNode(true) as HTMLElement;
   }
 
-  const wrap = document.createElement("div");
+  const wrap = el.dataset.measuredSpacing === "true" ? el.cloneNode(false) as HTMLElement : document.createElement("div");
   const headerEls = Array.from(el.children).filter((c) => c !== list);
 
   // 标题：续页加「（续）」角标
@@ -210,7 +225,7 @@ function cloneSectionCell(unit: MeasuredElUnit, cell: {
 
 export function PaginatedPaper({
   model,
-  densityMode = "auto",
+  densityMode = model.appearance?.density ?? "auto",
   onLayout,
   className = "",
 }: {
@@ -244,13 +259,14 @@ export function PaginatedPaper({
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const paper = PAPER_MM[model.paper];
+  const localFonts = usePaperFonts(model.appearance?.fontFamily === "noto-sans-sc", retryTick);
   const resolvedDensity: Density = densityMode === "auto" ? auto.density : densityMode;
   const spec = DENSITY_SPEC[resolvedDensity];
-  const fontMm = BASE_FONT_MM * spec.fontScale;
-  const padVMm = BASE_PADDING_MM.vertical * spec.paddingScale;
-  const padHMm = BASE_PADDING_MM.horizontal * spec.paddingScale;
+  const fontMm = model.appearance?.fontSize !== undefined ? model.appearance.fontSize * 25.4 / 72 : BASE_FONT_MM * spec.fontScale;
+  const padVMm = model.appearance?.margin ?? BASE_PADDING_MM.vertical * spec.paddingScale;
+  const padHMm = model.appearance?.margin ?? BASE_PADDING_MM.horizontal * spec.paddingScale;
 
-  const sig = `${model.templateId}|${model.paper}|${resolvedDensity}|${JSON.stringify(model)}|${retryTick}|${fontsTick}|${screenTick}`;
+  const sig = `${model.templateId}|${model.paper}|${resolvedDensity}|${JSON.stringify(model)}|${retryTick}|${fontsTick}|${screenTick}|${localFonts.ready}|${localFonts.error}`;
 
   const isPrinting = useCallback(() => {
     // Remember a synchronous media observation even before its change event.
@@ -339,6 +355,12 @@ export function PaginatedPaper({
     const measureHost = measureHostRef.current;
     const sheetsHost = sheetsHostRef.current;
     if (!measureHost || !sheetsHost) return;
+    if (!localFonts.ready) {
+      const message = localFonts.error ?? "正在加载本地字体…";
+      setError(message);
+      onLayout?.({ pageCount: 0, issues: [], lastPageFill: 0, resolvedDensity, error: message });
+      return;
+    }
     try {
       measureHost.style.display = "";
       const article = measureHost.firstElementChild as HTMLElement | null;
@@ -353,7 +375,19 @@ export function PaginatedPaper({
       // 可写容量 = 纸张高度 − 上下页边距（与可见纸张同一 mm 口径）。
       // 不能用 measureHost.clientHeight：它包含页边距，会高估约 2×padV，把内容
       // 排到纸张下缘之外再被 overflow:hidden 裁切（A01 根因）。
-      const capacity = (paper.height - 2 * padVMm) * MM_TO_PX;
+      const columnInsets = Math.max(0, ...units.filter(unit => unit.kind === "columns").map(unit => {
+        const style = getComputedStyle(unit.el);
+        const margin = (parseFloat(style.marginTop) || 0) + (parseFloat(style.marginBottom) || 0);
+        const padding = Math.max(0, ...Array.from(unit.el.children).map(column => {
+          const columnStyle = getComputedStyle(column);
+          return (parseFloat(columnStyle.paddingTop) || 0) + (parseFloat(columnStyle.paddingBottom) || 0);
+        }));
+        return margin + padding;
+      }));
+      // Column flows exclude their grid's margin and column padding. Reserve
+      // that real container space on every page before using the unchanged
+      // pagination allocator, including at 100% observation scale.
+      const capacity = (paper.height - 2 * padVMm) * MM_TO_PX - columnInsets;
       // 退化环境（jsdom 等无法测量）→ 单页承载全部内容，不报错不裁切
       const measurable = units.some((u) => u.height > 0);
       if (!measurable) {
@@ -385,7 +419,8 @@ export function PaginatedPaper({
       const sheets: HTMLElement[] = [];
       for (let i = 0; i < sheetCount; i++) {
         const sheet = document.createElement("div");
-        sheet.className = `resume-page bg-white ${className}`;
+        sheet.className = `resume-page resume-appearance bg-white ${className}`;
+        for (const [key, value] of Object.entries(appearanceAttributes(model.appearance))) if (value !== undefined) sheet.setAttribute(key, String(value));
         sheet.dataset.paper = model.paper;
         sheet.dataset.page = String(i + 1);
         sheet.style.cssText = [
@@ -400,6 +435,11 @@ export function PaginatedPaper({
           "display: flex",
           "flex-direction: column",
         ].join(";");
+        const styles = appearanceStyle(model.appearance);
+        for (const [key, value] of Object.entries(styles)) {
+          if (key.startsWith("--")) sheet.style.setProperty(key, String(value));
+          else if (key === "fontFamily") sheet.style.fontFamily = String(value);
+        }
         sheets.push(sheet);
       }
 
@@ -527,7 +567,8 @@ export function PaginatedPaper({
       {/* 隐藏测量容器：key 变化时 React 重挂全新模板树 */}
       <div
         ref={measureHostRef}
-        className="pp-measure"
+        className="pp-measure resume-appearance"
+        {...appearanceAttributes(model.appearance)}
         aria-hidden="true"
         style={{
           width: `${paper.width}mm`,
@@ -543,6 +584,7 @@ export function PaginatedPaper({
           overflow: "hidden",
           visibility: "hidden",
           pointerEvents: "none",
+          ...appearanceStyle(model.appearance),
         }}
       >
         {measuredSig === sig ? null : <TemplateBody key={sig} model={model} />}
@@ -550,7 +592,7 @@ export function PaginatedPaper({
 
       {error ? (
         <div className="flex flex-col items-center gap-3 rounded-[var(--radius)] border border-hairline bg-surface px-6 py-10 text-center" role="alert">
-          <p className="text-sm font-semibold">预览渲染失败</p>
+          <p className="text-sm font-semibold">{!localFonts.ready && !localFonts.error ? "正在加载本地字体" : "预览渲染失败"}</p>
           <p className="max-w-xs text-xs text-ink-soft">
             {error}。你的编辑内容未受影响，可重试渲染。
           </p>
@@ -558,9 +600,8 @@ export function PaginatedPaper({
             重试渲染
           </button>
         </div>
-      ) : (
-        <div ref={sheetsHostRef} className="pp-sheets flex flex-col items-center gap-6" />
-      )}
+      ) : null}
+      <div ref={sheetsHostRef} hidden={!!error} style={{ display: error ? "none" : undefined }} className="pp-sheets flex flex-col items-center gap-6" />
     </div>
   );
 }

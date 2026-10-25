@@ -16,7 +16,7 @@ const PAPER_WIDTH_MM = { A4: 210, Letter: 215.9 } as const;
 export function ZoomedSheets({
   model,
   scale,
-  densityMode = "auto",
+  densityMode = model.appearance?.density ?? "auto",
   measurementScale,
   onLayout,
   className = "",

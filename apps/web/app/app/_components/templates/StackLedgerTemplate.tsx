@@ -40,7 +40,7 @@ export function StackLedgerTemplate({ model }: { model: RenderModel }) {
 
       <div className="mt-[0.7em] grid flex-1 grid-cols-[31%_1fr] gap-[1.2em]">
         {/* 左栏：深色墨底 rail（灰度 = 深灰底） */}
-        <aside className="bg-[#22262c] px-[0.9em] py-[0.8em] text-[#f2f3f5]">
+        <aside data-resume-surface="dark" className="bg-[#22262c] px-[0.9em] py-[0.8em] text-[#f2f3f5]">
           {model.summary ? (
             <section aria-label="技术摘要">
               <RailHeading title="技术摘要" />

@@ -10,6 +10,7 @@ import type {
   ResumeContent,
   ResumePresentation,
 } from "@jdlens/contract-client/generated";
+import { normalizeAppearance, type PaperAppearance } from "./appearance";
 
 export interface RenderEntry {
   itemId: string;
@@ -47,6 +48,7 @@ export interface RenderModel {
   facts: RenderFacts;
   paper: "A4" | "Letter";
   templateId: string;
+  appearance?: PaperAppearance;
 }
 
 export interface RenderFacts {
@@ -140,7 +142,7 @@ function sectionTitle(content: ResumeContent, sectionId: string): string {
  */
 export function buildRenderModel(
   content: ResumeContent,
-  presentation: Pick<ResumePresentation, "templateId" | "paper" | "sectionOrder" | "hiddenSections">,
+  presentation: Pick<ResumePresentation, "templateId" | "paper" | "sectionOrder" | "hiddenSections"> & Partial<Pick<ResumePresentation, "appearance">>,
 ): RenderModel {
   const canonical = [
     "work",
@@ -188,5 +190,6 @@ export function buildRenderModel(
     },
     paper: presentation.paper === "Letter" ? "Letter" : "A4",
     templateId: presentation.templateId,
+    ...(presentation.appearance && Object.keys(presentation.appearance).length ? { appearance: normalizeAppearance(presentation.appearance) } : {}),
   };
 }

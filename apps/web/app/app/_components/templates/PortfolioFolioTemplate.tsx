@@ -50,7 +50,7 @@ function DropCap({ text }: { text: string }) {
 export function PortfolioFolioTemplate({ model }: { model: RenderModel }) {
   return (
     <article className="flex h-full flex-col" style={{ color: "#1b1e23" }}>
-      <header className="flex items-center justify-between gap-[1em] bg-[#6b4fa3] px-[1em] py-[0.7em] text-[#ffffff]">
+      <header data-resume-surface="dark" className="flex items-center justify-between gap-[1em] bg-[#6b4fa3] px-[1em] py-[0.7em] text-[#ffffff]">
         <div className="min-w-0">
           <h1 className="text-[1.6em] font-semibold leading-tight tracking-tight">
             {model.fullName || "（未填写姓名）"}

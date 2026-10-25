@@ -25,6 +25,8 @@ import {
 import { type DensityMode, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
 import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
 import { Dialog } from "../../../../_components/Dialog";
+import { normalizeAppearance } from "../../../../_lib/render/appearance";
+import { usePreviewPan } from "../../../../_components/usePreviewPan";
 
 const MM_TO_PX = 96 / 25.4;
 const PAPER_WIDTH_MM = { A4: 210, Letter: 215.9 } as const;
@@ -61,6 +63,8 @@ export function PreviewClient() {
   const [layout, setLayout] = useState<PaperLayoutInfo | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const pan = usePreviewPan(scrollRef);
+  const [checksOpen, setChecksOpen] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const [fitScale, setFitScale] = useState(1);
 
@@ -92,6 +96,7 @@ export function PreviewClient() {
         else {
           assetRef.current = entity;
           setResume(entity.entity);
+          setDensityMode(normalizeAppearance(entity.entity.presentation.appearance).density);
           setLoadState("ready");
         }
       } catch {
@@ -157,10 +162,10 @@ export function PreviewClient() {
   // 适宽：跟随舞台宽度（缩放只改观察尺寸，不改排版与 PDF）。
   useEffect(() => {
     if (zoom !== "fit") return;
-    const stage = stageRef.current;
+    const stage = scrollRef.current;
     if (!stage) return;
     const update = () => {
-      setFitScale(Math.min(1, stage.clientWidth / (PAPER_WIDTH_MM[model?.paper ?? "A4"] * MM_TO_PX)));
+      setFitScale(Math.min(1, Math.max(.1, (stage.clientWidth - 40) / (PAPER_WIDTH_MM[model?.paper ?? "A4"] * MM_TO_PX))));
     };
     update();
     const observer = new ResizeObserver(update);
@@ -169,7 +174,7 @@ export function PreviewClient() {
   }, [zoom, model?.paper]);
 
   const scale = zoom === "fit" ? fitScale : zoom === "actual" ? 1 : zoom;
-  const sheetHeightPx = PAPER_HEIGHT_MM[model?.paper ?? "A4"] * MM_TO_PX * scale + SHEET_GAP_PX;
+  const sheetHeightPx = (PAPER_HEIGHT_MM[model?.paper ?? "A4"] * MM_TO_PX + SHEET_GAP_PX) * scale;
 
   const handleScroll = useCallback(() => {
     const container = scrollRef.current;
@@ -286,7 +291,7 @@ export function PreviewClient() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] flex-col">
+    <div className="resume-preview-shell flex flex-col">
       {/* 动态 @page：纸张跟随预览设置；打印内容只有简历正文 */}
       <style>{`@page { size: ${presentation.paper}; margin: 0; }`}</style>
 
@@ -370,6 +375,9 @@ export function PreviewClient() {
               </button>
             ))}
           </div>
+          <button type="button" className="jd-btn jd-btn--secondary" aria-pressed={pan.hand} onClick={() => pan.setHand(!pan.hand)}>手形平移</button>
+          <button type="button" className="jd-btn jd-btn--secondary" onClick={() => { pan.setHand(false); setZoom("fit"); scrollRef.current?.scrollTo({ top: 0, left: 0 }); }}>重置视图</button>
+          <button type="button" className="jd-btn jd-btn--secondary" aria-expanded={checksOpen} onClick={() => setChecksOpen(value => !value)}>版式检查</button>
           <div className="flex items-center gap-1" aria-label="页面导航">
             <button
               type="button"
@@ -395,7 +403,7 @@ export function PreviewClient() {
             type="button"
             className="jd-btn jd-btn--primary px-3 py-1.5"
             onClick={openExport}
-            disabled={issueSummary.hasBlocking}
+            disabled={issueSummary.hasBlocking || !!layout?.error}
             title={
               issueSummary.hasBlocking
                 ? `存在 ${issueSummary.blocking} 项阻断问题，请先在编辑器处理后再导出`
@@ -414,7 +422,7 @@ export function PreviewClient() {
 
       {(previewTemplateId !== null && previewTemplateId !== resume.presentation.templateId) ||
       previewPaper !== null ||
-      densityMode !== "auto" ? (
+      densityMode !== normalizeAppearance(resume.presentation.appearance).density ? (
         <p className="no-print border-b border-hairline bg-surface px-6 py-2 text-xs text-ink-soft">
           正在临时预览{previewTemplateId !== null ? "其他模板" : ""}
           {previewPaper !== null ? "其他纸张" : ""}
@@ -437,21 +445,24 @@ export function PreviewClient() {
         </p>
       ) : null}
 
-      <div className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="resume-preview-body" data-checks-open={checksOpen}>
         <div
           ref={scrollRef}
+          {...pan.handlers}
+          data-hand={pan.hand}
+          data-panning={pan.panning}
           onScroll={handleScroll}
-          className="max-h-[calc(100vh-8rem)] overflow-auto bg-[var(--paper)] px-4 py-6 print-area"
+          className="rs2-preview-stage resume-preview-scroll bg-[var(--paper)] print-area"
           role="region"
           aria-label="预览滚动区"
           tabIndex={0}
         >
-          <div ref={stageRef} className="flex justify-center">
+          <div ref={stageRef} className="rs2-paper-canvas">
             <ZoomedSheets model={model} scale={scale} measurementScale={1} densityMode={densityMode} onLayout={handleLayout} />
           </div>
         </div>
 
-        <aside className="no-print border-t border-hairline px-4 py-4 lg:border-t-0 lg:border-l" aria-label="布局检查">
+        {checksOpen ? <aside className="resume-preview-checks no-print border-t border-hairline px-4 py-4 lg:border-t-0 lg:border-l" aria-label="布局检查">
           <h2 className="text-sm font-semibold">布局检查</h2>
           {allIssues.length === 0 ? (
             <p className="mt-2 text-xs text-ink-soft">未发现问题。</p>
@@ -483,7 +494,7 @@ export function PreviewClient() {
               ))}
             </ul>
           )}
-        </aside>
+        </aside> : null}
       </div>
 
       {exportRecordError ? <p className="jd-alert" data-tone="warning" role="status">{exportRecordError}</p> : null}
