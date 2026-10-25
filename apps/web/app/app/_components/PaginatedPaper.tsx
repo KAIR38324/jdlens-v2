@@ -84,6 +84,19 @@ function marginBox(el: HTMLElement): number {
 }
 
 function measureSection(el: HTMLElement, id: string): MeasuredElUnit {
+  if (el.closest('[data-custom-appearance="true"]')) {
+    // Formal section spacing must also exist on partial page clones. Keeping
+    // it inside the section's measured header prevents an all-entry slice
+    // from leaving an empty continuation heading for its external margin.
+    const style = getComputedStyle(el);
+    const top = parseFloat(style.marginTop) || 0;
+    const bottom = parseFloat(style.marginBottom) || 0;
+    el.style.setProperty("padding-top", `${(parseFloat(style.paddingTop) || 0) + top}px`, "important");
+    el.style.setProperty("padding-bottom", `${(parseFloat(style.paddingBottom) || 0) + bottom}px`, "important");
+    el.style.setProperty("margin-top", "0px", "important");
+    el.style.setProperty("margin-bottom", "0px", "important");
+    el.dataset.measuredSpacing = "true";
+  }
   const list = el.querySelector(":scope > ol") as HTMLElement | null;
   const items = list ? Array.from(list.querySelectorAll(":scope > li")) : [];
   if (items.length === 0 || !list) {
@@ -186,7 +199,7 @@ function cloneSectionCell(unit: MeasuredElUnit, cell: {
     return el.cloneNode(true) as HTMLElement;
   }
 
-  const wrap = document.createElement("div");
+  const wrap = el.dataset.measuredSpacing === "true" ? el.cloneNode(false) as HTMLElement : document.createElement("div");
   const headerEls = Array.from(el.children).filter((c) => c !== list);
 
   // 标题：续页加「（续）」角标

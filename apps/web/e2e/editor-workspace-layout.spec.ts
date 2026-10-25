@@ -125,6 +125,31 @@ test("text selection and explicit hand or blank canvas dragging own only the pre
   await info.attach("pan-coordinates", { body: JSON.stringify({ before, after, beforeLeft, afterLeft }), contentType: "application/json" });
 });
 
+test("splitter clamps both pointer directions and clears cancel, blur and navigation capture", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 }); await seed(page, 2);
+  const splitter = page.getByRole("separator", { name: "编辑与预览分栏" });
+  const workspace = page.locator(".rs2-workspace");
+  const begin = async () => { const box = (await splitter.boundingBox())!; await page.mouse.move(box.x + box.width / 2, box.y + 100); await page.mouse.down(); return box; };
+  const host = (await workspace.boundingBox())!;
+  let box = await begin(); await page.mouse.move(host.x + host.width - 2, box.y + 100, { steps: 8 }); await page.mouse.up();
+  await expect(splitter).toHaveAttribute("aria-valuenow", (await splitter.getAttribute("aria-valuemax"))!);
+  box = await begin(); await page.mouse.move(host.x + 2, box.y + 100, { steps: 8 }); await page.mouse.up();
+  await expect(splitter).toHaveAttribute("aria-valuenow", (await splitter.getAttribute("aria-valuemin"))!);
+  await page.getByRole("button", { name: "重置布局", exact: true }).click();
+  const initial = (await splitter.getAttribute("aria-valuenow"))!;
+  box = await begin(); await page.mouse.move(box.x + 60, box.y + 100, { steps: 5 });
+  await splitter.dispatchEvent("pointercancel", { pointerId: 1 }); await page.mouse.up();
+  await expect(splitter).toHaveAttribute("aria-valuenow", initial); await expect(workspace).not.toHaveAttribute("data-resizing");
+  box = await begin(); await page.mouse.move(box.x + 60, box.y + 100, { steps: 5 });
+  await page.evaluate(() => window.dispatchEvent(new Event("blur"))); await page.mouse.up();
+  await expect(splitter).toHaveAttribute("aria-valuenow", initial); await expect(workspace).not.toHaveAttribute("data-resizing");
+  await begin(); await page.goto("/app/resumes"); await page.mouse.up();
+  await expect(page.getByRole("heading", { name: "简历资产库" })).toBeVisible();
+  await expect(page.locator("[data-resizing]")).toHaveCount(0);
+  await page.goto(`/app/resumes/${ID}/edit`); await expect(splitter).toBeVisible();
+  await splitter.press("ArrowRight"); await expect(workspace).not.toHaveAttribute("data-resizing");
+});
+
 test("all fifteen template candidates are zero-write; apply, undo, save and reload preserve facts", async ({ page }, info) => {
   await page.setViewportSize({ width: 1920, height: 1080 }); await seed(page);
   const before = (await rows<Resume>(page, "resumes"))[0]!;
@@ -176,6 +201,10 @@ for (const [template, paper] of [["墨线 ATS", "A4"], ["技档清单", "Letter"
   await expect(page.locator(".pp-sheets .resume-page").first()).toBeVisible();
   await expect(page.locator(".pp-root")).toHaveAttribute("data-density", "standard");
   await expect(page.locator(".pp-sheets h1").first()).toHaveCSS("font-family", '"JDLens Noto Sans SC", sans-serif');
+  expect(await page.locator(".pp-sheets").evaluate(root => Array.from(root.querySelectorAll("h2")).filter(heading => {
+    const list = heading.parentElement?.querySelector(":scope > ol");
+    return list && list.children.length === 0;
+  }).map(heading => heading.textContent))).toEqual([]);
   await page.getByRole("button", { name: "版式检查", exact: true }).click();
   await info.attach("style-layout-check", { body: JSON.stringify(await page.evaluate(() => ({ issues: document.querySelector('[aria-label="布局检查"]')?.textContent, pages: Array.from(document.querySelectorAll<HTMLElement>(".pp-sheets .resume-page")).map(sheet => {
     const inner = sheet.querySelector<HTMLElement>("article")!; const top = inner.getBoundingClientRect().top, bottom = top + inner.clientHeight;
@@ -189,7 +218,12 @@ for (const [template, paper] of [["墨线 ATS", "A4"], ["技档清单", "Letter"
   const box = bytes.toString("latin1").match(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/)!;
   expect(Number(box[1])).toBeCloseTo(paper === "A4" ? 595.28 : 612, 0); expect(Number(box[2])).toBeCloseTo(paper === "A4" ? 841.89 : 792, 0);
   const extracted = pdfText(bytes); expect(extracted).toContain("组装用户"); expect(extracted).toContain("Alex Chen");
-  for (let index = 1; index <= 12; index++) expect(extracted.replace(/\n/g, "")).toContain(`多页事实 ${index}`);
+  const continuous = extracted.replace(/\n/g, "");
+  for (let index = 1; index <= 12; index++) {
+    expect(continuous).toContain(`多页事实 ${index}`);
+    for (let bullet = 1; bullet <= 5; bullet++) expect(continuous).toContain(`事实 ${index}-${bullet}`);
+  }
+  for (const fact of ["合成大学", "工程项目", "TypeScript", "英语 English"]) expect(continuous).toContain(fact);
   await page.locator(".pp-sheets .resume-page").first().screenshot({ path: info.outputPath(`styled-${paper}.png`) });
 });
 
