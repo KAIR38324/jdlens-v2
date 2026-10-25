@@ -473,6 +473,9 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
         </div>
       </div>
       {operationError && <p className="jd-alert mt-4" role="alert" data-tone="danger">{operationError}</p>}
+      <nav aria-label="简历资产类型" className="mt-4 flex flex-wrap gap-2">
+        {([["all", "全部简历"], ["master", `母版 · ${resumes.length}`], ["variant", `定向简历 · ${variants.length}`], ["custom", `自定义简历 · ${customs.length}`]] as const).map(([kind, label]) => <button key={kind} type="button" className="jd-btn jd-btn--secondary" aria-pressed={typeFilter === kind} onClick={() => setTypeFilter(kind)}>{label}</button>)}
+      </nav>
       {drafts.length > 0 && <section aria-label="组装草稿" className="mt-4 rounded-[var(--radius)] border border-hairline p-4"><h2 className="font-medium">继续组装草稿</h2><ul className="mt-2 space-y-1">{drafts.map(task => <li key={task.id}><Link className="text-sm underline" href={`/app/resumes/assemble?task=${task.id}`}>{typeof task.payload.name === "string" && task.payload.name.trim() ? task.payload.name : "未命名组装草稿"}</Link></li>)}</ul></section>}
 
       <div className="mt-6 flex flex-wrap items-end gap-3">

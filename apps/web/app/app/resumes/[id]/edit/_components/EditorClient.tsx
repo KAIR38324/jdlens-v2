@@ -618,6 +618,7 @@ export function EditorClient() {
   ) : (
     <EditorWorkbench
       id={id}
+      asset={assetRef.current ?? undefined}
       draft={draft}
       saveState={saveState}
       actions={actions}
