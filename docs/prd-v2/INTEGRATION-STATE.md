@@ -1,5 +1,11 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 当前复审：编辑工作台候选已交回（2026-10-26）
+
+**CANDIDATE RECEIVED / REVIEW IN PROGRESS。** 用户交回EDITOR-WORKBENCH-LAYOUT-DELIVERY.md，原/root继续主持；候选codex/editor-workbench-layout@28e93941b5a7479256291cfba9d312280f3ba5a6 clean，base6ba658d，25路径/1183增65删；作者实际受测代码90d1e3e，后两提交仅报告。main仍6ba658d clean，83树仅原3历史dirty，contracts6ab133c未改。交接中的“未创建/未实现”已被本节实态覆盖。
+
+root新增第84只读复审树 C:/Users/KAIR/.codex/worktrees/editor-workbench-layout-review/JDLENS-V2 / codex/review-editor-workbench-layout / 28e9394；不修改作者树。root审布局、滚动、试穿和数据边界；requesting-code-review技能触发一个有限独立字体/分页/PDF复核（editor_style_review，只读；报告OS-temp/jdlens-editor-style-review），不重开旧审查。正在核diff、作者原件及独立正负控，尚未PASS/合并/更新普通测试入口。继续不用CU/真实AI/个人资料，不推送发布。恢复快照Git外editor-review-recovery-20261026.json。
+
 ## 当前交接：简历编辑工作台结构重构（2026-10-24）
 
 **HANDOFF READY / IMPLEMENTATION NOT STARTED。** 用户将自己新开对话实现，原/root继续主持、独立复审和集成。详[完整交接与首条提示词](../plans/2026-10-24-editor-workbench-refactor-handoff.md)。范围为可调编辑/预览分隔线、拖选/画布平移/滚轮隔离、母版与来源入口、模板临时预览、右侧默认折叠样式栏及必要真实字体/排版接线；保持保存/CAS/撤销、现有视觉动效和统一分页/PDF。不用CU/真实AI，不推送发布、不动用户资料。
