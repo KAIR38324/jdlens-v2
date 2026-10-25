@@ -2,7 +2,7 @@
 
 ## 当前复审：编辑工作台候选已交回（2026-10-26）
 
-**CANDIDATE RECEIVED / REVIEW IN PROGRESS。** 用户交回EDITOR-WORKBENCH-LAYOUT-DELIVERY.md，原/root继续主持；候选codex/editor-workbench-layout@28e93941b5a7479256291cfba9d312280f3ba5a6 clean，base6ba658d，25路径/1183增65删；作者实际受测代码90d1e3e，后两提交仅报告。main仍6ba658d clean，83树仅原3历史dirty，contracts6ab133c未改。交接中的“未创建/未实现”已被本节实态覆盖。
+**PASS / REVIEWED / LOCAL MERGE NEXT。** 用户交回作者候选28e9394；独立首审I01主题色隐形已由root本人复审树04beb185修复，有限同项复核0 C/I/M、五表面/五实际PDF绿，初审红完整保留。最终clean候选28路径/1242增67删，完整根check native0/222.622s（Web733本轮实跑，其余等输入缓存披露），主生产5表面+2PDF绿、主持4组写入/滚动边界及直接20绿。详[有限集成复审](EDITOR-WORKBENCH-LAYOUT-INTEGRATION-REVIEW.md)。主持全文核报告/测具/28源SHA，冻结contracts6ab133c及其他禁区零改动。现在仅合main→主线门禁/核心浏览器→同profile普通测试入口；不扩新审、不推送/发布。交接中的“未创建/未实现”已被本节实态覆盖。
 
 root新增第84复审树 C:/Users/KAIR/.codex/worktrees/editor-workbench-layout-review/JDLENS-V2 / codex/review-editor-workbench-layout / 28e9394；不修改作者树。root审布局、滚动、试穿和数据边界；requesting-code-review技能触发一个有限独立字体/分页/PDF复核（editor_style_review，只读；报告OS-temp/jdlens-editor-style-review），不重开旧审查。候选完整check native0/79.630s（等输入缓存已披露）、直接Web20绿、主持普通生产Edge四组独立行为验证通过，零AI请求。独立初审0 C/1 I/0 M：I01全局accent/aside规则使作品辑姓名同色隐形、浅色侧栏标题近白；真实DOM及PDF红保留。报告SHA231e9eeb…。root现独占本人复审树，仅修I01颜色表面识别并添加有限回归，独立代理之后只复核该项；原作者树clean不动。尚未PASS/合并/更新普通测试入口。继续不用CU/真实AI/个人资料，不推送发布。恢复快照Git外editor-review-recovery-resume-20261026.json核84树仍原3历史dirty，main为e359139 clean（本记录提交后以Git为准）。
 
