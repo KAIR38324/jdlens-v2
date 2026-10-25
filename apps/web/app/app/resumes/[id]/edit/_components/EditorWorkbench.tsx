@@ -2,7 +2,7 @@
 
 import type { ResumeAssetData } from "../../../_lib/resume-asset";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import type { LayoutIssue } from "@jdlens/contract-client/generated";
 import { analyzeLayout, createPaperCommand, createTemplateCommand, summarizeLayoutIssues } from "@jdlens/domain";
@@ -19,6 +19,7 @@ import { OutlinePanel } from "./OutlinePanel";
 import { PreviewErrorBoundary } from "./PreviewErrorBoundary";
 import { SectionPanelsRS2 } from "./SectionPanelsRS2";
 import { sectionIdForFieldPath } from "../_lib/section-meta";
+import { useWorkspaceSplit, WorkspaceSeparator } from "./WorkspaceSeparator";
 
 type SaveState = "saving" | "saved" | "failed";
 type Zoom = "fit" | "actual" | number;
@@ -67,6 +68,8 @@ export function EditorWorkbench({
   onReloadStored: () => void;
 }) {
   const [outlineCollapsed, setOutlineCollapsed] = useState(false);
+  const workspaceRef = useRef<HTMLElement>(null);
+  const { ratio, setRatio, resetSplit } = useWorkspaceSplit();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activePanel, setActivePanel] = useState<"edit" | "preview">("edit");
   const [collapsedCards, setCollapsedCards] = useState<Set<string>>(() => new Set());
@@ -88,17 +91,17 @@ export function EditorWorkbench({
       if (typeof storage.getItem === "function") {
         setOutlineCollapsed(storage.getItem("jdlens:rs2:outline-collapsed") === "true");
       }
-    } finally {
+    } catch { /* UI storage is optional. */ } finally {
       preferenceLoaded.current = true;
     }
   }, []);
 
   useEffect(() => {
     if (!preferenceLoaded.current) return;
-    const storage = window.localStorage as Partial<Storage>;
-    if (typeof storage.setItem === "function") {
-      storage.setItem("jdlens:rs2:outline-collapsed", String(outlineCollapsed));
-    }
+    try {
+      const storage = window.localStorage as Partial<Storage>;
+      if (typeof storage.setItem === "function") storage.setItem("jdlens:rs2:outline-collapsed", String(outlineCollapsed));
+    } catch { /* Keep the layout usable when storage is denied. */ }
   }, [outlineCollapsed]);
 
   const model = useMemo(() => buildRenderModel(draft.content, draft.presentation), [draft.content, draft.presentation]);
@@ -204,6 +207,7 @@ export function EditorWorkbench({
           <button type="button" className="rs2-tablet-control" aria-label="打开结构与校样台" onClick={() => setDrawerOpen(true)}>结构</button>
           <button type="button" className="rs2-tablet-control" aria-pressed={activePanel === "edit"} onClick={() => setActivePanel("edit")}>编辑</button>
           <button type="button" className="rs2-tablet-control" aria-pressed={activePanel === "preview"} onClick={() => setActivePanel("preview")}>预览</button>
+          <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={resetSplit}>重置布局</button>
           <Link href={`/app/resumes/${id}/preview`} className="jd-btn jd-btn--primary px-3 py-1.5 text-xs">导出 PDF</Link>
         </div>
       </header>
@@ -212,7 +216,7 @@ export function EditorWorkbench({
       {paperUnsupported ? <p className="rs2-inline-alert" role="status">纸张说明：{template?.name} 仅支持 {template?.supportedPaper.join("/")}；预览与导出将使用 {template?.supportedPaper[0]}。</p> : null}
       {templateNotice ? <p className="rs2-inline-alert" role="status">ATS 提示：{templateNotice}</p> : null}
 
-      <main className="rs2-workspace" data-active-panel={activePanel}>
+      <main ref={workspaceRef} className="rs2-workspace" data-active-panel={activePanel} style={{ "--rs2-edit-ratio": `${ratio}fr`, "--rs2-preview-ratio": `${100 - ratio}fr` } as CSSProperties}>
         <div className={`rs2-outline-layer ${drawerOpen ? "rs2-outline-layer--open" : ""}`}>
           <button type="button" className="rs2-drawer-scrim" aria-label="关闭结构抽屉" onClick={() => setDrawerOpen(false)} />
           <OutlinePanel draft={draft} actions={actions} collapsed={outlineCollapsed} onToggleCollapsed={() => setOutlineCollapsed((value) => !value)} onLocate={locate} onIssue={handleIssue} issues={allIssues} />
@@ -228,6 +232,7 @@ export function EditorWorkbench({
           </div>
         </section>
 
+        <WorkspaceSeparator workspaceRef={workspaceRef} ratio={ratio} onChange={setRatio} onReset={resetSplit} />
         <section className="rs2-preview-column" aria-label="完整纸张预览">
           <div className="rs2-preview-toolbar">
             <div><p className="jd-eyebrow">完整纸张预览</p><p className="text-xs text-ink-soft">{template?.name ?? draft.presentation.templateId} · {model.paper}</p></div>
