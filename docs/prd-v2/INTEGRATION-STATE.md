@@ -1,5 +1,11 @@
 # JDLens V2 集成状态（当前运营快照）
 
+## 当前处理：DOCX 正常元数据误拦截（2026-10-26）
+
+用户先要求清理无用过程文件，尚未进行删除时又报告DOCX SECURITY_MALICIOUS_DOCUMENT，当前优先修复导入，清理待续。main361c82e clean，恢复84树仍原3历史dirty；原实际parser复现52016B DOCX被拒绝，仅本机检查发现WPS customXml元数据触发目录级拦截，无宏/嵌入程序/ActiveX，正文不记录、不上传/不调用AI。另将有限复现同一DOCX路径中普通超链接与独立图片被整串正则误配问题。
+
+新第85树 C:/Users/KAIR/.codex/worktrees/docx-metadata-import/JDLENS-V2 / codex/docx-metadata-import / base361c82e，root独占API实现和自有测试；main仅运营。范围与有限验收见../plans/2026-10-26-docx-metadata-import.md。当前普通快照08897086尚未改变；不用CU/付费AI，不推送发布、不改契约/数据目录/网络防线。恢复收据Git外docx-recovery-worktrees.json，原实际失败original-reproduction.json仅安全计数；先完成真实修复再重启供用户验证。
+
 ## 当前完成：编辑工作台与普通本地测试版（2026-10-26）
 
 **PASS / REVIEWED / MERGED / LOCAL TEST READY。** 已完成可调分栏、独立滚动/文本拖选/局部平移、可见母版入口、十五模板零写入试穿与默认折叠样式栏，正式样式贯通测量/分页/真实PDF。作者28e9394，主持修I01深浅背景标题隐形后最终候选04beb185，独立同项0 C/I/M、五表面/五PDF绿；本地业务merge8b81dec。详[有限集成复审](EDITOR-WORKBENCH-LAYOUT-INTEGRATION-REVIEW.md)。候选完整check native0/222.622s；主线99ff7ce check0/97.917s、关键生产浏览器最终9/9/30.2s；test-only36abedd修正分页替换节点的观察测具后，最终源码/普通快照来源088970865f952133a817bdba79aa769c95f021c7的完整根check native0/142.832s，Web79文件733项本轮实跑，其他等输入缓存明确披露。产品与已独立审候选相同，27文件逐字相符，唯一E2E测具增量已单列；冻结contracts6ab133c及其他禁区零改动。
