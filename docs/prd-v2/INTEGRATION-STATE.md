@@ -6,6 +6,8 @@
 
 责任与首审经过：第84树 C:/Users/KAIR/.codex/worktrees/editor-workbench-layout-review/JDLENS-V2 / codex/review-editor-workbench-layout / 最终04beb185，root独占修复，现clean STOP；作者树28e9394 clean不动。独立代理只读初审及同项跟进完成STOP，报告SHA231e9eeb…/cec48ca0…。首审原候选check79.630s、4组Edge和直接20绿保持原范围。恢复快照Git外editor-review-recovery-resume-20261026.json核84树仍原3历史dirty；main99ff7ce完整check native0/97.917s，28源合后逐字相同。生产关键浏览器9/9绿/30.2s；首6绿3红为测具读到分页替换后的脱离节点，test-only修为原子连接节点读取（原5秒/业务断言不变），产品不动，原红保留。正做该最终test提交后精确根门禁；stage native0/4911文件/0links。普通快照仍2a71207d，尚未更新，不把源码合入称已更新应用。继续不用CU/真实AI/个人资料，不推送发布。
 
+2026-10-26晚恢复：main d087685 clean，原候选/复审树均clean，全部84树HEAD/status仍原3历史dirty（主仓temp/editor-workbench-main-review/resume-worktrees.json）。原final-main-check日志停在测试阶段，无完成收据，进程已不存在，保留为INTERRUPTED而非PASS或产品失败。只补齐该最后根门禁、重封本地runtime和同profile入口；已闭独立审查及9项生产浏览器不重开，普通入口仍2a71207d，31873空闲。
+
 ## 当前交接：简历编辑工作台结构重构（2026-10-24）
 
 **HANDOFF READY / IMPLEMENTATION NOT STARTED。** 用户将自己新开对话实现，原/root继续主持、独立复审和集成。详[完整交接与首条提示词](../plans/2026-10-24-editor-workbench-refactor-handoff.md)。范围为可调编辑/预览分隔线、拖选/画布平移/滚轮隔离、母版与来源入口、模板临时预览、右侧默认折叠样式栏及必要真实字体/排版接线；保持保存/CAS/撤销、现有视觉动效和统一分页/PDF。不用CU/真实AI，不推送发布、不动用户资料。
