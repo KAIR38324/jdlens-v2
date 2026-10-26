@@ -6,6 +6,8 @@
 
 新第85树 C:/Users/KAIR/.codex/worktrees/docx-metadata-import/JDLENS-V2 / codex/docx-metadata-import / base361c82e，root独占API实现和自有测试；main仅运营。范围与有限验收见../plans/2026-10-26-docx-metadata-import.md。当前普通快照08897086尚未改变；不用CU/付费AI，不推送发布、不改契约/数据目录/网络防线。恢复收据Git外docx-recovery-worktrees.json，原实际失败original-reproduction.json仅安全计数；先完成真实修复再重启供用户验证。
 
+候选e89649c（3文件）现已有限PASS/REVIEWED：原6红2绿→8绿，连旧parser26绿；lint/typecheck及完整根check native0/331.487s，API205/Web733通过。独立8项/19解析、旧两规则正控2红→2绿，0 C/I/M，报告SHAf0f9813c…；主持全文核报告/测具/三源SHA。实际用户DOCX修后parser365ms、30块/1502非白字符逐字保留，实际编译API03进程内multipart路由200/428ms/Schema过，无AI/业务写入。详DOCX-METADATA-IMPORT-REVIEW.md。现在只本地合并→主线门禁→同profile测试入口，不扩审。
+
 ## 当前完成：编辑工作台与普通本地测试版（2026-10-26）
 
 **PASS / REVIEWED / MERGED / LOCAL TEST READY。** 已完成可调分栏、独立滚动/文本拖选/局部平移、可见母版入口、十五模板零写入试穿与默认折叠样式栏，正式样式贯通测量/分页/真实PDF。作者28e9394，主持修I01深浅背景标题隐形后最终候选04beb185，独立同项0 C/I/M、五表面/五PDF绿；本地业务merge8b81dec。详[有限集成复审](EDITOR-WORKBENCH-LAYOUT-INTEGRATION-REVIEW.md)。候选完整check native0/222.622s；主线99ff7ce check0/97.917s、关键生产浏览器最终9/9/30.2s；test-only36abedd修正分页替换节点的观察测具后，最终源码/普通快照来源088970865f952133a817bdba79aa769c95f021c7的完整根check native0/142.832s，Web79文件733项本轮实跑，其他等输入缓存明确披露。产品与已独立审候选相同，27文件逐字相符，唯一E2E测具增量已单列；冻结contracts6ab133c及其他禁区零改动。
