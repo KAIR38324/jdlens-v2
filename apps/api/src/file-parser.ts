@@ -351,7 +351,9 @@ async function docxEntries(bytes: Buffer, signal: AbortSignal): Promise<Map<stri
         if (/^(?:word\/(?:document\.xml|numbering\.xml|styles\.xml|_rels\/document\.xml\.rels)|\[content_types\]\.xml|_rels\/\.rels)$/iu.test(name)) {
           output.set(canonical, await readEntry(zip, entry, signal));
         }
-        if (/^(?:word\/(?:vbaProject\.bin|embeddings\/|activeX\/)|customXml\/)/iu.test(name)) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
+        // Ordinary customXml metadata is not consumed. Every entry still passes
+        // the ZIP budget/path checks above; active Office payloads remain blocked.
+        if (/^word\/(?:vbaProject\.bin|embeddings\/|activeX\/)/iu.test(name)) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
         zip.readEntry();
       })().catch(fail);
     });
@@ -401,12 +403,28 @@ export function parseDocxXml(xml: string): Array<{ text: string; styleHints: str
   return blocks;
 }
 
+function assertDocxRelationshipsSafe(xml: string): void {
+  if (!xml.trim()) return;
+  const parser = new SaxesParser({ xmlns: true });
+  parser.on("doctype", () => { throw new ApiError("SECURITY_MALICIOUS_DOCUMENT"); });
+  parser.on("error", () => { throw new ApiError("PARSE_FILE_CORRUPT"); });
+  parser.on("opentag", tag => {
+    if (tag.local !== "Relationship") return;
+    const mode = tag.attributes.TargetMode?.value.trim().toLowerCase();
+    const type = tag.attributes.Type?.value.trim() ?? "";
+    // A passive external hyperlink and a separate embedded portrait must not
+    // combine into a false positive. Targets are inspected, never requested.
+    if (mode === "external" && /\/(?:image|oleObject|package|attachedTemplate)$/iu.test(type)) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
+  });
+  parser.write(xml).close();
+}
+
 async function parseDocx(input: ResumeFileInput): Promise<unknown> {
   const entries = await docxEntries(input.bytes, input.signal);
   const documentXml = entries.get("word/document.xml");
   if (!documentXml) throw new ApiError("PARSE_FILE_CORRUPT");
   const rels = entries.get("word/_rels/document.xml.rels")?.toString("utf8") ?? "";
-  if (/TargetMode\s*=\s*["']External["']/iu.test(rels) && /(?:image|oleObject|package|attachedTemplate)/iu.test(rels)) throw new ApiError("SECURITY_MALICIOUS_DOCUMENT");
+  assertDocxRelationshipsSafe(rels);
   const parsed = parseDocxXml(documentXml.toString("utf8"));
   if (parsed.length === 0) throw new ApiError("PARSE_FILE_NO_TEXT");
   const blocks = parsed.slice(0, MAX_BLOCKS).map((block, blockIndex) => ({
