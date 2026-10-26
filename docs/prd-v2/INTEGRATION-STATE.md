@@ -6,7 +6,7 @@
 
 新第85树 C:/Users/KAIR/.codex/worktrees/docx-metadata-import/JDLENS-V2 / codex/docx-metadata-import / base361c82e，root独占API实现和自有测试；main仅运营。范围与有限验收见../plans/2026-10-26-docx-metadata-import.md。当前普通快照08897086尚未改变；不用CU/付费AI，不推送发布、不改契约/数据目录/网络防线。恢复收据Git外docx-recovery-worktrees.json，原实际失败original-reproduction.json仅安全计数；先完成真实修复再重启供用户验证。
 
-候选e89649c（3文件）现已有限PASS/REVIEWED：原6红2绿→8绿，连旧parser26绿；lint/typecheck及完整根check native0/331.487s，API205/Web733通过。独立8项/19解析、旧两规则正控2红→2绿，0 C/I/M，报告SHAf0f9813c…；主持全文核报告/测具/三源SHA。实际用户DOCX修后parser365ms、30块/1502非白字符逐字保留，实际编译API03进程内multipart路由200/428ms/Schema过，无AI/业务写入。详DOCX-METADATA-IMPORT-REVIEW.md。现在只本地合并→主线门禁→同profile测试入口，不扩审。
+候选e89649c（3文件）现已有限PASS/REVIEWED：原6红2绿→8绿，连旧parser26绿；lint/typecheck及完整根check native0/331.487s，API205/Web733通过。独立8项/19解析、旧两规则正控2红→2绿，0 C/I/M，报告SHAf0f9813c…；主持全文核报告/测具/三源SHA。实际用户DOCX修后parser365ms、30块/1502非白字符逐字保留，实际编译API03进程内multipart路由200/428ms/Schema过，无AI/业务写入。详DOCX-METADATA-IMPORT-REVIEW.md。已本地合入119896fbe17014d9fcb99538ad0378ce281ed1b3，现只主线门禁→同profile测试入口，不扩审。
 
 ## 当前完成：编辑工作台与普通本地测试版（2026-10-26）
 
