@@ -1,12 +1,12 @@
 # JDLens V2 集成状态（当前运营快照）
 
-## 当前集成：编辑工作台已本地合入（2026-10-26）
+## 当前完成：编辑工作台与普通本地测试版（2026-10-26）
 
-**PASS / REVIEWED / MERGED / MAIN VERIFICATION。** 用户交回作者候选28e9394；独立首审I01主题色隐形已由root本人复审树04beb185修复，有限同项复核0 C/I/M、五表面/五实际PDF绿，初审红完整保留。最终clean候选28路径/1242增67删，完整根check native0/222.622s（Web733本轮实跑，其余等输入缓存披露），主生产5表面+2PDF绿、主持4组写入/滚动边界及直接20绿。详[有限集成复审](EDITOR-WORKBENCH-LAYOUT-INTEGRATION-REVIEW.md)。主持全文核报告/测具/28源SHA，冻结contracts6ab133c及其他禁区零改动。已本地合入8b81dec106b3e1f1162351573f9334d95d2c0d24，正在主线门禁/核心浏览器，之后同profile普通测试入口；不扩新审、不推送/发布。交接中的“未创建/未实现”已被本节实态覆盖。
+**PASS / REVIEWED / MERGED / LOCAL TEST READY。** 已完成可调分栏、独立滚动/文本拖选/局部平移、可见母版入口、十五模板零写入试穿与默认折叠样式栏，正式样式贯通测量/分页/真实PDF。作者28e9394，主持修I01深浅背景标题隐形后最终候选04beb185，独立同项0 C/I/M、五表面/五PDF绿；本地业务merge8b81dec。详[有限集成复审](EDITOR-WORKBENCH-LAYOUT-INTEGRATION-REVIEW.md)。候选完整check native0/222.622s；主线99ff7ce check0/97.917s、关键生产浏览器最终9/9/30.2s；test-only36abedd修正分页替换节点的观察测具后，最终源码/普通快照来源088970865f952133a817bdba79aa769c95f021c7的完整根check native0/142.832s，Web79文件733项本轮实跑，其他等输入缓存明确披露。产品与已独立审候选相同，27文件逐字相符，唯一E2E测具增量已单列；冻结contracts6ab133c及其他禁区零改动。
 
-责任与首审经过：第84树 C:/Users/KAIR/.codex/worktrees/editor-workbench-layout-review/JDLENS-V2 / codex/review-editor-workbench-layout / 最终04beb185，root独占修复，现clean STOP；作者树28e9394 clean不动。独立代理只读初审及同项跟进完成STOP，报告SHA231e9eeb…/cec48ca0…。首审原候选check79.630s、4组Edge和直接20绿保持原范围。恢复快照Git外editor-review-recovery-resume-20261026.json核84树仍原3历史dirty；main99ff7ce完整check native0/97.917s，28源合后逐字相同。生产关键浏览器9/9绿/30.2s；首6绿3红为测具读到分页替换后的脱离节点，test-only修为原子连接节点读取（原5秒/业务断言不变），产品不动，原红保留。正做该最终test提交后精确根门禁；stage native0/4911文件/0links。普通快照仍2a71207d，尚未更新，不把源码合入称已更新应用。继续不用CU/真实AI/个人资料，不推送发布。
+普通本地入口已切换并真实启动：PID46728（后续先核身份）、ready/visible=true、非零主窗口句柄、updates=false，标题含“本地测试版 · 08897086”。同一profile-base/JDLens不重seed；11份desktop code、5个API模块及原guard/DNS身份未变，3份CSS和1份新工作台chunk与主线生产产物逐字相符；stage4911文件/0links。正式profile289文件/32522805B、SHA7a789f30…前后未变。Git外editor-runtime-bindings.json及主仓temp/editor-workbench-main-review/ACCEPTANCE.json为实际收口。现在由用户在该本地测试版实机验证；不用CU/真实AI、不推送发布、不创建安装包或操作OSS。
 
-2026-10-26晚恢复：main d087685 clean，原候选/复审树均clean，全部84树HEAD/status仍原3历史dirty（主仓temp/editor-workbench-main-review/resume-worktrees.json）。原final-main-check日志停在测试阶段，无完成收据，进程已不存在，保留为INTERRUPTED而非PASS或产品失败。只补齐该最后根门禁、重封本地runtime和同profile入口；已闭独立审查及9项生产浏览器不重开，普通入口仍2a71207d，31873空闲。
+责任与已闭经过：作者树28e9394、root独占第84复审树04beb185均clean STOP，独立代理STOP；报告SHA231e9eeb…/cec48ca0…及原红完整保留，不扩审。恢复84树仍仅原3历史dirty。前次d087685最后check被中断、无完成收据，原日志只记INTERRUPTED，已由08897086实际完整check闭合；生产9项首轮6绿3红为测具读取已脱离DOM节点，修后原5秒/断言不变。首次本地激活helper错误要求每个CSS块都含表面规则，实际3块中仅全局块应包含；只改为全体至少一块含规则，所有逐文件SHA断言保留，activate原红及activate2绿均在原件中。本文下面所有“尚未合入/未创建/普通入口仍旧版”均是已闭历史。
 
 ## 当前交接：简历编辑工作台结构重构（2026-10-24）
 

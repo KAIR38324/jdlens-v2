@@ -52,4 +52,10 @@ L01–L12在本批有限源码/单测/真实浏览器/实际PDF证据范围内�
 
 该普通生产构建已回放9项：wheel/两边缘、分栏/取消/偏好零写、正文真实拖选/复制与局部平移、十五模板试穿/撤销/保存、五表面对比度及两份真实PDF，最终9/9 / 30.2s。首轮6绿/3红为颜色测具在分页替换后读取已脱离DOM节点，`getComputedStyle`空值使RGB解析报错；页面实际预期颜色断言已先通过。主持只修测试为连接节点内原子读取及原5秒轮询，保留所有颜色/4.5:1/正文/PDF断言；不加场景重试/延时或修改产品。补丁另作test提交，lint/typecheck均0。红/绿原件为`browser.*`及`browser2.*`，不冒充首轮全绿。
 
-main精确最终门禁与普通本地入口更新继续中；产品源码始终与已独立接受候选逐字相同，最后测试测具增量单独记录。stage --built native0，4911文件/0links。普通测试入口尚未切换；完成后由主持补实际收据。
+**最终主线与本地测试入口已闭合。** 精确来源 `088970865f952133a817bdba79aa769c95f021c7`，恢复后完整check native0 / 142.832s；五阶段10/18/19/11/9通过，缓存10/18/18/11/9，Web79文件733项本轮实跑。此前d087685的最后check因中断只有部分日志、没有结束收据，保留为INTERRUPTED，不能算PASS或产品失败。原件`resume-final-check.*`与`final-main-check.log`分别保留；不重开已闭候选或生产浏览器。
+
+产品源码仍与独立接受候选相同；28个候选路径中27个逐字相符，唯一test-only观察修正另有明确绑定（`final-source-bindings.json`）。最终stage --built native0，4911文件/148253637字节/0links。Git外普通快照已切到08897086，11份desktop code逐字等于原TCP DNS入口，5个API模块/guard与原入口及主线编译一致，3份CSS/1份新工作台chunk与当前生产产物匹配。原DNS适配SHA98f33281…、net-safety SHA13355f82…保持。
+
+首次激活helper把“存在表面CSS”误写成“每个CSS块都包含”，3块里仅全局块应包含，因此明确拒绝且保留`activate.log/.exit=1`。主持只纠正该本机验收条件为全体至少一块含规则，保留每份CSS逐hash相等及全部路径/代码/网络检查；`activate2.log/.exit=0`，初稿helper原件仍在Git外。不改产品、重建快照或绕过身份验证。
+
+实际入口已启动并显示：PID46728（后续先核身份）、ready/visible=true、主窗口句柄非零、标题含“本地测试版 · 08897086”、updates=false。同一独立profile继续使用，不重新seed；正式profile289文件/32522805字节、SHA256 `7a789f307d693c382a388b63ab2703b904ec8984f127995753b3028afca4f14e` 前后未变。主仓`temp/editor-workbench-main-review/local-startup.json`、`ACCEPTANCE.json`及Git外`editor-runtime-bindings.json`绑定实际结果。本批本地交付完成，用户可实机验证；未推送、打包、上传或正式发布，旧图文演示未重新拍摄。
