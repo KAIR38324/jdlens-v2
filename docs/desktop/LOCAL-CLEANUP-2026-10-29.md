@@ -19,6 +19,6 @@
 
 本机清单、执行脚本和逐目录收据在Git外 `C:/Users/KAIR/.jdlens-local-test/`：`cleanup-cache-inventory.json`、`remove-reviewed-caches.ps1`、`cleanup-cache-result.json`、`cleanup-final-worktrees.json`。这些过程文件仅为本次操作审计，不提交Git。
 
-同时将80481字节旧运营快照逐字归档为[完整历史](../prd-v2/INTEGRATION-STATE-ARCHIVE-2026-10-29-LOCAL-DEVELOPMENT.md)，SHA256 `0fbc32b789241ca0487521749e7b1ea97653caf9e4d297eba39c397fdbe28fcb`。新的运营入口只保留当前结论、责任、限制和下一步，避免恢复时反复读取全部历史。
+同时将80481字节旧运营快照逐字归档为[完整历史](../prd-v2/INTEGRATION-STATE-ARCHIVE-2026-10-29-LOCAL-DEVELOPMENT.md)，SHA256 `0fbc32b789241ca0487521749e7b1ea97653caf9e4d297eba39c397fdbe28fcb`。仅对该归档设置Git `-text` 属性，确保存入仓库及以后检出时不会被全局换行归一化改变字节。新的运营入口只保留当前结论、责任、限制和下一步，避免恢复时反复读取全部历史。
 
 本轮仅文档收尾，未改变已验收产品源码；没有为缓存删除重跑全仓构建。未推送或发布。

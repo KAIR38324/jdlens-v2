@@ -13,3 +13,6 @@
 *.pdf binary
 *.woff binary
 *.woff2 binary
+
+# Preserve the exact bytes and recorded SHA256 of this integration archive.
+docs/prd-v2/INTEGRATION-STATE-ARCHIVE-2026-10-29-LOCAL-DEVELOPMENT.md -text whitespace=cr-at-eol
