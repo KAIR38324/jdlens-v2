@@ -1,6 +1,6 @@
 # DOCX 普通元数据误拦截：有限复审
 
-2026-10-26，主持/root。**候选 PASS / REVIEWED**；整体本地完成状态见文末。
+2026-10-29，主持/root。**PASS / REVIEWED / MERGED / LOCAL TEST READY**；具体范围见文末。
 
 用户指定DOCX在原普通快照08897086实际复现SECURITY_MALICIOUS_DOCUMENT。仅本机检查发现52016字节/26条目，WPS的customXml元数据被目录级规则一律拒绝，无宏、OLE嵌入程序或ActiveX。第二处确定缺陷是关系XML的整串正则：超链接的External属性会与另一条Internal图片的image类型错误组合。
 
@@ -21,4 +21,12 @@
 
 ## 主线与普通本地入口
 
-候选已接受，接下来本地合并、main完整门禁、实际runtime验证并沿用同profile正常重启。未推送/发布/打包/OSS，普通入口仍08897086；完成后由主持补实际收据。用户原先的过程文件清理尚无删除，待本批修复完成接续。
+已本地合入 `119896fbe17014d9fcb99538ad0378ce281ed1b3`。主线精确来源 `9bb57692b1df727278adaf0e1630436eea79cb76` 完整 `pnpm run check` native0 / 133.195s，前后HEAD相同且clean；主线原件在 `temp/docx-main-review/main-check.log` 和 `.native.json`，原有等输入缓存范围依原日志披露，不冒充全量无缓存实跑。
+
+前次stage中断只有日志头、无完成收据；2026-10-29先核无遗留进程后重做stage，native0，4911文件/148254561字节/0links。新快照11份desktop code与旧入口相同；5个API模块中仅parser发生已审变化，原guard/DNS身份和3份CSS/1份工作台chunk均核对通过。同一 `profile-base/JDLens` 未重新复制或覆盖，自动更新固定关闭。
+
+新快照实际API03编译路由再读用户DOCX，经进程内multipart注入返回200，415ms，30块/1502非空白字符逐字哈希相同，Schema通过、AI0次/业务写入0。原件 `.jdlens-local-test/docx-import/final-runtime-api03.json`；此验收覆盖文件解析，没有再次外发个人简历进行AI结构化。
+
+普通入口现为 **9bb57692**；已真实启动可见窗口，ready/visible=true、updates=false。首次PID38172后续已退出，收尾重新启动PID38736（后续操作先核身份），见 `temp/docx-main-review/local-startup-after-cleanup.json`。正式profile仍289文件/32522805字节、SHA256 `7a789f307d693c382a388b63ab2703b904ec8984f127995753b3028afca4f14e`，清理前后未变。用户从本地测试版“导入文件”重新选择DOCX发起新任务即可。
+
+本批未推送、发布、打安装包或操作OSS。原先的过程文件清理已接续完成，详[清理记录](../desktop/LOCAL-CLEANUP-2026-10-29.md)；源码、验收原件和资料保留，已闭复审不重开。
