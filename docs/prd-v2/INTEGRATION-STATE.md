@@ -2,9 +2,15 @@
 
 更新：2026-10-29。本页只保留当前可执行状态；完整经过与原失败保留在文末归档。主持/root持续担任集成、桌面收尾负责人，未被用户改派。
 
-## 正在处理：公开官网与教程中心（Vercel）
+## 正在处理：公开官网、教程中心与投递演示（Sites）
 
-用户澄清要正式在线网站，并明确“做呗，先vercel”，授权本批网站公开部署；不继承为GitHub push、应用发包或OSS变更。新第86树 `C:/Users/KAIR/.codex/worktrees/public-guide-site/JDLENS-V2` / codex/public-guide-site / base61e180a，root独占 `sites/public-guide/**`，main仅运营；详[计划与已确认设计](../plans/2026-10-29-public-guide-site.md)。站点为独立静态官网/逐章图文教程/搜索/下载/版本说明，采用既有虚构截图，区分已发布alpha.2与开发预览，不上传工作台或用户资料。恢复85树仍原3历史dirty，原件Git外site-recovery-worktrees.json。本站尚未实现或部署；电脑无Vercel凭据，正准备CLI登录，开发不等待登录。不用CU/付费AI，不更改普通测试入口。
+用户澄清要正式在线网站，并明确“做呗，先vercel”，随后明确“vercel不行，换一个策略”，已切换Sites；授权本批网站公开部署，不继承为私有GitHub push、应用发包或OSS变更。新第86树 `C:/Users/KAIR/.codex/worktrees/public-guide-site/JDLENS-V2` / codex/public-guide-site / base61e180a，root独占 `sites/public-guide/**`，main仅运营；详[计划与已确认设计](../plans/2026-10-29-public-guide-site.md)。恢复85树仍原3历史dirty，原件Git外site-recovery-worktrees.json。
+
+已创建唯一Sites身份 **appgprj_6ae30b20ca4c81919d6645424bd815ff**，在功能树 `sites/public-guide/.openai/hosting.json` 已持久化；**禁止再次create_site**。预期地址 `https://jdlens-guide.cometcocoa14.chatgpt.site` 尚未发布，get_site核owner、当前custom仅owner、可选public。短期凭据只在会话内存，可对同一id刷新。最终采用Git外独立发布树 `C:/Users/KAIR/.jdlens-local-test/public-guide-hosting`，只复制本站，按Sites source helper同步专用源码仓；绝不上传整个V2仓或个人资料。Vercel login已失败/取消，无购买或项目部署。
+
+功能树在写、未提交，不能当交付。已实现独立静态官网/逐章教程/搜索/下载/版本与隐私，23页/16章/94配图步骤；Node build及静态check通过（1172链接锚点、94合成图）。127.0.0.1:4178是本地预览（serve session39375），Playwright CLI会话jdlens-public-guide，不是公网部署。QA原件在该站output/playwright；首语法红、隐藏空图测具红保留，真实Esc搜索关闭问题已修，完整浏览器验收待续。公开alpha.2与MD/新编辑器开发预览明确分开。不用CU/真实AI，不改普通本地测试入口。
+
+用户最新追加“网站上展示充实的投递追踪与统计，自填预览数据”。已核当前应用为表格/看板/日历/统计四视图，统计真实包含漏斗、12周趋势、渠道转化、阶段中位停留，详情含时间线与下一步。继续在本站增加明确虚构的可交互演示，统计随筛选/演示状态变化，不回写用户资料；不得把网站展示增强冒称桌面新增功能。尚未实现/验收/独立复审/合入/公开部署。
 
 ## 当前结论与唯一下一步
 
