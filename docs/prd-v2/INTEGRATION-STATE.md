@@ -2,6 +2,10 @@
 
 更新：2026-10-29。本页只保留当前可执行状态；完整经过与原失败保留在文末归档。主持/root持续担任集成、桌面收尾负责人，未被用户改派。
 
+## 正在处理：公开官网与教程中心（Vercel）
+
+用户澄清要正式在线网站，并明确“做呗，先vercel”，授权本批网站公开部署；不继承为GitHub push、应用发包或OSS变更。新第86树 `C:/Users/KAIR/.codex/worktrees/public-guide-site/JDLENS-V2` / codex/public-guide-site / base61e180a，root独占 `sites/public-guide/**`，main仅运营；详[计划与已确认设计](../plans/2026-10-29-public-guide-site.md)。站点为独立静态官网/逐章图文教程/搜索/下载/版本说明，采用既有虚构截图，区分已发布alpha.2与开发预览，不上传工作台或用户资料。恢复85树仍原3历史dirty，原件Git外site-recovery-worktrees.json。本站尚未实现或部署；电脑无Vercel凭据，正准备CLI登录，开发不等待登录。不用CU/付费AI，不更改普通测试入口。
+
 ## 当前结论与唯一下一步
 
 **DOCX修复 PASS / REVIEWED / MERGED / LOCAL TEST READY；过程缓存清理完成。** 用户下一步在桌面“JDLens 本地测试版”（窗口标题含 **9bb57692**）进入资产库→导入文件→重新选择DOCX，人工校对后确认建档。旧安全失败任务不代表新解析结果，应创建新导入任务。用户反馈前不自动启动新功能或额外付费AI测试。
