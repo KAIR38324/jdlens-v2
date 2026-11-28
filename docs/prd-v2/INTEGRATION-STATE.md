@@ -2,15 +2,18 @@
 
 更新：2026-11-28。本页保留当前可执行状态，完整经过与原失败见文末归档。主持/root持续担任集成、桌面收尾负责人。
 
-## 正在处理：公开官网、教程中心与投递演示（Sites）
+## 公开官网与投递演示（本地已验收，待发布决定）
 
-用户澄清要正式在线网站，并明确“做呗，先vercel”，随后明确“vercel不行，换一个策略”，已切换Sites；授权本批网站公开部署，不继承为私有GitHub push、应用发包或OSS变更。新第86树 `C:/Users/KAIR/.codex/worktrees/public-guide-site/JDLENS-V2` / codex/public-guide-site / base61e180a，root独占 `sites/public-guide/**`，main仅运营；详[计划与已确认设计](../plans/2026-10-29-public-guide-site.md)。恢复85树仍原3历史dirty，原件Git外site-recovery-worktrees.json。
+11月28日完成用户本轮要求。官网候选 `e1c8ac55f5a2cf56a98424fc035c6ab77b6ce4cc` 通过独立复审，已本地合入 `2e2c80d54955b38c77b9846a48347b72f04bc63f`。改动集中在 `sites/public-guide/**`。官网工作树 `C:/Users/KAIR/.codex/worktrees/public-guide-site/JDLENS-V2` 在 `codex/public-guide-site`，干净。原建设背景见[计划](../plans/2026-10-29-public-guide-site.md)。
 
-已创建唯一Sites身份 **appgprj_6ae30b20ca4c81919d6645424bd815ff**，在功能树 `sites/public-guide/.openai/hosting.json` 已持久化；**禁止再次create_site**。预期地址 `https://jdlens-guide.cometcocoa14.chatgpt.site` 尚未发布，get_site核owner、当前custom仅owner、可选public。短期凭据只在会话内存，可对同一id刷新。最终采用Git外独立发布树 `C:/Users/KAIR/.jdlens-local-test/public-guide-hosting`，只复制本站，按Sites source helper同步专用源码仓；绝不上传整个V2仓或个人资料。Vercel login已失败/取消，无购买或项目部署。
+官网共24页，含16章、94个图文步骤。首页、导航、投递教程和搜索都可进入 `/demo/applications/`。表格、看板、日历和统计共享60条虚构记录及筛选。演示状态修改留在当前页面内存，刷新或重置恢复原始数据。关闭脚本或取数失败时保留静态统计。下载页已注明 alpha.2 目前需手动升级。
 
-功能树仍未提交。独立静态官网、逐章教程、搜索、下载、版本与隐私页共23页、16章、94个图文步骤。10月29日该产物已通过 Node build 和静态检查（1172个链接及锚点、94张合成图）。原本地预览用 127.0.0.1:4178（serve session39375），旧进程状态待核。Playwright CLI 会话为 jdlens-public-guide，语法、隐藏空图测具和搜索关闭的原始失败日志都在本站 output/playwright。搜索关闭修复后的完整浏览器验收待完成。11月28日 Sites 查询版本数为0，尚无线上地址。
+- 候选及合并后官网 build/check 通过，核对1300个内部链接及锚点、117条搜索索引和132份产物。合并后的产物中128份逐字节相同，4份脚本及样式差异仅为 Windows 换行。合并后在实际产物上复跑浏览器验收。
+- Chrome 桌面及768、390、320px验收涵盖首页、导航、四视图联动、组合筛选、编辑时间线、重置、键盘、空态、教程搜索和截图放大。Edge 通过链接直达、减弱动效与详情键盘操作冒烟。Hallmark 渲染0 FAIL、0 REFLEX、0 WARN，独立复审的焦点、条形图尺度与计划预览数量均复测通过。与产品领域函数对比6组数据，漏斗、趋势、渠道转化和阶段停留一致。
+- 合并前后根 `pnpm run check` 通过。首轮并发运行中契约客户端及扩展测试超时，串行重新执行仓库测试后全部通过，后续根检查复用了通过的任务缓存。
+- 本机预览为 `http://127.0.0.1:4185/demo/applications/`，使用合并后的 main 构建。浏览器证据、渲染截图和测试日志在功能树 `sites/public-guide/output/site-qa/`。公开安装包、扩展 ZIP 和校验文件本轮均实测 HEAD 200。
 
-用户追加“网站上展示充实的投递追踪与统计，自填预览数据”。当前桌面应用已有表格、看板、日历、统计四个视图，统计含漏斗、12周趋势、渠道转化和阶段中位停留，详情含时间线与下一步。官网功能树中已写入演示页面、60条虚构数据的生成模块及浏览器交互脚本，三个文件在11月28日通过 `node --check`。现有构建脚本尚未接入演示，`dist` 仍是旧的23页产物。下一步是在该功能树完成构建接入，验证筛选、四视图、状态变更和统计，再复审和发布。
+用户本轮要求验收通过后考虑上线。现有 Sites 项目 `appgprj_6ae30b20ca4c81919d6645424bd815ff` 当前只有所有者可访问，版本数为0，尚无公网部署。若决定上线，沿用该项目和功能树中的托管清单，只将独立官网复制到 Git 外 `C:/Users/KAIR/.jdlens-local-test/public-guide-hosting` 后按 Sites 发布流程同步、发布并验收公网 HTTPS。本站部署范围限官网静态内容。
 
 ## 桌面本地测试与公开发行
 
@@ -49,7 +52,7 @@
 
 ## Git责任与历史未提交内容
 
-/root维护 main 运营记录及官网功能树，已闭功能与复审树 STOP。恢复必须读 AGENTS、本页和主持手册并核 main、branch-vv、全部注册树 HEAD/status。只用 V2 仓，权限与实现权威仍为 PRD > 获批决策 > 冻结契约 > TRD。
+/root维护 main 运营记录。已验收的官网功能树、已闭功能与复审树保持干净。恢复必须读 AGENTS、本页和主持手册并核 main、branch-vv、全部注册树 HEAD/status。只用 V2 仓，权限与实现权威仍为 PRD > 获批决策 > 冻结契约 > TRD。
 
 11月28日核对时本地 main 为 `9fd7c07`、clean，`git ls-remote` 确认 GitHub main 为 `0930e6b`，相差110个本地提交（记录本次核对前）。Git 当前登记46树，44树可读取且干净，官网功能树有未跟踪的 `sites/`，另1条历史 `resume-assembly-ai-ui` 注册路径不是可读工作树，登记 HEAD `44babc47` 已在 main 历史内。本次以现场登记为准。
 
@@ -61,7 +64,7 @@ contracts当前tree **6ab133c8cdc3d18eb0d104d7c668d33140abcfbe**（含已批准C
 - rs3-review detached341dac0：untracked `apps/web/app/__tests__/rs3-review-pdf-parity.test.ts`。
 - uat-a01-review detached56da57f：untracked `apps/web/scripts/uat-a01-host-probe.mts`、`uat-a01-jd-page-probe.mts`。
 
-origin为私有GitHub jdlens-v2；本轮未fetch/push或操作云资源。线上alpha.2历史发布已闭，细节见[发布记录](../desktop/RELEASE-ALPHA2.md)。私钥及备份只在Git外 `.jdlens-release/production-20261020/`，禁止读出正文。业务仍Dexie/IndexedDB、API无状态。
+origin为私有GitHub jdlens-v2；本轮未推送私有源仓，云端资源未变更。线上alpha.2历史发布已闭，细节见[发布记录](../desktop/RELEASE-ALPHA2.md)。私钥及备份只在Git外 `.jdlens-release/production-20261020/`，禁止读出正文。业务仍Dexie/IndexedDB、API无状态。
 
 ## 已闭功能、未做范围与待办
 
