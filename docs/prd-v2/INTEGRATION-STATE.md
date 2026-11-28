@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-10-29。本页只保留当前可执行状态；完整经过与原失败保留在文末归档。主持/root持续担任集成、桌面收尾负责人，未被用户改派。
+更新：2026-11-28。本页保留当前可执行状态，完整经过与原失败见文末归档。主持/root持续担任集成、桌面收尾负责人。
 
 ## 正在处理：公开官网、教程中心与投递演示（Sites）
 
@@ -8,15 +8,15 @@
 
 已创建唯一Sites身份 **appgprj_6ae30b20ca4c81919d6645424bd815ff**，在功能树 `sites/public-guide/.openai/hosting.json` 已持久化；**禁止再次create_site**。预期地址 `https://jdlens-guide.cometcocoa14.chatgpt.site` 尚未发布，get_site核owner、当前custom仅owner、可选public。短期凭据只在会话内存，可对同一id刷新。最终采用Git外独立发布树 `C:/Users/KAIR/.jdlens-local-test/public-guide-hosting`，只复制本站，按Sites source helper同步专用源码仓；绝不上传整个V2仓或个人资料。Vercel login已失败/取消，无购买或项目部署。
 
-功能树在写、未提交，不能当交付。已实现独立静态官网/逐章教程/搜索/下载/版本与隐私，23页/16章/94配图步骤；Node build及静态check通过（1172链接锚点、94合成图）。127.0.0.1:4178是本地预览（serve session39375），Playwright CLI会话jdlens-public-guide，不是公网部署。QA原件在该站output/playwright；首语法红、隐藏空图测具红保留，真实Esc搜索关闭问题已修，完整浏览器验收待续。公开alpha.2与MD/新编辑器开发预览明确分开。不用CU/真实AI，不改普通本地测试入口。
+功能树仍未提交。独立静态官网、逐章教程、搜索、下载、版本与隐私页共23页、16章、94个图文步骤。10月29日该产物已通过 Node build 和静态检查（1172个链接及锚点、94张合成图）。原本地预览用 127.0.0.1:4178（serve session39375），旧进程状态待核。Playwright CLI 会话为 jdlens-public-guide，语法、隐藏空图测具和搜索关闭的原始失败日志都在本站 output/playwright。搜索关闭修复后的完整浏览器验收待完成。11月28日 Sites 查询版本数为0，尚无线上地址。
 
-用户最新追加“网站上展示充实的投递追踪与统计，自填预览数据”。已核当前应用为表格/看板/日历/统计四视图，统计真实包含漏斗、12周趋势、渠道转化、阶段中位停留，详情含时间线与下一步。继续在本站增加明确虚构的可交互演示，统计随筛选/演示状态变化，不回写用户资料；不得把网站展示增强冒称桌面新增功能。尚未实现/验收/独立复审/合入/公开部署。
+用户追加“网站上展示充实的投递追踪与统计，自填预览数据”。当前桌面应用已有表格、看板、日历、统计四个视图，统计含漏斗、12周趋势、渠道转化和阶段中位停留，详情含时间线与下一步。官网功能树中已写入演示页面、60条虚构数据的生成模块及浏览器交互脚本，三个文件在11月28日通过 `node --check`。现有构建脚本尚未接入演示，`dist` 仍是旧的23页产物。下一步是在该功能树完成构建接入，验证筛选、四视图、状态变更和统计，再复审和发布。
 
-## 当前结论与唯一下一步
+## 桌面本地测试与公开发行
 
 **DOCX修复 PASS / REVIEWED / MERGED / LOCAL TEST READY；过程缓存清理完成。** 用户下一步在桌面“JDLens 本地测试版”（窗口标题含 **9bb57692**）进入资产库→导入文件→重新选择DOCX，人工校对后确认建档。旧安全失败任务不代表新解析结果，应创建新导入任务。用户反馈前不自动启动新功能或额外付费AI测试。
 
-本轮只在本机完成；**不用CU、不推送、不发布、不创建安装包、不操作OSS**。正式安装与线上仍为已发布2.0.0-alpha.2。历史“发布吧/推送main”只覆盖当时批次，不能继承为本轮授权。
+公开 Windows 版仍为 2.0.0-alpha.2。11月28日实测安装包 HEAD 200、大小129123862字节，alpha频道返回 HTTP 200、sequence 3，清单有效期至北京时间11月5日12:00:22。桌面更新器会拒绝过期清单，旧版应用内升级至 alpha.2 当前受阻，安装包仍可手动下载。本次核对复用已有本地产品验收证据。历史发布授权仅覆盖 alpha.2 批次，后续 GitHub 推送、应用发包或 OSS 变更各按对应授权执行。详见[发布记录](../desktop/RELEASE-ALPHA2.md)。
 
 ## 已验证来源与证据
 
@@ -49,11 +49,13 @@
 
 ## Git责任与历史未提交内容
 
-/root独占main运营写权；无活跃功能写者，已闭功能与复审树STOP。恢复必须读AGENTS/本页/主持手册并核main、branch-vv、全部注册树HEAD/status，不从旧JDLENS或聊天摘要推断。只用V2仓；权限与实现权威仍为PRD > 获批决策 > 冻结契约 > TRD。
+/root维护 main 运营记录及官网功能树，已闭功能与复审树 STOP。恢复必须读 AGENTS、本页和主持手册并核 main、branch-vv、全部注册树 HEAD/status。只用 V2 仓，权限与实现权威仍为 PRD > 获批决策 > 冻结契约 > TRD。
+
+11月28日核对时本地 main 为 `9fd7c07`、clean，`git ls-remote` 确认 GitHub main 为 `0930e6b`，相差110个本地提交（记录本次核对前）。Git 当前登记46树，44树可读取且干净，官网功能树有未跟踪的 `sites/`，另1条历史 `resume-assembly-ai-ui` 注册路径不是可读工作树，登记 HEAD `44babc47` 已在 main 历史内。本次以现场登记为准。
 
 contracts当前tree **6ab133c8cdc3d18eb0d104d7c668d33140abcfbe**（含已批准CCR14本地增量）；不要将旧发行a289整树误作当前基线。此次DOCX未改contracts/锁/版本/前端/持久层/更新器。
 
-85树中的原3历史dirty保留，不能reset/stash/clean/delete：
+10月29日的85树快照曾记录以下3项未提交内容。当前注册快照以11月28日核对结果为准：
 
 - pre-uat-qa/e6020c9：两tracked改动 `apps/web/e2e/pre-uat-local-privacy.spec.ts`、`docs/prd-v2/PRE-UAT-QA-1-Delivery-Report.md`。
 - rs3-review detached341dac0：untracked `apps/web/app/__tests__/rs3-review-pdf-parity.test.ts`。
