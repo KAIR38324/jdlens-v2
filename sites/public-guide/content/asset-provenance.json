@@ -1,0 +1,566 @@
+[
+  {
+    "asset": "public/assets/guide/00-workbench.png",
+    "source": "offline-guide-20261024",
+    "original": "images/00-workbench.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/01-library.png",
+    "source": "offline-guide-20261024",
+    "original": "images/01-library.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/11-ai-settings.png",
+    "source": "offline-guide-20261024",
+    "original": "images/11-ai-settings.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/12-ai-provider.png",
+    "source": "offline-guide-20261024",
+    "original": "images/12-ai-provider.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/13-ai-filled.png",
+    "source": "offline-guide-20261024",
+    "original": "images/13-ai-filled.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/14-ai-saved.png",
+    "source": "offline-guide-20261024",
+    "original": "images/14-ai-saved.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/15-ai-test.png",
+    "source": "offline-guide-20261024",
+    "original": "images/15-ai-test.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/16-import-entry.png",
+    "source": "offline-guide-20261024",
+    "original": "images/16-import-entry.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/17-import-selected.png",
+    "source": "offline-guide-20261024",
+    "original": "images/17-import-selected.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/18-import-processing.png",
+    "source": "offline-guide-20261024",
+    "original": "images/18-import-processing.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/19-import-review.png",
+    "source": "offline-guide-20261024",
+    "original": "images/19-import-review.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/20-import-source.png",
+    "source": "offline-guide-20261024",
+    "original": "images/20-import-source.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/21-import-correct.png",
+    "source": "offline-guide-20261024",
+    "original": "images/21-import-correct.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/22-import-work.png",
+    "source": "offline-guide-20261024",
+    "original": "images/22-import-work.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/23-import-bottom.png",
+    "source": "offline-guide-20261024",
+    "original": "images/23-import-bottom.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/24-import-saved.png",
+    "source": "offline-guide-20261024",
+    "original": "images/24-import-saved.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/25-import-library.png",
+    "source": "offline-guide-20261024",
+    "original": "images/25-import-library.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/33-pdf-select.png",
+    "source": "offline-guide-20261024",
+    "original": "images/33-pdf-select.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/34-pdf-review.png",
+    "source": "offline-guide-20261024",
+    "original": "images/34-pdf-review.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/35-pdf-source.png",
+    "source": "offline-guide-20261024",
+    "original": "images/35-pdf-source.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/36-pdf-check.png",
+    "source": "offline-guide-20261024",
+    "original": "images/36-pdf-check.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/37-import-cancel.png",
+    "source": "offline-guide-20261024",
+    "original": "images/37-import-cancel.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/90-import-timeout.png",
+    "source": "offline-guide-20261024",
+    "original": "images/90-import-timeout.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/91-import-manual.png",
+    "source": "offline-guide-20261024",
+    "original": "images/91-import-manual.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/92-import-manual-source.png",
+    "source": "offline-guide-20261024",
+    "original": "images/92-import-manual-source.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/02-wizard-goal.png",
+    "source": "offline-guide-20261024",
+    "original": "images/02-wizard-goal.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/03-wizard-basics.png",
+    "source": "offline-guide-20261024",
+    "original": "images/03-wizard-basics.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/04-wizard-work.png",
+    "source": "offline-guide-20261024",
+    "original": "images/04-wizard-work.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/05-wizard-project.png",
+    "source": "offline-guide-20261024",
+    "original": "images/05-wizard-project.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/06-wizard-education.png",
+    "source": "offline-guide-20261024",
+    "original": "images/06-wizard-education.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/07-wizard-skills.png",
+    "source": "offline-guide-20261024",
+    "original": "images/07-wizard-skills.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/08-wizard-other.png",
+    "source": "offline-guide-20261024",
+    "original": "images/08-wizard-other.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/09-wizard-check.png",
+    "source": "offline-guide-20261024",
+    "original": "images/09-wizard-check.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/10-master-editor.png",
+    "source": "offline-guide-20261024",
+    "original": "images/10-master-editor.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/26-assemble-source.png",
+    "source": "offline-guide-20261024",
+    "original": "images/26-assemble-source.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/27-assemble-select.png",
+    "source": "offline-guide-20261024",
+    "original": "images/27-assemble-select.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/28-assemble-saved.png",
+    "source": "offline-guide-20261024",
+    "original": "images/28-assemble-saved.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/29-custom-edit.png",
+    "source": "offline-guide-20261024",
+    "original": "images/29-custom-edit.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/30-preview.png",
+    "source": "offline-guide-20261024",
+    "original": "images/30-preview.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/31-export-check.png",
+    "source": "offline-guide-20261024",
+    "original": "images/31-export-check.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/32-export-done.png",
+    "source": "offline-guide-20261024",
+    "original": "images/32-export-done.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/38-jd-entry.png",
+    "source": "offline-guide-20261024",
+    "original": "images/38-jd-entry.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/39-jd-paste.png",
+    "source": "offline-guide-20261024",
+    "original": "images/39-jd-paste.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/40-jd-saved.png",
+    "source": "offline-guide-20261024",
+    "original": "images/40-jd-saved.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/41-jd-analysis.png",
+    "source": "offline-guide-20261024",
+    "original": "images/41-jd-analysis.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/42-jd-applied.png",
+    "source": "offline-guide-20261024",
+    "original": "images/42-jd-applied.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/43-match-select.png",
+    "source": "offline-guide-20261024",
+    "original": "images/43-match-select.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/44-match-workspace.png",
+    "source": "offline-guide-20261024",
+    "original": "images/44-match-workspace.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/45-match-report.png",
+    "source": "offline-guide-20261024",
+    "original": "images/45-match-report.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/46-rewrite-review.png",
+    "source": "offline-guide-20261024",
+    "original": "images/46-rewrite-review.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/47-rewrite-adopt.png",
+    "source": "offline-guide-20261024",
+    "original": "images/47-rewrite-adopt.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/48-variant-saved.png",
+    "source": "offline-guide-20261024",
+    "original": "images/48-variant-saved.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/49-applications.png",
+    "source": "offline-guide-20261024",
+    "original": "images/49-applications.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/50-application-new.png",
+    "source": "offline-guide-20261024",
+    "original": "images/50-application-new.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/51-application-fill.png",
+    "source": "offline-guide-20261024",
+    "original": "images/51-application-fill.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/52-application-table.png",
+    "source": "offline-guide-20261024",
+    "original": "images/52-application-table.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/53-application-board.png",
+    "source": "offline-guide-20261024",
+    "original": "images/53-application-board.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/54-application-calendar.png",
+    "source": "offline-guide-20261024",
+    "original": "images/54-application-calendar.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/55-application-stats.png",
+    "source": "offline-guide-20261024",
+    "original": "images/55-application-stats.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/56-interview-context.png",
+    "source": "offline-guide-20261024",
+    "original": "images/56-interview-context.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/57-interview-generate.png",
+    "source": "offline-guide-20261024",
+    "original": "images/57-interview-generate.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/58-questions-candidates.png",
+    "source": "offline-guide-20261024",
+    "original": "images/58-questions-candidates.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/59-questions-selected.png",
+    "source": "offline-guide-20261024",
+    "original": "images/59-questions-selected.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/60-questions-saved.png",
+    "source": "offline-guide-20261024",
+    "original": "images/60-questions-saved.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/61-intro-entry.png",
+    "source": "offline-guide-20261024",
+    "original": "images/61-intro-entry.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/62-intro-params.png",
+    "source": "offline-guide-20261024",
+    "original": "images/62-intro-params.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/63-intro-candidate.png",
+    "source": "offline-guide-20261024",
+    "original": "images/63-intro-candidate.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/64-intro-saved.png",
+    "source": "offline-guide-20261024",
+    "original": "images/64-intro-saved.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/65-mock-new.png",
+    "source": "offline-guide-20261024",
+    "original": "images/65-mock-new.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/66-mock-created.png",
+    "source": "offline-guide-20261024",
+    "original": "images/66-mock-created.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/67-mock-answer.png",
+    "source": "offline-guide-20261024",
+    "original": "images/67-mock-answer.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/68-mock-feedback.png",
+    "source": "offline-guide-20261024",
+    "original": "images/68-mock-feedback.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/69-mock-report.png",
+    "source": "offline-guide-20261024",
+    "original": "images/69-mock-report.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/70-backup-entry.png",
+    "source": "offline-guide-20261024",
+    "original": "images/70-backup-entry.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/71-backup-export.png",
+    "source": "offline-guide-20261024",
+    "original": "images/71-backup-export.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/72-backup-check.png",
+    "source": "offline-guide-20261024",
+    "original": "images/72-backup-check.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/73-backup-mode.png",
+    "source": "offline-guide-20261024",
+    "original": "images/73-backup-mode.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/74-backup-restored.png",
+    "source": "offline-guide-20261024",
+    "original": "images/74-backup-restored.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/74b-backup-result.png",
+    "source": "offline-guide-20261024",
+    "original": "images/74b-backup-result.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/76-ext-manager.png",
+    "source": "offline-guide-20261024",
+    "original": "images/76-ext-manager.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/77-ext-developer.png",
+    "source": "offline-guide-20261024",
+    "original": "images/77-ext-developer.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/78-ext-loaded.png",
+    "source": "offline-guide-20261024",
+    "original": "images/78-ext-loaded.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/79-ext-options.png",
+    "source": "offline-guide-20261024",
+    "original": "images/79-ext-options.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/80-ext-desktop-pair.png",
+    "source": "offline-guide-20261024",
+    "original": "images/80-ext-desktop-pair.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/81-ext-pair-input.png",
+    "source": "offline-guide-20261024",
+    "original": "images/81-ext-pair-input.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/82-ext-pair-success.png",
+    "source": "offline-guide-20261024",
+    "original": "images/82-ext-pair-success.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/83-ext-preview.png",
+    "source": "offline-guide-20261024",
+    "original": "images/83-ext-preview.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/84-ext-handoff.png",
+    "source": "offline-guide-20261024",
+    "original": "images/84-ext-handoff.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/75-help.png",
+    "source": "offline-guide-20261024",
+    "original": "images/75-help.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/editor-1.png",
+    "source": "editor-main-browser2-20261026",
+    "original": "editor-workspace-layout-al-21161-e-and-reload-preserve-facts/default.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/editor-2.png",
+    "source": "editor-main-browser2-20261026",
+    "original": "editor-workspace-layout-sp-9b3b6-ion-and-UI-only-persistence/editing-wide.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/editor-3.png",
+    "source": "editor-main-browser2-20261026",
+    "original": "editor-workspace-layout-sp-9b3b6-ion-and-UI-only-persistence/preview-wide.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/editor-4.png",
+    "source": "editor-main-browser2-20261026",
+    "original": "editor-workspace-layout-al-21161-e-and-reload-preserve-facts/template-trying.png",
+    "synthetic": true
+  },
+  {
+    "asset": "public/assets/guide/editor-5.png",
+    "source": "editor-main-browser2-20261026",
+    "original": "editor-workspace-layout-al-21161-e-and-reload-preserve-facts/template-cancelled.png",
+    "synthetic": true
+  }
+]

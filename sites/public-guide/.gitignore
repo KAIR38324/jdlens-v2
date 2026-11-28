@@ -1,0 +1,7 @@
+dist/
+node_modules/
+.vercel/
+.sites-runtime/
+output/
+.playwright-cli/
+*.log
