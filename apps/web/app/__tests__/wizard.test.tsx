@@ -334,7 +334,7 @@ describe("七步向导（F02）", () => {
     const noWork = (await screen.findByRole("checkbox", { name: /我暂时没有工作经历/ })) as HTMLInputElement;
     fireEvent.click(noWork);
     expect(noWork.checked).toBe(false);
-    fireEvent.change(await screen.findByRole("textbox", { name: "公司 / 组织", exact: true }), {
+    fireEvent.change(await screen.findByRole("textbox", { name: /^公司 \/ 组织$/ }), {
       target: { value: "示例机构" },
     });
     await waitFor(() => {
@@ -345,7 +345,7 @@ describe("七步向导（F02）", () => {
     fireEvent.click(noWork);
     expect(noWork.checked).toBe(true);
     expect(await screen.findByText(/已声明暂无工作经历/)).toBeTruthy();
-    expect(screen.queryByRole("textbox", { name: "公司 / 组织", exact: true })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: /^公司 \/ 组织$/ })).toBeNull();
   });
 
   it("完整走完七步且只创建一份母版并跳转编辑器", async () => {
