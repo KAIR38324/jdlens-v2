@@ -327,12 +327,25 @@ describe("七步向导（F02）", () => {
     expect(createButton.disabled).toBe(true);
   });
 
-  it("勾选「暂无工作经历」后切换为校招/项目优先结构", async () => {
+  it("可取消「暂无工作经历」并重新填写工作经历", async () => {
     render(<WizardClient />);
     await screen.findByLabelText(/母版名称/);
     fireEvent.click(screen.getByRole("button", { name: /2\. 工作经历/ }));
-    fireEvent.click(await screen.findByRole("checkbox", { name: /我暂时没有工作经历/ }));
+    const noWork = (await screen.findByRole("checkbox", { name: /我暂时没有工作经历/ })) as HTMLInputElement;
+    fireEvent.click(noWork);
+    expect(noWork.checked).toBe(false);
+    fireEvent.change(await screen.findByRole("textbox", { name: "公司 / 组织", exact: true }), {
+      target: { value: "示例机构" },
+    });
+    await waitFor(() => {
+      const row = [...stubs.taskStates.values()][0]!;
+      expect(envelopeDraft(row).content.work[0]?.title).toBe("示例机构");
+    });
+
+    fireEvent.click(noWork);
+    expect(noWork.checked).toBe(true);
     expect(await screen.findByText(/已声明暂无工作经历/)).toBeTruthy();
+    expect(screen.queryByRole("textbox", { name: "公司 / 组织", exact: true })).toBeNull();
   });
 
   it("完整走完七步且只创建一份母版并跳转编辑器", async () => {

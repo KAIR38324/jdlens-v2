@@ -29,7 +29,16 @@ test("T01/T02 fresh profile enters without AI and recovers a campus project with
   await expect(page.getByRole("alert").filter({ hasText: "姓名为必填项" })).toBeVisible();
   await page.getByRole("textbox", { name: "姓名", exact: true }).fill("合成校招用户");
   await page.getByRole("button", { name: "下一步", exact: true }).click();
-  await page.getByRole("checkbox", { name: /我暂时没有工作经历/ }).check();
+  const noWork = page.getByRole("checkbox", { name: /我暂时没有工作经历/ });
+  const employer = page.getByRole("textbox", { name: "公司 / 组织", exact: true });
+  await noWork.uncheck();
+  await expect(employer).toBeVisible();
+  await expect(page.getByText(/草稿已保存/)).toBeVisible();
+  await page.reload();
+  await page.getByRole("dialog").getByRole("button", { name: "继续上次草稿" }).click();
+  await expect(noWork).not.toBeChecked();
+  await expect(employer).toHaveValue("");
+  await noWork.check();
   await expect(page.getByText("已声明暂无工作经历。下一步请重点填写项目经历。")).toBeVisible();
   await page.getByRole("button", { name: "下一步", exact: true }).click();
   await page.getByRole("button", { name: "添加项目", exact: true }).click();

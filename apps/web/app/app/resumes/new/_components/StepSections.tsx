@@ -1,7 +1,7 @@
 "use client";
 
 import { isCampusFirstStructure } from "@jdlens/domain";
-import { EntrySectionEditor } from "./EntrySectionEditor";
+import { createBlankEntry, EntrySectionEditor } from "./EntrySectionEditor";
 import type { WizardStepProps } from "./step-props";
 
 /**
@@ -19,9 +19,8 @@ export function StepWork(props: WizardStepProps) {
           className="mt-1"
           checked={campusFirst}
           onChange={(event) => {
-            if (event.target.checked) {
-              props.patchContent((content) => ({ ...content, work: [] }));
-            }
+            const work = event.currentTarget.checked ? [] : [createBlankEntry()];
+            props.patchContent((content) => ({ ...content, work }));
           }}
           aria-describedby="campus-first-note"
         />

@@ -7,7 +7,7 @@ import { issueAt, type WizardStepProps } from "./step-props";
 
 type Entry = ResumeContent["work"][number];
 
-function newEntry(): Entry {
+export function createBlankEntry(): Entry {
   return { itemId: crypto.randomUUID(), title: "", bullets: [] };
 }
 
@@ -66,7 +66,7 @@ export function EntrySectionEditor({
         <button
           type="button"
           className="jd-btn jd-btn--secondary"
-          onClick={() => setEntries([...entries, newEntry()])}
+          onClick={() => setEntries([...entries, createBlankEntry()])}
         >
           {addLabel}
         </button>
