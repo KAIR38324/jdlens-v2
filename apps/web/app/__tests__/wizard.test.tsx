@@ -318,6 +318,18 @@ describe("七步向导（F02）", () => {
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
 
+  it("恢复到尚未选择模板的旧草稿时，可以选择并保存默认模板", async () => {
+    const draft = seedResumableDraft({ currentStep: 0, templateId: "" });
+    render(<WizardClient />);
+    fireEvent.click(await screen.findByRole("button", { name: "继续上次草稿" }));
+    const template = (await screen.findByRole("radio", { name: /墨线 ATS/ })) as HTMLInputElement;
+    expect(template.checked).toBe(false);
+    fireEvent.click(template);
+    await waitFor(() => {
+      expect(envelopeDraft(stubs.taskStates.get(draft.taskId)!).templateId).toBe("inkline-ats");
+    });
+  });
+
   it("完成步列出阻塞问题：姓名、教育与技能缺失时禁止创建", async () => {
     render(<WizardClient />);
     await screen.findByLabelText(/母版名称/);

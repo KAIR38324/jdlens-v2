@@ -1,7 +1,7 @@
 "use client";
 
 import { Field, inputClassName } from "../../../_components/Field";
-import { TEMPLATES, atsRiskNotice, resolveTemplateId, templateMetaLine } from "../../../_lib/templates";
+import { TEMPLATES, atsRiskNotice, isLegacyTemplateId, resolveTemplateId, templateMetaLine } from "../../../_lib/templates";
 import { issueAt, type WizardStepProps } from "./step-props";
 import { WizardResumePreview } from "./WizardResumePreview";
 
@@ -11,7 +11,9 @@ import { WizardResumePreview } from "./WizardResumePreview";
  */
 export function StepBasics({ draft, issues, patchContent, patchDraft, requestAssist }: WizardStepProps) {
   const basics = draft.content.basics;
-  const selectedTemplate = resolveTemplateId(draft.templateId);
+  const selectedTemplate = isLegacyTemplateId(draft.templateId)
+    ? resolveTemplateId(draft.templateId)
+    : draft.templateId;
   const patchBasics = (patch: Partial<typeof basics>) =>
     patchContent((content) => ({ ...content, basics: { ...content.basics, ...patch } }));
 
