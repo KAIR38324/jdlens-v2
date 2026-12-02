@@ -37,6 +37,8 @@ export interface RenderModel {
   headline: string;
   /** Contact facts in display order (email/phone/location/links). */
   contact: string[];
+  /** Existing link explicitly labelled as a portfolio. */
+  portfolio?: NonNullable<ResumeContent["basics"]["links"]>[number];
   summary: string;
   sections: RenderSection[];
   /** 求职意向（源自 content.targetRoles，不虚构）。 */
@@ -174,11 +176,13 @@ export function buildRenderModel(
     basics.location,
     ...(basics.links ?? []).map((link) => `${link.label}: ${link.url}`),
   ].filter((value): value is string => Boolean(value && value.trim()));
+  const portfolio = basics.links?.find(({ label }) => /作品集|\bportfolio\b/iu.test(label));
 
   return {
     fullName: basics.fullName,
     headline: basics.headline ?? "",
     contact,
+    ...(portfolio ? { portfolio } : {}),
     summary: basics.summary,
     sections,
     targetRoles: content.targetRoles ?? [],

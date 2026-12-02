@@ -15,6 +15,8 @@ import { ScholarRecordTemplate } from "./ScholarRecordTemplate";
 import { GlobalEnglishTemplate } from "./GlobalEnglishTemplate";
 import { BilingualTwinTemplate } from "./BilingualTwinTemplate";
 import { PortfolioFolioTemplate } from "./PortfolioFolioTemplate";
+import { CHINESE_RESUME_COMPONENTS } from "./ChineseResumeTemplates";
+import { DesignerPortfolioTemplate } from "./DesignerPortfolioTemplate";
 import { DEFAULT_TEMPLATE_ID } from "../../_lib/templates";
 
 /**
@@ -38,6 +40,9 @@ export const TEMPLATE_COMPONENTS: Record<string, ComponentType<{ model: RenderMo
   "global-english": GlobalEnglishTemplate,
   "bilingual-twin": BilingualTwinTemplate,
   "portfolio-folio": PortfolioFolioTemplate,
+  ...CHINESE_RESUME_COMPONENTS,
+  "designer-portfolio": DesignerPortfolioTemplate,
+  "designer-portfolio-clay": DesignerPortfolioTemplate,
 };
 
 export const FALLBACK_COMPONENT = TEMPLATE_COMPONENTS[DEFAULT_TEMPLATE_ID]!;

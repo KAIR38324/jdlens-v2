@@ -1,6 +1,6 @@
 /** Visible paper -> immutable vector layout. No second pagination or hidden measurement. */
 import type { RenderModel } from "../render/model";
-import { findUnsupportedChars, measureWidth, PdfUnsupportedCharsError, type PdfFonts } from "./fonts";
+import { findUnsupportedChars, measureWidth, PDF_SERIF_FAMILY, PdfUnsupportedCharsError, type PdfFonts, type PdfFontWeight } from "./fonts";
 import { buildPdf } from "./writer";
 
 const PX_TO_PT = 72 / 96;
@@ -9,6 +9,7 @@ type Color = [number, number, number];
 interface TextRun {
   text: string; x: number; top: number; width: number; height: number;
   size: number; bold: boolean; color: Color; spacing: number;
+  serif?: true;
 }
 interface VectorShape { path: string; fill: Color | null; stroke: Color | null; strokeWidth: number }
 interface PreviewPage { width: number; height: number; shapes: VectorShape[]; text: TextRun[] }
@@ -154,6 +155,7 @@ export function readPreviewPdfLayout(model: RenderModel, source: PreviewPdfSourc
       if (!parent || !visible(parent) || parent.closest("svg")) continue;
       const style = getComputedStyle(parent);
       const size = (parseFloat(style.fontSize) || 0) * PX_TO_PT;
+      const family = style.fontFamily.split(",", 1)[0]?.trim().replace(/^['"]|['"]$/g, "");
       if (size <= 0) throw new Error("预览文字尺寸无效，请重试。");
       // Only BlueprintHeading's explicit decorative marker is vectorized.
       // Other aria-hidden text and the same glyph in user content remain text.
@@ -182,6 +184,7 @@ export function readPreviewPdfLayout(model: RenderModel, source: PreviewPdfSourc
         }
         if (!run || Math.abs(run.top - top) > 0.75 || left < run.x - 0.75) {
           run = { text: char, x: left, top, width: n(right - left), height: n(rect.height / scale * PX_TO_PT), size: n(size), bold: Number(style.fontWeight) >= 600 || style.fontWeight === "bold", color: color(style.color) ?? [0, 0, 0], spacing: n((parseFloat(style.letterSpacing) || 0) * PX_TO_PT) };
+          if (family === PDF_SERIF_FAMILY) run.serif = true;
           text.push(run);
         } else {
           run.text += char; run.width = n(Math.max(run.width, right - run.x));
@@ -239,8 +242,10 @@ export async function capturePreviewPdfLayout(model: RenderModel, source: Previe
   }
 }
 
-export function previewLayoutToPdfBytes(layout: PreviewPdfLayout, fonts: PdfFonts): Uint8Array {
-  const regular = new Set<number>(), bold = new Set<number>();
+export function previewLayoutToPdfBytes(layout: PreviewPdfLayout, fonts: PdfFonts, serif?: PdfFontWeight): Uint8Array {
+  const regular = { tag: "F1", weight: fonts.regular, used: new Set<number>() };
+  const bold = { tag: "F2", weight: fonts.bold, used: new Set<number>() };
+  const serifHeading = serif ? { tag: "F3", weight: serif, used: new Set<number>() } : null;
   const pages = layout.pages.map(page => {
     const commands = page.shapes.map(shape => [
       ...(shape.fill ? [`${shape.fill.join(" ")} rg`] : []),
@@ -248,23 +253,25 @@ export function previewLayoutToPdfBytes(layout: PreviewPdfLayout, fonts: PdfFont
       `${shape.path} ${shape.fill && shape.stroke ? "B" : shape.fill ? "f" : "S"}`,
     ].join(" "));
     for (const run of page.text) {
-      const weight = run.bold ? fonts.bold : fonts.regular;
+      const font = run.serif ? serifHeading : run.bold ? bold : regular;
+      if (!font) throw new Error("PDF 宋体尚未加载，请重新导出。");
+      const { tag, weight, used } = font;
       const missing = findUnsupportedChars(weight, run.text);
       if (missing.length) throw new PdfUnsupportedCharsError(missing);
       const points = Array.from(run.text);
-      for (const char of points) (run.bold ? bold : regular).add(char.codePointAt(0)!);
+      for (const char of points) used.add(char.codePointAt(0)!);
       const measured = measureWidth(weight, run.text, run.size) + Math.max(0, points.length - 1) * run.spacing;
       const horizontal = measured > 0 ? run.width / measured * 100 : 100;
       const { ascent, descent, unitsPerEm } = weight.metrics;
       const fontHeight = (ascent - descent) / unitsPerEm * run.size;
       const baseline = run.top + (run.height - fontHeight) / 2 + ascent / unitsPerEm * run.size;
       const hex = points.map(char => char.codePointAt(0)!.toString(16).padStart(4, "0")).join("");
-      commands.push(`BT /${run.bold ? "F2" : "F1"} ${run.size} Tf ${run.color.join(" ")} rg ${n(horizontal)} Tz ${run.spacing} Tc 1 0 0 1 ${run.x} ${n(page.height - baseline)} Tm <${hex}> Tj ET`);
+      commands.push(`BT /${tag} ${run.size} Tf ${run.color.join(" ")} rg ${n(horizontal)} Tz ${run.spacing} Tc 1 0 0 1 ${run.x} ${n(page.height - baseline)} Tm <${hex}> Tj ET`);
     }
     return { widthPt: Math.round(page.width * 100) / 100, heightPt: Math.round(page.height * 100) / 100, content: commands.join("\n") };
   });
-  return buildPdf(pages, [
-    { tag: "F1", weight: fonts.regular, usedCodepoints: [...regular].sort((a, b) => a - b) },
-    { tag: "F2", weight: fonts.bold, usedCodepoints: [...bold].sort((a, b) => a - b) },
-  ]);
+  const embedded = serifHeading ? [regular, bold, serifHeading] : [regular, bold];
+  return buildPdf(pages, embedded.map(({ tag, weight, used }) => ({
+    tag, weight, usedCodepoints: [...used].sort((a, b) => a - b),
+  })));
 }

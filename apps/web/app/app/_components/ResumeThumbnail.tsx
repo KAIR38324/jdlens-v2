@@ -17,11 +17,12 @@ export function ResumeThumbnail({
   content: ResumeContent;
   presentation: Pick<ResumePresentation, "templateId" | "paper" | "sectionOrder" | "hiddenSections"> & Partial<Pick<ResumePresentation, "appearance">>;
 }) {
-  const fonts = usePaperFonts(presentation.appearance?.fontFamily === "noto-sans-sc");
+  const model = buildRenderModel(content, presentation);
+  const fonts = usePaperFonts(model);
   if (!fonts.ready) return <StructuredSummary content={content} />;
   return (
     <ThumbnailBoundary fallback={<StructuredSummary content={content} />}>
-      <ResumePaper model={buildRenderModel(content, presentation)} scale={0.24} />
+      <ResumePaper model={model} scale={0.24} />
     </ThumbnailBoundary>
   );
 }

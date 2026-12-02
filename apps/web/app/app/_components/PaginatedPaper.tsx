@@ -259,7 +259,7 @@ export function PaginatedPaper({
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const paper = PAPER_MM[model.paper];
-  const localFonts = usePaperFonts(model.appearance?.fontFamily === "noto-sans-sc", retryTick);
+  const localFonts = usePaperFonts(model, retryTick);
   const resolvedDensity: Density = densityMode === "auto" ? auto.density : densityMode;
   const spec = DENSITY_SPEC[resolvedDensity];
   const fontMm = model.appearance?.fontSize !== undefined ? model.appearance.fontSize * 25.4 / 72 : BASE_FONT_MM * spec.fontScale;

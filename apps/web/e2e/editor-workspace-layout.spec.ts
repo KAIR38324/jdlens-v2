@@ -163,15 +163,15 @@ test("splitter clamps both pointer directions and clears cancel, blur and naviga
   await splitter.press("ArrowRight"); await expect(workspace).not.toHaveAttribute("data-resizing");
 });
 
-test("all fifteen template candidates are zero-write; apply, undo, save and reload preserve facts", async ({ page }, info) => {
+test("all template candidates are zero-write; apply, undo, save and reload preserve facts", async ({ page }, info) => {
   await page.setViewportSize({ width: 1920, height: 1080 }); await seed(page);
   const before = (await rows<Resume>(page, "resumes"))[0]!;
   const pages = await page.locator(".pp-sheets .resume-page").count();
   await page.screenshot({ path: info.outputPath("default.png") });
   await expect(page.getByTestId("asset-identity")).toContainText("正在编辑母版");
   await page.getByRole("button", { name: "模板", exact: true }).click();
-  const cards = page.locator("[data-template-card]"); await expect(cards).toHaveCount(15);
-  for (let index = 0; index < 15; index++) await cards.nth(index).click();
+  const cards = page.locator("[data-template-card]"); await expect(cards).toHaveCount(22);
+  for (const card of await cards.all()) await card.click();
   expect((await rows<Resume>(page, "resumes"))[0]).toEqual(before);
   await expect(page.getByRole("link", { name: "导出 PDF", exact: true })).toHaveAttribute("aria-disabled", "true");
   await page.screenshot({ path: info.outputPath("template-trying.png") });
@@ -191,6 +191,53 @@ test("all fifteen template candidates are zero-write; apply, undo, save and relo
   expect((await rows<Resume>(page, "resumes"))[0]!.presentation).toEqual(before.presentation);
   await page.reload(); await expect(page.getByRole("complementary", { name: "样式快捷栏" })).toHaveCount(0);
   expect((await rows<Resume>(page, "resumes"))[0]!.content).toEqual(before.content);
+});
+
+test("作品集式简历试穿、保存并导出带宋体和对应色块的矢量 PDF", async ({ page }, info) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const master = mixedMaster();
+  master.meta.id = ID;
+  master.content.basics.fullName = "周映宁";
+  const url = "https://portfolio.example.invalid/zhou";
+  const result = "14 → 8 分钟　单次巡检用时中位数";
+  master.content.basics.links = [{ label: "作品集", url }];
+  master.content.projects[0]!.bullets = ["整合巡检流程，验证离线草稿。", result];
+  await seedMaster(page, master);
+
+  for (const [template, name, variant, paper] of [
+    ["designer-portfolio", "作品集式简历（白底）", "white", "A4"],
+    ["designer-portfolio-clay", "作品集式简历（陶土配色）", "clay", "Letter"],
+  ] as const) {
+    await page.goto(`/app/resumes/${ID}/edit`);
+    await page.getByRole("button", { name: "模板", exact: true }).click();
+    await page.getByRole("button", { name: `试穿${name}`, exact: true }).click();
+    await expect(page.locator(`.pp-sheets [data-designer-portfolio="${variant}"]`).first()).toBeAttached();
+    expect((await rows<Resume>(page, "resumes"))[0]!.presentation.templateId).not.toBe(template);
+    await page.getByRole("button", { name: "样式", exact: true }).click();
+    await page.getByRole("combobox", { name: "纸张", exact: true }).selectOption(paper);
+    await page.getByRole("button", { name: "应用样式", exact: true }).click();
+    await expect(page.locator(".rs2-save-state")).toHaveText("已保存");
+    const saved = (await rows<Resume>(page, "resumes"))[0]!;
+    expect(saved.presentation).toMatchObject({ templateId: template, paper });
+    expect(saved.content).toEqual(master.content);
+
+    await page.goto(`/app/resumes/${ID}/preview`);
+    const preview = page.locator(`.pp-sheets [data-designer-portfolio="${variant}"]`).first();
+    await expect(preview.getByRole("heading", { name: "周映宁" })).toHaveCSS("font-family", /JDLens Noto Serif SC/);
+    await expect(preview.locator("[data-portfolio-result]")).toHaveCSS("background-color", variant === "clay" ? "rgb(243, 231, 223)" : "rgba(0, 0, 0, 0)");
+    const bytes = await exportPdf(page, info, `designer-portfolio-${variant}`);
+    const pdf = bytes.toString("latin1");
+    expect(pdf).toContain("/BaseFont /JDLENS+NotoSerifSC-SemiBold");
+    expect(pdf).toMatch(/BT \/F3 \d/);
+    expect(pdf).toContain(paper === "A4" ? "/MediaBox [0 0 595.28 841.89]" : "/MediaBox [0 0 612 792]");
+    expect(pdf).not.toContain("/Subtype /Image");
+    expect(pdf.includes("0.412 0.235 0.192 rg")).toBe(variant === "clay");
+    const compact = (value: string) => value.replace(/\s/g, "");
+    const extracted = compact(pdfText(bytes));
+    expect(extracted).toContain(compact(result));
+    expect(extracted.split(url)).toHaveLength(2);
+  }
 });
 
 for (const [template, paper] of [["墨线 ATS", "A4"], ["技档清单", "Letter"]] as const) test(`formal style reaches real ${template} ${paper} PDF with all facts`, async ({ page }, info) => {

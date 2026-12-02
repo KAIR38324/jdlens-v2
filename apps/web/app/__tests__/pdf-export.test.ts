@@ -112,7 +112,7 @@ describe("pdf 换行", () => {
 });
 
 describe("pdf 布局与装配", () => {
-  it("十五套模板 × A4/Letter 均能生成保留姓名、经历与页面尺寸的矢量 PDF", async () => {
+  it("全部模板 × A4/Letter 均能生成保留姓名、经历与页面尺寸的矢量 PDF", async () => {
     const fonts = await loadFontsFromDisk();
     const { content, presentation } = loadFixture("zh-tech-resume.json");
     for (const template of TEMPLATES) {

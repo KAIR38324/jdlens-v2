@@ -1,7 +1,7 @@
 /**
- * RS3 正式模板注册表（F06 十五套）+ 旧 ID 兼容映射。
+ * F06 正式模板注册表与旧 ID 兼容映射。
  *
- * - 生产选择器（创建向导 / 编辑器 / 只读预览）只展示 TEMPLATES 中的十五套
+ * - 生产选择器（创建向导 / 编辑器 / 只读预览）只展示 TEMPLATES 中的
  *   正式模板，元信息以 docs/design/resume-studio/TEMPLATE-CATALOG.md 为准；
  * - 现有简历保存的六个 template-* 旧 ID 通过 LEGACY_TEMPLATE_MAP 确定性映射
  *   到正式模板继续渲染（不崩溃、不丢内容）；存储值不被静默改写，切换模板
@@ -18,11 +18,23 @@ export interface ResumeTemplate extends TemplateDescriptor {
   fitNote: string;
   /** 模板级主题色（DOM、打印与 PDF 共用的视觉 Token）。 */
   accent?: string;
+  /** 本地排版字体；用户指定思源黑体时优先使用用户选择。 */
+  localFonts?: "sans" | "serif-heading";
   /** 是否在每页页脚渲染「第 X 页 / 共 Y 页」（DOM 预览与打印路径）。 */
   pageFooter?: boolean;
 }
 
 const ZH_EN_MIXED: TemplateDescriptor["supportedLanguages"] = ["zh-CN", "en-US", "mixed"];
+const CHINESE_PRESET_DEFAULTS: Pick<ResumeTemplate,
+  "version" | "supportedLanguages" | "supportedPaper" | "rendererVersion" | "columns" | "localFonts"
+> = {
+  version: "1.0.0",
+  supportedLanguages: ["zh-CN", "mixed"],
+  supportedPaper: ["A4", "Letter"],
+  rendererVersion: "2.0.0",
+  columns: 1,
+  localFonts: "sans",
+};
 
 export const TEMPLATES: readonly ResumeTemplate[] = [
   {
@@ -253,6 +265,88 @@ export const TEMPLATES: readonly ResumeTemplate[] = [
     atsRisk: "medium",
     fitNote: "创意、设计与作品集岗位；项目卡片网格。",
     accent: "#6b4fa3",
+  },
+  {
+    ...CHINESE_PRESET_DEFAULTS,
+    id: "qingjian-apply",
+    name: "网申单栏",
+    scenarios: ["ats"],
+    designRationale: "姓名与联系方式沿同一左轴，使用墨色通栏线和字重建立层级；日期靠右，正文保持连续的单栏阅读顺序。",
+    density: "medium",
+    atsRisk: "low",
+    fitNote: "适合网申与通用投递；纯文本题头，单栏阅读。",
+    accent: "#273340",
+  },
+  {
+    ...CHINESE_PRESET_DEFAULTS,
+    id: "campus-jade",
+    name: "校招实习",
+    scenarios: ["campus-academic"],
+    designRationale: "青绿色题头把身份和已填写的求职意向分区；教育章节用浅色背板突出，院校与专业分别成行。",
+    density: "medium",
+    atsRisk: "low",
+    fitNote: "适合应届、实习与转专业；突出教育和求职方向。",
+    accent: "#205748",
+  },
+  {
+    ...CHINESE_PRESET_DEFAULTS,
+    id: "career-chronicle",
+    name: "社招时间轴",
+    scenarios: ["consulting"],
+    designRationale: "居中题头与左侧日期轴帮助浏览任职历史。每个有日期的条目内部独立对齐，其他条目自然占据整行。",
+    density: "medium",
+    atsRisk: "medium",
+    fitNote: "适合社招与管理岗；沿左侧日期扫描多段任职。",
+    accent: "#3b4760",
+    pageFooter: true,
+  },
+  {
+    ...CHINESE_PRESET_DEFAULTS,
+    id: "engineering-dossier",
+    name: "研发技术",
+    scenarios: ["engineering"],
+    designRationale: "深色身份区下接浅底联系区。条目内已有的技术关键词置于经历描述前，以对应项目、工具与交付。",
+    density: "high",
+    atsRisk: "low",
+    fitNote: "适合开发、数据与研发；技术栈贴近所属项目。",
+    accent: "#143952",
+  },
+  {
+    ...CHINESE_PRESET_DEFAULTS,
+    id: "impact-brief",
+    name: "项目成果",
+    scenarios: ["creative-product", "consulting"],
+    designRationale: "朱砂竖线与纸面浅底区隔每段工作和项目，数字在原句中加粗，保留指标的语境、单位和阅读顺序。",
+    density: "medium",
+    atsRisk: "low",
+    fitNote: "适合产品、运营与咨询；成果数字在原句中突出。",
+    accent: "#8a352e",
+  },
+  {
+    ...CHINESE_PRESET_DEFAULTS,
+    id: "designer-portfolio",
+    name: "作品集式简历（白底）",
+    scenarios: ["creative-product"],
+    designRationale: "宋体题头与独立作品集地址建立身份区，项目左侧列职责与日期、右侧描述取舍和量化要点，工作与教育技能在下方分列。",
+    columns: 2,
+    density: "medium",
+    atsRisk: "medium",
+    fitNote: "适合产品和交互设计；项目优先，白底细线。",
+    accent: "#90432d",
+    localFonts: "serif-heading",
+  },
+  {
+    ...CHINESE_PRESET_DEFAULTS,
+    id: "designer-portfolio-clay",
+    name: "作品集式简历（陶土配色）",
+    scenarios: ["creative-product"],
+    designRationale: "沿用项目优先的作品集构图，用深陶土色组织题头联系信息，浅色带跟随有量化要点的项目，强调证据和对应关系。",
+    columns: 2,
+    density: "medium",
+    atsRisk: "medium",
+    fitNote: "适合产品和交互设计；陶土色突出作品集与项目结果。",
+    accent: "#793d2e",
+    localFonts: "serif-heading",
   },
 ] as const;
 

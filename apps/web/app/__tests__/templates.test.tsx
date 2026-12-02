@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 /**
- * RS3 十五套正式模板质量矩阵（F06）。
+ * 正式模板质量矩阵（F06）。
  *
  * 语料为最小化内联 ResumeContent（与冻结 fixtures 结构对应）：
  *   standard / long / english / mixed / empty。
  *
  * 覆盖：
- * - 注册表完整性：十五个正式 ID 唯一、元信息完整、六类场景全覆盖、默认模板；
+ * - 注册表完整性：正式 ID 唯一、元信息完整、六类场景全覆盖、默认模板；
  * - 旧 ID 兼容映射：六个 template-* 确定性映射、未知 ID 安全回退、存储值不被改写；
- * - 15 模板 × 5 语料：渲染不抛错、空字段不产生空壳标题、用户文本字段守恒
+ * - 全部模板 × 5 语料：渲染不抛错、空字段不产生空壳标题、用户文本字段守恒
  *   （姓名/头衔/总结/联系/条目标题/副标题/bullets/keywords 全部可见，禁止
  *   「模板不支持所以不渲染」的静默丢失）；
  * - 语义等价：切换模板时 RenderModel 正文与 base 逐字段一致（模板只改表现）；
@@ -66,6 +66,13 @@ const CATALOG: Array<{ id: string; name: string; columns: 1 | 2; atsRisk: string
   { id: "global-english", name: "寰文", columns: 1, atsRisk: "low" },
   { id: "bilingual-twin", name: "同衡", columns: 2, atsRisk: "medium" },
   { id: "portfolio-folio", name: "作品辑", columns: 1, atsRisk: "medium" },
+  { id: "qingjian-apply", name: "网申单栏", columns: 1, atsRisk: "low" },
+  { id: "campus-jade", name: "校招实习", columns: 1, atsRisk: "low" },
+  { id: "career-chronicle", name: "社招时间轴", columns: 1, atsRisk: "medium" },
+  { id: "engineering-dossier", name: "研发技术", columns: 1, atsRisk: "low" },
+  { id: "impact-brief", name: "项目成果", columns: 1, atsRisk: "low" },
+  { id: "designer-portfolio", name: "作品集式简历（白底）", columns: 2, atsRisk: "medium" },
+  { id: "designer-portfolio-clay", name: "作品集式简历（陶土配色）", columns: 2, atsRisk: "medium" },
 ];
 
 const ALL_IDS = CATALOG.map((entry) => entry.id);
@@ -283,11 +290,11 @@ function userTextFragments(content: ResumeContent): string[] {
   return fragments.filter((value) => value && value.trim().length > 0);
 }
 
-describe("注册表完整性（十五套正式模板）", () => {
-  it("恰好十五套、ID 唯一、与 TEMPLATE-CATALOG 口径一致", () => {
-    expect(TEMPLATES).toHaveLength(15);
+describe("正式模板注册表完整性", () => {
+  it("收录完整、ID 唯一、与 TEMPLATE-CATALOG 口径一致", () => {
+    expect(TEMPLATES).toHaveLength(CATALOG.length);
     const ids = TEMPLATES.map((template) => template.id);
-    expect(new Set(ids).size).toBe(15);
+    expect(new Set(ids).size).toBe(CATALOG.length);
     for (const expected of CATALOG) {
       const template = TEMPLATES.find((item) => item.id === expected.id);
       expect(template, expected.id).toBeDefined();
@@ -415,7 +422,7 @@ function expectCharCoverage(container: HTMLElement, fragments: string[]) {
   }
 }
 
-describe("十五模板 × 语料矩阵：渲染安全与用户文本守恒", () => {
+describe("全部模板 × 语料矩阵：渲染安全与用户文本守恒", () => {
   const corpora = [
     { name: "standard", build: standardContent },
     { name: "long", build: longContent },
@@ -466,7 +473,7 @@ describe("十五模板 × 语料矩阵：渲染安全与用户文本守恒", () 
     }
   }
 
-  it("十五模板全部支持 Letter 渲染", () => {
+  it("全部模板支持 Letter 渲染", () => {
     const content = standardContent();
     for (const template of TEMPLATES) {
       const { container } = renderPaper(content, template.id, "Letter");
@@ -498,14 +505,15 @@ describe("十五模板 × 语料矩阵：渲染安全与用户文本守恒", () 
       const { container } = renderPaper(content, template.id, "A4");
       const text = textOf(container);
       expect(text).toContain(longCompany.replace(/\s+/g, ""));
-      expect(text).toContain(`作品集:${longUrl}`.replace(/\s+/g, ""));
+      expect(text).toContain("作品集");
+      expect(text).toContain(longUrl);
       expect(text).toContain(longBullet.replace(/\s+/g, ""));
     }
   });
 });
 
 describe("切换模板的语义等价（只改表现，不动正文）", () => {
-  it("十五模板 × 语料的 RenderModel 正文与 base 逐字段一致", () => {
+  it("全部模板的 RenderModel 正文与 base 逐字段一致", () => {
     const content = longContent();
     const base = buildRenderModel(content, makePresentation("inkline-ats", "A4"));
     for (const id of ALL_IDS) {
@@ -517,6 +525,37 @@ describe("切换模板的语义等价（只改表现，不动正文）", () => {
       expect(model.targetRoles, `${id} targetRoles 等价`).toEqual(base.targetRoles);
       expect(model.facts, `${id} facts 等价`).toEqual(base.facts);
     }
+  });
+});
+
+describe.each(["designer-portfolio", "designer-portfolio-clay"])("%s 作品集与项目证据", templateId => {
+  it("突出真实的作品链接及末条量化成果，原文只出现一次", () => {
+    const content = standardContent();
+    const url = "https://portfolio.example.invalid/designer";
+    const result = "14 → 8 分钟　单次巡检用时中位数";
+    content.basics.links = [{ label: "研究记录", url: "https://notes.example.invalid" }, { label: "作品集", url }];
+    content.projects[0]!.bullets = ["观察 12 次现场巡检。", result];
+    content.projects.push(entry({ title: "版本重做", bullets: ["支持 Vue 3。"] }));
+
+    const { container } = renderPaper(content, templateId, "A4");
+    expect((container.textContent ?? "").split(url)).toHaveLength(2);
+    const results = container.querySelectorAll("[data-portfolio-result]");
+    expect(results).toHaveLength(1);
+    expect(results[0]?.textContent).toBe(result);
+    expect(results[0]?.querySelector("strong")?.textContent).toBe("14 → 8");
+    expect(textOf(container)).toContain("支持Vue3。");
+    expectOrder(container, ["作品集", url, "研究记录", "代表项目", "内部工具平台", "工作经历", "教育经历"]);
+  });
+
+  it("隐藏项目且没有联系方式时，不产生联系方式块或空栏目", () => {
+    const content = standardContent();
+    content.basics.email = null;
+    content.basics.location = null;
+    const model = buildRenderModel(content, { ...makePresentation(templateId, "Letter"), hiddenSections: ["projects"] });
+    const { container } = render(<ResumePaper model={model} />);
+    expect(container.querySelectorAll("[data-resume-surface], [data-portfolio-result]")).toHaveLength(0);
+    expect(textOf(container)).not.toContain("代表项目");
+    expect(textOf(container)).not.toContain("联系方式");
   });
 });
 

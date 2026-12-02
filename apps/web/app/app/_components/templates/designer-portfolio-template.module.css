@@ -1,0 +1,127 @@
+.paper {
+  --ink: #202728;
+  --secondary: #474f4e;
+  --accent: var(--resume-accent, #90432d);
+  --rule: #bcb5ad;
+  --serif: "JDLens Noto Serif SC", SimSun, serif;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--ink);
+  font-family: "JDLens Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-synthesis: none;
+  line-height: 1.57;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+
+.paper :is(h1, h2, h3, p, ol, ul) { margin: 0; }
+.paper :is(ol, ul) { padding: 0; list-style: none; }
+.paper p { white-space: pre-wrap; }
+
+.header {
+  padding-block: 1.4em 1.5em;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+
+.identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 36%);
+  gap: 5.5%;
+  align-items: end;
+}
+
+.identity:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+
+.nameplate h1 {
+  font: 600 min(4.3em, 42pt)/1.08 var(--serif);
+  letter-spacing: 0.045em;
+}
+
+.nameplate .headline { margin-top: 0.57em; font-size: 1.38em; font-weight: 700; line-height: 1.34; }
+.nameplate .focus { margin-top: 0.28em; color: var(--secondary); font-size: 0.96em; }
+
+.contact { color: var(--secondary); font-size: 0.92em; line-height: 1.54; }
+.contact .contactLabel { color: var(--accent); font-weight: 700; }
+.contact .portfolio {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.12em 0 0.53em;
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid var(--accent);
+  color: var(--ink);
+  font-size: 1.075em;
+  line-height: 1.4;
+}
+.contactLines { display: flex; flex-wrap: wrap; gap: 0.14em 1.18em; }
+.contactLines li { min-width: 0; max-width: 100%; }
+
+.summary { max-width: 83%; margin-top: 1.16em; color: var(--secondary); }
+.summary p { font-size: 1.06em; }
+.paper .projectHeading {
+  padding-top: 1.1em;
+  margin-bottom: 0.39em;
+  font: 600 1.84em/1.28 var(--serif);
+}
+.projectList { display: flow-root; }
+
+.case {
+  display: grid;
+  grid-template-columns: minmax(0, 27.2%) minmax(0, 1fr);
+  column-gap: 4%;
+  padding-block: 1.25em 1.45em;
+  border-top: 1px solid var(--rule);
+}
+
+.caseIdentity h3 { font-size: 1.25em; font-weight: 700; line-height: 1.35; }
+.caseIdentity .role { margin-top: 0.26em; color: var(--secondary); font-size: 0.96em; }
+.date { color: var(--secondary); font-size: 0.9em; font-variant-numeric: tabular-nums; }
+.caseIdentity .date { margin-top: 0.16em; }
+.caseBody { font-size: 1.06em; }
+.caseBody > p + p { margin-top: 0.6em; color: var(--secondary); }
+.caseBody .result { margin-top: 0.62em; color: var(--secondary); font-size: 0.94em; }
+.result strong { color: var(--accent); font-size: 1.72em; font-variant-numeric: tabular-nums; font-weight: 700; line-height: 1.14; }
+.resultUnit { color: var(--accent); font-weight: 700; }
+.paper .keywords { margin-top: 0.32em; color: var(--secondary); font-size: 0.86em; }
+
+.details {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  column-gap: 4%;
+  margin-top: 1.15em;
+  border-top: 1px solid var(--ink);
+}
+
+.credentials { border-left: 1px solid var(--rule); padding-left: 1.3em; }
+.detailSection { margin: 0; }
+.paper .detailHeading { padding-top: 0.9em; margin-bottom: 0.43em; font: 600 1.42em/1.25 var(--serif); }
+.detailList h3 { font-size: 1.04em; font-weight: 700; line-height: 1.45; }
+.detailList > li { padding-bottom: 0.48em; }
+.meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.12em 0.8em; color: var(--secondary); font-size: 0.96em; }
+.educationList .meta { flex-direction: column; }
+.detailList .detailLine { margin-top: 0.18em; }
+.skill { display: grid; grid-template-columns: fit-content(38%) minmax(0, 1fr); column-gap: 0.72em; align-items: baseline; }
+.skill p { color: var(--secondary); font-size: 0.96em; }
+
+.clay {
+  --accent: var(--resume-accent, #793d2e);
+  --panel: #693c31;
+  --panel-ink: #fff8f3;
+  --rule: #bdb2aa;
+  print-color-adjust: exact;
+}
+
+.clay .identity:has(> .contact) { grid-template-columns: minmax(0, 1fr) minmax(0, 39.3%); align-items: center; }
+.clay .contact {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  padding: 0.95em 1.33em 1em;
+  background-color: var(--panel);
+  color: var(--panel-ink);
+}
+.clay .contactLabel { color: #f4ccb9; }
+.clay .portfolio { border-color: #c99c89; color: var(--panel-ink); }
+.clay .caseBody .result { border-left: 0.15em solid var(--accent); padding: 0.45em 0.78em; background-color: #f3e7df; color: #4a3e39; }

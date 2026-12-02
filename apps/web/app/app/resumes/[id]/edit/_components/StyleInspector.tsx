@@ -59,7 +59,7 @@ export function StyleInspector({ content, applied, value, trying, initialTab, on
         <summary>字体与排版</summary>
         <div className="rs2-style-fields">
           <label>字体<select aria-label="字体" value={appearance.fontFamily} onChange={event => change("fontFamily", event.target.value)}><option value="template">模板默认字体</option><option value="noto-sans-sc">思源黑体 · 本地</option></select></label>
-          <p>本地思源黑体含常规与粗体，PDF 可嵌入。模板默认的 PDF 也使用该家族；其他字体尚未提供。</p>
+          <p>PDF 可嵌入思源黑体。作品集式模板默认用思源宋体排标题，也可切换为思源黑体。</p>
           <label>字号<select aria-label="字号" value={appearance.fontSize ?? ""} onChange={event => change("fontSize", event.target.value === "" ? "" : Number(event.target.value))}><option value="">模板默认</option>{[12, 13, 14, 16].map(value => <option key={value} value={value}>{value} pt</option>)}</select></label>
           <label>行距<select aria-label="行距" value={appearance.lineHeight ?? ""} onChange={event => change("lineHeight", event.target.value === "" ? "" : Number(event.target.value))}><option value="">模板默认</option>{[1.3, 1.5, 1.7, 2].map(value => <option key={value} value={value}>{value} 倍</option>)}</select></label>
           <label>模块间距<select aria-label="模块间距" value={appearance.sectionSpacing ?? ""} onChange={event => change("sectionSpacing", event.target.value === "" ? "" : Number(event.target.value))}><option value="">模板默认</option>{[0.6, 0.9, 1.2, 1.6].map(value => <option key={value} value={value}>{value} em</option>)}</select></label>

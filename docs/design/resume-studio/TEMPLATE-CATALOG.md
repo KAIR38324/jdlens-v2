@@ -1,20 +1,16 @@
-# 模板目录 · 15 套正式模板
+# 模板目录 · 22 套正式模板
 
-> 同一匿名标准内容（林知远 · 高级前端工程师，中文一页基准）生成全部效果图：`evidence/templates/t01–t15.png`；
-> 原型：`prototype/templates/tXX-*.html?data=standard`（支持 data/density/paper/gray/embed 参数，见 prototype/README.md）。
-> 15 套模板覆盖设计合同 6 类场景枚举（ats / engineering / consulting / campus-academic / creative-product / international-bilingual），
-> TemplateDescriptor 字段（id/version/scene/supportedLanguages/columns/density/atsRisk/supportedPaper/rendererVersion/designRationale）可直接映射。
-> 命名已去除全部 Synthetic 占位痕迹。
+原有 15 套的匿名样例效果图在 `evidence/templates/t01–t15.png`，可交互原型在 `prototype/templates/`。新增七套的设计理由和验证见[中文版式调研与设计](CHINESE-RESUME-PRESETS.md)。
 
 ## 场景映射总表
 
 | 契约场景 | 模板 |
 |---|---|
-| ats | 01 墨线 ATS |
-| engineering | 04 技档清单、05 架构图谱 |
-| consulting | 02 衡仪经典、03 雅正文韵、06 领御、07 析策、10 业绩罗盘 |
-| campus-academic | 11 启程、12 学术志 |
-| creative-product | 08 产品案、09 增长看板、15 作品辑 |
+| ats | 01 墨线 ATS、16 网申单栏 |
+| engineering | 04 技档清单、05 架构图谱、19 研发技术 |
+| consulting | 02 衡仪经典、03 雅正文韵、06 领御、07 析策、10 业绩罗盘、18 社招时间轴、20 项目成果 |
+| campus-academic | 11 启程、12 学术志、17 校招实习 |
+| creative-product | 08 产品案、09 增长看板、15 作品辑、20 项目成果、21 作品集式简历（白底）、22 作品集式简历（陶土配色） |
 | international-bilingual | 13 寰文、14 同衡 |
 
 ## 一览表
@@ -36,6 +32,13 @@
 | 13 | 寰文 | global-english | 1 | 英（中不破版） | medium | 低 | A4·Letter | 外企/国际岗位 |
 | 14 | 同衡 | bilingual-twin | 2 | 中英双语 | medium | **中** | A4·Letter | 跨国团队/双语岗位 |
 | 15 | 作品辑 | portfolio-folio | 1（语义） | 中/英/混 | medium | **中** | A4·Letter | 创意/设计/作品集 |
+| 16 | 网申单栏 | qingjian-apply | 1 | 中/混 | medium | 低 | A4·Letter | 网申/通用投递 |
+| 17 | 校招实习 | campus-jade | 1 | 中/混 | medium | 低 | A4·Letter | 校招/实习/转专业 |
+| 18 | 社招时间轴 | career-chronicle | 1（语义） | 中/混 | medium | **中** | A4·Letter | 社招/管理/多段任职 |
+| 19 | 研发技术 | engineering-dossier | 1 | 中/混 | high | 低 | A4·Letter | 开发/数据/研发 |
+| 20 | 项目成果 | impact-brief | 1 | 中/混 | medium | 低 | A4·Letter | 产品/运营/咨询 |
+| 21 | 作品集式简历（白底） | designer-portfolio | 2 | 中/混 | medium | **中** | A4·Letter | 产品设计/交互设计 |
+| 22 | 作品集式简历（陶土配色） | designer-portfolio-clay | 2 | 中/混 | medium | **中** | A4·Letter | 产品设计/交互设计 |
 
 > 双语重点优化三套：03 雅正文韵（中文纵深 + 混排不破版）、13 寰文（英文专项）、14 同衡（中英镜像）。
 
@@ -112,7 +115,7 @@
 
 ---
 
-## 质量闸门自查（F06 七条）
+## 原有 15 套原型的质量闸门自查（F06 七条）
 
 | 闸门 | 验证方式 | 结果 |
 |---|---|---|

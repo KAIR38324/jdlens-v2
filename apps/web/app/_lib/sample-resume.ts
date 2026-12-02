@@ -15,6 +15,7 @@ export function sampleResumeContent(): ResumeContent {
   content.basics.email = "linxiao@example.com";
   content.basics.phone = "138 0000 0000（示例）";
   content.basics.location = "上海";
+  content.basics.links = [{ label: "作品集", url: "https://portfolio.example.invalid/lin" }];
   content.basics.summary =
     "六年前端开发经验，专注订单、财务与企业协作系统。熟悉从需求梳理、交互实现到测试发布的完整流程，关注复杂状态、可访问性与长期维护。希望在产品与工程协作中，把业务规则变成清晰可靠的使用体验。";
   content.targetRoles = ["高级前端工程师"];
@@ -52,7 +53,7 @@ export function sampleResumeContent(): ResumeContent {
     bullets: [
       "将订单事件与状态关系整理为可检索的时间线，提供异常节点定位和原始记录查看。",
       "设计空态、加载与错误反馈，并为键盘操作、长文本和边界状态编写测试用例。",
-      "与后端确认事件标识、时间顺序与分页规则，采用只读查询和按需展开，帮助排查人员核对同一订单的上下文。",
+      "14 → 8 分钟　模拟排查中，定位异常节点的用时中位数。",
     ],
   });
   content.projects.push({
@@ -63,7 +64,7 @@ export function sampleResumeContent(): ResumeContent {
     endDate: { year: 2023, month: 2 },
     bullets: [
       "整理表单、筛选器和通知组件的使用示例，记录交互约定、可访问名称与常见错误处理。",
-      "为组件补充参数边界、组合场景和升级说明，在代码评审中同步文档变更，维护新成员可复现的本地示例。",
+      "28 个组件　完成参数说明、可复现示例和升级指引。",
     ],
   });
   content.education.push({

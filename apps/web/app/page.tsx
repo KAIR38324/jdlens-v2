@@ -34,7 +34,7 @@ const trustItems = [
 const faqs = [
   { q: "不配置 AI，也能开始吗？", a: "可以。创建和编辑简历、切换模板、导出 PDF、保存 JD、记录投递以及整理已有面试内容都能手动完成。需要生成或分析时，再到设置配置自己的 Key。" },
   { q: "本地保存，是否代表数据从不离开设备？", a: "AI 请求会经无状态 API 将本次所需内容与 Key 转发到你配置的模型服务。桌面文件解析在内置本机 API 完成；Web 文件导入送至其部署的 API。链接抓取需要访问目标网站；API 不持久保存正文或文件，具体范围见隐私说明。" },
-  { q: "模板切换会改变我的经历吗？", a: "不会。十五套模板使用同一份内容，支持 A4 / Letter；模板改变版式，不改写正文。导出前可以查看分页与版式检查，双语或作品型模板还需留意 ATS 风险。" },
+  { q: "模板切换会改变我的经历吗？", a: "所有模板共用同一份正文，支持 A4 / Letter。导出前可以查看分页、版式检查和当前模板的 ATS 风险提示。" },
   { q: "AI 可以直接替我改完简历吗？", a: "JD 定制中你逐条审核原文、候选和证据。新建自定义简历时可直接按原文保存；主动选择方向 AI 生成后，系统校验通过才自动保存独立版本。两条路径都不回写事实母版，仍需你核对内容，不代表招聘结果。" },
   { q: "可以离线使用吗？", a: "桌面版可在无外网时使用本地编辑、原文组装、PDF、备份和内置 PDF/DOCX 解析；AI 与链接抓取仍需联网。Web 已访问工作台可使用缓存与本地记录，文件解析需其 API 可达。离线不排队上传。" },
   { q: "如何备份或删除？", a: "工作台的「本地数据与备份」可导出、校验和恢复备份，也可明确确认后清空业务数据。API Key 与原始导入文件不进入业务备份；更换浏览器或设备前请先导出。" },
@@ -86,7 +86,7 @@ export default function LandingPage() {
         <section id="templates" className="home-section" aria-labelledby="templates-heading">
           <div className="home-width">
             <div className="home-section-heading">
-              <div><p className="jd-eyebrow">模板与成品</p><h2 id="templates-heading">十五种模板，一份职业事实。</h2></div>
+              <div><p className="jd-eyebrow">模板与成品</p><h2 id="templates-heading">{TEMPLATES.length} 套模板，一份职业事实。</h2></div>
               <p>预览与导出使用同一版式。选择适合岗位与阅读方式的模板，正文不必重复录入。</p>
             </div>
             <div className="home-template-choices">

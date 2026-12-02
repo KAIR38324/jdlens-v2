@@ -1,7 +1,7 @@
 /**
  * Font asset loading + measurement for the browser-side PDF writer (F05).
  *
- * Assets under /fonts/pdf/ are local subsets of Noto Sans CJK SC (OFL 1.1),
+ * Assets under /fonts/pdf/ are local Noto Sans and Serif SC subsets (OFL 1.1),
  * pre-deflated with zlib — the writer embeds them with /Filter /FlateDecode
  * exactly as served, so no runtime inflation is needed. metrics.json carries
  * units-per-em, global metrics and a {codepoint: [gid, advanceWidth]} table
@@ -61,6 +61,9 @@ interface MetricsFile {
 }
 
 let cached: Promise<PdfFonts> | null = null;
+let cachedSerif: Promise<PdfFontWeight> | null = null;
+
+export const PDF_SERIF_FAMILY = "JDLens Noto Serif SC";
 
 /** Load (once) the two subset weights + metrics. Export-time only. */
 export function loadPdfFonts(source: PdfFontSource = browserSource): Promise<PdfFonts> {
@@ -85,9 +88,22 @@ export function loadPdfFonts(source: PdfFontSource = browserSource): Promise<Pdf
   return cached;
 }
 
+/** The serif heading face is fetched only by templates that use it. */
+export function loadPdfSerifFont(source: PdfFontSource = browserSource): Promise<PdfFontWeight> {
+  if (!cachedSerif) {
+    cachedSerif = Promise.all([
+      source.json("/fonts/pdf/serif-metrics.json"),
+      source.bytes("/fonts/pdf/NotoSerifSC-SemiBold.subset.ttf.z"),
+    ]).then(([metrics, deflatedTtf]) => ({ metrics: metrics as PdfFontMetrics, deflatedTtf }));
+    cachedSerif.catch(() => { cachedSerif = null; });
+  }
+  return cachedSerif;
+}
+
 /** Reset the module cache (tests). */
 export function resetPdfFontCache(): void {
   cached = null;
+  cachedSerif = null;
 }
 
 /** Actionable preflight error: characters outside the embedded subset. */

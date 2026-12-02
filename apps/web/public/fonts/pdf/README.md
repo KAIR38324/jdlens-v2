@@ -12,6 +12,7 @@
   `{码点: [gid, advanceWidth]}` 表。PDF writer 用它排版测量并生成
   `/CIDToGIDMap` 与 `/W`（CID = Unicode 码点，Identity-H 编码）。
 - `OFL.txt`：SIL Open Font License 1.1（Noto 字体的再分发许可证）。
+- `NotoSerifSC-SemiBold.subset.ttf.z`、`serif-metrics.json` 和 `OFL-NotoSerifSC.txt`：作品集式简历标题的思源宋体子集、对应度量与许可证。预览与 PDF 导出使用同一字体文件。
 
 ## 子集范围
 
@@ -28,4 +29,10 @@ cu2qu 转为 TrueType。再生成：
 
 ```bash
 python3 apps/web/scripts/build-pdf-fonts.py
+```
+
+宋体来自 Google Fonts 的 `ofl/notoserifsc/NotoSerifSC[wght].ttf`，源文件 SHA‑256 为 `050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9`。生成时取 600 字重，采用与现有黑体相同的 7693 个码点。 [Google Fonts 源文件与许可证](https://github.com/google/fonts/tree/main/ofl/notoserifsc)
+
+```bash
+python3 apps/web/scripts/build-pdf-fonts.py --serif-source 'NotoSerifSC[wght].ttf' --serif-license OFL.txt
 ```

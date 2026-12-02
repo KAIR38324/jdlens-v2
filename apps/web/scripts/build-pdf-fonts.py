@@ -26,7 +26,10 @@ Requires: fonttools >= 4.38 (cu2qu pen), system Noto Sans CJK fonts.
 
 from __future__ import annotations
 
+import argparse
+import io
 import json
+import shutil
 import zlib
 from pathlib import Path
 
@@ -34,6 +37,7 @@ from fontTools import subset
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTCollection, TTFont, newTable
+from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "public" / "fonts" / "pdf"
@@ -131,7 +135,39 @@ def extract_metrics(font: TTFont) -> dict:
     }
 
 
+def build_serif(source: Path, license_path: Path) -> None:
+    sans = json.loads((OUT / "metrics.json").read_text(encoding="utf-8"))
+    codepoints = {int(cp) for weight in sans.values() for cp in weight["glyphs"]}
+    font = TTFont(source)
+    missing = codepoints - set(font.getBestCmap() or {})
+    if missing:
+        raise ValueError(f"Noto Serif SC is missing {len(missing)} codepoints from the existing PDF font range")
+    subset_font(font, "".join(map(chr, sorted(codepoints))))
+    static_font = instantiateVariableFont(font, {"wght": 600}, inplace=True, updateFontNames=True)
+    buffer = io.BytesIO()
+    static_font.save(buffer)
+    raw = buffer.getvalue()
+    compressed = zlib.compress(raw, 9)
+    metrics = extract_metrics(TTFont(io.BytesIO(raw)))
+    if set(map(int, metrics["glyphs"])) != codepoints:
+        raise ValueError("The serif subset does not match the existing PDF font range")
+    metrics.update(ttfLength=len(raw), deflatedLength=len(compressed))
+    (OUT / "NotoSerifSC-SemiBold.subset.ttf.z").write_bytes(compressed)
+    (OUT / "serif-metrics.json").write_text(json.dumps(metrics, separators=(",", ":")), encoding="utf-8")
+    shutil.copyfile(license_path, OUT / "OFL-NotoSerifSC.txt")
+    print(f"Noto Serif SC: {len(codepoints)} glyphs, deflated {len(compressed) / 1e6:.2f}MB")
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--serif-source", type=Path, help="Noto Serif SC variable TrueType file")
+    parser.add_argument("--serif-license", type=Path, help="SIL Open Font License supplied with the serif font")
+    args = parser.parse_args()
+    if args.serif_source or args.serif_license:
+        if not args.serif_source or not args.serif_license:
+            parser.error("--serif-source and --serif-license must be supplied together")
+        build_serif(args.serif_source, args.serif_license)
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     charset = build_charset()
     metrics: dict[str, dict] = {}
