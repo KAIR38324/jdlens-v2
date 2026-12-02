@@ -46,6 +46,8 @@
 
 Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF。正式编辑器需要账户，编辑能力以官方指南实拍和锁定标签源码核对。公开 ATS 触发样例请求，本次未取得检查结果。优先差距是纸面与表单双向定位、移动端预览和导出可见性、检查问题与 PDF 提取文字可定位。 [Reactive Resume 编辑器指南](https://docs.rxresu.me/guides/editor-overview)
 
+用户登录 Edge 后，Terra 子 agent 用专用虚构样稿复测正式编辑器。证实桌面纸面点选直达表单、鼠标拖拽栏目及撤销、390×844 手机入口、检查定位与 PDF 文本解析、实际下载、命名版本与恢复前快照。两边样例内容不同，比较操作路径。姓名修改后解析文本更新，未验证纸面图像的即时重绘。 [登录内复测](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/reactive-live-interactions.md>)
+
 ## 已验证来源与证据
 
 - DOCX 本机验收的产品来源为 main 快照 **9bb57692b1df727278adaf0e1630436eea79cb76**。当前源码以 Git HEAD/status 和上文近期变更为准。
