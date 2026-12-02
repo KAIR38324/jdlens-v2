@@ -39,7 +39,7 @@ test.describe("M1 核心闭环", () => {
     await dismissDraftDialog(page);
     await page.getByLabel("母版名称").fill("中断恢复母版");
     await page.getByLabel("姓名").fill("张三");
-    await page.getByLabel("个人总结").fill("三年前端经验。");
+    await page.getByRole("textbox", { name: "个人总结", exact: true }).fill("三年前端经验。");
     await page.getByRole("button", { name: "下一步" }).click();
     // 等到步骤 2：步骤切换本身是一次有效修改，会立即进入持久化队列
     await expect(page.getByText(/第 2 \/ 7 步/)).toBeVisible();
@@ -55,7 +55,7 @@ test.describe("M1 核心闭环", () => {
     await page.getByRole("button", { name: "1. 目标与基本信息" }).click();
     await expect(page.getByLabel("母版名称")).toHaveValue("中断恢复母版");
     await expect(page.getByLabel("姓名")).toHaveValue("张三");
-    await expect(page.getByLabel("个人总结")).toHaveValue("三年前端经验。");
+    await expect(page.getByRole("textbox", { name: "个人总结", exact: true })).toHaveValue("三年前端经验。");
   });
 
   test("2b. 输入后立即刷新（无等待），最后修改不丢失", async ({ page }) => {
@@ -192,12 +192,12 @@ test.describe("M1 核心闭环", () => {
   test("2f-2. 半填草稿：只填个人总结，立即刷新可恢复", async ({ page }) => {
     await page.goto("/app/resumes/new");
     await dismissDraftDialog(page);
-    await page.getByLabel("个人总结").fill("半填-仅总结：关注可观测性。");
+    await page.getByRole("textbox", { name: "个人总结", exact: true }).fill("半填-仅总结：关注可观测性。");
     await page.reload();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: "继续上次草稿" }).click();
-    await expect(page.getByLabel("个人总结")).toHaveValue("半填-仅总结：关注可观测性。");
+    await expect(page.getByRole("textbox", { name: "个人总结", exact: true })).toHaveValue("半填-仅总结：关注可观测性。");
     await expect(page.getByLabel("姓名")).toHaveValue("");
     await expect(page.getByText(/第 1 \/ 7 步/)).toBeVisible();
   });
@@ -542,7 +542,7 @@ test.describe("API-02 Mock 与 AI 候选审核", () => {
     await dismissDraftDialog(page);
     await page.getByLabel("母版名称").fill("AI 母版");
     await page.getByLabel("姓名").fill("王五");
-    await page.getByLabel("个人总结").fill("我主导订单系统重构，负责核心链路稳定性治理。");
+    await page.getByRole("textbox", { name: "个人总结", exact: true }).fill("我主导订单系统重构，负责核心链路稳定性治理。");
     // 等自动保存落库，拿真实 taskId 作为证据 entityId
     const taskId = await waitForWizardDraftTaskId(page);
 
@@ -649,7 +649,7 @@ test.describe("API-02 Mock 与 AI 候选审核", () => {
     await dismissDraftDialog(page);
     await page.getByLabel("母版名称").fill("边界母版");
     await page.getByLabel("姓名").fill("王五");
-    await page.getByLabel("个人总结").fill("我主导订单系统重构，负责核心链路稳定性治理。");
+    await page.getByRole("textbox", { name: "个人总结", exact: true }).fill("我主导订单系统重构，负责核心链路稳定性治理。");
 
     // 等待自动保存落库后读取真实 taskId
     const wizardTaskId = await waitForWizardDraftTaskId(page);

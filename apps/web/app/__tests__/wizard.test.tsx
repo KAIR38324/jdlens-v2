@@ -552,6 +552,10 @@ describe("AI 候选审核区（F02-AC05）", () => {
     };
   }
 
+  function summaryInput(): HTMLTextAreaElement {
+    return screen.getByRole("textbox", { name: "个人总结" }) as HTMLTextAreaElement;
+  }
+
   // 先填写个人总结并等待自动保存，返回真实 taskId；此后注入 assistResult
   // 再打开面板，使 factualContext 非空且证据可解析。
   async function renderWithDraft(): Promise<string> {
@@ -560,7 +564,7 @@ describe("AI 候选审核区（F02-AC05）", () => {
     ];
     render(<WizardClient />);
     fireEvent.change(await screen.findByLabelText(/母版名称/), { target: { value: "2026 校招母版" } });
-    fireEvent.change(screen.getByLabelText("个人总结"), { target: { value: summaryText } });
+    fireEvent.change(summaryInput(), { target: { value: summaryText } });
     await waitFor(() => {
       const rows = [...stubs.taskStates.values()].filter((row) => row.kind === "wizardDraft");
       expect(rows.length).toBe(1);
@@ -589,11 +593,11 @@ describe("AI 候选审核区（F02-AC05）", () => {
     expect(screen.getByText(/AI 候选 · 证据等级 E1/)).toBeTruthy();
     expect(screen.getByText(candidate.rationale)).toBeTruthy();
     // 未采用前：summary 仍是用户原文
-    const summary = screen.getByLabelText("个人总结") as HTMLTextAreaElement;
+    const summary = summaryInput();
     expect(summary.value).toBe(summaryText);
     fireEvent.click(screen.getByRole("button", { name: "采用" }));
     await waitFor(() => {
-      expect((screen.getByLabelText("个人总结") as HTMLTextAreaElement).value).toBe(candidate.text);
+      expect(summaryInput().value).toBe(candidate.text);
     });
   });
 
@@ -613,7 +617,7 @@ describe("AI 候选审核区（F02-AC05）", () => {
     await openAssistPanel();
     fireEvent.click(screen.getByRole("button", { name: "生成候选" }));
     expect(await screen.findByText(/生成失败/)).toBeTruthy();
-    expect((screen.getByLabelText("个人总结") as HTMLTextAreaElement).value).toBe("");
+    expect(summaryInput().value).toBe("");
   });
 
   it("E3 推断候选转为追问：不提供采用入口，不写入草稿（B-02）", async () => {
@@ -634,7 +638,7 @@ describe("AI 候选审核区（F02-AC05）", () => {
     expect(screen.queryByRole("button", { name: "采用" })).toBeNull();
     expect(screen.queryByRole("button", { name: "编辑后采用" })).toBeNull();
     expect(screen.getByText(/推断，仅作追问/)).toBeTruthy();
-    expect((screen.getByLabelText("个人总结") as HTMLTextAreaElement).value).toBe("");
+    expect(summaryInput().value).toBe("");
   });
 
   it("unknown 候选 fail-safe：禁止写入（B-02）", async () => {
@@ -647,7 +651,7 @@ describe("AI 候选审核区（F02-AC05）", () => {
     expect(screen.getByText(/已按安全策略禁止写入/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "采用" })).toBeNull();
     expect(screen.queryByRole("button", { name: "编辑后采用" })).toBeNull();
-    expect((screen.getByLabelText("个人总结") as HTMLTextAreaElement).value).toBe("");
+    expect(summaryInput().value).toBe("");
   });
 
   it("E1 候选但完全无证据引用时同样禁止写入（B-02 无证据场景）", async () => {
@@ -658,7 +662,7 @@ describe("AI 候选审核区（F02-AC05）", () => {
     fireEvent.click(screen.getByRole("button", { name: "生成候选" }));
     expect(await screen.findByText(/证据等级 E1/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "采用" })).toBeNull();
-    expect((screen.getByLabelText("个人总结") as HTMLTextAreaElement).value).toBe("");
+    expect(summaryInput().value).toBe("");
   });
 
   it("E2 候选带证据时可采用（B-02 边界正向）", async () => {
@@ -670,7 +674,7 @@ describe("AI 候选审核区（F02-AC05）", () => {
     await screen.findByText(/证据等级 E2/);
     fireEvent.click(screen.getByRole("button", { name: "采用" }));
     await waitFor(() => {
-      expect((screen.getByLabelText("个人总结") as HTMLTextAreaElement).value).toBe(candidate.text);
+      expect(summaryInput().value).toBe(candidate.text);
     });
   });
 
@@ -698,7 +702,7 @@ describe("AI 候选审核区（F02-AC05）", () => {
     expect(await screen.findByText(/证据等级 E2/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "采用" })).toBeNull();
     expect(screen.queryByRole("button", { name: "编辑后采用" })).toBeNull();
-    expect((screen.getByLabelText("个人总结") as HTMLTextAreaElement).value).toBe(summaryText);
+    expect(summaryInput().value).toBe(summaryText);
   });
 
   it("未配置 AI 时给出说明而不阻塞手工流程", async () => {

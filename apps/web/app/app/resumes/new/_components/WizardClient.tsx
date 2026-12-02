@@ -483,7 +483,7 @@ export function WizardClient() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
+    <div className={`mx-auto px-6 py-10 ${stepIndex === 0 || stepIndex === 6 ? "max-w-6xl" : "max-w-3xl"}`}>
       <p className="jd-eyebrow">新建母版</p>
       <div className="mt-2 flex flex-wrap items-baseline justify-between gap-3">
         <h1 className="font-display text-3xl font-semibold tracking-tight">七步简历母版向导</h1>

@@ -11,7 +11,15 @@ import { PaginatedPaper, type DensityMode, type PaperLayoutInfo } from "./Pagina
 import type { RenderModel } from "../_lib/render/model";
 
 const MM_TO_PX = 96 / 25.4;
-const PAPER_WIDTH_MM = { A4: 210, Letter: 215.9 } as const;
+const PAPER_SIZE_MM = {
+  A4: { width: 210, height: 297 },
+  Letter: { width: 215.9, height: 279.4 },
+} as const;
+
+export function paperSizeInPixels(paper: RenderModel["paper"]) {
+  const { width, height } = PAPER_SIZE_MM[paper];
+  return { width: width * MM_TO_PX, height: height * MM_TO_PX };
+}
 
 export function ZoomedSheets({
   model,
@@ -42,7 +50,7 @@ export function ZoomedSheets({
     return () => observer.disconnect();
   }, [model, densityMode]);
 
-  const pageWidthPx = PAPER_WIDTH_MM[model.paper as "A4" | "Letter"] * MM_TO_PX;
+  const { width: pageWidthPx } = paperSizeInPixels(model.paper);
   const measurementUnscale = (measurementScale ?? scale) / scale;
   const zoomStyle = {
     transform: `scale(${scale})`,

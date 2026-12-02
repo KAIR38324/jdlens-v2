@@ -1,8 +1,9 @@
 "use client";
 
 import { Field, inputClassName } from "../../../_components/Field";
-import { TEMPLATES, atsRiskNotice, templateMetaLine } from "../../../_lib/templates";
+import { TEMPLATES, atsRiskNotice, resolveTemplateId, templateMetaLine } from "../../../_lib/templates";
 import { issueAt, type WizardStepProps } from "./step-props";
+import { WizardResumePreview } from "./WizardResumePreview";
 
 /**
  * Step 1: 目标与基本信息 — resume identity (draft-level fields), target
@@ -10,12 +11,13 @@ import { issueAt, type WizardStepProps } from "./step-props";
  */
 export function StepBasics({ draft, issues, patchContent, patchDraft, requestAssist }: WizardStepProps) {
   const basics = draft.content.basics;
+  const selectedTemplate = resolveTemplateId(draft.templateId);
   const patchBasics = (patch: Partial<typeof basics>) =>
     patchContent((content) => ({ ...content, basics: { ...content.basics, ...patch } }));
 
   return (
-    <div className="space-y-6">
-      <section aria-label="母版与目标" className="space-y-4">
+    <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
+      <section aria-label="母版与目标" className="min-w-0 space-y-4">
         <h3 className="text-base font-semibold">母版与目标</h3>
         <div className="grid gap-4 md:grid-cols-2">
           <Field
@@ -85,19 +87,19 @@ export function StepBasics({ draft, issues, patchContent, patchDraft, requestAss
           </Field>
         </div>
 
-        <fieldset className="space-y-2">
+        <fieldset className="min-w-0 space-y-2">
           <legend className="text-sm font-medium">初始模板（创建后可随时更换，不影响正文）</legend>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid max-h-80 gap-3 overflow-y-auto overscroll-contain p-1 sm:grid-cols-2">
             {TEMPLATES.map((template) => (
               <label
                 key={template.id}
-                className="flex cursor-pointer items-start gap-3 rounded-[var(--radius)] border border-hairline bg-surface p-4 has-checked:border-accent"
+                className="flex cursor-pointer items-start gap-3 rounded-[var(--radius)] border border-hairline bg-surface p-3 has-checked:border-accent has-checked:bg-accent/5 focus-within:ring-2 focus-within:ring-accent"
               >
                 <input
                   type="radio"
                   name="wizard-template"
                   value={template.id}
-                  checked={draft.templateId === template.id}
+                  checked={selectedTemplate === template.id}
                   onChange={() => patchDraft((d) => ({ ...d, templateId: template.id }))}
                   className="mt-1"
                 />
@@ -121,7 +123,9 @@ export function StepBasics({ draft, issues, patchContent, patchDraft, requestAss
         </fieldset>
       </section>
 
-      <section aria-label="基本信息" className="space-y-4">
+      <WizardResumePreview draft={draft} className="xl:sticky xl:top-6 xl:col-start-2 xl:row-span-2 xl:row-start-1" />
+
+      <section aria-label="基本信息" className="min-w-0 space-y-4 xl:col-start-1">
         <h3 className="text-base font-semibold">基本信息</h3>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="姓名" required error={issueAt(issues, "/basics/fullName")}>

@@ -1,5 +1,5 @@
 /**
- * Hand-written sample resume used ONLY by the landing page product preview.
+ * Hand-written sample resume for the product and empty wizard previews.
  * It is rendered through the exact same buildRenderModel + ResumePaper path
  * as real user data, so what visitors see is what the editor produces (F01:
  * 真实产品预览). Clearly labelled as a sample; no fabricated marketing

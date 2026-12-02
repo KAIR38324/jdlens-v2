@@ -90,7 +90,7 @@ export async function createMasterViaWizard(
   await page.getByLabel("母版名称").fill(name);
   await page.getByLabel("姓名").fill(fullName);
   if (options.summary) {
-    await page.getByLabel("个人总结").fill(options.summary);
+    await page.getByRole("textbox", { name: "个人总结", exact: true }).fill(options.summary);
   }
   await page.getByRole("button", { name: "下一步" }).click();
 

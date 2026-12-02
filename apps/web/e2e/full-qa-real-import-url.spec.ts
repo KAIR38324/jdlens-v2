@@ -220,7 +220,7 @@ test("T24 deleting the last AI config keeps saved local editing, PDF and backup 
 test("T03 real API-02 provider failure retains wizard fields and manual continuation creates only one master", async ({ page }, info) => {
   await prepare(page); await seedProvider(page); await page.goto("/app/resumes/new");
   await page.getByLabel("母版名称").fill("真实 AI 失败后手工母版"); await page.getByLabel("姓名").fill("合成手工用户");
-  await page.getByLabel("个人总结").fill("故障前已填写的摘要");
+  await page.getByRole("textbox", { name: "个人总结", exact: true }).fill("故障前已填写的摘要");
   const path = "/api/v2/ai/resume-fields:assist";
   const pending = page.waitForResponse((response) => response.url() === `${apiBase}${path}` && response.request().method() === "POST");
   await page.getByRole("button", { name: "让 AI 给出候选" }).first().click(); await page.getByRole("button", { name: "生成候选" }).click();
