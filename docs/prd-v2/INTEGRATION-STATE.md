@@ -17,6 +17,10 @@
 
 ## 桌面本地测试与公开发行
 
+**12 月 2 日 DeepSeek 预设与本机连通性。** 新增 DeepSeek 配置预填 DeepSeek V4.1 Flash（`deepseek-flash`）和 `https://api.deepseek.com`，编辑已有配置时沿用已保存的地址与模型。源码 `117061d` 的 `pnpm run check` 通过，Web 736 项和设置页 26 项测试通过。变更已在本地主线验证，现有 Windows 试用包来自上一批源码。[DeepSeek 官方 API 文档](https://api-docs.deepseek.com/zh-cn/)
+
+- 用当前 Windows 安装版的 Provider 模块复测时，本机系统 DNS 将 `api.deepseek.com` 解析为 `100.64.0.0`（运营商级 NAT 保留地址）。根地址和 `/v1` 均在请求发出前触发 `SECURITY_ENDPOINT_BLOCKED`。隔离探针为同一模块提供公网解析后，官方 `/chat/completions` 对空 Key 返回 HTTP 401。常规安装仍使用系统 DNS，Git 外独立试用入口的 TCP DNS 适配见[本机测试说明](../desktop/LOCAL-TESTING.md#本机-deepseek-的-dns-适配)。
+
 **12 月 2 日桌面首页与母版实时预览。** 桌面启动先显示应用首页，点击「立即开始」进入工作台。母版向导第一步切换模板或 A4/Letter 时即时渲染真实纸张，第七步沿用同一渲染器供建档确认。空白草稿显示标注的版式示例，有内容后显示当前草稿。恢复到尚未选模板的旧草稿时，可以明确选中并保存默认模板。
 
 - 干净主线 `bf3f173e55240cb06a26822275d0e889db8b037b` 的 `pnpm run check` 通过，Web 734 项、向导 24 项、Chromium 流程 7 项通过。实测 1440、390、320 px 的第一页均完整适配。隔离 Electron 使用同批生产运行资源、独立临时资料和备用本机端口，验证首页 → 工作台 → 母版预览。
@@ -33,7 +37,7 @@
 
 ## 已验证来源与证据
 
-- 产品来源：main **9bb57692b1df727278adaf0e1630436eea79cb76**；后续仅本次运营文档。实际main HEAD/status以Git为准，不循环回写文档提交自己的SHA。
+- DOCX 本机验收的产品来源为 main 快照 **9bb57692b1df727278adaf0e1630436eea79cb76**。当前源码以 Git HEAD/status 和上文近期变更为准。
 - DOCX候选 **e89649c2b39c84c526868e85c52d3f1b6e8963b8**，仅API parser及两个自有测具，共3文件；本地业务merge **119896fbe17014d9fcb99538ad0378ce281ed1b3**。第85树 `C:/Users/KAIR/.codex/worktrees/docx-metadata-import/JDLENS-V2` / codex/docx-metadata-import，clean STOP。
 - 原两误报：普通WPS customXml元数据被一概拒绝；关系XML整串正则把超链接External与另一条Internal图片错误配对。已改为忽略不消费的元数据、逐关系元素匹配；ZIP资源限制、宏/OLE/ActiveX、消费XML的DTD及真实远程危险关系防线保留，普通链接目标不访问。
 - 候选完整根check native0/331.487s；精确主线9bb57692完整根check native0/133.195s，前后HEAD相同/clean。API205、Web733通过；缓存与实跑边界依原日志，不称全量无缓存。新回归旧6红2绿→8绿，连旧解析26绿。
