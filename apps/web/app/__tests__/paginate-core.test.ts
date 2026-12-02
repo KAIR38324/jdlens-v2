@@ -143,6 +143,21 @@ describe("paginate 单栏分配", () => {
 });
 
 describe("paginate 双栏（列嵌套流）", () => {
+  it("满页的全宽内容之后，两列首项随标题移到有完整空间的下一页", () => {
+    const work = section("work", 20, [40, 10]);
+    const school: MeasuredUnit = { id: "school", kind: "block", height: 25 };
+    const result = paginate([
+      { id: "projects", kind: "block", height: 85 },
+      { id: "support", kind: "columns", height: 0, columns: [[work], [school]] },
+    ], 100);
+
+    expect(result.issues).toEqual([]);
+    expect(result.pageCount).toBe(2);
+    expect(result.pages[0]?.columns).toBeUndefined();
+    expect(result.pages[1]?.columns?.[0]?.[0]).toMatchObject({ entryIds: ["work-e1", "work-e2"], partial: false });
+    expect(result.pages[1]?.columns?.[1]?.[0]?.unit.id).toBe("school");
+  });
+
   it("双语镜像把较短栏的完整尾节移到续页，保留全部条目", () => {
     const left = [section("zh-work", 10, [120, 120, 120]), section("zh-languages", 10, [30])];
     const right = [section("en-work", 10, [100, 100, 100, 100, 100]), section("en-languages", 10, [30])];

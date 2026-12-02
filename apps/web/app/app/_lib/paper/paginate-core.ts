@@ -144,10 +144,10 @@ export function paginate(rootUnits: MeasuredUnit[], capacityPx: number): Paginat
       // 镜像网格在 Chromium 中有亚像素取整；留 3px 安全余量，避免
       // 实际 grid 盒比纯高度和多出约 1px 而触及固定纸张下沿。
       const columnCapacity = capacityPx - (unit.synchronizeColumns ? 3 : 0);
-      const firstCap = Math.max(40, columnCapacity - (used[cur] ?? 0));
+      const firstCap = Math.max(0, columnCapacity - (used[cur] ?? 0));
       const capacities = [firstCap, columnCapacity];
       const colPages = (unit.columns ?? []).map((col) =>
-        distributeSequence(col, capacities, issues, unit.id),
+        distributeSequence(col, capacities, issues, unit.id, cur + 1),
       );
       const span = Math.max(1, ...colPages.map((p) => p.length));
       if (unit.synchronizeColumns && span > 1) {
@@ -175,7 +175,7 @@ export function paginate(rootUnits: MeasuredUnit[], capacityPx: number): Paginat
       for (let i = 0; i < span; i++) {
         ensure(cur + i);
         const colCells = colPages.map((p) => p[i] ?? []);
-        columns[cur + i] = colCells;
+        if (colCells.some(list => list.length > 0)) columns[cur + i] = colCells;
         used[cur + i] = (used[cur + i] ?? 0) + colCells.reduce((max, list) => Math.max(max, sumCells(list)), 0);
       }
       cur = cur + span - 1;
@@ -302,6 +302,7 @@ function distributeSequence(
   capacities: number[],
   issues: PaginationIssue[],
   pathPrefix: string,
+  startPage: number,
 ): CellRef[][] {
   const pages: CellRef[][] = [[]];
   const used: number[] = [0];
@@ -314,7 +315,8 @@ function distributeSequence(
     const unit = queue[0]!;
     const capacity = cap(cur);
     const page = pages[cur]!;
-    void page;
+    // The first column page may share space with preceding full-width content.
+    const canRetryOnNextPage = page.length > 0 || capacity < cap(cur + 1);
 
     if (unit.kind === "section" && unit.entries && unit.entries.length > 0) {
       const remaining = capacity - (used[cur] ?? 0);
@@ -342,7 +344,7 @@ function distributeSequence(
           continue;
         }
       }
-      if (pages[cur]!.length > 0) {
+      if (canRetryOnNextPage) {
         pages.push([]);
         used.push(0);
         cur++;
@@ -353,7 +355,7 @@ function distributeSequence(
         issues.push({
           type: "overflow",
           severity: "blocking",
-          page: cur + 1,
+          page: startPage + cur,
           fieldPath: `/${pathPrefix}/${unit.id}/${first.id}`,
           message: "单条内容超过一整页，请在编辑器中拆分该条目",
         });
@@ -371,7 +373,7 @@ function distributeSequence(
         issues.push({
           type: "overflow",
           severity: "blocking",
-          page: cur + 1,
+          page: startPage + cur,
           fieldPath: `/${pathPrefix}/${unit.id}/${first.id}`,
           message: "栏目标题与首条合计超过单页容量，已拆分展示；请精简或拆分该条目",
         });
@@ -401,7 +403,7 @@ function distributeSequence(
       queue.shift();
       continue;
     }
-    if (pages[cur]!.length > 0) {
+    if (canRetryOnNextPage) {
       pages.push([]);
       used.push(0);
       cur++;
@@ -410,7 +412,7 @@ function distributeSequence(
     issues.push({
       type: "overflow",
       severity: "blocking",
-      page: cur + 1,
+      page: startPage + cur,
       fieldPath: `/${pathPrefix}/${unit.id}`,
       message: "该内容块高度超过一整页，请精简或拆分",
     });
