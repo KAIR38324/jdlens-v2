@@ -17,6 +17,11 @@
 
 ## 桌面本地测试与公开发行
 
+**12 月 2 日新增七款中文简历预设。** 源码 `e9ce09e` 已进入本地主线，模板库共 22 款。网申单栏、校招实习、社招时间轴、研发技术、项目成果和白底、陶土两款作品集式简历可在母版向导及编辑器选择。作品集标题用本地思源宋体排版，导出的矢量 PDF 嵌入同一字体。双栏分页修复 `3f334ab` 将放不下的栏目标题和首条内容移动到下一页。详见[中文版式设计与验证](../design/resume-studio/CHINESE-RESUME-PRESETS.md)。
+
+- 根 `pnpm run check` 通过，含 Web 776 项测试。生产构建的 Chromium 定向流程 4 项通过，覆盖向导、试穿、应用、撤销、刷新、两款作品集 PDF 及原 15 款长文分页。另以 1440、390 和 320 px 验证七款实时纸张和向导草稿恢复。
+- 19 份实际下载的 PDF 通过纸张尺寸、嵌入字体、文本提取及边界检查。验证包含两款作品集的 A4/Letter 长文、291 字符链接、陶土色块灰度和改用黑体。证据目录 `C:/Users/KAIR/.jdlens-local-test/previews/2026-12-02-chinese-resume-presets/_qa/product`。当前交付为本地主线源码，现有 Windows 安装版需后续构建才能使用这批预设。
+
 **12 月 2 日 DeepSeek 预设与本机连通性。** 新增 DeepSeek 配置预填 DeepSeek V4.1 Flash（`deepseek-flash`）和 `https://api.deepseek.com`，编辑已有配置时沿用已保存的地址与模型。源码 `117061d` 的 `pnpm run check` 通过，Web 736 项和设置页 26 项测试通过。变更已在本地主线验证，现有 Windows 试用包来自上一批源码。[DeepSeek 官方 API 文档](https://api-docs.deepseek.com/zh-cn/)
 
 - 用当前 Windows 安装版的 Provider 模块复测时，本机系统 DNS 将 `api.deepseek.com` 解析为 `100.64.0.0`（运营商级 NAT 保留地址）。根地址和 `/v1` 均在请求发出前触发 `SECURITY_ENDPOINT_BLOCKED`。隔离探针为同一模块提供公网解析后，官方 `/chat/completions` 对空 Key 返回 HTTP 401。常规安装仍使用系统 DNS，Git 外独立试用入口的 TCP DNS 适配见[本机测试说明](../desktop/LOCAL-TESTING.md#本机-deepseek-的-dns-适配)。
