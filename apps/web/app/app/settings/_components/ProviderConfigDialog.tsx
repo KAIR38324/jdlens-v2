@@ -53,7 +53,7 @@ export function ProviderConfigDialog({
   const [current, setCurrent] = useState<ProviderConfigMasked | null>(config ?? null);
   const [displayName, setDisplayName] = useState(config?.displayName ?? preset.label);
   const [baseUrl, setBaseUrl] = useState(config?.baseUrl ?? preset.defaultBaseUrl ?? "");
-  const [model, setModel] = useState(config?.model ?? "");
+  const [model, setModel] = useState(config?.model ?? preset.defaultModel ?? "");
   // Uncontrolled on purpose: React reflects controlled input values into the
   // serialized DOM (page HTML), which would leak the key into any DOM dump.
   const apiKeyRef = useRef<HTMLInputElement>(null);

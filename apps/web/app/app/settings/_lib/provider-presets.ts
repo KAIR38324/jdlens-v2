@@ -1,7 +1,7 @@
 /**
  * AI provider presets (F12). Presets are UPDATABLE METADATA only — a default
- * Base URL, the official entry for obtaining a key, and a suggested model
- * hint. Model IDs are always free-text (PRD F12: 模型清单可能变化，前端允许
+ * Base URL, the official entry for obtaining a key, and an optional suggested
+ * model default. Model IDs are always free-text (PRD F12: 模型清单可能变化，前端允许
  * 手输模型 ID); nothing here is a hard business rule.
  */
 
@@ -12,6 +12,8 @@ export interface ProviderPreset {
   label: string;
   /** Default Base URL; editable in the form. Null for custom (user must fill). */
   defaultBaseUrl: string | null;
+  /** Suggested model ID, prefilled when adding a config and editable. */
+  defaultModel?: string;
   /** Official console page where the user obtains an API key. */
   keyHelpUrl: string;
   /** Suggested model hint shown as placeholder/help text; never enforced. */
@@ -29,9 +31,10 @@ export const PROVIDER_PRESETS: readonly ProviderPreset[] = [
   {
     providerId: "deepseek",
     label: "DeepSeek",
-    defaultBaseUrl: "https://api.deepseek.com/v1",
+    defaultBaseUrl: "https://api.deepseek.com",
+    defaultModel: "deepseek-flash",
     keyHelpUrl: "https://platform.deepseek.com/api_keys",
-    modelHint: "如 deepseek-chat / deepseek-reasoner（以官方文档为准）",
+    modelHint: "默认使用 DeepSeek V4.1 Flash。",
   },
   {
     providerId: "qwen",

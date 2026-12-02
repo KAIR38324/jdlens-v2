@@ -254,6 +254,35 @@ describe("F12 AI 设置页", () => {
     expect(saved.providerId).toBe("kimi");
   });
 
+  it("新建 DeepSeek 配置时预填并保存官方地址和 V4.1 Flash 模型", async () => {
+    renderPage();
+    const dialog = await openCreateDialog("DeepSeek");
+    expect(within(dialog).getByLabelText("Base URL")).toHaveProperty("value", "https://api.deepseek.com");
+    expect(within(dialog).getByLabelText(/模型 ID/)).toHaveProperty("value", "deepseek-flash");
+    fireEvent.change(within(dialog).getByLabelText(/API Key/), {
+      target: { value: FULL_KEY },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "保存" }));
+
+    await waitFor(() => expect([...stubs.configs.values()]).toMatchObject([
+      { providerId: "deepseek", baseUrl: "https://api.deepseek.com", model: "deepseek-flash" },
+    ]));
+  });
+
+  it("编辑 DeepSeek 配置时沿用已保存的地址和模型", async () => {
+    seedConfig({
+      providerId: "deepseek",
+      displayName: "DeepSeek 配置",
+      baseUrl: "https://api.deepseek.com/v1",
+      model: "deepseek-v4-pro",
+    });
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "编辑" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByLabelText("Base URL")).toHaveProperty("value", "https://api.deepseek.com/v1");
+    expect(within(dialog).getByLabelText(/模型 ID/)).toHaveProperty("value", "deepseek-v4-pro");
+  });
+
   it("编辑配置不输入 Key 时保留原 Key（掩码与更新时间照常显示）", async () => {
     const existing = seedConfig();
     renderPage();
