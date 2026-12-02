@@ -40,6 +40,12 @@
 
 公开 Windows 版仍为 2.0.0-alpha.2。11月28日实测安装包 HEAD 200、大小129123862字节，alpha频道返回 HTTP 200、sequence 3，清单有效期至北京时间11月5日12:00:22。桌面更新器会拒绝过期清单，旧版应用内升级至 alpha.2 当前受阻，安装包仍可手动下载。本次核对复用已有本地产品验收证据。历史发布授权仅覆盖 alpha.2 批次，后续 GitHub 推送、应用发包或 OSS 变更各按对应授权执行。详见[发布记录](../desktop/RELEASE-ALPHA2.md)。
 
+## 简历编辑器竞品对标
+
+12 月 2 日由单个独立评审 Agent 对标 JDLens 主线 `b75631b` 与 Reactive Resume `v6.1.2`。JDLens 生产构建的 Chromium 实测覆盖 1440×900 桌面和 390×844 手机视口，七组操作全部通过，含编辑和撤销、排序和隐藏、22 款试穿、保存与刷新、自定义简历和 Letter 矢量 PDF。 [完整报告](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/report.md>) · [Reactive Resume 发行记录](https://github.com/reactive-resume/reactive-resume/releases/tag/v6.1.2)
+
+Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF。正式编辑器需要账户，编辑能力以官方指南实拍和锁定标签源码核对。公开 ATS 触发样例请求，本次未取得检查结果。优先差距是纸面与表单双向定位、移动端预览和导出可见性、检查问题与 PDF 提取文字可定位。 [Reactive Resume 编辑器指南](https://docs.rxresu.me/guides/editor-overview)
+
 ## 已验证来源与证据
 
 - DOCX 本机验收的产品来源为 main 快照 **9bb57692b1df727278adaf0e1630436eea79cb76**。当前源码以 Git HEAD/status 和上文近期变更为准。
