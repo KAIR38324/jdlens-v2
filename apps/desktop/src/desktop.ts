@@ -131,9 +131,10 @@ export async function runDesktop(options: Options): Promise<void> {
         const gateway = fork('gateway'), gatewayReady = waitForReady(gateway);
         gateway.postMessage({ type: 'start', root: options.runtimeRoot, parentPid: process.pid, token, nextPort: webInfo.port, extensionConfig: join(profile, 'extension-pairing.json') });
         await gatewayReady;
+        const startupUrl = `${ORIGIN}/`;
         const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 30000);
         try {
-            const response = await fetch(`${ORIGIN}/app`, { headers: { [SESSION_HEADER]: token }, signal: controller.signal });
+            const response = await fetch(startupUrl, { headers: { [SESSION_HEADER]: token }, signal: controller.signal });
             if (!response.ok)
                 throw Error('DESKTOP_WEB_FAILED');
             await response.arrayBuffer();
@@ -144,7 +145,7 @@ export async function runDesktop(options: Options): Promise<void> {
         if (stopping)
             throw Error('DESKTOP_SERVICE_EXITED');
         enteringWorkbench = true;
-        await window.loadURL(`${ORIGIN}/app`);
+        await window.loadURL(startupUrl);
         if (preloadFailed)
             throw Error('DESKTOP_PRELOAD_FAILED');
         void updates.workbenchReady();

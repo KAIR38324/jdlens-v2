@@ -45,7 +45,9 @@ async function close() { if (active) { const current = active; active = undefine
 try {
   assert.equal(await reachable(), false, 'Fixed desktop port is already in use; do not disturb its owner');
   const normal = await launch('normal');
-  await normal.page.waitForURL('http://127.0.0.1:31873/app', { timeout: 35000 });
+  await normal.page.waitForURL('http://127.0.0.1:31873/', { timeout: 35000 });
+  await normal.page.getByRole('link', { name: '立即开始', exact: true }).first().click();
+  await normal.page.waitForURL('http://127.0.0.1:31873/app', { timeout: 15000 });
   const fixture = JSON.parse(await readFile(join(repository, 'packages/contracts/fixtures/v2/api-03/success.request.json'), 'utf8'));
   const upload = input => normal.page.evaluate(async input => {
     const data = new FormData();
@@ -94,7 +96,7 @@ try {
   cases.push({name:'owned-port-conflict-fails-closed',profile:conflict.profile,result:'success'});
 
   const failure = await launch('child-exit');
-  await failure.page.waitForURL('http://127.0.0.1:31873/app', { timeout: 35000 });
+  await failure.page.waitForURL('http://127.0.0.1:31873/', { timeout: 35000 });
   const failingChildren = await children();
   process.kill(failingChildren.find(child => child.name === 'JDLens web').pid);
   await failure.page.waitForFunction(() => document.body.textContent.includes('DESKTOP_SERVICE_EXITED'), undefined, { timeout: 15000 });
@@ -102,7 +104,7 @@ try {
   await close(); cases.push({name:'child-exit-closes-sibling-and-listener',profile:failure.profile,result:'success'});
 
   const abrupt = await launch('parent-exit');
-  await abrupt.page.waitForURL('http://127.0.0.1:31873/app', { timeout: 35000 });
+  await abrupt.page.waitForURL('http://127.0.0.1:31873/', { timeout: 35000 });
   const orphans = await children(), launcherPid = active.process().pid;
   const mainPid = await active.evaluate(({app}) => app.getAppMetrics().find(value => value.type === 'Browser').pid);
   // On Windows Playwright can hold a launcher, distinct from the Browser PID.

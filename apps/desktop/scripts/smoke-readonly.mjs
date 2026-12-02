@@ -14,7 +14,9 @@ await writeFile(harness,`const {runDesktop}=require(${JSON.stringify(join(deskto
 let application;
 try{
   application=await _electron.launch({executablePath:ownRequire('electron'),args:[harness],env:{SystemRoot:process.env.SystemRoot,TEMP:process.env.TEMP,TMP:process.env.TMP},timeout:30000});
-  const page=await application.firstWindow();await page.waitForURL('http://127.0.0.1:31873/app',{timeout:35000});
+  const page=await application.firstWindow();await page.waitForURL('http://127.0.0.1:31873/',{timeout:35000});
+  await page.getByRole('link',{name:'立即开始',exact:true}).first().click();
+  await page.waitForURL('http://127.0.0.1:31873/app',{timeout:15000});
   const routes=[];
   for(const path of ['/app/resumes','/app/settings','/app/interview']){
     const response=await page.goto(`http://127.0.0.1:31873${path}`,{waitUntil:'domcontentloaded'});
