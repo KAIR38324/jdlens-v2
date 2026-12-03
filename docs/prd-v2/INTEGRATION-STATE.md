@@ -136,6 +136,8 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 **只读投递分享已完成本机原型验证。** 可确认联系方式、有效期和可选口令后生成固定版本链接。手机收件人可阅读并一次点按下载，390 px 视口的 A4 纸面宽 366 px。两份实际 PDF 与发送前确认文件逐字节一致，并核对了两种纸型、末条经历、隐藏备注和选中的联系方式。撤回使旧链接和已打开页面的后续下载失效。另一个版本继续可读，到期后清除密文。六组浏览器用例、六组传输测试和整仓 `pnpm run check` 通过。正式服务、密文保留与撤回管理属于 PRD §19 Major 决策。 [复验记录](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-readonly-sharing/2026-12-03/README.md>) · [独立 PDF 核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-readonly-sharing/2026-12-03/pdf-verification.json>) · [产品决策](RESUME-EDITOR-DECISION-REQUEST.md#只读投递分享待-major-决策) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-readonly-sharing/2026-12-03/root-check.log>)
 
+**逐条显隐与手工分页的联合演练已通过。** 同栏目两处分页点的 A4 共有九页。隐藏其中一条及另一计划页的唯一条目后为七页。其余同 ID 条目和第二个分页点仍呈现。恢复旧稿回到自动排版，从恢复前版本能找回原分页和显隐。跨窗口旧修订写入被拒绝。导入联合备份后，390 px 触控模拟与桌面共用同一份七页 Letter 排版。独立核对四份实际 PDF 共 28 页和 2.1、2.2 读包。整仓 `pnpm run check` 通过。联合草案局限于隔离演练资料，正式持久化及契约待裁决。 [演练证据](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-and-layout/2026-12-03/README.md>) · [旧版兼容与引用检查](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-and-layout/2026-12-03/combined-original-reader.json>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-and-layout/2026-12-03/root-check.log>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据

@@ -47,6 +47,8 @@ Chromium 原型在独立资料上复制并核对 15 个业务表。源库清理�
 
 以虚构资料运行 19 项隔离验证。真实 2.2 导出里的两份命名记录和一份「恢复前」记录在混合包里保持原始内容及 ID。当前 2.2 读包入口拒绝 2.3 包，也拒绝重新签校验值后标作 2.2 的包，原始 2.0、2.1、2.2 同时可读。实际 API-13 请求入口接受投影后的 2.1 事实和路径，拒绝带本地 2.3 来源标记的请求。将候选可见内容送入现有模型及矢量 PDF 后备绘制器，独立提取 A4 和 Letter 的四页文字，确认只移除指定隐藏项及空栏目，同 ID 的其他栏目和自定义小节条目仍呈现。正式实现须验收编辑器、纸面、校样、正式下载路径和跨客户端回退。 [兼容与版本核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-visibility/2026-12-03/contract-review/visibility-candidate-verification.json>) · [PDF 核查](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-visibility/2026-12-03/contract-review/visibility-independent-pdf.log>)
 
+联合演练在同一工作栏目保留两个分页点。隐藏其中一条时，原始条目和分页点仍随版本及整库包保留。恢复旧版与恢复前版本时，显隐和实际分页均回到对应稿。备份导入到独立资料库后，手机 Letter 和桌面共用同一份纸页分配。同 ID 的项目和另一自定义小节保留。候选校验额外拒绝放错栏目的分页点、同栏目歧义和重复的页或栏目分配。 [联合演练](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-and-layout/2026-12-03/README.md>) · [旧版读包与引用校验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-and-layout/2026-12-03/combined-original-reader.json>)
+
 1. 构造相同 `itemId` 跨栏目、同栏目重复、未知目标、重复隐藏引用、已隐藏最后一项、旧稿及超长续页。验证隐藏内容消失，无关联条目误隐，并能撤销。
 2. 从实时编辑、独立预览、试穿、校样、PDF 下载各走真实路径。覆盖桌面、390 px 触控和键盘。A4 与 Letter 下载文件用独立工具核对文字、页码、统计及字段定位。隐去的虚构探针文字须从文本和可选层同时消失。
 3. 验证实体升级、历史快照、原包恢复、新旧同包、未知版本、旧软件打开新版资料、备份损坏和恢复回滚。覆盖启用前关闭窗口、其他窗口写入、清空全部本机资料及切换中断后重开。失败路径要求原资料和有效显隐状态完整。

@@ -15,7 +15,7 @@
 | 内容 | 候选约束 |
 | --- | --- |
 | 页面与栏位 | 计划页有稳定 ID，顺序由列表确定。每页保存主栏及侧栏的有序栏目 ID，并可选择通栏。每个栏目只分配一次，布局里的 ID 必须能解析。纵向坐标和纸张页码由真实分页计算。 |
-| 分页与内容生命周期 | 栏目起页和整栏同页按栏目 ID 保存。条目前分页复用已有条目定位结构。隐藏内容保留位置，恢复后可见。删除、撤销和恢复同步处理引用。新建栏目时可以按模板默认栏位排入并明确标出。 |
+| 分页与内容生命周期 | 栏目起页和整栏同页按栏目 ID 保存。同一栏目可有多个条目前分页点，每个都复用栏目和条目的稳定定位结构。隐藏条目时保留分页点，恢复后生效。只含隐藏内容的计划页保留在排版设置里。删除、撤销和恢复同步处理引用。新建栏目时可以按模板默认栏位排入并明确标出。 |
 | 模板切换 | 模板试穿可查看对手工安排的影响。单栏模板按计划顺序显示对应页面内容，侧栏内容进入主栏阅读流。同衡按现有中英镜像逻辑呈现。对布局限制和暂缓应用的设置提供明确提示。用户切回支持模板时，应能继续使用上次的布局配置。 |
 | 兼容和备份 | 新版从原 Schema 校验旧稿和旧包，缺少布局计划时沿用自动布局。准确记录整库备份、单份可编辑文件、命名历史快照和投递快照使用的版式版本。旧客户端碰到无法表示的布局，应从包版本判断是否支持。布局仅在本地解析，现有 AI 事实输入沿用冻结规则。 |
 
@@ -32,6 +32,14 @@
 390 px 触控模拟将语言栏移入第 2 张计划页的通栏。切换到 Letter 后，选中栏目所在的纸页完整呈现在当前视口。从纸面返回排版，焦点回到该栏目的操作按钮。Letter 的纸面宽 358 px，页面没有横向溢出。独立工具核对了实际下载的桌面 A4 七页和手机 Letter 八页，17 个标记各出现一次，栏目的 PDF 页码和纸面一致，每页文字在物理边界内。 [手机定位](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-manual-layout/2026-12-03/phone-letter-paper.png>) · [A4 文件](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-manual-layout/2026-12-03/manual-proof-A4.pdf>) · [Letter 文件](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-manual-layout/2026-12-03/manual-proof-Letter.pdf>) · [独立提取结果](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-manual-layout/2026-12-03/independent-manual-pdf-geometry.json>)
 
 原型在本次会话中保留试排和撤销记录。正式范围仍包括保存、备份、组装和历史恢复，以及其余模板的栏目定位、投递快照和跨窗口处理。产品裁决与正式契约评审按以下条目继续。
+
+## 与逐条显隐和版本恢复的联合演练
+
+同一工作栏设两个分页点，分别位于实际第 2、3 页。隐藏第一处分界条目后，第二处分界仍有效并移动到第 2 页。只含隐藏内容的计划页在排版设置中仍有位置，其内容恢复前无实际纸页。A4 从九页变为七页。与隐藏条目复用同一 ID 的项目及独立自定义小节保留。 [桌面 A4](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-and-layout/2026-12-03/A4-hidden.pdf>) · [页码核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-and-layout/2026-12-03/combined-pdf-verification.json>)
+
+隔离联合草案复用本地资料库的修订检查和历史事务。恢复旧稿使用自动排版，再恢复此前的版本会一起找回页序、分页点和显隐状态。过期窗口的写入被拒绝。390 px 触控模拟从独立库恢复 ZIP 后，Letter 与桌面同为七页。点一次可定位原分页条目，再点一次回到原按钮。验证四份实际 PDF 的 28 页，文字和页码均与纸面对应。旧版读包仍接收 2.1、2.2 验收样例，并拒绝误标为 2.2 的新版包。此演练用于确定多分页点与显隐、历史及备份共存的规则。 [手机实拍](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-and-layout/2026-12-03/phone-letter-anchor.png>) · [检查记录](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-and-layout/2026-12-03/README.md>)
+
+## 正式验收
 
 1. 在桌面用鼠标和键盘移动栏目至下一页另一栏，在手机用触控完成同一个任务。记录从看见栏目到成功定位的操作，以及关闭布局后回到原条目和页码的过程。
 2. 用带中英文、长条目、短侧栏和超页侧栏的虚构母版及派生稿，验证 A4、Letter、通栏、起页、条目前分页、溢出和同页提示。纸面、校样、结构定位和 PDF 的栏目、页码、正文需一致。对 PDF 实际文字和几何位置做独立核对。
