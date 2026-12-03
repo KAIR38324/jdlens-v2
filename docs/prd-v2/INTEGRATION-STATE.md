@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-12-02。本页保留当前可执行状态，完整经过与原失败见文末归档。主持/root持续担任集成、桌面收尾负责人。
+更新：2026-12-03。本页保留当前可执行状态，完整经过与原失败见文末归档。主持/root持续担任集成、桌面收尾负责人。
 
 ## 公开官网与投递演示（本地已验收，待发布决定）
 
@@ -47,6 +47,10 @@
 Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF。正式编辑器需要账户，编辑能力以官方指南实拍和锁定标签源码核对。公开 ATS 触发样例请求，本次未取得检查结果。优先差距是纸面与表单双向定位、移动端预览和导出可见性、检查问题与 PDF 提取文字可定位。 [Reactive Resume 编辑器指南](https://docs.rxresu.me/guides/editor-overview)
 
 用户登录 Edge 后，Terra 子 agent 用专用虚构样稿复测正式编辑器。证实桌面纸面点选直达表单、鼠标拖拽栏目及撤销、390×844 手机入口、检查定位与 PDF 文本解析、实际下载、命名版本与恢复前快照。两边样例内容不同，比较操作路径。姓名修改后解析文本更新，未验证纸面图像的即时重绘。 [登录内复测](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/reactive-live-interactions.md>)
+
+**12 月 3 日已恢复编辑体验对齐目标。** 第一批源码 `83f512e` 已在本地主线。1440 像素视口 A4 默认纸面从 485 像素增至 624 像素，工作台导航可展开。纸面与目录、表单按原条目 ID 联动，续页同名经历、键盘目录和文本选取均通过实测。320 与 390 像素首屏可达编辑、预览、结构检查和导出，手机改完可回原纸面位置，下载 PDF 含新内容。模板试穿与整张纸分区显示，可按栏数、用途及 ATS 风险筛选，试穿和取消零写入。
+
+整仓 `pnpm run check` 通过，Web 776 项。当前工作台改动的 Chromium 定向 7 项通过，覆盖 22 款试穿、白底与陶土在桌面及手机的整页显示、定位、触摸下载与键盘焦点返回。首轮浏览器的默认服务启动未监听 IPv4，本机显式监听环回后重跑。接下来继续手机试穿展开、校样定位、实际 PDF 文本和编辑器内下载。 [22 项验收清单](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-gap-checklist.md>) · [本轮浏览器证据](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-first-slice/2026-12-03/design/browser.log>)
 
 ## 已验证来源与证据
 
