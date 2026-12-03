@@ -72,7 +72,11 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 整仓 `pnpm run check` 通过，Web 776 项、Domain 303 项。生产构建通过 Chromium 回归 42 项。编辑后的母版和派生稿刷新后均保留恢复内容。派生稿的来源快照与母版本地记录分别和编辑前一致。独立 PDF 工具从下载文件提取出两条目标经历，确认母版为 A4、派生稿为 Letter。 [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-recovery/2026-12-03/root-check-final.log>) · [浏览器回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-recovery/2026-12-03/browser-final.log>) · [A4 提取文本](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-recovery/2026-12-03/recovered-master-a4.txt>) · [Letter 提取文本](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-recovery/2026-12-03/recovered-custom-letter.txt>)
 
-全量体验对齐目标保持进行中，继续处理长字段排版及编辑时的 JD 写作建议。用发布字体度量复现了带标签的长网址超出 PDF 行宽，待修。命名历史、逐条显隐、局部格式、手工分页和可携带文件的持久化边界见[决策请求](RESUME-EDITOR-DECISION-REQUEST.md)。
+**中英混排和长字段已在本地主线验收。** `4e93276` 让纸面上的网址优先沿路径、参数和锚点折行，特别长的单段及公司名在栏内继续折行。中英姓名在可用宽度足够时保留完整英文姓名，陶土作品集的虚构样稿由三行变为中文一行、英文一行。墨线样稿的无空格公司名最大横向越界由 649.78 CSS px 降到 0。真实 PDF 保留纸面的断行和可提取文字。同一行、同样式的姓名仍作为连续文字写入。独立 PDF 排版的超长联系方式跨页后，正文从后续可用位置开始。 [旧版浏览器复现](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-long-fields/2026-12-03/baseline-browser.log>) · [独立 PDF 排版复现](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-long-fields/2026-12-03/baseline-fallback-edges.log>) · [最终 PDF 文字与位置](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-long-fields/2026-12-03/verified-pdf-check.json>)
+
+整仓 `pnpm run check` 通过，Web 780 项，含 22 款的 A4/Letter 输出检查。Chromium 的 79 个独立场景均有通过记录，含 15 款派生简历各走一次 A4 和 Letter 下载。完整回归通过 78 项，手机试穿测量改为在纸页可见后读取宽度，和两款主题色的姓名文本检查共复测 8 次通过。最后的测试等待调整通过 Web lint 和 typecheck。用虚构样稿实测桌面陶土 A4 5 页及 390 px 触控模拟墨线 Letter 3 页，独立工具核对全部页的尺寸、文字边界、姓名、两条完整网址及首尾经历。 [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-long-fields/2026-12-03/root-check-final.log>) · [扩展回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-long-fields/2026-12-03/browser-delivery.log>) · [稳定性复测](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-long-fields/2026-12-03/final-rechecks.log>)
+
+全量体验对齐目标保持进行中。下一步处理编辑当下的 JD 与写作建议。命名历史、逐条显隐、局部格式、手工分页和可携带文件的持久化边界见[决策请求](RESUME-EDITOR-DECISION-REQUEST.md)。
 
 ## 已验证来源与证据
 
