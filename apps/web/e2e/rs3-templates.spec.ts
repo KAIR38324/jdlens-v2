@@ -543,14 +543,19 @@ test.describe("RS3 十五套模板：生产渲染证据矩阵", () => {
       summary: "纯中文内容，同衡应诚实降级为单栏渲染。",
     });
     await page.goto(`/app/resumes/${id}/edit`);
-    const templateSelect = page.getByRole("combobox", { name: "模板", exact: true });
-    await templateSelect.selectOption("bilingual-twin");
+    await page.getByRole("button", { name: "模板", exact: true }).click();
+    const styles = page.getByRole("complementary", { name: "样式快捷栏" });
+    await styles.getByRole("button", { name: "试穿同衡", exact: true }).click();
+    await expect(styles.getByTestId("trial-page-count")).toBeVisible();
     const preview = page.getByRole("region", { name: "实时预览滚动区" });
     await expect(preview).toContainText("单语测试用户");
     await expect(preview).toContainText("纯中文内容，同衡应诚实降级为单栏渲染。");
-    // 不虚构英文译文
     await expect(preview).not.toContainText("Work Experience");
+    await expect(preview.locator(".pp-sheets [data-synchronize-columns]")).toHaveCount(0);
+    await styles.getByRole("button", { name: "应用样式", exact: true }).click();
+    await expect(page.getByRole("status", { name: "本地保存状态" })).toHaveText("已保存");
     await page.goto(`/app/resumes/${id}/preview`);
+    await expect(page.getByRole("combobox", { name: "模板预览", exact: true })).toHaveValue("bilingual-twin");
     await page.getByRole("combobox", { name: "密度" }).selectOption("standard");
     await expect(page.locator(".pp-sheets .resume-page").first()).toBeVisible();
     await page.waitForTimeout(700);
