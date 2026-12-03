@@ -69,7 +69,9 @@ export function cardInLibrary(page: Page, name: string) { return page.getByRole(
 export async function artifact(page: Page, info: TestInfo, name: string) { const path = info.outputPath(`${name}.png`); await page.screenshot({ path, fullPage: true }); await info.attach(name, { path, contentType: "image/png" }); }
 export async function exportPdf(page: Page, info: TestInfo, name: string): Promise<Buffer> {
   await page.getByRole("button", { name: "导出 PDF", exact: true }).click(); const dialog = page.getByRole("dialog"); await expect(dialog).toBeVisible();
-  const download = page.waitForEvent("download"); await dialog.getByRole("button", { name: /导出$/ }).click(); const file = await download;
+  const download = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: /导出$/ }).click();
+  const [file] = await Promise.all([download, expect(dialog).toBeHidden({ timeout: 20_000 })]);
   const path = info.outputPath(`${name}.pdf`); await file.saveAs(path); await info.attach(name, { path, contentType: "application/pdf" }); return readFile(path);
 }
 export function pdfText(bytes: Buffer) { return [...bytes.toString("latin1").matchAll(/<([0-9A-Fa-f]+)> Tj/g)].map(match => match[1]!.match(/.{4}/g)!.map(hex => String.fromCodePoint(parseInt(hex, 16))).join("")).join("\n"); }

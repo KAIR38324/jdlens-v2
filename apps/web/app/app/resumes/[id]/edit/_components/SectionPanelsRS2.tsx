@@ -7,7 +7,7 @@ import type { LayoutIssue } from "@jdlens/contract-client/generated";
 import { createSetHiddenCommand } from "@jdlens/domain";
 import { inputClassName } from "../../../../_components/Field";
 import { createAddCustomSectionCommand, createRemoveCustomSectionCommand, createSectionReorderCommand } from "../_lib/commands-ext";
-import type { ResumeLocation } from "../_lib/paper-location";
+import type { ResumeLocation } from "../../../../_lib/render/paper-location";
 import { createSetValueCommand } from "../_lib/paths";
 import { SECTION_META, type CustomSection, type EntryArrayKey, resolveEditorSections } from "../_lib/section-meta";
 import { DraftField } from "./DraftField";

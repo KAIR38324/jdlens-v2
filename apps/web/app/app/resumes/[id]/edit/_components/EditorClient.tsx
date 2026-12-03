@@ -5,7 +5,7 @@ import { PageSkeleton } from "../../../../_components/PageSkeleton";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { loadResumeAsset, saveResumeAsset, createResumeAssetCopy, type ResumeAsset, type ResumeAssetData } from "../../../_lib/resume-asset";
+import { appendResumeExportRecord, loadResumeAsset, saveResumeAsset, createResumeAssetCopy, type ResumeAsset, type ResumeAssetData } from "../../../_lib/resume-asset";
 import {
   CommandStack,
   createPaperCommand,
@@ -649,6 +649,9 @@ export function EditorClient() {
       diffLines={diffLines}
       onKeepCopy={() => void keepCopy()}
       onReloadStored={reloadStored}
+      onExported={(exportedId, at) => {
+        setDraft(current => current?.meta.id === exportedId ? appendResumeExportRecord(current, at) : current);
+      }}
     />
   );
 }

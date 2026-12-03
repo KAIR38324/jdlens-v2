@@ -55,6 +55,7 @@ export function BasicsEditor({ draft, actions }: { draft: ResumeAssetData; actio
               {(props) => (
                 <input
                   {...props}
+                  data-editor-path={path(`links/${index}/url`)}
                   type="url"
                   className={inputClassName}
                   value={link.url}

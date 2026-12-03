@@ -95,11 +95,11 @@ export function OutlinePanel({
     if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
   }, []);
 
-  const confirmMove = useCallback((sectionId: string) => {
+  const confirmMove = useCallback((sectionId: string, title: string, position: number) => {
     if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
     setSettledSectionId(sectionId);
     settleTimerRef.current = setTimeout(() => setSettledSectionId(null), SETTLE_FEEDBACK_MS);
-    showFeedback("已调整栏目顺序（本地草稿）");
+    showFeedback(`「${title}」已移到第 ${position} 项，可撤销`);
   }, [showFeedback]);
 
   const move = (from: number, to: number) => {
@@ -107,7 +107,7 @@ export function OutlinePanel({
     const movedSection = sections[from];
     if (!movedSection) return false;
     actions.runCommand(createSectionReorderCommand(from, to));
-    confirmMove(movedSection.id);
+    confirmMove(movedSection.id, movedSection.title, to + 1);
     return true;
   };
 

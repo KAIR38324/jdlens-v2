@@ -37,6 +37,7 @@
 .nameplate h1 {
   font: 600 min(4.3em, 42pt)/1.08 var(--serif);
   letter-spacing: 0.045em;
+  text-wrap: balance;
 }
 
 .nameplate .headline { margin-top: 0.57em; font-size: 1.38em; font-weight: 700; line-height: 1.34; }

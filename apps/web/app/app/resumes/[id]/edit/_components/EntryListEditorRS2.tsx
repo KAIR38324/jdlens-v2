@@ -6,7 +6,7 @@ import { createReorderCommand } from "@jdlens/domain";
 import { inputClassName } from "../../../../_components/Field";
 import { PartialDateInput } from "../../../new/_components/PartialDateInput";
 import { createAddEntryCommand, createRemoveEntryCommand, newEmptyEntry } from "../_lib/commands-ext";
-import { entryLocationKey } from "../_lib/paper-location";
+import { entryLocationKey } from "../../../../_lib/render/paper-location";
 import type { EntryArrayKey } from "../_lib/section-meta";
 import { DraftField } from "./DraftField";
 import type { EditorActions } from "./EntryListEditor";

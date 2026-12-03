@@ -7,6 +7,13 @@ export function entryLocationKey(sectionId: string, itemId: string) {
   return `${sectionId}/${itemId}`;
 }
 
+export function readPaperLocation(element: Element | null): ResumeLocation | null {
+  const sectionId = element?.closest<HTMLElement>("[data-paper-section]")?.dataset.paperSection;
+  if (!sectionId) return null;
+  const itemId = element?.closest<HTMLElement>("[data-paper-entry]")?.dataset.paperEntry;
+  return { sectionId, ...(itemId ? { itemId } : {}) };
+}
+
 /** Select from the visible page clones. A bilingual or continued section can have several fragments. */
 export function paperTargets(stage: HTMLElement, location: ResumeLocation): HTMLElement[] {
   const sections = Array.from(stage.querySelectorAll<HTMLElement>(".pp-sheets [data-paper-section]"))

@@ -213,11 +213,12 @@ test.describe("touch editor workbench", () => {
     const editable = master.content.work[1]!;
     const entry = paper.locator(`[data-paper-entry="${editable.itemId}"]`);
     const preview = page.getByRole("button", { name: "预览", exact: true });
-    const download = page.getByRole("link", { name: "导出 PDF", exact: true });
+    const download = page.getByRole("button", { name: "导出 PDF", exact: true });
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       await expect(page.getByRole("button", { name: "编辑", exact: true })).toBeInViewport({ ratio: 1 });
       await expect(page.getByRole("button", { name: "打开结构与校样台" })).toBeInViewport({ ratio: 1 });
+      await expect(page.getByRole("button", { name: "打开导出校样" })).toBeInViewport({ ratio: 1 });
       await expect(preview).toBeInViewport({ ratio: 1 });
       await expect(download).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -241,11 +242,60 @@ test.describe("touch editor workbench", () => {
     await expect(entry).toContainText("手机校订公司");
     expect((await coordinates(page)).preview).toBeCloseTo(before.preview, 0);
     await expect.poll(async () => (await rows<Resume>(page, "resumes"))[0]?.content.work[1]?.title).toBe("手机校订公司");
-    await download.tap();
-    await expect(page.locator(".pp-sheets .resume-page").first()).toBeVisible();
     const output = await exportPdf(page, info, "phone-edited-resume");
     expect(pdfText(output)).toContain("手机校订公司");
+    await expect(page).toHaveURL(/\/edit$/);
   });
+});
+
+test("proof locates the blocking entry on a later page and reads the actual downloaded PDF", async ({ page }, info) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const master = await seed(page, 12, draft => {
+    draft.presentation.paper = "Letter";
+    draft.presentation.appearance = { density: "standard" };
+    draft.content.basics.email = null;
+    draft.content.basics.phone = null;
+    draft.content.work.at(-1)!.bullets = [
+      Array.from({ length: 180 }, (_, index) => `第 ${index + 1} 项职责的详细说明与量化结果记录`).join("，"),
+    ];
+  });
+  const blocked = master.content.work.at(-1)!;
+  const proof = page.getByRole("complementary", { name: "导出校样" });
+  await page.getByRole("button", { name: "导出 PDF", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "导出 PDF" })).toHaveCount(0);
+  await expect(proof.getByRole("button", { name: "读取 PDF 文字" })).toBeDisabled();
+  const issue = proof.getByRole("listitem").filter({ has: page.locator("[data-blocking]") }).first();
+  const pageLabel = issue.getByText(/第 \d+ 页/);
+  await expect(pageLabel).toBeVisible();
+  const issuePage = Number((await pageLabel.innerText()).match(/\d+/)?.[0]);
+  expect(issuePage).toBeGreaterThan(1);
+  await issue.getByRole("button", { name: "定位到纸面" }).click();
+  const anchor = page.locator(`.pp-sheets [data-page="${issuePage}"] [data-paper-entry="${blocked.itemId}"][data-paper-proof]`);
+  await expect(anchor).toBeInViewport({ ratio: .02 });
+  await page.screenshot({ path: info.outputPath("later-page-proof.png") });
+
+  await issue.getByRole("button", { name: "去修正" }).click();
+  const field = page.locator(`[data-editor-entry="${blocked.itemId}"] textarea`).first();
+  await expect(field).toBeFocused();
+  await field.fill("已校样，整理十二项交付记录。");
+  await field.press("Tab");
+  await page.getByRole("button", { name: "打开导出校样" }).click();
+  await expect(proof.getByText(/0 项阻断.*1 项提示/)).toBeVisible();
+  const warning = proof.getByRole("listitem").filter({ hasText: "缺少邮箱和电话" });
+  await warning.getByRole("button", { name: "去修正" }).click();
+  await expect(page.getByRole("textbox", { name: "邮箱", exact: true })).toBeFocused();
+
+  await page.getByRole("button", { name: "打开导出校样" }).click();
+  await proof.getByRole("button", { name: "读取 PDF 文字" }).click();
+  const reading = proof.getByRole("region", { name: "已生成的 PDF 文字" });
+  await expect(reading).toContainText("已校样，整理十二项交付记录");
+  await page.screenshot({ path: info.outputPath("pdf-reading-order.png") });
+  const displayed = (await reading.locator("pre").allTextContents()).join("\n");
+  const bytes = await exportPdf(page, info, "proof-edited-letter");
+  expect(pdfText(bytes)).toBe(displayed);
+  expect(bytes.toString("latin1")).toContain("/MediaBox [0 0 612 792]");
+  await expect(page).toHaveURL(/\/edit$/);
 });
 
 test("splitter clamps both pointer directions and clears cancel, blur and navigation capture", async ({ page }) => {
@@ -289,7 +339,7 @@ test("all template candidates are zero-write; apply, undo, save and reload prese
     await expect(paper.locator(`[data-paper-section="projects"] [data-paper-entry="${master.content.projects[0]!.itemId}"]`).first()).toBeAttached();
   }
   expect((await rows<Resume>(page, "resumes"))[0]).toEqual(before);
-  await expect(page.getByRole("link", { name: "导出 PDF", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByRole("button", { name: "导出 PDF", exact: true })).toBeDisabled();
   await page.screenshot({ path: info.outputPath("template-trying.png") });
   await page.getByRole("button", { name: "取消试穿", exact: true }).click();
   expect((await rows<Resume>(page, "resumes"))[0]).toEqual(before);
@@ -339,9 +389,27 @@ for (const width of [1440, 390]) {
       await shelf.getByRole("button", { name: title, exact: true }).click();
       await expect(sheet.locator(`[data-designer-portfolio="${result}"]`)).toBeAttached();
       await expect.poll(fitsInside).toBe(true);
+      await expect.poll(() => sheet.locator("h1").evaluate(heading => {
+        const text = heading.firstChild;
+        if (!text?.textContent) return 0;
+        const start = text.textContent.indexOf("Alex Chen");
+        if (start < 0) return 0;
+        const range = document.createRange();
+        range.setStart(text, start);
+        range.setEnd(text, start + "Alex Chen".length);
+        return new Set(Array.from(range.getClientRects(), rect => Math.round(rect.top))).size;
+      })).toBe(1);
       await page.screenshot({ path: info.outputPath(`full-paper-${result}.png`) });
     }
     await expect(shelf.getByRole("status")).toContainText("作品集式简历（陶土配色）");
+    if (width === 390) {
+      const compactWidth = (await sheet.boundingBox())!.width;
+      await page.getByRole("button", { name: "展开纸面" }).click();
+      await expect.poll(async () => (await sheet.boundingBox())?.width ?? 0).toBeGreaterThan(Math.max(220, compactWidth * 1.5));
+      await expect.poll(fitsInside).toBe(true);
+      await page.screenshot({ path: info.outputPath("phone-paper-expanded.png") });
+      await page.getByRole("button", { name: "收起纸面" }).click();
+    }
     expect((await rows<Resume>(page, "resumes"))[0]).toEqual(before);
     await shelf.getByRole("button", { name: "取消试穿" }).click();
     await expect(sheet.locator("[data-designer-portfolio]")).toHaveCount(0);
@@ -417,7 +485,7 @@ for (const [template, paper] of [["墨线 ATS", "A4"], ["技档清单", "Letter"
   await page.getByRole("button", { name: "应用样式", exact: true }).click(); await expect(page.locator(".rs2-save-state")).toHaveText("已保存");
   const stored = (await rows<Resume>(page, "resumes"))[0]!; expect(stored.content).toEqual(before.content); expect(stored.meta.revision).toBe(before.meta.revision + 1);
   await page.getByRole("button", { name: "关闭样式快捷栏" }).click();
-  await page.getByRole("link", { name: "导出 PDF", exact: true }).click();
+  await page.getByRole("link", { name: "独立预览", exact: true }).click();
   await expect(page.locator(".pp-sheets .resume-page").first()).toBeVisible();
   await expect(page.locator(".pp-root")).toHaveAttribute("data-density", "standard");
   await expect(page.locator(".pp-sheets h1").first()).toHaveCSS("font-family", '"JDLens Noto Sans SC", sans-serif');

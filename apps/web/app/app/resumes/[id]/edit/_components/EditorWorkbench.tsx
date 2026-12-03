@@ -13,21 +13,25 @@ import { preferredScrollBehavior } from "../../../../_lib/motion";
 import { type DensityMode, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
 import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
 import { Dialog } from "../../../../_components/Dialog";
+import { PdfExportDialog } from "../../../../_components/PdfExportDialog";
 import { BasicsEditor } from "./BasicsEditor";
 import type { EditorActions } from "./EntryListEditor";
 import { OutlinePanel } from "./OutlinePanel";
 import { PreviewErrorBoundary } from "./PreviewErrorBoundary";
 import { SectionPanelsRS2 } from "./SectionPanelsRS2";
-import { entryLocationKey, paperTargets, revealInPane, type ResumeLocation } from "../_lib/paper-location";
+import { entryLocationKey, paperTargets, readPaperLocation, revealInPane, type ResumeLocation } from "../../../../_lib/render/paper-location";
 import { sectionIdForFieldPath } from "../_lib/section-meta";
+import { useWorkbenchPdf } from "../_lib/useWorkbenchPdf";
 import { useWorkspaceSplit, WorkspaceSeparator } from "./WorkspaceSeparator";
 import { StyleInspector } from "./StyleInspector";
+import { ProofInspector, type ProofIssue } from "./ProofInspector";
 import { AssetIdentity } from "./AssetIdentity";
 import { normalizeAppearance } from "../../../../_lib/render/appearance";
 import { usePreviewPan } from "../../../../_components/usePreviewPan";
 
 type SaveState = "saving" | "saved" | "failed";
 type Zoom = "fit" | "actual" | number;
+type FormDestination = ResumeLocation & { fieldPath?: string; focusText?: boolean };
 
 const MM_TO_PX = 96 / 25.4;
 const PAPER_WIDTH_MM = { A4: 210, Letter: 215.9 } as const;
@@ -67,6 +71,7 @@ export function EditorWorkbench({
   diffLines,
   onKeepCopy,
   onReloadStored,
+  onExported,
 }: {
   id: string;
   asset?: ResumeAsset;
@@ -86,6 +91,7 @@ export function EditorWorkbench({
   diffLines: string[];
   onKeepCopy: () => void;
   onReloadStored: () => void;
+  onExported?: (id: string, at: string) => void;
 }) {
   const [outlineCollapsed, setOutlineCollapsed] = useState(false);
   const workspaceRef = useRef<HTMLElement>(null);
@@ -96,10 +102,15 @@ export function EditorWorkbench({
   const [collapsedCards, setCollapsedCards] = useState<Set<string>>(() => new Set());
   const [collapsedEntries, setCollapsedEntries] = useState<Set<string>>(() => new Set());
   const [selection, setSelection] = useState<ResumeLocation | null>(null);
-  const [formDestination, setFormDestination] = useState<ResumeLocation | null>(null);
+  const [formDestination, setFormDestination] = useState<FormDestination | null>(null);
   const revealPaper = useRef(false);
+  const revealProof = useRef(false);
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
-  const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [dock, setDock] = useState<"design" | "proof" | null>(null);
+  const inspectorOpen = dock === "design";
+  const proofOpen = dock === "proof";
+  const [proofSelection, setProofSelection] = useState<{ issueId: string } | null>(null);
+  const [designPaperExpanded, setDesignPaperExpanded] = useState(false);
   const [inspectorTab, setInspectorTab] = useState<"templates" | "style">("templates");
   const [candidate, setCandidate] = useState<ResumePresentation | null>(null);
   const [focusPreview, setFocusPreview] = useState(false);
@@ -115,9 +126,10 @@ export function EditorWorkbench({
   const [currentPage, setCurrentPage] = useState(1);
   const editorScrollRef = useRef<HTMLDivElement>(null);
   const previewScrollRef = useRef<HTMLDivElement>(null);
+  const paperCanvasRef = useRef<HTMLDivElement>(null);
   const pan = usePreviewPan(previewScrollRef);
   const preferenceLoaded = useRef(false);
-  useEffect(() => { if (conflict) { setCandidate(null); setInspectorOpen(false); } }, [conflict]);
+  useEffect(() => { if (conflict) { setCandidate(null); setDock(null); } }, [conflict]);
 
   useLayoutEffect(() => {
     try {
@@ -139,24 +151,33 @@ export function EditorWorkbench({
   }, [outlineCollapsed]);
 
   const model = useMemo(() => buildRenderModel(draft.content, presentation), [draft.content, presentation]);
+  const modelKey = useMemo(() => JSON.stringify(model), [model]);
   const template = getTemplate(presentation.templateId);
   const paperUnsupported = template && !template.supportedPaper.includes(presentation.paper as "A4" | "Letter");
   const templateNotice = template ? atsRiskNotice(template) : null;
-  const contentIssues = useMemo<LayoutIssue[]>(() => analyzeLayout(draft.content, presentation)
+  const contentIssues = useMemo<ProofIssue[]>(() => analyzeLayout(draft.content, presentation)
     .filter((issue) => CONTENT_ISSUE_TYPES.has(issue.type))
-    .map((issue) => ({ ...issue, message: issue.message })), [draft.content, presentation]);
-  const paginationIssues = useMemo<LayoutIssue[]>(() => (layout?.issues ?? []).map((issue) => ({
-    issueId: `editor-page-${issue.page}-${issue.fieldPath}`,
-    type: issue.type,
-    severity: issue.severity,
-    fieldPath: issue.fieldPath,
-    message: `${issue.message}（第 ${issue.page} 页）`,
-  })), [layout]);
+    .map(issue => ({
+      ...issue,
+      issueId: `content-${issue.type}-${issue.fieldPath}`,
+      ...(issue.type === "missing-contact" || issue.type === "long-link" ? { page: 1, location: { sectionId: "basics" } } : {}),
+    })), [draft.content, presentation]);
+  const currentLayout = layout?.modelKey === modelKey ? layout : null;
+  const paginationIssues = useMemo<ProofIssue[]>(() => (currentLayout?.issues ?? []).map((issue, index) => ({
+    ...issue,
+    issueId: `editor-page-${issue.page}-${issue.fieldPath}-${index}`,
+  })), [currentLayout]);
   const allIssues = useMemo(() => [...contentIssues, ...paginationIssues], [contentIssues, paginationIssues]);
   const issueSummary = useMemo(() => summarizeLayoutIssues(allIssues), [allIssues]);
+  const proofIssue = proofOpen ? allIssues.find(issue => issue.issueId === proofSelection?.issueId) : null;
+  const pdf = useWorkbenchPdf({
+    asset, draft, model, modelKey, layout: currentLayout, previewRef: paperCanvasRef,
+    allowed: !trying && !issueSummary.hasBlocking && !conflict,
+    onDownloaded: onExported ? at => onExported(id, at) : undefined,
+  });
   const pageCount = layout?.pageCount ?? 1;
-  const observationZoom = inspectorOpen ? designZoom : zoom;
-  const setObservationZoom = inspectorOpen ? setDesignZoom : setZoom;
+  const observationZoom = dock ? designZoom : zoom;
+  const setObservationZoom = dock ? setDesignZoom : setZoom;
   const scale = observationZoom === "fit" ? fitScale : observationZoom === "actual" ? 1 : observationZoom;
   const selectedSection = model.sections.find(section => section.sectionId === selection?.sectionId);
   const selectedLabel = selection?.sectionId === "basics" ? "基本信息"
@@ -168,16 +189,16 @@ export function EditorWorkbench({
     if (!stage || observationZoom !== "fit") return;
     const update = () => {
       const widthScale = (stage.clientWidth - 40) / (PAPER_WIDTH_MM[model.paper] * MM_TO_PX);
-      const heightScale = inspectorOpen ? (stage.clientHeight - 40) / (PAPER_HEIGHT_MM[model.paper] * MM_TO_PX) : 1;
+      const heightScale = dock ? (stage.clientHeight - 40) / (PAPER_HEIGHT_MM[model.paper] * MM_TO_PX) : 1;
       setFitScale(Math.min(1, Math.max(0.1, Math.min(widthScale, heightScale))));
     };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [model.paper, observationZoom, activePanel, outlineCollapsed, inspectorOpen]);
+  }, [model.paper, observationZoom, activePanel, outlineCollapsed, dock]);
 
-  const locateForm = useCallback((location: ResumeLocation, showPaper: boolean) => {
+  const locateForm = useCallback((location: FormDestination, showPaper: boolean) => {
     setActivePanel("edit");
     setFocusPreview(false);
     setDrawerOpen(false);
@@ -198,10 +219,16 @@ export function EditorWorkbench({
     const card = document.getElementById(`editor-section-${cardId}`);
     const entry = itemId && Array.from(card?.querySelectorAll<HTMLElement>("[data-editor-entry]") ?? [])
       .find(node => node.dataset.editorEntry === itemId);
-    const field = sectionId === "summary" || sectionId === "basics"
+    const requestedField = formDestination.fieldPath
+      ? Array.from(card?.querySelectorAll<HTMLElement>("[data-editor-path]") ?? [])
+        .find(input => input.dataset.editorPath === formDestination.fieldPath)
+      : null;
+    const firstField = sectionId === "summary" || sectionId === "basics"
       ? card?.querySelector<HTMLElement>(`[data-editor-path="/content/basics/${sectionId === "summary" ? "summary" : "fullName"}"]`)
       : entry ? entry.querySelector<HTMLElement>("input, textarea") : null;
-    const target = (sectionId === "summary" ? field : entry || card) ?? null;
+    const textField = formDestination.focusText && entry ? entry.querySelector<HTMLElement>("textarea") : null;
+    const field = requestedField || textField || firstField;
+    const target = (requestedField || textField || (sectionId === "summary" ? field : entry || card)) ?? null;
     if (target) {
       revealInPane(pane, target, true);
       (field ?? card)?.focus({ preventScroll: true });
@@ -213,6 +240,21 @@ export function EditorWorkbench({
     const pane = previewScrollRef.current;
     if (!pane) return;
     pane.querySelectorAll("[data-paper-current]").forEach(node => node.removeAttribute("data-paper-current"));
+    pane.querySelectorAll("[data-paper-proof]").forEach(node => node.removeAttribute("data-paper-proof"));
+    if (proofOpen) {
+      if (!proofIssue) return;
+      const sheet = proofIssue.page ? pane.querySelector<HTMLElement>(`.pp-sheets [data-page="${proofIssue.page}"]`) : null;
+      const targets = proofIssue.location ? paperTargets(pane, proofIssue.location) : [];
+      const target = targets.find(node => !sheet || sheet.contains(node)) ?? sheet ?? pane.querySelector<HTMLElement>(".pp-sheets .resume-page");
+      if (target) {
+        target.setAttribute("data-paper-proof", "");
+        if (revealProof.current) {
+          revealInPane(pane, target, true);
+          revealProof.current = false;
+        }
+      }
+      return;
+    }
     if (!selection) return;
     const targets = paperTargets(pane, selection);
     targets.forEach(target => target.setAttribute("data-paper-current", ""));
@@ -226,7 +268,7 @@ export function EditorWorkbench({
       revealInPane(pane, closest);
       revealPaper.current = false;
     }
-  }, [selection, layout, activePanel, scale]);
+  }, [selection, layout, activePanel, scale, proofOpen, proofIssue, proofSelection]);
 
   const followFormFocus = (event: FocusEvent<HTMLElement>) => {
     const field = event.target as HTMLElement;
@@ -244,15 +286,13 @@ export function EditorWorkbench({
   const selectFromPaper = (event: MouseEvent<HTMLDivElement>) => {
     const start = pointerStart.current;
     pointerStart.current = null;
-    if (!start || inspectorOpen || pan.hand || event.defaultPrevented || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return;
+    if (!start || dock || pan.hand || event.defaultPrevented || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return;
     const target = event.target as HTMLElement;
     if (target.closest("a, button") || !target.closest(".pp-sheets")) return;
     const range = window.getSelection();
     if (range && !range.isCollapsed && event.currentTarget.contains(range.anchorNode)) return;
-    const sectionId = target.closest<HTMLElement>("[data-paper-section]")?.dataset.paperSection;
-    if (!sectionId) return;
-    const itemId = target.closest<HTMLElement>("[data-paper-entry]")?.dataset.paperEntry;
-    const location = { sectionId, ...(itemId ? { itemId } : {}) };
+    const location = readPaperLocation(target);
+    if (!location) return;
     if (window.matchMedia("(max-width: 1279px)").matches) {
       revealPaper.current = false;
       setSelection(location);
@@ -263,11 +303,7 @@ export function EditorWorkbench({
 
   const locate = useCallback((sectionId: string) => locateForm({ sectionId }, true), [locateForm]);
 
-  const handleIssue = useCallback((issue: LayoutIssue) => {
-    locate(sectionIdForFieldPath(issue.fieldPath) ?? "basics");
-  }, [locate]);
-
-  const issueForSection = useCallback((sectionId: string) => allIssues.find((issue) => sectionIdForFieldPath(issue.fieldPath) === sectionId), [allIssues]);
+  const issueForSection = useCallback((sectionId: string) => allIssues.find(issue => (issue.location?.sectionId ?? sectionIdForFieldPath(issue.fieldPath)) === sectionId), [allIssues]);
   const toggleCard = (sectionId: string) => setCollapsedCards(previous => toggleCollapsed(previous, sectionId));
   const toggleEntry = (sectionId: string, itemId: string) => setCollapsedEntries(previous => toggleCollapsed(previous, entryLocationKey(sectionId, itemId)));
   const sheetHeight = (PAPER_HEIGHT_MM[model.paper] * MM_TO_PX + SHEET_GAP_PX) * scale;
@@ -284,30 +320,63 @@ export function EditorWorkbench({
   const adjustZoom = (delta: number) => {
     setObservationZoom(Math.min(1.5, Math.max(0.1, Math.round((scale + delta) * 100) / 100)));
   };
-  const openInspector = (tab: "templates" | "style") => {
-    if (!inspectorOpen) {
+  const openDock = (next: "design" | "proof") => {
+    if (dock === next) return;
+    if (!dock) {
       const stage = previewScrollRef.current;
       if (stage) {
         normalPaperScroll.current = { left: stage.scrollLeft, top: stage.scrollTop };
         stage.scrollTo?.({ left: 0, top: 0 });
       }
-      setDesignZoom("fit");
     }
-    setInspectorTab(tab);
-    setInspectorOpen(true);
-  };
-  const closeInspector = (restoreScroll = true) => {
+    setDesignZoom("fit");
+    setDesignPaperExpanded(false);
     setCandidate(null);
-    setInspectorOpen(false);
+    setProofSelection(null);
+    setDock(next);
+  };
+  const openInspector = (tab: "templates" | "style") => {
+    setInspectorTab(tab);
+    openDock("design");
+  };
+  const closeDock = (restoreScroll = true) => {
+    setCandidate(null);
+    setDock(null);
     const position = normalPaperScroll.current;
     normalPaperScroll.current = null;
     if (restoreScroll && position) {
       requestAnimationFrame(() => previewScrollRef.current?.scrollTo?.(position));
     }
   };
+  const locateIssue = (issue: LayoutIssue) => {
+    openDock("proof");
+    revealProof.current = true;
+    setProofSelection({ issueId: issue.issueId });
+    setDrawerOpen(false);
+  };
+  const editIssue = (issue: ProofIssue) => {
+    if (issue.type === "low-contrast") {
+      openInspector("style");
+      return;
+    }
+    closeDock(false);
+    const location = issue.location ?? { sectionId: sectionIdForFieldPath(issue.fieldPath) ?? "basics" };
+    const fieldPath = issue.type === "long-link" ? `/content${issue.fieldPath}`
+      : issue.type === "missing-contact" ? "/content/basics/email" : undefined;
+    locateForm({ ...location, ...(fieldPath ? { fieldPath } : {}), focusText: issue.type === "overflow" }, true);
+  };
+  const openExport = () => {
+    if (issueSummary.hasBlocking || currentLayout?.error) {
+      const firstBlocking = allIssues.find(issue => issue.severity === "blocking");
+      if (firstBlocking) locateIssue(firstBlocking);
+      else openDock("proof");
+      return;
+    }
+    pdf.openDialog();
+  };
 
   return (
-    <div className="rs2-shell" data-focus-preview={focusPreview || inspectorOpen} data-app-nav={appNavOpen ? "open" : "closed"}>
+    <div className="rs2-shell" data-focus-preview={focusPreview || dock !== null} data-app-nav={appNavOpen ? "open" : "closed"}>
       <header className="rs2-toolbar">
         <div className="rs2-toolbar__identity">
           <Link href="/app/resumes" className="jd-btn jd-btn--secondary px-2 py-1 text-xs">← 返回资产库</Link>
@@ -328,29 +397,32 @@ export function EditorWorkbench({
             <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" disabled={!canRedo} aria-label={`重做${redoLabel ? `：${redoLabel}` : ""}`} onClick={onRedo}>重做</button>
             <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" aria-expanded={inspectorOpen && inspectorTab === "templates"} onClick={() => openInspector("templates")}>模板</button>
             <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" aria-expanded={inspectorOpen && inspectorTab === "style"} onClick={() => openInspector("style")}>样式</button>
-            {!inspectorOpen ? <>
+            {!dock ? <>
               <button type="button" className="rs2-desktop-control jd-btn jd-btn--secondary px-2 py-1 text-xs" aria-pressed={focusPreview} onClick={() => { setFocusPreview(value => !value); setActivePanel("preview"); }}>专注预览</button>
               <button type="button" className="rs2-desktop-control jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={resetSplit}>重置布局</button>
             </> : null}
           </div>
           <div className="rs2-toolbar__views" role="group" aria-label="简历工作区视图">
-            <button type="button" className="rs2-tablet-control" aria-pressed={!inspectorOpen && activePanel === "edit"} onClick={() => { if (inspectorOpen) closeInspector(); setFocusPreview(false); setActivePanel("edit"); }}>编辑</button>
-            <button type="button" className="rs2-tablet-control" aria-pressed={inspectorOpen || activePanel === "preview"} onClick={() => setActivePanel("preview")}>预览</button>
-            <button type="button" className="rs2-tablet-control" aria-label="打开结构与校样台" aria-expanded={drawerOpen} onClick={() => { if (inspectorOpen) closeInspector(); setDrawerOpen(true); }}>结构与检查</button>
+            <button type="button" className="rs2-tablet-control" aria-pressed={!dock && activePanel === "edit"} onClick={() => { if (dock) closeDock(); setFocusPreview(false); setActivePanel("edit"); }}>编辑</button>
+            <button type="button" className="rs2-tablet-control" aria-pressed={dock !== null || activePanel === "preview"} onClick={() => setActivePanel("preview")}>预览</button>
+            <button type="button" className="rs2-tablet-control" aria-label="打开结构与校样台" aria-expanded={drawerOpen} onClick={() => { if (dock) closeDock(); setDrawerOpen(true); }}>结构</button>
           </div>
-          <Link href={`/app/resumes/${id}/preview`} aria-disabled={trying} onClick={event => { if (trying) event.preventDefault(); }} className="rs2-toolbar__export jd-btn jd-btn--primary px-3 py-1.5 text-xs">导出 PDF</Link>
+          <div className="rs2-toolbar__delivery">
+            <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" aria-expanded={proofOpen} aria-label="打开导出校样" onClick={() => openDock("proof")}>检查{issueSummary.blocking ? ` ${issueSummary.blocking}` : ""}</button>
+            <button type="button" className="rs2-toolbar__export jd-btn jd-btn--primary px-3 py-1.5 text-xs" disabled={trying} onClick={openExport}>导出 PDF</button>
+          </div>
         </div>
       </header>
 
-      {!inspectorOpen && template ? <p className="rs2-template-note" data-testid="template-meta">{templateMetaLine(template)} — {template.fitNote}</p> : null}
+      {!dock && template ? <p className="rs2-template-note" data-testid="template-meta">{templateMetaLine(template)} — {template.fitNote}</p> : null}
       {paperUnsupported ? <p className="rs2-inline-alert" role="status">纸张说明：{template?.name} 仅支持 {template?.supportedPaper.join("/")}；预览与导出将使用 {template?.supportedPaper[0]}。</p> : null}
-      {!inspectorOpen && templateNotice ? <p className="rs2-inline-alert" role="status">ATS 提示：{templateNotice}</p> : null}
+      {!dock && templateNotice ? <p className="rs2-inline-alert" role="status">ATS 提示：{templateNotice}</p> : null}
 
-      <div className="rs2-workbench-body" data-inspecting={inspectorOpen || undefined}>
-      <main ref={workspaceRef} className="rs2-workspace" data-active-panel={inspectorOpen ? "preview" : activePanel} style={{ "--rs2-edit-ratio": `${ratio}fr`, "--rs2-preview-ratio": `${100 - ratio}fr` } as CSSProperties}>
+      <div className="rs2-workbench-body" data-inspecting={dock ? dock : undefined} data-paper-expanded={(inspectorOpen && designPaperExpanded) || undefined}>
+      <main ref={workspaceRef} className="rs2-workspace" data-active-panel={dock || pdf.open ? "preview" : activePanel} style={{ "--rs2-edit-ratio": `${ratio}fr`, "--rs2-preview-ratio": `${100 - ratio}fr` } as CSSProperties}>
         <div className={`rs2-outline-layer ${drawerOpen ? "rs2-outline-layer--open" : ""}`}>
           <button type="button" className="rs2-drawer-scrim" aria-label="关闭结构抽屉" onClick={() => setDrawerOpen(false)} />
-          <OutlinePanel draft={draft} actions={actions} collapsed={outlineCollapsed} onToggleCollapsed={() => setOutlineCollapsed((value) => !value)} onLocate={locate} onIssue={handleIssue} issues={allIssues} selectedSectionId={selection?.sectionId ?? null} />
+          <OutlinePanel draft={draft} actions={actions} collapsed={outlineCollapsed} onToggleCollapsed={() => setOutlineCollapsed((value) => !value)} onLocate={locate} onIssue={locateIssue} issues={allIssues} selectedSectionId={selection?.sectionId ?? null} />
         </div>
 
         <section ref={editorScrollRef} onFocusCapture={followFormFocus} className="rs2-editor-column" aria-label="内容编辑区">
@@ -368,12 +440,14 @@ export function EditorWorkbench({
           <div className="rs2-preview-toolbar">
             <div><p className="jd-eyebrow">完整纸张预览</p><p className="text-xs text-ink-soft">{template?.name ?? draft.presentation.templateId} · {model.paper}</p></div>
             <div className="rs2-preview-controls">
-              <button type="button" aria-pressed={observationZoom === "fit"} onClick={() => setObservationZoom("fit")}>{inspectorOpen ? "适合整页" : "适应区域"}</button>
+              <button type="button" aria-pressed={observationZoom === "fit"} onClick={() => setObservationZoom("fit")}>{dock ? "适合整页" : "适应区域"}</button>
+              {inspectorOpen ? <button type="button" className="rs2-mobile-design" aria-expanded={designPaperExpanded} onClick={() => { setDesignZoom("fit"); setDesignPaperExpanded(expanded => !expanded); }}>{designPaperExpanded ? "收起纸面" : "展开纸面"}</button> : null}
               <button type="button" className="rs2-zoom-extra" aria-pressed={observationZoom === "actual"} onClick={() => setObservationZoom("actual")}>实际大小</button>
               <button type="button" aria-label="缩小预览" onClick={() => adjustZoom(-0.1)}>−</button><button type="button" aria-label="放大预览" onClick={() => adjustZoom(0.1)}>＋</button>
               <span aria-label="观察缩放">{Math.round(scale * 100)}%</span>
               <button type="button" className="rs2-zoom-extra" aria-pressed={pan.hand} onClick={() => pan.setHand(!pan.hand)} title="默认可选择正文；手形模式拖动纸张视口，Escape 返回文字选择">手形平移</button>
               <button type="button" className="rs2-zoom-extra" onClick={() => { pan.setHand(false); setObservationZoom("fit"); previewScrollRef.current?.scrollTo({ left: 0, top: 0 }); }}>重置视图</button>
+              {!dock ? <Link className="rs2-standalone-preview" href={`/app/resumes/${id}/preview`}>独立预览</Link> : null}
             </div>
           </div>
           <div
@@ -396,15 +470,15 @@ export function EditorWorkbench({
             aria-label="实时预览滚动区"
             tabIndex={0}
           >
-            <div className="rs2-paper-canvas">
+            <div ref={paperCanvasRef} className="rs2-paper-canvas">
               <PreviewErrorBoundary resetKey={`${draft.meta.revision}-${JSON.stringify(presentation)}-${JSON.stringify(draft.content)}`}>
                 <ZoomedSheets model={model} scale={scale} measurementScale={1} densityMode={densityMode} onLayout={(info) => { setLayout(info); setCurrentPage((page) => Math.min(Math.max(1, page), Math.max(1, info.pageCount))); }} className="shadow-[var(--shadow-popover)]" />
               </PreviewErrorBoundary>
             </div>
           </div>
           <footer className="rs2-preview-footer">
-            {!inspectorOpen && selection && selectedLabel ? <button type="button" className="rs2-paper-selection" onClick={() => locateForm(selection, false)} aria-label={`编辑纸面所选：${selectedLabel}`}>编辑所选</button> : null}
-            <span data-testid="editor-preview-pages" className={issueSummary.hasBlocking ? "text-[var(--danger)]" : "text-ink-soft"}>{pageCount > 1 ? `共 ${pageCount} 页 · ` : ""}{issueSummary.hasBlocking ? `${issueSummary.blocking} 项阻断问题，导出将被拦截` : issueSummary.warnings ? `${issueSummary.warnings} 项版式提示` : "点选纸面可定位内容"}</span>
+            {!dock && selection && selectedLabel ? <button type="button" className="rs2-paper-selection" onClick={() => locateForm(selection, false)} aria-label={`编辑纸面所选：${selectedLabel}`}>编辑所选</button> : null}
+            <span data-testid="editor-preview-pages" className={issueSummary.hasBlocking ? "text-[var(--danger)]" : "text-ink-soft"}>{pageCount > 1 ? `共 ${pageCount} 页 · ` : ""}{issueSummary.hasBlocking ? `${issueSummary.blocking} 项阻断问题，导出将被拦截` : issueSummary.warnings ? `${issueSummary.warnings} 项版式提示` : dock ? "当前纸面" : "点选纸面可定位内容"}</span>
             <div className="flex items-center gap-1" aria-label="页面导航"><button type="button" aria-label="上一页" disabled={currentPage <= 1} onClick={() => goToPage(currentPage - 1)}>‹</button><label className="sr-only" htmlFor="rs2-page-input">跳转页码</label><input id="rs2-page-input" aria-label="跳转页码" type="number" min={1} max={pageCount} value={currentPage} onChange={(event) => goToPage(Number(event.target.value))} /><span>/ {pageCount}</span><button type="button" aria-label="下一页" disabled={currentPage >= pageCount} onClick={() => goToPage(currentPage + 1)}>›</button></div>
           </footer>
         </section>
@@ -412,9 +486,32 @@ export function EditorWorkbench({
       {inspectorOpen ? <StyleInspector content={draft.content} applied={draft.presentation} value={presentation} trying={trying} initialTab={inspectorTab} onChange={setCandidate} onCancel={() => setCandidate(null)} onApply={() => {
         if (trying && candidate) actions.runCommand(createFieldUpdateCommand<ResumeAssetData>("/presentation", presentation, "应用样式"));
         setCandidate(null);
-      }} onClose={closeInspector} issues={allIssues} onIssue={issue => { closeInspector(false); handleIssue(issue); }} /> : null}
+      }} onClose={closeDock} issues={allIssues} onIssue={editIssue} /> : null}
+      {proofOpen ? <ProofInspector
+        issues={allIssues}
+        activeIssueId={proofIssue?.issueId ?? null}
+        pages={pdf.pages}
+        pdfPending={pdf.pending === "text"}
+        pdfError={pdf.error?.operation === "text" ? pdf.error.message : null}
+        layoutReady={!!currentLayout && !currentLayout.error}
+        onReadPdf={() => void pdf.run("text")}
+        onLocate={locateIssue}
+        onEdit={editIssue}
+        onClose={closeDock}
+      /> : null}
       </div>
 
+      <PdfExportDialog
+        open={pdf.open && !conflict}
+        ready={pdf.ready}
+        pending={pdf.pending !== null}
+        error={pdf.error?.operation === "download" ? pdf.error.message : null}
+        fileName={pdf.fileName}
+        warnings={allIssues.filter(issue => issue.severity !== "blocking")}
+        onFileName={pdf.setFileName}
+        onConfirm={() => void pdf.run("download")}
+        onClose={pdf.closeDialog}
+      />
       <Dialog open={conflict !== null} title="保存冲突" dismissible={false} onClose={() => {}} footer={<><button type="button" className="jd-btn jd-btn--secondary" onClick={onToggleDiff}>{showDiff ? "收起差异" : "查看差异"}</button><button type="button" className="jd-btn jd-btn--secondary" onClick={onKeepCopy}>保留我的副本并载入存储版本</button><button type="button" className="jd-btn jd-btn--primary" onClick={onReloadStored}>放弃草稿，重新载入</button></>}>
         {conflict ? <><p>这份简历已在别处被修改（存储版本 rev {conflict.conflict.actualRevision}，你的编辑基于 rev {conflict.conflict.expectedRevision}）。自动保存已停止，以免覆盖对方内容。</p><p className="mt-2 text-ink-soft">你的内存草稿仍在，不会被清除。</p>{showDiff ? <ul className="mt-3 list-disc space-y-1 pl-5 text-sm" aria-label="差异摘要">{diffLines.map((line) => <li key={line}>{line}</li>)}</ul> : null}</> : null}
       </Dialog>

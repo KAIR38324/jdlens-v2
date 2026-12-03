@@ -65,6 +65,11 @@ export async function createResumeAssetCopy(gateway: Pick<AssetGateway, "create"
   return result.status === "created" ? { ...result, entity: checked<CustomResume>("CustomResume", result.entity) } : result;
 }
 
+export function appendResumeExportRecord<T extends ResumeAssetData>(entity: T, exportedAt: string): T {
+  if (!("exportHistory" in entity)) return entity;
+  return { ...entity, exportHistory: [...entity.exportHistory, { exportedAt, format: "pdf" as const }].slice(-100) };
+}
+
 /** Read fresh before appending history; CAS still detects a write during this operation. */
 export async function recordResumeAssetExport(gateway: Pick<AssetGateway, "get" | "update">, asset: ResumeAsset, exportedAt: string): Promise<UpdateResult<ResumeAssetData> | null> {
   if (asset.kind === "master") return null; // The master schema has no exportHistory.
@@ -72,6 +77,5 @@ export async function recordResumeAssetExport(gateway: Pick<AssetGateway, "get" 
   if (!current) return { status: "not-found", entityId: asset.entity.meta.id };
   const title = asset.kind === "custom" ? "CustomResume" : "ResumeVariant";
   const entity = asset.kind === "custom" ? checked<CustomResume>(title, current) : checked<ResumeVariant>(title, current);
-  const draft = { ...entity, exportHistory: [...entity.exportHistory, { exportedAt, format: "pdf" as const }].slice(-100) };
-  return saveResumeAsset(gateway, asset, draft);
+  return saveResumeAsset(gateway, asset, appendResumeExportRecord(entity, exportedAt));
 }

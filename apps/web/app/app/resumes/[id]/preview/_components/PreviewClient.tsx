@@ -24,7 +24,7 @@ import {
 } from "../../../../_lib/pdf/filename";
 import { type DensityMode, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
 import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
-import { Dialog } from "../../../../_components/Dialog";
+import { PdfExportDialog } from "../../../../_components/PdfExportDialog";
 import { normalizeAppearance } from "../../../../_lib/render/appearance";
 import { usePreviewPan } from "../../../../_components/usePreviewPan";
 
@@ -499,71 +499,17 @@ export function PreviewClient() {
 
       {exportRecordError ? <p className="jd-alert" data-tone="warning" role="status">{exportRecordError}</p> : null}
 
-      <Dialog
+      <PdfExportDialog
         open={exportOpen}
-        title="导出 PDF"
-        onClose={() => {
-          if (!exporting) setExportOpen(false);
-        }}
-        footer={
-          <>
-            <button
-              type="button"
-              className="jd-btn jd-btn--secondary"
-              onClick={() => setExportOpen(false)}
-              disabled={exporting}
-            >
-              取消
-            </button>
-            <button
-              type="button"
-              className="jd-btn jd-btn--primary"
-              onClick={() => void runExport()}
-              disabled={exporting}
-            >
-              {exporting ? "正在生成…" : issueSummary.warnings > 0 ? "已知晓，继续导出" : "开始导出"}
-            </button>
-          </>
-        }
-      >
-        <label className="block text-xs">
-          文件名（可编辑）
-          <input
-            aria-label="导出文件名"
-            className="mt-1 w-full rounded-[var(--radius-sm)] border border-hairline bg-surface px-2 py-1.5 text-sm"
-            value={fileName}
-            onChange={(event) => setFileName(event.target.value)}
-            disabled={exporting}
-          />
-        </label>
-        {issueSummary.warnings > 0 ? (
-          <div className="mt-3" role="alert">
-            <p className="text-xs font-semibold text-[var(--warning)]">
-              布局检查发现 {issueSummary.warnings} 项提示（不阻止导出）：
-            </p>
-            <ul className="mt-1 max-h-40 space-y-1 overflow-auto text-xs text-ink-soft">
-              {allIssues
-                .filter((issue) => issue.severity !== "blocking")
-                .map((issue) => (
-                  <li key={issue.issueId}>
-                    <span className="font-mono text-[10px]">{issue.type}</span> — {issue.message}
-                  </li>
-                ))}
-            </ul>
-          </div>
-        ) : (
-          <p className="mt-3 text-xs text-ink-soft">布局检查未发现问题。</p>
-        )}
-        <p className="mt-3 text-xs text-ink-soft">
-          PDF 在浏览器本地生成：中文使用内嵌的本地字体子集，文本可选择、可搜索，不产生任何网络上传。
-          PDF 使用当前预览的纸张、模板与密度；缩放只改变屏幕观察尺寸。
-        </p>
-        {exportError ? (
-          <p className="mt-3 text-xs text-[var(--danger)]" role="alert">
-            {exportError}
-          </p>
-        ) : null}
-      </Dialog>
+        ready={!issueSummary.hasBlocking && !layout?.error}
+        pending={exporting}
+        error={exportError}
+        fileName={fileName}
+        warnings={allIssues.filter(issue => issue.severity !== "blocking")}
+        onFileName={setFileName}
+        onConfirm={() => void runExport()}
+        onClose={() => { if (!exporting) setExportOpen(false); }}
+      />
     </div>
   );
 }

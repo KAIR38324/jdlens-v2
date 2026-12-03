@@ -102,7 +102,9 @@ test.describe("RS2 简历编辑工作台", () => {
     await expect(page.getByRole("button", { name: "展开结构与校样台" })).toBeVisible();
     await page.getByRole("button", { name: "展开结构与校样台" }).click();
     await page.getByRole("button", { name: /^技能/ }).click();
-    await expect(page.locator("#editor-section-skills")).toHaveClass(/rs2-focus-card/);
+    const skills = page.locator("#editor-section-skills");
+    await expect(skills).toHaveAttribute("data-editor-current", "true");
+    await expect(skills).toBeFocused();
 
     const workCard = page.locator("#editor-section-work");
     await workCard.getByRole("button", { name: "折叠「工作经历」编辑卡片" }).click();
@@ -165,9 +167,11 @@ test.describe("RS2 简历编辑工作台", () => {
     await page.getByRole("button", { name: "打开结构与校样台" }).click();
     await page.getByRole("button", { name: "关闭结构抽屉" }).click({ position: { x: 350, y: 400 } });
     await expectClosedDrawerHasNoMask(page);
-    await expect(page.getByText(/内容仍可编辑并保存/)).toBeHidden();
+    await expect(page.getByRole("region", { name: "内容编辑区" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "实时预览滚动区" })).toBeHidden();
     await page.getByRole("button", { name: "预览", exact: true }).click();
-    await expect(page.getByText(/内容仍可编辑并保存/)).toBeVisible();
+    await expect(page.getByRole("region", { name: "实时预览滚动区" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "导出 PDF", exact: true })).toBeInViewport({ ratio: 1 });
     await expectClosedDrawerHasNoMask(page);
     await expectNoHorizontalOverflow(page);
     await page.screenshot({ path: testInfo.outputPath("rs2-mobile-preview.png"), fullPage: true });
@@ -261,7 +265,7 @@ test.describe("RS2 简历编辑工作台", () => {
 
     await work.dispatchEvent("drop", { dataTransfer: dragData, clientX: 154, clientY: workBounds!.y + 3 });
     const reorderFeedback = page.getByTestId("outline-reorder-feedback");
-    await expect(reorderFeedback).toHaveText("已调整栏目顺序（本地草稿）");
+    await expect(reorderFeedback).toHaveText("「项目经历」已移到第 1 项，可撤销");
     await expect(project).toHaveCSS("animation-name", "rs2-outline-settle");
     await expect.poll(() => outlineSectionOrder(page)).toEqual(["projects", "work", "education", "skills", "certifications", "awards", "languages"]);
     await expect(page.locator(".resume-page").first()).toContainText("项目经历");
@@ -280,7 +284,7 @@ test.describe("RS2 简历编辑工作台", () => {
     const reloadedProject = page.getByTestId("outline-section-projects");
     const reloadedWork = page.getByTestId("outline-section-work");
     await reloadedWork.getByRole("button", { name: /调整「工作经历」顺序/ }).press("Alt+ArrowUp");
-    await expect(reorderFeedback).toHaveText("已调整栏目顺序（本地草稿）");
+    await expect(reorderFeedback).toHaveText("「工作经历」已移到第 1 项，可撤销");
     await expect.poll(() => outlineSectionOrder(page)).toEqual(["work", "projects", "education", "skills", "certifications", "awards", "languages"]);
     await page.getByRole("button", { name: /^撤销/ }).click();
     await expect.poll(() => outlineSectionOrder(page)).toEqual(["projects", "work", "education", "skills", "certifications", "awards", "languages"]);
@@ -331,7 +335,7 @@ test.describe("RS2 简历编辑工作台", () => {
     await page.getByRole("button", { name: "打开结构与校样台" }).click();
     const mobileWork = page.getByTestId("outline-section-work");
     await mobileWork.getByRole("button", { name: /调整「工作经历」顺序/ }).press("Alt+ArrowUp");
-    await expect(page.getByTestId("outline-reorder-feedback")).toHaveText("已调整栏目顺序（本地草稿）");
+    await expect(page.getByTestId("outline-reorder-feedback")).toHaveText("「工作经历」已移到第 1 项，可撤销");
     await expect(mobileWork).toHaveCSS("animation-name", "none");
     const mobileProject = page.getByTestId("outline-section-projects");
     const mobileWorkBounds = await mobileWork.boundingBox();
@@ -345,7 +349,7 @@ test.describe("RS2 简历编辑工作台", () => {
     await mobileProject.locator("details.rs2-action-menu summary").click();
     await expect(page.getByRole("menuitem", { name: "上移" })).toBeVisible();
     await page.getByRole("menuitem", { name: "上移" }).click();
-    await expect(page.getByTestId("outline-reorder-feedback")).toHaveText("已调整栏目顺序（本地草稿）");
+    await expect(page.getByTestId("outline-reorder-feedback")).toHaveText("「项目经历」已移到第 1 项，可撤销");
     await expectNoHorizontalOverflow(page);
   });
 });

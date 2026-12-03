@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
+import type { CustomResume } from "@jdlens/contract-client/generated/current";
 import AxeBuilder from "@axe-core/playwright";
 import { mixedMaster, templateIds } from "./resume-assembly-fixtures";
-import { artifact, direction, enterAssembly, exportPdf, facts, openAi, pdfText, seedMaster, selectOnly } from "./resume-assembly-helper";
+import { artifact, direction, enterAssembly, exportPdf, facts, openAi, pdfText, rows, seedMaster, selectOnly } from "./resume-assembly-helper";
 
 async function waitForStablePaper(page: Page) {
   await page.locator(".pp-sheets .resume-page").first().waitFor();
@@ -18,6 +19,25 @@ async function waitForStablePaper(page: Page) {
     return Date.now() - changedAt >= 600;
   }).toBe(true);
 }
+
+test("first editor download preserves the custom resume when auto density settles", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const master = mixedMaster();
+  await seedMaster(page, master);
+  await enterAssembly(page, master, "短自定义简历");
+  await selectOnly(page, [["工作经历", "建筑设计院"]]);
+  const asset = await facts(page);
+  await page.getByRole("link", { name: "继续编辑", exact: true }).click();
+  await expect(page.locator(".pp-sheets .resume-page").first()).toBeVisible();
+  const bytes = await exportPdf(page, info, "custom-first-editor-download");
+  expect(pdfText(bytes)).toContain("建筑设计院");
+  await expect(page).toHaveURL(new RegExp(`${asset.meta.id}/edit$`));
+  await expect.poll(async () => (await rows<CustomResume>(page, "customResumes")).find(row => row.meta.id === asset.meta.id)?.exportHistory.length).toBe(asset.exportHistory.length + 1);
+  const stored = (await rows<CustomResume>(page, "customResumes")).find(row => row.meta.id === asset.meta.id)!;
+  expect(stored.content).toEqual(asset.content);
+  expect(stored.parentResumeId).toBe(asset.parentResumeId);
+  expect(stored.exportHistory.at(-1)?.format).toBe("pdf");
+});
 
 for (const template of templateIds) for (const paper of ["A4", "Letter"] as const) test(`AS-18 ${template} ${paper} custom mixed CJK/English multi-page real PDF`, async ({ page }, info) => {
   const master = mixedMaster(true); master.presentation.templateId = template; master.presentation.paper = paper;

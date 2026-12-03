@@ -24,6 +24,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { TemplateBody } from "./ResumePaper";
 import { getTemplate } from "../_lib/templates";
 import type { RenderModel } from "../_lib/render/model";
+import { paperTargets, readPaperLocation, type ResumeLocation } from "../_lib/render/paper-location";
 import { appearanceAttributes, appearanceStyle } from "../_lib/render/appearance";
 import { usePaperFonts } from "../_lib/render/paper-fonts";
 import {
@@ -42,11 +43,13 @@ const BASE_FONT_MM = 3.4;
 const BASE_PADDING_MM = { vertical: 14, horizontal: 16 } as const;
 
 export type DensityMode = "auto" | Density;
+export type PaperLayoutIssue = PaginationIssue & { location?: ResumeLocation };
 
 export interface PaperLayoutInfo {
+  modelKey: string;
   pageCount: number;
   currentPage?: number;
-  issues: PaginationIssue[];
+  issues: PaperLayoutIssue[];
   lastPageFill: number;
   /** 自动模式实际生效的密度（手动模式即所选值）。 */
   resolvedDensity: Density;
@@ -259,7 +262,8 @@ export function PaginatedPaper({
   const padVMm = model.appearance?.margin ?? BASE_PADDING_MM.vertical * spec.paddingScale;
   const padHMm = model.appearance?.margin ?? BASE_PADDING_MM.horizontal * spec.paddingScale;
 
-  const sig = `${model.templateId}|${model.paper}|${resolvedDensity}|${JSON.stringify(model)}|${retryTick}|${fontsTick}|${screenTick}|${localFonts.ready}|${localFonts.error}`;
+  const modelKey = JSON.stringify(model);
+  const sig = `${modelKey}|${resolvedDensity}|${retryTick}|${fontsTick}|${screenTick}|${localFonts.ready}|${localFonts.error}`;
 
   const isPrinting = useCallback(() => {
     // Remember a synchronous media observation even before its change event.
@@ -351,7 +355,7 @@ export function PaginatedPaper({
     if (!localFonts.ready) {
       const message = localFonts.error ?? "正在加载本地字体…";
       setError(message);
-      onLayout?.({ pageCount: 0, issues: [], lastPageFill: 0, resolvedDensity, error: message });
+      onLayout?.({ modelKey, pageCount: 0, issues: [], lastPageFill: 0, resolvedDensity, error: message });
       return;
     }
     try {
@@ -360,7 +364,7 @@ export function PaginatedPaper({
       sheetsHost.replaceChildren();
       if (!article) {
         setError("模板渲染失败：未找到内容根节点。");
-        onLayout?.({ pageCount: 0, issues: [], lastPageFill: 0, resolvedDensity, error: "empty-root" });
+        onLayout?.({ modelKey, pageCount: 0, issues: [], lastPageFill: 0, resolvedDensity, error: "empty-root" });
         return;
       }
 
@@ -390,7 +394,7 @@ export function PaginatedPaper({
         measureHost.style.display = "";
         sheetsHost.replaceChildren();
         setError(null);
-        onLayout?.({ pageCount: 1, issues: [], lastPageFill: 0, resolvedDensity, error: null });
+        onLayout?.({ modelKey, pageCount: 1, issues: [], lastPageFill: 0, resolvedDensity, error: null });
         return;
       }
       if (capacity <= 0) throw new Error("纸张版心高度为 0");
@@ -507,32 +511,58 @@ export function PaginatedPaper({
       // 在 Chromium 上 scrollHeight 会虚高（报告 flex 前的假想尺寸），导致误报。
       // 用几何事实——所有后代盒的最大底部 vs article 内容盒底部；横向沿用纸张
       // 级 scrollWidth（长链接阻断已由 E2E 实证）。任何可见溢出一律 blocking。
-      const boundaryIssues: import("../_lib/paper/paginate-core").PaginationIssue[] = [];
+      const locatedIssues: PaperLayoutIssue[] = result.issues.map(issue => {
+        const parts = issue.fieldPath.split("/");
+        const last = parts.at(-1) ?? "";
+        const unit = unitById.get(last) ?? unitById.get(parts.at(-2) ?? "");
+        const entry = unit?.entries?.find(item => item.id === last);
+        const location = readPaperLocation(entry?.el ?? unit?.el ?? null);
+        // A heading can be placed on an earlier sheet than its entry.
+        const matchingPages = location?.itemId
+          ? paperTargets(sheetsHost, location).map(node => Number(node.closest<HTMLElement>("[data-page]")?.dataset.page)).filter(Number.isFinite)
+          : [];
+        const page = matchingPages.find(value => value >= issue.page) ?? matchingPages[0] ?? issue.page;
+        return { ...issue, page, ...(location ? { location } : {}) };
+      });
       sheets.forEach((sheet, index) => {
         const inner = sheet.querySelector("article") ?? sheet;
         const innerTop = inner.getBoundingClientRect().top;
         const contentBottom = innerTop + inner.clientHeight;
         let maxBottom = innerTop;
+        let maxRight = sheet.getBoundingClientRect().right + 1;
+        let bottomElement: Element | null = null;
+        let rightElement: Element | null = null;
         inner.querySelectorAll("*").forEach((el) => {
-          const bottom = el.getBoundingClientRect().bottom;
-          if (bottom > maxBottom) maxBottom = bottom;
+          const { bottom, right } = el.getBoundingClientRect();
+          if (bottom > maxBottom) {
+            maxBottom = bottom;
+            bottomElement = el;
+          }
+          if (right > maxRight) {
+            maxRight = right;
+            rightElement = el;
+          }
         });
         if (maxBottom > contentBottom + 1) {
-          boundaryIssues.push({
+          const location = readPaperLocation(bottomElement);
+          locatedIssues.push({
             type: "overflow",
             severity: "blocking",
             page: index + 1,
             fieldPath: `/${model.templateId}`,
             message: "本页内容超出纸张可见下边界（可能被裁切），导出前请精简内容",
+            ...(location ? { location } : {}),
           });
         }
         if (sheet.scrollWidth > sheet.clientWidth + 1) {
-          boundaryIssues.push({
+          const location = readPaperLocation(rightElement);
+          locatedIssues.push({
             type: "overflow",
             severity: "blocking",
             page: index + 1,
             fieldPath: `/${model.templateId}`,
             message: "本页存在横向溢出的超长内容（可能是未断行的长链接），导出前请缩短或断行",
+            ...(location ? { location } : {}),
           });
         }
       });
@@ -540,8 +570,9 @@ export function PaginatedPaper({
       setError(null);
       setMeasuredSig(sig);
       onLayout?.({
+        modelKey,
         pageCount: result.pageCount,
-        issues: [...result.issues, ...boundaryIssues],
+        issues: locatedIssues,
         lastPageFill: result.lastPageFill,
         resolvedDensity,
         error: null,
@@ -551,7 +582,7 @@ export function PaginatedPaper({
       const message = cause instanceof Error ? cause.message : "纸张布局失败";
       setError(message);
       setMeasuredSig(sig);
-      onLayout?.({ pageCount: 0, issues: [], lastPageFill: 0, resolvedDensity, error: message });
+      onLayout?.({ modelKey, pageCount: 0, issues: [], lastPageFill: 0, resolvedDensity, error: message });
     }
   }, [sig]);
 
