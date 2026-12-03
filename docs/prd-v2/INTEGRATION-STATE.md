@@ -90,7 +90,13 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 整仓 `pnpm run check` 通过，Web 785 项、Local Data 237 项。扩展浏览器回归共 90 项，88 项同轮通过。旧离线场景在展开导航后复测通过。离线导入后打开编辑页的失败由新文档导航修复。最终生产构建 9 项通过，恢复连接后打开并编辑的场景另重复 3 次通过。320 px 触控模拟走过文件选择器、导入和打开编辑器，390 px 触控模拟复核来源快照和 Letter 下载。独立工具核对 A4 与 Letter 的实际文件尺寸及可提取文字。冻结契约树为 `6ab133c8cdc3d18eb0d104d7c668d33140abcfbe`。 [整仓检查](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-single-resume/2026-12-03/final-root-check.log>) · [扩展回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-single-resume/2026-12-03/delivery-regression.log>) · [最终生产构建](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-single-resume/2026-12-03/verified-production-browser.log>) · [重连重复验证](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-single-resume/2026-12-03/reconnect-repeated.log>) · [PDF 核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-single-resume/2026-12-03/verified-pdf.json>)
 
-22 项中 17 项通过、2 项部分通过、3 项待决策。六项最高优先级流程均通过，完整对齐目标继续进行。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
+**恢复备份时的跨标签保护已在本地主线验收。** `b976b5e` 修复修订号与时间一致时，旧编辑器覆盖刚恢复的正文及版式。编辑器存储事务核对打开时的完整版本。发生冲突时暂停保存，用户可对照差异、另存内存草稿并载入恢复稿。独立 PDF 预览补写导出记录时也核对在事务前读到的版本。
+
+原构建的合成备份会被旧标签页覆盖，产品回归确认覆盖已被阻止。最终整仓 `pnpm run check` 通过，Web 786 项，Local Data 237 项。首轮两项旧编辑器用例超时，收紧 Turbo 并发后按原断言重跑通过。最终生产构建 35 项 Chromium 通过，含整库数据中心、编辑器和单份文件。桌面合并可保留现稿副本，390 px 触控模拟全量替换后可继续编辑，刷新保留草稿及母版来源。Poppler 独立核对实际下载的两份 A4、Letter 的纸张尺寸和正文，旧标签草稿文案从恢复稿的文件中排除。 [整仓检查](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/root-check-final.log>) · [浏览器回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/browser-verified.log>) · [实际 PDF 核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/verified-restore-pdf.json>)
+
+**命名版与恢复前版本随整库备份迁移，已获产品批准。** 当前进入精确 CCR 评审。候选 ZIP 与两份 Schema 通过 19 项格式验证。真实 Chromium 验证恢复前留档和事务回退，隔离迁移、旧网关重开、新旧资料避免串写、中断继续和清空另有 12 项原生数据库验证。已解包的 `2.0.0-alpha.2` Web 资源通过旧界面实测，直接重开时只看到旧资料库，可拒收新版 ZIP 并用原 2.1 ZIP 恢复母版和自定义稿。正式启用依赖回退方案确认、实际 Electron 环境和跨窗口协调。候选证据在 Git 外，冻结契约继续使用当前基线。 [命名历史契约草案与证据](RESUME-VERSION-HISTORY-CCR-DRAFT.md)
+
+22 项中 17 项通过、2 项部分通过、1 项进入契约评审、2 项待产品裁决。六项最高优先级流程均通过，完整对齐目标继续进行。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
 
