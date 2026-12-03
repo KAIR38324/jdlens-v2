@@ -3,12 +3,40 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { zipSync, strToU8 } from "fflate";
 import { canonicalStringify } from "@jdlens/domain";
-import type { Application, CustomResume } from "@jdlens/contract-client/generated/current";
+import type { Application, CustomResume, Resume } from "@jdlens/contract-client/generated/current";
 import { mixedMaster } from "./resume-assembly-fixtures";
 import { artifact, cardInLibrary, direction, enterAssembly, facts, rows, seedMaster } from "./resume-assembly-helper";
 import { businessSnapshot, exportBackup, inspect, legacyBackup, nativeV1, patchManifest, restore, zipManifest } from "./resume-assembly-backup-helper";
 import type { BackupPackage } from "@jdlens/domain";
 import { configureSyntheticAi } from "./resume-assembly-provider";
+import { putSeeds } from "./full-qa-graph-roundtrip-seed";
+
+test("a long repetitive backup recovers every resume field in a separate profile", async ({ page, browser, baseURL }, info) => {
+  const master = mixedMaster();
+  const line = "负责质量核对，并按批次归档重复记录。".repeat(110);
+  master.content.work = Array.from({ length: 18 }, (_, index) => ({
+    itemId: randomUUID(), title: `合成岗位 ${index + 1}`,
+    bullets: Array.from({ length: 24 }, (_, number) => `${line} 记录 ${index}-${number}`),
+  }));
+  await page.goto("/app/data");
+  await putSeeds(page, { resumes: [master] });
+  const { bytes, manifest } = await exportBackup(page, info);
+  expect(manifest.schemaVersion).toBe("2.1.0");
+
+  const receiver = await browser.newContext({ baseURL, serviceWorkers: "block" });
+  try {
+    const destination = await receiver.newPage();
+    await inspect(destination, bytes, true, "long-backup.zip");
+    expect(await rows<Resume>(destination, "resumes")).toEqual([]);
+    await restore(destination, "replace");
+    await expect(destination.getByText("恢复报告", { exact: true })).toBeVisible();
+    const restored = await rows<Resume>(destination, "resumes");
+    expect(restored).toHaveLength(1);
+    expect(restored[0]).toMatchObject({ ...master });
+  } finally {
+    await receiver.close();
+  }
+});
 
 test("AS-16 actual native V1 database upgrade preserves old master/JD/variant identities and graph", async ({ page }, info) => {
   const old = await nativeV1(page);
