@@ -21,6 +21,7 @@ import {
   BackupWorkerTaskError,
   inspectBackupInWorker,
   packBackupInWorker,
+  readBackupFileBytes,
 } from "../_lib/backup-worker-client";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
 import { useToast } from "../../_components/Toast";
@@ -39,19 +40,6 @@ const COLLECTION_LABEL: Record<EntityCollectionKey, string> = {
   activities: "活动记录",
   viewConfigs: "视图配置",
 };
-
-/** jsdom's File lacks arrayBuffer(); FileReader works in every target browser. */
-function readFileBytes(file: File): Promise<Uint8Array> {
-  if (typeof file.arrayBuffer === "function") {
-    return file.arrayBuffer().then((buffer) => new Uint8Array(buffer));
-  }
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(new Uint8Array(reader.result as ArrayBuffer));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsArrayBuffer(file);
-  });
-}
 
 /** IndexedDB/Dexie quota failures surface as DOMException "QuotaExceededError". */
 function isQuotaError(error: unknown): boolean {
@@ -185,7 +173,7 @@ export function BackupPanel() {
     // not read the picked file at all (permissions, vanished file, …).
     let bytes: Uint8Array;
     try {
-      bytes = await readFileBytes(file);
+      bytes = await readBackupFileBytes(file);
     } catch {
       if (selectionGenerationRef.current !== generation) return;
       toast({

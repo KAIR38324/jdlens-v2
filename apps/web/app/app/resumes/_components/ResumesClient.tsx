@@ -22,6 +22,7 @@ import type {
   EntityCollectionKey,
   GraphDeleteDependentSpec,
   GraphDeleteUndoEntry,
+  ResumeFileCollection,
 } from "@jdlens/local-data";
 import { getBusinessGateway } from "../../_lib/runtime";
 import { getTemplate } from "../../_lib/templates";
@@ -31,13 +32,14 @@ import { ResumeThumbnail } from "../../_components/ResumeThumbnail";
 import { useToast } from "../../_components/Toast";
 import { readLibraryView, rememberLibraryView, type ResumeLibraryView } from "../_lib/library-view";
 import { checkedCustomResume } from "../_lib/custom-resume";
+import { ResumeFileExportDialog, ResumeFileImportDialog, type ResumeFileRequest } from "./ResumeFileDialogs";
 
 type Item =
   | { kind: "master"; id: string; name: string; resume: Resume }
   | { kind: "variant"; id: string; name: string; variant: ResumeVariant }
   | { kind: "custom"; id: string; name: string; custom: CustomResume };
 
-const itemCollection = (item: Item): EntityCollectionKey => item.kind === "master" ? "resumes" : item.kind === "variant" ? "resumeVariants" : "customResumes";
+const itemCollection = (item: Item): ResumeFileCollection => item.kind === "master" ? "resumes" : item.kind === "variant" ? "resumeVariants" : "customResumes";
 const itemEntity = (item: Item) => item.kind === "master" ? item.resume : item.kind === "variant" ? item.variant : item.custom;
 
 interface DeleteTargetState {
@@ -115,6 +117,8 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
   }, [loading, searchPending, navigationKey, query, typeFilter, showArchived]);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTargetState | null>(null);
   const [renameTarget, setRenameTarget] = useState<Item | null>(null);
+  const [exportFile, setExportFile] = useState<ResumeFileRequest | null>(null);
+  const [importFileOpen, setImportFileOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const reload = useCallback(async () => {
@@ -462,11 +466,12 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
       <p className="jd-eyebrow">Resumes</p>
       <div className="mt-2 flex flex-wrap items-baseline justify-between gap-4">
         <h1 className="font-display text-3xl font-semibold tracking-tight">简历资产库</h1>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <Link href="/app/resumes/assemble" className="jd-btn jd-btn--primary">新建自定义简历</Link>
           <Link href="/app/resumes/import" className="jd-btn jd-btn--secondary">
             导入文件
           </Link>
+          <button type="button" className="jd-btn jd-btn--secondary" onClick={() => setImportFileOpen(true)}>导入可编辑文件</button>
           <Link href="/app/resumes/new" className="jd-btn jd-btn--primary">
             新建母版
           </Link>
@@ -560,7 +565,7 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
           )}
         </div>
       ) : (
-        <ul className="mt-8 grid gap-4 md:grid-cols-2" aria-label="简历列表">
+        <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2" aria-label="简历列表">
           {items.map((item) => (
             <ResumeCard
               key={`${item.kind}:${item.id}`}
@@ -572,11 +577,15 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
               onArchive={() => { setOperationError(null); void setArchived(item, true).catch(error => setOperationError(String(error))); }}
               onRestore={() => { setOperationError(null); void setArchived(item, false).catch(error => setOperationError(String(error))); }}
               onExport={() => exportJson(item)}
+              onExportFile={() => setExportFile({ collection: itemCollection(item), id: item.id })}
               onDelete={() => { setOperationError(null); void requestDelete(item).catch(error => setOperationError(String(error))); }}
             />
           ))}
         </ul>
       )}
+
+      {exportFile ? <ResumeFileExportDialog gateway={gateway} request={exportFile} onClose={() => setExportFile(null)} /> : null}
+      {importFileOpen ? <ResumeFileImportDialog gateway={gateway} onClose={() => setImportFileOpen(false)} onImported={() => void reload()} /> : null}
 
       {/* 删除：有依赖时必须先选择处理方式（F04，禁止静默级联） */}
       <Dialog
@@ -728,6 +737,7 @@ function ResumeCard({
   onArchive,
   onRestore,
   onExport,
+  onExportFile,
   onDelete,
 }: {
   item: Item;
@@ -738,6 +748,7 @@ function ResumeCard({
   onArchive: () => void;
   onRestore: () => void;
   onExport: () => void;
+  onExportFile: () => void;
   onDelete: () => void;
 }) {
   const entity = itemEntity(item);
@@ -747,15 +758,15 @@ function ResumeCard({
   const template = getTemplate(entity.presentation.templateId);
 
   return (
-    <li className="rounded-[var(--radius)] border border-hairline bg-surface p-4">
+    <li className="min-w-0 rounded-[var(--radius)] border border-hairline bg-surface p-3 sm:p-4">
       <div className="flex gap-4">
         <div className="h-36 w-[104px] shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-hairline">
           <ResumeThumbnail content={entity.content} presentation={entity.presentation} />
         </div>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 break-words">
           <div className="flex items-center gap-2">
-            <span className="jd-m1-badge">{TYPE_LABEL[item.kind]}</span>
-            {archived ? <span className="jd-m1-badge">已归档</span> : null}
+            <span className="jd-m1-badge shrink-0">{TYPE_LABEL[item.kind]}</span>
+            {archived ? <span className="jd-m1-badge shrink-0">已归档</span> : null}
             <h2 className="truncate font-medium">{item.name || "（未命名）"}</h2>
           </div>
           {item.kind !== "master" ? (
@@ -788,6 +799,7 @@ function ResumeCard({
       <div className="mt-3 flex flex-wrap gap-1.5 border-t border-hairline pt-3">
         {item.kind === "master" && !archived && <Link href={`/app/resumes/assemble?source=${item.id}`} className="jd-btn jd-btn--secondary px-2 py-1 text-xs">用此母版组装</Link>}
         <Link href={`/app/resumes/${item.id}/preview`} className="jd-btn jd-btn--secondary px-2 py-1 text-xs">导出 PDF</Link>
+        <ActionButton label="导出可编辑文件" onClick={onExportFile} />
         <Link
           href={`/app/resumes/${item.id}/preview`}
           className="jd-btn jd-btn--secondary px-2 py-1 text-xs"

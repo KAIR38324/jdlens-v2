@@ -47,6 +47,13 @@ import {
   resolveValidator,
   type EntityValidator,
 } from "../validation.js";
+import {
+  RESUME_FILE_COLLECTIONS,
+  resumeFileCollection,
+  type ResumeFileCollection,
+  type ResumeFileDependencyAction,
+  type ResumeFileImportPlan,
+} from "../resume-file.js";
 import type {
   ApprovedConflict,
   CollectionEntityMap,
@@ -1568,6 +1575,137 @@ export class BusinessGateway {
       for (const key of ENTITY_COLLECTION_KEYS) (result[key] as BaseEntity[]) = (await this.table(key).toArray()).map(fromRow);
     });
     return result;
+  }
+
+  /** Capture just the selected resume and its live sources from one read snapshot. */
+  async collectResumeFile(collection: ResumeFileCollection, id: string, draft?: BaseEntity): Promise<EntityCollection> {
+    if (draft) {
+      this.validate(collection, draft);
+      if (draft.meta.id !== id) throw new Error("请重新选择要导出的简历。");
+    }
+    const entities = await this.#db.transaction("r", this.resumeFileTables(), async () => {
+      const entity = draft ?? await this.readFileEntity(collection, id);
+      if (!entity) throw new Error("找不到这份简历，请返回资产库重新选择。");
+      const result = emptyEntityCollection();
+      (result[collection] as BaseEntity[]).push(entity);
+      if (collection !== "resumes") {
+        const { parentResumeId } = result[collection][0]!;
+        const parent = await this.readFileEntity("resumes", parentResumeId);
+        if (!parent) throw new Error("找不到来源母版。请恢复母版后重新导出。");
+        result.resumes.push(parent);
+      }
+      const variant = result.resumeVariants[0];
+      if (variant) {
+        const job = await this.readFileEntity("jds", variant.targetJdId);
+        if (!job) throw new Error("找不到关联岗位。请恢复岗位后重新导出。");
+        result.jds.push(job);
+      }
+      return result;
+    });
+    const scope = resumeFileCollection(entities);
+    for (const key of new Set([scope, "resumes", "jds"] as const)) {
+      for (const entity of entities[key]) this.validate(key, entity);
+    }
+    return entities;
+  }
+
+  private resumeFileTables() {
+    return [...RESUME_FILE_COLLECTIONS, "jds" as const].map(collection => this.table(collection));
+  }
+
+  /** Preview reads must also skip the lazy JD-index repair performed by get(). */
+  private async readFileEntity<K extends ResumeFileCollection | "jds">(collection: K, id: string): Promise<CollectionEntityMap[K] | undefined> {
+    const row = await this.table(collection).get(id);
+    return row ? fromRow(row) as CollectionEntityMap[K] : undefined;
+  }
+
+  private async hasResumeId(id: string): Promise<boolean> {
+    for (const collection of RESUME_FILE_COLLECTIONS) {
+      if (await this.table(collection).get(id)) return true;
+    }
+    return false;
+  }
+
+  private async resumeFileDependencyAction(collection: "resumes" | "jds", entity: BaseEntity): Promise<ResumeFileDependencyAction> {
+    const existing = await this.readFileEntity(collection, entity.meta.id);
+    if (existing) return canonicalStringify(existing) === canonicalStringify(entity) ? "reuse" : "copy";
+    return collection === "resumes" && await this.hasResumeId(entity.meta.id) ? "copy" : "add";
+  }
+
+  private async readResumeFilePlan(entities: EntityCollection, collection: ResumeFileCollection): Promise<ResumeFileImportPlan> {
+    const [primary] = entities[collection];
+    const [parent] = entities.resumes;
+    const [jd] = entities.jds;
+    const parentAction = collection !== "resumes" && parent ? await this.resumeFileDependencyAction("resumes", parent) : null;
+    const sharesParentId = parentAction !== null && parentAction !== "copy" && parent?.meta.id === primary!.meta.id;
+    return {
+      collection,
+      primary: sharesParentId || await this.hasResumeId(primary!.meta.id) ? "copy" : "add",
+      parent: parentAction,
+      jd: jd ? await this.resumeFileDependencyAction("jds", jd) : null,
+    };
+  }
+
+  async planResumeFileImport(entities: EntityCollection): Promise<ResumeFileImportPlan> {
+    const collection = resumeFileCollection(entities);
+    return this.#db.transaction("r", this.resumeFileTables(), async () => await this.readResumeFilePlan(entities, collection));
+  }
+
+  /** Add the reviewed graph and its search documents atomically. Existing rows are never replaced. */
+  async importResumeFile(entities: EntityCollection, approved: ResumeFileImportPlan): Promise<string> {
+    const incoming = structuredClone(entities);
+    const collection = resumeFileCollection(incoming);
+    const [primary] = incoming[collection];
+    const [parent] = incoming.resumes;
+    const [jd] = incoming.jds;
+    this.validate(collection, primary!);
+    if (collection !== "resumes" && parent) this.validate("resumes", parent);
+    if (jd) this.validate("jds", jd);
+    const notices: PendingNotice[] = [];
+    const id = await this.#db.transaction("rw", [...this.resumeFileTables(), this.#db.searchDocuments], async () => {
+      const plan = await this.readResumeFilePlan(incoming, collection);
+      if (canonicalStringify(plan) !== canonicalStringify(approved)) {
+        throw new RestorePlanExpiredError(["本地简历或来源已变化，请重新核对要导入的内容"]);
+      }
+
+      const add = async (key: ResumeFileCollection | "jds", entity: BaseEntity, action: ResumeFileDependencyAction) => {
+        if (action === "reuse") return;
+        if (action === "copy") {
+          const newId = crypto.randomUUID();
+          if (key !== "jds" && (newId === primary!.meta.id || await this.hasResumeId(newId))) throw new Error("生成的简历编号已存在，请重试。");
+          entity.meta.id = newId;
+        }
+        this.validate(key, entity);
+        await this.table(key).add(toRow(key, entity));
+        await this.syncSearchDocument(key, entity);
+        notices.push({ collection: key, entity });
+      };
+
+      if (plan.parent && parent) await add("resumes", parent, plan.parent);
+      if (plan.jd && jd) await add("jds", jd, plan.jd);
+
+      const variant = incoming.resumeVariants[0];
+      const custom = incoming.customResumes[0];
+      if (variant) {
+        variant.parentResumeId = parent!.meta.id;
+        variant.targetJdId = jd!.meta.id;
+      }
+      if (custom) custom.parentResumeId = parent!.meta.id;
+
+      if (plan.primary === "copy") {
+        const newId = crypto.randomUUID();
+        if (await this.hasResumeId(newId)) throw new Error("生成的简历编号已存在，请重试。");
+        const now = this.now();
+        primary!.meta = { ...primary!.meta, id: newId, createdAt: now, updatedAt: now, revision: 1 };
+        const suffix = "（导入副本）";
+        primary!.name = Array.from(primary!.name ?? "简历").slice(0, 200 - suffix.length).join("") + suffix;
+        if (custom) custom.resultId = newId;
+      }
+      await add(collection, primary!, "add");
+      return primary!.meta.id;
+    });
+    for (const notice of notices) this.publishRevision(notice);
+    return id;
   }
 
   /**

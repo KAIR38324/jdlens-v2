@@ -130,6 +130,7 @@ export {
   readBackupArchive,
 } from "./backup-archive.js";
 export type { BackupBudgets, CentralDirectoryEntry, ParsedZip } from "./backup-archive.js";
+export type { ResumeFileCollection, ResumeFileDependencyAction, ResumeFileImportPlan } from "./resume-file.js";
 
 export {
   BACKUP_MANIFEST_PATH,

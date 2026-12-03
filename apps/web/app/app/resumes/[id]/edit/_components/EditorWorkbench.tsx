@@ -88,6 +88,7 @@ export function EditorWorkbench({
   onKeepCopy,
   onReloadStored,
   onExported,
+  onExportFile,
   onWritingAssist,
 }: {
   id: string;
@@ -110,6 +111,7 @@ export function EditorWorkbench({
   onKeepCopy: () => void;
   onReloadStored: () => void;
   onExported?: (id: string, at: string) => void;
+  onExportFile?: () => void;
   onWritingAssist: SectionPanelsRS2Props["onWritingAssist"];
 }) {
   const [outlineCollapsed, setOutlineCollapsed] = useState(false);
@@ -560,6 +562,7 @@ export function EditorWorkbench({
             <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" disabled={!canRedo} aria-label={`重做${redoLabel ? `：${redoLabel}` : ""}`} onClick={onRedo}>重做</button>
             <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" aria-expanded={inspectorOpen && inspectorTab === "templates"} onClick={() => openInspector("templates")}>模板</button>
             <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" aria-expanded={inspectorOpen && inspectorTab === "style"} onClick={() => openInspector("style")}>样式</button>
+            {onExportFile ? <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" aria-label="导出可编辑文件" onClick={onExportFile}>简历文件</button> : null}
             {!dock ? <>
               <button type="button" className="rs2-desktop-control jd-btn jd-btn--secondary px-2 py-1 text-xs" aria-pressed={focusPreview} onClick={() => { setFocusPreview(value => !value); setActivePanel("preview"); }}>专注预览</button>
               <button type="button" className="rs2-desktop-control jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={resetSplit}>重置布局</button>

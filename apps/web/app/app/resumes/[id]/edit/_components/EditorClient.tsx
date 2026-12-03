@@ -8,6 +8,7 @@ import { useParams } from "next/navigation";
 import { appendResumeExportRecord, loadResumeAsset, saveResumeAsset, createResumeAssetCopy, type ResumeAsset, type ResumeAssetData } from "../../../_lib/resume-asset";
 import {
   CommandStack,
+  computeCompleteness,
   createPaperCommand,
   createTemplateCommand,
   type EditorCommand,
@@ -32,6 +33,7 @@ import { BasicsEditor } from "./BasicsEditor";
 import { SectionPanels } from "./SectionPanels";
 import { EditorWorkbench } from "./EditorWorkbench";
 import { ResumeWritingDialog } from "./ResumeWritingDialog";
+import { ResumeFileExportDialog, type ResumeFileRequest } from "../../../_components/ResumeFileDialogs";
 
 type SaveState = "saving" | "saved" | "failed";
 type LoadState = "loading" | "ready" | "not-found" | "error";
@@ -74,6 +76,7 @@ export function EditorClient() {
   const [showDiff, setShowDiff] = useState(false);
   const [writingTarget, setWritingTarget] = useState<WritingTarget | null>(null);
   const [writingJobId, setWritingJobId] = useState("");
+  const [editableFile, setEditableFile] = useState<ResumeFileRequest | null>(null);
   // RS1 纸张预览：密度（会话态）与适宽缩放；页数来自同一次真实分页布局。
   const [previewDensity, setPreviewDensity] = useState<DensityMode>("auto");
   const [previewFitScale, setPreviewFitScale] = useState(0.72);
@@ -668,17 +671,25 @@ export function EditorClient() {
             rerender();
           }
         }}
-        conflict={conflict}
+        conflict={editableFile ? null : conflict}
         showDiff={showDiff}
         onToggleDiff={() => setShowDiff((value) => !value)}
         diffLines={diffLines}
         onKeepCopy={() => void keepCopy()}
         onReloadStored={reloadStored}
         onWritingAssist={setWritingTarget}
+        onExportFile={() => {
+          const asset = assetRef.current;
+          const current = draftRef.current;
+          if (!asset || !current || asset.entity.meta.id !== current.meta.id) return;
+          const snapshot = asset.kind === "master" ? { ...current, completeness: computeCompleteness(current.content) } : current;
+          setEditableFile({ collection: asset.collection, id, draft: snapshot });
+        }}
         onExported={(exportedId, at) => {
           setDraft(current => current?.meta.id === exportedId ? appendResumeExportRecord(current, at) : current);
         }}
       />
+      {editableFile ? <ResumeFileExportDialog gateway={gateway} request={editableFile} onClose={() => setEditableFile(null)} /> : null}
       {writingTarget && assetRef.current && !conflict ? (
         <ResumeWritingDialog
           draft={draft}

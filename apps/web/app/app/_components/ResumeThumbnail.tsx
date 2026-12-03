@@ -13,16 +13,18 @@ import { usePaperFonts } from "../_lib/render/paper-fonts";
 export function ResumeThumbnail({
   content,
   presentation,
+  scale = 0.24,
 }: {
   content: ResumeContent;
   presentation: Pick<ResumePresentation, "templateId" | "paper" | "sectionOrder" | "hiddenSections"> & Partial<Pick<ResumePresentation, "appearance">>;
+  scale?: number;
 }) {
   const model = buildRenderModel(content, presentation);
   const fonts = usePaperFonts(model);
   if (!fonts.ready) return <StructuredSummary content={content} />;
   return (
     <ThumbnailBoundary fallback={<StructuredSummary content={content} />}>
-      <ResumePaper model={model} scale={0.24} />
+      <ResumePaper model={model} scale={scale} />
     </ThumbnailBoundary>
   );
 }
