@@ -56,7 +56,13 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 主线实现的 `pnpm run check` 通过，Web 776 项。Chromium 验证覆盖编辑工作台 18 项、自定义简历即时下载 1 项和结构操作 5 项，并复测快速下载时自动密度从标准转为舒展，文件名、正文、母版来源及导出记录均完整。Letter 的校样与下载文件逐字一致，A4 及两款作品集的矢量 PDF 同批复测。 [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-first-slice/2026-12-03/delivery/root-check.log>) · [结构回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-first-slice/2026-12-03/delivery/verified-rs2-browser.log>) · [定制稿即时下载](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-first-slice/2026-12-03/delivery/derived-export-verified.log>)
 
-全量体验对齐目标保持进行中。下一步为条目内编辑、排序反馈和视觉状态的细化。命名历史、逐条显隐、局部格式、手工分页和可携带文件的持久化边界见[决策请求](RESUME-EDITOR-DECISION-REQUEST.md)。
+**条目内编辑与排序已在本地主线验收。** `a5076d0` 增加单条编辑视图。桌面点纸面直接进入对应条目，表单也可用「单独编辑」进入。位置栏显示所属栏目和条目，长要点可逐行输入。实测同名经历跨页仍按条目标识定位，返回后桌面表单和纸面各自保持原滚动位置。手机在第 3 页选中条目，两次点按进入，编辑后一次点按回到原页同一滚动位置，下载的 PDF 含修改。 [桌面返回记录](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-editing/2026-12-03/browser-final/editor-workspace-layout-pa-a752d-ty-across-pages-and-redraws-chromium/desktop-entry-return.json>) · [手机返回记录](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-editing/2026-12-03/browser-final/editor-workspace-layout-to-daac3-rvives-editing-and-download-chromium/mobile-entry-return.json>)
+
+内置栏目和自定义小节共用条目排序交互。拖拽显示插入线和目标序号，跨栏目投放保持原顺序。键盘和菜单排序后，焦点跟随移动的条目。Chromium 在 390 像素视口模拟触控拖拽，靠近边缘只滚动编辑区，松手后新顺序写入本地，刷新结果一致。桌面复测了纸面同步、撤销、重做与表单选中文字时的拖动。 [桌面插入线](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-editing/2026-12-03/browser-final/editor-workspace-layout-na-81d89-g-retains-the-moved-control-chromium/entry-drop-after.png>) · [手机边缘拖动](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-editing/2026-12-03/browser-final/editor-workspace-layout-to-02819-ves-the-visible-entry-order-chromium/mobile-entry-edge.json>)
+
+本轮整仓 `pnpm run check` 通过，Web 776 项。完整 Chromium 回归 60 项通过，其中 15 款定制简历模板各走过 A4 和 Letter 实际 PDF。最后一版构建复跑 27 个编辑、试穿、校样和下载场景，全部通过。 [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-editing/2026-12-03/root-check-final.log>) · [完整浏览器回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-editing/2026-12-03/browser.log>) · [最终构建复测](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-editing/2026-12-03/browser-final.log>)
+
+全量体验对齐目标保持进行中。接下来完善保存与纸面同步的反馈、样式与分页控制以及条目复制。命名历史、逐条显隐、局部格式、手工分页和可携带文件的持久化边界见[决策请求](RESUME-EDITOR-DECISION-REQUEST.md)。
 
 ## 已验证来源与证据
 
