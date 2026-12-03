@@ -5,6 +5,8 @@ import {
   EntryHeader,
   KeywordLine,
   Section,
+  PaperContactText,
+  PaperName,
 } from "./primitives";
 
 /**
@@ -23,14 +25,14 @@ export function GlobalEnglishTemplate({ model }: { model: RenderModel }) {
     <article className="flex h-full flex-col leading-[1.6]" style={{ color: "#1b1e23" }}>
       <header data-paper-section="basics" className="border-b-[0.14em] border-[#1b1e23] pb-[0.5em]">
         <h1 className="text-[1.6em] font-semibold leading-tight tracking-tight">
-          {model.fullName || "（未填写姓名）"}
+          <PaperName text={model.fullName} />
         </h1>
         {model.headline ? (
           <p className="mt-[0.25em] text-[0.92em] text-[#3c434e]">{model.headline}</p>
         ) : null}
         {model.contact.length > 0 ? (
           <p className="mt-[0.45em] text-[0.74em] leading-relaxed text-[#5d6570]">
-            {model.contact.join("  |  ")}
+            <PaperContactText text={model.contact.join("  |  ")} />
           </p>
         ) : null}
       </header>

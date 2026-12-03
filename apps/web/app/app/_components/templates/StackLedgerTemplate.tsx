@@ -5,6 +5,8 @@ import {
   KeywordLine,
   Section,
   SOFT,
+  PaperContactText,
+  PaperName,
 } from "./primitives";
 
 /** 左栏 rail 承载的章节。 */
@@ -24,7 +26,7 @@ export function StackLedgerTemplate({ model }: { model: RenderModel }) {
     <article className="flex h-full flex-col" style={{ color: "#1b1e23" }}>
       <header data-paper-section="basics" className="border-b-[0.16em] border-[#1b1e23] pb-[0.5em]">
         <h1 className="text-[1.5em] font-semibold leading-tight tracking-tight">
-          {model.fullName || "（未填写姓名）"}
+          <PaperName text={model.fullName} />
         </h1>
         {model.headline ? (
           <p className="mt-[0.25em] font-mono text-[0.7em] tracking-[0.12em]" style={{ color: SOFT }}>
@@ -33,7 +35,7 @@ export function StackLedgerTemplate({ model }: { model: RenderModel }) {
         ) : null}
         {model.contact.length > 0 ? (
           <p className="mt-[0.4em] text-[0.68em] leading-relaxed" style={{ color: SOFT }}>
-            {model.contact.join("　·　")}
+            <PaperContactText text={model.contact.join("　·　")} />
           </p>
         ) : null}
       </header>

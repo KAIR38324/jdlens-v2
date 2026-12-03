@@ -40,6 +40,8 @@
   text-wrap: balance;
 }
 
+.nameplate h1 :global(.resume-name-part) { font-size: 0.72em; letter-spacing: 0.018em; }
+
 .nameplate .headline { margin-top: 0.57em; font-size: 1.38em; font-weight: 700; line-height: 1.34; }
 .nameplate .focus { margin-top: 0.28em; color: var(--secondary); font-size: 0.96em; }
 

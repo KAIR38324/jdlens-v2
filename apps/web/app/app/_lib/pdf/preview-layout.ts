@@ -115,7 +115,7 @@ export function readPreviewPdfLayout(model: RenderModel, source: PreviewPdfSourc
     const shapes: VectorShape[] = [];
     const text: TextRun[] = [];
     // Decorations are emitted behind text, with their actual visible geometry.
-    for (const el of [sheet, ...Array.from(sheet.querySelectorAll("*"))]) {
+    for (const el of [sheet, ...Array.from(sheet.querySelectorAll(":not(wbr)"))]) {
       if (!visible(el)) continue;
       const rect = el.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) continue;
@@ -149,6 +149,9 @@ export function readPreviewPdfLayout(model: RenderModel, source: PreviewPdfSourc
       }
     }
     const walker = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT);
+    let previousGroup: Element | null = null;
+    let previousParent: Element | null = null;
+    let run: TextRun | null = null;
     while (walker.nextNode()) {
       const node = walker.currentNode as Text;
       const parent = node.parentElement;
@@ -157,12 +160,26 @@ export function readPreviewPdfLayout(model: RenderModel, source: PreviewPdfSourc
       const size = (parseFloat(style.fontSize) || 0) * PX_TO_PT;
       const family = style.fontFamily.split(",", 1)[0]?.trim().replace(/^['"]|['"]$/g, "");
       if (size <= 0) throw new Error("预览文字尺寸无效，请重试。");
+      const ink: Color = color(style.color) ?? [0, 0, 0];
+      const textStyle = {
+        size: n(size), bold: Number(style.fontWeight) >= 600 || style.fontWeight === "bold",
+        color: ink, spacing: n((parseFloat(style.letterSpacing) || 0) * PX_TO_PT),
+        ...(family === PDF_SERIF_FAMILY ? { serif: true as const } : {}),
+      };
+      // Soft breaks and the inline English name group can split a logical line into nodes.
+      const group = parent.classList.contains("resume-name-part") ? parent.parentElement : parent;
+      if (group !== previousGroup) run = null;
+      if (run && parent !== previousParent && (
+        run.size !== textStyle.size || run.bold !== textStyle.bold || run.serif !== textStyle.serif ||
+        run.spacing !== textStyle.spacing || ink.some((channel, index) => channel !== run?.color[index])
+      )) run = null;
+      previousGroup = group;
+      previousParent = parent;
       // Only BlueprintHeading's explicit decorative marker is vectorized.
       // Other aria-hidden text and the same glyph in user content remain text.
       const blueprintCross = model.templateId === "arch-blueprint" && parent.tagName === "SPAN" &&
         parent.getAttribute("aria-hidden") === "true" && parent.parentElement?.tagName === "H2" &&
         parent.childElementCount === 0 && parent.textContent?.trim() === "✚";
-      let run: TextRun | null = null;
       let offset = 0;
       for (const char of node.data) {
         const range = document.createRange();
@@ -175,7 +192,7 @@ export function readPreviewPdfLayout(model: RenderModel, source: PreviewPdfSourc
           const glyphHeight = rect.height / scale * PX_TO_PT;
           const side = Math.min(right - left, glyphHeight, size * 0.8), bar = side / 3;
           const crossLeft = left + (right - left - side) / 2, crossTop = top + (glyphHeight - side) / 2;
-          const fill = color(style.color) ?? [0, 0, 0];
+          const fill = ink;
           shapes.push(
             { path: `${n(crossLeft)} ${n(height - crossTop - 2 * bar)} ${n(side)} ${n(bar)} re`, fill, stroke: null, strokeWidth: 0 },
             { path: `${n(crossLeft + bar)} ${n(height - crossTop - side)} ${n(bar)} ${n(side)} re`, fill, stroke: null, strokeWidth: 0 },
@@ -183,8 +200,7 @@ export function readPreviewPdfLayout(model: RenderModel, source: PreviewPdfSourc
           continue;
         }
         if (!run || Math.abs(run.top - top) > 0.75 || left < run.x - 0.75) {
-          run = { text: char, x: left, top, width: n(right - left), height: n(rect.height / scale * PX_TO_PT), size: n(size), bold: Number(style.fontWeight) >= 600 || style.fontWeight === "bold", color: color(style.color) ?? [0, 0, 0], spacing: n((parseFloat(style.letterSpacing) || 0) * PX_TO_PT) };
-          if (family === PDF_SERIF_FAMILY) run.serif = true;
+          run = { text: char, x: left, top, width: n(right - left), height: n(rect.height / scale * PX_TO_PT), ...textStyle };
           text.push(run);
         } else {
           run.text += char; run.width = n(Math.max(run.width, right - run.x));

@@ -5,6 +5,8 @@ import {
   EntryHeader,
   KeywordLine,
   Section,
+  PaperContactText,
+  PaperName,
 } from "./primitives";
 
 /**
@@ -21,14 +23,14 @@ export function HanElegantTemplate({ model }: { model: RenderModel }) {
     >
       <header data-paper-section="basics" className="bg-[#f6f4ef] px-[1.1em] py-[0.85em] text-center">
         <h1 className="text-[1.65em] font-semibold tracking-[0.08em]">
-          {model.fullName || "（未填写姓名）"}
+          <PaperName text={model.fullName} />
         </h1>
         {model.headline ? (
           <p className="mt-[0.3em] text-[0.88em] tracking-[0.12em]">{model.headline}</p>
         ) : null}
         {model.contact.length > 0 ? (
           <p className="mt-[0.5em] text-[0.7em] leading-relaxed text-[#5d6570]">
-            {model.contact.join("　·　")}
+            <PaperContactText text={model.contact.join("　·　")} />
           </p>
         ) : null}
       </header>

@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import type { RenderModel, RenderSection } from "../../_lib/render/model";
 import { numberFragments } from "../../_lib/render/lang";
 import {
@@ -6,6 +5,8 @@ import {
   KeywordLine,
   RuleHeading,
   Section,
+  PaperContactText,
+  PaperName,
 } from "./primitives";
 
 const COPPER = "#8a3a12";
@@ -71,7 +72,7 @@ function ContactIcon({ label }: { label: string }) {
 }
 
 /** 把联系行拆回「标签 + 值」，便于配图标；拆不出的原样展示。 */
-function contactParts(item: string): { icon: string; text: ReactNode } {
+function contactParts(item: string): { icon: string; text: string } {
   const match = item.match(/^(邮箱|电话|定位|email|phone|location)：?/);
   if (match) {
     const label = match[1]!;
@@ -101,16 +102,16 @@ export function SalesCompassTemplate({ model }: { model: RenderModel }) {
       <header data-paper-section="basics" className="pb-[0.35em]">
         <h1 className="text-[1.6em] font-semibold leading-tight tracking-tight">
           <CompassMark />
-          {model.fullName || "（未填写姓名）"}
+          <PaperName text={model.fullName} />
         </h1>
         {model.contact.length > 0 ? (
           <p className="mt-[0.4em] flex flex-wrap gap-x-[1.2em] gap-y-[0.25em] text-[0.68em] text-[#3c434e]">
             {model.contact.map((item, index) => {
               const parts = contactParts(item);
               return (
-                <span key={index} className="inline-flex items-center" style={{ overflowWrap: "anywhere" }}>
+                <span key={index} className="inline-flex min-w-0 max-w-full items-center">
                   {parts.icon ? <ContactIcon label={parts.icon} /> : null}
-                  <span>{parts.text}</span>
+                  <span className="min-w-0"><PaperContactText text={parts.text} /></span>
                 </span>
               );
             })}

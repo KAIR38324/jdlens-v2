@@ -8,6 +8,8 @@ import {
   QuoteBlock,
   RuleHeading,
   Section,
+  PaperContactText,
+  PaperName,
 } from "./primitives";
 
 const ACCENT = "#2f5fd0";
@@ -23,14 +25,14 @@ export function ConsultNarrativeTemplate({ model }: { model: RenderModel }) {
     <article className="flex h-full flex-col" style={{ color: "#1b1e23" }}>
       <header data-paper-section="basics" className="pb-[0.2em]">
         <h1 className="text-[1.6em] font-semibold leading-tight tracking-tight">
-          {model.fullName || "（未填写姓名）"}
+          <PaperName text={model.fullName} />
         </h1>
         {model.headline ? (
           <p className="mt-[0.25em] text-[0.9em] text-[#3c434e]">{model.headline}</p>
         ) : null}
         {model.contact.length > 0 ? (
           <p className="mt-[0.4em] text-[0.7em] leading-relaxed text-[#5d6570]">
-            {model.contact.join("　·　")}
+            <PaperContactText text={model.contact.join("　·　")} />
           </p>
         ) : null}
       </header>

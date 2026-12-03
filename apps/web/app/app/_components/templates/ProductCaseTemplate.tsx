@@ -7,6 +7,8 @@ import {
   KeywordChips,
   KeywordLine,
   Section,
+  PaperContactText,
+  PaperName,
 } from "./primitives";
 
 const RAIL_SECTIONS = new Set(["skills", "languages", "certifications", "awards"]);
@@ -26,14 +28,14 @@ export function ProductCaseTemplate({ model }: { model: RenderModel }) {
     <article className="flex h-full flex-col" style={{ color: "#1b1e23" }}>
       <header data-paper-section="basics" className="border-b-[0.16em] border-[#1b1e23] pb-[0.45em]">
         <h1 className="text-[1.5em] font-semibold leading-tight tracking-tight">
-          {model.fullName || "（未填写姓名）"}
+          <PaperName text={model.fullName} />
         </h1>
         {model.headline ? (
           <p className="mt-[0.2em] text-[0.88em] text-[#3c434e]">{model.headline}</p>
         ) : null}
         {model.contact.length > 0 ? (
           <p className="mt-[0.35em] text-[0.68em] leading-relaxed text-[#5d6570]">
-            {model.contact.join("　·　")}
+            <PaperContactText text={model.contact.join("　·　")} />
           </p>
         ) : null}
       </header>

@@ -10,9 +10,10 @@
  *   模板内不写作死 px/rem 间距。
  * 颜色取 D1 纸张 Token；层级由字重/字级/留白/边框承担，灰度可读。
  */
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { RenderEntry, RenderModel, RenderSection } from "../../_lib/render/model";
 import { boldNumbers } from "../../_lib/render/lang";
+import { splitMixedName, splitWebAddresses, webAddressParts } from "../../_lib/render/line-breaks";
 
 export const INK = "#1b1e23";
 export const SOFT = "#3c434e";
@@ -22,6 +23,20 @@ export const LINE = "#d9dde3";
 export const LINE_SOFT = "#e9ecf0";
 export const WARM = "#f6f4ef";
 export const PAPER = "#ffffff";
+
+export function PaperName({ text }: { text: string }) {
+  const name = text || "（未填写姓名）";
+  const parts = splitMixedName(name);
+  return parts ? <>{parts.leading}<span className="resume-name-part">{parts.english}</span>{parts.trailing}</> : name;
+}
+
+export function PaperContactText({ text }: { text: string }) {
+  return <>{splitWebAddresses(text).map(({ value, address }, index) => address ? (
+    <span key={index} data-paper-url="">
+      {webAddressParts(value).map((part, position) => <Fragment key={position}>{position > 0 && <wbr />}{part}</Fragment>)}
+    </span>
+  ) : value)}</>;
+}
 
 /** 姓名 + 头衔 + 联系信息的标准页眉（各模板自行决定是否使用）。 */
 export function StandardHeader({
@@ -44,7 +59,7 @@ export function StandardHeader({
         className={`font-semibold leading-tight tracking-tight ${nameClassName}`}
         style={{ fontSize: "1.55em" }}
       >
-        {model.fullName || "（未填写姓名）"}
+        <PaperName text={model.fullName} />
       </h1>
       {model.headline ? (
         <p className="mt-[0.28em]" style={{ fontSize: "0.9em", color: SOFT }}>
@@ -56,7 +71,7 @@ export function StandardHeader({
           className={`mt-[0.45em] leading-relaxed ${align === "center" ? "" : ""}`}
           style={{ fontSize: "0.72em", color: MUTED }}
         >
-          {model.contact.join(align === "center" ? " · " : "　·　")}
+          <PaperContactText text={model.contact.join(align === "center" ? " · " : "　·　")} />
         </p>
       ) : null}
     </header>

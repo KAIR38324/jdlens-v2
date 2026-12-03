@@ -8,6 +8,8 @@ import {
   BulletList,
   KeywordLine,
   RuleHeading,
+  PaperContactText,
+  PaperName,
 } from "./primitives";
 
 /** 进入双栏镜像的阈值：英文内容既要有量（≥40 个非空白字符）也要有成比例。 */
@@ -113,7 +115,7 @@ export function BilingualTwinTemplate({ model }: { model: RenderModel }) {
   const header = (
     <header data-paper-section="basics" className="border-b border-[#1b1e23] pb-[0.5em] text-center">
       <h1 className="text-[1.55em] font-semibold leading-tight tracking-tight">
-        {[nameParts.zh || model.fullName, nameParts.en].filter(Boolean).join(" · ")}
+        <PaperName text={[nameParts.zh || model.fullName, nameParts.en].filter(Boolean).join(" · ")} />
       </h1>
       {[headlineParts.zh, headlineParts.en].filter(Boolean).length > 0 ? (
         <p className="mt-[0.25em] text-[0.88em] text-[#3c434e]">
@@ -122,7 +124,7 @@ export function BilingualTwinTemplate({ model }: { model: RenderModel }) {
       ) : null}
       {model.contact.length > 0 ? (
         <p className="mt-[0.4em] text-[0.68em] leading-relaxed text-[#5d6570]">
-          {model.contact.join("　·　")}
+          <PaperContactText text={model.contact.join("　·　")} />
         </p>
       ) : null}
     </header>

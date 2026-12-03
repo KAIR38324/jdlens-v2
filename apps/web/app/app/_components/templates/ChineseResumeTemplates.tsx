@@ -1,7 +1,7 @@
 import type { ComponentType, CSSProperties } from "react";
 import type { RenderEntry, RenderModel } from "../../_lib/render/model";
 import { getTemplate } from "../../_lib/templates";
-import { BulletList, Section } from "./primitives";
+import { BulletList, PaperContactText, PaperName, Section } from "./primitives";
 import styles from "./chinese-resume-templates.module.css";
 
 type Preset = "clean" | "campus" | "chronicle" | "technical" | "impact";
@@ -45,7 +45,7 @@ function IdentityHeader({ model, dark }: TemplateProps & { dark: boolean }) {
     <header data-paper-section="basics" className={styles.header}>
       <div className={styles.identity} data-resume-surface={dark ? "dark" : undefined}>
         <div className={styles.nameBlock}>
-          <h1 className={styles.name}>{model.fullName || "（未填写姓名）"}</h1>
+          <h1 className={styles.name}><PaperName text={model.fullName} /></h1>
           {model.headline.trim() ? <p className={styles.headline}>{model.headline}</p> : null}
         </div>
         {model.targetRoles.length > 0 ? (
@@ -55,7 +55,7 @@ function IdentityHeader({ model, dark }: TemplateProps & { dark: boolean }) {
           </p>
         ) : null}
       </div>
-      {model.contact.length > 0 ? <p className={styles.contact}>{model.contact.join(" · ")}</p> : null}
+      {model.contact.length > 0 ? <p className={styles.contact}><PaperContactText text={model.contact.join(" · ")} /></p> : null}
     </header>
   );
 }

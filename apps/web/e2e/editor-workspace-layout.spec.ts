@@ -762,20 +762,27 @@ for (const width of [1440, 390]) {
       await expect(sheet.locator(`[data-designer-portfolio="${result}"]`)).toBeAttached();
       await expect.poll(fitsInside).toBe(true);
       await expect.poll(() => sheet.locator("h1").evaluate(heading => {
-        const text = heading.firstChild;
-        if (!text?.textContent) return 0;
-        const start = text.textContent.indexOf("Alex Chen");
-        if (start < 0) return 0;
-        const range = document.createRange();
-        range.setStart(text, start);
-        range.setEnd(text, start + "Alex Chen".length);
-        return new Set(Array.from(range.getClientRects(), rect => Math.round(rect.top))).size;
+        const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const text = walker.currentNode as Text;
+          const start = text.data.indexOf("Alex Chen");
+          if (start < 0) continue;
+          const range = document.createRange();
+          range.setStart(text, start);
+          range.setEnd(text, start + "Alex Chen".length);
+          return new Set(Array.from(range.getClientRects(), rect => Math.round(rect.top))).size;
+        }
+        return 0;
       })).toBe(1);
       await page.screenshot({ path: info.outputPath(`full-paper-${result}.png`) });
     }
     await expect(shelf.getByRole("status")).toContainText("作品集式简历（陶土配色）");
     if (width === 390) {
-      const compactWidth = (await sheet.boundingBox())!.width;
+      let compactWidth = 0;
+      await expect.poll(async () => {
+        compactWidth = (await sheet.boundingBox())?.width ?? 0;
+        return compactWidth;
+      }).toBeGreaterThan(0);
       await page.getByRole("button", { name: "展开纸面" }).click();
       await expect.poll(async () => (await sheet.boundingBox())?.width ?? 0).toBeGreaterThan(Math.max(220, compactWidth * 1.5));
       await expect.poll(fitsInside).toBe(true);

@@ -5,6 +5,8 @@ import {
   KeywordLine,
   Section,
   SOFT,
+  PaperContactText,
+  PaperName,
 } from "./primitives";
 
 /**
@@ -21,7 +23,7 @@ export function InklineAtsTemplate({ model }: { model: RenderModel }) {
       >
         <div className="min-w-0">
           <h1 className="text-[1.6em] font-semibold leading-tight tracking-tight">
-            {model.fullName || "（未填写姓名）"}
+            <PaperName text={model.fullName} />
           </h1>
           {model.headline ? (
             <p className="mt-[0.25em] text-[0.88em]" style={{ color: SOFT }}>
@@ -36,7 +38,7 @@ export function InklineAtsTemplate({ model }: { model: RenderModel }) {
           >
             {model.contact.map((item, index) => (
               <span key={index} className="block whitespace-pre-wrap" style={{ overflowWrap: "anywhere" }}>
-                {item}
+                <PaperContactText text={item} />
               </span>
             ))}
           </p>

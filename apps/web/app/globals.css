@@ -98,6 +98,11 @@ body {
   color: var(--ink-soft);
 }
 
+/* Keep paper measurement, preview, and print on the same line-breaking rules. */
+.resume-appearance { line-break: strict; overflow-wrap: anywhere; }
+.resume-appearance h1, .resume-name-part { text-wrap: balance; }
+.resume-name-part { display: inline-block; max-width: 100%; }
+
 /* ---- 打印 / PDF 导出（F05）：只输出简历正文，浏览器完成分页 ---- */
 @media print {
   .no-print {

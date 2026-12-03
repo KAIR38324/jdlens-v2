@@ -23,6 +23,7 @@ import {
 } from "../app/_lib/pdf/fonts";
 import { tokenizeForWrap, wrapText, layoutPdf } from "../app/_lib/pdf/engine";
 import { renderModelToPdfBytes } from "../app/_lib/pdf/engine";
+import { readGeneratedPdfText } from "../app/_lib/pdf/read-generated-text";
 import {
   defaultExportFileName,
   finalizeExportFileName,
@@ -104,6 +105,38 @@ describe("pdf 换行", () => {
     expect(lines.join("")).toBe(long);
   });
 
+  it("带标签的超宽链接换到新行后仍逐行适宽，保留全部字符", async () => {
+    const fonts = await loadFontsFromDisk();
+    const address = `https://portfolio.example.invalid/${"x".repeat(280)}?mode=full#notes`;
+    const options = { size: 10, bold: false, maxWidth: 180 };
+    const lines = wrapText(`作品： ${address}`, options, fonts);
+    expect(lines.join("").replace(/\s/g, "")).toBe(`作品：${address}`);
+    for (const line of lines) {
+      expect(measureWidth(fonts.regular, line, options.size)).toBeLessThanOrEqual(options.maxWidth);
+    }
+  });
+
+  it("网址优先在路径、参数和锚点之间折行", async () => {
+    const fonts = await loadFontsFromDisk();
+    const parts = ["https://portfolio.example.invalid/", "accessibilityDesignSystem/", "fieldInterviewNotes?", "ref=researchSummary&", "mode=expandedDetail#", "layoutNotes"];
+    const address = parts.join("");
+    expect(tokenizeForWrap(address)).toEqual(parts);
+    const size = 10;
+    const maxWidth = Math.max(...parts.map(part => measureWidth(fonts.regular, part, size)));
+    const lines = wrapText(address, { size, bold: false, maxWidth }, fonts);
+    expect(lines.length).toBeGreaterThan(1);
+    expect(lines.join("")).toBe(address);
+    expect(lines.slice(0, -1).every(line => /[/?&#]$/.test(line))).toBe(true);
+  });
+
+  it("混排姓名换行时保留放得下的完整英文姓名", async () => {
+    const fonts = await loadFontsFromDisk();
+    const size = 16;
+    const maxWidth = Math.max(...["林示例 Amelia", "Amelia Chen"].map(text => measureWidth(fonts.bold, text, size)));
+    expect(wrapText("林示例 Amelia Chen", { size, bold: true, maxWidth, keepMixedName: true }, fonts)).toEqual(["林示例", "Amelia Chen"]);
+    expect(wrapText("林示例 Amelia\tChen", { size, bold: true, maxWidth, keepMixedName: true }, fonts)).toEqual(["林示例", "Amelia Chen"]);
+  });
+
   it("空文本与纯空白安全降级", async () => {
     const fonts = await loadFontsFromDisk();
     expect(wrapText("", { size: 10, bold: false, maxWidth: 100 }, fonts)).toEqual([""]);
@@ -112,6 +145,22 @@ describe("pdf 换行", () => {
 });
 
 describe("pdf 布局与装配", () => {
+  it("分栏 PDF 的多页联系方式结束后才开始正文", async () => {
+    const fonts = await loadFontsFromDisk();
+    const { content, presentation } = loadFixture("zh-tech-resume.json");
+    const model = buildRenderModel(content, { ...presentation, templateId: "stack-ledger" });
+    const path = "library".repeat(190);
+    model.contact = Array.from({ length: 12 }, (_, index) => `作品链接： https://portfolio.example.invalid/${index}/${path}${index === 11 ? "#finalReference" : ""}`);
+    const pages = readGeneratedPdfText(renderModelToPdfBytes(model, fonts));
+    const contactPage = pages.findIndex(page => page.includes("#finalReference"));
+    const summaryPage = pages.findIndex(page => page.includes("个人总结"));
+    expect(contactPage).toBeGreaterThan(0);
+    expect(summaryPage).toBeGreaterThanOrEqual(contactPage);
+    if (summaryPage === contactPage) {
+      expect(pages[summaryPage]!.indexOf("个人总结")).toBeGreaterThan(pages[contactPage]!.indexOf("#finalReference"));
+    }
+  });
+
   it("全部模板 × A4/Letter 均能生成保留姓名、经历与页面尺寸的矢量 PDF", async () => {
     const fonts = await loadFontsFromDisk();
     const { content, presentation } = loadFixture("zh-tech-resume.json");

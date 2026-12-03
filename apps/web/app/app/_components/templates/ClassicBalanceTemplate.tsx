@@ -6,6 +6,8 @@ import {
   KeywordLine,
   Section,
   SOFT,
+  PaperContactText,
+  PaperName,
 } from "./primitives";
 
 /**
@@ -18,7 +20,7 @@ export function ClassicBalanceTemplate({ model }: { model: RenderModel }) {
     <article className="flex h-full flex-col font-display" style={{ color: "#1b1e23" }}>
       <header data-paper-section="basics" className="border-b border-[#1b1e23] pb-[0.6em] text-center">
         <h1 className="text-[1.7em] font-semibold leading-tight tracking-wide">
-          {model.fullName || "（未填写姓名）"}
+          <PaperName text={model.fullName} />
         </h1>
         {model.headline ? (
           <p className="mt-[0.3em] text-[0.9em]" style={{ color: SOFT }}>
@@ -27,7 +29,7 @@ export function ClassicBalanceTemplate({ model }: { model: RenderModel }) {
         ) : null}
         {model.contact.length > 0 ? (
           <p className="mt-[0.5em] text-[0.72em] leading-relaxed" style={{ color: SOFT }}>
-            {model.contact.join("　·　")}
+            <PaperContactText text={model.contact.join("　·　")} />
           </p>
         ) : null}
       </header>

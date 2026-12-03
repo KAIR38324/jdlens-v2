@@ -5,6 +5,8 @@ import {
   KeywordLine,
   QuoteBlock,
   Section,
+  PaperContactText,
+  PaperName,
 } from "./primitives";
 
 /**
@@ -22,14 +24,14 @@ export function ScholarRecordTemplate({ model }: { model: RenderModel }) {
     >
       <header data-paper-section="basics" className="border-b border-[#1b1e23] pb-[0.55em] text-center">
         <h1 className="text-[1.6em] font-semibold tracking-[0.06em]">
-          {model.fullName || "（未填写姓名）"}
+          <PaperName text={model.fullName} />
         </h1>
         {model.headline ? (
           <p className="mt-[0.3em] text-[0.88em] italic text-[#3c434e]">{model.headline}</p>
         ) : null}
         {model.contact.length > 0 ? (
           <p className="mt-[0.45em] text-[0.7em] leading-relaxed text-[#5d6570]">
-            {model.contact.join("　·　")}
+            <PaperContactText text={model.contact.join("　·　")} />
           </p>
         ) : null}
       </header>

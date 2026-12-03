@@ -1,5 +1,5 @@
 import type { RenderEntry, RenderModel, RenderSection } from "../../_lib/render/model";
-import { Section } from "./primitives";
+import { PaperContactText, PaperName, Section } from "./primitives";
 import styles from "./designer-portfolio-template.module.css";
 
 const credentials = new Set(["education", "skills", "certifications", "awards", "languages"]);
@@ -15,16 +15,16 @@ function Identity({ model, clay }: { model: RenderModel; clay: boolean }) {
     <header data-paper-section="basics" className={styles.header}>
       <div className={styles.identity}>
         <div className={styles.nameplate}>
-          <h1>{model.fullName || "（未填写姓名）"}</h1>
+          <h1><PaperName text={model.fullName} /></h1>
           {model.headline && <p className={styles.headline}>{model.headline}</p>}
           {roles.length > 0 && <p className={styles.focus}>{roles.join(" · ")}</p>}
         </div>
         {(portfolio || contact.length > 0) && (
           <div className={styles.contact} data-resume-surface={clay ? "dark" : undefined}>
             <p className={styles.contactLabel}>{portfolio?.label ?? "联系方式"}</p>
-            {portfolio && <p className={styles.portfolio}>{portfolio.url}</p>}
+            {portfolio && <p className={styles.portfolio}><PaperContactText text={portfolio.url} /></p>}
             <ul className={styles.contactLines}>
-              {contact.map((line, index) => <li key={index}>{line}</li>)}
+              {contact.map((line, index) => <li key={index}><PaperContactText text={line} /></li>)}
             </ul>
           </div>
         )}

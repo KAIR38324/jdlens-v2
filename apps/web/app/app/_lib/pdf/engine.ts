@@ -10,6 +10,7 @@
 import { contrastRatio } from "@jdlens/domain";
 import type { RenderEntry, RenderModel } from "../render/model";
 import { formatDateRangeEn, percentFragment, sectionTitleEn, splitBilingual } from "../render/lang";
+import { splitMixedName, splitWebAddresses, webAddressParts } from "../render/line-breaks";
 import { planBilingualTwin } from "../../_components/templates/BilingualTwinTemplate";
 import { getTemplate, resolveTemplateId } from "../templates";
 import {
@@ -62,24 +63,27 @@ function hexToRgb(hex: string): Rgb {
 /** CJK ideographs and CJK/fullwidth punctuation break between any two chars. */
 const CJK_BREAK_RE = /[㐀-䶿一-鿿豈-﫿　-〿＀-￯]/;
 
-/** Split text into wrappable units: latin words stay whole, CJK breaks free. */
+/** Preserve whole words and prefer meaningful breaks in web addresses. */
 export function tokenizeForWrap(text: string): string[] {
   const units: string[] = [];
-  let word = "";
-  for (const ch of text) {
-    if (CJK_BREAK_RE.test(ch)) {
-      if (word) units.push(word);
-      word = "";
-      units.push(ch);
-    } else if (/\s/.test(ch)) {
-      if (word) units.push(word);
-      word = "";
-      units.push(" ");
-    } else {
-      word += ch;
+  for (const { value, address } of splitWebAddresses(text)) {
+    if (address) {
+      units.push(...webAddressParts(value));
+      continue;
     }
+    let word = "";
+    for (const ch of value) {
+      const cjk = CJK_BREAK_RE.test(ch);
+      if (cjk || /\s/u.test(ch)) {
+        if (word) units.push(word);
+        word = "";
+        units.push(cjk ? ch : " ");
+      } else {
+        word += ch;
+      }
+    }
+    if (word) units.push(word);
   }
-  if (word) units.push(word);
   return units;
 }
 
@@ -87,42 +91,47 @@ export interface WrapOptions {
   size: number;
   bold: boolean;
   maxWidth: number;
+  keepMixedName?: boolean;
 }
 
 /**
- * Greedy line wrap with real font metrics. An over-wide unbreakable word is
- * hard-split per character (the layout checker already reports it as a
- * blocking overflow; the PDF must still emit every character — no裁剪).
+ * Greedy line wrap with real font metrics. An over-wide token is split even
+ * when earlier text moved it to a fresh line.
  */
 export function wrapText(text: string, options: WrapOptions, fonts: PdfFonts): string[] {
-  const { size, bold, maxWidth } = options;
+  const { size, bold, maxWidth, keepMixedName } = options;
   const weight = bold ? fonts.bold : fonts.regular;
   const measure = (value: string) => measureWidth(weight, value, size);
 
   const lines: string[] = [];
   for (const paragraph of text.split("\n")) {
+    const name = keepMixedName ? splitMixedName(paragraph) : null;
+    const english = name?.english.replace(/\t/g, " ") ?? "";
+    const units = name && measure(english) <= maxWidth
+      ? [...tokenizeForWrap(name.leading), english, ...tokenizeForWrap(name.trailing)]
+      : tokenizeForWrap(paragraph);
     let current = "";
-    for (const unit of tokenizeForWrap(paragraph)) {
-      if (unit === " " && current === "") continue; // no leading spaces
-      if (measure(current + unit) <= maxWidth || current === "") {
-        if (current === "" && measure(unit) > maxWidth) {
-          // Hard-split an unbreakable token that exceeds the line.
-          let piece = "";
-          for (const ch of unit) {
-            if (piece !== "" && measure(piece + ch) > maxWidth) {
-              lines.push(piece);
-              piece = "";
-            }
-            piece += ch;
-          }
-          current = piece;
-          continue;
-        }
+    for (const unit of units) {
+      if (unit === " " && current === "") continue;
+      if (measure(current + unit) <= maxWidth) {
         current += unit;
         continue;
       }
-      lines.push(unit === " " ? current : current.trimEnd());
-      current = unit === " " ? "" : unit;
+      if (current) lines.push(current.trimEnd());
+      current = "";
+      if (unit === " ") continue;
+      if (measure(unit) <= maxWidth) {
+        current = unit;
+        continue;
+      }
+      // Preserve escape sequences where a long path segment needs a hard break.
+      for (const part of unit.match(/%[\da-f]{2}|[\s\S]/giu) ?? []) {
+        if (current && measure(current + part) > maxWidth) {
+          lines.push(current);
+          current = "";
+        }
+        current += part;
+      }
     }
     if (current !== "") lines.push(current.trimEnd());
     if (paragraph === "") lines.push("");
@@ -234,12 +243,13 @@ export function layoutPdf(
   const pushTextLines = (
     text: string,
     style: { size: number; bold?: boolean; color?: Rgb },
-    opts: { gapBefore?: number; keepWithNext?: boolean; ruleBelow?: boolean; maxWidth?: number; center?: boolean } = {},
+    opts: { gapBefore?: number; keepWithNext?: boolean; ruleBelow?: boolean; maxWidth?: number; center?: boolean; keepMixedName?: boolean } = {},
   ) => {
     const wrapped = wrapText(text, {
       size: style.size,
       bold: style.bold ?? false,
       maxWidth: opts.maxWidth ?? contentWidth,
+      keepMixedName: opts.keepMixedName ?? false,
     }, fonts);
     wrapped.forEach((line, index) => {
       lines.push({
@@ -255,7 +265,7 @@ export function layoutPdf(
 
   // ---- header ----
   const centered = templateId === "classic-balance";
-  pushTextLines(model.fullName || "（未填写姓名）", { size: centered ? 18 : 16, bold: true }, { keepWithNext: true, center: centered });
+  pushTextLines(model.fullName || "（未填写姓名）", { size: centered ? 18 : 16, bold: true }, { keepWithNext: true, center: centered, keepMixedName: true });
   if (model.headline) {
     pushTextLines(model.headline, { size: 9.5, color: SOFT }, { keepWithNext: true, center: centered });
   }
@@ -397,7 +407,6 @@ interface ColumnFlow {
   width: number;
   page: number;
   y: number;
-  firstTop: number;
   color: Rgb;
 }
 
@@ -433,9 +442,7 @@ function layoutComposedPdf(
   const addBackground = (page: number, x: number, top: number, width: number, height: number, fill: Rgb) => {
     ops(page).unshift({ type: "rect", x, y: paper.height - top - height, width, height, fill });
   };
-  const makeFlow = (x: number, width: number, firstTop: number, color: Rgb = INK): ColumnFlow => ({
-    x, width, page: 0, y: firstTop, firstTop, color,
-  });
+  const makeFlow = (x: number, width: number, y: number, color: Rgb = INK, page = 0): ColumnFlow => ({ x, width, page, y, color });
   const ensure = (flow: ColumnFlow, height: number) => {
     if (flow.y + height <= bodyBottom || flow.y <= continuationTop) return;
     flow.page += 1;
@@ -507,29 +514,39 @@ function layoutComposedPdf(
     }
   };
 
-  // The first-page header shares model fields and the template's own color/geometry.
-  const headerHeight = family === "portfolio" ? 63 : 54;
-  if (family === "portfolio") {
-    addRect(0, left, MARGIN.top, right - left, headerHeight, purple);
-    addText(0, left + 12, MARGIN.top + 10, model.fullName || "（未填写姓名）", 16, true, [1, 1, 1]);
-    if (model.headline) addText(0, left + 12, MARGIN.top + 32, model.headline, 9, false, [1, 1, 1]);
-  } else {
-    addText(0, left, MARGIN.top, model.fullName || "（未填写姓名）", 16, true);
-    if (model.headline) addText(0, left, MARGIN.top + 21, model.headline, 9, false, SOFT);
-    addRule(0, left, right, MARGIN.top + 45, accent, 1.2);
-  }
-  let bodyTop = MARGIN.top + headerHeight + 6;
+  const portfolioHeader = family === "portfolio";
+  const headerInset = portfolioHeader ? 12 : 0;
+  const headerWidth = right - left - headerInset * 2;
+  const headerX = left + headerInset;
+  const nameLines = wrapText(model.fullName || "（未填写姓名）", { size: 16, bold: true, maxWidth: headerWidth, keepMixedName: true }, fonts);
+  const headlineLines = model.headline ? wrapText(model.headline, { size: 9, bold: false, maxWidth: headerWidth }, fonts) : [];
+  const nameStep = 22;
+  const headlineStep = 12.24;
+  const extraName = (nameLines.length - 1) * nameStep;
+  const extraHeadline = Math.max(0, headlineLines.length - 1) * headlineStep;
+  const extraHeader = extraName + extraHeadline;
+  const headerHeight = (portfolioHeader ? 63 : 54) + extraHeader;
+  const nameTop = MARGIN.top + (portfolioHeader ? 10 : 0);
+  const headlineTop = MARGIN.top + (portfolioHeader ? 32 : 21) + extraName;
+  const white: Rgb = [1, 1, 1];
+  if (portfolioHeader) addRect(0, left, MARGIN.top, right - left, headerHeight, purple);
+  else addRule(0, left, right, MARGIN.top + 45 + extraHeader, accent, 1.2);
+  nameLines.forEach((line, index) => addText(0, headerX, nameTop + index * nameStep, line, 16, true, portfolioHeader ? white : INK));
+  headlineLines.forEach((line, index) => addText(0, headerX, headlineTop + index * headlineStep, line, 9, false, portfolioHeader ? white : SOFT));
+  const contact = makeFlow(left, right - left, MARGIN.top + headerHeight + 6);
   if (model.contact.length > 0) {
-    const contact = makeFlow(left, right - left, bodyTop);
     paragraph(contact, model.contact.join("　·　"), 7.5, false, SOFT);
-    bodyTop = contact.y + 4;
+    contact.y += 4;
   }
+  const continueBody = contact.y + 24 > bodyBottom;
+  const bodyPage = continueBody ? contact.page + 1 : contact.page;
+  const bodyTop = continueBody ? continuationTop : contact.y;
 
   if (family === "bilingual") {
     const gap = 18;
     const colWidth = (right - left - gap) / 2;
-    const zh = makeFlow(left, colWidth, bodyTop);
-    const en = makeFlow(left + colWidth + gap, colWidth, bodyTop);
+    const zh = makeFlow(left, colWidth, bodyTop, INK, bodyPage);
+    const en = makeFlow(left + colWidth + gap, colWidth, bodyTop, INK, bodyPage);
     const summaries = splitBilingual(model.summary);
     if (summaries.zh) { heading(zh, "个人总结"); paragraph(zh, summaries.zh); }
     if (summaries.en) { heading(en, "Summary"); paragraph(en, summaries.en); }
@@ -540,13 +557,13 @@ function layoutComposedPdf(
         Boolean(item.title || item.subtitle || item.bullets.length || item.keywords.length));
       section(en, group.enTitle, enEntries);
     }
-    for (let page = 0; page < Math.max(pageOps.length, zh.page + 1, en.page + 1); page += 1) {
+    for (let page = bodyPage; page < pageOps.length; page += 1) {
       ops(page).push({ type: "vertical-rule", x: left + colWidth + gap / 2,
-        y1: paper.height - (page === 0 ? bodyTop : continuationTop),
+        y1: paper.height - (page === bodyPage ? bodyTop : continuationTop),
         y2: paper.height - bodyBottom, color: HAIRLINE, width: 0.8 });
     }
   } else if (family === "portfolio") {
-    const main = makeFlow(left, right - left, bodyTop);
+    const main = makeFlow(left, right - left, bodyTop, INK, bodyPage);
     if (model.summary) { heading(main, "个人总结"); paragraph(main, model.summary); }
     for (const group of model.sections) {
       if (group.sectionId !== "projects") { section(main, group.title, group.entries); continue; }
@@ -561,9 +578,9 @@ function layoutComposedPdf(
     const mainWidth = right - left - gap - railWidth;
     const railX = railLeft ? left : left + mainWidth + gap;
     const mainX = railLeft ? left + railWidth + gap : left;
-    const main = makeFlow(mainX, mainWidth, bodyTop);
+    const main = makeFlow(mainX, mainWidth, bodyTop, INK, bodyPage);
     const rail = makeFlow(railX + 7, railWidth - 14, bodyTop + 6,
-      railLeft ? [1, 1, 1] : INK);
+      railLeft ? [1, 1, 1] : INK, bodyPage);
     const railIds = new Set(model.templateId === "sales-compass"
       ? ["skills", "languages", "education"]
       : ["skills", "languages", "certifications", "awards"]);
@@ -577,9 +594,9 @@ function layoutComposedPdf(
       }
       else section(main, group.title, group.entries);
     }
-    for (let page = 0; page < Math.max(pageOps.length, rail.page + 1, main.page + 1); page += 1) {
-      addBackground(page, railX, page === 0 ? bodyTop : continuationTop,
-        railWidth, bodyBottom - (page === 0 ? bodyTop : continuationTop),
+    for (let page = bodyPage; page < pageOps.length; page += 1) {
+      const top = page === bodyPage ? bodyTop : continuationTop;
+      addBackground(page, railX, top, railWidth, bodyBottom - top,
         railLeft ? hexToRgb("#292c30") : hexToRgb("#f3f1ec"));
     }
   }

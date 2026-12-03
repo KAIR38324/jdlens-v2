@@ -6,6 +6,8 @@ import {
   KeywordLine,
   RuleHeading,
   Section,
+  PaperContactText,
+  PaperName,
 } from "./primitives";
 
 const PURPLE = "#6b4fa3";
@@ -53,7 +55,7 @@ export function PortfolioFolioTemplate({ model }: { model: RenderModel }) {
       <header data-paper-section="basics" data-resume-surface="dark" className="flex items-center justify-between gap-[1em] bg-[#6b4fa3] px-[1em] py-[0.7em] text-[#ffffff]">
         <div className="min-w-0">
           <h1 className="text-[1.6em] font-semibold leading-tight tracking-tight">
-            {model.fullName || "（未填写姓名）"}
+            <PaperName text={model.fullName} />
           </h1>
           {model.headline ? (
             <p className="mt-[0.2em] text-[0.86em] text-[#ece7f6]">{model.headline}</p>
@@ -63,7 +65,7 @@ export function PortfolioFolioTemplate({ model }: { model: RenderModel }) {
       </header>
       {model.contact.length > 0 ? (
         <p className="border-b border-[#d9dde3] py-[0.4em] text-center text-[0.68em] leading-relaxed text-[#3c434e]">
-          {model.contact.join("　·　")}
+          <PaperContactText text={model.contact.join("　·　")} />
         </p>
       ) : null}
 

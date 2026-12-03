@@ -5,6 +5,8 @@ import {
   KeywordLine,
   QuoteBlock,
   Section,
+  PaperContactText,
+  PaperName,
 } from "./primitives";
 
 /** 右栏图纸栏承载的章节。 */
@@ -25,7 +27,7 @@ export function ArchBlueprintTemplate({ model }: { model: RenderModel }) {
       <header data-paper-section="basics" className="flex items-baseline justify-between gap-[1.5em] border-b border-dashed border-[#8a919c] pb-[0.5em]">
         <div className="min-w-0">
           <h1 className="font-mono text-[1.45em] font-semibold leading-tight tracking-tight">
-            {model.fullName || "（未填写姓名）"}
+            <PaperName text={model.fullName} />
           </h1>
           {model.headline ? (
             <p className="mt-[0.25em] text-[0.85em] text-[#3c434e]">{model.headline}</p>
@@ -35,7 +37,7 @@ export function ArchBlueprintTemplate({ model }: { model: RenderModel }) {
           <p className="max-w-[44%] text-right font-mono text-[0.64em] leading-relaxed text-[#5d6570]">
             {model.contact.map((item, index) => (
               <span key={index} className="block" style={{ overflowWrap: "anywhere" }}>
-                {item}
+                <PaperContactText text={item} />
               </span>
             ))}
           </p>
