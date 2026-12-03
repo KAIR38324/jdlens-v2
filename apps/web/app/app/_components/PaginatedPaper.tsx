@@ -7,7 +7,7 @@
  *   保留整页（专业留白），超出自然分页；
  * - 分页事实来自同一次 DOM 测量：页码、页数、溢出提示与版式问题同源，
  *   杜绝「1/1 页却提示第 2 页问题」的估算矛盾；
- * - 条目整体跨页移动（li 不可拆断）、栏目标题不孤行、跨页自动补「（续）」；
+ * - 普通条目整体移页，超页条目可在完整要点之间续排，栏目跨页补「（续）」；
  * - 双栏模板按列分页（列在续页延续，首页与页眉共享剩余容量）；
  * - 密度：自动（舒展/标准/紧凑，两次同向评估 + 去抖滞回防跳变）或手动覆盖，
  *   只调表现不动事实；字体就绪后自动重测并推进评估；
@@ -24,9 +24,10 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { TemplateBody } from "./ResumePaper";
 import { getTemplate } from "../_lib/templates";
 import type { RenderModel } from "../_lib/render/model";
-import { paperTargets, readPaperLocation, type ResumeLocation } from "../_lib/render/paper-location";
+import { entryLocationKey, paperTargets, readPaperLocation, type ResumeLocation } from "../_lib/render/paper-location";
 import { appearanceAttributes, appearanceStyle } from "../_lib/render/appearance";
 import { usePaperFonts } from "../_lib/render/paper-fonts";
+import { consecutivePaperPoints, splitPaperEntry } from "../_lib/paper/entry-continuations";
 import {
   DENSITY_SPEC,
   evaluateDensity,
@@ -44,7 +45,9 @@ const BASE_FONT_MM = 3.4;
 const BASE_PADDING_MM = { vertical: 14, horizontal: 16 } as const;
 
 export type DensityMode = "auto" | Density;
-export type PaperLayoutIssue = PaginationIssue & { location?: ResumeLocation };
+export type PaperLayoutIssue = (
+  PaginationIssue | (Omit<PaginationIssue, "type" | "severity"> & { type: "split-item"; severity: "warning" })
+) & { location?: ResumeLocation };
 export type PaperPageStart = { page: number; locations: Array<ResumeLocation & { lane?: "main" | "sidebar" }> };
 
 export interface PaperLayoutInfo {
@@ -175,6 +178,83 @@ function measureChildren(container: HTMLElement, prefix: string): MeasuredElUnit
     }
     return { id, kind: "block", height: marginBox(el), el };
   });
+}
+
+function overlongEntries(units: MeasuredElUnit[], capacity: number) {
+  const candidates: Array<{ row: HTMLElement; points: Element[]; available: number }> = [];
+  function visit(list: MeasuredElUnit[], budget: number) {
+    for (const unit of list) {
+      for (const column of unit.columns ?? []) visit(column, budget - (unit.synchronizeColumns ? 3 : 0));
+      const header = unit.headerHeight ?? 0;
+      for (const entry of unit.entries ?? []) {
+        if (entry.height + header <= budget) continue;
+        const points = consecutivePaperPoints(entry.el);
+        if (!points.length) continue;
+        candidates.push({ row: entry.el, points, available: budget - header });
+      }
+    }
+  }
+  visit(units, capacity);
+  return candidates;
+}
+
+function measureContinuations(article: HTMLElement, units: MeasuredElUnit[], capacity: number) {
+  if (!overlongEntries(units, capacity).length) return null;
+  // Only the disposable tree is split. React still owns the original template.
+  const copy = article.cloneNode(true) as HTMLElement;
+  const previousDisplay = article.style.display;
+  article.style.display = "none";
+  article.after(copy);
+  try {
+    let hasContinuations = false;
+    for (const { row, points, available } of overlongEntries(measureChildren(copy, "u"), capacity)) {
+      const listStyle = getComputedStyle(row.parentElement!);
+      const grid = listStyle.display.includes("grid");
+      const rowGap = parseFloat(listStyle.rowGap || listStyle.gap) || 0;
+      // A last row acquires inter-entry spacing once it has a continuation.
+      const spacer = !grid && !row.nextElementSibling ? row.cloneNode(false) as HTMLElement : null;
+      if (spacer) row.after(spacer);
+      const following = row.nextElementSibling;
+      const measure = (slice: HTMLElement) => {
+        if (grid) return marginBox(slice) + rowGap;
+        const box = slice.getBoundingClientRect();
+        return Math.max(box.height, following!.getBoundingClientRect().top - box.top);
+      };
+      const slices = splitPaperEntry(row, points, available, measure);
+      spacer?.remove();
+      if (!slices.length) continue;
+      row.replaceWith(...slices);
+      hasContinuations = true;
+    }
+    return hasContinuations ? { article: copy, units: measureChildren(copy, "u") } : null;
+  } finally {
+    copy.remove();
+    article.style.display = previousDisplay;
+  }
+}
+
+function entryContinuationIssues(sheets: HTMLElement[]): PaperLayoutIssue[] {
+  const startPages = new Map<string, number>();
+  const issues = new Map<string, PaperLayoutIssue>();
+  sheets.forEach((sheet, index) => {
+    const page = index + 1;
+    for (const fragment of sheet.querySelectorAll<HTMLElement>("[data-paper-entry-fragment]")) {
+      const location = readPaperLocation(fragment);
+      if (!location?.itemId) continue;
+      const key = entryLocationKey(location.sectionId, location.itemId);
+      const first = startPages.get(key);
+      if (first === undefined) startPages.set(key, page);
+      else if (page > first && fragment.dataset.paperEntryFragment === "continued" && !issues.has(key)) issues.set(key, {
+        type: "split-item",
+        severity: "warning",
+        fieldPath: "/" + key,
+        message: "此条目按完整要点续到下一页",
+        page,
+        location,
+      });
+    }
+  });
+  return [...issues.values()];
 }
 
 /**
@@ -372,7 +452,7 @@ export function PaginatedPaper({
     }
     try {
       measureHost.style.display = "";
-      const article = measureHost.firstElementChild as HTMLElement | null;
+      let article = measureHost.firstElementChild as HTMLElement | null;
       sheetsHost.replaceChildren();
       if (!article) {
         setError("模板渲染失败：未找到内容根节点。");
@@ -380,7 +460,7 @@ export function PaginatedPaper({
         return;
       }
 
-      const units = measureChildren(article, "u");
+      let units = measureChildren(article, "u");
       // 可写容量 = 纸张高度 − 上下页边距（与可见纸张同一 mm 口径）。
       // 不能用 measureHost.clientHeight：它包含页边距，会高估约 2×padV，把内容
       // 排到纸张下缘之外再被 overflow:hidden 裁切（A01 根因）。
@@ -410,6 +490,11 @@ export function PaginatedPaper({
         return;
       }
       if (capacity <= 0) throw new Error("纸张版心高度为 0");
+      const continued = measureContinuations(article, units, capacity);
+      if (continued) {
+        article = continued.article;
+        units = continued.units;
+      }
 
       // 纯函数分配（把 DOM 引用剥离成可测的高度模型）
       const toCore = (u: MeasuredElUnit): Parameters<typeof paginate>[0][number] => ({
@@ -557,6 +642,7 @@ export function PaginatedPaper({
         const page = matchingPages.find(value => value >= issue.page) ?? matchingPages[0] ?? issue.page;
         return { ...issue, page, ...(location ? { location } : {}) };
       });
+      locatedIssues.push(...entryContinuationIssues(sheets));
       sheets.forEach((sheet, index) => {
         const inner = sheet.querySelector("article") ?? sheet;
         const innerTop = inner.getBoundingClientRect().top;

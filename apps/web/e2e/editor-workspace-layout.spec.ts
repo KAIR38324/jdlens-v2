@@ -785,6 +785,108 @@ test("proof locates the blocking entry on a later page and reads the actual down
   await expect(page).toHaveURL(/\/edit$/);
 });
 
+for (const sample of [
+  { template: "inkline-ats", paper: "A4", viewport: { width: 1440, height: 900 }, touch: false, last: false },
+  { template: "arch-blueprint", paper: "Letter", viewport: { width: 390, height: 844 }, touch: true, last: true },
+  { template: "designer-portfolio-clay", paper: "A4", viewport: { width: 1440, height: 900 }, touch: false, last: false },
+] as const) {
+  test.describe(`one long entry on ${sample.paper} with ${sample.template}`, () => {
+    test.use({ viewport: sample.viewport, hasTouch: sample.touch, isMobile: sample.touch });
+
+    test("can be read and downloaded in order while staying one editable entry", async ({ page }, info) => {
+      test.setTimeout(120_000);
+      const entryId = "50800000-0000-4000-8000-000000000121";
+      const nearbyId = "50800000-0000-4000-8000-000000000122";
+      const portfolio = sample.template === "designer-portfolio-clay";
+      const markers = Array.from({ length: 64 }, (_, index) => "PROJPOINT" + String(index + 1).padStart(2, "0"));
+      const bullets = markers.map((marker, index) =>
+        marker + " 记录数据平台的需求、负责人和阶段结果，核对交付口径与变更影响，保留可重复验证的操作和真实证据。"
+          + " Confirmed the rollout and documented verification results."
+          + (portfolio && index === markers.length - 1 ? " 核验用时减少 15 分钟。" : ""),
+      );
+      const master = await seed(page, 2, draft => {
+        draft.presentation.templateId = sample.template;
+        draft.presentation.paper = sample.paper;
+        draft.presentation.appearance = { density: "standard", fontSize: 14, margin: 16 };
+        const entry = { ...draft.content.work[0]!, itemId: entryId, title: "长项目 LONGPROJECTTITLE", subtitle: "交付支持", bullets, keywords: ["PROJECTENDTAG"] };
+        const nearby = { ...draft.content.work[0]!, itemId: nearbyId, title: "相邻项目 PROJECTAFTER", bullets: ["核对项目关闭与资料归档。"] };
+        draft.content.projects = sample.last ? [nearby, entry] : [entry, nearby];
+      });
+      if (sample.touch) await page.getByRole("button", { name: "预览", exact: true }).tap();
+      const paper = page.getByRole("region", { name: "实时预览滚动区" }).locator(".pp-sheets");
+      const entry = paper.locator('[data-paper-entry="' + entryId + '"]');
+      const before = await paper.evaluate((sheets, id) => ({
+        pages: sheets.querySelectorAll(".resume-page").length,
+        entrySlices: sheets.querySelectorAll('[data-paper-entry="' + id + '"]').length,
+      }), entryId);
+      await writeFile(info.outputPath("long-entry-first-observation.json"), JSON.stringify(before, null, 2));
+      await expect.poll(() => entry.count()).toBeGreaterThan(1);
+      const paperText = (await paper.textContent())!;
+      expect(paperText.match(/PROJPOINT\d{2}/g)).toEqual(markers);
+      expect(paperText.match(/LONGPROJECTTITLE/g)).toHaveLength(1);
+      const paperSlices = await entry.evaluateAll(slices =>
+        slices.map(slice => ({
+          page: Number(slice.closest<HTMLElement>(".resume-page")?.dataset.page),
+          markers: slice.textContent?.match(/PROJPOINT\d{2}/g) ?? [],
+        })),
+      );
+      const pages = paperSlices.map(slice => slice.page);
+      expect(new Set(pages).size).toBeGreaterThan(1);
+      await expect(paper).toContainText("相邻项目 PROJECTAFTER");
+      if (portfolio) {
+        const leftOffsets = await entry.evaluateAll(slices => slices.map(slice =>
+          slice.querySelector("[data-paper-point]")!.getBoundingClientRect().left - slice.getBoundingClientRect().left,
+        ));
+        for (const offset of leftOffsets.slice(1)) expect(Math.abs(offset - leftOffsets[0]!)).toBeLessThan(1);
+        await expect(entry.last().locator("[data-portfolio-result] strong")).toHaveText("15");
+      }
+
+      const continuation = entry.last().getByText(new RegExp(markers.at(-1)!));
+      await continuation.scrollIntoViewIfNeeded();
+      if (sample.touch) {
+        await continuation.tap();
+        await page.getByRole("button", { name: "编辑纸面所选：长项目 LONGPROJECTTITLE" }).tap();
+      } else {
+        await continuation.click();
+      }
+      const edit = page.locator('[data-editor-entry="' + entryId + '"]');
+      await expect(edit).toHaveCount(1);
+      await expect(edit.getByRole("textbox", { name: "要点（每行一条）" })).toHaveValue(bullets.join("\n"));
+      await expect(edit.locator("input").first()).toBeFocused();
+      const back = page.getByRole("button", { name: sample.touch ? "返回纸面" : "返回全部内容" });
+      if (sample.touch) await back.tap();
+      else await back.click();
+      await expect(continuation).toBeInViewport();
+      await page.screenshot({ path: info.outputPath("later-entry-slice.png") });
+
+      await page.getByRole("button", { name: "打开导出校样" }).click();
+      const proof = page.getByRole("complementary", { name: "导出校样" });
+      const nextPage = pages.find(number => number !== pages[0])!;
+      const warning = proof.getByRole("listitem").filter({ hasText: "此条目按完整要点续到下一页" });
+      await expect(warning.getByText(`第 ${nextPage} 页`)).toBeVisible();
+      await warning.getByRole("button", { name: "定位到纸面" }).click();
+      await expect(paper.locator(`[data-page="${nextPage}"] [data-paper-entry="${entryId}"][data-paper-proof]`)).toBeAttached();
+      await expect(proof.getByRole("button", { name: "读取 PDF 文字" })).toBeEnabled();
+      await proof.getByRole("button", { name: "读取 PDF 文字" }).click();
+      const reading = proof.getByRole("region", { name: "已生成的 PDF 文字" });
+      await expect(reading).toContainText(markers.at(-1)!);
+      const proofText = (await reading.locator("pre").allTextContents()).join("\n");
+      const file = await exportPdf(page, info, "long-project-" + sample.paper);
+      const text = pdfText(file);
+      expect(text).toBe(proofText);
+      expect(text.match(/PROJPOINT\d{2}/g)).toEqual(markers);
+      expect(text.indexOf("PROJECTENDTAG")).toBeGreaterThan(text.indexOf(markers.at(-1)!));
+      expect(text).toContain("PROJECTAFTER");
+      if (sample.last) expect(text.indexOf("PROJECTAFTER")).toBeLessThan(text.indexOf(markers[0]!));
+      if (portfolio) expect(text).toMatch(/15\s*分钟/);
+      await page.reload();
+      const after = (await rows<Resume>(page, "resumes"))[0]!;
+      expect(after.content.projects).toEqual(master.content.projects);
+      await writeFile(info.outputPath("long-entry-pagination.json"), JSON.stringify({ template: sample.template, paper: sample.paper, pages, markers, paperSlices }, null, 2));
+    });
+  });
+}
+
 test("splitter clamps both pointer directions and clears cancel, blur and navigation capture", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 }); await seed(page, 2);
   const splitter = page.getByRole("separator", { name: "编辑与预览分栏" });

@@ -226,9 +226,9 @@ test.describe("M3 F05：浏览器端 PDF 导出与版式门禁", () => {
     await seedResume(page, { email: null, phone: null });
     await page.goto(`/app/resumes/${RESUME_ID}/preview`);
     await page.getByRole("button", { name: "导出 PDF" }).click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog.getByRole("alert")).toContainText("布局检查发现 1 项提示");
-    await expect(dialog.getByRole("alert")).toContainText("缺少邮箱和电话");
+    const dialog = page.getByRole("dialog", { name: "导出 PDF" });
+    await expect(dialog.getByText("布局检查发现 1 项提示", { exact: true })).toBeVisible();
+    await expect(dialog.getByRole("listitem").filter({ hasText: "缺少邮箱和电话" })).toBeVisible();
     const bytes = await (async () => {
       const downloadPromise = page.waitForEvent("download", { timeout: 30000 });
       await dialog.getByRole("button", { name: "已知晓，继续导出" }).click();

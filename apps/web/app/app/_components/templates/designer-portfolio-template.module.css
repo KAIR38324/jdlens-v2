@@ -82,6 +82,7 @@
 .date { color: var(--secondary); font-size: 0.9em; font-variant-numeric: tabular-nums; }
 .caseIdentity .date { margin-top: 0.16em; }
 .caseBody { font-size: 1.06em; }
+[data-paper-entry-fragment="continued"] .caseBody { grid-column: 2; }
 .caseBody > p + p { margin-top: 0.6em; color: var(--secondary); }
 .caseBody .result { margin-top: 0.62em; color: var(--secondary); font-size: 0.94em; }
 .result strong { color: var(--accent); font-size: 1.72em; font-variant-numeric: tabular-nums; font-weight: 700; line-height: 1.14; }

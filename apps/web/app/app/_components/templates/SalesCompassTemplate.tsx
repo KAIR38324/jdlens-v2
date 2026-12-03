@@ -151,7 +151,7 @@ export function SalesCompassTemplate({ model }: { model: RenderModel }) {
                   {entry.bullets.length > 0 ? (
                     <ul className="mt-[0.28em] space-y-[0.14em]">
                       {entry.bullets.map((bullet, index) => (
-                        <li key={index} className="flex gap-[0.5em] text-[0.8em]">
+                        <li key={index} data-paper-point="" className="flex gap-[0.5em] text-[0.8em]">
                           <span aria-hidden="true" className="shrink-0 text-[#5d6570]">
                             •
                           </span>

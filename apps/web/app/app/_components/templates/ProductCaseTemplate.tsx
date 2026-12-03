@@ -160,7 +160,7 @@ function ProductCard({ entry }: { entry: RenderEntry }) {
       {entry.bullets.length > 0 ? (
         <ul className="mt-[0.3em] space-y-[0.14em]">
           {entry.bullets.map((bullet, index) => (
-            <li key={index} className="flex gap-[0.45em] text-[0.7em] leading-relaxed text-[#3c434e]">
+            <li key={index} data-paper-point="" className="flex gap-[0.45em] text-[0.7em] leading-relaxed text-[#3c434e]">
               <span aria-hidden="true" className="shrink-0 text-[#5d6570]">
                 •
               </span>

@@ -153,7 +153,7 @@ export function BulletList({
   return (
     <ul className={`mt-[0.28em] space-y-[0.14em] ${className}`}>
       {entry.bullets.map((bullet, index) => (
-        <li key={index} className={`flex gap-[0.5em] ${itemClassName}`} style={{ fontSize: size }}>
+        <li key={index} data-paper-point="" className={`flex gap-[0.5em] ${itemClassName}`} style={{ fontSize: size }}>
           <span aria-hidden="true" className="shrink-0" style={{ color: MUTED }}>
             {marker}
           </span>

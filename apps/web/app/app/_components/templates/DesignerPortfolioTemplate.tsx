@@ -46,9 +46,9 @@ function DesignerCase({ entry }: { entry: RenderEntry }) {
         {entry.dateRange && <p className={styles.date}>{entry.dateRange}</p>}
       </div>
       <div className={styles.caseBody}>
-        {paragraphs.map((line, index) => <p key={index}>{line}</p>)}
+        {paragraphs.map((line, index) => <p key={index} data-paper-point="">{line}</p>)}
         {figure && finalLine && (
-          <p className={styles.result} data-portfolio-result="true">
+          <p className={styles.result} data-portfolio-result="true" data-paper-point="">
             {finalLine.slice(0, figure.index)}
             <strong>{figure[1]}</strong><span className={styles.resultUnit}>{figure[2]}</span>
             {finalLine.slice(figure.index + figure[0].length)}
@@ -77,7 +77,7 @@ function DetailSection({ section }: { section: RenderSection }) {
               {entry.dateRange && <span className={styles.date}>{entry.dateRange}</span>}
             </div>
           )}
-          {entry.bullets.map((line, index) => <p className={styles.detailLine} key={index}>{line}</p>)}
+          {entry.bullets.map((line, index) => <p className={styles.detailLine} key={index} data-paper-point="">{line}</p>)}
           {entry.keywords.length > 0 && <p className={styles.keywords}>{entry.keywords.join(" · ")}</p>}
         </>
       )}

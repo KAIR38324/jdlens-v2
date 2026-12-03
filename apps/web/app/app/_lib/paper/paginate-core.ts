@@ -2,7 +2,7 @@
  * RS1 纸张分页核心（纯函数，可确定性测试）。
  *
  * 把「测量得到的块高度序列」分配进固定容量的页面序列，保证：
- * - 字段/条目不丢失、不裁切；条目整体跨页移动（li 不可拆断）；
+ * - 测量单元整体跨页移动。DOM 层可先将超页条目按完整要点拆成续片；
  * - 栏目标题绝不孤立于页尾（标题后至少跟一条目，跨页时补「续」标题）；
  * - 单条目超过一页容量时单独成页并上报 blocking 溢出（不裁切，由编辑器拆分）；
  * - 首条单独可容、但标题+首条超过单页容量时：标题单独留在本页、首条在下一页
@@ -57,7 +57,7 @@ export interface MeasuredUnit {
   height: number;
   /** kind=section：标题部分高度。 */
   headerHeight?: number;
-  /** kind=section：条目序列（不可拆断）。 */
+  /** kind=section：已经测量的条目及续片，每个单元整体放置。 */
   entries?: MeasuredEntry[];
   /** kind=columns：每列的单元序列（嵌套 section/block，不允许再嵌 columns）。 */
   columns?: MeasuredUnit[][];
