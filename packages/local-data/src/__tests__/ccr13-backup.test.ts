@@ -113,7 +113,12 @@ describe("CCR13 backup closed sets and restoration", () => {
     const name = uniqueDbName("ccr13-restore-fault"); const target = gateway(name); await world(target); const before = await target.exportEntities();
     const db = new BusinessDatabase({ name }); await db.open(); const tables = ["taskStates", "searchDocuments", "meta"] as const; const rows = Object.fromEntries(await Promise.all(tables.map(async key => [key, await db.table(key).toArray()])));
     const incoming = structuredClone(before); incoming.customResumes[0]!.name = "incoming";
-    const approval = { collection: "customResumes" as const, entityId: before.customResumes[0]!.meta.id, existingRevision: 1, incomingRevision: 1, resolution: "use-incoming" as const };
+    const approval = {
+      collection: "customResumes" as const, entityId: before.customResumes[0]!.meta.id,
+      existingRevision: 1, incomingRevision: 1, resolution: "use-incoming" as const,
+      existingFingerprint: await sha256Hex(canonicalStringify(before.customResumes[0])),
+      incomingFingerprint: await sha256Hex(canonicalStringify(incoming.customResumes[0])),
+    };
     await expect(target.restoreEntities(incoming, { mode, approvedConflicts: mode === "merge" ? [approval] : [], hooks: { beforeCommit: () => { throw new DOMException("restore quota", "QuotaExceededError"); } } })).rejects.toThrow("restore quota");
     expect(await target.exportEntities()).toEqual(before); for (const key of tables) expect(await db.table(key).toArray()).toEqual(rows[key]); db.close();
   });

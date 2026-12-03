@@ -54,6 +54,7 @@ import {
   type ResumeFileDependencyAction,
   type ResumeFileImportPlan,
 } from "../resume-file.js";
+import { sha256Hex } from "../sha256.js";
 import type {
   ApprovedConflict,
   CollectionEntityMap,
@@ -315,8 +316,7 @@ function abortAssemblySaves(db: string, taskId?: string): void {
   }
 }
 async function snapshotHash(value: unknown): Promise<string> {
-  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonicalStringify(value)));
-  return [...new Uint8Array(hash)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+  return sha256Hex(canonicalStringify(value));
 }
 
 /**
@@ -1768,17 +1768,13 @@ export class BusinessGateway {
               const approval = approved.find(
                 (a) => a.collection === key && a.entityId === entity.meta.id,
               );
-              // Identical content is not a conflict: skip. A matching
-              // approval still counts as consumed so it does not trip the
-              // plan-expiry check below.
-              if (canonicalStringify(fromRow(existing as AnyRow)) === canonicalStringify(entity)) {
-                if (approval) consumed.add(approval);
+              const existingBody = canonicalStringify(fromRow(existing as AnyRow));
+              const incomingBody = canonicalStringify(entity);
+              // A conflict that disappears leaves its old approval unused.
+              if (existingBody === incomingBody) {
                 report.skipped += 1;
                 continue;
               }
-              // Real conflict: the approval must exist and name the EXACT
-              // revision pair the user confirmed. Anything else means the
-              // world moved after confirmation — abort the transaction.
               if (
                 !approval ||
                 consumed.has(approval) ||
@@ -1788,6 +1784,14 @@ export class BusinessGateway {
                 throw new RestorePlanExpiredError([
                   `${key}/${entity.meta.id}：冲突已变化（本地 revision ${(existing as AnyRow).revision}，备份 revision ${entity.meta.revision}），无匹配的恢复决议`,
                 ]);
+              }
+              // Keep the IDB transaction open while Web Crypto runs. Check the
+              // exact two rows again here, after the external inspection.
+              const [existingFingerprint, incomingFingerprint] = await Dexie.waitFor(Promise.all([
+                sha256Hex(existingBody), sha256Hex(incomingBody),
+              ]));
+              if (existingFingerprint !== approval.existingFingerprint || incomingFingerprint !== approval.incomingFingerprint) {
+                throw new RestorePlanExpiredError([`${key}/${entity.meta.id}：记录内容在确认后变化，请重新检查`]);
               }
               consumed.add(approval);
               if (approval.resolution === "keep-existing") {

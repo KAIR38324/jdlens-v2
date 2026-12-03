@@ -252,15 +252,9 @@ export function BackupPanel() {
     }
     setRestoring(true);
     try {
-      // Bind every merge decision to the EXACT conflict seen at inspection
-      // time (collection + entityId + both revisions); if the world moved
-      // after confirmation, restore aborts with RestorePlanExpiredError
-      // before any write (F-R3-B01).
+      // Keep the entity fingerprints from the inspection the user saw.
       const approvedConflicts: ApprovedConflict[] = current.inspection.conflicts.map((conflict) => ({
-        collection: conflict.collection,
-        entityId: conflict.entityId,
-        existingRevision: conflict.existingRevision,
-        incomingRevision: conflict.incomingRevision,
+        ...conflict,
         resolution: resolutions[conflict.collection]!,
       }));
       const result = await restoreBackupZip(getBusinessGateway(), current.bytes, {

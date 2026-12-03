@@ -168,6 +168,42 @@ test("if another tab removes the compared resume, retain the draft and open its 
   expect(copy?.meta.id).not.toBe(original.meta.id);
 });
 
+test("a backup merge must refresh after another tab restores different text at the same revision", async ({ page, context }) => {
+  const original = mixedMaster();
+  const backup = structuredClone(original);
+  backup.content.basics.summary = "准备合并的备份正文";
+  const replacement = structuredClone(original);
+  replacement.content.basics.summary = "另一个窗口恢复的最新正文";
+  const first = await packBackupPackage({ ...emptyEntityCollection(), resumes: [backup] }, { appVersion: "test" });
+  const second = await packBackupPackage({ ...emptyEntityCollection(), resumes: [replacement] }, { appVersion: "test" });
+
+  await seedMaster(page, original);
+  await inspect(page, first.bytes, true);
+  const useBackup = page.getByRole("radio", { name: "使用备份版本", exact: true });
+  await useBackup.check();
+  const begin = page.getByRole("button", { name: "确认恢复", exact: true });
+  await begin.click();
+  const confirm = page.getByRole("dialog", { name: "确认恢复备份" });
+  await expect(confirm).toBeVisible();
+
+  const other = await context.newPage();
+  await inspect(other, second.bytes, true);
+  await restore(other, "replace");
+  await expect(other.getByText("恢复报告", { exact: true })).toBeVisible();
+  await page.bringToFront();
+  await confirm.getByRole("button", { name: "开始恢复", exact: true }).click();
+  await expect(page.getByText(/冲突计划已过期/)).toBeVisible();
+  await expect(useBackup).not.toBeChecked();
+  await expect(begin).toBeDisabled();
+  expect((await rows<Resume>(other, "resumes"))[0]).toMatchObject({ ...replacement });
+
+  await useBackup.check();
+  await begin.click();
+  await confirm.getByRole("button", { name: "开始恢复", exact: true }).click();
+  await expect(page.getByText("恢复报告", { exact: true })).toBeVisible();
+  expect((await rows<Resume>(other, "resumes"))[0]).toMatchObject({ ...backup });
+});
+
 test.describe("touch restore conflict", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 

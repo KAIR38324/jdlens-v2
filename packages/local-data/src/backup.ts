@@ -34,7 +34,10 @@ import {
   type BackupBudgets,
 } from "./backup-archive.js";
 import { RestorePlanExpiredError, type BusinessGateway } from "./gateways/business.js";
+import { sha256Hex } from "./sha256.js";
 import type { ApprovedConflict, RestoreWriteReport } from "./types.js";
+
+export { sha256Hex } from "./sha256.js";
 
 export const BACKUP_MANIFEST_PATH = "manifest.json";
 
@@ -49,13 +52,6 @@ export function backupEntityPath(collection: EntityCollectionKey): string {
  */
 export function backupFileHashKey(collection: EntityCollectionKey): string {
   return `fileSha256.${collection}`;
-}
-
-/** SHA-256 hex digest (Web Crypto; available in browsers and Node >= 20). */
-export async function sha256Hex(data: string | Uint8Array): Promise<string> {
-  const bytes = typeof data === "string" ? strToU8(data) : data;
-  const digest = await crypto.subtle.digest("SHA-256", bytes as Uint8Array<ArrayBuffer>);
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 // ---------------------------------------------------------------------------
@@ -131,11 +127,8 @@ export async function exportBackupZip(
 // Inspect (zero writes)
 // ---------------------------------------------------------------------------
 
-export interface BackupConflict {
-  collection: EntityCollectionKey;
-  entityId: string;
+export interface BackupConflict extends Omit<ApprovedConflict, "resolution" | "existingRevision"> {
   existingRevision: number;
-  incomingRevision: number;
 }
 
 export interface BackupInspection {
@@ -302,12 +295,17 @@ export async function planBackupConflicts(
         additions += 1;
         continue;
       }
-      if (canonicalStringify(existing) !== canonicalStringify(incoming)) {
+      const existingBody = canonicalStringify(existing);
+      const incomingBody = canonicalStringify(incoming);
+      if (existingBody !== incomingBody) {
+        const [existingFingerprint, incomingFingerprint] = await Promise.all([sha256Hex(existingBody), sha256Hex(incomingBody)]);
         conflicts.push({
           collection: key,
           entityId: incoming.meta.id,
           existingRevision: existing.meta.revision,
           incomingRevision: incoming.meta.revision,
+          existingFingerprint,
+          incomingFingerprint,
         });
       }
     }
@@ -357,9 +355,9 @@ export class BackupInspectionError extends Error {
 export interface RestoreOptions {
   mode: "merge" | "replace";
   /**
-   * Merge mode: the exact per-entity, per-revision conflict decisions the
-   * user confirmed from the inspection report (F-R3-B01). The recheck below
-   * requires an exact four-field set match against the CURRENT conflicts;
+   * Merge mode: the exact conflict decisions the user confirmed from the
+   * inspection report (F-R3-B01). The recheck below binds the current and
+   * incoming entity contents as well as their revision numbers;
    * any drift throws RestorePlanExpiredError before any write.
    */
   approvedConflicts?: ApprovedConflict[];
@@ -399,28 +397,28 @@ export async function restoreBackupZip(
   const manifest = inspection.manifest;
 
   if (options.mode === "merge") {
-    // Exact plan recheck (F-R3-B01): the approved decisions must match the
-    // CURRENT conflicts one-for-one on collection/entityId/existingRevision/
-    // incomingRevision — no missing approval, no leftover approval. Any
-    // difference means the world moved after the user confirmed; abort
-    // before any write.
+    // Recheck before opening a write transaction. A replacement restore can
+    // change the row while preserving both its revision and timestamp.
     const approved = options.approvedConflicts ?? [];
     const differences: string[] = [];
-    const conflictKey = (collection: EntityCollectionKey, entityId: string, existingRevision: number | null, incomingRevision: number) =>
-      `${collection}${entityId}${existingRevision ?? "null"}${incomingRevision}`;
-    const approvedByKey = new Map(approved.map((a) => [conflictKey(a.collection, a.entityId, a.existingRevision, a.incomingRevision), a]));
+    const conflictKey = (conflict: Omit<ApprovedConflict, "resolution">) => [
+      conflict.collection, conflict.entityId, conflict.existingRevision, conflict.incomingRevision,
+      conflict.existingFingerprint, conflict.incomingFingerprint,
+    ].join("/");
+    const approvedKeys = new Set(approved.map(conflictKey));
+    if (approvedKeys.size !== approved.length) throw new RestorePlanExpiredError(["备份包含重复恢复决议"]);
     const currentKeys = new Set<string>();
     for (const conflict of inspection.conflicts) {
-      const key = conflictKey(conflict.collection, conflict.entityId, conflict.existingRevision, conflict.incomingRevision);
+      const key = conflictKey(conflict);
       currentKeys.add(key);
-      if (!approvedByKey.has(key)) {
+      if (!approvedKeys.has(key)) {
         differences.push(
-          `${conflict.collection}/${conflict.entityId}：当前冲突（本地 revision ${conflict.existingRevision}，备份 revision ${conflict.incomingRevision}）没有对应的恢复决议`,
+          `${conflict.collection}/${conflict.entityId}：当前内容与已确认的冲突不一致，请重新检查`,
         );
       }
     }
     for (const a of approved) {
-      if (!currentKeys.has(conflictKey(a.collection, a.entityId, a.existingRevision, a.incomingRevision))) {
+      if (!currentKeys.has(conflictKey(a))) {
         differences.push(`${a.collection}/${a.entityId}：恢复决议对应的冲突已不存在或已变化`);
       }
     }

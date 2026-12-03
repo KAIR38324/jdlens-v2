@@ -145,11 +145,9 @@ export type RestoreMode = "merge" | "replace";
 export type MergeResolution = "keep-existing" | "use-incoming";
 
 /**
- * Per-entity, per-revision approval for a merge conflict (F-R3-B01). The
- * decision is bound to the EXACT conflict the user saw at inspection time:
- * collection + entityId + the local and incoming revisions. If either side
- * moved after the decision was confirmed, the approval no longer matches and
- * the restore aborts instead of silently applying a stale decision.
+ * Approval for the exact local and incoming entity reviewed in a merge
+ * conflict. The fingerprints bind complete canonical entities even if another
+ * restore changes their contents while retaining the same revisions.
  */
 export interface ApprovedConflict {
   collection: EntityCollectionKey;
@@ -158,6 +156,8 @@ export interface ApprovedConflict {
   existingRevision: number | null;
   /** Revision of the incoming (backup) entity at decision time. */
   incomingRevision: number;
+  existingFingerprint: string;
+  incomingFingerprint: string;
   resolution: MergeResolution;
 }
 
@@ -165,7 +165,7 @@ export interface RestorePlan {
   mode: RestoreMode;
   /**
    * Merge mode: one approval per conflicting entity, bound to the exact
-   * revision pair seen at inspection time. Missing, stale or leftover
+   * entity pair seen at inspection time. Missing, stale or leftover
    * approvals abort the restore with RestorePlanExpiredError before any
    * write persists.
    */

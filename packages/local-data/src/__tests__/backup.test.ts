@@ -482,6 +482,33 @@ describe("restoreBackupZip 逐实体逐 revision 审批（F-R3-B01）", () => {
     expect(await target.count("resumes")).toBe(0);
   });
 
+  it.each(["before-recheck", "before-transaction"] as const)("同修订号与时间的正文替换使决议过期 (%s)", async timing => {
+    const source = makeGateway();
+    await source.create("resumes", makeResume({ name: "备份里的另一份母版" }));
+    const created = await source.create("resumes", makeResume({ name: "待合并的备份版" }));
+    if (created.status !== "created") throw new Error("expected created");
+    const { bytes } = await exportFrom(source);
+    const target = makeGateway();
+    await target.create("resumes", { ...created.entity, name: "已检查的本地版" });
+    const approvedConflicts = await approveAllConflicts(target, bytes, "use-incoming");
+    expect(approvedConflicts).toHaveLength(1);
+    const late = await target.exportEntities();
+    late.resumes[0]!.content.basics.summary = "另一窗口刚从备份还原的正文";
+    const replaceLocal = () => target.restoreEntities(late, { mode: "replace" });
+    if (timing === "before-recheck") await replaceLocal();
+    const inspector = timing === "before-transaction" ? async (file: Uint8Array, options: { gateway?: BusinessGateway }) => {
+      const inspection = await inspectBackupZip(file, options);
+      await replaceLocal();
+      return inspection;
+    } : undefined;
+
+    await expect(restoreBackupZip(target, bytes, { mode: "merge", approvedConflicts, inspector })).rejects.toThrow(RestorePlanExpiredError);
+    expect(await target.exportEntities()).toEqual(late);
+    const fresh = await approveAllConflicts(target, bytes, "use-incoming");
+    await restoreBackupZip(target, bytes, { mode: "merge", approvedConflicts: fresh });
+    expect(await target.exportEntities()).toEqual(await source.exportEntities());
+  });
+
   it("重检与写入事务之间的竞态：事务内复核 abort，零写入、零成功广播", async () => {
     const source = makeGateway();
     const created = await source.create("resumes", makeResume({ name: "备份版本" }));
