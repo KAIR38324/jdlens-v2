@@ -36,6 +36,8 @@
 
 真实 Chromium 原型注入一次索引约束错误，已执行的历史和资产写入一起回退。成功恢复后，重开库仍可查看恢复前的 Letter 稿，当前稿为 A4，新 revision、派生来源和索引均正确。迁移另外通过 12 项原生 IndexedDB 检查，包括用实际 V2 网关模拟旧客户端写入和清空、目的库写入失败、源库清理失败、切换中断后的重开，以及补做未完成的跨库清空。原型采用隔离资料和虚构记录。安装版与新版用户界面仍需正式验收。 [恢复事务](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/native-proposal-proof.json>) · [隔离迁移与清空](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/native-generation-cutover.json>)
 
+三个同源 Chromium 窗口验证迁移期间以 Web Locks 协调新版访问。另一个窗口在迁移锁内无法进入，持锁窗口关闭后锁释放。只完成准备时，重新进入仍使用原资料库。激活指针提交后关闭窗口，重新进入可接续新版资料库。正式实现要在这些路径上核对所有读写入口和中断后的提示。 [跨窗口验证](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/native-cross-window-guard.json>)
+
 用已解包的 `2.0.0-alpha.2` Web 生产资源运行实际资料库和数据中心，核对了原运行清单中的 `server.js` 和 `BUILD_ID` 哈希。旧界面导出的 2.1 ZIP 可恢复母版和自定义稿。选取候选 2.2 ZIP 时界面拒绝读入，点「查看无效原因」会看到版本提示，恢复控件不可用。新版隔离库中的历史在旧版恢复后仍存在。直接打开已腾空的旧库时，旧界面显示空资料库。迁移确认和降级说明应交代这一行为。本次验证覆盖随安装包交付的 Web 资源，原生 Electron 安装、运行和实际配置文件迁移仍待验收。 [旧版界面验证](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/alpha2-rollback-ui-proof.json>)
 
 1. 使用虚构母版、定向稿和自定义稿在桌面及触控视口命名、比较、恢复，再找回恢复前的稿件。检查键盘焦点、不同纸型、超长续页、已隐藏内容、实际 PDF 文本和恢复后的继续编辑。

@@ -96,6 +96,8 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 **命名版与恢复前版本随整库备份迁移，已获产品批准。** 当前进入精确 CCR 评审。候选 ZIP 与两份 Schema 通过 19 项格式验证。真实 Chromium 验证恢复前留档和事务回退，隔离迁移、旧网关重开、新旧资料避免串写、中断继续和清空另有 12 项原生数据库验证。已解包的 `2.0.0-alpha.2` Web 资源通过旧界面实测，直接重开时只看到旧资料库，可拒收新版 ZIP 并用原 2.1 ZIP 恢复母版和自定义稿。正式启用依赖回退方案确认、实际 Electron 环境和跨窗口协调。候选证据在 Git 外，冻结契约继续使用当前基线。 [命名历史契约草案与证据](RESUME-VERSION-HISTORY-CCR-DRAFT.md)
 
+跨窗口原型在三个同源 Chromium 窗口验证了迁移期间阻止并行访问。持锁窗口关闭后，后续窗口按持久化的准备或激活状态继续。实际应用的库访问门禁仍需实现和验收。 [跨窗口验证](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/native-cross-window-guard.json>)
+
 22 项中 17 项通过、2 项部分通过、1 项进入契约评审、2 项待产品裁决。六项最高优先级流程均通过，完整对齐目标继续进行。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
