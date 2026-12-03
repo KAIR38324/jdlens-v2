@@ -107,6 +107,7 @@ export interface PaginationResult {
 }
 
 const EPS = 2;
+const STALLED_LAYOUT = "条目高度异常，无法完成分页。";
 
 /** 入口：units=模板根 article 的顶层单元；capacityPx=版心高度（页高 − 上下页边距）。 */
 export function paginate(rootUnits: MeasuredUnit[], capacityPx: number): PaginationResult {
@@ -135,8 +136,7 @@ export function paginate(rootUnits: MeasuredUnit[], capacityPx: number): Paginat
   };
 
   const queue = rootUnits.slice();
-  let guard = 0;
-  while (queue.length && guard++ < 400) {
+  while (queue.length) {
     const unit = queue[0]!;
 
     /* —— 双栏单元：列嵌套流，首页共享本页剩余容量，续页整页 —— */
@@ -196,7 +196,8 @@ export function paginate(rootUnits: MeasuredUnit[], capacityPx: number): Paginat
         const fitIds: string[] = [];
         let take = header;
         for (const entry of unit.entries) {
-          if ((used[cur] ?? 0) + take + entry.height > capacityPx + EPS) break;
+          const fits = take + entry.height <= remaining + EPS;
+          if (!fits) break;
           take += entry.height;
           fitIds.push(entry.id);
         }
@@ -249,8 +250,9 @@ export function paginate(rootUnits: MeasuredUnit[], capacityPx: number): Paginat
         if (unit.entries.length === 0) queue.shift();
         continue;
       }
-      newPage();
-      continue;
+      // On an empty page a valid first entry either fits or reaches an
+      // overflow branch above. Another empty page cannot change the result.
+      throw new Error(STALLED_LAYOUT);
     }
 
     /* —— 纯块 / 空 section —— */
@@ -310,8 +312,7 @@ function distributeSequence(
   const cap = (idx: number) => capacities[Math.min(idx, capacities.length - 1)] as number;
 
   const queue = units.slice();
-  let guard = 0;
-  while (queue.length && guard++ < 400) {
+  while (queue.length) {
     const unit = queue[0]!;
     const capacity = cap(cur);
     const page = pages[cur]!;
@@ -331,7 +332,8 @@ function distributeSequence(
         const fitIds: string[] = [];
         let take = header;
         for (const entry of unit.entries) {
-          if ((used[cur] ?? 0) + take + entry.height > capacity + EPS) break;
+          const fits = take + entry.height <= remaining + EPS;
+          if (!fits) break;
           take += entry.height;
           fitIds.push(entry.id);
         }
@@ -390,10 +392,7 @@ function distributeSequence(
         if (unit.entries.length === 0) queue.shift();
         continue;
       }
-      pages.push([]);
-      used.push(0);
-      cur++;
-      continue;
+      throw new Error(STALLED_LAYOUT);
     }
 
     const remaining = capacity - (used[cur] ?? 0);

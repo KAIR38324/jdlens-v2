@@ -213,6 +213,35 @@ describe("paginate 双栏（列嵌套流）", () => {
   });
 });
 
+describe("paginate with many near-page-sized entries", () => {
+  it.each(["single column", "two columns"] as const)("places every entry in order in %s", (layout) => {
+    const main = [
+      section("work", 12, Array.from({ length: 90 }, () => 68)),
+      section("projects", 12, Array.from({ length: 90 }, () => 68)),
+      section("education", 12, Array.from({ length: 45 }, () => 68)),
+    ];
+    const expected = main.flatMap(unit => unit.entries!.map(entry => entry.id));
+    const header = block("basics", 15);
+    const sidebar = section("skills", 10, [30]);
+    const grid: MeasuredUnit = { id: "grid", kind: "columns", height: 0, columns: [main, [sidebar]] };
+    const result = paginate(layout === "single column" ? [header, ...main] : [header, grid], 100);
+
+    expect(result.issues).toEqual([]);
+    const entries = result.pages.flatMap(page => layout === "single column" ? page.cells : page.columns?.[0] ?? [])
+      .flatMap(cell => cell.entryIds);
+    expect(entries).toHaveLength(expected.length);
+    expect(entries).toEqual(expected);
+    expect(result.pageCount).toBe(expected.length);
+  });
+
+  it.each(["single column", "two columns"] as const)("reports a stalled layout in %s", (layout) => {
+    const work = section("work", 12, [Number.NaN]);
+    const grid: MeasuredUnit = { id: "grid", kind: "columns", height: 0, columns: [[work], []] };
+
+    expect(() => paginate([layout === "single column" ? work : grid], 100)).toThrow("条目高度异常，无法完成分页。");
+  });
+});
+
 describe("evaluateDensity 自动密度状态机", () => {
   it("死区内维持现状并清零候选", () => {
     const s = evaluateDensity(initialDensityState, AUTO_DENSITY.lowerFill + 0.05);
