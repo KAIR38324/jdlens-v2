@@ -62,7 +62,13 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 本轮整仓 `pnpm run check` 通过，Web 776 项。完整 Chromium 回归 60 项通过，其中 15 款定制简历模板各走过 A4 和 Letter 实际 PDF。最后一版构建复跑 27 个编辑、试穿、校样和下载场景，全部通过。 [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-editing/2026-12-03/root-check-final.log>) · [完整浏览器回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-editing/2026-12-03/browser.log>) · [最终构建复测](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-editing/2026-12-03/browser-final.log>)
 
-全量体验对齐目标保持进行中。接下来完善保存与纸面同步的反馈、样式与分页控制以及条目复制。命名历史、逐条显隐、局部格式、手工分页和可携带文件的持久化边界见[决策请求](RESUME-EDITOR-DECISION-REQUEST.md)。
+**本地保存、纸面状态和试穿分页已在本地主线验收。** `c8708b7` 将本地保存与纸面更新分别显示。暂停本地字体请求后，正文完成保存，PDF 对话框等待纸面就绪。恢复请求后纸面和实际下载的文件都包含最新正文。另一次普通姓名修改在 31 ms 反映到纸面，694 ms 完成本地保存。真实写入失败时会显示草稿仍在，重试后刷新保留输入。 [状态时间记录](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-state/2026-12-03/delivery-browser/editor-workspace-layout-lo-ee5c4-elayed-font-and-a-live-edit-chromium/paper-and-local-save.json>)
+
+样式栏按纸张与适页、字体与间距组织控件。字号支持 0.5 pt 步进，旧设置 14.25 pt 可继续显示与选择。纸面旁的说明可以展开查看模板参数及 ATS 提示。应用与试穿分别显示实际纸型和页数，续页起点可跳到生成纸面中的栏目或条目。长样例同时调整纸型、字号、行距和边距，实测从 A4 的 5 页变为试穿 Letter 的 13 页。手机浏览器触控模拟能完整显示所选第 2 页并同步页码。取消试穿零写入，恢复模板样式可预览、应用与撤销，旧样式元数据保留。 [桌面对照](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-state/2026-12-03/delivery-browser/editor-workspace-layout-st-84f9d-tarts-and-restores-defaults-chromium/style-paging-comparison.png>) · [手机续页](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-state/2026-12-03/delivery-browser/editor-workspace-layout-to-2eeaf-return-to-the-current-trial-chromium/mobile-style-continuation.png>)
+
+整仓 `pnpm run check` 通过，Web 776 项。浏览器扩展回归先通过 66 项，覆盖 22 款零写入试穿和 15 款的 30 份 A4/Letter 矢量 PDF。修正旧资产库按钮定位与保存失败提示后，交付构建复跑 10 个重点场景全部通过，含受控字体延迟、保存失败重试、跨标签冲突、取消离开、手机续页、校样和实际下载。 [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-state/2026-12-03/delivery-root.log>) · [扩展回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-state/2026-12-03/verified-browser.log>) · [交付构建复测](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-state/2026-12-03/delivery-browser.log>)
+
+全量体验对齐目标保持进行中。接下来继续条目复制、删除后撤销、长字段排版及编辑时的 JD 写作建议。命名历史、逐条显隐、局部格式、手工分页和可携带文件的持久化边界见[决策请求](RESUME-EDITOR-DECISION-REQUEST.md)。
 
 ## 已验证来源与证据
 
