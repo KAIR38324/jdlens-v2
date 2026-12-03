@@ -234,6 +234,8 @@ test("entry opened from the form restores its trigger and custom text survives i
   const master = await seed(page, 2);
   const section = master.content.customSections![0]!;
   const item = section.items[0]!;
+  await page.getByRole("group", { name: "简历内容编辑" })
+    .getByRole("button", { name: `恢复显示「${section.title}」模块`, exact: true }).click();
   const trigger = page.locator(`[data-editor-entry="${item.itemId}"]`).getByRole("button", { name: "单独编辑自定义条目第 1 条" });
   await trigger.scrollIntoViewIfNeeded();
   const editorBefore = (await coordinates(page)).editor;

@@ -13,6 +13,7 @@ import type {
   ResumeContent,
   ResumePresentation,
 } from "@jdlens/contract-client/generated";
+import { hiddenResumeSectionIds, orderedResumeSectionIds } from "./resume-sections.js";
 
 export interface LayoutOptions {
   /** Estimated text lines per page (content area, default margins). */
@@ -102,32 +103,16 @@ export function buildLayoutFlow(
   content: ResumeContent,
   presentation: ResumePresentation,
 ): FlowNode[] {
-  const hidden = new Set(presentation.hiddenSections);
+  const hidden = hiddenResumeSectionIds(content, presentation.hiddenSections);
   const nodes: FlowNode[] = [];
-  const seen = new Set<string>();
 
-  const pushSection = (sectionKey: string, title: string, entries: readonly Entry[]) => {
-    if (hidden.has(sectionKey) || entries.length === 0) return;
-    seen.add(sectionKey);
+  for (const sectionKey of orderedResumeSectionIds(content, presentation.sectionOrder)) {
+    if (hidden.has(sectionKey)) continue;
+    const builtIn = content[sectionKey as keyof ResumeContent];
+    const entries = Array.isArray(builtIn) ? builtIn as Entry[] : content.customSections?.find(section => section.sectionId === sectionKey)?.items;
+    if (!entries?.length) continue;
     nodes.push({ kind: "header", sectionKey, fieldPath: `/${sectionKey}`, lines: 1, unbreakable: false });
     nodes.push(...entryNodes(entries, sectionKey));
-    void title;
-  };
-
-  for (const key of presentation.sectionOrder) {
-    const builtIn = content[key as keyof ResumeContent];
-    if (Array.isArray(builtIn)) {
-      pushSection(key, SECTION_LABELS[key] ?? key, builtIn as Entry[]);
-      continue;
-    }
-    const custom = (content.customSections ?? []).find((section) => section.sectionId === key);
-    if (custom) pushSection(key, custom.title, custom.items);
-  }
-  // Sections missing from sectionOrder still render (defensive default).
-  for (const key of Object.keys(SECTION_LABELS)) {
-    if (seen.has(key)) continue;
-    const entries = content[key as keyof ResumeContent];
-    if (Array.isArray(entries)) pushSection(key, SECTION_LABELS[key] as string, entries as Entry[]);
   }
   return nodes;
 }

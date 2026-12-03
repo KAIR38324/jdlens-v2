@@ -10,6 +10,7 @@ import type {
   ResumeContent,
   ResumePresentation,
 } from "@jdlens/contract-client/generated";
+import { hiddenResumeSectionIds, orderedResumeSectionIds } from "@jdlens/domain";
 import { normalizeAppearance, type PaperAppearance } from "./appearance";
 
 export interface RenderEntry {
@@ -146,20 +147,8 @@ export function buildRenderModel(
   content: ResumeContent,
   presentation: Pick<ResumePresentation, "templateId" | "paper" | "sectionOrder" | "hiddenSections"> & Partial<Pick<ResumePresentation, "appearance">>,
 ): RenderModel {
-  const canonical = [
-    "work",
-    "projects",
-    "education",
-    "skills",
-    "certifications",
-    "awards",
-    "languages",
-    ...(content.customSections ?? []).map((section) => section.sectionId),
-  ];
-  const declared = presentation.sectionOrder.filter((id) => canonical.includes(id));
-  const missing = canonical.filter((id) => !declared.includes(id));
-  const ordered = [...declared, ...missing];
-  const hidden = new Set(presentation.hiddenSections);
+  const ordered = orderedResumeSectionIds(content, presentation.sectionOrder);
+  const hidden = hiddenResumeSectionIds(content, presentation.hiddenSections);
 
   const sections: RenderSection[] = [];
   for (const sectionId of ordered) {
@@ -183,7 +172,7 @@ export function buildRenderModel(
     headline: basics.headline ?? "",
     contact,
     ...(portfolio ? { portfolio } : {}),
-    summary: basics.summary,
+    summary: hidden.has("summary") ? "" : basics.summary,
     sections,
     targetRoles: content.targetRoles ?? [],
     facts: {

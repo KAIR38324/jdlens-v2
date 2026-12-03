@@ -5,7 +5,7 @@ import type { ResumeAssetData } from "../../../_lib/resume-asset";
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import { createPortal } from "react-dom";
 import type { LayoutIssue } from "@jdlens/contract-client/generated";
-import { createSetHiddenCommand } from "@jdlens/domain";
+import { createSetHiddenCommand, hiddenResumeSectionIds } from "@jdlens/domain";
 import { createSectionReorderCommand } from "../_lib/commands-ext";
 import type { EditorActions } from "./EntryListEditor";
 import { resolveEditorSections } from "../_lib/section-meta";
@@ -54,7 +54,7 @@ export function OutlinePanel({
   selectedSectionId,
 }: OutlinePanelProps) {
   const sections = resolveEditorSections(draft);
-  const hidden = new Set(draft.presentation.hiddenSections);
+  const hidden = hiddenResumeSectionIds(draft.content, draft.presentation.hiddenSections);
   const [drag, setDrag] = useState<OutlineDrag | null>(null);
   const [dropTarget, setDropTarget] = useState<OutlineDropTarget | null>(null);
   const [settledSectionId, setSettledSectionId] = useState<string | null>(null);
@@ -169,7 +169,7 @@ export function OutlinePanel({
         <OutlineStaticItem
           collapsed={collapsed}
           label="个人总结"
-          count={draft.content.basics.summary.trim() ? "已填写" : "待填写"}
+          count={hidden.has("summary") ? "已隐藏" : draft.content.basics.summary.trim() ? "已填写" : "待填写"}
           selected={selectedSectionId === "summary"}
           onClick={() => onLocate("summary")}
         />

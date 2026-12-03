@@ -1,6 +1,7 @@
 "use client";
 
 import type { ResumeAssetData } from "../../../_lib/resume-asset";
+import { createSetHiddenCommand } from "@jdlens/domain";
 
 import { inputClassName, Field } from "../../../../_components/Field";
 import { DraftField } from "./DraftField";
@@ -8,8 +9,9 @@ import type { EditorActions } from "./EntryListEditor";
 
 /** Basics module: identity, contact, summary and links. */
 export function BasicsEditor({ draft, actions }: { draft: ResumeAssetData; actions: EditorActions }) {
-  const { editField, commitField } = actions;
+  const { editField, commitField, runCommand } = actions;
   const basics = draft.content.basics;
+  const summaryHidden = draft.presentation.hiddenSections.includes("summary");
   const path = (field: string) => `/content/basics/${field}`;
   const links = basics.links ?? [];
 
@@ -23,7 +25,14 @@ export function BasicsEditor({ draft, actions }: { draft: ResumeAssetData; actio
         <DraftField label="电话" path={path("phone")} value={basics.phone ?? ""} onEdit={editField} onCommit={commitField} />
         <DraftField label="所在城市" path={path("location")} value={basics.location ?? ""} onEdit={editField} onCommit={commitField} />
       </div>
-      <DraftField label="个人总结" path={path("summary")} value={basics.summary} multiline onEdit={editField} onCommit={commitField} />
+      <div className="space-y-1">
+        <DraftField label="个人总结" description={summaryHidden ? "已从纸面和 PDF 隐藏，可继续编辑。" : undefined} path={path("summary")} value={basics.summary} multiline onEdit={editField} onCommit={commitField} />
+        <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
+          aria-label={`${summaryHidden ? "恢复显示" : "隐藏"}「个人总结」模块`}
+          onClick={() => runCommand(createSetHiddenCommand("summary", !summaryHidden, summaryHidden ? "恢复个人总结" : "隐藏个人总结"))}>
+          {summaryHidden ? "在纸面显示" : "从纸面隐藏"}
+        </button>
+      </div>
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">链接（主页、作品、GitHub…）</legend>

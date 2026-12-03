@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { Resume, ResumeAssemblyItemLocator, ResumeContent } from "@jdlens/contract-client/generated/current";
+import { hiddenResumeSectionIds } from "@jdlens/domain";
 import type { BusinessGateway, ProviderConfigMasked } from "@jdlens/local-data";
 import { AI_CONFIG_CHANGED_EVENT, getBusinessGateway } from "../../../_lib/runtime";
 import { ASSEMBLY_CATEGORIES, AssemblyRunner, locatorKey, visibleAssemblyItems, type AssemblyRunnerSnapshot } from "../_lib/assembly-runner";
@@ -153,14 +154,14 @@ export function AssemblyClient({ gateway: injected, taskId, sourceId, ai: inject
   if (fatal) return <main className="mx-auto max-w-5xl space-y-4 p-6"><h1 className="text-2xl font-semibold">组装自定义简历</h1><p role="alert">{fatal}</p><a href="/app/resumes">返回简历库</a></main>;
   if (!state) return <main className="p-6" aria-busy="true">正在载入组装草稿…</main>;
   const content = state.task.sourceContentSnapshot;
-  const hidden = new Set(state.task.sourcePresentationSnapshot?.hiddenSections ?? []);
+  const hidden = hiddenResumeSectionIds(content, state.task.sourcePresentationSnapshot?.hiddenSections ?? []);
   const chosen = new Set(selected.map(locatorKey));
   const saved = state.status === "saved";
   const generating = ["saving", "validating", "generating", "suggesting"].includes(state.status);
   const canAi = !saved && !!content && !!configRef.current?.hasApiKey && !!direction.functionCategory.trim() && !!direction.role.trim() && !partialDirty;
   const groups = content ? [
     ...ASSEMBLY_CATEGORIES.map(category => ({ id: category, title: label[category], items: (content[category] ?? []).map(item => ({ item, locator: { kind: "item" as const, category, itemId: item.itemId } })), hidden: hidden.has(category) })),
-    ...(content.customSections ?? []).map(section => ({ id: section.sectionId, title: section.title, items: section.items.map(item => ({ item, locator: { kind: "item" as const, category: "customSections" as const, sectionId: section.sectionId, itemId: item.itemId } })), hidden: hidden.has(section.sectionId) || hidden.has(`custom:${section.sectionId}`) || hidden.has("customSections") })),
+    ...(content.customSections ?? []).map(section => ({ id: section.sectionId, title: section.title, items: section.items.map(item => ({ item, locator: { kind: "item" as const, category: "customSections" as const, sectionId: section.sectionId, itemId: item.itemId } })), hidden: hidden.has(section.sectionId) })),
   ] : [];
   return <main className="mx-auto max-w-5xl space-y-6 p-6">
     <header className="flex flex-wrap items-center justify-between gap-3"><div><a href="/app/resumes" className="text-sm underline">返回简历库</a><h1 className="mt-2 font-display text-2xl font-semibold">组装自定义简历</h1><p className="text-sm text-ink-soft">从一份母版选择整条经历，按原文保存为独立版本。</p></div><button className="jd-btn jd-btn--primary" disabled={saved || generating || !content || !name.trim() || name.trim().length > 200 || selected.length === 0} onClick={() => { setPartialDirty(false); void runnerRef.current?.generateFacts(); }}>按原文生成并保存</button></header>

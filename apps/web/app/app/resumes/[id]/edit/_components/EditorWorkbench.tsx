@@ -5,7 +5,7 @@ import type { ResumeAsset, ResumeAssetData } from "../../../_lib/resume-asset";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type MouseEvent } from "react";
 import Link from "next/link";
 import type { LayoutIssue, ResumePresentation } from "@jdlens/contract-client/generated";
-import { analyzeLayout, createFieldUpdateCommand, summarizeLayoutIssues } from "@jdlens/domain";
+import { analyzeLayout, createFieldUpdateCommand, hiddenResumeSectionIds, summarizeLayoutIssues } from "@jdlens/domain";
 import type { RevisionConflict } from "@jdlens/local-data";
 import { atsRiskNotice, getTemplate, templateMetaLine } from "../../../../_lib/templates";
 import { buildRenderModel } from "../../../../_lib/render/model";
@@ -235,7 +235,7 @@ export function EditorWorkbench({
     ? draft.content[focusedSection.id as EntryArrayKey]
     : focusedSection?.custom?.items;
   const focusedIndex = focusedItems?.findIndex(item => item.itemId === entryFocus?.location.itemId) ?? -1;
-  const focusedLocation = focusedIndex >= 0 && focusedSection && !draft.presentation.hiddenSections.includes(focusedSection.id)
+  const focusedLocation = focusedIndex >= 0 && focusedSection && !hiddenResumeSectionIds(draft.content, draft.presentation.hiddenSections).has(focusedSection.id)
     ? entryFocus?.location
     : undefined;
 

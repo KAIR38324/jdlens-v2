@@ -7,6 +7,7 @@
  */
 
 import type { Resume } from "@jdlens/contract-client/generated";
+import { updateHiddenResumeSections } from "./resume-sections.js";
 
 /** Generated common surface; full assets retain their own fields through T. */
 export type EditorDocument = Pick<Resume, "content" | "presentation">;
@@ -210,12 +211,7 @@ export function createSetHiddenCommand<T extends EditorDocument = Resume>(
   const id = nextCommandId();
   let previous: string[] = [];
   const setHidden = (resume: T, hide: boolean): T => {
-    const current = resume.presentation.hiddenSections;
-    const next = hide
-      ? current.includes(sectionKey)
-        ? current
-        : [...current, sectionKey]
-      : current.filter((key) => key !== sectionKey);
+    const next = updateHiddenResumeSections(resume.content, resume.presentation.hiddenSections, sectionKey, hide);
     return { ...resume, presentation: { ...resume.presentation, hiddenSections: next } };
   };
   return {

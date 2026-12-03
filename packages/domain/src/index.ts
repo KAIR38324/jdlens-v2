@@ -123,6 +123,7 @@ export {
   textUnits,
 } from "./layout.js";
 export type { LayoutOptions } from "./layout.js";
+export { hiddenResumeSectionIds, orderedResumeSectionIds } from "./resume-sections.js";
 export {
   IllegalTaskTransitionError,
   canTransitionTask,

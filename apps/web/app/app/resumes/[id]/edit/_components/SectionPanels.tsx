@@ -5,7 +5,8 @@ import type { ResumeAssetData } from "../../../_lib/resume-asset";
 import type { ResumeContent } from "@jdlens/contract-client/generated";
 import {
   createSetHiddenCommand,
-  defaultSectionOrder,
+  hiddenResumeSectionIds,
+  orderedResumeSectionIds,
 } from "@jdlens/domain";
 import { inputClassName } from "../../../../_components/Field";
 import { createAddCustomSectionCommand, createRemoveCustomSectionCommand, createSectionReorderCommand } from "../_lib/commands-ext";
@@ -45,13 +46,8 @@ const BUILT_IN_KEYS = Object.keys(SECTION_META) as EntryArrayKey[];
  */
 export function SectionPanels({ draft, actions }: { draft: ResumeAssetData; actions: EditorActions }) {
   const { runCommand, editField, commitField } = actions;
-  const declared = draft.presentation.sectionOrder;
-  const canonical = defaultSectionOrder(draft.content);
-  const ordered = [
-    ...declared.filter((key) => canonical.includes(key)),
-    ...canonical.filter((key) => !declared.includes(key)),
-  ];
-  const hidden = new Set(draft.presentation.hiddenSections);
+  const ordered = orderedResumeSectionIds(draft.content, draft.presentation.sectionOrder);
+  const hidden = hiddenResumeSectionIds(draft.content, draft.presentation.hiddenSections);
 
   const customOf = (sectionId: string): CustomSection | undefined =>
     (draft.content.customSections ?? []).find((section) => section.sectionId === sectionId);

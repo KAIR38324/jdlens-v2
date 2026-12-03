@@ -1,6 +1,6 @@
 import type { ResumeEditableContent } from "../../../_lib/resume-asset";
 import type { ResumeContent } from "@jdlens/contract-client/generated";
-import { defaultSectionOrder } from "@jdlens/domain";
+import { orderedResumeSectionIds } from "@jdlens/domain";
 
 export type EntryArrayKey =
   | "work"
@@ -42,12 +42,7 @@ export interface EditorSection {
  * rendering fallback; actions still update the persisted presentation model.
  */
 export function resolveEditorSections(resume: ResumeEditableContent): EditorSection[] {
-  const canonical = defaultSectionOrder(resume.content);
-  const declared = resume.presentation.sectionOrder;
-  const ordered = [
-    ...declared.filter((key) => canonical.includes(key)),
-    ...canonical.filter((key) => !declared.includes(key)),
-  ];
+  const ordered = orderedResumeSectionIds(resume.content, resume.presentation.sectionOrder);
 
   return ordered.map((id) => {
     const builtIn = BUILT_IN_KEYS.includes(id as EntryArrayKey);

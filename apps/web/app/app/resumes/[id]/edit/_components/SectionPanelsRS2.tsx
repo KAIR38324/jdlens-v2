@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import type { ResumeAssetData } from "../../../_lib/resume-asset";
 
 import type { LayoutIssue } from "@jdlens/contract-client/generated";
-import { createSetHiddenCommand } from "@jdlens/domain";
+import { createSetHiddenCommand, hiddenResumeSectionIds } from "@jdlens/domain";
 import { createAddCustomSectionCommand, createRemoveCustomSectionCommand, createSectionReorderCommand } from "../_lib/commands-ext";
 import type { ResumeLocation } from "../../../../_lib/render/paper-location";
 import { createSetValueCommand } from "../_lib/paths";
@@ -53,7 +53,7 @@ export function SectionPanelsRS2({
 }: SectionPanelsRS2Props) {
   const sections = resolveEditorSections(draft);
   const controlsFor = useEntryChanges({ content: draft.content, actions, getCommandState, onFocusEntry, onSelectEntry });
-  const hidden = new Set(draft.presentation.hiddenSections);
+  const hidden = hiddenResumeSectionIds(draft.content, draft.presentation.hiddenSections);
   const move = (from: number, to: number) => {
     if (from < 0 || from >= sections.length || from === to || to < 0 || to >= sections.length) return;
     actions.runCommand(createSectionReorderCommand(from, to));

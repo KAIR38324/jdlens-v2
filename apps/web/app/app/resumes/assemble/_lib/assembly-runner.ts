@@ -1,6 +1,6 @@
 import type { ResumeContent, ResumePresentation, ResumeAssemblyItemLocator } from "@jdlens/contract-client/generated/current";
 import type { AssemblyTaskPayload, AssemblyTaskPatch, BusinessGateway } from "@jdlens/local-data";
-import { prepareAssemblyRewrite } from "@jdlens/domain";
+import { hiddenResumeSectionIds, prepareAssemblyRewrite } from "@jdlens/domain";
 import { validateCurrentSchema } from "@jdlens/contract-client";
 import { assemblyAiError, prepareSuggestions, validateSuggestions, type AssemblyAiSession, type SuggestionResult } from "./assembly-ai";
 
@@ -9,10 +9,10 @@ export const locatorKey = (item: ResumeAssemblyItemLocator) => `${item.category}
 
 /** Presentation only determines the initial checkboxes, never what may be chosen. */
 export function visibleAssemblyItems(content: ResumeContent, presentation: ResumePresentation): ResumeAssemblyItemLocator[] {
-  const hidden = new Set(presentation.hiddenSections);
+  const hidden = hiddenResumeSectionIds(content, presentation.hiddenSections);
   return [
     ...ASSEMBLY_CATEGORIES.flatMap(category => hidden.has(category) ? [] : (content[category] ?? []).map(item => ({ kind: "item" as const, category, itemId: item.itemId }))),
-    ...(content.customSections ?? []).flatMap(section => hidden.has(section.sectionId) || hidden.has(`custom:${section.sectionId}`) || hidden.has("customSections") ? [] : section.items.map(item => ({ kind: "item" as const, category: "customSections" as const, sectionId: section.sectionId, itemId: item.itemId }))),
+    ...(content.customSections ?? []).flatMap(section => hidden.has(section.sectionId) ? [] : section.items.map(item => ({ kind: "item" as const, category: "customSections" as const, sectionId: section.sectionId, itemId: item.itemId }))),
   ];
 }
 
