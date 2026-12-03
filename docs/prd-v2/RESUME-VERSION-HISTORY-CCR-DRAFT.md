@@ -8,6 +8,8 @@
 
 从编辑器显示当前简历名称的位置打开「版本历史」。保存命名版前等当前稿成功保存，名称随该版本显示。出现保存冲突或校验失败时，继续提供草稿另存入口，解决后再保存命名版。打开历史不会切换当前稿。桌面可用足够宽度查看历史版和当前稿，手机可在同一视图切换。比较复用正式纸面，按照历史保存的纸型、模板和版式渲染，具体差异可导航到相应栏目。
 
+双稿对照已在保存冲突弹窗使用，读取两套冻结正文和版式，复用实际分页。已验证桌面并排显示、手机切换、按条目定位、隐藏内容的纸面提示及比较后底稿发生变化时的再次确认。命名历史的入口、列表、版本读取与恢复事务待正式候选接入。 [桌面对照](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-comparison/2026-12-03/verified-production-browser/editor-restore-conflict-a--ea042--replaced-by-an-open-editor-chromium/same-revision-conflict.png>) · [320 px 触控对照](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-comparison/2026-12-03/verified-production-browser/editor-restore-conflict-to-bac7f--editing-its-restored-paper-chromium/narrow-paper-comparison.png>) · [最终生产构建复测](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-comparison/2026-12-03/verified-production-browser.log>)
+
 用户确认后恢复选定历史版的正文和已应用版式。草案沿用当前稿的资产名称、语言和身份，母版派生关系、定向岗位、生成凭据及既有导出记录也随当前稿保留。恢复会新增一份带时间的「恢复前」版本，历史列表仍可打开刚恢复的命名版。载入后可以接着改稿、试穿或下载。用户可单独删除历史并确认影响，整份简历归档时可随资产找回历史。删除整份简历时，界面展示随资产删除的本地历史数量，并沿用资料依赖和可撤销删除的规则。
 
 ## 本地数据与写入
