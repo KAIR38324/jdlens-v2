@@ -117,8 +117,9 @@ test.describe("RS2 简历编辑工作台", () => {
     await expect(entries.nth(0)).toContainText("第二段工作经历");
     const dataTransfer = await page.evaluateHandle(() => new DataTransfer());
     await entries.nth(0).locator(".rs2-drag-handle").dispatchEvent("dragstart", { dataTransfer });
-    await entries.nth(1).dispatchEvent("dragover", { dataTransfer });
-    await entries.nth(1).dispatchEvent("drop", { dataTransfer });
+    const afterSecond = await entries.nth(1).evaluate(row => { const bounds = row.getBoundingClientRect(); return bounds.bottom - 5; });
+    await entries.nth(1).dispatchEvent("dragover", { dataTransfer, clientY: afterSecond });
+    await entries.nth(1).dispatchEvent("drop", { dataTransfer, clientY: afterSecond });
     await expect(entries.nth(0)).toContainText("第一段工作经历");
     const projectCard = page.locator("#editor-section-projects");
     const sectionDataTransfer = await page.evaluateHandle(() => new DataTransfer());

@@ -180,8 +180,12 @@ test("paper and form locate same-named entries by identity across pages and redr
   await work.getByRole("button", { name: "折叠工作经历第 12 条", exact: true }).click();
   await work.getByRole("button", { name: "折叠「工作经历」编辑卡片", exact: true }).click();
   expect(await lastEntry.evaluate(entry => entry.closest<HTMLElement>(".resume-page")!.dataset.page)).not.toBe("1");
+  await lastEntry.getByRole("heading", { name: /同名工程公司/ }).scrollIntoViewIfNeeded();
+  const beforeEntry = await coordinates(page);
   await lastEntry.getByRole("heading", { name: /同名工程公司/ }).click();
   await expect(lastInput).toBeFocused();
+  await expect(page.locator(".rs2-entry-focus")).toContainText("工作经历 / 第 12 条");
+  await expect(firstInput).toBeHidden();
   await expect(lastEntry).toHaveAttribute("data-paper-current", "");
   await expect(page.getByTestId("outline-section-work").getByRole("button", { name: /^工作经历/ })).toHaveAttribute("aria-current", "location");
   await expect(firstEntry).not.toHaveAttribute("data-paper-current", "");
@@ -192,8 +196,29 @@ test("paper and form locate same-named entries by identity across pages and redr
   await expect(lastEntry).toContainText("第十二条已校订");
   await expect(lastEntry).toHaveAttribute("data-paper-current", "");
   await expect(firstEntry).toContainText("同名工程公司");
+  const bullets = work.locator(`[data-editor-entry="${last.itemId}"]`).getByRole("textbox", { name: "要点（每行一条）" });
+  await expect.poll(async () => (await bullets.boundingBox())?.height ?? 0).toBeGreaterThan(190);
+  const originalBullets = await bullets.inputValue();
+  await bullets.press("Control+End");
+  await bullets.press("Enter");
+  await expect(bullets).toHaveValue(originalBullets + "\n");
+  await bullets.pressSequentially("复核施工报告");
+  await bullets.press("Escape");
+  await expect(bullets).toBeFocused();
+  await expect(bullets).toHaveValue(originalBullets + "\n复核施工报告");
+  await expect.poll(async () => (await rows<Resume>(page, "resumes"))[0]?.content.work.at(-1)?.bullets.at(-1)).toBe("复核施工报告");
   await expect.poll(async () => (await rows<Resume>(page, "resumes"))[0]?.content.work.at(-1)?.title).toBe("第十二条已校订");
 
+  await page.getByRole("button", { name: "返回全部内容" }).click();
+  await expect(page.getByRole("region", { name: "实时预览滚动区" })).toBeFocused();
+  await expect(work.getByRole("button", { name: "展开「工作经历」编辑卡片" })).toBeVisible();
+  const afterEntry = await coordinates(page);
+  expect(Math.abs(afterEntry.preview - beforeEntry.preview)).toBeLessThanOrEqual(2);
+  expect(Math.abs(afterEntry.editor - beforeEntry.editor)).toBeLessThanOrEqual(2);
+  await writeFile(info.outputPath("desktop-entry-return.json"), JSON.stringify({
+    clicksToEdit: 1, clicksToReturn: 1, before: beforeEntry, after: afterEntry,
+  }, null, 2));
+  await work.getByRole("button", { name: "展开「工作经历」编辑卡片" }).click();
   await firstInput.focus();
   await expect(firstEntry).toHaveAttribute("data-paper-current", "");
   await expect(firstEntry.getByRole("heading", { name: /同名工程公司/ })).toBeInViewport();
@@ -204,13 +229,182 @@ test("paper and form locate same-named entries by identity across pages and redr
   await expect(paper.locator('[data-paper-section="projects"] > [data-paper-current]')).toBeInViewport();
 });
 
+test("entry opened from the form restores its trigger and custom text survives individual keystrokes", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const master = await seed(page, 2);
+  const section = master.content.customSections![0]!;
+  const item = section.items[0]!;
+  const trigger = page.locator(`[data-editor-entry="${item.itemId}"]`).getByRole("button", { name: "单独编辑自定义条目第 1 条" });
+  await trigger.scrollIntoViewIfNeeded();
+  const editorBefore = (await coordinates(page)).editor;
+  await trigger.press("Enter");
+  const input = page.getByRole("textbox", { name: "条目内容（首行为标题）" });
+  await expect(input).toBeFocused();
+  await expect(page.locator(".rs2-entry-focus")).toContainText("自定义研究 / 第 1 条");
+  await expect(page.getByRole("heading", { name: "基本信息与个人总结" })).toBeHidden();
+  await input.press("Control+End");
+  await input.press("Enter");
+  await input.pressSequentially("公开样本已复核");
+  await page.screenshot({ path: info.outputPath("custom-entry-focus.png") });
+  const back = page.getByRole("button", { name: "返回全部内容" });
+  await back.focus();
+  await back.press("Escape");
+  await expect(trigger).toBeFocused();
+  expect(Math.abs((await coordinates(page)).editor - editorBefore)).toBeLessThanOrEqual(2);
+  const updated = page.locator(`.pp-sheets [data-paper-entry="${item.itemId}"]`);
+  await expect(updated).toContainText("公开样本已复核");
+  await expect.poll(async () => (await rows<Resume>(page, "resumes"))[0]?.content.customSections?.[0]?.items[0]?.bullets.at(-1)).toBe("公开样本已复核");
+  await page.getByRole("button", { name: /^撤销/ }).click();
+  await expect(updated).not.toContainText("公开样本已复核");
+});
+
+test("native entry drag shows exact placement and keyboard sorting retains the moved control", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const master = await seed(page, 3, draft => { draft.content.work = draft.content.work.slice(0, 3); });
+  const [first, second, third] = master.content.work.map(entry => entry.itemId) as [string, string, string];
+  const work = page.locator('#editor-section-work');
+  const entry = (itemId: string) => work.locator(`[data-editor-entry="${itemId}"]`);
+  const grip = entry(first).locator(".rs2-entry-order-grip");
+  const status = work.getByRole("status", { name: "工作经历条目排序" });
+  const order = () => work.locator("[data-editor-entry]").evaluateAll(nodes => nodes.map(node => node.getAttribute("data-editor-entry")));
+  const paperOrder = () => page.locator(".pp-sheets [data-paper-section=work] [data-paper-entry]").evaluateAll(nodes => [...new Set(nodes.map(node => node.getAttribute("data-paper-entry")))]);
+  await page.getByTestId("outline-section-work").getByRole("button", { name: /^工作经历/ }).click();
+  const titleField = entry(first).getByRole("textbox", { name: "公司 / 组织", exact: true });
+  await titleField.selectText();
+  const textDrag = await page.evaluateHandle(() => {
+    const transfer = new DataTransfer();
+    transfer.setData("text/plain", "选中的公司名称");
+    return transfer;
+  });
+  await titleField.dispatchEvent("dragstart", { dataTransfer: textDrag });
+  expect(await textDrag.evaluate(transfer => Array.from(transfer.types))).toEqual(["text/plain"]);
+  await expect(entry(first)).not.toHaveAttribute("data-entry-dragging");
+  await textDrag.dispose();
+  for (const number of [1, 2, 3]) await work.getByRole("button", { name: `折叠工作经历第 ${number} 条`, exact: true }).click();
+  await expect(grip).toBeInViewport();
+  const moveOver = async (row: typeof grip, fraction: number) => {
+    const target = await row.evaluate((node, relativeY) => {
+      const bounds = node.getBoundingClientRect();
+      const x = bounds.x + bounds.width / 2;
+      const y = bounds.y + bounds.height * relativeY;
+      return { x, y, reached: node.contains(document.elementFromPoint(x, y)) };
+    }, fraction);
+    expect(target.reached).toBe(true);
+    await page.mouse.move(target.x, target.y, { steps: 8 });
+    await page.mouse.move(target.x + 3, target.y);
+  };
+  const handle = (await grip.boundingBox())!;
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handle.x + handle.width + 3, handle.y + handle.height / 2, { steps: 4 });
+  await expect(entry(first)).toHaveAttribute("data-entry-dragging");
+  await moveOver(entry(third), 0.23);
+  await expect(entry(third)).toHaveAttribute("data-entry-drop", "before");
+  await expect(status).toHaveText("放在第 3 条之前，移到第 2 条");
+  await moveOver(entry(third), 0.77);
+  await expect(entry(third)).toHaveAttribute("data-entry-drop", "after");
+  await expect(status).toHaveText("放在第 3 条之后，移到第 3 条");
+  await page.screenshot({ path: info.outputPath("entry-drop-after.png") });
+  await page.mouse.up();
+  await expect.poll(order).toEqual([second, third, first]);
+  await expect.poll(paperOrder).toEqual([second, third, first]);
+  await expect(status).toContainText("已移到第 3 条，可撤销");
+
+  const movedHandle = (await grip.boundingBox())!;
+  await page.mouse.move(movedHandle.x + 8, movedHandle.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(movedHandle.x + movedHandle.width + 6, movedHandle.y + 8, { steps: 4 });
+  await expect(entry(first)).toHaveAttribute("data-entry-dragging");
+  await moveOver(page.locator("#editor-section-projects > header"), 0.3);
+  await expect(status).toHaveText("只能在当前栏目内排序");
+  await page.mouse.up();
+  await expect.poll(order).toEqual([second, third, first]);
+
+  await grip.press("Alt+Home");
+  await expect(grip).toBeFocused();
+  await expect.poll(order).toEqual([first, second, third]);
+  const menu = entry(first).locator("summary");
+  await menu.press("ArrowDown");
+  await expect(entry(first).getByRole("menuitem", { name: "下移" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(menu).toBeFocused();
+  await expect.poll(order).toEqual([second, first, third]);
+  await expect.poll(paperOrder).toEqual([second, first, third]);
+  await page.getByRole("button", { name: /^撤销/ }).click();
+  await expect.poll(paperOrder).toEqual([first, second, third]);
+  await page.getByRole("button", { name: /^重做/ }).click();
+  await expect.poll(async () => (await rows<Resume>(page, "resumes"))[0]?.content.work.map(item => item.itemId)).toEqual([second, first, third]);
+  await page.reload();
+  await expect.poll(order).toEqual([second, first, third]);
+});
+
 test.describe("touch editor workbench", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
+  test("touch drag scrolls the editor edge and dropping saves the visible entry order", async ({ page, context }, info) => {
+    const master = await seed(page, 12);
+    const first = master.content.work[0]!.itemId;
+    const third = master.content.work[2]!.itemId;
+    const work = page.locator("#editor-section-work");
+    const editor = page.getByRole("region", { name: "内容编辑区" });
+    const status = work.getByRole("status", { name: "工作经历条目排序" });
+    await page.getByRole("button", { name: "打开结构与校样台" }).tap();
+    await page.getByTestId("outline-section-work").getByRole("button", { name: /^工作经历/ }).tap();
+    await expect(page.locator(".rs2-outline-layer")).toHaveCSS("visibility", "hidden");
+    const entry = work.locator(`[data-editor-entry="${first}"]`);
+    const grip = entry.locator(".rs2-entry-order-grip");
+    await expect(grip).toBeInViewport();
+    const handle = (await grip.boundingBox())!;
+    const pane = (await editor.boundingBox())!;
+    const before = await coordinates(page);
+    const client = await context.newCDPSession(page);
+    const x = Math.round(handle.x + handle.width / 2);
+    const y = Math.round(handle.y + handle.height / 2);
+    const edge = Math.round(pane.y + pane.height - 12);
+    const touch = (type: "touchStart" | "touchMove" | "touchEnd", targetX: number, targetY: number) =>
+      client.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: targetX, y: targetY, id: 1 }] });
+    await touch("touchStart", x, y);
+    await touch("touchMove", x, y + 14);
+    await expect(entry).toHaveAttribute("data-entry-dragging");
+    const centerX = Math.round(pane.x + pane.width / 2);
+    await touch("touchMove", centerX, edge);
+    await expect.poll(async () => (await coordinates(page)).editor).toBeGreaterThan(before.editor + 280);
+    const thirdEntry = work.locator(`[data-editor-entry="${third}"]`);
+    const targetInView = () => thirdEntry.evaluate((node, limits) => {
+      const row = node.getBoundingClientRect();
+      const top = Math.max(row.top + 6, limits.top);
+      const bottom = Math.min(row.bottom - 6, limits.bottom);
+      return bottom - top > 35 ? Math.round((top + bottom) / 2) : 0;
+    }, { top: pane.y + 65, bottom: edge - 65 });
+    await expect.poll(targetInView).toBeGreaterThan(0);
+    const dropY = await targetInView();
+    await touch("touchMove", centerX, dropY);
+    await expect(work.locator("[data-entry-drop]")).toHaveCount(1);
+    await expect(status).toContainText("移到第");
+    const placement = await work.locator("[data-entry-drop]").evaluate(node => ({
+      itemId: node.getAttribute("data-editor-entry")!, after: node.getAttribute("data-entry-drop") === "after",
+    }));
+    const expected = master.content.work.slice(1).map(item => item.itemId);
+    const to = expected.indexOf(placement.itemId) + Number(placement.after);
+    expect(to).toBeGreaterThan(0);
+    expected.splice(to, 0, first);
+    await page.screenshot({ path: info.outputPath("phone-entry-edge-slot.png") });
+    await touch("touchEnd", centerX, dropY);
+    await client.detach();
+    await expect(status).toContainText(`已移到第 ${to + 1} 条，可撤销`);
+    const after = await coordinates(page);
+    expect(after.window).toBe(before.window);
+    expect(after.preview).toBe(before.preview);
+    await expect.poll(async () => (await rows<Resume>(page, "resumes"))[0]?.content.work.map(item => item.itemId)).toEqual(expected);
+    await writeFile(info.outputPath("mobile-entry-edge.json"), JSON.stringify({ before, after, visibleDropIndex: to + 1 }, null, 2));
+    await page.reload();
+    await expect.poll(() => work.locator("[data-editor-entry]").evaluateAll(nodes => nodes.map(node => node.getAttribute("data-editor-entry")))).toEqual(expected);
+  });
+
   test("core controls are visible and a paper entry survives editing and download", async ({ page }, info) => {
-    const master = await seed(page, 2);
+    const master = await seed(page, 12, draft => { draft.content.work.at(-1)!.title = "建筑现场公司"; });
     const paper = page.locator(".rs2-preview-stage .pp-sheets");
-    const editable = master.content.work[1]!;
+    const editable = master.content.work.at(-1)!;
     const entry = paper.locator(`[data-paper-entry="${editable.itemId}"]`);
     const preview = page.getByRole("button", { name: "预览", exact: true });
     const download = page.getByRole("button", { name: "导出 PDF", exact: true });
@@ -226,6 +420,8 @@ test.describe("touch editor workbench", () => {
     await page.screenshot({ path: info.outputPath("phone-edit-controls.png") });
 
     await preview.tap();
+    const pageNumber = await entry.evaluate(node => node.closest<HTMLElement>(".resume-page")!.dataset.page);
+    expect(Number(pageNumber)).toBeGreaterThan(1);
     await entry.getByRole("heading", { name: /建筑现场公司/ }).tap();
     await expect(entry).toHaveAttribute("data-paper-current", "");
     const editSelection = page.getByRole("button", { name: "编辑纸面所选：建筑现场公司" });
@@ -233,15 +429,22 @@ test.describe("touch editor workbench", () => {
     expect((await editSelection.boundingBox())!.y + (await editSelection.boundingBox())!.height).toBeLessThanOrEqual((await page.locator(".jd-app-sidebar").boundingBox())!.y);
     await page.screenshot({ path: info.outputPath("phone-paper-selected.png") });
     const before = await coordinates(page);
+    expect(before.preview).toBeGreaterThan(0);
     await editSelection.tap();
     const input = page.locator(`[data-editor-entry="${editable.itemId}"]`).getByRole("textbox", { name: "公司 / 组织", exact: true });
     await expect(input).toBeFocused();
     await input.fill("手机校订公司");
-    await preview.tap();
+    await expect(page.locator(".rs2-entry-focus").getByRole("heading")).toHaveText("手机校订公司");
+    await page.screenshot({ path: info.outputPath("phone-entry-focus.png") });
+    await page.getByRole("button", { name: "返回纸面" }).tap();
+    await expect(page.getByRole("button", { name: "编辑纸面所选：手机校订公司" })).toBeFocused();
     await expect(entry).toHaveAttribute("data-paper-current", "");
     await expect(entry).toContainText("手机校订公司");
     expect((await coordinates(page)).preview).toBeCloseTo(before.preview, 0);
-    await expect.poll(async () => (await rows<Resume>(page, "resumes"))[0]?.content.work[1]?.title).toBe("手机校订公司");
+    await writeFile(info.outputPath("mobile-entry-return.json"), JSON.stringify({
+      selectedPage: pageNumber, clicksFromPreviewToEdit: 2, clicksToReturn: 1, before, after: await coordinates(page),
+    }, null, 2));
+    await expect.poll(async () => (await rows<Resume>(page, "resumes"))[0]?.content.work.at(-1)?.title).toBe("手机校订公司");
     const output = await exportPdf(page, info, "phone-edited-resume");
     expect(pdfText(output)).toContain("手机校订公司");
     await expect(page).toHaveURL(/\/edit$/);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Field, inputClassName } from "../../../../_components/Field";
 
 /**
@@ -14,6 +14,7 @@ export function DraftField({
   path,
   value,
   multiline = false,
+  bufferInput = false,
   description,
   required = false,
   onEdit,
@@ -23,26 +24,34 @@ export function DraftField({
   path: string;
   value: string;
   multiline?: boolean;
+  bufferInput?: boolean;
   description?: string;
   required?: boolean;
   onEdit: (path: string, value: string) => void;
   onCommit: (path: string, previous: string, next: string) => void;
 }) {
   const focusValue = useRef<string | null>(null);
+  const [buffer, setBuffer] = useState<string | null>(null);
   const shared = {
     className: multiline ? `${inputClassName} min-h-24` : inputClassName,
     "data-editor-path": path,
-    value,
+    value: buffer ?? value,
     onFocus: () => {
       focusValue.current = value;
     },
-    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-      onEdit(path, event.target.value),
+    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const next = event.target.value;
+      // Keep separators the user is still typing when the draft normalizes the list.
+      if (bufferInput) setBuffer(next);
+      onEdit(path, next);
+    },
     onBlur: () => {
-      if (focusValue.current !== null && focusValue.current !== value) {
-        onCommit(path, focusValue.current, value);
+      const next = buffer ?? value;
+      if (focusValue.current !== null && focusValue.current !== next) {
+        onCommit(path, focusValue.current, next);
       }
       focusValue.current = null;
+      if (bufferInput) setBuffer(null);
     },
   };
   return (

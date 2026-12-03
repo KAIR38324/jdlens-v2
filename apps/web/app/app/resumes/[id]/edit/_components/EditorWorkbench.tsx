@@ -20,7 +20,7 @@ import { OutlinePanel } from "./OutlinePanel";
 import { PreviewErrorBoundary } from "./PreviewErrorBoundary";
 import { SectionPanelsRS2 } from "./SectionPanelsRS2";
 import { entryLocationKey, paperTargets, readPaperLocation, revealInPane, type ResumeLocation } from "../../../../_lib/render/paper-location";
-import { sectionIdForFieldPath } from "../_lib/section-meta";
+import { resolveEditorSections, sectionIdForFieldPath, type EntryArrayKey } from "../_lib/section-meta";
 import { useWorkbenchPdf } from "../_lib/useWorkbenchPdf";
 import { useWorkspaceSplit, WorkspaceSeparator } from "./WorkspaceSeparator";
 import { StyleInspector } from "./StyleInspector";
@@ -32,6 +32,15 @@ import { usePreviewPan } from "../../../../_components/usePreviewPan";
 type SaveState = "saving" | "saved" | "failed";
 type Zoom = "fit" | "actual" | number;
 type FormDestination = ResumeLocation & { fieldPath?: string; focusText?: boolean };
+type EntryLocation = ResumeLocation & { itemId: string };
+type EntryReturn = {
+  location: EntryLocation;
+  trigger: HTMLElement;
+  editorTop: number;
+  paper: { top: number; left: number; page?: string } | null;
+  restorePreviewMode: boolean;
+  returnToPaper: boolean;
+};
 
 const MM_TO_PX = 96 / 25.4;
 const PAPER_WIDTH_MM = { A4: 210, Letter: 215.9 } as const;
@@ -103,6 +112,8 @@ export function EditorWorkbench({
   const [collapsedEntries, setCollapsedEntries] = useState<Set<string>>(() => new Set());
   const [selection, setSelection] = useState<ResumeLocation | null>(null);
   const [formDestination, setFormDestination] = useState<FormDestination | null>(null);
+  const [entryFocus, setEntryFocus] = useState<EntryReturn | null>(null);
+  const pendingEntryReturn = useRef<EntryReturn | null>(null);
   const revealPaper = useRef(false);
   const revealProof = useRef(false);
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
@@ -183,6 +194,14 @@ export function EditorWorkbench({
   const selectedLabel = selection?.sectionId === "basics" ? "基本信息"
     : selection?.sectionId === "summary" ? "个人总结"
     : selectedSection?.entries.find(entry => entry.itemId === selection?.itemId)?.title || selectedSection?.title;
+  const focusedSection = entryFocus ? resolveEditorSections(draft).find(section => section.id === entryFocus.location.sectionId) : null;
+  const focusedItems = focusedSection?.builtIn
+    ? draft.content[focusedSection.id as EntryArrayKey]
+    : focusedSection?.custom?.items;
+  const focusedIndex = focusedItems?.findIndex(item => item.itemId === entryFocus?.location.itemId) ?? -1;
+  const focusedLocation = focusedIndex >= 0 && focusedSection && !draft.presentation.hiddenSections.includes(focusedSection.id)
+    ? entryFocus?.location
+    : undefined;
 
   useLayoutEffect(() => {
     const stage = previewScrollRef.current;
@@ -198,18 +217,78 @@ export function EditorWorkbench({
     return () => observer.disconnect();
   }, [model.paper, observationZoom, activePanel, outlineCollapsed, dock]);
 
-  const locateForm = useCallback((location: FormDestination, showPaper: boolean) => {
+  const locateForm = useCallback((location: FormDestination, showPaper: boolean, focus: EntryReturn | null = null) => {
+    const activeField = document.activeElement;
+    if (activeField instanceof HTMLElement && activeField.matches("input, textarea, select") && editorScrollRef.current?.contains(activeField)) {
+      activeField.blur();
+    }
+    setEntryFocus(focus);
     setActivePanel("edit");
     setFocusPreview(false);
     setDrawerOpen(false);
     const { sectionId, itemId } = location;
     const cardId = sectionId === "summary" ? "basics" : sectionId;
-    setCollapsedCards(previous => expandCollapsed(previous, cardId));
-    if (itemId) setCollapsedEntries(previous => expandCollapsed(previous, entryLocationKey(sectionId, itemId)));
+    if (!focus) {
+      setCollapsedCards(previous => expandCollapsed(previous, cardId));
+      if (itemId) setCollapsedEntries(previous => expandCollapsed(previous, entryLocationKey(sectionId, itemId)));
+    }
     revealPaper.current = showPaper;
     setSelection(location);
     setFormDestination(location);
   }, []);
+
+  const openEntry = (location: EntryLocation, trigger: HTMLElement, fromPaper: boolean, page?: string) => {
+    const stage = previewScrollRef.current;
+    const paper = fromPaper && stage
+      ? { top: stage.scrollTop, left: stage.scrollLeft, page: page ?? String(currentPage) }
+      : null;
+    locateForm(location, !fromPaper, {
+      location,
+      trigger,
+      paper,
+      editorTop: entryFocus?.editorTop ?? editorScrollRef.current?.scrollTop ?? 0,
+      restorePreviewMode: fromPaper && focusPreview,
+      returnToPaper: fromPaper && (focusPreview || window.matchMedia("(max-width: 1279px)").matches),
+    });
+  };
+
+  const returnFromEntry = useCallback(() => {
+    if (!entryFocus) return;
+    pendingEntryReturn.current = entryFocus;
+    revealPaper.current = false;
+    setEntryFocus(null);
+    setActivePanel(entryFocus.paper ? "preview" : "edit");
+    setFocusPreview(entryFocus.restorePreviewMode);
+  }, [entryFocus]);
+
+  useLayoutEffect(() => {
+    if (entryFocus && !focusedLocation) {
+      setSelection({ sectionId: entryFocus.location.sectionId });
+      returnFromEntry();
+    }
+  }, [entryFocus, focusedLocation, returnFromEntry]);
+
+  useLayoutEffect(() => {
+    const destination = pendingEntryReturn.current;
+    if (entryFocus || !destination) return;
+    pendingEntryReturn.current = null;
+    const editor = editorScrollRef.current;
+    const stage = previewScrollRef.current;
+    if (editor) editor.scrollTop = destination.editorTop;
+    if (stage && destination.paper) {
+      stage.scrollTo({ top: destination.paper.top, left: destination.paper.left, behavior: "instant" });
+      const targets = paperTargets(stage, destination.location);
+      const target = targets.find(node => node.closest<HTMLElement>("[data-page]")?.dataset.page === destination.paper?.page) ?? targets[0];
+      const box = target?.getBoundingClientRect();
+      const viewport = stage.getBoundingClientRect();
+      if (target && box && (box.bottom <= viewport.top || box.top >= viewport.bottom || box.right <= viewport.left || box.left >= viewport.right)) {
+        revealInPane(stage, target);
+      }
+    }
+    const fallback = destination.paper ? stage : editor;
+    const origin = destination.trigger;
+    (origin.isConnected && origin.getClientRects().length && getComputedStyle(origin).visibility !== "hidden" ? origin : fallback)?.focus({ preventScroll: true });
+  }, [entryFocus]);
 
   useLayoutEffect(() => {
     const pane = editorScrollRef.current;
@@ -230,11 +309,12 @@ export function EditorWorkbench({
     const field = requestedField || textField || firstField;
     const target = (requestedField || textField || (sectionId === "summary" ? field : entry || card)) ?? null;
     if (target) {
-      revealInPane(pane, target, true);
+      if (focusedLocation) pane.scrollTop = 0;
+      else revealInPane(pane, target, true);
       (field ?? card)?.focus({ preventScroll: true });
     }
     setFormDestination(null);
-  }, [formDestination]);
+  }, [focusedLocation, formDestination]);
 
   useLayoutEffect(() => {
     const pane = previewScrollRef.current;
@@ -296,6 +376,8 @@ export function EditorWorkbench({
     if (window.matchMedia("(max-width: 1279px)").matches) {
       revealPaper.current = false;
       setSelection(location);
+    } else if (location.itemId) {
+      openEntry({ sectionId: location.sectionId, itemId: location.itemId }, event.currentTarget, true, target.closest<HTMLElement>("[data-page]")?.dataset.page);
     } else {
       locateForm(location, false);
     }
@@ -425,13 +507,28 @@ export function EditorWorkbench({
           <OutlinePanel draft={draft} actions={actions} collapsed={outlineCollapsed} onToggleCollapsed={() => setOutlineCollapsed((value) => !value)} onLocate={locate} onIssue={locateIssue} issues={allIssues} selectedSectionId={selection?.sectionId ?? null} />
         </div>
 
-        <section ref={editorScrollRef} onFocusCapture={followFormFocus} className="rs2-editor-column" aria-label="内容编辑区">
+        <section ref={editorScrollRef} onFocusCapture={followFormFocus} className="rs2-editor-column" aria-label="内容编辑区" tabIndex={-1} onKeyDown={event => {
+          if (event.key !== "Escape" || event.defaultPrevented || !entryFocus || dock || pdf.open || conflict || drawerOpen) return;
+          if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable]")) return;
+          event.preventDefault();
+          returnFromEntry();
+        }}>
+          {focusedLocation ? <header className="rs2-entry-focus">
+            <div className="rs2-entry-focus__identity">
+              <p>{focusedSection?.title} <span aria-hidden="true">/</span> 第 {focusedIndex + 1} 条</p>
+              <h2>{focusedItems?.[focusedIndex]?.title || "未命名条目"}</h2>
+            </div>
+            <button type="button" className="jd-btn jd-btn--secondary rs2-entry-focus__back" onClick={event => {
+              event.currentTarget.focus({ preventScroll: true });
+              returnFromEntry();
+            }}><span aria-hidden="true">‹</span> {entryFocus?.returnToPaper ? "返回纸面" : "返回全部内容"}</button>
+          </header> : null}
           <div className="rs2-editor-column__inner" role="group" aria-label="简历内容编辑">
-            <section id="editor-section-basics" data-editor-section="basics" data-editor-current={(selection?.sectionId === "basics" || selection?.sectionId === "summary") || undefined} className={`rs2-editor-card ${collapsedCards.has("basics") ? "rs2-editor-card--collapsed" : ""}`} aria-label="基本信息" tabIndex={-1}>
+            <section id="editor-section-basics" data-editor-section="basics" data-editor-current={(selection?.sectionId === "basics" || selection?.sectionId === "summary") || undefined} className={`rs2-editor-card ${collapsedCards.has("basics") ? "rs2-editor-card--collapsed" : ""}`} aria-label="基本信息" tabIndex={-1} hidden={!!focusedLocation}>
               <header className="rs2-editor-card__header"><div><h2 className="text-base font-semibold">基本信息与个人总结</h2><p className="mt-1 text-xs text-ink-soft">联系人信息与开场表达会实时进入右侧纸张。</p></div><button type="button" className="rs2-icon-button rs2-icon-button--small" aria-label={`${collapsedCards.has("basics") ? "展开" : "折叠"}基本信息编辑卡片`} aria-expanded={!collapsedCards.has("basics")} onClick={() => toggleCard("basics")}>{collapsedCards.has("basics") ? "⌄" : "⌃"}</button></header>
               {!collapsedCards.has("basics") ? <div className="rs2-editor-card__body"><BasicsEditor draft={draft} actions={actions} /></div> : null}
             </section>
-            <SectionPanelsRS2 draft={draft} actions={actions} collapsedSectionIds={collapsedCards} onToggleCollapsed={toggleCard} collapsedEntries={collapsedEntries} onToggleEntry={toggleEntry} selection={selection} issueForSection={issueForSection} />
+            <SectionPanelsRS2 draft={draft} actions={actions} collapsedSectionIds={collapsedCards} onToggleCollapsed={toggleCard} collapsedEntries={collapsedEntries} onToggleEntry={toggleEntry} selection={selection} issueForSection={issueForSection} focusedLocation={focusedLocation} onFocusEntry={(sectionId, itemId, trigger) => openEntry({ sectionId, itemId }, trigger, false)} />
           </div>
         </section>
 
@@ -477,7 +574,10 @@ export function EditorWorkbench({
             </div>
           </div>
           <footer className="rs2-preview-footer">
-            {!dock && selection && selectedLabel ? <button type="button" className="rs2-paper-selection" onClick={() => locateForm(selection, false)} aria-label={`编辑纸面所选：${selectedLabel}`}>编辑所选</button> : null}
+            {!dock && selection && selectedLabel ? <button type="button" className="rs2-paper-selection" onClick={event => {
+              if (selection.itemId) openEntry({ sectionId: selection.sectionId, itemId: selection.itemId }, event.currentTarget, true);
+              else locateForm(selection, false);
+            }} aria-label={`编辑纸面所选：${selectedLabel}`}>编辑所选</button> : null}
             <span data-testid="editor-preview-pages" className={issueSummary.hasBlocking ? "text-[var(--danger)]" : "text-ink-soft"}>{pageCount > 1 ? `共 ${pageCount} 页 · ` : ""}{issueSummary.hasBlocking ? `${issueSummary.blocking} 项阻断问题，导出将被拦截` : issueSummary.warnings ? `${issueSummary.warnings} 项版式提示` : dock ? "当前纸面" : "点选纸面可定位内容"}</span>
             <div className="flex items-center gap-1" aria-label="页面导航"><button type="button" aria-label="上一页" disabled={currentPage <= 1} onClick={() => goToPage(currentPage - 1)}>‹</button><label className="sr-only" htmlFor="rs2-page-input">跳转页码</label><input id="rs2-page-input" aria-label="跳转页码" type="number" min={1} max={pageCount} value={currentPage} onChange={(event) => goToPage(Number(event.target.value))} /><span>/ {pageCount}</span><button type="button" aria-label="下一页" disabled={currentPage >= pageCount} onClick={() => goToPage(currentPage + 1)}>›</button></div>
           </footer>

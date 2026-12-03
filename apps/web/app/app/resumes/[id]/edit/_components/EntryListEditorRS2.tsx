@@ -1,17 +1,19 @@
 "use client";
 
-import { useState } from "react";
 import type { ResumeContent } from "@jdlens/contract-client/generated";
 import { createReorderCommand } from "@jdlens/domain";
-import { inputClassName } from "../../../../_components/Field";
 import { PartialDateInput } from "../../../new/_components/PartialDateInput";
 import { createAddEntryCommand, createRemoveEntryCommand, newEmptyEntry } from "../_lib/commands-ext";
 import { entryLocationKey } from "../../../../_lib/render/paper-location";
 import type { EntryArrayKey } from "../_lib/section-meta";
 import { DraftField } from "./DraftField";
 import type { EditorActions } from "./EntryListEditor";
+import { EntryOrderGrip, EntryOrderMenu, EntryOrderStatus, useEntryOrdering } from "./EntryOrdering";
 
 type Entry = ResumeContent["work"][number];
+
+const bulletLines = (text: string) => text.split("\n").filter(line => line.trim().length > 0);
+const keywords = (text: string) => text.split(/[，,]/).map(word => word.trim()).filter(Boolean);
 
 /** Entry editor with native drag, Alt-key reorder and a menu backed by one command. */
 export function EntryListEditorRS2({
@@ -25,6 +27,8 @@ export function EntryListEditorRS2({
   collapsedEntries,
   onToggleEntry,
   selectedItemId,
+  focusedItemId,
+  onFocusEntry,
 }: {
   sectionKey: EntryArrayKey;
   heading: string;
@@ -36,78 +40,40 @@ export function EntryListEditorRS2({
   collapsedEntries: ReadonlySet<string>;
   onToggleEntry: (sectionId: string, itemId: string) => void;
   selectedItemId: string | undefined;
+  focusedItemId: string | undefined;
+  onFocusEntry: (sectionId: string, itemId: string, trigger: HTMLElement) => void;
 }) {
-  const [dragOver, setDragOver] = useState<string | null>(null);
   const { runCommand, editField, commitField } = actions;
   const path = (index: number, field: string) => `/content/${sectionKey}/${index}/${field}`;
-  const move = (from: number, to: number) => {
-    if (from === to || to < 0 || to >= entries.length) return;
+  const ordering = useEntryOrdering(entries, (from, to) => {
     runCommand(createReorderCommand(sectionKey, from, to, `调整${heading}条目顺序`));
-  };
+  });
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" {...ordering.listProps}>
+      {!focusedItemId ? <EntryOrderStatus section={heading} message={ordering.status} /> : null}
       {entries.map((entry, index) => {
-        const isCollapsed = collapsedEntries.has(entryLocationKey(sectionKey, entry.itemId));
+        const focused = focusedItemId === entry.itemId;
+        const isCollapsed = !focused && collapsedEntries.has(entryLocationKey(sectionKey, entry.itemId));
         return (
           <fieldset
             key={entry.itemId}
             data-editor-entry={entry.itemId}
             data-editor-current={selectedItemId === entry.itemId || undefined}
-            className={`rs2-entry ${dragOver === entry.itemId ? "rs2-entry--drop-target" : ""}`}
-            draggable
-            onDragStart={(event) => {
-              event.dataTransfer.effectAllowed = "move";
-              event.dataTransfer.setData("application/x-jdlens-entry", entry.itemId);
-            }}
-            onDragEnd={() => setDragOver(null)}
-            onDragOver={(event) => {
-              event.preventDefault();
-              setDragOver(entry.itemId);
-            }}
-            onDrop={(event) => {
-              event.preventDefault();
-              const sourceId = event.dataTransfer.getData("application/x-jdlens-entry");
-              move(entries.findIndex((item) => item.itemId === sourceId), index);
-              setDragOver(null);
-            }}
+            className="rs2-entry"
+            data-entry-focused={focused || undefined}
+            hidden={!!focusedItemId && !focused}
+            {...ordering.rowProps(entry.itemId)}
           >
             <legend className="sr-only">{heading} 第 {index + 1} 条</legend>
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2" hidden={focused}>
               <div className="flex min-w-0 items-center gap-2">
-                <button
-                  type="button"
-                  draggable
-                  onDragStart={(event) => {
-                    event.dataTransfer.effectAllowed = "move";
-                    event.dataTransfer.setData("application/x-jdlens-entry", entry.itemId);
-                  }}
-                  className="rs2-drag-handle"
-                  aria-label={`拖拽或使用 Alt 加方向键调整${heading}第 ${index + 1} 条顺序`}
-                  title="拖拽；Alt + ↑/↓/Home/End 调整顺序"
-                  onKeyDown={(event) => {
-                    if (!event.altKey) return;
-                    const target = event.key === "ArrowUp" ? index - 1 : event.key === "ArrowDown" ? index + 1 : event.key === "Home" ? 0 : event.key === "End" ? entries.length - 1 : null;
-                    if (target === null) return;
-                    event.preventDefault();
-                    move(index, target);
-                  }}
-                >
-                  ⠿
-                </button>
-                <span className="jd-eyebrow">{index + 1} / {entries.length}</span>
+                <EntryOrderGrip ordering={ordering} index={index} items={entries} label={`拖拽或使用 Alt 加方向键调整${heading}第 ${index + 1} 条顺序`} />
+                <span className="rs2-entry-position">{index + 1} / {entries.length}</span>
                 <span className="truncate text-sm text-ink-soft">{entry.title || "未命名条目"}</span>
               </div>
               <div className="flex shrink-0 items-center gap-1">
-                <details className="rs2-action-menu">
-                  <summary aria-label={`更多${heading}第 ${index + 1} 条操作`}>⋯</summary>
-                  <div role="menu" className="rs2-action-menu__list">
-                    <button type="button" role="menuitem" disabled={index === 0} onClick={() => move(index, index - 1)}>上移</button>
-                    <button type="button" role="menuitem" disabled={index === entries.length - 1} onClick={() => move(index, index + 1)}>下移</button>
-                    <button type="button" role="menuitem" disabled={index === 0} onClick={() => move(index, 0)}>移至顶部</button>
-                    <button type="button" role="menuitem" disabled={index === entries.length - 1} onClick={() => move(index, entries.length - 1)}>移至底部</button>
-                    <button type="button" role="menuitem" className="text-[var(--danger)]" onClick={() => runCommand(createRemoveEntryCommand(sectionKey, index, entry))}>删除（可撤销）</button>
-                  </div>
-                </details>
+                <button type="button" className="rs2-entry-focus-link" aria-label={`单独编辑${heading}第 ${index + 1} 条`} onClick={event => onFocusEntry(sectionKey, entry.itemId, event.currentTarget)}>单独编辑</button>
+                <EntryOrderMenu ordering={ordering} index={index} items={entries} label={`更多${heading}第 ${index + 1} 条操作`} onDelete={() => runCommand(createRemoveEntryCommand(sectionKey, index, entry))} />
                 <button type="button" className="rs2-icon-button rs2-icon-button--small" aria-label={`${isCollapsed ? "展开" : "折叠"}${heading}第 ${index + 1} 条`} aria-expanded={!isCollapsed} onClick={() => onToggleEntry(sectionKey, entry.itemId)}>{isCollapsed ? "⌄" : "⌃"}</button>
               </div>
             </div>
@@ -151,19 +117,24 @@ export function EntryListEditorRS2({
                   path={path(index, "bullets")}
                   value={entry.bullets.join("\n")}
                   multiline
-                  onEdit={(fieldPath, value) => editField(fieldPath, value.split("\n").filter((line) => line.trim().length > 0))}
-                  onCommit={(fieldPath, previous, next) => commitField(fieldPath, previous.split("\n").filter((line) => line.trim().length > 0), next.split("\n").filter((line) => line.trim().length > 0))}
+                  bufferInput
+                  onEdit={(fieldPath, value) => editField(fieldPath, bulletLines(value))}
+                  onCommit={(fieldPath, previous, next) => commitField(fieldPath, bulletLines(previous), bulletLines(next))}
                 />
-                <label className="block space-y-1.5">
-                  <span className="block text-sm font-medium">关键词（逗号分隔，可选）</span>
-                  <input className={inputClassName} value={(entry.keywords ?? []).join("，")} onChange={(event) => editField(path(index, "keywords"), event.target.value.split(/[，,]/).map((word) => word.trim()).filter(Boolean))} onBlur={(event) => commitField(path(index, "keywords"), entry.keywords ?? [], event.target.value.split(/[，,]/).map((word) => word.trim()).filter(Boolean))} />
-                </label>
+                <DraftField
+                  label="关键词（逗号分隔，可选）"
+                  path={path(index, "keywords")}
+                  value={(entry.keywords ?? []).join("，")}
+                  bufferInput
+                  onEdit={(fieldPath, value) => editField(fieldPath, keywords(value))}
+                  onCommit={(fieldPath, previous, next) => commitField(fieldPath, keywords(previous), keywords(next))}
+                />
               </div>
             ) : null}
           </fieldset>
         );
       })}
-      <button type="button" className="jd-btn jd-btn--secondary" onClick={() => runCommand(createAddEntryCommand(sectionKey, newEmptyEntry()))}>添加{heading}条目</button>
+      {!focusedItemId ? <button type="button" className="jd-btn jd-btn--secondary" onClick={() => runCommand(createAddEntryCommand(sectionKey, newEmptyEntry()))}>添加{heading}条目</button> : null}
     </div>
   );
 }
