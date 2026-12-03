@@ -166,6 +166,10 @@ export function ResumeFileImportDialog({ gateway, onClose, onImported }: {
         setError("文件校验失败。请重新导出一份完整的 JDLens 简历 ZIP。");
         return;
       }
+      if (archive.manifest.schemaVersion === "2.2.0") {
+        setError("这是带历史的整库备份。请在「本地数据与备份」检查并恢复。");
+        return;
+      }
       const entities = { ...emptyEntityCollection(), ...archive.manifest.entities };
       const plan = await gateway.planResumeFileImport(entities);
       if (selection.current === generation) setReviewed({ name: file.name, entities, plan });

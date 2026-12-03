@@ -60,6 +60,10 @@ function collectionOf(entities: Partial<EntityCollection> | undefined, key: Enti
 }
 
 const gatewayStub = {
+  historyLibraryStatus: async () => ({ enabled: false, canActivate: false, oldEntries: 0 }),
+  subscribeBroadcast: () => () => {},
+  listAllResumeVersions: async () => [],
+  exportLibrarySnapshot: async () => ({ entities: await gatewayStub.exportEntities(), historyEnabled: false, versions: [] }),
   exportEntities: async () => {
     const out: Record<string, Row[]> = {};
     for (const key of ENTITY_COLLECTION_KEYS) out[key] = [...stubs.stores.get(key)!.values()];

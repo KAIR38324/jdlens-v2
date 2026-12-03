@@ -1,16 +1,21 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import productPackage from "../../../../../../package.json";
 import {
   DEFAULT_BACKUP_BUDGETS,
+  historyOwnerKey,
   planBackupConflicts,
+  planBackupHistory,
   restoreBackupZip,
   RestorePlanExpiredError,
+  RestoreIntegrityError,
+  ResumeHistoryError,
   sha256Hex,
   type ApprovedConflict,
   type BackupInspection,
   type RestoreResult,
+  type BusinessGateway,
 } from "@jdlens/local-data";
 import type { EntityCollectionKey } from "@jdlens/domain";
 import { ENTITY_COLLECTION_KEYS } from "@jdlens/domain";
@@ -19,6 +24,7 @@ import { getBusinessGateway } from "../../_lib/runtime";
 import {
   BackupWorkerOperationalError,
   BackupWorkerTaskError,
+  downloadBackup,
   inspectBackupInWorker,
   packBackupInWorker,
   readBackupFileBytes,
@@ -26,6 +32,8 @@ import {
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
 import { useToast } from "../../_components/Toast";
 import { ClearBusinessDataDialog } from "./ClearBusinessDataDialog";
+import { Dialog } from "../../_components/Dialog";
+import { ResumeHistoryActivation } from "../../_components/ResumeHistoryActivation";
 
 const COLLECTION_LABEL: Record<EntityCollectionKey, string> = {
   resumes: "简历",
@@ -66,6 +74,13 @@ interface BackupSelection {
   inspection: BackupInspection | null;
 }
 
+async function reviewBackup(bytes: Uint8Array, gateway?: BusinessGateway): Promise<BackupInspection> {
+  const base = await inspectBackupInWorker(bytes);
+  if (!gateway || !base.valid || !base.manifest) return { ...base, conflicts: [], additions: 0 };
+  const plan = await planBackupConflicts(gateway, base.manifest);
+  return { ...base, ...plan, history: await planBackupHistory(gateway, base.manifest, plan.conflicts) };
+}
+
 /**
  * Local backup & restore (F13 / M1 backup scope).
  * - Export: manifest ZIP with per-file SHA-256 and the frozen exclusion list.
@@ -91,6 +106,22 @@ export function BackupPanel() {
 
   const [confirmClear, setConfirmClear] = useState(false);
   const [clearing, setClearing] = useState(false);
+  const [library, setLibrary] = useState<Awaited<ReturnType<BusinessGateway["historyLibraryStatus"]>>>();
+  const [activating, setActivating] = useState(false);
+  const [activationBusy, setActivationBusy] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    const gateway = getBusinessGateway();
+    const refresh = () => void gateway.historyLibraryStatus().then(status => {
+      if (mounted) setLibrary(status);
+    }).catch(() => { if (mounted) setLibrary(undefined); });
+    refresh();
+    const unsubscribe = gateway.subscribeBroadcast(message => {
+      if (message.kind === "history-enabled" || message.kind === "data-cleared") refresh();
+    });
+    return () => { mounted = false; unsubscribe(); };
+  }, []);
 
   const inspection = selection?.inspection ?? null;
   const inspecting = selection !== null && selection.inspection === null;
@@ -99,33 +130,32 @@ export function BackupPanel() {
   // Export
   // ------------------------------------------------------------------
 
-  const doExport = async () => {
+  const doExport = async (kind: "current" | "compatible" | "old" = "current") => {
     setExporting(true);
     try {
       // Entity reads are async gateway calls; the CPU-heavy pack stage
       // (canonicalize, SHA-256 every file, zip) runs in the Web Worker.
       const gateway = getBusinessGateway();
-      const entities = await gateway.exportEntities();
-      const { bytes, manifest } = await packBackupInWorker(entities, productPackage.version);
+      const data = kind === "old"
+        ? { entities: await gateway.exportPriorLibraryEntities(), historyEnabled: false, versions: [] }
+        : await gateway.exportLibrarySnapshot();
+      const withHistory = kind === "current" && data.historyEnabled;
+      const { bytes, manifest } = await packBackupInWorker(data.entities, productPackage.version, withHistory ? data.versions : undefined);
+      const baseName = kind === "compatible" ? "compatible-2.1" : kind === "old" ? "old-library-2.1" : withHistory ? "backup-2.2" : "backup";
       await gateway.setMeta("lastBackupAt", manifest.exportedAt);
-      const blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/zip" });
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = `jdlens-backup-${manifest.exportedAt.slice(0, 10)}.zip`;
-      anchor.click();
-      URL.revokeObjectURL(url);
+      downloadBackup(bytes, `jdlens-${baseName}-${manifest.exportedAt.slice(0, 10)}.zip`);
       const counts: Record<string, number> = {};
       for (const key of ENTITY_COLLECTION_KEYS) {
         counts[key] = (manifest.entities[key] ?? []).length;
       }
+      if (withHistory) counts.resumeVersions = data.versions.length;
       setLastExport({ at: manifest.exportedAt, counts });
       toast({ message: "备份已导出（密钥与原始上传文件不在备份内）", tone: "success" });
     } catch (error) {
       toast({
         message: isQuotaError(error)
           ? "导出失败：浏览器本地存储空间不足（配额已满）。数据未改动；请清理浏览器存储后重试。"
-          : "导出失败，本地数据未改动",
+          : error instanceof BackupWorkerTaskError ? `导出失败：${error.message}` : "导出失败，本地数据未改动",
         tone: "danger",
       });
     } finally {
@@ -193,16 +223,11 @@ export function BackupPanel() {
       setSelection({ selectionId: generation, name: file.name, bytes, digest, inspection: null });
       // Budgeted unzip/hash/schema validation runs in the Web Worker; only
       // the async conflict plan runs on the main thread (B-04).
-      const base = await inspectBackupInWorker(bytes);
-      // Only a VALID package with a manifest gets a conflict plan: planning
-      // against an invalid package would let junk reach the restore gate.
-      const plan = base.valid && base.manifest
-        ? await planBackupConflicts(getBusinessGateway(), base.manifest)
-        : { conflicts: [], additions: 0 };
+      const review = await reviewBackup(bytes, getBusinessGateway());
       if (selectionGenerationRef.current !== generation) return; // stale
       setSelection((prev) =>
         prev && prev.selectionId === generation
-          ? { ...prev, inspection: { ...base, ...plan } }
+          ? { ...prev, inspection: review }
           : prev,
       );
     } catch (error) {
@@ -233,6 +258,9 @@ export function BackupPanel() {
     ...new Set((inspection?.conflicts ?? []).map((c) => c.collection)),
   ];
   const undecided = conflictCollections.filter((c) => !resolutions[c]);
+  const history = inspection?.history;
+  const needsActivation = (history?.incoming ?? 0) > 0 && !library?.enabled;
+  const collidingHistory = mode === "merge" && (history?.collisions ?? 0) > 0;
 
   // ------------------------------------------------------------------
   // Restore
@@ -240,7 +268,7 @@ export function BackupPanel() {
 
   const doRestore = async () => {
     const current = selection;
-    if (!current?.bytes || !current.digest || !current.inspection?.valid) return;
+    if (!current?.bytes || !current.digest || !current.inspection?.valid || needsActivation || collidingHistory) return;
     setConfirming(false);
     // F-R2-B03: before any write, prove the bytes about to be restored are
     // exactly the selection the user reviewed — same generation, same digest.
@@ -260,16 +288,9 @@ export function BackupPanel() {
       const result = await restoreBackupZip(getBusinessGateway(), current.bytes, {
         mode,
         approvedConflicts,
+        expectedHistoryFingerprint: current.inspection.history?.fingerprint,
         // Pre-write re-inspection also runs through the Worker (B-04).
-        inspector: async (bytes, { gateway }) => {
-          const base = await inspectBackupInWorker(bytes);
-          // No conflict plan for an invalid package (garbage in must not
-          // produce a plausible-looking plan).
-          const plan = gateway && base.valid && base.manifest
-            ? await planBackupConflicts(gateway, base.manifest)
-            : { conflicts: [], additions: 0 };
-          return { ...base, ...plan };
-        },
+        inspector: (bytes, { gateway }) => reviewBackup(bytes, gateway),
       });
       setRestoreResult(result);
       setSelection(null);
@@ -285,14 +306,11 @@ export function BackupPanel() {
         });
         const generation = current.selectionId;
         try {
-          const base = await inspectBackupInWorker(current.bytes);
-          const plan = base.valid && base.manifest
-            ? await planBackupConflicts(getBusinessGateway(), base.manifest)
-            : { conflicts: [], additions: 0 };
+          const updated = await reviewBackup(current.bytes, getBusinessGateway());
           if (selectionGenerationRef.current === generation) {
             setSelection((prev) =>
               prev && prev.selectionId === generation
-                ? { ...prev, inspection: { ...base, ...plan } }
+                ? { ...prev, inspection: updated }
                 : prev,
             );
             setResolutions({});
@@ -301,6 +319,8 @@ export function BackupPanel() {
           // Re-inspection failure only delays the refresh; the toast above
           // already told the user the plan expired and nothing was written.
         }
+      } else if (error instanceof ResumeHistoryError || error instanceof RestoreIntegrityError && error.issues.some(issue => issue.includes("历史版本"))) {
+        toast({ message: error instanceof RestoreIntegrityError ? "同一历史版本 ID 对应不同内容，整次合并已取消。" : error.message, tone: "danger" });
       } else if (isQuotaError(error)) {
         toast({
           message:
@@ -352,7 +372,7 @@ export function BackupPanel() {
       {/* 导出 */}
       <section aria-label="导出备份" className="rounded-[var(--radius)] border border-hairline bg-surface p-6">
         <h2 className="text-base font-semibold">导出备份</h2>
-        <p className="mt-1 text-sm text-ink-soft">导出当前设备上的全部业务实体为一个 ZIP 文件。</p>
+        <p className="mt-1 text-sm text-ink-soft">{library?.enabled ? "完整备份会保留当前稿件、命名版本与恢复前的版本。" : "导出当前设备上的全部业务实体为一个 ZIP 文件。"}</p>
         <button
           type="button"
           className="jd-btn jd-btn--primary mt-4"
@@ -361,10 +381,22 @@ export function BackupPanel() {
         >
           {exporting ? "正在导出…" : "导出备份 ZIP"}
         </button>
+        {library?.enabled ? (
+          <details className="mt-4 border-t border-hairline pt-3 text-sm">
+            <summary className="cursor-pointer font-medium">返回旧版与兼容备份</summary>
+            <p className="my-2 text-ink-soft">先保留完整备份，再下载最新的 2.1 兼容包。旧版恢复兼容包后可继续编辑当前稿件。历史版本和本机任务草稿留在新版资料库。</p>
+            <button type="button" className="jd-btn jd-btn--secondary" disabled={exporting} onClick={() => void doExport("compatible")}>下载最新 2.1 兼容包</button>
+            {library.oldEntries > 0 ? <div className="mt-3 rounded-md border border-hairline p-3">
+              <p>旧版资料库已有 {library.oldEntries} 条资料或任务。可导出已保存的业务资料，在这里检查并合并。</p>
+              <button type="button" className="jd-btn jd-btn--secondary mt-2" disabled={exporting} onClick={() => void doExport("old")}>导出旧版资料库</button>
+            </div> : null}
+          </details>
+        ) : null}
         {lastExport ? (
           <p className="mt-3 text-xs text-ink-soft" role="status">
             上次导出：{new Date(lastExport.at).toLocaleString("zh-CN")}（
-            {ENTITY_COLLECTION_KEYS.map((k) => `${COLLECTION_LABEL[k]} ${lastExport.counts[k] ?? 0}`).join(" · ")}）
+            {ENTITY_COLLECTION_KEYS.map((k) => `${COLLECTION_LABEL[k]} ${lastExport.counts[k] ?? 0}`).join(" · ")}
+            {lastExport.counts.resumeVersions !== undefined ? ` · 历史版本 ${lastExport.counts.resumeVersions}` : ""}）
           </p>
         ) : null}
       </section>
@@ -411,6 +443,10 @@ export function BackupPanel() {
                     备份包无效，无法规划合并冲突；不会写入任何数据。
                   </p>
                 ) : null}
+                {history && (history.incoming > 0 || history.existing > 0) ? <p className="mt-2">
+                  {mode === "replace" ? `将替换本机的 ${history.existing} 条历史版本，写入备份中的 ${history.incoming} 条。`
+                    : `备份含 ${history.incoming} 条历史版本，其中 ${history.unchanged} 条已存在，${history.additions} 条可直接合并。`}
+                </p> : null}
                 {selection?.digest ? (
                   <p className="mt-1 text-xs text-ink-soft">
                     文件 {selection.name} · SHA-256 <code>{selection.digest.slice(0, 16)}…</code>
@@ -470,11 +506,17 @@ export function BackupPanel() {
                     <legend className="text-sm font-medium">冲突处理（按实体类别逐一决定）</legend>
                     {conflictCollections.map((collection) => {
                       const count = inspection.conflicts.filter((c) => c.collection === collection).length;
+                      const versionCount = inspection.conflicts.filter(conflict => conflict.collection === collection).reduce((sum, conflict) =>
+                        sum + (history?.byConflict[historyOwnerKey({ collection, id: conflict.entityId })] ?? 0), 0);
                       return (
                         <div key={collection} className="rounded-[var(--radius-sm)] border border-hairline p-3">
                           <p className="text-sm">
                             {COLLECTION_LABEL[collection]}：{count} 条冲突
                           </p>
+                          {versionCount > 0 ? <p className="mt-1 text-xs text-ink-soft">
+                            {resolutions[collection] === "keep-existing" ? `${versionCount} 条备份历史将留在 ZIP 中。`
+                              : `使用备份版本时会同时导入 ${versionCount} 条历史。`}
+                          </p> : null}
                           <div className="mt-2 flex gap-4 text-sm">
                             <label className="flex items-center gap-1.5">
                               <input
@@ -501,10 +543,15 @@ export function BackupPanel() {
                   </fieldset>
                 ) : null}
 
+                {collidingHistory ? <p role="alert" className="text-sm text-[var(--danger)]">检测到 {history?.collisions} 条同 ID 的历史记录内容不同，合并已暂停。请保留两边的备份。</p> : null}
+                {needsActivation ? <button type="button" className="jd-btn jd-btn--secondary" disabled={!library?.canActivate || restoring} onClick={() => setActivating(true)}>
+                  启用新版资料库以恢复历史
+                </button> : null}
+
                 <button
                   type="button"
                   className="jd-btn jd-btn--primary"
-                  disabled={restoring || (mode === "merge" && undecided.length > 0)}
+                  disabled={restoring || needsActivation || collidingHistory || (mode === "merge" && undecided.length > 0)}
                   onClick={() => setConfirming(true)}
                 >
                   {restoring ? "正在恢复…" : "确认恢复"}
@@ -526,6 +573,7 @@ export function BackupPanel() {
                 {restoreResult.report.skipped}
                 {restoreResult.report.cleared ? "（替换模式，已先清空旧数据）" : ""}
               </p>
+              {restoreResult.report.history ? <p className="mt-1">历史版本新增 {restoreResult.report.history.inserted} · 跳过 {restoreResult.report.history.skipped} · 替换前移除 {restoreResult.report.history.removed}</p> : null}
               <p className="mt-1">
                 完整性复核：{restoreResult.integrity.valid ? "通过（依赖图与计数一致，搜索索引已重建）" : restoreResult.integrity.issues.join("；")}
               </p>
@@ -538,7 +586,7 @@ export function BackupPanel() {
       <section aria-label="清除数据" className="rounded-[var(--radius)] border border-[var(--danger)] bg-surface p-6">
         <h2 className="text-base font-semibold text-[var(--danger)]">清除本设备数据</h2>
         <p className="mt-1 text-sm text-ink-soft">
-          删除本设备上的全部简历、JD、投递与面试数据及任务状态。此操作不可撤销，建议先导出备份。
+          删除本设备上的全部简历、JD、投递与面试数据及任务状态{library?.enabled ? "，含两代资料库和简历历史" : ""}。此操作不可撤销，建议先导出备份。
         </p>
         <button
           type="button"
@@ -571,6 +619,16 @@ export function BackupPanel() {
         onConfirm={() => void doRestore()}
         onCancel={() => setConfirming(false)}
       />
+
+      {activating ? <Dialog open title="启用新版资料库" dismissible={!activationBusy} onClose={() => setActivating(false)}
+        footer={<button type="button" className="jd-btn jd-btn--secondary" disabled={activationBusy} onClick={() => setActivating(false)}>返回备份检查</button>}>
+        <ResumeHistoryActivation gateway={getBusinessGateway()} canActivate={!!library?.canActivate} onBusy={setActivationBusy} onActivated={() => {
+          setActivating(false);
+          setLibrary(current => current ? { ...current, enabled: true } : current);
+          setResolutions({});
+          toast({ message: "新版资料库已启用，可以继续核对并恢复历史。", tone: "success" });
+        }} />
+      </Dialog> : null}
 
       {confirmClear ? (
         <ClearBusinessDataDialog

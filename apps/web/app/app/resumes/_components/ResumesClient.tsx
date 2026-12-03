@@ -10,6 +10,7 @@ import type {
   ResumeVariant,
   CustomResume,
 } from "@jdlens/contract-client/generated/current";
+import type { ResumeVersion } from "@jdlens/contract-client/resume-history";
 import {
   buildDependencyGraph,
   computeCompleteness,
@@ -47,6 +48,12 @@ interface DeleteTargetState {
   plan: DeletionPlan;
   /** CAS expectations captured when the dialog opened. */
   revisions: Map<string, number>;
+  versions: ResumeVersion[];
+}
+
+function deletionVersions(target: DeleteTargetState, cascade: boolean): ResumeVersion[] {
+  return target.versions.filter(version => version.owner.collection === itemCollection(target.item) && version.owner.id === target.item.id
+    || cascade && [...target.plan.dependents, ...target.plan.transitiveDependents].some(dependent => dependent.entityType === version.owner.collection && dependent.entityId === version.owner.id));
 }
 
 const TYPE_LABEL: Record<Item["kind"], string> = { master: "母版", variant: "定向", custom: "自定义" };
@@ -294,7 +301,7 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
     // F04: deletion with dependents goes through the dependency plan first —
     // never a silent cascade. Revisions are captured as CAS expectations for
     // the atomic graph operation.
-    const entities = await gateway.exportEntities();
+    const { entities, versions } = await gateway.exportLibrarySnapshot();
     const graph = buildDependencyGraph(entities);
     const collection = itemCollection(item);
     const plan = planDeletion(collection, item.id, graph);
@@ -304,7 +311,7 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
         revisions.set(entity.meta.id, entity.meta.revision);
       }
     }
-    setDeleteTarget({ item, plan, revisions });
+    setDeleteTarget({ item, plan, revisions, versions });
   };
 
   /**
@@ -336,6 +343,7 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
           .filter((dependent) => !detachLike || (dependent.detachable && dependent.via))
           .map(specOf),
         transitiveDependents: orderedTransitive.map(specOf),
+        expectedVersions: deletionVersions(deleteTarget, !detachLike),
       });
       if (result.status === "conflict") {
         // 全有或全无：冲突时数据库未做任何变更。
@@ -371,7 +379,7 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
               setOperationError(null);
               const targetEntry = undoEntries.find(entry => entry.collection === collection && entry.entity.meta.id === item.id);
               if (targetEntry) {
-                const restored = await gateway.create(targetEntry.collection, targetEntry.entity as never);
+                const restored = await gateway.create(targetEntry.collection, targetEntry.entity as never, targetEntry.versions);
                 if (restored.status !== "created") throw new Error("撤销遇到同 ID 资产，请刷新确认后重试");
                 assetRestored = true;
               }
@@ -393,7 +401,7 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
                   if (restored.status !== "ok") throw new Error("撤销关联遇到版本冲突，请刷新后重试");
                 } else {
                   if (detachLike) throw new Error("关联记录已删除，撤销关联冲突；已保留当前删除结果");
-                  const restored = await gateway.create(entry.collection, entry.entity as never);
+                  const restored = await gateway.create(entry.collection, entry.entity as never, entry.versions);
                   if (restored.status !== "created") throw new Error("撤销关联未完成，请刷新确认");
                 }
               }
@@ -645,6 +653,10 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
           ) : null
         }
       >
+        {deleteTarget && deletionVersions(deleteTarget, true).length > 0 ? <p className="mb-3 rounded-md border border-hairline bg-paper p-2">
+          这份简历有 {deletionVersions(deleteTarget, false).length} 条历史。
+          {deleteDependentCount > 0 ? ` 一并删除关联简历时会移除共 ${deletionVersions(deleteTarget, true).length} 条历史。` : " 删除时会一并移除，可随简历撤销恢复。"}
+        </p> : null}
         {deleteTarget ? (
           deleteTarget.plan.dependents.length + deleteTarget.plan.transitiveDependents.length > 0 ? (
             <>

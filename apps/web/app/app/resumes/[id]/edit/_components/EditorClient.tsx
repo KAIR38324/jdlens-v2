@@ -34,6 +34,7 @@ import { SectionPanels } from "./SectionPanels";
 import { EditorWorkbench } from "./EditorWorkbench";
 import { ResumeWritingDialog } from "./ResumeWritingDialog";
 import { ResumeSaveConflictDialog } from "./ResumeSaveConflictDialog";
+import { ResumeHistoryDialog } from "./ResumeHistoryDialog";
 import { ResumeFileExportDialog, type ResumeFileRequest } from "../../../_components/ResumeFileDialogs";
 
 type SaveState = "saving" | "saved" | "failed";
@@ -80,6 +81,8 @@ export function EditorClient() {
   const [writingTarget, setWritingTarget] = useState<WritingTarget | null>(null);
   const [writingJobId, setWritingJobId] = useState("");
   const [editableFile, setEditableFile] = useState<ResumeFileRequest | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyRestoreCount, setHistoryRestoreCount] = useState(0);
   // RS1 纸张预览：密度（会话态）与适宽缩放；页数来自同一次真实分页布局。
   const [previewDensity, setPreviewDensity] = useState<DensityMode>("auto");
   const [previewFitScale, setPreviewFitScale] = useState(0.72);
@@ -121,6 +124,7 @@ export function EditorClient() {
     setResolvingConflict(null);
     stackRef.current.clear();
     setConflict(null);
+    setHistoryOpen(false);
     setWritingTarget(null);
     setWritingJobId("");
     setSaved(null);
@@ -305,7 +309,7 @@ export function EditorClient() {
   // Keyboard undo/redo (skip native text editing contexts)
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
-      if (conflictPausedRef.current) return;
+      if (conflictPausedRef.current || historyOpen) return;
       const targetEl = event.target as HTMLElement | null;
       const inTextField =
         targetEl && (targetEl.tagName === "INPUT" || targetEl.tagName === "TEXTAREA" || targetEl.isContentEditable);
@@ -328,7 +332,7 @@ export function EditorClient() {
     };
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
-  }, [rerender]);
+  }, [historyOpen, rerender]);
 
   const actions = useMemo(
     () => ({ runCommand, editField, commitField }),
@@ -429,6 +433,18 @@ export function EditorClient() {
   }
 
   if (!draft) return null;
+
+  const applyRestoredVersion = (restored: ResumeAssetData) => {
+    const asset = assetRef.current;
+    if (!asset || asset.entity.meta.id !== restored.meta.id) return;
+    assetRef.current = { ...asset, entity: restored } as ResumeAsset;
+    stackRef.current.clear();
+    dirtyRef.current = false;
+    draftRef.current = restored;
+    setDraft(restored);
+    setSaved(restored);
+    setSaveState("saved");
+  };
 
   const conflictDialog = conflict && !editableFile ? (
     <ResumeSaveConflictDialog conflict={conflict.conflict} stored={conflict.stored.entity} draft={draft}
@@ -664,6 +680,11 @@ export function EditorClient() {
         }}
         conflict={!editableFile && conflict !== null}
         onWritingAssist={setWritingTarget}
+        onOpenHistory={() => {
+          setHistoryOpen(true);
+          if (draftRef.current && draftRef.current !== saved && !savingRef.current) void save(draftRef.current);
+        }}
+        historyRestoreCount={historyRestoreCount}
         onExportFile={() => {
           const asset = assetRef.current;
           const current = draftRef.current;
@@ -676,6 +697,19 @@ export function EditorClient() {
         }}
       />
       {conflictDialog}
+      {historyOpen && assetRef.current && !conflict ? <ResumeHistoryDialog gateway={gateway} asset={assetRef.current}
+        settled={draft === saved && saveState === "saved"} saveFailed={saveState === "failed"}
+        onSave={() => draftRef.current && void save(draftRef.current)}
+        onReload={async () => {
+          const current = await loadResumeAsset(gateway, id);
+          if (!current || current.collection !== assetRef.current?.collection) throw new Error("简历已被移除");
+          applyRestoredVersion(current.entity);
+        }}
+        onRestored={(result) => {
+          applyRestoredVersion(result); setHistoryOpen(false);
+          setHistoryRestoreCount(count => count + 1);
+          toast({ message: "历史版本已恢复，恢复前的稿件已留存。", tone: "success" });
+        }} onClose={() => setHistoryOpen(false)} /> : null}
       {editableFile ? <ResumeFileExportDialog gateway={gateway} request={editableFile} onClose={() => setEditableFile(null)} /> : null}
       {writingTarget && assetRef.current && !conflict ? (
         <ResumeWritingDialog

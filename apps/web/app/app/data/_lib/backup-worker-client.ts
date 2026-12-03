@@ -18,9 +18,11 @@
 import {
   inspectBackupPackage,
   packBackupPackage,
+  packHistoryBackupPackage,
 } from "@jdlens/local-data";
-import type { BackupPackageInspection, ExportedBackup } from "@jdlens/local-data";
+import type { BackupManifest, BackupPackageInspection, ExportedBackup } from "@jdlens/local-data";
 import type { EntityCollection } from "@jdlens/domain";
+import type { ResumeVersion } from "@jdlens/contract-client/resume-history";
 import type { BackupWorkerRequest, BackupWorkerResponse } from "./backup.worker";
 
 /** Worker infrastructure failure — main-thread fallback IS allowed. */
@@ -156,17 +158,21 @@ export async function inspectBackupInWorker(bytes: Uint8Array): Promise<BackupPa
 }
 
 /** Manifest build + hashing + zip packing, off the main thread. */
+export function packBackupInWorker(entities: EntityCollection, appVersion: string): Promise<ExportedBackup>;
+export function packBackupInWorker(entities: EntityCollection, appVersion: string, versions: ResumeVersion[] | undefined): Promise<{ bytes: Uint8Array; manifest: BackupManifest }>;
 export async function packBackupInWorker(
   entities: EntityCollection,
   appVersion: string,
-): Promise<ExportedBackup> {
+  versions?: ResumeVersion[],
+): Promise<{ bytes: Uint8Array; manifest: BackupManifest }> {
+  const pack = () => versions ? packHistoryBackupPackage(entities, versions, { appVersion }) : packBackupPackage(entities, { appVersion });
   const instance = getWorker();
   if (!instance) {
     markBackupExecutionMode("fallback");
-    return packBackupPackage(entities, { appVersion });
+    return pack();
   }
   try {
-    const result = await callInWorker<ExportedBackup>({ kind: "pack", entities, appVersion });
+    const result = await callInWorker<{ bytes: Uint8Array; manifest: BackupManifest }>({ kind: "pack", entities, appVersion, versions });
     markBackupExecutionMode("worker");
     return result;
   } catch (error) {
@@ -177,6 +183,16 @@ export async function packBackupInWorker(
       throw error;
     }
     markBackupExecutionMode("fallback");
-    return packBackupPackage(entities, { appVersion });
+    return pack();
   }
+}
+
+export function downloadBackup(bytes: Uint8Array, name: string): void {
+  const blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/zip" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = name;
+  anchor.click();
+  URL.revokeObjectURL(url);
 }

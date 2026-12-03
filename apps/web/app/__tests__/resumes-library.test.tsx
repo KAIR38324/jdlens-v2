@@ -177,6 +177,7 @@ vi.mock("../app/_lib/runtime", () => {
       activities: [],
       viewConfigs: [],
     }),
+    exportLibrarySnapshot: async () => ({ entities: await gateway.exportEntities(), historyEnabled: false, versions: [] }),
     search: async (query: string) => {
       const hits: { collection: string; entity: Resume | ResumeVariant }[] = [];
       const needle = query.trim().toLowerCase();

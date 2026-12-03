@@ -82,6 +82,8 @@ export function EditorWorkbench({
   conflict,
   onExported,
   onExportFile,
+  onOpenHistory,
+  historyRestoreCount = 0,
   onWritingAssist,
 }: {
   id: string;
@@ -100,6 +102,8 @@ export function EditorWorkbench({
   conflict: boolean;
   onExported?: (id: string, at: string) => void;
   onExportFile?: () => void;
+  onOpenHistory?: () => void;
+  historyRestoreCount?: number;
   onWritingAssist: SectionPanelsRS2Props["onWritingAssist"];
 }) {
   const [outlineCollapsed, setOutlineCollapsed] = useState(false);
@@ -149,6 +153,19 @@ export function EditorWorkbench({
   const pan = usePreviewPan(previewScrollRef);
   const preferenceLoaded = useRef(false);
   useEffect(() => { if (conflict) { setCandidate(null); setDock(null); } }, [conflict]);
+  useEffect(() => {
+    if (!historyRestoreCount) return;
+    setCandidate(null);
+    setDock(null);
+    setFocusPreview(false);
+    setActivePanel("edit");
+    setEntryFocus(null);
+    setFormDestination(null);
+    setSelection(null);
+    setPageStartRequest(null);
+    setDrawerOpen(false);
+    normalPaperScroll.current = null;
+  }, [historyRestoreCount]);
 
   useLayoutEffect(() => {
     try {
@@ -543,6 +560,7 @@ export function EditorWorkbench({
             <span role="status" aria-label="纸面状态" className="rs2-paper-state" data-state={paperState}>{paperStatusLabel}</span>
           </div>
           {saveState === "failed" ? <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onRetrySave}>重试保存</button> : null}
+          {onOpenHistory ? <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onOpenHistory}>版本历史</button> : null}
         </div>
         <div className="rs2-toolbar__actions">
           <div className="rs2-toolbar__tools" role="group" aria-label="编辑工具">

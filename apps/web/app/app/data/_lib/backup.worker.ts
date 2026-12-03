@@ -8,12 +8,14 @@
 import {
   inspectBackupPackage,
   packBackupPackage,
+  packHistoryBackupPackage,
 } from "@jdlens/local-data";
 import type { EntityCollection } from "@jdlens/domain";
+import type { ResumeVersion } from "@jdlens/contract-client/resume-history";
 
 export type BackupWorkerRequest =
   | { id: number; kind: "inspect"; bytes: Uint8Array }
-  | { id: number; kind: "pack"; entities: EntityCollection; appVersion: string };
+  | { id: number; kind: "pack"; entities: EntityCollection; appVersion: string; versions?: ResumeVersion[] };
 
 export type BackupWorkerResponse =
   | { id: number; ok: true; result: unknown }
@@ -32,9 +34,10 @@ scope.onmessage = (event) => {
         const result = await inspectBackupPackage(request.bytes);
         scope.postMessage({ id: request.id, ok: true, result });
       } else {
-        const result = await packBackupPackage(request.entities, {
-          appVersion: request.appVersion,
-        });
+        const options = { appVersion: request.appVersion };
+        const result = request.versions
+          ? await packHistoryBackupPackage(request.entities, request.versions, options)
+          : await packBackupPackage(request.entities, options);
         // Transfer the zip bytes instead of copying them.
         scope.postMessage({ id: request.id, ok: true, result }, [result.bytes.buffer as ArrayBuffer]);
       }
