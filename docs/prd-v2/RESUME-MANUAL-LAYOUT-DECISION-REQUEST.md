@@ -23,6 +23,16 @@
 
 隔离探针用实际分页函数重现了一个架构限制。把两个双栏段直接放进同一段分页输入时，后段会占用第一页已有的栏位输出，前段引用丢失。候选将每张计划页作为单独的实际测量和分页输入，再按计划顺序拼接，延续该页的溢出内容后进入下一张计划页。A4、Letter 的合成高度验证均输出四张物理页，20 个条目和双栏、通栏、双栏的顺序均完整。该验证用于布局模型评审，实际浏览器纸面、PDF 和跨版本读写按以下条目验收。 [分页函数探针](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-sidebar/2026-12-03/manual-layout-engine-probe.json>)
 
+## 交互与 PDF 原型
+
+隔离原型使用架构图谱、墨线 ATS 的实际渲染组件，以及 JDLens 的文字层与矢量 PDF 输出。1440 px 桌面的三个计划页产生六张纸。将语言栏从第 1 张纸的侧栏拖到第 6 张纸的主栏只需一次拖放，键盘从聚焦栏目到移栏完成实测六次按键，两种方式都把焦点留在移动的栏目。计划页直接显示它对应的实际页码。 [桌面整页](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-manual-layout/2026-12-03/desktop-whole-page.png>) · [操作记录](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-manual-layout/2026-12-03/manual-layout-browser.json>)
+
+选择稳定的条目 ID 后，第二条工作经历从第 1 张纸移到第 2 张。试排可取消，应用后的布局可整次撤销、重做。开始新页、保持短栏目同页、在单栏与双栏之间试穿后恢复原栏位、增加空计划页及移除后合并栏目均在原型中核对。空计划页有排版入口，放入内容后才生成纸张。 [浏览器检查](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-manual-layout/2026-12-03/manual-layout-browser.json>)
+
+390 px 触控模拟将语言栏移入第 2 张计划页的通栏。切换到 Letter 后，选中栏目所在的纸页完整呈现在当前视口。从纸面返回排版，焦点回到该栏目的操作按钮。Letter 的纸面宽 358 px，页面没有横向溢出。独立工具核对了实际下载的桌面 A4 七页和手机 Letter 八页，17 个标记各出现一次，栏目的 PDF 页码和纸面一致，每页文字在物理边界内。 [手机定位](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-manual-layout/2026-12-03/phone-letter-paper.png>) · [A4 文件](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-manual-layout/2026-12-03/manual-proof-A4.pdf>) · [Letter 文件](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-manual-layout/2026-12-03/manual-proof-Letter.pdf>) · [独立提取结果](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-manual-layout/2026-12-03/independent-manual-pdf-geometry.json>)
+
+原型在本次会话中保留试排和撤销记录。正式范围仍包括保存、备份、组装和历史恢复，以及其余模板的栏目定位、投递快照和跨窗口处理。产品裁决与正式契约评审按以下条目继续。
+
 1. 在桌面用鼠标和键盘移动栏目至下一页另一栏，在手机用触控完成同一个任务。记录从看见栏目到成功定位的操作，以及关闭布局后回到原条目和页码的过程。
 2. 用带中英文、长条目、短侧栏和超页侧栏的虚构母版及派生稿，验证 A4、Letter、通栏、起页、条目前分页、溢出和同页提示。纸面、校样、结构定位和 PDF 的栏目、页码、正文需一致。对 PDF 实际文字和几何位置做独立核对。
 3. 验证模板试穿取消、删除计划页后撤销、刷新和跨标签冲突、当前稿和旧命名版来回恢复、旧 2.0/2.1 数据以及新备份与单份文件。验收重复或悬挂引用、相同名称跨栏目、字体延迟、内容超过单页和资料迁移中断。
