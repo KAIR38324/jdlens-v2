@@ -789,6 +789,7 @@ for (const sample of [
   { template: "inkline-ats", paper: "A4", viewport: { width: 1440, height: 900 }, touch: false, last: false },
   { template: "arch-blueprint", paper: "Letter", viewport: { width: 390, height: 844 }, touch: true, last: true },
   { template: "designer-portfolio-clay", paper: "A4", viewport: { width: 1440, height: 900 }, touch: false, last: false },
+  { template: "portfolio-folio", paper: "A4", viewport: { width: 1440, height: 900 }, touch: false, last: false },
 ] as const) {
   test.describe(`one long entry on ${sample.paper} with ${sample.template}`, () => {
     test.use({ viewport: sample.viewport, hasTouch: sample.touch, isMobile: sample.touch });
@@ -807,7 +808,9 @@ for (const sample of [
       const master = await seed(page, 2, draft => {
         draft.presentation.templateId = sample.template;
         draft.presentation.paper = sample.paper;
-        draft.presentation.appearance = { density: "standard", fontSize: 14, margin: 16 };
+        draft.presentation.appearance = sample.template === "portfolio-folio"
+          ? { density: "standard" }
+          : { density: "standard", fontSize: 14, margin: 16 };
         const entry = { ...draft.content.work[0]!, itemId: entryId, title: "长项目 LONGPROJECTTITLE", subtitle: "交付支持", bullets, keywords: ["PROJECTENDTAG"] };
         const nearby = { ...draft.content.work[0]!, itemId: nearbyId, title: "相邻项目 PROJECTAFTER", bullets: ["核对项目关闭与资料归档。"] };
         draft.content.projects = sample.last ? [nearby, entry] : [entry, nearby];
@@ -815,12 +818,15 @@ for (const sample of [
       if (sample.touch) await page.getByRole("button", { name: "预览", exact: true }).tap();
       const paper = page.getByRole("region", { name: "实时预览滚动区" }).locator(".pp-sheets");
       const entry = paper.locator('[data-paper-entry="' + entryId + '"]');
+      const firstPage = paper.locator('.resume-page[data-page="1"]');
       const before = await paper.evaluate((sheets, id) => ({
         pages: sheets.querySelectorAll(".resume-page").length,
         entrySlices: sheets.querySelectorAll('[data-paper-entry="' + id + '"]').length,
+        firstPagePoints: sheets.querySelector('.resume-page[data-page="1"]')?.textContent?.match(/PROJPOINT\d{2}/g) ?? [],
       }), entryId);
       await writeFile(info.outputPath("long-entry-first-observation.json"), JSON.stringify(before, null, 2));
       await expect.poll(() => entry.count()).toBeGreaterThan(1);
+      await expect(firstPage).toContainText(markers[0]!);
       const paperText = (await paper.textContent())!;
       expect(paperText.match(/PROJPOINT\d{2}/g)).toEqual(markers);
       expect(paperText.match(/LONGPROJECTTITLE/g)).toHaveLength(1);

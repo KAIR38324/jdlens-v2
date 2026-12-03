@@ -36,6 +36,7 @@ import {
   type AutoDensityState,
   type Density,
   type CellRef,
+  type MeasuredUnit,
   type PaginationIssue,
 } from "../_lib/paper/paginate-core";
 
@@ -97,6 +98,17 @@ function marginBox(el: HTMLElement): number {
   return px(el) + mt + mb;
 }
 
+function measureGridItems<T>(list: HTMLElement, read: () => T): T {
+  // Grid normally stretches both cards to the height of the taller card.
+  const alignment = list.style.alignItems;
+  list.style.alignItems = "start";
+  try {
+    return read();
+  } finally {
+    list.style.alignItems = alignment;
+  }
+}
+
 function measureSection(el: HTMLElement, id: string): MeasuredElUnit {
   if (el.closest('[data-custom-appearance="true"]')) {
     // Formal section spacing must also exist on partial page clones. Keeping
@@ -127,15 +139,16 @@ function measureSection(el: HTMLElement, id: string): MeasuredElUnit {
   const isGrid = (listStyle.display ?? "").indexOf("grid") >= 0;
   if (isGrid) {
     const rowGap = parseFloat(listStyle.rowGap || listStyle.gap) || 0;
+    const entries = measureGridItems(list, () => items.map((li, index) => {
+      const liEl = li as HTMLElement;
+      return { id: `${id}#${index}`, height: marginBox(liEl) + rowGap, el: liEl };
+    }));
     return {
       id,
       kind: "section",
       height: marginBox(el),
       headerHeight,
-      entries: items.map((li, index) => {
-        const liEl = li as HTMLElement;
-        return { id: `${id}#${index}`, height: marginBox(liEl) + rowGap, el: liEl };
-      }),
+      entries,
       el,
     };
   }
@@ -181,7 +194,7 @@ function measureChildren(container: HTMLElement, prefix: string): MeasuredElUnit
 }
 
 function overlongEntries(units: MeasuredElUnit[], capacity: number) {
-  const candidates: Array<{ row: HTMLElement; points: Element[]; available: number }> = [];
+  const candidates = new Map<string, { unit: MeasuredElUnit; row: HTMLElement; points: Element[]; fullPageHeight: number }>();
   function visit(list: MeasuredElUnit[], budget: number) {
     for (const unit of list) {
       for (const column of unit.columns ?? []) visit(column, budget - (unit.synchronizeColumns ? 3 : 0));
@@ -190,7 +203,7 @@ function overlongEntries(units: MeasuredElUnit[], capacity: number) {
         if (entry.height + header <= budget) continue;
         const points = consecutivePaperPoints(entry.el);
         if (!points.length) continue;
-        candidates.push({ row: entry.el, points, available: budget - header });
+        candidates.set(entry.id, { unit, row: entry.el, points, fullPageHeight: budget - header });
       }
     }
   }
@@ -198,17 +211,37 @@ function overlongEntries(units: MeasuredElUnit[], capacity: number) {
   return candidates;
 }
 
-function measureContinuations(article: HTMLElement, units: MeasuredElUnit[], capacity: number) {
-  if (!overlongEntries(units, capacity).length) return null;
-  // Only the disposable tree is split. React still owns the original template.
+function toMeasuredUnit(unit: MeasuredElUnit): MeasuredUnit {
+  return {
+    id: unit.id,
+    kind: unit.kind,
+    height: unit.height,
+    headerHeight: unit.headerHeight,
+    entries: unit.entries?.map(({ id, height }) => ({ id, height })),
+    columns: unit.columns?.map(column => column.map(toMeasuredUnit)),
+    synchronizeColumns: unit.synchronizeColumns,
+  };
+}
+
+function paginateMeasuredPaper(article: HTMLElement, units: MeasuredElUnit[], capacity: number) {
+  if (!overlongEntries(units, capacity).size) {
+    return { article, units, result: paginate(units.map(toMeasuredUnit), capacity) };
+  }
+  // The allocator supplies the actual space left after preceding content.
+  // Measure cuts on a disposable tree while React keeps the original template.
   const copy = article.cloneNode(true) as HTMLElement;
   const previousDisplay = article.style.display;
   article.style.display = "none";
   article.after(copy);
   try {
-    let hasContinuations = false;
-    for (const { row, points, available } of overlongEntries(measureChildren(copy, "u"), capacity)) {
-      const listStyle = getComputedStyle(row.parentElement!);
+    const measured = measureChildren(copy, "u");
+    const candidates = overlongEntries(measured, capacity);
+    const result = paginate(measured.map(toMeasuredUnit), capacity, (id, firstPageHeight) => {
+      const candidate = candidates.get(id);
+      if (!candidate || firstPageHeight <= 0) return [];
+      const { unit, row, points, fullPageHeight } = candidate;
+      const list = row.parentElement!;
+      const listStyle = getComputedStyle(list);
       const grid = listStyle.display.includes("grid");
       const rowGap = parseFloat(listStyle.rowGap || listStyle.gap) || 0;
       // A last row acquires inter-entry spacing once it has a continuation.
@@ -220,13 +253,19 @@ function measureContinuations(article: HTMLElement, units: MeasuredElUnit[], cap
         const box = slice.getBoundingClientRect();
         return Math.max(box.height, following!.getBoundingClientRect().top - box.top);
       };
-      const slices = splitPaperEntry(row, points, available, measure);
+      const read = () => splitPaperEntry(row, points, firstPageHeight, fullPageHeight, measure);
+      const slices = grid ? measureGridItems(list, read) : read();
       spacer?.remove();
-      if (!slices.length) continue;
-      row.replaceWith(...slices);
-      hasContinuations = true;
-    }
-    return hasContinuations ? { article: copy, units: measureChildren(copy, "u") } : null;
+      if (!slices.length) return [];
+
+      const fragments = slices.map((slice, index) => ({ ...slice, id: `${id}:${index}` }));
+      const entries = unit.entries!;
+      entries.splice(entries.findIndex(entry => entry.id === id), 1, ...fragments);
+      row.replaceWith(...fragments.map(fragment => fragment.el));
+      candidates.delete(id);
+      return fragments.map(({ id: fragmentId, height }) => ({ id: fragmentId, height }));
+    });
+    return { article: copy, units: measured, result };
   } finally {
     copy.remove();
     article.style.display = previousDisplay;
@@ -490,23 +529,10 @@ export function PaginatedPaper({
         return;
       }
       if (capacity <= 0) throw new Error("纸张版心高度为 0");
-      const continued = measureContinuations(article, units, capacity);
-      if (continued) {
-        article = continued.article;
-        units = continued.units;
-      }
-
-      // 纯函数分配（把 DOM 引用剥离成可测的高度模型）
-      const toCore = (u: MeasuredElUnit): Parameters<typeof paginate>[0][number] => ({
-        id: u.id,
-        kind: u.kind,
-        height: u.height,
-        headerHeight: u.headerHeight,
-        entries: u.entries?.map((e) => ({ id: e.id, height: e.height })),
-        columns: u.columns?.map((col) => col.map(toCore)),
-        synchronizeColumns: u.synchronizeColumns,
-      });
-      const result = paginate(units.map(toCore), capacity);
+      const layout = paginateMeasuredPaper(article, units, capacity);
+      article = layout.article;
+      units = layout.units;
+      const { result } = layout;
 
       // —— DOM 搬运：按切片把原节点移入可见纸张 ——
       const sheetCount = Math.max(1, result.pageCount);

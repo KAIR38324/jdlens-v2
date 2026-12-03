@@ -2,7 +2,7 @@
  * RS1 纸张分页核心（纯函数，可确定性测试）。
  *
  * 把「测量得到的块高度序列」分配进固定容量的页面序列，保证：
- * - 测量单元整体跨页移动。DOM 层可先将超页条目按完整要点拆成续片；
+ * - 普通测量单元整体跨页移动。超页条目可按本页余量在完整要点之间拆开；
  * - 栏目标题绝不孤立于页尾（标题后至少跟一条目，跨页时补「续」标题）；
  * - 单条目超过一页容量时单独成页并上报 blocking 溢出（不裁切，由编辑器拆分）；
  * - 首条单独可容、但标题+首条超过单页容量时：标题单独留在本页、首条在下一页
@@ -49,6 +49,9 @@ export interface MeasuredEntry {
   /** 整条目高度（px）。 */
   height: number;
 }
+
+/** Supplies measured fragments of one entry, or an empty array if no complete point fits. */
+type SplitEntry = (id: string, firstPageHeight: number) => MeasuredEntry[];
 
 export interface MeasuredUnit {
   id: string;
@@ -110,7 +113,7 @@ const EPS = 2;
 const STALLED_LAYOUT = "条目高度异常，无法完成分页。";
 
 /** 入口：units=模板根 article 的顶层单元；capacityPx=版心高度（页高 − 上下页边距）。 */
-export function paginate(rootUnits: MeasuredUnit[], capacityPx: number): PaginationResult {
+export function paginate(rootUnits: MeasuredUnit[], capacityPx: number, splitEntry?: SplitEntry): PaginationResult {
   const issues: PaginationIssue[] = [];
   const cells: CellRef[][] = [[]];
   const columns: Array<CellRef[][] | undefined> = [undefined];
@@ -147,7 +150,7 @@ export function paginate(rootUnits: MeasuredUnit[], capacityPx: number): Paginat
       const firstCap = Math.max(0, columnCapacity - (used[cur] ?? 0));
       const capacities = [firstCap, columnCapacity];
       const colPages = (unit.columns ?? []).map((col) =>
-        distributeSequence(col, capacities, issues, unit.id, cur + 1),
+        distributeSequence(col, capacities, issues, unit.id, cur + 1, splitEntry),
       );
       const span = Math.max(1, ...colPages.map((p) => p.length));
       if (unit.synchronizeColumns && span > 1) {
@@ -193,17 +196,10 @@ export function paginate(rootUnits: MeasuredUnit[], capacityPx: number): Paginat
       }
       const header = unit.headerHeight ?? 0;
       if (header <= remaining + EPS) {
-        const fitIds: string[] = [];
-        let take = header;
-        for (const entry of unit.entries) {
-          const fits = take + entry.height <= remaining + EPS;
-          if (!fits) break;
-          take += entry.height;
-          fitIds.push(entry.id);
-        }
-        if (fitIds.length > 0) {
-          place(cur, { unit, partial: true, entryIds: fitIds, placedHeight: take, continued: unit.continued });
-          unit.entries = unit.entries.slice(fitIds.length);
+        const { entryIds, placedHeight, remainingEntries } = fitSectionEntries(unit.entries, header, remaining, splitEntry);
+        if (entryIds.length > 0) {
+          place(cur, { unit, partial: true, entryIds, placedHeight, continued: unit.continued });
+          unit.entries = remainingEntries;
           unit.continued = true;
           unit.height = header + unit.entries.reduce((s, e) => s + e.height, 0);
           continue;
@@ -295,6 +291,27 @@ function sumCells(list: CellRef[]): number {
   return list.reduce((sum, c) => sum + c.placedHeight, 0);
 }
 
+function fitSectionEntries(entries: MeasuredEntry[], header: number, room: number, splitEntry?: SplitEntry) {
+  const entryIds: string[] = [];
+  let placedHeight = header;
+  for (const [index, entry] of entries.entries()) {
+    const available = room - placedHeight;
+    if (entry.height <= available + EPS) {
+      entryIds.push(entry.id);
+      placedHeight += entry.height;
+      continue;
+    }
+    const [first, ...later] = splitEntry?.(entry.id, available) ?? [];
+    if (!first || later.length === 0) break;
+    return {
+      entryIds: [...entryIds, first.id],
+      placedHeight: placedHeight + first.height,
+      remainingEntries: [...later, ...entries.slice(index + 1)],
+    };
+  }
+  return { entryIds, placedHeight, remainingEntries: entries.slice(entryIds.length) };
+}
+
 /**
  * 列内序列分配：capacities 为容量序列（[首页剩余容量, 整页容量]），
  * 返回每页 CellRef 列表；页数超过 capacities 时按最后一档延展。
@@ -305,6 +322,7 @@ function distributeSequence(
   issues: PaginationIssue[],
   pathPrefix: string,
   startPage: number,
+  splitEntry?: SplitEntry,
 ): CellRef[][] {
   const pages: CellRef[][] = [[]];
   const used: number[] = [0];
@@ -329,18 +347,11 @@ function distributeSequence(
       }
       const header = unit.headerHeight ?? 0;
       if (header <= remaining + EPS) {
-        const fitIds: string[] = [];
-        let take = header;
-        for (const entry of unit.entries) {
-          const fits = take + entry.height <= remaining + EPS;
-          if (!fits) break;
-          take += entry.height;
-          fitIds.push(entry.id);
-        }
-        if (fitIds.length > 0) {
-          pages[cur]!.push({ unit, partial: true, entryIds: fitIds, placedHeight: take, continued: unit.continued });
-          used[cur] = (used[cur] ?? 0) + take;
-          unit.entries = unit.entries.slice(fitIds.length);
+        const { entryIds, placedHeight, remainingEntries } = fitSectionEntries(unit.entries, header, remaining, splitEntry);
+        if (entryIds.length > 0) {
+          pages[cur]!.push({ unit, partial: true, entryIds, placedHeight, continued: unit.continued });
+          used[cur] = (used[cur] ?? 0) + placedHeight;
+          unit.entries = remainingEntries;
           unit.continued = true;
           unit.height = header + unit.entries.reduce((s, e) => s + e.height, 0);
           continue;

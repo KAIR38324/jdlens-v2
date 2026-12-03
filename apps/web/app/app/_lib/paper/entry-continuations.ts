@@ -12,10 +12,11 @@ export function consecutivePaperPoints(entry: HTMLElement): Element[] {
 export function splitPaperEntry(
   row: HTMLElement,
   points: Element[],
+  firstPageHeight: number,
   availableHeight: number,
   measure: (slice: HTMLElement) => number,
-): HTMLElement[] {
-  if (availableHeight <= 0) return [];
+) {
+  if (firstPageHeight <= 0 || availableHeight <= 0) return [];
   const skeleton = row.cloneNode(true) as HTMLElement;
   const placeholders = Array.from(skeleton.querySelectorAll(POINT));
   placeholders[0]!.replaceChildren();
@@ -40,27 +41,29 @@ export function splitPaperEntry(
     return slice;
   }
 
-  function fits(slice: HTMLElement): boolean {
+  function measureSlice(slice: HTMLElement): number {
     row.replaceWith(slice);
     try {
-      return measure(slice) <= availableHeight;
+      return measure(slice);
     } finally {
       slice.replaceWith(row);
     }
   }
 
-  const slices: HTMLElement[] = [];
+  const slices: Array<{ el: HTMLElement; height: number }> = [];
   let start = 0;
   while (start < points.length) {
+    const limit = start === 0 ? Math.min(firstPageHeight, availableHeight) : availableHeight;
     let low = start + 1;
     let high = points.length;
     let end = start;
-    let best: HTMLElement | undefined;
+    let best: (typeof slices)[number] | undefined;
     while (low <= high) {
       const mid = Math.floor((low + high) / 2);
       const probe = makeSlice(start, mid);
-      if (fits(probe)) {
-        best = probe;
+      const height = measureSlice(probe);
+      if (height <= limit) {
+        best = { el: probe, height };
         end = mid;
         low = mid + 1;
       } else {

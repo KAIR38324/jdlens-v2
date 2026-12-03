@@ -242,6 +242,45 @@ describe("paginate with many near-page-sized entries", () => {
   });
 });
 
+describe("overlong entries use the space remaining on a sheet", () => {
+  it.each(["single column", "two columns"] as const)("starts after the existing content in %s", layout => {
+    const work = section("work", 15, [30, 420, 10]);
+    const grid: MeasuredUnit = { id: "grid", kind: "columns", height: 0, columns: [[work], [block("aside", 20)]] };
+    const budgets: number[] = [];
+    const result = paginate([block("header", 55), layout === "single column" ? work : grid], 200, (id: string, space: number) => {
+      if (id !== "work-e2") return [];
+      budgets.push(space);
+      return [
+        { id: "work-start", height: 90 },
+        { id: "work-middle", height: 175 },
+        { id: "work-end", height: 75 },
+      ];
+    });
+
+    const entries = result.pages.map(page => (layout === "single column" ? page.cells : page.columns?.[0] ?? [])
+      .flatMap(cell => cell.entryIds));
+    expect(budgets).toEqual([100]);
+    expect(result.issues).toEqual([]);
+    expect(entries).toEqual([["work-e1", "work-start"], ["work-middle"], ["work-end", "work-e3"]]);
+  });
+
+  it("retries on the next sheet when the first whole point does not fit", () => {
+    const work = section("work", 20, [125, 15]);
+    const budgets: number[] = [];
+    const result = paginate([block("header", 73), work], 100, (id: string, space: number) => {
+      if (id !== "work-e1") return [];
+      budgets.push(space);
+      return space < 70 ? [] : [{ id: "work-start", height: 70 }, { id: "work-end", height: 55 }];
+    });
+
+    expect(budgets).toEqual([7, 80]);
+    expect(result.issues).toEqual([]);
+    expect(result.pages.map(page => page.cells.flatMap(cell => cell.entryIds))).toEqual([
+      [], ["work-start"], ["work-end", "work-e2"],
+    ]);
+  });
+});
+
 describe("evaluateDensity 自动密度状态机", () => {
   it("死区内维持现状并清零候选", () => {
     const s = evaluateDensity(initialDensityState, AUTO_DENSITY.lowerFill + 0.05);
