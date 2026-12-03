@@ -555,6 +555,88 @@ test("local saving and paper readiness are independent across a delayed font and
   expect(pdfText(await exportPdf(page, info, "paper-readiness-final"))).toContain(finalName);
 });
 
+test("Chinese input only reaches the draft after composition commits", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const master = await seed(page, 2);
+  const original = master.content.basics.summary;
+  const text = page.getByRole("textbox", { name: "个人总结", exact: true });
+  const paper = page.getByRole("region", { name: "实时预览滚动区" }).locator(".pp-sheets");
+  const savedResume = async () => (await rows<Resume>(page, "resumes"))[0]!;
+  const initialRevision = (await savedResume()).meta.revision;
+  const ime = await page.context().newCDPSession(page);
+
+  await text.focus();
+  await text.press("Control+End");
+  const candidate = "zhongwenshuru";
+  await ime.send("Input.imeSetComposition", { text: candidate, selectionStart: candidate.length, selectionEnd: candidate.length });
+  await expect(text).toHaveValue(original + candidate);
+  // Deliberately leave the IME active beyond the 650 ms draft-save window.
+  await new Promise(resolve => setTimeout(resolve, 1100));
+  const whileComposing = await savedResume();
+  await writeFile(info.outputPath("ime-pending.json"), JSON.stringify({
+    revisionBefore: initialRevision, revisionWhileComposing: whileComposing.meta.revision,
+    candidateWritten: whileComposing.content.basics.summary.includes(candidate),
+    candidateOnPaper: (await paper.textContent())?.includes(candidate),
+  }, null, 2));
+  expect(whileComposing.meta.revision).toBe(initialRevision);
+  expect(whileComposing.content.basics.summary).toBe(original);
+  await expect(paper).not.toContainText(candidate);
+
+  await ime.send("Input.imeSetComposition", { text: "", selectionStart: 0, selectionEnd: 0 });
+  await expect(text).toHaveValue(original);
+  expect((await savedResume()).meta.revision).toBe(initialRevision);
+
+  await ime.send("Input.imeSetComposition", { text: candidate, selectionStart: candidate.length, selectionEnd: candidate.length });
+  await ime.send("Input.insertText", { text: "已完成中文输入" });
+  await expect(text).toHaveValue(original + "已完成中文输入");
+  await expect(paper).toContainText("已完成中文输入");
+  await text.press("Tab");
+  await expect.poll(async () => (await savedResume()).content.basics.summary).toBe(original + "已完成中文输入");
+  await page.getByRole("button", { name: /^撤销/ }).click();
+  await expect(text).toHaveValue(original);
+  await expect.poll(async () => (await savedResume()).content.basics.summary).toBe(original);
+  await ime.detach();
+});
+
+test("Chinese composition preserves a buffered bullet's new line and the document name", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const master = await seed(page, 2);
+  const savedResume = async () => (await rows<Resume>(page, "resumes"))[0]!;
+  const ime = await page.context().newCDPSession(page);
+  const name = page.getByRole("textbox", { name: "简历名称", exact: true });
+  await name.focus();
+  await name.press("Control+End");
+  await ime.send("Input.imeSetComposition", { text: "beixuan", selectionStart: 7, selectionEnd: 7 });
+  await expect(name).toHaveValue(master.name + "beixuan");
+  await new Promise(resolve => setTimeout(resolve, 1100));
+  expect((await savedResume()).name).toBe(master.name);
+  await ime.send("Input.insertText", { text: "交付版" });
+  await name.press("Tab");
+  await expect.poll(async () => (await savedResume()).name).toBe(master.name + "交付版");
+
+  const entry = master.content.work[0]!;
+  const editor = page.locator(`[data-editor-entry="${entry.itemId}"]`);
+  await page.getByTestId("outline-section-work").getByRole("button", { name: /^工作经历/ }).click();
+  const points = editor.getByRole("textbox", { name: "要点（每行一条）", exact: true });
+  await points.focus();
+  await points.press("Control+End");
+  await points.press("Enter");
+  await expect(points).toHaveValue(entry.bullets.join("\n") + "\n");
+  await page.waitForFunction(() => document.querySelector('[aria-label="本地保存状态"]')?.textContent === "已保存");
+  const revision = (await savedResume()).meta.revision;
+  await ime.send("Input.imeSetComposition", { text: "xiangmu", selectionStart: 7, selectionEnd: 7 });
+  await expect(points).toHaveValue(entry.bullets.join("\n") + "\nxiangmu");
+  await new Promise(resolve => setTimeout(resolve, 1100));
+  expect((await savedResume()).meta.revision).toBe(revision);
+  expect((await savedResume()).content.work[0]!.bullets).toEqual(entry.bullets);
+  await ime.send("Input.insertText", { text: "新增交付要点" });
+  await points.press("Tab");
+  await expect.poll(async () => (await savedResume()).content.work[0]!.bullets).toEqual([...entry.bullets, "新增交付要点"]);
+  await page.getByRole("button", { name: /^撤销/ }).click();
+  await expect.poll(async () => (await savedResume()).content.work[0]!.bullets).toEqual(entry.bullets);
+  await ime.detach();
+});
+
 test("style comparison measures Letter and A4 pages, locates page starts and restores defaults", async ({ page }, info) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await seed(page, 12, draft => {

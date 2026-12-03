@@ -30,6 +30,7 @@ import { useToast } from "../../../../_components/Toast";
 import { createSetValueCommand, setAtPath } from "../_lib/paths";
 import { createWritingCommand, type WritingSnapshot, type WritingTarget } from "../_lib/writing";
 import { BasicsEditor } from "./BasicsEditor";
+import { ResumeNameInput } from "./DraftField";
 import { SectionPanels } from "./SectionPanels";
 import { EditorWorkbench } from "./EditorWorkbench";
 import { ResumeWritingDialog } from "./ResumeWritingDialog";
@@ -465,17 +466,11 @@ export function EditorClient() {
           <Link href="/app/resumes" className="jd-btn jd-btn--secondary px-2 py-1 text-xs">
             ← 资产库
           </Link>
-          <input
-            aria-label="简历名称"
+          <ResumeNameInput
             className="w-56 rounded-[var(--radius)] border border-transparent bg-transparent px-2 py-1 font-display text-xl font-semibold tracking-tight hover:border-hairline focus-visible:border-accent focus-visible:outline-none"
             value={draft.name}
-            onChange={(event) => editField("/name", event.target.value)}
-            onBlur={(event) => {
-              const previous = saved?.name ?? "";
-              if (event.target.value !== previous) {
-                commitField("/name", previous, event.target.value);
-              }
-            }}
+            onEdit={editField}
+            onCommit={commitField}
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">

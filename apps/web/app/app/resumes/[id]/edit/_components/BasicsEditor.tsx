@@ -5,7 +5,6 @@ import { createSetHiddenCommand } from "@jdlens/domain";
 
 import { isDesktopMode } from "../../../../_lib/desktop-bridge";
 import { contactWebUrl } from "../../../../_lib/render/contact-url";
-import { inputClassName, Field } from "../../../../_components/Field";
 import { DraftField } from "./DraftField";
 import type { EditorActions } from "./EntryListEditor";
 
@@ -45,52 +44,8 @@ export function BasicsEditor({ draft, actions }: { draft: ResumeAssetData; actio
           const canOpen = href && (!desktop || (href.startsWith("https://") && href.length <= 2048));
           return (
             <div key={index} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-2 rounded-[var(--radius)] border border-hairline p-3">
-              <Field label={`链接 ${index + 1} 名称`}>
-                {(props) => (
-                  <input
-                    {...props}
-                    className={inputClassName}
-                    value={link.label}
-                    onChange={(event) =>
-                      editField(
-                        path("links"),
-                        links.map((l, i) => (i === index ? { ...l, label: event.target.value } : l)),
-                      )
-                    }
-                    onBlur={(event) =>
-                      commitField(
-                        path("links"),
-                        links,
-                        links.map((l, i) => (i === index ? { ...l, label: event.target.value } : l)),
-                      )
-                    }
-                  />
-                )}
-              </Field>
-              <Field label="URL">
-                {(props) => (
-                  <input
-                    {...props}
-                    data-editor-path={path(`links/${index}/url`)}
-                    type="url"
-                    className={inputClassName}
-                    value={link.url}
-                    onChange={(event) =>
-                      editField(
-                        path("links"),
-                        links.map((l, i) => (i === index ? { ...l, url: event.target.value } : l)),
-                      )
-                    }
-                    onBlur={(event) =>
-                      commitField(
-                        path("links"),
-                        links,
-                        links.map((l, i) => (i === index ? { ...l, url: event.target.value } : l)),
-                      )
-                    }
-                  />
-                )}
-              </Field>
+              <DraftField label={`链接 ${index + 1} 名称`} path={path(`links/${index}/label`)} value={link.label} onEdit={editField} onCommit={commitField} />
+              <DraftField label="URL" type="url" path={path(`links/${index}/url`)} value={link.url} onEdit={editField} onCommit={commitField} />
               <div className="col-span-full flex flex-wrap items-center justify-end gap-2">
                 {canOpen ? (
                   <a href={href} target="_blank" rel="noopener noreferrer"

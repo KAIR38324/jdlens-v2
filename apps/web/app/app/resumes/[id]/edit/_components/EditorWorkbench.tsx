@@ -13,6 +13,7 @@ import { isPaperLayoutReady, type DensityMode, type PaperLayoutInfo } from "../.
 import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
 import { PdfExportDialog } from "../../../../_components/PdfExportDialog";
 import { BasicsEditor } from "./BasicsEditor";
+import { ResumeNameInput } from "./DraftField";
 import type { EditorActions } from "./EntryListEditor";
 import { OutlinePanel } from "./OutlinePanel";
 import { PreviewErrorBoundary } from "./PreviewErrorBoundary";
@@ -145,7 +146,6 @@ export function EditorWorkbench({
   const pageCount = Math.max(1, paperSnapshot.pageCount);
   const [pageStartRequest, setPageStartRequest] = useState<{ page: number; modelKey: string } | null>(null);
   const lastRevealedPageStart = useRef<typeof pageStartRequest>(null);
-  const resumeNameBeforeEdit = useRef(draft.name);
   const [currentPage, setCurrentPage] = useState(1);
   const editorScrollRef = useRef<HTMLDivElement>(null);
   const previewScrollRef = useRef<HTMLDivElement>(null);
@@ -548,11 +548,7 @@ export function EditorWorkbench({
         <div className="rs2-toolbar__identity">
           <Link href="/app/resumes" className="jd-btn jd-btn--secondary px-2 py-1 text-xs">← 返回资产库</Link>
           <button type="button" className="rs2-app-nav-toggle jd-btn jd-btn--secondary px-2 py-1 text-xs" aria-expanded={appNavOpen} onClick={() => setAppNavOpen(open => !open)}>工作台导航</button>
-          <div className="min-w-0"><AssetIdentity asset={asset} /><input aria-label="简历名称" className="rs2-resume-name" value={draft.name} onFocus={() => { resumeNameBeforeEdit.current = draft.name; }} onChange={(event) => actions.editField("/name", event.target.value)} onBlur={(event) => {
-            if (event.target.value !== resumeNameBeforeEdit.current) {
-              actions.commitField("/name", resumeNameBeforeEdit.current, event.target.value);
-            }
-          }} /></div>
+          <div className="min-w-0"><AssetIdentity asset={asset} /><ResumeNameInput className="rs2-resume-name" value={draft.name} onEdit={actions.editField} onCommit={actions.commitField} /></div>
           <div className="rs2-document-state" role="group" aria-label="简历状态">
             <span role="status" aria-label="本地保存状态" className={`rs2-save-state rs2-save-state--${saveState}`}>
               {saveState === "saving" ? "保存中" : saveState === "failed" ? "保存失败，草稿仍在" : "已保存"}
