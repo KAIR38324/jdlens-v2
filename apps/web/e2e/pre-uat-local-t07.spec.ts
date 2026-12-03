@@ -53,7 +53,7 @@ test("T07: cancelling the editor's asset-library Link navigation keeps the draft
   });
 
   // Next Link navigation is a separate path from the full-document beforeunload case above.
-  void page.getByRole("link", { name: "← 资产库" }).click().catch(() => undefined);
+  await page.getByRole("link", { name: "← 返回资产库", exact: true }).click();
   const appDialog = page.getByRole("dialog");
   await expect
     .poll(async () => browserPromptCount > 0 || (await appDialog.count()) > 0)
@@ -126,7 +126,7 @@ test("T08: failed local editor write keeps the in-memory draft and retry persist
   const summary = page.getByRole("textbox", { name: "个人总结" });
   const unsaved = "注入失败后仍保留在编辑器的摘要";
   await summary.fill(unsaved);
-  await expect(page.locator(".rs2-save-state")).toContainText("保存失败（草稿未丢失）", { timeout: 5000 });
+  await expect(page.getByRole("status", { name: "本地保存状态" })).toHaveText("保存失败，草稿仍在", { timeout: 5000 });
   await expect(summary).toHaveValue(unsaved);
 
   const storedBeforeRetry = await page.evaluate(async (id) => {

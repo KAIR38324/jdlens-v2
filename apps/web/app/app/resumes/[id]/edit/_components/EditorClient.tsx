@@ -620,7 +620,7 @@ export function EditorClient() {
       id={id}
       asset={assetRef.current ?? undefined}
       draft={draft}
-      saveState={saveState}
+      saveState={saveState === "saved" && draft !== saved ? "saving" : saveState}
       actions={actions}
       onRetrySave={() => {
         if (draftRef.current) void save(draftRef.current);

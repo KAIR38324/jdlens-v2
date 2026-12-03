@@ -5,6 +5,7 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 interface Props {
   children: ReactNode;
   resetKey: string;
+  onError?: () => void;
 }
 
 interface State {
@@ -26,8 +27,7 @@ export class PreviewErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(_error: Error, _info: ErrorInfo) {
-    // Rendering is entirely local. The fallback explains this without logging
-    // resume text or sending it anywhere.
+    this.props.onError?.();
   }
 
   render() {

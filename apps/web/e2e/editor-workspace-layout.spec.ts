@@ -341,6 +341,31 @@ test("native entry drag shows exact placement and keyboard sorting retains the m
 test.describe("touch editor workbench", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
+  test("mobile style controls reveal the real continuation sheet and return to the current trial", async ({ page }, info) => {
+    await seed(page, 12, draft => { draft.presentation.appearance = { density: "standard" }; });
+    const persisted = (await rows<Resume>(page, "resumes"))[0]!;
+    await page.getByRole("button", { name: "样式", exact: true }).tap();
+    const style = page.getByRole("complementary", { name: "样式快捷栏" });
+    const paper = style.getByRole("combobox", { name: "纸张", exact: true });
+    await paper.selectOption("Letter");
+    await expect(style.getByTestId("trial-page-count")).toHaveText(/Letter · [2-9]\d* 页/);
+    await style.locator(".rs2-page-starts > summary").tap();
+    await style.getByRole("button", { name: "查看第 2 页起始内容" }).tap();
+    await expect(page.locator(".rs2-workbench-body")).toHaveAttribute("data-paper-expanded", "true");
+    await expect(page.getByRole("region", { name: "实时预览滚动区" })).toBeFocused();
+    await expect(page.locator('.pp-sheets [data-page="2"]')).toBeInViewport({ ratio: 0.98 });
+    await expect(page.locator('.pp-sheets [data-page="2"] [data-paper-start]').first()).toBeInViewport();
+    await expect(page.getByRole("spinbutton", { name: "跳转页码" })).toHaveValue("2");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.screenshot({ path: info.outputPath("mobile-style-continuation.png") });
+    await page.getByRole("button", { name: "收起纸面", exact: true }).tap();
+    await expect(paper).toBeVisible();
+    await expect(paper).toHaveValue("Letter");
+    await style.getByRole("button", { name: "取消试穿" }).tap();
+    await expect(paper).toHaveValue("A4");
+    expect((await rows<Resume>(page, "resumes"))[0]).toEqual(persisted);
+  });
+
   test("touch drag scrolls the editor edge and dropping saves the visible entry order", async ({ page, context }, info) => {
     const master = await seed(page, 12);
     const first = master.content.work[0]!.itemId;
@@ -449,6 +474,150 @@ test.describe("touch editor workbench", () => {
     expect(pdfText(output)).toContain("手机校订公司");
     await expect(page).toHaveURL(/\/edit$/);
   });
+});
+
+test("local saving and paper readiness are independent across a delayed font and a live edit", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const master = mixedMaster();
+  master.meta.id = ID;
+  master.name = "字体准备模拟母版";
+  master.presentation.templateId = "inkline-ats";
+  master.presentation.appearance = { fontFamily: "noto-sans-sc", density: "standard" };
+  await seedMaster(page, master);
+  let releaseFonts!: () => void;
+  const heldFonts = new Promise<void>(resolve => { releaseFonts = resolve; });
+  let fontRequests = 0;
+  await page.route("**/fonts/pdf/**", async route => {
+    fontRequests += 1;
+    await heldFonts;
+    await route.continue();
+  });
+  const paperState = page.getByRole("status", { name: "纸面状态", exact: true });
+  const saveState = page.getByRole("status", { name: "本地保存状态", exact: true });
+  const heading = page.locator(".pp-sheets h1").first();
+  const firstName = "正在校订 林知夏";
+  try {
+    await page.goto(`/app/resumes/${ID}/edit`);
+    await expect(paperState).toHaveText("正在准备字体");
+    await expect.poll(() => fontRequests).toBeGreaterThan(0);
+    await page.getByRole("textbox", { name: "姓名", exact: true }).fill(firstName);
+    await expect(saveState).toHaveText("已保存");
+    expect((await rows<Resume>(page, "resumes"))[0]?.content.basics.fullName).toBe(firstName);
+    await expect(paperState).toHaveText("正在准备字体");
+    await expect(page.getByText("预览渲染失败", { exact: true })).toHaveCount(0);
+    await expect(heading).toHaveCount(0);
+    await expect(page.getByRole("spinbutton", { name: "跳转页码" })).toBeDisabled();
+    await page.screenshot({ path: info.outputPath("saved-fonts-pending.png") });
+    await page.getByRole("button", { name: "导出 PDF", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "导出 PDF" });
+    await expect(dialog.getByRole("button", { name: /导出$/ })).toBeDisabled();
+    await expect(dialog.getByRole("status")).toHaveText("正在核对当前纸面");
+    await expect(page.getByRole("complementary", { name: "导出校样" })).toHaveCount(0);
+    releaseFonts();
+    await expect(heading).toHaveText(firstName);
+    await expect(paperState).toHaveText("纸面已更新");
+    await expect(dialog.getByRole("button", { name: /导出$/ })).toBeEnabled();
+    await dialog.getByRole("button", { name: "取消", exact: true }).click();
+  } finally {
+    releaseFonts();
+  }
+
+  const finalName = "校订完成 林知夏";
+  const stateObserver = await page.evaluateHandle(updatedName => {
+    const root = document.querySelector(".rs2-shell")!;
+    const field = root.querySelector('[data-editor-path="/content/basics/fullName"]')!;
+    const observed: { save: string; paper: string; name: string; elapsedMs: number }[] = [];
+    let started = 0;
+    field.addEventListener("input", () => { started = performance.now(); }, { once: true });
+    const observer = new MutationObserver(() => {
+      const save = root.querySelector('[aria-label="本地保存状态"]')?.textContent?.trim() ?? "";
+      const paper = root.querySelector('[aria-label="纸面状态"]')?.textContent?.trim() ?? "";
+      const name = root.querySelector(".pp-sheets h1")?.textContent?.trim() ?? "";
+      if (started && name === updatedName && !observed.some(record => record.save === save && record.paper === paper)) {
+        observed.push({ save, paper, name, elapsedMs: Math.round(performance.now() - started) });
+      }
+    });
+    observer.observe(root, { childList: true, characterData: true, subtree: true });
+    return { observed, observer };
+  }, finalName);
+  await page.getByRole("textbox", { name: "姓名", exact: true }).fill(finalName);
+  await expect(heading).toHaveText(finalName);
+  await expect(saveState).toHaveText("已保存");
+  const observations = await stateObserver.evaluate(({ observed, observer }) => { observer.disconnect(); return observed; });
+  await stateObserver.dispose();
+  expect(observations).toEqual(expect.arrayContaining([
+    expect.objectContaining({ name: finalName, paper: "纸面已更新", save: "保存中" }),
+    expect.objectContaining({ name: finalName, paper: "纸面已更新", save: "已保存" }),
+  ]));
+  await writeFile(info.outputPath("paper-and-local-save.json"), JSON.stringify({ fontRequests, observations }, null, 2));
+  expect(pdfText(await exportPdf(page, info, "paper-readiness-final"))).toContain(finalName);
+});
+
+test("style comparison measures Letter and A4 pages, locates page starts and restores defaults", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await seed(page, 12, draft => {
+    draft.presentation.appearance = { density: "standard", margin: 10, fontSize: 14.25, lineHeight: 1.3, legacyNote: "保留原有元数据" };
+  });
+  const before = (await rows<Resume>(page, "resumes"))[0]!;
+  const sheets = page.locator(".pp-sheets .resume-page");
+  const baselinePages = await sheets.count();
+  expect(baselinePages).toBeGreaterThan(1);
+  const infoToggle = page.locator(".rs2-preview-template-info > summary");
+  await infoToggle.click();
+  await expect(page.getByTestId("template-meta")).toContainText("ATS 低风险");
+  await expect(page.getByTestId("template-meta")).toBeVisible();
+  await infoToggle.click();
+  await expect(page.getByTestId("template-meta")).toBeHidden();
+  await page.getByRole("button", { name: "样式", exact: true }).click();
+  const style = page.getByRole("complementary", { name: "样式快捷栏" });
+  const applied = style.getByTestId("applied-page-count");
+  const trial = style.getByTestId("trial-page-count");
+  const fontSize = style.getByRole("combobox", { name: "字号", exact: true });
+  await expect(applied).toHaveText(`A4 · ${baselinePages} 页`);
+  await expect(fontSize).toHaveValue("14.25");
+  await fontSize.selectOption("13.5");
+  await expect.poll(async () => parseFloat(await sheets.first().evaluate(node => getComputedStyle(node).fontSize))).toBeCloseTo(18, 1);
+  await fontSize.selectOption("16");
+  await style.getByRole("combobox", { name: "行距", exact: true }).selectOption("2");
+  await style.getByRole("combobox", { name: "页边距", exact: true }).selectOption("24");
+  await style.getByRole("combobox", { name: "纸张", exact: true }).selectOption("Letter");
+  await expect(sheets.first()).toHaveAttribute("data-paper", "Letter");
+  await expect.poll(() => sheets.count()).toBeGreaterThan(baselinePages);
+  const candidatePages = await sheets.count();
+  await expect(applied).toHaveText(`A4 · ${baselinePages} 页`);
+  await expect(trial).toHaveText(`Letter · ${candidatePages} 页`);
+  await expect(style.getByText(`比已应用多 ${candidatePages - baselinePages} 页`, { exact: true })).toBeVisible();
+
+  await style.locator(".rs2-page-starts > summary").click();
+  const start = style.getByRole("button", { name: "查看第 2 页起始内容" });
+  await start.click();
+  await expect(start).toHaveAttribute("aria-pressed", "true");
+  const placed = page.locator('.pp-sheets [data-page="2"] [data-paper-start]').first();
+  await expect(placed).toBeInViewport();
+  await expect(page.getByRole("spinbutton", { name: "跳转页码" })).toHaveValue("2");
+  const located = await placed.evaluate(node => ({
+    itemId: node.getAttribute("data-paper-entry"),
+    page: node.closest("[data-page]")?.getAttribute("data-page"),
+    text: node.querySelector("h3")?.textContent ?? node.textContent?.slice(0, 75),
+  }));
+  expect(located.page).toBe("2");
+  await page.screenshot({ path: info.outputPath("style-paging-comparison.png") });
+  expect((await rows<Resume>(page, "resumes"))[0]).toEqual(before);
+
+  await style.getByRole("button", { name: "取消试穿" }).click();
+  await expect(fontSize).toHaveValue("14.25");
+  await expect(sheets).toHaveCount(baselinePages);
+  await expect(trial).toHaveCount(0);
+  await style.getByRole("button", { name: "恢复模板样式" }).click();
+  await expect(fontSize).toHaveValue("");
+  await expect(style.getByRole("combobox", { name: "预览密度" })).toHaveValue("auto");
+  expect((await rows<Resume>(page, "resumes"))[0]).toEqual(before);
+  await style.getByRole("button", { name: "应用样式" }).click();
+  await expect.poll(async () => (await rows<Resume>(page, "resumes"))[0]?.presentation.appearance).toEqual({ legacyNote: "保留原有元数据" });
+  await page.getByRole("button", { name: /^撤销/ }).click();
+  await expect(fontSize).toHaveValue("14.25");
+  await expect.poll(async () => (await rows<Resume>(page, "resumes"))[0]?.presentation).toEqual(before.presentation);
+  await writeFile(info.outputPath("style-page-comparison.json"), JSON.stringify({ baseline: { paper: "A4", pages: baselinePages }, trial: { paper: "Letter", pages: candidatePages }, located }, null, 2));
 });
 
 test("proof locates the blocking entry on a later page and reads the actual downloaded PDF", async ({ page }, info) => {

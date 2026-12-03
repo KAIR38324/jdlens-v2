@@ -10,7 +10,7 @@ import type { RevisionConflict } from "@jdlens/local-data";
 import { atsRiskNotice, getTemplate, templateMetaLine } from "../../../../_lib/templates";
 import { buildRenderModel } from "../../../../_lib/render/model";
 import { preferredScrollBehavior } from "../../../../_lib/motion";
-import { type DensityMode, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
+import { isPaperLayoutReady, type DensityMode, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
 import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
 import { Dialog } from "../../../../_components/Dialog";
 import { PdfExportDialog } from "../../../../_components/PdfExportDialog";
@@ -47,6 +47,12 @@ const PAPER_WIDTH_MM = { A4: 210, Letter: 215.9 } as const;
 const PAPER_HEIGHT_MM = { A4: 297, Letter: 279.4 } as const;
 const SHEET_GAP_PX = 24;
 const CONTENT_ISSUE_TYPES = new Set(["missing-contact", "long-link", "low-contrast"]);
+
+function fittedPaperScale(stage: HTMLElement, paper: "A4" | "Letter", fullPage: boolean) {
+  const widthScale = (stage.clientWidth - 40) / (PAPER_WIDTH_MM[paper] * MM_TO_PX);
+  const heightScale = fullPage ? (stage.clientHeight - 40) / (PAPER_HEIGHT_MM[paper] * MM_TO_PX) : 1;
+  return Math.min(1, Math.max(0.1, Math.min(widthScale, heightScale)));
+}
 
 function toggleCollapsed(previous: Set<string>, key: string) {
   const next = new Set(previous);
@@ -132,7 +138,15 @@ export function EditorWorkbench({
   const [designZoom, setDesignZoom] = useState<Zoom>("fit");
   const normalPaperScroll = useRef<{ left: number; top: number } | null>(null);
   const [fitScale, setFitScale] = useState(0.72);
-  const [layout, setLayout] = useState<PaperLayoutInfo | null>(null);
+  const [paperSnapshot, setPaperSnapshot] = useState<{
+    observed: PaperLayoutInfo | null;
+    applied: PaperLayoutInfo | null;
+    pageCount: number;
+  }>({ observed: null, applied: null, pageCount: 0 });
+  const { observed: layout } = paperSnapshot;
+  const pageCount = Math.max(1, paperSnapshot.pageCount);
+  const [pageStartRequest, setPageStartRequest] = useState<{ page: number; modelKey: string } | null>(null);
+  const lastRevealedPageStart = useRef<typeof pageStartRequest>(null);
   const resumeNameBeforeEdit = useRef(draft.name);
   const [currentPage, setCurrentPage] = useState(1);
   const editorScrollRef = useRef<HTMLDivElement>(null);
@@ -161,8 +175,11 @@ export function EditorWorkbench({
     } catch { /* Keep the layout usable when storage is denied. */ }
   }, [outlineCollapsed]);
 
-  const model = useMemo(() => buildRenderModel(draft.content, presentation), [draft.content, presentation]);
-  const modelKey = useMemo(() => JSON.stringify(model), [model]);
+  const appliedModel = useMemo(() => buildRenderModel(draft.content, draft.presentation), [draft.content, draft.presentation]);
+  const appliedModelKey = useMemo(() => JSON.stringify(appliedModel), [appliedModel]);
+  const trialModel = useMemo(() => trying ? buildRenderModel(draft.content, presentation) : null, [trying, draft.content, presentation]);
+  const model = trialModel ?? appliedModel;
+  const modelKey = useMemo(() => trialModel ? JSON.stringify(trialModel) : appliedModelKey, [trialModel, appliedModelKey]);
   const template = getTemplate(presentation.templateId);
   const paperUnsupported = template && !template.supportedPaper.includes(presentation.paper as "A4" | "Letter");
   const templateNotice = template ? atsRiskNotice(template) : null;
@@ -174,19 +191,34 @@ export function EditorWorkbench({
       ...(issue.type === "missing-contact" || issue.type === "long-link" ? { page: 1, location: { sectionId: "basics" } } : {}),
     })), [draft.content, presentation]);
   const currentLayout = layout?.modelKey === modelKey ? layout : null;
+  const appliedLayout = !trying
+    ? currentLayout
+    : paperSnapshot.applied?.modelKey === appliedModelKey ? paperSnapshot.applied : null;
+  const paperReady = isPaperLayoutReady(currentLayout);
+  const paperError = currentLayout?.error ?? null;
+  const hasPageNavigation = paperSnapshot.pageCount > 0 && !paperError;
+  const paperState = paperError ? "failed" : paperReady ? "ready" : "updating";
+  const paperStatusLabel = paperError ? "纸面渲染失败"
+    : paperReady ? trying ? "试穿纸面就绪" : "纸面已更新"
+      : currentLayout?.waitingForFonts ? "正在准备字体" : "纸面更新中";
+  const activePageStart = inspectorOpen && pageStartRequest?.modelKey === modelKey
+    ? currentLayout?.pageStarts.find(start => start.page === pageStartRequest.page)
+    : null;
   const paginationIssues = useMemo<ProofIssue[]>(() => (currentLayout?.issues ?? []).map((issue, index) => ({
     ...issue,
     issueId: `editor-page-${issue.page}-${issue.fieldPath}-${index}`,
   })), [currentLayout]);
   const allIssues = useMemo(() => [...contentIssues, ...paginationIssues], [contentIssues, paginationIssues]);
   const issueSummary = useMemo(() => summarizeLayoutIssues(allIssues), [allIssues]);
+  const paperFooterLabel = issueSummary.hasBlocking ? `${issueSummary.blocking} 项阻断问题，导出将被拦截`
+    : !paperReady ? "" : issueSummary.warnings ? `${issueSummary.warnings} 项版式提示`
+      : dock ? "" : "点选纸面可定位内容";
   const proofIssue = proofOpen ? allIssues.find(issue => issue.issueId === proofSelection?.issueId) : null;
   const pdf = useWorkbenchPdf({
     asset, draft, model, modelKey, layout: currentLayout, previewRef: paperCanvasRef,
     allowed: !trying && !issueSummary.hasBlocking && !conflict,
     onDownloaded: onExported ? at => onExported(id, at) : undefined,
   });
-  const pageCount = layout?.pageCount ?? 1;
   const observationZoom = dock ? designZoom : zoom;
   const setObservationZoom = dock ? setDesignZoom : setZoom;
   const scale = observationZoom === "fit" ? fitScale : observationZoom === "actual" ? 1 : observationZoom;
@@ -203,19 +235,29 @@ export function EditorWorkbench({
     ? entryFocus?.location
     : undefined;
 
+  const acceptLayout = useCallback((info: PaperLayoutInfo) => {
+    if (info.modelKey !== modelKey) return;
+    const ready = isPaperLayoutReady(info);
+    setPaperSnapshot(previous => ({
+      observed: info,
+      applied: ready && info.modelKey === appliedModelKey
+        ? info
+        : previous.observed?.modelKey === appliedModelKey && isPaperLayoutReady(previous.observed)
+          ? previous.observed : previous.applied,
+      pageCount: ready ? info.pageCount : previous.pageCount,
+    }));
+    if (ready) setCurrentPage(page => Math.min(page, info.pageCount));
+  }, [appliedModelKey, modelKey]);
+
   useLayoutEffect(() => {
     const stage = previewScrollRef.current;
     if (!stage || observationZoom !== "fit") return;
-    const update = () => {
-      const widthScale = (stage.clientWidth - 40) / (PAPER_WIDTH_MM[model.paper] * MM_TO_PX);
-      const heightScale = dock ? (stage.clientHeight - 40) / (PAPER_HEIGHT_MM[model.paper] * MM_TO_PX) : 1;
-      setFitScale(Math.min(1, Math.max(0.1, Math.min(widthScale, heightScale))));
-    };
+    const update = () => setFitScale(fittedPaperScale(stage, model.paper, dock !== null));
     update();
     const observer = new ResizeObserver(update);
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [model.paper, observationZoom, activePanel, outlineCollapsed, dock]);
+  }, [model.paper, observationZoom, activePanel, outlineCollapsed, dock, designPaperExpanded]);
 
   const locateForm = useCallback((location: FormDestination, showPaper: boolean, focus: EntryReturn | null = null) => {
     const activeField = document.activeElement;
@@ -350,6 +392,29 @@ export function EditorWorkbench({
     }
   }, [selection, layout, activePanel, scale, proofOpen, proofIssue, proofSelection]);
 
+  useLayoutEffect(() => {
+    const pane = previewScrollRef.current;
+    if (!pane) return;
+    pane.querySelectorAll("[data-paper-start]").forEach(node => node.removeAttribute("data-paper-start"));
+    if (!activePageStart) return;
+    const sheet = pane.querySelector<HTMLElement>(`.pp-sheets [data-page="${activePageStart.page}"]`);
+    if (!sheet) return;
+    const targets = activePageStart.locations.flatMap(location => paperTargets(pane, location).filter(target => sheet.contains(target)));
+    (targets.length ? targets : [sheet]).forEach(target => target.setAttribute("data-paper-start", ""));
+    if (lastRevealedPageStart.current === pageStartRequest) return;
+    const frame = requestAnimationFrame(() => {
+      if (!sheet.isConnected) return;
+      // On a phone the expansion changes the fitted scale. Use the new
+      // geometry before completing this one-time jump.
+      if (observationZoom === "fit" && scale !== fittedPaperScale(pane, model.paper, true)) return;
+      lastRevealedPageStart.current = pageStartRequest;
+      revealInPane(pane, sheet, true);
+      setCurrentPage(activePageStart.page);
+      if (designPaperExpanded && window.matchMedia("(max-width: 767px)").matches) pane.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activePageStart, pageStartRequest, designPaperExpanded, model.paper, observationZoom, scale]);
+
   const followFormFocus = (event: FocusEvent<HTMLElement>) => {
     const field = event.target as HTMLElement;
     if (!field.matches("input, textarea, select")) return;
@@ -413,6 +478,7 @@ export function EditorWorkbench({
     }
     setDesignZoom("fit");
     setDesignPaperExpanded(false);
+    setPageStartRequest(null);
     setCandidate(null);
     setProofSelection(null);
     setDock(next);
@@ -423,6 +489,7 @@ export function EditorWorkbench({
   };
   const closeDock = (restoreScroll = true) => {
     setCandidate(null);
+    setPageStartRequest(null);
     setDock(null);
     const position = normalPaperScroll.current;
     normalPaperScroll.current = null;
@@ -456,6 +523,13 @@ export function EditorWorkbench({
     }
     pdf.openDialog();
   };
+  const locatePageStart = (page: number) => {
+    setPageStartRequest({ page, modelKey });
+    if (window.matchMedia("(max-width: 767px)").matches) {
+      setDesignZoom("fit");
+      setDesignPaperExpanded(true);
+    }
+  };
 
   return (
     <div className="rs2-shell" data-focus-preview={focusPreview || dock !== null} data-app-nav={appNavOpen ? "open" : "closed"}>
@@ -468,9 +542,12 @@ export function EditorWorkbench({
               actions.commitField("/name", resumeNameBeforeEdit.current, event.target.value);
             }
           }} /></div>
-          <span role="status" aria-live="polite" className={`rs2-save-state rs2-save-state--${saveState}`}>
-            {saveState === "saving" ? "保存中" : saveState === "failed" ? "保存失败（草稿未丢失）" : "已保存"}
-          </span>
+          <div className="rs2-document-state" role="group" aria-label="简历状态">
+            <span role="status" aria-label="本地保存状态" className={`rs2-save-state rs2-save-state--${saveState}`}>
+              {saveState === "saving" ? "保存中" : saveState === "failed" ? "保存失败，草稿仍在" : "已保存"}
+            </span>
+            <span role="status" aria-label="纸面状态" className="rs2-paper-state" data-state={paperState}>{paperStatusLabel}</span>
+          </div>
           {saveState === "failed" ? <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onRetrySave}>重试保存</button> : null}
         </div>
         <div className="rs2-toolbar__actions">
@@ -496,9 +573,7 @@ export function EditorWorkbench({
         </div>
       </header>
 
-      {!dock && template ? <p className="rs2-template-note" data-testid="template-meta">{templateMetaLine(template)} — {template.fitNote}</p> : null}
       {paperUnsupported ? <p className="rs2-inline-alert" role="status">纸张说明：{template?.name} 仅支持 {template?.supportedPaper.join("/")}；预览与导出将使用 {template?.supportedPaper[0]}。</p> : null}
-      {!dock && templateNotice ? <p className="rs2-inline-alert" role="status">ATS 提示：{templateNotice}</p> : null}
 
       <div className="rs2-workbench-body" data-inspecting={dock ? dock : undefined} data-paper-expanded={(inspectorOpen && designPaperExpanded) || undefined}>
       <main ref={workspaceRef} className="rs2-workspace" data-active-panel={dock || pdf.open ? "preview" : activePanel} style={{ "--rs2-edit-ratio": `${ratio}fr`, "--rs2-preview-ratio": `${100 - ratio}fr` } as CSSProperties}>
@@ -535,7 +610,13 @@ export function EditorWorkbench({
         <WorkspaceSeparator workspaceRef={workspaceRef} ratio={ratio} onChange={setRatio} onReset={resetSplit} />
         <section className="rs2-preview-column" aria-label="完整纸张预览">
           <div className="rs2-preview-toolbar">
-            <div><p className="jd-eyebrow">完整纸张预览</p><p className="text-xs text-ink-soft">{template?.name ?? draft.presentation.templateId} · {model.paper}</p></div>
+            <div className="rs2-preview-identity">
+              <div><p className="jd-eyebrow">完整纸张预览</p><p className="text-xs text-ink-soft">{template?.name ?? draft.presentation.templateId} · {model.paper}</p></div>
+              {!dock && template ? <details className="rs2-preview-template-info" data-ats-warning={!!templateNotice || undefined}>
+                <summary>{templateNotice ? "ATS 提示" : "版式说明"}</summary>
+                <div><p data-testid="template-meta">{templateMetaLine(template)}</p><p>{template.fitNote}</p>{templateNotice ? <p>{templateNotice}</p> : null}</div>
+              </details> : null}
+            </div>
             <div className="rs2-preview-controls">
               <button type="button" aria-pressed={observationZoom === "fit"} onClick={() => setObservationZoom("fit")}>{dock ? "适合整页" : "适应区域"}</button>
               {inspectorOpen ? <button type="button" className="rs2-mobile-design" aria-expanded={designPaperExpanded} onClick={() => { setDesignZoom("fit"); setDesignPaperExpanded(expanded => !expanded); }}>{designPaperExpanded ? "收起纸面" : "展开纸面"}</button> : null}
@@ -568,8 +649,11 @@ export function EditorWorkbench({
             tabIndex={0}
           >
             <div ref={paperCanvasRef} className="rs2-paper-canvas">
-              <PreviewErrorBoundary resetKey={`${draft.meta.revision}-${JSON.stringify(presentation)}-${JSON.stringify(draft.content)}`}>
-                <ZoomedSheets model={model} scale={scale} measurementScale={1} densityMode={densityMode} onLayout={(info) => { setLayout(info); setCurrentPage((page) => Math.min(Math.max(1, page), Math.max(1, info.pageCount))); }} className="shadow-[var(--shadow-popover)]" />
+              <PreviewErrorBoundary resetKey={`${draft.meta.revision}-${modelKey}`} onError={() => acceptLayout({
+                modelKey, pageCount: 0, issues: [], pageStarts: [], lastPageFill: 0,
+                resolvedDensity: layout?.resolvedDensity ?? "standard", error: "当前纸面无法生成，请在预览区重试。",
+              })}>
+                <ZoomedSheets model={model} scale={scale} measurementScale={1} densityMode={densityMode} onLayout={acceptLayout} className="shadow-[var(--shadow-popover)]" />
               </PreviewErrorBoundary>
             </div>
           </div>
@@ -578,13 +662,18 @@ export function EditorWorkbench({
               if (selection.itemId) openEntry({ sectionId: selection.sectionId, itemId: selection.itemId }, event.currentTarget, true);
               else locateForm(selection, false);
             }} aria-label={`编辑纸面所选：${selectedLabel}`}>编辑所选</button> : null}
-            <span data-testid="editor-preview-pages" className={issueSummary.hasBlocking ? "text-[var(--danger)]" : "text-ink-soft"}>{pageCount > 1 ? `共 ${pageCount} 页 · ` : ""}{issueSummary.hasBlocking ? `${issueSummary.blocking} 项阻断问题，导出将被拦截` : issueSummary.warnings ? `${issueSummary.warnings} 项版式提示` : dock ? "当前纸面" : "点选纸面可定位内容"}</span>
-            <div className="flex items-center gap-1" aria-label="页面导航"><button type="button" aria-label="上一页" disabled={currentPage <= 1} onClick={() => goToPage(currentPage - 1)}>‹</button><label className="sr-only" htmlFor="rs2-page-input">跳转页码</label><input id="rs2-page-input" aria-label="跳转页码" type="number" min={1} max={pageCount} value={currentPage} onChange={(event) => goToPage(Number(event.target.value))} /><span>/ {pageCount}</span><button type="button" aria-label="下一页" disabled={currentPage >= pageCount} onClick={() => goToPage(currentPage + 1)}>›</button></div>
+            <span data-testid="editor-preview-pages" className={issueSummary.hasBlocking ? "text-[var(--danger)]" : "text-ink-soft"}>{paperReady && pageCount > 1 ? `共 ${pageCount} 页${paperFooterLabel ? " · " : ""}` : ""}{paperFooterLabel}</span>
+            <div className="flex items-center gap-1" aria-label="页面导航">
+              <button type="button" aria-label="上一页" disabled={!hasPageNavigation || currentPage <= 1} onClick={() => goToPage(currentPage - 1)}>‹</button>
+              <input aria-label="跳转页码" type="number" min={1} max={pageCount} value={hasPageNavigation ? currentPage : ""} disabled={!hasPageNavigation} onChange={event => goToPage(Number(event.target.value))} />
+              <span>/ {hasPageNavigation ? pageCount : "—"}</span>
+              <button type="button" aria-label="下一页" disabled={!hasPageNavigation || currentPage >= pageCount} onClick={() => goToPage(currentPage + 1)}>›</button>
+            </div>
           </footer>
         </section>
       </main>
-      {inspectorOpen ? <StyleInspector content={draft.content} applied={draft.presentation} value={presentation} trying={trying} initialTab={inspectorTab} onChange={setCandidate} onCancel={() => setCandidate(null)} onApply={() => {
-        if (trying && candidate) actions.runCommand(createFieldUpdateCommand<ResumeAssetData>("/presentation", presentation, "应用样式"));
+      {inspectorOpen ? <StyleInspector content={draft.content} applied={draft.presentation} appliedPaper={appliedModel.paper} appliedLayout={appliedLayout} value={presentation} model={model} layout={currentLayout} activePageStart={activePageStart?.page} onLocatePageStart={locatePageStart} trying={trying} initialTab={inspectorTab} onChange={setCandidate} onCancel={() => setCandidate(null)} onApply={() => {
+        if (trying && candidate && paperReady) actions.runCommand(createFieldUpdateCommand<ResumeAssetData>("/presentation", presentation, "应用样式"));
         setCandidate(null);
       }} onClose={closeDock} issues={allIssues} onIssue={editIssue} /> : null}
       {proofOpen ? <ProofInspector
@@ -593,7 +682,8 @@ export function EditorWorkbench({
         pages={pdf.pages}
         pdfPending={pdf.pending === "text"}
         pdfError={pdf.error?.operation === "text" ? pdf.error.message : null}
-        layoutReady={!!currentLayout && !currentLayout.error}
+        layoutReady={paperReady}
+        layoutError={paperError}
         onReadPdf={() => void pdf.run("text")}
         onLocate={locateIssue}
         onEdit={editIssue}
@@ -605,7 +695,7 @@ export function EditorWorkbench({
         open={pdf.open && !conflict}
         ready={pdf.ready}
         pending={pdf.pending !== null}
-        error={pdf.error?.operation === "download" ? pdf.error.message : null}
+        error={pdf.error?.operation === "download" ? pdf.error.message : paperError ?? (issueSummary.hasBlocking ? "当前纸面有阻断问题，请在校样中处理后再导出。" : null)}
         fileName={pdf.fileName}
         warnings={allIssues.filter(issue => issue.severity !== "blocking")}
         onFileName={pdf.setFileName}

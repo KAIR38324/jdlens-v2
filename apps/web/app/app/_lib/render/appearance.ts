@@ -3,6 +3,12 @@ import type { ResumePresentation } from "@jdlens/contract-client/generated";
 
 /** Frontend rendering whitelist inside the frozen open appearance map. */
 export const ACCENT_COLORS = ["#1b1e23", "#24489c", "#16695d", "#6d5140", "#6b4fa3"] as const;
+export const PAPER_STYLE_RANGES = {
+  fontSize: { min: 12, max: 16, step: 0.5, unit: "pt" },
+  lineHeight: { min: 1.3, max: 2, step: 0.1, unit: "倍" },
+  sectionSpacing: { min: 0.6, max: 1.6, step: 0.1, unit: "em" },
+  margin: { min: 10, max: 24, step: 1, unit: "mm" },
+} as const;
 export interface PaperAppearance {
   fontFamily: "template" | "noto-sans-sc";
   density: "auto" | "relaxed" | "standard" | "compact";
@@ -13,14 +19,14 @@ export interface PaperAppearance {
   accentColor?: string;
 }
 
-function bounded(value: unknown, min: number, max: number): number | undefined {
+function bounded(value: unknown, { min, max }: { min: number; max: number }): number | undefined {
   return typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : undefined;
 }
 export function normalizeAppearance(value: ResumePresentation["appearance"] = {}): PaperAppearance {
-  const fontSize = bounded(value.fontSize, 12, 16);
-  const lineHeight = bounded(value.lineHeight, 1.3, 2);
-  const sectionSpacing = bounded(value.sectionSpacing, 0.6, 1.6);
-  const margin = bounded(value.margin, 10, 24);
+  const fontSize = bounded(value.fontSize, PAPER_STYLE_RANGES.fontSize);
+  const lineHeight = bounded(value.lineHeight, PAPER_STYLE_RANGES.lineHeight);
+  const sectionSpacing = bounded(value.sectionSpacing, PAPER_STYLE_RANGES.sectionSpacing);
+  const margin = bounded(value.margin, PAPER_STYLE_RANGES.margin);
   const accent = typeof value.accentColor === "string" ? value.accentColor.toLowerCase() : "";
   return {
     fontFamily: value.fontFamily === "noto-sans-sc" ? "noto-sans-sc" : "template",

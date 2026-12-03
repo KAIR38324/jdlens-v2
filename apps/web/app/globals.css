@@ -157,6 +157,10 @@ body {
 .rs2-toolbar-select select, .rs2-preview-controls select { border: 1px solid var(--hairline); border-radius: 6px; background: var(--surface); padding: 4px 6px; color: var(--ink); }
 .rs2-save-state { border-radius: 999px; background: #eceff3; padding: 3px 8px; font-size: 12px; color: var(--ink-soft); white-space: nowrap; }
 .rs2-save-state--saving { background: #fbf1d8; color: #946200; }.rs2-save-state--saved { background: #e3f3ea; color: #17623d; }.rs2-save-state--failed { background: #f9e6e4; color: #b3362b; }
+.rs2-document-state { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.rs2-paper-state { padding: 3px 6px; border-radius: 6px; color: var(--ink-soft); font-size: 11px; white-space: nowrap; }
+.rs2-paper-state[data-state="updating"] { background: #eaf0fc; color: #24489c; }
+.rs2-paper-state[data-state="failed"] { background: #f9e6e4; color: #a02e25; }
 .rs2-template-note, .rs2-inline-alert { margin: 0; border-bottom: 1px solid var(--hairline); padding: 7px 16px; background: var(--paper); font-size: 12px; color: var(--ink-soft); }
 .rs2-inline-alert { color: #946200; background: #fbf1d8; }
 .rs2-workspace { display: grid; grid-template-columns: 240px minmax(320px, var(--rs2-edit-ratio, 42fr)) 14px minmax(340px, var(--rs2-preview-ratio, 58fr)); height: calc(100vh - 58px); min-height: 560px; overflow: hidden; }
@@ -290,6 +294,12 @@ body {
 }
 .rs2-preview-stage [data-paper-current] { outline: 2px solid #2f5fd0; outline-offset: 3px; }
 .rs2-preview-stage [data-paper-proof] { outline: 2px solid var(--warning); outline-offset: 3px; }
+.rs2-preview-stage [data-paper-start] { outline: 2px solid #2f5fd0; outline-offset: 3px; }
+.rs2-preview-identity { position: relative; display: flex; min-width: 0; align-items: center; gap: 8px; }
+.rs2-preview-template-info { flex: none; }
+.rs2-preview-template-info summary { padding: 3px 6px; border: 1px solid var(--hairline); border-radius: 6px; background: var(--surface); color: var(--ink-soft); font-size: 11px; cursor: pointer; }
+.rs2-preview-template-info[data-ats-warning] summary { color: #7a5006; background: #fbf1d8; }
+.rs2-preview-template-info > div { position: absolute; z-index: 9; top: calc(100% + 6px); inset-inline-start: 0; display: grid; gap: 6px; width: min(290px, 61vw); padding: 10px 12px; border: 1px solid var(--hairline); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow-popover); color: var(--ink-soft); font-size: 12px; }
 .rs2-paper-selection { display: none; }
 .rs2-preview-controls .rs2-mobile-design { display: none; }
 .rs2-standalone-preview { padding: 4px 6px; font-size: 11px; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 2px; }
@@ -331,8 +341,25 @@ body {
 .rs2-template-filters label { display: grid; min-width: 0; gap: 4px; font-size: 11px; color: var(--ink-soft); }
 .rs2-template-filters select { min-width: 0; width: 100%; background: var(--surface); color: var(--ink); }
 .rs2-template-empty { margin-bottom: 12px; padding: 12px; border: 1px dashed var(--hairline); border-radius: 8px; }
-.rs2-style-fields { display: grid; gap: 10px; padding-bottom: 16px; }
-.rs2-style-fields label { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 12px; }
+.rs2-style-groups { display: grid; gap: 12px; padding-bottom: 12px; }
+.rs2-style-fields { display: grid; min-inline-size: 0; gap: 8px; padding: 7px 10px 10px; border: 1px solid var(--hairline); border-radius: 8px; background: var(--surface); }
+.rs2-style-fields legend { padding-inline: 5px; color: var(--ink); font-size: 12px; font-weight: 650; }
+.rs2-style-fields label { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 12px; }
+.rs2-style-fields select { min-width: 0; width: 100%; background: var(--surface); }
+.rs2-style-reset { justify-self: start; }
+.rs2-page-starts { padding-inline: 9px; border: 1px solid var(--hairline); border-radius: 8px; }
+.rs2-page-starts ol { display: grid; gap: 5px; padding-bottom: 8px; }
+.rs2-style-inspector .rs2-page-starts button { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 8px; width: 100%; background: var(--surface); text-align: left; }
+.rs2-page-starts button > span:first-child { color: #24489c; font-weight: 650; }
+.rs2-page-starts button > span:last-child { display: grid; gap: 3px; overflow-wrap: anywhere; }
+.rs2-page-starts button[aria-pressed="true"] { border-color: #7b9ae0; background: #eaf0fc; }
+.rs2-style-inspector > footer > .rs2-paper-comparison { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 6px; }
+.rs2-style-inspector > footer > .rs2-paper-comparison[data-trying] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rs2-paper-comparison > div { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 6px 8px; border: 1px solid var(--hairline); border-radius: 7px; background: #f8fafc; font-size: 11px; }
+.rs2-paper-comparison strong { overflow-wrap: anywhere; font-size: 12px; font-weight: 650; }
+.rs2-paper-comparison > div > span:last-child { color: var(--ink-soft); }
+.rs2-paper-comparison > div[data-candidate] { border-color: #b4c8f4; background: #f1f5ff; }
+.rs2-style-inspector .rs2-page-delta { color: #24489c; }
 .rs2-template-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .rs2-template-card { min-width: 0; overflow: hidden; padding: 7px; border: 1px solid var(--hairline); border-radius: 8px; background: #fff; text-align: left; }
 .rs2-template-card[aria-pressed="true"] { border-color: #2f5fd0; box-shadow: 0 0 0 1px #2f5fd0; background: #eef4ff; }
@@ -363,6 +390,7 @@ body {
   .rs2-workbench-body[data-paper-expanded] .rs2-style-inspector { flex-basis: auto; }
   .rs2-workbench-body[data-paper-expanded] .rs2-style-inspector__body,
   .rs2-workbench-body[data-paper-expanded] .rs2-style-inspector > header,
+  .rs2-workbench-body[data-paper-expanded] .rs2-page-delta,
   .rs2-workbench-body[data-paper-expanded] .rs2-design-details { display: none; }
   .rs2-workbench-body[data-inspecting] .rs2-style-inspector > header,
   .rs2-workbench-body[data-inspecting] .rs2-style-inspector > footer { padding-block: 6px; }

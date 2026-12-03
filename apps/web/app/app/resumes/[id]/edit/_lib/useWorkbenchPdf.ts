@@ -2,7 +2,7 @@
 
 import { useRef, useState, type RefObject } from "react";
 import type { ResumeAsset, ResumeAssetData } from "../../../_lib/resume-asset";
-import type { PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
+import { isPaperLayoutReady, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
 import type { RenderModel } from "../../../../_lib/render/model";
 import { defaultExportFileName, finalizeExportFileName } from "../../../../_lib/pdf/filename";
 import { getBusinessGateway } from "../../../../_lib/runtime";
@@ -26,7 +26,7 @@ export function useWorkbenchPdf({
   allowed: boolean;
   onDownloaded: ((at: string) => void) | undefined;
 }) {
-  const ready = Boolean(allowed && layout?.modelKey === modelKey && !layout.error && layout.pageCount > 0);
+  const ready = allowed && layout?.modelKey === modelKey && isPaperLayoutReady(layout);
   const identity = `${draft.meta.id}|${modelKey}`;
   const key = ready ? `${layout?.resolvedDensity}|${identity}` : null;
   const live = useRef({ identity, key });

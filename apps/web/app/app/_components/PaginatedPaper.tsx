@@ -34,6 +34,7 @@ import {
   paginate,
   type AutoDensityState,
   type Density,
+  type CellRef,
   type PaginationIssue,
 } from "../_lib/paper/paginate-core";
 
@@ -44,17 +45,24 @@ const BASE_PADDING_MM = { vertical: 14, horizontal: 16 } as const;
 
 export type DensityMode = "auto" | Density;
 export type PaperLayoutIssue = PaginationIssue & { location?: ResumeLocation };
+export type PaperPageStart = { page: number; locations: ResumeLocation[] };
 
 export interface PaperLayoutInfo {
   modelKey: string;
   pageCount: number;
   currentPage?: number;
   issues: PaperLayoutIssue[];
+  pageStarts: PaperPageStart[];
   lastPageFill: number;
   /** 自动模式实际生效的密度（手动模式即所选值）。 */
   resolvedDensity: Density;
+  waitingForFonts?: true;
   /** 布局失败（可重试）。 */
   error: string | null;
+}
+
+export function isPaperLayoutReady(info: PaperLayoutInfo | null): boolean {
+  return !!info && !info.error && info.pageCount > 0;
 }
 
 interface MeasuredElUnit {
@@ -256,6 +264,7 @@ export function PaginatedPaper({
 
   const paper = PAPER_MM[model.paper];
   const localFonts = usePaperFonts(model, retryTick);
+  const waitingForFonts = !localFonts.ready && !localFonts.error;
   const resolvedDensity: Density = densityMode === "auto" ? auto.density : densityMode;
   const spec = DENSITY_SPEC[resolvedDensity];
   const fontMm = model.appearance?.fontSize !== undefined ? model.appearance.fontSize * 25.4 / 72 : BASE_FONT_MM * spec.fontScale;
@@ -353,9 +362,12 @@ export function PaginatedPaper({
     const sheetsHost = sheetsHostRef.current;
     if (!measureHost || !sheetsHost) return;
     if (!localFonts.ready) {
-      const message = localFonts.error ?? "正在加载本地字体…";
+      const message = localFonts.error;
       setError(message);
-      onLayout?.({ modelKey, pageCount: 0, issues: [], lastPageFill: 0, resolvedDensity, error: message });
+      onLayout?.({
+        modelKey, pageCount: 0, issues: [], pageStarts: [], lastPageFill: 0, resolvedDensity, error: message,
+        ...(waitingForFonts ? { waitingForFonts: true } : {}),
+      });
       return;
     }
     try {
@@ -364,7 +376,7 @@ export function PaginatedPaper({
       sheetsHost.replaceChildren();
       if (!article) {
         setError("模板渲染失败：未找到内容根节点。");
-        onLayout?.({ modelKey, pageCount: 0, issues: [], lastPageFill: 0, resolvedDensity, error: "empty-root" });
+        onLayout?.({ modelKey, pageCount: 0, issues: [], pageStarts: [], lastPageFill: 0, resolvedDensity, error: "模板渲染失败，未找到内容根节点。" });
         return;
       }
 
@@ -394,7 +406,7 @@ export function PaginatedPaper({
         measureHost.style.display = "";
         sheetsHost.replaceChildren();
         setError(null);
-        onLayout?.({ modelKey, pageCount: 1, issues: [], lastPageFill: 0, resolvedDensity, error: null });
+        onLayout?.({ modelKey, pageCount: 1, issues: [], pageStarts: [], lastPageFill: 0, resolvedDensity, error: null });
         return;
       }
       if (capacity <= 0) throw new Error("纸张版心高度为 0");
@@ -446,6 +458,23 @@ export function PaginatedPaper({
         (u.columns ?? []).forEach((col) => col.forEach(indexUnit));
       };
       units.forEach(indexUnit);
+
+      const firstLocation = (cells: CellRef[]) => {
+        for (const cell of cells) {
+          const unit = unitById.get(cell.unit.id);
+          const entry = unit?.entries?.find(item => item.id === cell.entryIds[0]);
+          const location = readPaperLocation(entry?.el ?? unit?.el ?? null);
+          if (location) return location;
+        }
+        return null;
+      };
+      const pageStarts = result.pages.slice(1).map((page, index) => ({
+        page: index + 2,
+        locations: [page.cells, ...(page.columns ?? [])].flatMap(cells => {
+          const location = firstLocation(cells);
+          return location ? [location] : [];
+        }),
+      }));
 
       const cellEls = (cell: { unit: { id: string }; partial: boolean; entryIds: string[]; continued?: boolean; headerless?: boolean }) => {
         const unit = unitById.get(cell.unit.id);
@@ -573,6 +602,7 @@ export function PaginatedPaper({
         modelKey,
         pageCount: result.pageCount,
         issues: locatedIssues,
+        pageStarts,
         lastPageFill: result.lastPageFill,
         resolvedDensity,
         error: null,
@@ -582,7 +612,7 @@ export function PaginatedPaper({
       const message = cause instanceof Error ? cause.message : "纸张布局失败";
       setError(message);
       setMeasuredSig(sig);
-      onLayout?.({ modelKey, pageCount: 0, issues: [], lastPageFill: 0, resolvedDensity, error: message });
+      onLayout?.({ modelKey, pageCount: 0, issues: [], pageStarts: [], lastPageFill: 0, resolvedDensity, error: message });
     }
   }, [sig]);
 
@@ -614,11 +644,16 @@ export function PaginatedPaper({
         {measuredSig === sig ? null : <TemplateBody key={sig} model={model} />}
       </div>
 
+      {waitingForFonts && measuredSig === null ? (
+        <div className={`grid place-items-center bg-white text-sm text-ink-soft ${className ?? ""}`} style={{ width: `${paper.width}mm`, height: `${paper.height}mm` }} role="status">
+          正在加载本地字体
+        </div>
+      ) : null}
       {error ? (
         <div className="flex flex-col items-center gap-3 rounded-[var(--radius)] border border-hairline bg-surface px-6 py-10 text-center" role="alert">
-          <p className="text-sm font-semibold">{!localFonts.ready && !localFonts.error ? "正在加载本地字体" : "预览渲染失败"}</p>
+          <p className="text-sm font-semibold">预览渲染失败</p>
           <p className="max-w-xs text-xs text-ink-soft">
-            {error}。你的编辑内容未受影响，可重试渲染。
+            {error}
           </p>
           <button type="button" className="jd-btn jd-btn--secondary" onClick={() => setRetryTick((t) => t + 1)}>
             重试渲染

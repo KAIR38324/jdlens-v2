@@ -15,8 +15,18 @@ it("recovers the paper host when local font readiness changes from pending to re
   const model = buildRenderModel(content, { templateId: "inkline-ats", paper: "A4", appearance: { fontFamily: "noto-sans-sc" }, sectionOrder: [], hiddenSections: [] });
   const onLayout = vi.fn();
   const view = render(<PaginatedPaper model={model} onLayout={onLayout} />);
-  expect(onLayout.mock.calls.at(-1)?.[0].error).toContain("字体");
+  expect(onLayout.mock.calls.at(-1)?.[0]).toMatchObject({ waitingForFonts: true, pageCount: 0, error: null });
+  expect(screen.getByRole("status").textContent).toBe("正在加载本地字体");
+  expect(screen.queryByRole("alert")).toBeNull();
+
+  fonts.error = "本地字体加载失败，请重试预览。";
+  view.rerender(<PaginatedPaper model={model} onLayout={onLayout} />);
+  expect(onLayout.mock.calls.at(-1)?.[0]).toMatchObject({ pageCount: 0, error: fonts.error });
+  expect(onLayout.mock.calls.at(-1)?.[0].waitingForFonts).toBeUndefined();
+  expect(screen.getByRole("alert").textContent).toContain("本地字体加载失败");
+
   fonts.ready = true;
+  fonts.error = null;
   view.rerender(<PaginatedPaper model={model} onLayout={onLayout} />);
   expect(onLayout.mock.calls.at(-1)?.[0].error).toBeNull();
   expect(screen.queryByRole("alert")).toBeNull();

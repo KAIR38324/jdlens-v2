@@ -50,7 +50,7 @@ export function PdfExportDialog({
         </div>
       ) : null}
       <p className="mt-3 text-xs text-ink-soft">PDF 使用当前纸张、模板与密度，在本机生成，文字可复制和搜索。</p>
-      {!ready ? <p className="mt-3 text-xs text-ink-soft" role="status">正在核对当前纸面</p> : null}
+      {!ready && !error ? <p className="mt-3 text-xs text-ink-soft" role="status">正在核对当前纸面</p> : null}
       {error ? <p className="mt-3 text-xs text-[var(--danger)]" role="alert">{error}</p> : null}
     </Dialog>
   );

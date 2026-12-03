@@ -2,14 +2,57 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { LayoutIssue, ResumeContent, ResumePresentation } from "@jdlens/contract-client/generated";
+import { isPaperLayoutReady, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
 import { ResumeThumbnail } from "../../../../_components/ResumeThumbnail";
-import { ACCENT_COLORS, normalizeAppearance } from "../../../../_lib/render/appearance";
+import { ACCENT_COLORS, normalizeAppearance, PAPER_STYLE_RANGES } from "../../../../_lib/render/appearance";
+import type { RenderModel } from "../../../../_lib/render/model";
+import type { ResumeLocation } from "../../../../_lib/render/paper-location";
 import { atsRiskNotice, getTemplate, resolveTemplateId, SCENARIO_LABELS, templateMetaLine, TEMPLATES } from "../../../../_lib/templates";
 
-export function StyleInspector({ content, applied, value, trying, initialTab, onChange, onApply, onCancel, onClose, issues, onIssue }: {
+const DENSITY_LABELS = { relaxed: "舒展", standard: "标准", compact: "紧凑" } as const;
+const STYLE_KEYS = ["fontFamily", "density", "accentColor", ...Object.keys(PAPER_STYLE_RANGES)];
+type NumericStyle = keyof typeof PAPER_STYLE_RANGES;
+
+function NumericStyleSelect({ setting, label, value, onChange }: {
+  setting: NumericStyle;
+  label: string;
+  value: number | undefined;
+  onChange: (setting: NumericStyle, value: string | number) => void;
+}) {
+  const { min, max, step, unit } = PAPER_STYLE_RANGES[setting];
+  const options = Array.from({ length: Math.round((max - min) / step) + 1 }, (_, index) => Number((min + index * step).toFixed(2)));
+  // Existing resumes can use values inside the range that predate these increments.
+  if (value !== undefined && !options.includes(value)) options.push(value);
+  options.sort((a, b) => a - b);
+  return <label>{label}
+    <select aria-label={label} value={value ?? ""} onChange={event => onChange(setting, event.target.value === "" ? "" : Number(event.target.value))}>
+      <option value="">模板默认</option>
+      {options.map(option => <option key={option} value={option}>{option} {unit}</option>)}
+    </select>
+  </label>;
+}
+
+function pageStartLabel(model: RenderModel, location: ResumeLocation) {
+  if (location.sectionId === "basics") return "基本信息";
+  if (location.sectionId === "summary") return "个人总结";
+  const section = model.sections.find(section => section.sectionId === location.sectionId);
+  const entry = section?.entries.find(entry => entry.itemId === location.itemId);
+  return entry?.title.trim() ? `${section?.title} · ${entry.title}` : section?.title;
+}
+
+export function StyleInspector({
+  content, applied, appliedPaper, appliedLayout, value, model, layout, activePageStart, onLocatePageStart,
+  trying, initialTab, onChange, onApply, onCancel, onClose, issues, onIssue,
+}: {
   content: ResumeContent;
   applied: ResumePresentation;
+  appliedPaper: RenderModel["paper"];
+  appliedLayout: PaperLayoutInfo | null;
   value: ResumePresentation;
+  model: RenderModel;
+  layout: PaperLayoutInfo | null;
+  activePageStart: number | undefined;
+  onLocatePageStart: (page: number) => void;
   trying: boolean;
   initialTab: "templates" | "style";
   onChange: (value: ResumePresentation) => void;
@@ -22,6 +65,7 @@ export function StyleInspector({ content, applied, value, trying, initialTab, on
   const [columnFilter, setColumnFilter] = useState("");
   const [scenarioFilter, setScenarioFilter] = useState("");
   const [atsFilter, setAtsFilter] = useState("");
+  const [templatePickerOpenedIn, setTemplatePickerOpenedIn] = useState<typeof initialTab | null>(null);
   const appliedTemplate = getTemplate(applied.templateId);
   const observedTemplate = getTemplate(value.templateId);
   const templateNotice = observedTemplate ? atsRiskNotice(observedTemplate) : null;
@@ -52,6 +96,10 @@ export function StyleInspector({ content, applied, value, trying, initialTab, on
     return () => document.removeEventListener("keydown", key);
   }, []);
   const appearance = normalizeAppearance(value.appearance);
+  const appliedPageCount = isPaperLayoutReady(appliedLayout) ? appliedLayout?.pageCount : undefined;
+  const observedPageCount = isPaperLayoutReady(layout) ? layout?.pageCount : undefined;
+  const pageDelta = appliedPageCount !== undefined && observedPageCount !== undefined ? observedPageCount - appliedPageCount : null;
+  const pageStarts = layout?.pageStarts ?? [];
   const change = (key: string, input: string | number) => {
     const next = { ...value.appearance };
     if (input === "") delete next[key]; else next[key] = input;
@@ -60,8 +108,9 @@ export function StyleInspector({ content, applied, value, trying, initialTab, on
   return <aside ref={panelRef} className="rs2-style-inspector" aria-label="样式快捷栏">
     <header><div><h2>{initialTab === "templates" ? "模板试穿" : "字体与排版"}</h2></div><button type="button" aria-label="关闭样式快捷栏" onClick={onClose}>关闭</button></header>
     <div className="rs2-style-inspector__body">
-      <details open={initialTab === "templates"} key={`templates-${initialTab}`}>
+      <details open={initialTab === "templates"} key={`templates-${initialTab}`} onToggle={event => setTemplatePickerOpenedIn(event.currentTarget.open ? initialTab : null)}>
         <summary>模板 <span className="rs2-template-count">{filtered.length} / {TEMPLATES.length}</span></summary>
+        {initialTab === "templates" || templatePickerOpenedIn === initialTab ? <>
         <div className="rs2-template-filters">
           <label>栏数<select aria-label="按栏数筛选模板" value={columnFilter} onChange={event => setColumnFilter(event.target.value)}><option value="">全部</option><option value="1">单栏</option><option value="2">双栏</option></select></label>
           <label>用途<select aria-label="按用途筛选模板" value={scenarioFilter} onChange={event => setScenarioFilter(event.target.value)}><option value="">全部</option>{Object.entries(SCENARIO_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
@@ -75,22 +124,43 @@ export function StyleInspector({ content, applied, value, trying, initialTab, on
             <span>{template.columns === 2 ? "双栏" : "单栏"} · {SCENARIO_LABELS[template.scenarios[0] ?? ""]}</span>
           </button>)}
         </div>
+        </> : null}
       </details>
       <details open={initialTab === "style"} key={`style-${initialTab}`}>
         <summary>字体与排版</summary>
-        <div className="rs2-style-fields">
-          <label>字体<select aria-label="字体" value={appearance.fontFamily} onChange={event => change("fontFamily", event.target.value)}><option value="template">模板默认字体</option><option value="noto-sans-sc">思源黑体 · 本地</option></select></label>
-          <p>PDF 可嵌入思源黑体。作品集式模板默认用思源宋体排标题，也可切换为思源黑体。</p>
-          <label>字号<select aria-label="字号" value={appearance.fontSize ?? ""} onChange={event => change("fontSize", event.target.value === "" ? "" : Number(event.target.value))}><option value="">模板默认</option>{[12, 13, 14, 16].map(value => <option key={value} value={value}>{value} pt</option>)}</select></label>
-          <label>行距<select aria-label="行距" value={appearance.lineHeight ?? ""} onChange={event => change("lineHeight", event.target.value === "" ? "" : Number(event.target.value))}><option value="">模板默认</option>{[1.3, 1.5, 1.7, 2].map(value => <option key={value} value={value}>{value} 倍</option>)}</select></label>
-          <label>模块间距<select aria-label="模块间距" value={appearance.sectionSpacing ?? ""} onChange={event => change("sectionSpacing", event.target.value === "" ? "" : Number(event.target.value))}><option value="">模板默认</option>{[0.6, 0.9, 1.2, 1.6].map(value => <option key={value} value={value}>{value} em</option>)}</select></label>
-          <label>纸张<select aria-label="纸张" value={value.paper} onChange={event => onChange({ ...value, paper: event.target.value as "A4" | "Letter" })}><option>A4</option><option>Letter</option></select></label>
-          <label>密度<select aria-label="预览密度" value={appearance.density} onChange={event => change("density", event.target.value)}><option value="auto">自动</option><option value="relaxed">舒展</option><option value="standard">标准</option><option value="compact">紧凑</option></select></label>
-          <label>页边距<select aria-label="页边距" value={appearance.margin ?? ""} onChange={event => change("margin", event.target.value === "" ? "" : Number(event.target.value))}><option value="">模板默认</option>{[10, 14, 18, 22, 24].map(value => <option key={value} value={value}>{value} mm</option>)}</select></label>
-          <label>主题色<select aria-label="主题色" value={appearance.accentColor ?? ""} onChange={event => change("accentColor", event.target.value)}><option value="">模板默认</option>{ACCENT_COLORS.map((color, index) => <option key={color} value={color}>{["墨黑", "靛蓝", "松绿", "棕褐", "深紫"][index]}</option>)}</select></label>
-          <button type="button" onClick={() => {
+        <div className="rs2-style-groups">
+          <fieldset className="rs2-style-fields">
+            <legend>纸张与适页</legend>
+            <label>纸张<select aria-label="纸张" value={value.paper} onChange={event => onChange({ ...value, paper: event.target.value as "A4" | "Letter" })}><option value="A4">A4</option><option value="Letter">Letter</option></select></label>
+            <label>密度<select aria-label="预览密度" value={appearance.density} onChange={event => change("density", event.target.value === "auto" ? "" : event.target.value)}>
+              <option value="auto">{layout && observedPageCount ? `自动（当前${DENSITY_LABELS[layout.resolvedDensity]}）` : "自动"}</option>
+              {Object.entries(DENSITY_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select></label>
+            <NumericStyleSelect setting="margin" label="页边距" value={appearance.margin} onChange={change} />
+          </fieldset>
+          {pageStarts.length ? <details className="rs2-page-starts">
+            <summary>续页起点 <span className="rs2-template-count">{pageStarts.length} 页</span></summary>
+            <ol aria-label="续页起始内容">
+              {pageStarts.map(start => {
+                const labels = start.locations.map(location => pageStartLabel(model, location)).filter(Boolean);
+                return <li key={start.page}><button type="button" aria-label={`查看第 ${start.page} 页起始内容`} aria-pressed={activePageStart === start.page} onClick={() => onLocatePageStart(start.page)}>
+                  <span>第 {start.page} 页</span>
+                  <span>{labels.length ? labels.map((label, index) => <span key={index}>{label}</span>) : "查看纸面"}</span>
+                </button></li>;
+              })}
+            </ol>
+          </details> : null}
+          <fieldset className="rs2-style-fields">
+            <legend>字体与间距</legend>
+            <label>字体<select aria-label="字体" value={appearance.fontFamily} onChange={event => change("fontFamily", event.target.value === "template" ? "" : event.target.value)}><option value="template">模板默认</option><option value="noto-sans-sc">思源黑体</option></select></label>
+            <NumericStyleSelect setting="fontSize" label="字号" value={appearance.fontSize} onChange={change} />
+            <NumericStyleSelect setting="lineHeight" label="行距" value={appearance.lineHeight} onChange={change} />
+            <NumericStyleSelect setting="sectionSpacing" label="模块间距" value={appearance.sectionSpacing} onChange={change} />
+            <label>主题色<select aria-label="主题色" value={appearance.accentColor ?? ""} onChange={event => change("accentColor", event.target.value)}><option value="">模板默认</option>{ACCENT_COLORS.map((color, index) => <option key={color} value={color}>{["墨黑", "靛蓝", "松绿", "棕褐", "深紫"][index]}</option>)}</select></label>
+          </fieldset>
+          <button type="button" className="rs2-style-reset" disabled={!STYLE_KEYS.some(key => Object.hasOwn(value.appearance, key))} onClick={() => {
             const next = { ...value.appearance };
-            for (const key of ["fontFamily", "fontSize", "density", "lineHeight", "sectionSpacing", "margin", "accentColor"]) delete next[key];
+            for (const key of STYLE_KEYS) delete next[key];
             onChange({ ...value, appearance: next });
           }}>恢复模板样式</button>
         </div>
@@ -98,10 +168,13 @@ export function StyleInspector({ content, applied, value, trying, initialTab, on
       <details><summary>版式检查 · {issues.length}</summary>{issues.length ? issues.map(issue => <button className="rs2-issue" type="button" key={issue.issueId} onClick={() => onIssue(issue)}>{issue.severity === "blocking" ? "阻断：" : "提示："}{issue.message}</button>) : <p>未发现版式问题。</p>}</details>
     </div>
     <footer>
-      <p><span className="rs2-design-label">已应用</span> {appliedTemplate?.name ?? applied.templateId}</p>
-      {trying ? <p role="status"><span className="rs2-design-label rs2-design-label--candidate">正在试穿</span> {observedTemplate?.name ?? value.templateId} · {value.paper}</p> : null}
+      <div className="rs2-paper-comparison" data-trying={trying || undefined} aria-label="纸张与页数对比" role="group">
+        <div><span className="rs2-design-label">已应用</span><strong>{appliedTemplate?.name ?? applied.templateId}</strong><span data-testid="applied-page-count">{appliedPaper} · {appliedPageCount ? `${appliedPageCount} 页` : "页数待核对"}</span></div>
+        {trying ? <div data-candidate role="status" aria-label="试穿页数"><span className="rs2-design-label rs2-design-label--candidate">正在试穿</span><strong>{observedTemplate?.name ?? value.templateId}</strong><span data-testid="trial-page-count">{model.paper} · {observedPageCount ? `${observedPageCount} 页` : layout?.error ? "渲染失败" : "正在核对页数"}</span></div> : null}
+      </div>
+      {trying && pageDelta !== null ? <p className="rs2-page-delta">{pageDelta === 0 ? "试穿前后页数相同" : `比已应用${pageDelta > 0 ? "多" : "少"} ${Math.abs(pageDelta)} 页`}</p> : null}
       {observedTemplate ? <details className="rs2-design-details"><summary>版式说明</summary><p>{templateMetaLine(observedTemplate)}</p><p>{observedTemplate.fitNote}</p>{templateNotice ? <p>{templateNotice}</p> : null}</details> : null}
-      <div><button type="button" onClick={onCancel} disabled={!trying}>取消试穿</button><button type="button" className="jd-btn jd-btn--primary" onClick={onApply} disabled={!trying}>应用样式</button></div>
+      <div><button type="button" onClick={onCancel} disabled={!trying}>取消试穿</button><button type="button" className="jd-btn jd-btn--primary" onClick={onApply} disabled={!trying || !observedPageCount}>应用样式</button></div>
     </footer>
   </aside>;
 }

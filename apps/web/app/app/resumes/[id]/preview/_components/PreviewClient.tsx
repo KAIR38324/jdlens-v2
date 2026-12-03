@@ -22,7 +22,7 @@ import {
   defaultExportFileName,
   finalizeExportFileName,
 } from "../../../../_lib/pdf/filename";
-import { type DensityMode, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
+import { isPaperLayoutReady, type DensityMode, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
 import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
 import { PdfExportDialog } from "../../../../_components/PdfExportDialog";
 import { normalizeAppearance } from "../../../../_lib/render/appearance";
@@ -125,6 +125,9 @@ export function PreviewClient() {
     () => (resume && presentation ? buildRenderModel(resume.content, presentation) : null),
     [resume, presentation],
   );
+  const modelKey = useMemo(() => model ? JSON.stringify(model) : null, [model]);
+  const currentLayout = layout?.modelKey === modelKey ? layout : null;
+  const paperReady = isPaperLayoutReady(currentLayout);
   const currentPreviewRef = useRef({ model, densityMode });
   currentPreviewRef.current = { model, densityMode };
 
@@ -138,21 +141,21 @@ export function PreviewClient() {
   }, [resume, presentation]);
 
   const paginationIssues = useMemo(() => {
-    return (layout?.issues ?? []).map((issue) => ({
+    return (currentLayout?.issues ?? []).map((issue) => ({
       issueId: `pg-${issue.page}-${issue.fieldPath}`,
       type: issue.type,
       severity: issue.severity,
       fieldPath: issue.fieldPath,
       message: `${issue.message}（第 ${issue.page} 页）`,
     }));
-  }, [layout]);
+  }, [currentLayout]);
 
   const allIssues = useMemo(
     () => [...issues, ...paginationIssues],
     [issues, paginationIssues],
   );
   const issueSummary = useMemo(() => summarizeLayoutIssues(allIssues), [allIssues]);
-  const pageCount = layout?.pageCount ?? 1;
+  const pageCount = Math.max(1, layout?.pageCount ?? 1);
 
   const template = presentation ? getTemplate(presentation.templateId) : undefined;
   const templateNotice = template ? atsRiskNotice(template) : null;
@@ -230,7 +233,7 @@ export function PreviewClient() {
   const runExport = async () => {
     const asset = assetRef.current;
     const stage = stageRef.current;
-    if (!resume || !model || !presentation || !asset || !stage || exporting) return;
+    if (!resume || !model || !presentation || !asset || !stage || exporting || !paperReady || issueSummary.hasBlocking) return;
     const attempt = ++exportAttemptRef.current;
     const isCurrent = () => exportAttemptRef.current === attempt && assetRef.current === asset &&
       currentPreviewRef.current.model === model && currentPreviewRef.current.densityMode === densityMode;
@@ -403,7 +406,7 @@ export function PreviewClient() {
             type="button"
             className="jd-btn jd-btn--primary px-3 py-1.5"
             onClick={openExport}
-            disabled={issueSummary.hasBlocking || !!layout?.error}
+            disabled={issueSummary.hasBlocking || !paperReady}
             title={
               issueSummary.hasBlocking
                 ? `存在 ${issueSummary.blocking} 项阻断问题，请先在编辑器处理后再导出`
@@ -501,9 +504,9 @@ export function PreviewClient() {
 
       <PdfExportDialog
         open={exportOpen}
-        ready={!issueSummary.hasBlocking && !layout?.error}
+        ready={!issueSummary.hasBlocking && paperReady}
         pending={exporting}
-        error={exportError}
+        error={exportError ?? currentLayout?.error ?? null}
         fileName={fileName}
         warnings={allIssues.filter(issue => issue.severity !== "blocking")}
         onFileName={setFileName}
