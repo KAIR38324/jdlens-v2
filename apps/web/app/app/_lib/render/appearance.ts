@@ -3,6 +3,12 @@ import type { ResumePresentation } from "@jdlens/contract-client/generated";
 
 /** Frontend rendering whitelist inside the frozen open appearance map. */
 export const ACCENT_COLORS = ["#1b1e23", "#24489c", "#16695d", "#6d5140", "#6b4fa3"] as const;
+export const PAPER_DATE_FORMATS = [
+  { value: "numeric", example: "2024.05" },
+  { value: "chinese", example: "2024年5月" },
+  { value: "english", example: "May 2024" },
+] as const;
+export type PaperDateFormat = (typeof PAPER_DATE_FORMATS)[number]["value"];
 export const PAPER_STYLE_RANGES = {
   fontSize: { min: 12, max: 16, step: 0.5, unit: "pt" },
   lineHeight: { min: 1.3, max: 2, step: 0.1, unit: "倍" },
@@ -20,6 +26,7 @@ export interface PaperAppearance {
   sectionSpacing?: number;
   margin?: number;
   accentColor?: string;
+  dateFormat?: PaperDateFormat;
   sidebarSide?: SidebarSide;
   sidebarWidth?: number;
 }
@@ -35,6 +42,7 @@ export function normalizeAppearance(value: ResumePresentation["appearance"] = {}
   const sidebarWidth = supportsSidebar ? bounded(value.sidebarWidth, PAPER_STYLE_RANGES.sidebarWidth) : undefined;
   const sidebarSide = supportsSidebar && (value.sidebarSide === "left" || value.sidebarSide === "right") ? value.sidebarSide : undefined;
   const accent = typeof value.accentColor === "string" ? value.accentColor.toLowerCase() : "";
+  const dateFormat = PAPER_DATE_FORMATS.find(format => format.value === value.dateFormat)?.value;
   return {
     fontFamily: value.fontFamily === "noto-sans-sc" ? "noto-sans-sc" : "template",
     density: value.density === "relaxed" || value.density === "standard" || value.density === "compact" ? value.density : "auto",
@@ -43,6 +51,7 @@ export function normalizeAppearance(value: ResumePresentation["appearance"] = {}
     ...(sectionSpacing !== undefined ? { sectionSpacing } : {}),
     ...(margin !== undefined ? { margin } : {}),
     ...(ACCENT_COLORS.some(color => color === accent) ? { accentColor: accent } : {}),
+    ...(dateFormat ? { dateFormat } : {}),
     ...(sidebarSide ? { sidebarSide } : {}),
     ...(sidebarWidth !== undefined ? { sidebarWidth } : {}),
   };

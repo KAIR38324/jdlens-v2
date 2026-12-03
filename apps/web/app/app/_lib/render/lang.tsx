@@ -83,19 +83,22 @@ const EN_MONTHS = [
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
-/** en-US 单月格式（Apr 2021）；无年份返回空串。 */
-export function formatDateEn(date: PartialDate | null | undefined): string {
+/** en-US 日期（Apr 2021 或 Apr 15, 2021）；无年份返回空串。 */
+export function formatDateEn(date: PartialDate | null | undefined, includeDay = false): string {
   if (!date?.year) return "";
-  const month = date.month ? `${EN_MONTHS[date.month - 1]} ` : "";
-  return `${month}${date.year}`;
+  const month = date.month ? EN_MONTHS[date.month - 1] : undefined;
+  if (!month) return String(date.year);
+  const day = includeDay && date.day ? `${date.day}, ` : "";
+  return `${month} ${day}${date.year}`;
 }
 
 /** en-US 区间（Apr 2021 – Present）；与 zh 区间一样容忍单边缺失。 */
 export function formatDateRangeEn(
   entry: { startDate?: PartialDate | null; endDate?: PartialDate | null; current?: boolean },
+  includeDay = false,
 ): string | undefined {
-  const start = formatDateEn(entry.startDate);
-  const end = entry.current ? "Present" : formatDateEn(entry.endDate);
+  const start = formatDateEn(entry.startDate, includeDay);
+  const end = entry.current ? "Present" : formatDateEn(entry.endDate, includeDay);
   if (!start && !end) return undefined;
   if (start && end) return `${start} – ${end}`;
   return start || end;

@@ -307,7 +307,7 @@ export function layoutPdf(
       appendEntry(lines, {
         ...entry,
         ...(templateId === "scholar-record" && section.sectionId === "projects" ? { title: `[${entryIndex + 1}] ${entry.title}` } : {}),
-        ...(templateId === "global-english" ? { dateRange: formatDateRangeEn(entry) ?? entry.dateRange } : {}),
+        ...(templateId === "global-english" && !model.appearance?.dateFormat ? { dateRange: formatDateRangeEn(entry) ?? entry.dateRange } : {}),
       }, fonts, { contentWidth, left, right, gapBefore: entryIndex === 0 ? 4 : 8 });
     });
   }

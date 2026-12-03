@@ -160,6 +160,22 @@ describe("pdf 换行", () => {
 });
 
 describe("pdf 布局与装配", () => {
+  it("寰文和同衡均服从明确选定的日期写法，并保留已有的日", async () => {
+    const { content, presentation } = loadFixture("mixed-resume.json");
+    content.work[0]!.startDate = { year: 2021, month: 4, day: 6 };
+    content.work[0]!.endDate = null;
+    content.work[0]!.current = true;
+    const fonts = await loadFontsFromDisk();
+    for (const templateId of ["global-english", "bilingual-twin"]) {
+      const model = buildRenderModel(content, {
+        ...presentation, templateId, appearance: { dateFormat: "chinese" },
+      });
+      const text = readGeneratedPdfText(renderModelToPdfBytes(model, fonts)).join("\n");
+      expect(text).toContain("2021年4月6日 – 至今");
+      expect(text).not.toContain("Apr 2021 – Present");
+    }
+  });
+
   it("保留百分号转义和国际域名，跳过不可用的链接与点击区域", () => {
     const box = { left: -0.25, top: 30, right: 62, bottom: 42 };
     const uri = "https://作品.example.invalid/档案(2)?tag=%2F#notes";

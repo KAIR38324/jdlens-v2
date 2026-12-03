@@ -5,13 +5,13 @@ import { validateSchema } from "@jdlens/contract-client";
 import type { LayoutIssue, ResumeContent, ResumePresentation } from "@jdlens/contract-client/generated";
 import { isPaperLayoutReady, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
 import { ResumeThumbnail } from "../../../../_components/ResumeThumbnail";
-import { ACCENT_COLORS, normalizeAppearance, PAPER_STYLE_RANGES } from "../../../../_lib/render/appearance";
+import { ACCENT_COLORS, normalizeAppearance, PAPER_DATE_FORMATS, PAPER_STYLE_RANGES } from "../../../../_lib/render/appearance";
 import type { RenderModel } from "../../../../_lib/render/model";
 import type { ResumeLocation } from "../../../../_lib/render/paper-location";
 import { atsRiskNotice, getTemplate, resolveTemplateId, SCENARIO_LABELS, templateMetaLine, TEMPLATES } from "../../../../_lib/templates";
 
 const DENSITY_LABELS = { relaxed: "舒展", standard: "标准", compact: "紧凑" } as const;
-const STYLE_KEYS = ["fontFamily", "density", "accentColor", "sidebarSide", ...Object.keys(PAPER_STYLE_RANGES)];
+const STYLE_KEYS = ["fontFamily", "density", "accentColor", "sidebarSide", "dateFormat", ...Object.keys(PAPER_STYLE_RANGES)];
 type NumericStyle = keyof typeof PAPER_STYLE_RANGES;
 
 function NumericStyleSelect({ setting, label, value, onChange }: {
@@ -172,8 +172,12 @@ export function StyleInspector({
             </ol>
           </details> : null}
           <fieldset className="rs2-style-fields">
-            <legend>字体与间距</legend>
+            <legend>文字与间距</legend>
             <label>字体<select aria-label="字体" value={appearance.fontFamily} onChange={event => change("fontFamily", event.target.value === "template" ? "" : event.target.value)}><option value="template">模板默认</option><option value="noto-sans-sc">思源黑体</option></select></label>
+            <label>日期写法<select value={appearance.dateFormat ?? ""} onChange={event => change("dateFormat", event.target.value)}>
+              <option value="">模板默认</option>
+              {PAPER_DATE_FORMATS.map(format => <option key={format.value} value={format.value}>{format.example}</option>)}
+            </select></label>
             <NumericStyleSelect setting="fontSize" label="字号" value={appearance.fontSize} onChange={change} />
             <NumericStyleSelect setting="lineHeight" label="行距" value={appearance.lineHeight} onChange={change} />
             <NumericStyleSelect setting="sectionSpacing" label="模块间距" value={appearance.sectionSpacing} onChange={change} />

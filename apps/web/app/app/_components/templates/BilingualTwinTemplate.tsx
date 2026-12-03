@@ -65,7 +65,7 @@ function analyzeModel(model: RenderModel): { enChars: number; totalChars: number
         totalChars += keyword.replace(/\s/g, "").length;
         return parts;
       });
-      const enDateRange = formatDateRangeEn(entry) ?? entry.dateRange;
+      const enDateRange = model.appearance?.dateFormat ? entry.dateRange : formatDateRangeEn(entry) ?? entry.dateRange;
       return {
         itemId: entry.itemId,
         zh: {

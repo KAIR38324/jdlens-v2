@@ -11,7 +11,8 @@ import type {
   ResumePresentation,
 } from "@jdlens/contract-client/generated";
 import { hiddenResumeSectionIds, orderedResumeSectionIds } from "@jdlens/domain";
-import { normalizeAppearance, type PaperAppearance } from "./appearance";
+import { normalizeAppearance, type PaperAppearance, type PaperDateFormat } from "./appearance";
+import { formatDateRangeEn } from "./lang";
 import { getTemplate } from "../templates";
 
 export interface RenderEntry {
@@ -77,25 +78,33 @@ const SECTION_TITLES: Record<string, string> = {
 
 type Entry = ResumeContent["work"][number];
 
-function formatPartialDate(date: PartialDate | null | undefined): string | null {
+function formatPartialDate(date: PartialDate | null | undefined, format?: PaperDateFormat): string | null {
   if (!date) return null;
+  if (format === "chinese") {
+    const month = date.month ? `${date.month}月` : "";
+    const day = date.month && date.day ? `${date.day}日` : "";
+    return `${date.year}年${month}${day}`;
+  }
   const month = date.month ? `.${String(date.month).padStart(2, "0")}` : "";
-  return `${date.year}${month}`;
+  const day = format === "numeric" && date.month && date.day ? `.${String(date.day).padStart(2, "0")}` : "";
+  return `${date.year}${month}${day}`;
 }
 
-function formatDateRange(entry: Entry): string | undefined {
-  const start = formatPartialDate(entry.startDate);
-  const end = entry.current ? "至今" : formatPartialDate(entry.endDate);
+function formatDateRange(entry: Entry, format?: PaperDateFormat): string | undefined {
+  if (format === "english") return formatDateRangeEn(entry, true);
+  const start = formatPartialDate(entry.startDate, format);
+  const end = entry.current ? "至今" : formatPartialDate(entry.endDate, format);
   if (!start && !end) return undefined;
   return `${start ?? "?"} – ${end ?? "?"}`;
 }
 
-function toRenderEntry(entry: Entry): RenderEntry {
+function toRenderEntry(entry: Entry, dateFormat?: PaperDateFormat): RenderEntry {
+  const dateRange = formatDateRange(entry, dateFormat);
   return {
     itemId: entry.itemId,
     title: entry.title,
     ...(entry.subtitle ? { subtitle: entry.subtitle } : {}),
-    ...(formatDateRange(entry) ? { dateRange: formatDateRange(entry) } : {}),
+    ...(dateRange ? { dateRange } : {}),
     bullets: entry.bullets.filter((line) => line.trim().length > 0),
     keywords: (entry.keywords ?? []).filter((word) => word.trim().length > 0),
     startDate: entry.startDate ?? null,
@@ -123,14 +132,14 @@ function computeWorkYears(work: ResumeContent["work"], now: Date): number | null
   return Math.max(1, Math.floor((latest - earliest) / 12));
 }
 
-function sectionEntries(content: ResumeContent, sectionId: string): RenderEntry[] {
+function sectionEntries(content: ResumeContent, sectionId: string, dateFormat?: PaperDateFormat): RenderEntry[] {
   const builtIn = ["work", "projects", "education", "skills", "certifications", "awards", "languages"] as const;
   if ((builtIn as readonly string[]).includes(sectionId)) {
     const entries = content[sectionId as (typeof builtIn)[number]] ?? [];
-    return entries.map(toRenderEntry);
+    return entries.map(entry => toRenderEntry(entry, dateFormat));
   }
   const custom = (content.customSections ?? []).find((section) => section.sectionId === sectionId);
-  return custom ? custom.items.map(toRenderEntry) : [];
+  return custom ? custom.items.map(entry => toRenderEntry(entry, dateFormat)) : [];
 }
 
 function sectionTitle(content: ResumeContent, sectionId: string): string {
@@ -152,11 +161,14 @@ export function buildRenderModel(
 ): RenderModel {
   const ordered = orderedResumeSectionIds(content, presentation.sectionOrder);
   const hidden = hiddenResumeSectionIds(content, presentation.hiddenSections);
+  const appearance = presentation.appearance && Object.keys(presentation.appearance).length
+    ? normalizeAppearance(presentation.appearance, !!getTemplate(presentation.templateId)?.sidebar)
+    : undefined;
 
   const sections: RenderSection[] = [];
   for (const sectionId of ordered) {
     if (hidden.has(sectionId)) continue;
-    const entries = sectionEntries(content, sectionId);
+    const entries = sectionEntries(content, sectionId, appearance?.dateFormat);
     if (entries.length === 0) continue;
     sections.push({ sectionId, title: sectionTitle(content, sectionId), entries });
   }
@@ -187,8 +199,6 @@ export function buildRenderModel(
     },
     paper: presentation.paper === "Letter" ? "Letter" : "A4",
     templateId: presentation.templateId,
-    ...(presentation.appearance && Object.keys(presentation.appearance).length
-      ? { appearance: normalizeAppearance(presentation.appearance, !!getTemplate(presentation.templateId)?.sidebar) }
-      : {}),
+    ...(appearance ? { appearance } : {}),
   };
 }

@@ -57,3 +57,20 @@ it("uses bounded sidebar options in the existing presentation format and only fo
   const rejected = buildRenderModel(content, { ...presentation, appearance: { sidebarSide: "middle", sidebarWidth: "32%" } });
   expect(hasCustomAppearance(rejected.appearance)).toBe(false);
 });
+
+it("trims no date precision from the source and uses the template default for unknown formats", () => {
+  const content = emptyResumeContent();
+  const itemId = "12345678-abcd-4567-abcd-123456789abc";
+  const startDate = { year: 2000 };
+  const endDate = { year: 2004, month: 2, day: 29 };
+  content.education = [{ itemId, title: "合成学校", startDate, endDate, current: false, bullets: [], keywords: [], details: {} }];
+  const modelFor = (dateFormat: string) => buildRenderModel(content, {
+    templateId: "inkline-ats", paper: "A4", appearance: { dateFormat }, sectionOrder: [], hiddenSections: [],
+  });
+  const entry = (dateFormat: string) => modelFor(dateFormat).sections[0]?.entries[0];
+  expect(entry("numeric")).toMatchObject({ dateRange: "2000 – 2004.02.29", startDate, endDate });
+  expect(entry("chinese")?.dateRange).toBe("2000年 – 2004年2月29日");
+  expect(entry("english")?.dateRange).toBe("2000 – Feb 29, 2004");
+  expect(entry("legacy-format")?.dateRange).toBe("2000 – 2004.02");
+  expect(modelFor("legacy-format").appearance).not.toHaveProperty("dateFormat");
+});

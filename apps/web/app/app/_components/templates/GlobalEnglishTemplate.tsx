@@ -16,7 +16,7 @@ import {
  * small-caps 感章节题（text-transform，不影响数据）、顶部联系一行分隔。
  */
 export function GlobalEnglishTemplate({ model }: { model: RenderModel }) {
-  const enDates = isEnglishResume(model);
+  const enDates = !model.appearance?.dateFormat && isEnglishResume(model);
   const dateFormatter = enDates
     ? (entry: RenderEntry) => formatDateRangeEn(entry) ?? entry.dateRange
     : undefined;

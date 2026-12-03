@@ -3,9 +3,15 @@
 import { Field, inputClassName } from "../../../_components/Field";
 import type { PartialDate } from "@jdlens/contract-client/generated";
 
+function changePrecision(year: number, month: number | undefined, day: number | undefined): PartialDate {
+  if (!month) return { year };
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return day && day <= lastDay ? { year, month, day } : { year, month };
+}
+
 /**
  * PartialDate editor: year (required) + optional month. Resumes rarely need
- * a day; keeping two selects reduces invalid input paths.
+ * a day; existing detailed dates retain their day when the new month allows it.
  */
 export function PartialDateInput({
   label,
@@ -21,6 +27,10 @@ export function PartialDateInput({
   const currentYear = new Date().getFullYear();
   const years: number[] = [];
   for (let year = currentYear + 10; year >= currentYear - 60; year -= 1) years.push(year);
+  if (value?.year && !years.includes(value.year)) {
+    years.push(value.year);
+    years.sort((a, b) => b - a);
+  }
 
   return (
     <Field label={label} error={error}>
@@ -36,7 +46,7 @@ export function PartialDateInput({
                 onChange(null);
                 return;
               }
-              onChange({ ...(value ?? {}), year } as PartialDate);
+              onChange(changePrecision(year, value?.month, value?.day));
             }}
           >
             <option value="">年份</option>
@@ -53,11 +63,7 @@ export function PartialDateInput({
             disabled={!value}
             onChange={(event) => {
               if (!value) return;
-              const month = Number(event.target.value);
-              const next = { ...value };
-              if (month) next.month = month;
-              else delete next.month;
-              onChange(next);
+              onChange(changePrecision(value.year, Number(event.target.value), value.day));
             }}
           >
             <option value="">月份（可选）</option>
