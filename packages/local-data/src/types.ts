@@ -28,6 +28,7 @@ import type {
   SelfIntroDraft,
   ViewConfig,
 } from "@jdlens/domain";
+import type { ResumeVersion } from "@jdlens/contract-client/resume-history";
 
 export type { EntityCollectionKey };
 
@@ -163,6 +164,8 @@ export interface ApprovedConflict {
 
 export interface RestorePlan {
   mode: RestoreMode;
+  versions?: ResumeVersion[];
+  expectedHistoryFingerprint?: string;
   /**
    * Merge mode: one approval per conflicting entity, bound to the exact
    * entity pair seen at inspection time. Missing, stale or leftover
@@ -188,6 +191,7 @@ export interface RestoreWriteReport {
   skipped: number;
   /** True when replace mode cleared the previous business data first. */
   cleared: boolean;
+  history?: { inserted: number; skipped: number; removed: number };
 }
 
 /** meta store row (schemaVersion, lastBackupAt, searchIndexVersion, migration checkpoints). */

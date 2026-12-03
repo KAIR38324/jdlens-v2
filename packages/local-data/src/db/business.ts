@@ -7,6 +7,7 @@
  * M0-Frontend-Contract-Review §5.2 — do not edit without an approved CCR.
  */
 import Dexie, { type PromiseExtended, type Table } from "dexie";
+import type { ResumeVersion } from "@jdlens/contract-client/resume-history";
 import type {
   CollectionEntityMap,
   EntityRow,
@@ -65,6 +66,13 @@ export interface BusinessDatabaseOptions extends ApplyMigrationsOptions {
   name?: string;
 }
 
+export const GENERATION_CONTROL_STORE = "generationControl";
+const HISTORY_SCHEMA = {
+  ...BUSINESS_SCHEMA_V2,
+  resumeVersions: "meta.id, [owner.collection+owner.id], meta.createdAt",
+  [GENERATION_CONTROL_STORE]: "key",
+};
+
 type EntityTable<K extends keyof CollectionEntityMap> = Table<
   EntityRow<CollectionEntityMap[K]>,
   string
@@ -85,13 +93,18 @@ export class BusinessDatabase extends Dexie {
   taskStates!: Table<TaskStateRow, string>;
   searchDocuments!: Table<SearchDocumentRow, string>;
   meta!: Table<MetaRow, string>;
+  resumeVersions?: Table<ResumeVersion, string>;
 
   private readonly migrationOptions: ApplyMigrationsOptions;
+  private readonly migrations: readonly Migration[];
 
-  constructor(options: BusinessDatabaseOptions = {}) {
+  constructor(options: BusinessDatabaseOptions = {}, withHistory = false) {
     super(options.name ?? BUSINESS_DB_NAME);
     this.migrationOptions = options;
-    applyMigrations(this, BUSINESS_MIGRATIONS, options);
+    // The opt-in target is a new physical database. It keeps the same copy of
+    // the old business stores and adds its local-only history/control stores.
+    this.migrations = withHistory ? [BUSINESS_MIGRATIONS[0]!, { ...BUSINESS_MIGRATIONS[1]!, stores: HISTORY_SCHEMA }] : BUSINESS_MIGRATIONS;
+    applyMigrations(this, this.migrations, options);
   }
 
   /**
@@ -106,7 +119,7 @@ export class BusinessDatabase extends Dexie {
     // plain async flow, so the result is cast back at the boundary.
     return openWithMigrationCheckpoints(
       this.name,
-      BUSINESS_MIGRATIONS,
+      this.migrations,
       () => super.open(),
       this.migrationOptions,
     ).then(() => this) as PromiseExtended<Dexie>;

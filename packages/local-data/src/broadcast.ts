@@ -8,6 +8,7 @@
  * (localStorage) -> no-op. No path ever throws.
  */
 import type { EntityCollectionKey } from "./types.js";
+import type { ResumeVersionOwner } from "./resume-versions.js";
 
 export type LocalDataBroadcastMessage =
   | {
@@ -31,7 +32,9 @@ export type LocalDataBroadcastMessage =
   | {
       kind: "data-cleared";
       scope: "business" | "secrets";
-    };
+    }
+  | { kind: "history-enabled" }
+  | { kind: "resume-versions"; owner: ResumeVersionOwner };
 
 export type BroadcastHandler = (message: LocalDataBroadcastMessage) => void;
 

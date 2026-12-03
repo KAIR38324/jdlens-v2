@@ -113,6 +113,9 @@ export type {
 } from "./types.js";
 
 export { RestorePlanExpiredError, RestoreIntegrityError, TaskStateConflictError } from "./gateways/business.js";
+export { HistoryLibraryError } from "./db/business-generation.js";
+export { ResumeHistoryError, historyOwnerKey } from "./resume-versions.js";
+export type { ResumeVersionOwner, VersionedResume } from "./resume-versions.js";
 export type {
   DeleteEntityGraphInput,
   DeleteEntityGraphResult,
@@ -141,13 +144,18 @@ export {
   inspectBackupPackage,
   inspectBackupZip,
   packBackupPackage,
+  packHistoryBackupPackage,
+  backupVersions,
   planBackupConflicts,
+  planBackupHistory,
   restoreBackupZip,
   sha256Hex,
 } from "./backup.js";
 export type {
   BackupConflict,
   BackupInspection,
+  BackupHistoryPlan,
+  BackupManifest,
   BackupPackageInspection,
   ExportBackupOptions,
   ExportedBackup,

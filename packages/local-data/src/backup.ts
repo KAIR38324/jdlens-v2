@@ -24,24 +24,31 @@ import {
   emptyEntityCollection,
   verifyBackupPackage,
 } from "@jdlens/domain";
-import type { BackupPackage, EntityCollectionKey } from "@jdlens/domain";
+import type { BackupPackage, EntityCollection, EntityCollectionKey } from "@jdlens/domain";
 import { ENTITY_COLLECTION_KEYS } from "@jdlens/domain";
 import { validateSchema, validateCurrentSchema } from "@jdlens/contract-client";
+import { isResumeHistoryBackupPackage, RESUME_HISTORY_FORMAT, type ResumeHistoryBackupPackage, type ResumeVersion } from "@jdlens/contract-client/resume-history";
 import {
   BackupArchiveError,
   BackupBudgetError,
+  DEFAULT_BACKUP_BUDGETS,
   readBackupArchive,
   type BackupBudgets,
 } from "./backup-archive.js";
 import { RestorePlanExpiredError, type BusinessGateway } from "./gateways/business.js";
 import { sha256Hex } from "./sha256.js";
+import { historyOwnerKey, verifyHistoryOwners } from "./resume-versions.js";
 import type { ApprovedConflict, RestoreWriteReport } from "./types.js";
 
 export { sha256Hex } from "./sha256.js";
 
 export const BACKUP_MANIFEST_PATH = "manifest.json";
 
-export function backupEntityPath(collection: EntityCollectionKey): string {
+const HISTORY_COLLECTION = "resumeVersions";
+type ArchiveKey = EntityCollectionKey | typeof HISTORY_COLLECTION;
+const HISTORY_KEYS = [...ENTITY_COLLECTION_KEYS, HISTORY_COLLECTION] as const;
+
+export function backupEntityPath(collection: ArchiveKey): string {
   return `entities/${collection}.json`;
 }
 
@@ -50,7 +57,7 @@ export function backupEntityPath(collection: EntityCollectionKey): string {
  * allows /^[A-Za-z][A-Za-z0-9_.-]{0,63}$/ keys, so the collection name is
  * embedded directly (the ZIP path is derivable via backupEntityPath).
  */
-export function backupFileHashKey(collection: EntityCollectionKey): string {
+export function backupFileHashKey(collection: ArchiveKey): `fileSha256.${ArchiveKey}` {
   return `fileSha256.${collection}`;
 }
 
@@ -71,38 +78,72 @@ export interface ExportedBackup {
   manifest: BackupPackage;
 }
 
+export type BackupManifest = BackupPackage | ResumeHistoryBackupPackage;
+
+export function backupVersions(manifest: BackupManifest): ResumeVersion[] {
+  return "resumeVersions" in manifest.entities ? manifest.entities.resumeVersions : [];
+}
+
+async function businessManifest(entities: EntityCollection, options: ExportBackupOptions): Promise<BackupPackage> {
+  const hashes = await Promise.all(ENTITY_COLLECTION_KEYS.map(async (key) => [
+    backupFileHashKey(key), await sha256Hex(canonicalStringify(entities[key])),
+  ]));
+  return buildBackupPackage({
+    entities, appVersion: options.appVersion, source: options.source, exportedAt: options.now,
+    hashFn: sha256Hex, extraCounts: Object.fromEntries(hashes), schemaVersion: "2.1.0",
+  });
+}
+
+function archiveFiles(manifest: BackupManifest, keys: readonly ArchiveKey[]): Record<string, Uint8Array> {
+  const entities = manifest.entities as Partial<Record<ArchiveKey, readonly unknown[]>>;
+  const files: Record<string, Uint8Array> = { [BACKUP_MANIFEST_PATH]: strToU8(canonicalStringify(manifest)) };
+  for (const key of keys) files[backupEntityPath(key)] = strToU8(canonicalStringify(entities[key]));
+  return files;
+}
+
 /**
  * Pure packing stage (Worker-safe, B-04): canonicalizes entities, hashes
  * every file, builds the frozen BackupPackage manifest and zips it. No
  * database access.
  */
 export async function packBackupPackage(
-  entities: import("@jdlens/domain").EntityCollection,
+  entities: EntityCollection,
   options: ExportBackupOptions,
 ): Promise<ExportedBackup> {
-  const fileHashes: Record<string, string> = {};
-  for (const key of ENTITY_COLLECTION_KEYS) {
-    fileHashes[backupFileHashKey(key)] = await sha256Hex(canonicalStringify(entities[key]));
-  }
+  const manifest = await businessManifest(entities, options);
+  return { bytes: zipSync(archiveFiles(manifest, ENTITY_COLLECTION_KEYS)), manifest };
+}
 
-  const manifest = await buildBackupPackage({
-    entities,
-    appVersion: options.appVersion,
-    source: options.source,
-    exportedAt: options.now,
-    hashFn: sha256Hex,
-    extraCounts: fileHashes,
-    schemaVersion: "2.1.0",
-  });
-
-  const files: Record<string, Uint8Array> = {
-    [BACKUP_MANIFEST_PATH]: strToU8(canonicalStringify(manifest)),
+export async function packHistoryBackupPackage(
+  entities: EntityCollection,
+  versions: ResumeVersion[],
+  options: ExportBackupOptions,
+): Promise<{ bytes: Uint8Array; manifest: ResumeHistoryBackupPackage }> {
+  const { checksum: _checksum, ...base } = await businessManifest(entities, options);
+  const body = {
+    ...base,
+    schemaVersion: RESUME_HISTORY_FORMAT,
+    entities: { ...entities, resumeVersions: versions },
+    counts: {
+      ...base.counts, resumeVersions: versions.length,
+      [backupFileHashKey(HISTORY_COLLECTION)]: await sha256Hex(canonicalStringify(versions)),
+    },
   };
-  for (const key of ENTITY_COLLECTION_KEYS) {
-    files[backupEntityPath(key)] = strToU8(canonicalStringify(entities[key]));
+  const manifest: unknown = { ...body, checksum: await sha256Hex(canonicalStringify(body)) };
+  if (!isResumeHistoryBackupPackage(manifest)) throw new BackupInspectionError(["完整备份包含无效资料或版本"]);
+  const issues = verifyHistoryOwners(entities, versions);
+  if (issues.length || !base.dependencyCheck.valid) throw new BackupInspectionError([...issues, ...base.dependencyCheck.issues]);
+  const files = archiveFiles(manifest, HISTORY_KEYS);
+  let bytes = zipSync(files);
+  try {
+    readBackupArchive(bytes);
+  } catch (error) {
+    if (!(error instanceof BackupBudgetError) || error.budget !== "maxCompressionRatio") throw error;
+    // Legitimate history can contain many similar copies. Store the manifest
+    // without compression while keeping the same canonical bytes and hashes.
+    bytes = zipSync({ ...files, [BACKUP_MANIFEST_PATH]: [files[BACKUP_MANIFEST_PATH]!, { level: 0 }] });
+    readBackupArchive(bytes, DEFAULT_BACKUP_BUDGETS);
   }
-
-  const bytes = zipSync(files);
   return { bytes, manifest };
 }
 
@@ -134,11 +175,13 @@ export interface BackupConflict extends Omit<ApprovedConflict, "resolution" | "e
 export interface BackupInspection {
   valid: boolean;
   issues: string[];
-  manifest: BackupPackage | null;
+  manifest: BackupManifest | null;
   /** Merge conflicts against the current database (empty in replace mode checks). */
   conflicts: BackupConflict[];
   /** Incoming entities whose id is not present locally. */
   additions: number;
+  /** History counts are shown before restore or choosing each conflicting owner. */
+  history?: BackupHistoryPlan;
   /** Benign OS archive members ignored by the closed-set check (never imported). */
   ignoredEntries: string[];
 }
@@ -147,7 +190,7 @@ export interface BackupInspection {
 export interface BackupPackageInspection {
   valid: boolean;
   issues: string[];
-  manifest: BackupPackage | null;
+  manifest: BackupManifest | null;
   /**
    * Benign OS-created archive members (see isBenignExtraEntry) that the
    * closed-set check ignored — disclosed, never imported (F-R3 quality item).
@@ -221,24 +264,26 @@ export async function inspectBackupPackage(
   // as unknown: if validation fails we return bounded issues immediately and
   // NEVER dereference the untrusted shape (WR-02).
   const version = (parsed as { schemaVersion?: unknown } | null)?.schemaVersion;
-  if (version !== "2.0.0" && version !== "2.1.0") return { valid: false, issues: ["manifest schema: 不支持的备份版本"], manifest: null, ignoredEntries };
-  const schemaResult = version === "2.0.0" ? validateSchema("BackupPackage", parsed) : validateCurrentSchema("BackupPackage", parsed);
-  if (!schemaResult.valid) {
-    return {
-      valid: false,
-      issues: schemaResult.errors.map((e) => `manifest schema: ${e.path || "/"} ${e.message}`),
-      manifest: null,
-      ignoredEntries,
-    };
+  let manifest: BackupManifest;
+  let keys: readonly ArchiveKey[];
+  if (version === RESUME_HISTORY_FORMAT) {
+    if (!isResumeHistoryBackupPackage(parsed)) return { valid: false, issues: ["manifest schema: 2.2 完整备份结构无效"], manifest: null, ignoredEntries };
+    manifest = parsed;
+    keys = HISTORY_KEYS;
+  } else {
+    if (version !== "2.0.0" && version !== "2.1.0") return { valid: false, issues: ["manifest schema: 不支持的备份版本"], manifest: null, ignoredEntries };
+    const result = version === "2.0.0" ? validateSchema("BackupPackage", parsed) : validateCurrentSchema("BackupPackage", parsed);
+    if (!result.valid) return { valid: false, issues: result.errors.map((e) => `manifest schema: ${e.path || "/"} ${e.message}`), manifest: null, ignoredEntries };
+    manifest = parsed as BackupPackage;
+    keys = backupCollectionKeys(version, manifest.entities);
   }
-  const manifest = parsed as BackupPackage;
-  const keys = backupCollectionKeys(version, manifest.entities);
+  const manifestEntities = manifest.entities as Partial<Record<ArchiveKey, readonly unknown[]>>;
   const allowedPaths = new Set([BACKUP_MANIFEST_PATH, ...keys.map(backupEntityPath)]);
   const extras = Object.keys(files).filter(path => !allowedPaths.has(path));
   ignoredEntries = extras.filter(isBenignExtraEntry);
   const undeclared = extras.filter(path => !isBenignExtraEntry(path));
   if (undeclared.length) return { valid: false, issues: [`备份包含未声明的文件：${undeclared.join(", ")}`], manifest: null, ignoredEntries };
-  const allowedCounts = new Set(keys.flatMap(key => [key, backupFileHashKey(key)]));
+  const allowedCounts = new Set<string>(keys.flatMap(key => [key, backupFileHashKey(key)]));
   for (const key of Object.keys(manifest.counts)) if (!allowedCounts.has(key)) issues.push(`备份包含未声明的计数或哈希：${key}`);
 
   // Per-file SHA-256 + file/manifest consistency.
@@ -257,14 +302,28 @@ export async function inspectBackupPackage(
     } else if (typeof declared !== "string") {
       issues.push(`manifest 缺少 ${backupFileHashKey(key)} 文件哈希`);
     }
-    if (text !== canonicalStringify(manifest.entities?.[key])) {
+    if (text !== canonicalStringify(manifestEntities[key])) {
       issues.push(`实体文件与 manifest 内容不一致: ${path}`);
     }
   }
 
   // Package-level verification: exclusions, counts, dependency graph,
   // checksum, per-entity schema validation.
-  const verify = await verifyBackupPackage(manifest, {
+  let business: BackupPackage;
+  if (isResumeHistoryBackupPackage(manifest)) {
+    const { checksum, ...body } = manifest;
+    if (await sha256Hex(canonicalStringify(body)) !== checksum) issues.push("checksum mismatch: package content was modified after export");
+    const { resumeVersions, ...entities } = manifest.entities;
+    if (manifest.counts.resumeVersions !== resumeVersions.length) issues.push("counts.resumeVersions 与历史版本数量不一致");
+    issues.push(...verifyHistoryOwners(entities, resumeVersions));
+    // Signature above covers the entire original 2.2 archive. Reuse the
+    // established old-entity and dependency checks on its business rows.
+    const projection = { ...body, entities, schemaVersion: "2.1.0" };
+    business = { ...projection, checksum: await sha256Hex(canonicalStringify(projection)) };
+  } else {
+    business = manifest as BackupPackage;
+  }
+  const verify = await verifyBackupPackage(business, {
     hashFn: sha256Hex,
     validator: (title, data, entityVersion) => entityVersion === "2.0.0" ? validateSchema(title, data) : validateCurrentSchema(title, data),
   });
@@ -272,7 +331,9 @@ export async function inspectBackupPackage(
 
   // Only now, AFTER original checksum, hashes, closed sets, schemas and graph
   // pass, normalize the restore view. Never recompute a damaged old signature.
-  const restoreView = issues.length === 0 ? { ...manifest, entities: { ...emptyEntityCollection(), ...manifest.entities } } : manifest;
+  const restoreView = issues.length === 0 && version !== RESUME_HISTORY_FORMAT
+    ? { ...business, entities: { ...emptyEntityCollection(), ...business.entities } }
+    : manifest;
   return { valid: issues.length === 0, issues, manifest: restoreView, ignoredEntries };
 }
 
@@ -284,7 +345,7 @@ export async function inspectBackupPackage(
  */
 export async function planBackupConflicts(
   gateway: BusinessGateway,
-  manifest: BackupPackage,
+  manifest: BackupManifest,
 ): Promise<{ conflicts: BackupConflict[]; additions: number }> {
   const conflicts: BackupConflict[] = [];
   let additions = 0;
@@ -313,6 +374,38 @@ export async function planBackupConflicts(
   return { conflicts, additions };
 }
 
+export interface BackupHistoryPlan {
+  incoming: number;
+  existing: number;
+  unchanged: number;
+  additions: number;
+  byConflict: Record<string, number>;
+  collisions: number;
+  fingerprint: string;
+}
+
+export async function planBackupHistory(gateway: BusinessGateway, manifest: BackupManifest, conflicts: BackupConflict[]): Promise<BackupHistoryPlan> {
+  const incoming = backupVersions(manifest);
+  const existing = await gateway.listAllResumeVersions();
+  const current = new Map(existing.map(version => [version.meta.id, version]));
+  const result: BackupHistoryPlan = {
+    incoming: incoming.length, existing: existing.length, unchanged: 0, additions: 0, byConflict: {}, collisions: 0,
+    fingerprint: await sha256Hex(canonicalStringify(existing)),
+  };
+  const owners = new Set(conflicts.map(conflict => historyOwnerKey({ collection: conflict.collection, id: conflict.entityId })));
+  for (const version of incoming) {
+    const existingVersion = current.get(version.meta.id);
+    const key = historyOwnerKey(version.owner);
+    if (existingVersion) {
+      if (canonicalStringify(existingVersion) === canonicalStringify(version)) result.unchanged += 1;
+      else result.collisions += 1;
+    } else if (owners.has(key)) {
+      result.byConflict[key] = (result.byConflict[key] ?? 0) + 1;
+    } else result.additions += 1;
+  }
+  return result;
+}
+
 /**
  * Reads a backup ZIP and produces a full report WITHOUT writing anything:
  * budgeted archive read -> per-file SHA-256 -> BackupPackage schema ->
@@ -337,6 +430,7 @@ export async function inspectBackupZip(
     manifest: base.manifest,
     conflicts: plan.conflicts,
     additions: plan.additions,
+    history: options.gateway && base.valid && base.manifest ? await planBackupHistory(options.gateway, base.manifest, plan.conflicts) : undefined,
     ignoredEntries: base.ignoredEntries,
   };
 }
@@ -354,6 +448,7 @@ export class BackupInspectionError extends Error {
 
 export interface RestoreOptions {
   mode: "merge" | "replace";
+  expectedHistoryFingerprint?: string;
   /**
    * Merge mode: the exact conflict decisions the user confirmed from the
    * inspection report (F-R3-B01). The recheck below binds the current and
@@ -395,6 +490,9 @@ export async function restoreBackupZip(
     throw new BackupInspectionError(inspection.issues);
   }
   const manifest = inspection.manifest;
+  if (options.expectedHistoryFingerprint !== undefined && inspection.history?.fingerprint !== options.expectedHistoryFingerprint) {
+    throw new RestorePlanExpiredError(["本机版本历史已变化，请重新检查备份"]);
+  }
 
   if (options.mode === "merge") {
     // Recheck before opening a write transaction. A replacement restore can
@@ -430,6 +528,8 @@ export async function restoreBackupZip(
   const report = await gateway.restoreEntities({ ...emptyEntityCollection(), ...manifest.entities }, {
     mode: options.mode,
     approvedConflicts: options.approvedConflicts,
+    versions: backupVersions(manifest),
+    expectedHistoryFingerprint: inspection.history?.fingerprint,
   });
 
   // Reaching this line means the transaction committed WITH a passing

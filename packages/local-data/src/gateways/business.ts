@@ -22,6 +22,7 @@
 import Dexie, { type Table, type Transaction } from "dexie";
 import type { Resume, ResumeAssemblyTask, ResumeAssemblyItemLocator } from "@jdlens/contract-client/generated/current";
 import { validateCurrentSchema } from "@jdlens/contract-client";
+import { isResumeVersion, type ResumeVersion } from "@jdlens/contract-client/resume-history";
 import type { BaseEntity, EntityCollection } from "@jdlens/domain";
 import {
   ENTITY_COLLECTION_KEYS,
@@ -31,12 +32,15 @@ import {
   assembleResume,
   prepareAssemblyRewrite,
   buildCustomResume,
+  computeCompleteness,
 } from "@jdlens/domain";
 import type { AssemblyRewriteRequest, AssemblyRewriteResult, BuildCustomResumeInput } from "@jdlens/domain";
 import { findDanglingReferences } from "@jdlens/domain";
 import type { EntityCollectionKey } from "@jdlens/domain";
 import { SEARCH_INDEX_VERSION, buildSearchTokens, jdSourceUrlHash, queryTokens } from "@jdlens/domain";
-import { BusinessDatabase, type BusinessDatabaseOptions } from "../db/business.js";
+import type { BusinessDatabase, BusinessDatabaseOptions } from "../db/business.js";
+import { BusinessGeneration, HistoryLibraryError } from "../db/business-generation.js";
+import { inspectBackupPackage, BackupInspectionError } from "../backup.js";
 import {
   createRevisionBroadcaster,
   type BroadcastHandler,
@@ -55,6 +59,7 @@ import {
   type ResumeFileImportPlan,
 } from "../resume-file.js";
 import { sha256Hex } from "../sha256.js";
+import { captureResumeVersion, checkHistoryCapacity, historyOwnerKey, ResumeHistoryError, verifyHistoryOwners, type ResumeVersionOwner, type VersionedResume } from "../resume-versions.js";
 import type {
   ApprovedConflict,
   CollectionEntityMap,
@@ -147,6 +152,7 @@ export interface GraphDeleteDependentSpec {
 export interface GraphDeleteUndoEntry {
   collection: EntityCollectionKey;
   entity: BaseEntity;
+  versions?: ResumeVersion[];
 }
 
 export type DeleteEntityGraphResult =
@@ -167,6 +173,8 @@ export interface DeleteEntityGraphInput {
   dependents?: GraphDeleteDependentSpec[];
   /** Transitive dependents (depth > 1, delete mode only; removed first). */
   transitiveDependents?: GraphDeleteDependentSpec[];
+  /** Retire only the version records disclosed in the deletion review. */
+  expectedVersions?: ResumeVersion[];
   /** Test-only fault injection: throw inside the transaction to abort it. */
   hooks?: { beforeCommit?: () => void | Promise<void> };
 }
@@ -247,6 +255,8 @@ function retainCustomSnapshot(application: AnyEntity, target: AnyEntity, now: st
 }
 
 export interface BusinessGatewayOptions extends BusinessDatabaseOptions {
+  /** Browser coordination injection for isolated tests. */
+  generationLocks?: Pick<LockManager, "request">;
   /**
    * Contract validation hook. `undefined` (default) validates every write
    * against the frozen v2 schemas; pass a custom function to inject different
@@ -361,17 +371,35 @@ export class BusinessGateway {
    * this class, at compile time AND at runtime (TRD §5.4: 组件不直连 Dexie 表).
    */
   #db: BusinessDatabase;
+  #generation: BusinessGeneration;
   private readonly validator: EntityValidator | null;
   private readonly broadcaster: RevisionBroadcaster;
   private readonly now: () => string;
 
   constructor(options: BusinessGatewayOptions = {}) {
-    const { validator, broadcaster, now, backfillBarrier, ...dbOptions } = options;
-    this.#db = new BusinessDatabase(dbOptions);
+    const { validator, broadcaster, now, backfillBarrier, generationLocks, ...dbOptions } = options;
+    this.#generation = new BusinessGeneration(dbOptions, generationLocks ?? globalThis.navigator?.locks);
+    this.#db = this.#generation.legacy;
     this.validator = resolveValidator(validator);
     this.broadcaster = broadcaster ?? createRevisionBroadcaster();
     this.now = now ?? (() => new Date().toISOString());
     this.backfillBarrier = backfillBarrier;
+
+    // A public database operation holds a shared generation lock until it
+    // completes. Invoke the implementation on the underlying instance so
+    // internal calls reuse that lock, including multi-step transactions.
+    return new Proxy(this, {
+      get: (target, key) => {
+        const method = Reflect.get(target, key);
+        if (typeof method !== "function" || key === "constructor") return method;
+        if (Object.hasOwn(UNGUARDED_OPERATIONS, key) || Object.hasOwn(Object.prototype, key)) return method.bind(target);
+        if (!Object.hasOwn(GUARDED_OPERATIONS, key)) return undefined;
+        return (...args: unknown[]) => target.#generation.run(db => {
+          target.#db = db;
+          return Reflect.apply(method, target, args);
+        });
+      },
+    });
   }
 
   private readonly backfillBarrier?: () => Promise<void>;
@@ -438,6 +466,7 @@ export class BusinessGateway {
   private async createInternal(
     collection: EntityCollectionKey,
     input: AnyEntity,
+    versions: ResumeVersion[] = [],
   ): Promise<CreateResult<AnyEntity>> {
     const stamped: AnyEntity = {
       ...input,
@@ -450,13 +479,18 @@ export class BusinessGateway {
     };
     this.validate(collection, stamped);
     const table = this.table(collection);
-    const result = await this.#db.transaction("rw", [table, this.#db.searchDocuments, ...(collection === "applications" ? [this.#db.customResumes] : [])], async () => {
+    const history = versions.length ? this.requireHistory() : undefined;
+    if (versions.some(version => !isResumeVersion(version) || version.owner.collection !== collection || version.owner.id !== stamped.meta.id)) {
+      throw new ResumeHistoryError("invalid", "简历和要恢复的版本归属不一致。");
+    }
+    const result = await this.#db.transaction("rw", [table, this.#db.searchDocuments, ...(collection === "applications" ? [this.#db.customResumes] : []), ...(history ? [history] : [])], async () => {
       const existing = await table.get(stamped.meta.id);
       if (existing) {
         return { status: "exists", entityId: stamped.meta.id } as const;
       }
       await this.checkCustomApplicationReference(collection, stamped);
       await table.add(toRow(collection, stamped));
+      if (history) await history.bulkAdd(versions);
       await this.syncSearchDocument(collection, stamped);
       return { status: "created", entity: stamped } as const;
     });
@@ -563,8 +597,9 @@ export class BusinessGateway {
   async create<K extends EntityCollectionKey>(
     collection: K,
     input: CollectionEntityMap[K],
+    undoHistory?: ResumeVersion[],
   ): Promise<CreateResult<CollectionEntityMap[K]>> {
-    return (await this.createInternal(collection, input)) as CreateResult<CollectionEntityMap[K]>;
+    return (await this.createInternal(collection, input, undoHistory)) as CreateResult<CollectionEntityMap[K]>;
   }
 
   /**
@@ -585,11 +620,13 @@ export class BusinessGateway {
   /** Removes an entity by id; returns whether a row was deleted. */
   async remove(collection: EntityCollectionKey, id: string): Promise<boolean> {
     const table = this.table(collection);
-    const removed = await this.#db.transaction("rw", [table, this.#db.searchDocuments, this.#db.customResumes, this.#db.applications], async () => {
+    const history = this.#db.resumeVersions;
+    const removed = await this.#db.transaction("rw", [table, this.#db.searchDocuments, this.#db.customResumes, this.#db.applications, ...(history ? [history] : [])], async () => {
       const existing = await table.get(id);
       if (!existing) return false;
       if (collection === "resumes" && await this.#db.customResumes.where("parentResumeId").equals(id).count() || collection === "customResumes" && (await this.#db.applications.toArray()).some(app => app.customResumeId === id)) throw new AssemblyTaskError("Review custom resume dependencies before deleting");
       await table.delete(id);
+      await this.detachVersionRows(collection, id);
       await this.syncSearchDocument(collection, null, id);
       return true;
     });
@@ -635,6 +672,7 @@ export class BusinessGateway {
     const tables = [
       ...[...involved].map((key) => this.#db.table(key)),
       this.#db.searchDocuments,
+      ...(this.#db.resumeVersions ? [this.#db.resumeVersions] : []),
     ];
     const updates: PendingNotice[] = [];
     const removals: { collection: EntityCollectionKey; entityId: string }[] = [];
@@ -702,6 +740,16 @@ export class BusinessGateway {
             rows.set(`${spec.collection}:${spec.entityId}`, row!);
           }
 
+          if (input.expectedVersions) {
+            const removed = detachLike ? [input.target] : [input.target, ...direct, ...transitive];
+            const keys = new Set(removed.map(owner => historyOwnerKey({ collection: owner.collection, id: owner.entityId })));
+            const versions = (await this.listAllResumeVersions()).filter(version => keys.has(historyOwnerKey(version.owner)));
+            const byId = (a: ResumeVersion, b: ResumeVersion) => a.meta.id.localeCompare(b.meta.id);
+            if (canonicalStringify(versions.sort(byId)) !== canonicalStringify([...input.expectedVersions].sort(byId))) {
+              throw new ResumeHistoryError("changed", "待删除简历的历史已变化。请重新确认删除范围。");
+            }
+          }
+
           // Phase 2 — writes (all inside this same transaction).
           const undo: GraphDeleteUndoEntry[] = [];
           const rowOf = (spec: { collection: EntityCollectionKey; entityId: string }): AnyRow =>
@@ -758,14 +806,16 @@ export class BusinessGateway {
             // Deepest first: transitive dependents, then direct, then target.
             for (const spec of [...transitive, ...direct]) {
               const entity = fromRow(rowOf(spec));
-              undo.push({ collection: spec.collection, entity });
+              const versions = await this.detachVersionRows(spec.collection, spec.entityId);
+              undo.push({ collection: spec.collection, entity, ...(versions.length ? { versions } : {}) });
               await this.table(spec.collection).delete(spec.entityId);
               await this.syncSearchDocument(spec.collection, null, spec.entityId);
               removals.push({ collection: spec.collection, entityId: spec.entityId });
             }
           }
 
-          undo.push({ collection: input.target.collection, entity: targetEntity });
+          const versions = await this.detachVersionRows(input.target.collection, input.target.entityId);
+          undo.push({ collection: input.target.collection, entity: targetEntity, ...(versions.length ? { versions } : {}) });
           await this.table(input.target.collection).delete(input.target.entityId);
           await this.syncSearchDocument(input.target.collection, null, input.target.entityId);
           removals.push({ collection: input.target.collection, entityId: input.target.entityId });
@@ -825,18 +875,9 @@ export class BusinessGateway {
    * data-cleared event so other tabs drop their in-memory state (TRD §5.4).
    */
   async clearAll(): Promise<void> {
-    abortAssemblySaves(this.#db.name);
-    const tables = [
-      ...ENTITY_COLLECTION_KEYS.map((key) => this.#db.table(key)),
-      this.#db.taskStates,
-      this.#db.searchDocuments,
-      this.#db.meta,
-    ];
-    await this.#db.transaction("rw", tables, async () => {
-      for (const table of tables) {
-        await table.clear();
-      }
-    });
+    abortAssemblySaves(this.#generation.legacy.name);
+    abortAssemblySaves(this.#generation.target.name);
+    await this.#generation.clear();
     this.broadcaster.publish({ kind: "data-cleared", scope: "business" });
   }
 
@@ -1572,11 +1613,154 @@ export class BusinessGateway {
 
   /** Reads all business collections from one consistent backup snapshot. */
   async exportEntities(): Promise<EntityCollection> {
+    return this.#db.transaction("r", ENTITY_COLLECTION_KEYS.map(key => this.table(key)), () => this.readBusinessEntities());
+  }
+
+  private async readBusinessEntities(): Promise<EntityCollection> {
     const result = emptyEntityCollection();
-    await this.#db.transaction("r", ENTITY_COLLECTION_KEYS.map(key => this.#db.table(key)), async () => {
-      for (const key of ENTITY_COLLECTION_KEYS) (result[key] as BaseEntity[]) = (await this.table(key).toArray()).map(fromRow);
-    });
+    for (const key of ENTITY_COLLECTION_KEYS) (result[key] as BaseEntity[]) = (await this.table(key).toArray()).map(fromRow);
     return result;
+  }
+
+  async historyLibraryStatus(): Promise<{ enabled: boolean; canActivate: boolean; oldEntries: number }> {
+    return { enabled: !!this.#db.resumeVersions, canActivate: this.#generation.canActivate, oldEntries: await this.#generation.priorLibraryCount() };
+  }
+
+  async activateResumeHistory(backup: Uint8Array): Promise<void> {
+    const inspected = await inspectBackupPackage(backup);
+    if (!inspected.valid || !inspected.manifest || inspected.manifest.schemaVersion !== "2.1.0") {
+      throw new BackupInspectionError(inspected.issues.length ? inspected.issues : ["请选择已保存的 2.1 兼容备份。"]);
+    }
+    const normalized = emptyEntityCollection();
+    for (const key of ENTITY_COLLECTION_KEYS) {
+      (normalized[key] as BaseEntity[]) = [...(inspected.manifest.entities[key] ?? [])].sort((left, right) => left.meta.id < right.meta.id ? -1 : left.meta.id === right.meta.id ? 0 : 1);
+    }
+    const fingerprint = canonicalStringify(normalized);
+    const activated = await this.#generation.activate(rows => {
+      const business = Object.fromEntries(ENTITY_COLLECTION_KEYS.map(key => [key, (rows[key] as AnyRow[]).map(fromRow)]));
+      if (canonicalStringify(business) !== fingerprint) {
+        throw new HistoryLibraryError("backup-changed", "兼容备份与本机当前稿件有差异。请重新下载后再试。");
+      }
+    });
+    if (activated) {
+      abortAssemblySaves(this.#generation.legacy.name);
+      this.broadcaster.publish({ kind: "history-enabled" });
+    }
+  }
+
+  async exportPriorLibraryEntities(): Promise<EntityCollection> {
+    const legacy = this.#generation.legacy;
+    const keys = ENTITY_COLLECTION_KEYS.map(key => legacy.table<AnyRow, string>(key));
+    return legacy.transaction("r", keys, async () => {
+      const result = emptyEntityCollection();
+      for (const table of keys) (result[table.name as EntityCollectionKey] as BaseEntity[]) = (await table.toArray()).map(fromRow);
+      return result;
+    });
+  }
+
+  async exportLibrarySnapshot(): Promise<{ entities: EntityCollection; versions: ResumeVersion[]; historyEnabled: boolean }> {
+    const history = this.#db.resumeVersions;
+    const tables = [...ENTITY_COLLECTION_KEYS.map(key => this.table(key)), ...(history ? [history] : [])];
+    return this.#db.transaction("r", tables, async () => ({
+      entities: await this.readBusinessEntities(), versions: await this.listAllResumeVersions(), historyEnabled: !!history,
+    }));
+  }
+
+  async listAllResumeVersions(): Promise<ResumeVersion[]> {
+    return await this.#db.resumeVersions?.toArray() ?? [];
+  }
+
+  async listResumeVersions(owner: ResumeVersionOwner): Promise<ResumeVersion[]> {
+    const versions = await this.ownerVersions(owner.collection, owner.id)?.toArray() ?? [];
+    return versions.sort((a, b) => b.meta.createdAt.localeCompare(a.meta.createdAt) || a.meta.id.localeCompare(b.meta.id));
+  }
+
+  private ownerVersions(collection: EntityCollectionKey, id: string) {
+    return this.#db.resumeVersions?.where("[owner.collection+owner.id]").equals([collection, id]);
+  }
+
+  private async detachVersionRows(collection: EntityCollectionKey, id: string): Promise<ResumeVersion[]> {
+    const rows = this.ownerVersions(collection, id);
+    if (!rows) return [];
+    const versions = await rows.toArray();
+    if (versions.length) await rows.delete();
+    return versions;
+  }
+
+  private requireHistory(): Table<ResumeVersion, string> {
+    if (!this.#db.resumeVersions) throw new ResumeHistoryError("disabled", "请先启用新版资料库，再保存或恢复简历历史。");
+    return this.#db.resumeVersions;
+  }
+
+  private async assertVersionOwner(owner: ResumeVersionOwner, expected: VersionedResume): Promise<VersionedResume> {
+    const row = await this.table(owner.collection).get(owner.id);
+    if (!row) throw new ResumeHistoryError("missing", "这份简历已被移除。请返回资产库确认。");
+    const stored = fromRow(row) as VersionedResume;
+    if (canonicalStringify(stored) !== canonicalStringify(expected)) {
+      throw new ResumeHistoryError("changed", "当前稿已在另一处更新。请载入最新稿后再确认。");
+    }
+    return stored;
+  }
+
+  private async assertStoredVersion(history: Table<ResumeVersion, string>, owner: ResumeVersionOwner, expected: ResumeVersion): Promise<ResumeVersion> {
+    const version = await history.get(expected.meta.id);
+    if (!version || !isResumeVersion(version) || historyOwnerKey(version.owner) !== historyOwnerKey(owner)
+      || canonicalStringify(version) !== canonicalStringify(expected)) {
+      throw new ResumeHistoryError("changed", "这条历史记录已变化。请重新打开版本列表。");
+    }
+    return version;
+  }
+
+  async saveNamedResumeVersion(owner: ResumeVersionOwner, expected: VersionedResume, label: string): Promise<ResumeVersion> {
+    const history = this.requireHistory();
+    const version = await this.#db.transaction("rw", [history, ...ENTITY_COLLECTION_KEYS.map(key => this.table(key))], async () => {
+      const current = await this.assertVersionOwner(owner, expected);
+      const record = captureResumeVersion(owner, current, this.now(), label);
+      checkHistoryCapacity(await this.readBusinessEntities(), [...await history.toArray(), record]);
+      await history.add(record);
+      return record;
+    });
+    this.broadcaster.publish({ kind: "resume-versions", owner });
+    return version;
+  }
+
+  async restoreResumeVersion(owner: ResumeVersionOwner, expected: VersionedResume, chosen: ResumeVersion): Promise<VersionedResume> {
+    const history = this.requireHistory();
+    const candidate = await this.#db.transaction("rw", [history, this.#db.searchDocuments, ...ENTITY_COLLECTION_KEYS.map(key => this.table(key))], async () => {
+      const current = await this.assertVersionOwner(owner, expected);
+      const version = await this.assertStoredVersion(history, owner, chosen);
+      const now = this.now();
+      const recovered = {
+        ...current, ...version.snapshot,
+        ...(owner.collection === "resumes" ? { completeness: computeCompleteness(version.snapshot.content) } : {}),
+        meta: { ...current.meta, updatedAt: now, revision: current.meta.revision + 1 },
+      };
+      this.validate(owner.collection, recovered);
+      // The generated types for the three assets have distinct meta types.
+      // Validation above checks the complete resulting entity in its own version.
+      const validated = recovered as VersionedResume;
+      const before = captureResumeVersion(owner, current, now);
+      const entities = await this.readBusinessEntities();
+      const business = entities[owner.collection] as VersionedResume[];
+      business[business.findIndex(entity => entity.meta.id === owner.id)] = validated;
+      checkHistoryCapacity(entities, [...await history.toArray(), before]);
+      await history.add(before);
+      await this.table(owner.collection).put(toRow(owner.collection, recovered));
+      await this.syncSearchDocument(owner.collection, recovered);
+      return validated;
+    });
+    this.publishRevision({ collection: owner.collection, entity: candidate });
+    this.broadcaster.publish({ kind: "resume-versions", owner });
+    return candidate;
+  }
+
+  async removeResumeVersion(owner: ResumeVersionOwner, expected: ResumeVersion): Promise<void> {
+    const history = this.requireHistory();
+    await this.#db.transaction("rw", history, async () => {
+      const version = await this.assertStoredVersion(history, owner, expected);
+      await history.delete(version.meta.id);
+    });
+    this.broadcaster.publish({ kind: "resume-versions", owner });
   }
 
   /** Capture just the selected resume and its live sources from one read snapshot. */
@@ -1742,7 +1926,12 @@ export class BusinessGateway {
     }
 
     const entityTables = ENTITY_COLLECTION_KEYS.map((key) => this.#db.table(key));
-    const tables = [...entityTables, this.#db.searchDocuments, this.#db.taskStates, this.#db.meta];
+    const history = this.#db.resumeVersions;
+    const incomingVersions = plan.versions ?? [];
+    if (!history && incomingVersions.length) this.requireHistory();
+    const historyIssues = verifyHistoryOwners(entities, incomingVersions);
+    if (historyIssues.length) throw new RestoreIntegrityError(historyIssues);
+    const tables = [...entityTables, this.#db.searchDocuments, this.#db.taskStates, this.#db.meta, ...(history ? [history] : [])];
     const report: RestoreWriteReport = {
       inserted: 0,
       overwritten: 0,
@@ -1753,8 +1942,14 @@ export class BusinessGateway {
     const consumed = new Set<ApprovedConflict>();
 
     await this.#db.transaction("rw", tables, async () => {
+      const existingVersions = await history?.toArray() ?? [];
+      if (plan.expectedHistoryFingerprint !== undefined && await Dexie.waitFor(snapshotHash(existingVersions)) !== plan.expectedHistoryFingerprint) {
+        throw new RestorePlanExpiredError(["本机版本历史已变化，请重新检查备份"]);
+      }
+      if (history) report.history = { inserted: 0, skipped: 0, removed: plan.mode === "replace" ? existingVersions.length : 0 };
       if (plan.mode === "replace") {
         for (const table of entityTables) await table.clear();
+        await history?.clear();
         await this.#db.searchDocuments.clear();
         // Stale task states would reference a deleted world; drop them.
         await this.#db.taskStates.clear();
@@ -1824,6 +2019,22 @@ export class BusinessGateway {
         }
       }
 
+      if (history && report.history) {
+        const existing = new Map((plan.mode === "merge" ? existingVersions : []).map(version => [version.meta.id, version]));
+        const keepLocal = new Set(approved.filter(item => item.resolution === "keep-existing").map(item => historyOwnerKey({ collection: item.collection, id: item.entityId })));
+        for (const version of incomingVersions) {
+          const prior = existing.get(version.meta.id);
+          if (prior && canonicalStringify(prior) !== canonicalStringify(version)) {
+            throw new RestoreIntegrityError([`同一历史版本 ID 对应不同内容 ${version.meta.id}`]);
+          }
+          if (prior || keepLocal.has(historyOwnerKey(version.owner))) report.history.skipped += 1;
+          else {
+            await history.add(version);
+            report.history.inserted += 1;
+          }
+        }
+      }
+
       // In-transaction integrity verification: read back the just-written
       // world and check the dependency graph (and replace-mode counts).
       // Throwing here aborts the transaction — nothing above persists.
@@ -1833,6 +2044,11 @@ export class BusinessGateway {
         (after[key] as BaseEntity[]) = rows.map((row) => fromRow(row));
       }
       const integrityIssues: string[] = findDanglingReferences(after).map((d) => `dependency: ${d}`);
+      if (history) {
+        const allVersions = await history.toArray();
+        integrityIssues.push(...verifyHistoryOwners(after, allVersions));
+        if (report.history?.inserted) checkHistoryCapacity(after, allVersions);
+      }
       if (plan.mode === "replace") {
         for (const key of ENTITY_COLLECTION_KEYS) {
           const expected = (entities[key] ?? []).length;
@@ -1865,9 +2081,26 @@ export class BusinessGateway {
   close(): void {
     abortAssemblySaves(this.#db.name);
     this.broadcaster.close();
-    this.#db.close();
+    this.#generation.close();
   }
 }
+
+// Exhaustive list of the gateway's methods. Any new operation must choose
+// whether it runs on the active library or controls the cutover itself.
+const UNGUARDED_OPERATIONS = { activateResumeHistory: true, clearAll: true, close: true, subscribeBroadcast: true } as const;
+const GUARDED_OPERATIONS = {
+  get: true, create: true, update: true, remove: true, deleteEntityGraph: true, list: true, whereEquals: true,
+  count: true, getMeta: true, setMeta: true, createAssemblyDraft: true, getAssemblyTask: true,
+  listAssemblySources: true, configureAssemblyTask: true, confirmAssemblySource: true, startAssemblyRequest: true,
+  validateAssemblyTask: true, cancelAssemblyTask: true, commitAssemblyTask: true, saveTaskState: true,
+  saveTaskStateCAS: true, deleteTaskStateCAS: true, createEntityAndCommitTask: true, createEntitiesAndCommitTask: true,
+  createApplicationWithEvent: true, updateApplicationWithEvent: true, getTaskState: true, listTaskStates: true,
+  deleteTaskState: true, purgeExpiredTaskStates: true, getResumableTaskStates: true, rebuildSearchIndex: true,
+  ensureSearchIndex: true, search: true, exportEntities: true, collectResumeFile: true, planResumeFileImport: true,
+  importResumeFile: true, restoreEntities: true, historyLibraryStatus: true, exportPriorLibraryEntities: true,
+  exportLibrarySnapshot: true, listAllResumeVersions: true, listResumeVersions: true, saveNamedResumeVersion: true,
+  restoreResumeVersion: true, removeResumeVersion: true,
+} satisfies Record<Exclude<keyof BusinessGateway, keyof typeof UNGUARDED_OPERATIONS>, true>;
 
 export function createBusinessGateway(options: BusinessGatewayOptions = {}): BusinessGateway {
   return new BusinessGateway(options);

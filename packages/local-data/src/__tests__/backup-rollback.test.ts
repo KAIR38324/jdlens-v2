@@ -244,6 +244,7 @@ describe("restoreEntities rollback boundary (B-05)", () => {
       restoreEntities: async () => {
         throw new Error("injected gateway failure after inspection");
       },
+      listAllResumeVersions: () => target.listAllResumeVersions(),
     } as unknown as BusinessGateway;
 
     await expect(restoreBackupZip(double, bytes, { mode: "replace" })).rejects.toThrow(
