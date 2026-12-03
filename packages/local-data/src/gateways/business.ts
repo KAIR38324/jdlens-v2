@@ -469,15 +469,17 @@ export class BusinessGateway {
   private async updateInternal(
     collection: EntityCollectionKey,
     input: AnyEntity,
-    baseRevision: number,
+    base: number | AnyEntity,
   ): Promise<UpdateResult<AnyEntity>> {
     const table = this.table(collection);
+    const baseRevision = typeof base === "number" ? base : base.meta.revision;
     const result = await this.#db.transaction("rw", [table, this.#db.searchDocuments, ...(collection === "applications" ? [this.#db.customResumes] : [])], async (): Promise<UpdateResult<AnyEntity>> => {
       const stored = await table.get(input.meta.id);
       if (!stored) {
         return { status: "not-found", entityId: input.meta.id };
       }
-      if (stored.revision !== baseRevision) {
+      if (stored.revision !== baseRevision ||
+          (typeof base !== "number" && canonicalStringify(fromRow(stored)) !== canonicalStringify(base))) {
         const conflict: RevisionConflict = {
           entityType: collection,
           entityId: input.meta.id,
@@ -566,16 +568,16 @@ export class BusinessGateway {
   }
 
   /**
-   * Compare-and-swap update. `baseRevision` must equal the stored revision;
-   * otherwise a conflict describing expected vs actual revision is returned
-   * and the stored row is left untouched (no silent last-write-wins).
+   * Compare-and-swap update. A supplied entity also binds the comparison to
+   * the exact stored snapshot. Backup recovery can restore a different row
+   * with the same revision and timestamps.
    */
   async update<K extends EntityCollectionKey>(
     collection: K,
     input: CollectionEntityMap[K],
-    baseRevision: number,
+    base: number | CollectionEntityMap[K],
   ): Promise<UpdateResult<CollectionEntityMap[K]>> {
-    return (await this.updateInternal(collection, input, baseRevision)) as UpdateResult<
+    return (await this.updateInternal(collection, input, base)) as UpdateResult<
       CollectionEntityMap[K]
     >;
   }

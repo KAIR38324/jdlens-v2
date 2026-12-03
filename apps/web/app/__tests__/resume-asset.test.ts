@@ -107,6 +107,33 @@ describe("public resume asset gateway adapter", () => {
     expect(saved.sourceContentSnapshot).toEqual(custom.sourceContentSnapshot);
   });
 
+  it("rejects a stale save after a backup restored different content with the same revision and timestamps", async () => {
+    const db = gateway();
+    const { master, custom } = fixtures();
+    await db.create("resumes", master);
+    await db.create("customResumes", custom);
+    const opened = await loadResumeAsset(db, custom.meta.id);
+    if (opened?.kind !== "custom") throw new Error("missing custom resume");
+
+    const incoming = structuredClone(opened.entity);
+    incoming.content.basics.summary = "恢复的正文";
+    incoming.presentation.paper = "Letter";
+    const backup = await db.exportEntities();
+    await db.restoreEntities({ ...backup, customResumes: [incoming] }, { mode: "replace" });
+
+    const draft = structuredClone(opened.entity);
+    draft.content.basics.fullName = "旧标签的草稿";
+    const result = await saveResumeAsset(db, opened, draft);
+    expect({ status: result.status, stored: await db.get("customResumes", custom.meta.id) }).toEqual({ status: "conflict", stored: incoming });
+
+    expect((await recordResumeAssetExport(db, opened, "2026-10-11T00:00:00.000Z"))?.status).toBe("ok");
+    const current = (await db.get("customResumes", custom.meta.id))!;
+    expect(current.content).toEqual(incoming.content);
+    expect(current.presentation).toEqual(incoming.presentation);
+    expect(current.sourceContentSnapshot).toEqual(custom.sourceContentSnapshot);
+    expect(current.exportHistory).toHaveLength(1);
+  });
+
   it("rejects stale CAS, handles missing assets and records exports in the derived collection without overwriting edits", async () => {
     const db = gateway();
     const { master, custom } = fixtures();

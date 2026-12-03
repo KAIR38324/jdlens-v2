@@ -72,7 +72,7 @@ export function EditorClient() {
   const [saved, setSaved] = useState<ResumeAssetData | null>(null);
   const [draft, setDraft] = useState<ResumeAssetData | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("saved");
-  const [conflict, setConflict] = useState<{ conflict: RevisionConflict; stored: ResumeAssetData } | null>(null);
+  const [conflict, setConflict] = useState<{ conflict: RevisionConflict; stored: ResumeAsset } | null>(null);
   const [showDiff, setShowDiff] = useState(false);
   const [writingTarget, setWritingTarget] = useState<WritingTarget | null>(null);
   const [writingJobId, setWritingJobId] = useState("");
@@ -142,7 +142,7 @@ export function EditorClient() {
   const save = useCallback(
     async (target: ResumeAssetData) => {
       const asset = assetRef.current;
-      if (!asset || target.meta.id !== asset.entity.meta.id || savingRef.current) return;
+      if (!asset || target.meta.id !== asset.entity.meta.id || target.meta.revision !== asset.entity.meta.revision || savingRef.current) return;
       savingRef.current = true;
       setSaveState("saving");
       try {
@@ -150,6 +150,7 @@ export function EditorClient() {
         if (assetRef.current !== asset) return;
         if (result.status === "ok") {
           const entity = result.entity;
+          assetRef.current = result.asset;
           // If the draft moved on while saving, stay dirty and let the next
           // debounce cycle persist the newer state.
           if (draftRef.current === target) {
@@ -168,7 +169,7 @@ export function EditorClient() {
           if (assetRef.current !== asset) return;
           if (stored?.collection === asset.collection) {
             setWritingTarget(null);
-            setConflict({ conflict: result.conflict, stored: stored.entity });
+            setConflict({ conflict: result.conflict, stored });
           }
           setSaveState("failed");
         } else {
@@ -327,8 +328,11 @@ export function EditorClient() {
 
   const reloadStored = () => {
     if (!conflict) return;
-    setSaved(conflict.stored);
-    setDraft(conflict.stored);
+    const { stored } = conflict;
+    assetRef.current = stored;
+    setWritingJobId(stored.kind === "variant" ? stored.entity.targetJdId : "");
+    setSaved(stored.entity);
+    setDraft(stored.entity);
     stackRef.current.clear();
     dirtyRef.current = false;
     setConflict(null);
@@ -364,7 +368,7 @@ export function EditorClient() {
     ];
     for (const [key, label] of tops) {
       const a = JSON.stringify((draft as unknown as Record<string, unknown>)[key]);
-      const b = JSON.stringify((conflict.stored as unknown as Record<string, unknown>)[key]);
+      const b = JSON.stringify((conflict.stored.entity as unknown as Record<string, unknown>)[key]);
       lines.push(`${label}：${a === b ? "一致" : "不一致"}`);
     }
     return lines;
@@ -623,8 +627,9 @@ export function EditorClient() {
         {conflict ? (
           <>
             <p>
-              这份简历已在别处被修改（存储版本 rev {conflict.conflict.actualRevision}，你的编辑基于 rev{" "}
-              {conflict.conflict.expectedRevision}）。自动保存已停止，以免覆盖对方内容。
+              {conflict.conflict.actualRevision === conflict.conflict.expectedRevision
+                ? "存储中的简历已变化，自动保存已暂停。"
+                : `这份简历已在别处被修改（存储版本 rev ${conflict.conflict.actualRevision}，你的编辑基于 rev ${conflict.conflict.expectedRevision}）。自动保存已暂停。`}
             </p>
             <p className="mt-2 text-ink-soft">
               存储版本更新于 {new Date(conflict.conflict.localUpdatedAt).toLocaleString("zh-CN")}
@@ -671,7 +676,7 @@ export function EditorClient() {
             rerender();
           }
         }}
-        conflict={editableFile ? null : conflict}
+        conflict={editableFile ? null : conflict?.conflict ?? null}
         showDiff={showDiff}
         onToggleDiff={() => setShowDiff((value) => !value)}
         diffLines={diffLines}

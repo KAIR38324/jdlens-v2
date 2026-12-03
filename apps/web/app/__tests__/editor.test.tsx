@@ -8,7 +8,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Resume } from "@jdlens/contract-client/generated";
-import { computeCompleteness, emptyResumeContent } from "@jdlens/domain";
+import { canonicalStringify, computeCompleteness, emptyResumeContent } from "@jdlens/domain";
 
 const stubs = vi.hoisted(() => {
   const resumes = new Map<string, Resume>();
@@ -71,14 +71,16 @@ vi.mock("next/navigation", () => ({
 vi.mock("../app/_lib/runtime", () => {
   const gateway = {
     get: async (_collection: string, id: string) => stubs.resumes.get(id),
-    update: async (_collection: string, entity: Resume, baseRevision: number) => {
+    update: async (_collection: string, entity: Resume, base: number | Resume) => {
       if (stubs.failNextSave) {
         stubs.failNextSave = false;
         throw new Error("storage full");
       }
       const stored = stubs.resumes.get(entity.meta.id);
       if (!stored) return { status: "not-found", entityId: entity.meta.id };
-      if (stored.meta.revision !== baseRevision) {
+      const baseRevision = typeof base === "number" ? base : base.meta.revision;
+      if (stored.meta.revision !== baseRevision ||
+          (typeof base !== "number" && canonicalStringify(stored) !== canonicalStringify(base))) {
         return {
           status: "conflict",
           conflict: {
@@ -218,7 +220,7 @@ describe("编辑器（F05）", () => {
     fireEvent.blur(summary);
     await screen.findByRole("dialog");
     expect(screen.getByText(/保存冲突/)).toBeTruthy();
-    expect(screen.getByText(/不会/)).toBeTruthy();
+    expect(screen.getByText("你的草稿仍在，可以另存为副本。")).toBeTruthy();
     // 查看差异
     fireEvent.click(screen.getByRole("button", { name: "查看差异" }));
     expect(await screen.findByText(/名称：不一致/)).toBeTruthy();

@@ -11,6 +11,8 @@ export type ResumeAsset =
 export type ResumeAssetData = ResumeAsset["entity"];
 export type ResumeEditableContent = Pick<Resume, "content" | "presentation">;
 type AssetGateway = Pick<BusinessGateway, "get" | "update" | "create">;
+type AssetSaveResult = Exclude<UpdateResult<ResumeAssetData>, { status: "ok" }>
+  | (Extract<UpdateResult<ResumeAssetData>, { status: "ok" }> & { asset: ResumeAsset });
 
 function checked<T extends ResumeAssetData>(title: string, value: unknown): T {
   const meta = (value as { meta?: { schemaVersion?: string } } | null)?.meta;
@@ -32,20 +34,28 @@ export async function loadResumeAsset(gateway: Pick<AssetGateway, "get">, id: st
   return custom ? { kind: "custom", collection: "customResumes", entity: checked<CustomResume>("CustomResume", custom) } : null;
 }
 
-/** Save the current asset with its own revision; only mothers store completeness. */
-export async function saveResumeAsset(gateway: Pick<AssetGateway, "update">, asset: ResumeAsset, draft: ResumeAssetData): Promise<UpdateResult<ResumeAssetData>> {
-  if (draft.meta.id !== asset.entity.meta.id) throw new Error("简历身份已改变，请重新载入");
+/** Bind the draft to the exact saved asset that it was edited from. */
+export async function saveResumeAsset(gateway: Pick<AssetGateway, "update">, asset: ResumeAsset, draft: ResumeAssetData): Promise<AssetSaveResult> {
+  if (draft.meta.id !== asset.entity.meta.id || draft.meta.revision !== asset.entity.meta.revision) {
+    throw new Error("简历的编辑起点已改变，请重新载入");
+  }
   if (asset.kind === "master") {
     const input = checked<Resume>("Resume", { ...draft, completeness: computeCompleteness(draft.content) });
-    const result = await gateway.update("resumes", input, draft.meta.revision);
-    return result.status === "ok" ? { ...result, entity: checked<Resume>("Resume", result.entity) } : result;
+    const result = await gateway.update("resumes", input, asset.entity);
+    if (result.status !== "ok") return result;
+    const entity = checked<Resume>("Resume", result.entity);
+    return { ...result, entity, asset: { ...asset, entity } };
   }
   if (asset.kind === "variant") {
-    const result = await gateway.update("resumeVariants", checked<ResumeVariant>("ResumeVariant", draft), draft.meta.revision);
-    return result.status === "ok" ? { ...result, entity: checked<ResumeVariant>("ResumeVariant", result.entity) } : result;
+    const result = await gateway.update("resumeVariants", checked<ResumeVariant>("ResumeVariant", draft), asset.entity);
+    if (result.status !== "ok") return result;
+    const entity = checked<ResumeVariant>("ResumeVariant", result.entity);
+    return { ...result, entity, asset: { ...asset, entity } };
   }
-  const result = await gateway.update("customResumes", checked<CustomResume>("CustomResume", draft), draft.meta.revision);
-  return result.status === "ok" ? { ...result, entity: checked<CustomResume>("CustomResume", result.entity) } : result;
+  const result = await gateway.update("customResumes", checked<CustomResume>("CustomResume", draft), asset.entity);
+  if (result.status !== "ok") return result;
+  const entity = checked<CustomResume>("CustomResume", result.entity);
+  return { ...result, entity, asset: { ...asset, entity } };
 }
 
 /** Explicit conflict copy keeps the real collection and all creation provenance. */
@@ -73,9 +83,15 @@ export function appendResumeExportRecord<T extends ResumeAssetData>(entity: T, e
 /** Read fresh before appending history; CAS still detects a write during this operation. */
 export async function recordResumeAssetExport(gateway: Pick<AssetGateway, "get" | "update">, asset: ResumeAsset, exportedAt: string): Promise<UpdateResult<ResumeAssetData> | null> {
   if (asset.kind === "master") return null; // The master schema has no exportHistory.
-  const current = await gateway.get(asset.collection, asset.entity.meta.id);
-  if (!current) return { status: "not-found", entityId: asset.entity.meta.id };
-  const title = asset.kind === "custom" ? "CustomResume" : "ResumeVariant";
-  const entity = asset.kind === "custom" ? checked<CustomResume>(title, current) : checked<ResumeVariant>(title, current);
-  return saveResumeAsset(gateway, asset, appendResumeExportRecord(entity, exportedAt));
+  const id = asset.entity.meta.id;
+  if (asset.kind === "custom") {
+    const current = await gateway.get("customResumes", id);
+    if (!current) return { status: "not-found", entityId: id };
+    const entity = checked<CustomResume>("CustomResume", current);
+    return saveResumeAsset(gateway, { ...asset, entity }, appendResumeExportRecord(entity, exportedAt));
+  }
+  const current = await gateway.get("resumeVariants", id);
+  if (!current) return { status: "not-found", entityId: id };
+  const entity = checked<ResumeVariant>("ResumeVariant", current);
+  return saveResumeAsset(gateway, { ...asset, entity }, appendResumeExportRecord(entity, exportedAt));
 }
