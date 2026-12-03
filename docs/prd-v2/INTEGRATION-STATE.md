@@ -76,7 +76,11 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 整仓 `pnpm run check` 通过，Web 780 项，含 22 款的 A4/Letter 输出检查。Chromium 的 79 个独立场景均有通过记录，含 15 款派生简历各走一次 A4 和 Letter 下载。完整回归通过 78 项，手机试穿测量改为在纸页可见后读取宽度，和两款主题色的姓名文本检查共复测 8 次通过。最后的测试等待调整通过 Web lint 和 typecheck。用虚构样稿实测桌面陶土 A4 5 页及 390 px 触控模拟墨线 Letter 3 页，独立工具核对全部页的尺寸、文字边界、姓名、两条完整网址及首尾经历。 [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-long-fields/2026-12-03/root-check-final.log>) · [扩展回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-long-fields/2026-12-03/browser-delivery.log>) · [稳定性复测](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-long-fields/2026-12-03/final-rechecks.log>)
 
-全量体验对齐目标保持进行中。下一步处理编辑当下的 JD 与写作建议。命名历史、逐条显隐、局部格式、手工分页和可携带文件的持久化边界见[决策请求](RESUME-EDITOR-DECISION-REQUEST.md)。
+**岗位对照和逐条写作建议已在本地主线验收。** `86a33e6` 从工作经历和项目经历的要点区打开本地岗位对照。可查岗位原文、区分关键词出现的位置，并跳到匹配的要点。主动生成时，发给 API-02 的简历事实限于当前要点和其中已写到的相关用语。手机先展示可采纳的建议，待核对内容可展开。采纳只替换所选要点，可撤销、重做和刷新恢复。
+
+整仓 `pnpm run check` 通过，含 Web 785 项。最终构建通过 3 项定向 Chromium 场景和 69 项编辑、模板与导出回归。虚构回包验证了跨要点迟到、引用不符和 E3 追问。独立 PDF 工具核对桌面母版 A4 和手机定制稿 Letter 的实际尺寸及改写文字，定制稿仍指向原来源快照。冻结契约树为 `6ab133c8cdc3d18eb0d104d7c668d33140abcfbe`。 [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-jd-writing/2026-12-03/delivery-root.log>) · [写作定向](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-jd-writing/2026-12-03/delivery-writing.log>) · [浏览器回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-jd-writing/2026-12-03/delivery-regression.log>) · [PDF 独立核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-jd-writing/2026-12-03/delivery-pdf-verification.json>)
+
+22 项中 16 项通过、2 项部分通过、4 项待决策。六项最高优先级流程均通过。全量目标保持进行中。F05 要求的逐条显隐已有可单独批准的产品方案，待进入正式 CCR。命名历史、局部格式、手工分页、单份可编辑文件和分享的边界见决策请求。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>) · [决策请求](RESUME-EDITOR-DECISION-REQUEST.md)
 
 ## 已验证来源与证据
 
