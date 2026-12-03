@@ -138,6 +138,10 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 **逐条显隐与手工分页的联合演练已通过。** 同栏目两处分页点的 A4 共有九页。隐藏其中一条及另一计划页的唯一条目后为七页。其余同 ID 条目和第二个分页点仍呈现。恢复旧稿回到自动排版，从恢复前版本能找回原分页和显隐。跨窗口旧修订写入被拒绝。导入联合备份后，390 px 触控模拟与桌面共用同一份七页 Letter 排版。独立核对四份实际 PDF 共 28 页和 2.1、2.2 读包。整仓 `pnpm run check` 通过。联合草案局限于隔离演练资料，正式持久化及契约待裁决。 [演练证据](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-and-layout/2026-12-03/README.md>) · [旧版兼容与引用检查](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-and-layout/2026-12-03/combined-original-reader.json>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-and-layout/2026-12-03/root-check.log>)
 
+**单条经历自动续页已在本地主线验收。** `25e52bd` 将可拆分的超页经历按完整要点续页。旧版在桌面 A4 和手机 Letter 都将同一条 64 要点的虚构项目挤在一页并阻断导出。修复后，桌面点续页可进入原条目，390 px 触控用两次点按进入，均可返回原页。校样指向首次续页。墨线 ATS、架构图谱和陶土作品集的三份实际 PDF 共 27 页，独立核对应有的中文和英文、顺序、逐页分布与纸张边界。单个要点超过整页时仍可在校样中定位并修正，修正前会阻止导出。 [浏览器与文件证据](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-long-entry-pagination/2026-12-03/README.md>) · [独立 PDF 核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-long-entry-pagination/2026-12-03/pdf-independent.json>)
+
+整仓 `pnpm run check` 通过，Web 796 项。64 个 Chromium 场景均有通过记录，其中 63 项首轮通过，包括命名历史、2.1 兼容包和写入回滚。另一项更新过时的警告定位后，随 5 项导出场景复跑通过。 [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-long-entry-pagination/2026-12-03/root-check.log>) · [浏览器回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-long-entry-pagination/2026-12-03/final-browser.log>) · [导出复跑](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-long-entry-pagination/2026-12-03/m3-recheck.log>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
