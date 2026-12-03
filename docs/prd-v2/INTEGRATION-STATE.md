@@ -84,7 +84,13 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 整仓 `pnpm run check` 通过，Domain 309 项、Web 785 项。84 个扩展浏览器场景都有通过记录，其中 83 项同轮通过，1 项先恢复旧样例的隐藏小节再通过。最终构建复跑两项显隐和该条目编辑场景，3 项均通过。并发门禁中的 7 项超时在串行复核和最终整仓检查均通过。冻结契约树为 `6ab133c8cdc3d18eb0d104d7c668d33140abcfbe`。 [整仓检查](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-section-visibility/2026-12-03/root-check-verified.log>) · [浏览器回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-section-visibility/2026-12-03/visibility-regression.log>) · [最终浏览器复测](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-section-visibility/2026-12-03/delivery-browser.log>)
 
-22 项中 16 项通过、2 项部分通过、4 项待决策。六项最高优先级流程均通过。全量目标保持进行中。逐条显隐草案通过了 33 项隔离结构和兼容检查，覆盖旧包、混合实体、投递历史快照及组装草稿。隔离探针证实旧 `BusinessDatabase` 在原生库版本提高后仍可读库，迁移方案须验证资料隔离与恢复点。逐条显隐待产品裁决和正式契约批准。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>) · [契约草案及证据](RESUME-ENTRY-VISIBILITY-CCR-DRAFT.md)
+逐条显隐草案通过了 33 项隔离结构和兼容检查，覆盖旧包、混合实体、投递历史快照及组装草稿。隔离探针证实旧 `BusinessDatabase` 在原生库版本提高后仍可读库，迁移方案须验证资料隔离与恢复点。逐条显隐待产品裁决和正式契约批准。 [契约草案及证据](RESUME-ENTRY-VISIBILITY-CCR-DRAFT.md)
+
+**单份可编辑简历已在本地主线验收。** `4fa7375` 复用冻结的备份 ZIP。从编辑器或资产库可导出母版、定向稿、自定义稿。包内保留正文、已应用版式、隐藏内容及必需来源，下载前列出将带走的母版和岗位。编辑器可以导出保存失败后仍在内存中的草稿。资产库先校验并预览后导入，相同来源可复用，存在差异的来源随文件另存。复制和搜索索引写入同一事务，原有记录保留。跨标签变化会刷新计划并等用户确认。
+
+整仓 `pnpm run check` 通过，Web 785 项、Local Data 237 项。扩展浏览器回归共 90 项，88 项同轮通过。旧离线场景在展开导航后复测通过。离线导入后打开编辑页的失败由新文档导航修复。最终生产构建 9 项通过，恢复连接后打开并编辑的场景另重复 3 次通过。320 px 触控模拟走过文件选择器、导入和打开编辑器，390 px 触控模拟复核来源快照和 Letter 下载。独立工具核对 A4 与 Letter 的实际文件尺寸及可提取文字。冻结契约树为 `6ab133c8cdc3d18eb0d104d7c668d33140abcfbe`。 [整仓检查](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-single-resume/2026-12-03/final-root-check.log>) · [扩展回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-single-resume/2026-12-03/delivery-regression.log>) · [最终生产构建](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-single-resume/2026-12-03/verified-production-browser.log>) · [重连重复验证](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-single-resume/2026-12-03/reconnect-repeated.log>) · [PDF 核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-single-resume/2026-12-03/verified-pdf.json>)
+
+22 项中 17 项通过、2 项部分通过、3 项待决策。六项最高优先级流程均通过，完整对齐目标继续进行。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
 
