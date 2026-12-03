@@ -68,7 +68,11 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 整仓 `pnpm run check` 通过，Web 776 项。浏览器扩展回归先通过 66 项，覆盖 22 款零写入试穿和 15 款的 30 份 A4/Letter 矢量 PDF。修正旧资产库按钮定位与保存失败提示后，交付构建复跑 10 个重点场景全部通过，含受控字体延迟、保存失败重试、跨标签冲突、取消离开、手机续页、校样和实际下载。 [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-state/2026-12-03/delivery-root.log>) · [扩展回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-state/2026-12-03/verified-browser.log>) · [交付构建复测](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-state/2026-12-03/delivery-browser.log>)
 
-全量体验对齐目标保持进行中。接下来继续条目复制、删除后撤销、长字段排版及编辑时的 JD 写作建议。命名历史、逐条显隐、局部格式、手工分页和可携带文件的持久化边界见[决策请求](RESUME-EDITOR-DECISION-REQUEST.md)。
+**条目复制与就地恢复已在本地主线验收。** `5b4fd05` 在内置栏目和自定义小节增加「复制条目」。副本紧跟原条目并打开单条编辑，返回时焦点回到打开菜单的位置。删除后可在附近恢复，通过仍在的相邻条目确定位置，保留随后对其他条目的修改和排序。恢复入口沿用当前会话的撤销历史。实测同一条目两次删除后倒回较早的删除、全局撤销重做、栏位已满后腾出位置和旧档可选栏目。手机浏览器模拟两次点按打开副本，一次点按恢复原条目。 [桌面恢复](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-recovery/2026-12-03/browser-final/editor-entry-actions-keybo-5a1da-r-edits-order-and-A4-export-chromium/desktop-inline-recovery.png>) · [手机恢复](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-recovery/2026-12-03/browser-final/editor-entry-actions-touch-4f73a-without-changing-the-source-chromium/mobile-inline-recovery.png>)
+
+整仓 `pnpm run check` 通过，Web 776 项、Domain 303 项。生产构建通过 Chromium 回归 42 项。编辑后的母版和派生稿刷新后均保留恢复内容。派生稿的来源快照与母版本地记录分别和编辑前一致。独立 PDF 工具从下载文件提取出两条目标经历，确认母版为 A4、派生稿为 Letter。 [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-recovery/2026-12-03/root-check-final.log>) · [浏览器回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-recovery/2026-12-03/browser-final.log>) · [A4 提取文本](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-recovery/2026-12-03/recovered-master-a4.txt>) · [Letter 提取文本](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-recovery/2026-12-03/recovered-custom-letter.txt>)
+
+全量体验对齐目标保持进行中，继续处理长字段排版及编辑时的 JD 写作建议。用发布字体度量复现了带标签的长网址超出 PDF 行宽，待修。命名历史、逐条显隐、局部格式、手工分页和可携带文件的持久化边界见[决策请求](RESUME-EDITOR-DECISION-REQUEST.md)。
 
 ## 已验证来源与证据
 
