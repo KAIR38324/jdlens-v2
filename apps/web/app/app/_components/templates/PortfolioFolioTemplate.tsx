@@ -50,7 +50,7 @@ function DropCap({ text }: { text: string }) {
 export function PortfolioFolioTemplate({ model }: { model: RenderModel }) {
   return (
     <article className="flex h-full flex-col" style={{ color: "#1b1e23" }}>
-      <header data-resume-surface="dark" className="flex items-center justify-between gap-[1em] bg-[#6b4fa3] px-[1em] py-[0.7em] text-[#ffffff]">
+      <header data-paper-section="basics" data-resume-surface="dark" className="flex items-center justify-between gap-[1em] bg-[#6b4fa3] px-[1em] py-[0.7em] text-[#ffffff]">
         <div className="min-w-0">
           <h1 className="text-[1.6em] font-semibold leading-tight tracking-tight">
             {model.fullName || "（未填写姓名）"}
@@ -68,19 +68,20 @@ export function PortfolioFolioTemplate({ model }: { model: RenderModel }) {
       ) : null}
 
       {model.summary ? (
-        <section aria-label="个人总结" className="mt-[0.75em]">
+        <section data-paper-section="summary" aria-label="个人总结" className="mt-[0.75em]">
           <DropCap text={model.summary} />
         </section>
       ) : null}
 
       {model.sections.map((section) => section.sectionId === "projects" ? (
-        <section key={section.sectionId} aria-label={section.title} className="mt-[0.8em]">
+        <section data-paper-section={section.sectionId} key={section.sectionId} aria-label={section.title} className="mt-[0.8em]">
           <RuleHeading title={section.title} />
           {/* 两列卡片网格：条目原子跨页，网格随切片保持两列 */}
           <ol className="mt-[0.4em] grid grid-cols-2 gap-[0.6em]">
             {section.entries.map((entry) => (
               <li
                 key={entry.itemId}
+                data-paper-entry={entry.itemId}
                 className="break-inside-avoid rounded-[0.3em] border border-[#d9dde3] p-[0.6em]"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-[0.6em]">
@@ -103,11 +104,11 @@ export function PortfolioFolioTemplate({ model }: { model: RenderModel }) {
           </ol>
         </section>
       ) : section.sectionId === "skills" ? (
-        <section key={section.sectionId} aria-label={section.title} className="mt-[0.8em]">
+        <section data-paper-section={section.sectionId} key={section.sectionId} aria-label={section.title} className="mt-[0.8em]">
           <RuleHeading title={section.title} />
           <ol className="mt-[0.35em] space-y-[0.4em]">
             {section.entries.map((entry) => (
-              <li key={entry.itemId} className="break-inside-avoid">
+              <li key={entry.itemId} data-paper-entry={entry.itemId} className="break-inside-avoid">
                 <SkillChips entry={entry} />
               </li>
             ))}

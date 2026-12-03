@@ -12,7 +12,7 @@ function Identity({ model, clay }: { model: RenderModel; clay: boolean }) {
   const roles = model.targetRoles.filter(role => !model.headline.includes(role));
 
   return (
-    <header className={styles.header}>
+    <header data-paper-section="basics" className={styles.header}>
       <div className={styles.identity}>
         <div className={styles.nameplate}>
           <h1>{model.fullName || "（未填写姓名）"}</h1>
@@ -96,7 +96,7 @@ export function DesignerPortfolioTemplate({ model }: { model: RenderModel }) {
   return (
     <article className={clay ? `${styles.paper} ${styles.clay}` : styles.paper} data-designer-portfolio={clay ? "clay" : "white"} lang="zh-CN">
       <Identity model={model} clay={clay} />
-      {model.summary && <section aria-label="个人总结" className={styles.summary}><p>{model.summary}</p></section>}
+      {model.summary && <section data-paper-section="summary" aria-label="个人总结" className={styles.summary}><p>{model.summary}</p></section>}
       {projects && (
         <Section section={{ ...projects, title: "代表项目" }} className="" listClassName={styles.projectList}
           heading={<h2 className={styles.projectHeading}>代表项目</h2>}>

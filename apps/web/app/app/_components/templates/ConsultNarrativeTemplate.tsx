@@ -21,7 +21,7 @@ const ACCENT = "#2f5fd0";
 export function ConsultNarrativeTemplate({ model }: { model: RenderModel }) {
   return (
     <article className="flex h-full flex-col" style={{ color: "#1b1e23" }}>
-      <header className="pb-[0.2em]">
+      <header data-paper-section="basics" className="pb-[0.2em]">
         <h1 className="text-[1.6em] font-semibold leading-tight tracking-tight">
           {model.fullName || "（未填写姓名）"}
         </h1>

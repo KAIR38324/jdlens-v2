@@ -183,24 +183,17 @@ function cloneSectionCell(unit: MeasuredElUnit, cell: {
     .map((id) => indexById.get(id))
     .filter((i): i is number => i !== undefined);
 
-  // 首条被迫独立成页的完整保留策略：不渲染栏目标题（也没有「续」角标），只保留条目
-  if (list && cell.headerless) {
-    const wrap = document.createElement("div");
-    const listClone = list.cloneNode(false) as HTMLElement;
-    for (const i of selected) {
-      listClone.appendChild(unit.entries![i]!.el.cloneNode(true) as HTMLElement);
-    }
-    wrap.appendChild(listClone);
-    return wrap;
-  }
-
   // 整块且非续页：深克隆整个 section
-  if (!list || (!cell.partial && !cell.continued && cell.entryIds.length === (unit.entries?.length ?? 0))) {
+  if (!list || (!cell.headerless && !cell.partial && !cell.continued && cell.entryIds.length === (unit.entries?.length ?? 0))) {
     return el.cloneNode(true) as HTMLElement;
   }
 
-  const wrap = el.dataset.measuredSpacing === "true" ? el.cloneNode(false) as HTMLElement : document.createElement("div");
-  const headerEls = Array.from(el.children).filter((c) => c !== list);
+  const wrap = !cell.headerless && el.dataset.measuredSpacing === "true"
+    ? el.cloneNode(false) as HTMLElement
+    : document.createElement("div");
+  if (el.dataset.paperSection) wrap.dataset.paperSection = el.dataset.paperSection;
+  // 首条被迫独立成页时只保留条目。
+  const headerEls = cell.headerless ? [] : Array.from(el.children).filter((c) => c !== list);
 
   // 标题：续页加「（续）」角标
   headerEls.forEach((headerEl, index) => {

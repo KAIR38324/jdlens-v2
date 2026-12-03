@@ -98,7 +98,7 @@ export function SalesCompassTemplate({ model }: { model: RenderModel }) {
 
   return (
     <article className="flex h-full flex-col" style={{ color: "#1b1e23" }}>
-      <header className="pb-[0.35em]">
+      <header data-paper-section="basics" className="pb-[0.35em]">
         <h1 className="text-[1.6em] font-semibold leading-tight tracking-tight">
           <CompassMark />
           {model.fullName || "（未填写姓名）"}
@@ -127,7 +127,7 @@ export function SalesCompassTemplate({ model }: { model: RenderModel }) {
       <div className="mt-[0.65em] grid flex-1 grid-cols-[1fr_28%] gap-[1.1em]">
         <div>
           {model.summary ? (
-            <section aria-label="个人总结">
+            <section data-paper-section="summary" aria-label="个人总结">
               <RuleHeading title="个人总结" />
               <p className="mt-[0.3em] whitespace-pre-wrap text-[0.82em] leading-relaxed">
                 {model.summary}
@@ -177,13 +177,13 @@ export function SalesCompassTemplate({ model }: { model: RenderModel }) {
 
 function RailSection({ section }: { section: RenderSection }) {
   return (
-    <section aria-label={section.title} className="mt-[0.7em] first:mt-0">
+    <section data-paper-section={section.sectionId} aria-label={section.title} className="mt-[0.7em] first:mt-0">
       <h2 className="border-b border-[#d9dde3] pb-[0.22em] text-[0.72em] font-semibold tracking-[0.16em]">
         {section.title}
       </h2>
       <ul className="mt-[0.3em] space-y-[0.4em] text-[0.72em] leading-relaxed">
         {section.entries.map((entry) => (
-          <li key={entry.itemId}>
+          <li key={entry.itemId} data-paper-entry={entry.itemId}>
             <span className="font-semibold">{entry.title}</span>
             {entry.subtitle ? <span className="text-[#5d6570]"> · {entry.subtitle}</span> : null}
             {entry.bullets.length > 0 ? (

@@ -14,7 +14,7 @@ function ChineseResumeTemplate({ model, preset }: TemplateProps & { preset: Pres
     <article className={styles.paper} data-chinese-preset={preset} lang="zh-CN" style={colors}>
       <IdentityHeader model={model} dark={preset === "technical"} />
       {model.summary.trim() ? (
-        <section className={styles.section} aria-label="个人总结">
+        <section data-paper-section="summary" className={styles.section} aria-label="个人总结">
           <h2 className={styles.sectionTitle}>个人总结</h2>
           <p className={styles.summary}>{model.summary}</p>
         </section>
@@ -42,7 +42,7 @@ function ChineseResumeTemplate({ model, preset }: TemplateProps & { preset: Pres
 
 function IdentityHeader({ model, dark }: TemplateProps & { dark: boolean }) {
   return (
-    <header className={styles.header}>
+    <header data-paper-section="basics" className={styles.header}>
       <div className={styles.identity} data-resume-surface={dark ? "dark" : undefined}>
         <div className={styles.nameBlock}>
           <h1 className={styles.name}>{model.fullName || "（未填写姓名）"}</h1>

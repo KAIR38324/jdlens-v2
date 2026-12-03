@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { LayoutIssue, ResumeContent, ResumePresentation } from "@jdlens/contract-client/generated";
 import { ResumeThumbnail } from "../../../../_components/ResumeThumbnail";
 import { ACCENT_COLORS, normalizeAppearance } from "../../../../_lib/render/appearance";
-import { resolveTemplateId, templateMetaLine, TEMPLATES } from "../../../../_lib/templates";
+import { atsRiskNotice, getTemplate, resolveTemplateId, SCENARIO_LABELS, templateMetaLine, TEMPLATES } from "../../../../_lib/templates";
 
 export function StyleInspector({ content, applied, value, trying, initialTab, onChange, onApply, onCancel, onClose, issues, onIssue }: {
   content: ResumeContent;
@@ -19,16 +19,32 @@ export function StyleInspector({ content, applied, value, trying, initialTab, on
   issues: LayoutIssue[];
   onIssue: (issue: LayoutIssue) => void;
 }) {
+  const [columnFilter, setColumnFilter] = useState("");
+  const [scenarioFilter, setScenarioFilter] = useState("");
+  const [atsFilter, setAtsFilter] = useState("");
+  const appliedTemplate = getTemplate(applied.templateId);
+  const observedTemplate = getTemplate(value.templateId);
+  const templateNotice = observedTemplate ? atsRiskNotice(observedTemplate) : null;
+  const filtered = TEMPLATES.filter(template =>
+    (!columnFilter || String(template.columns) === columnFilter) &&
+    (!scenarioFilter || template.scenarios.some(scenario => scenario === scenarioFilter)) &&
+    (!atsFilter || template.atsRisk === atsFilter));
   const panelRef = useRef<HTMLElement>(null);
   const originalFocus = useRef<HTMLElement | null>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useLayoutEffect(() => {
     originalFocus.current = document.activeElement as HTMLElement | null;
-    return () => { if (originalFocus.current?.isConnected) originalFocus.current.focus({ preventScroll: true }); };
+    const panel = panelRef.current;
+    return () => {
+      const active = document.activeElement;
+      if ((active === document.body || panel?.contains(active)) && originalFocus.current?.isConnected) {
+        originalFocus.current.focus({ preventScroll: true });
+      }
+    };
   }, []);
   useLayoutEffect(() => {
-    panelRef.current?.querySelector<HTMLElement>(initialTab === "templates" ? "[data-template-card]" : "select")?.focus({ preventScroll: true });
+    panelRef.current?.querySelector<HTMLElement>(initialTab === "templates" ? "[data-template-card], .rs2-template-filters select" : ".rs2-style-fields select")?.focus({ preventScroll: true });
   }, [initialTab]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => { if (event.key === "Escape" && !event.defaultPrevented) { event.preventDefault(); closeRef.current(); } };
@@ -42,16 +58,21 @@ export function StyleInspector({ content, applied, value, trying, initialTab, on
     onChange({ ...value, appearance: next });
   };
   return <aside ref={panelRef} className="rs2-style-inspector" aria-label="样式快捷栏">
-    <header><div><h2>样式快捷栏</h2><p>先试穿，满意后应用</p></div><button type="button" aria-label="关闭样式快捷栏" onClick={onClose}>关闭</button></header>
+    <header><div><h2>{initialTab === "templates" ? "模板试穿" : "字体与排版"}</h2></div><button type="button" aria-label="关闭样式快捷栏" onClick={onClose}>关闭</button></header>
     <div className="rs2-style-inspector__body">
       <details open={initialTab === "templates"} key={`templates-${initialTab}`}>
-        <summary>模板 · {TEMPLATES.length} 款</summary>
+        <summary>模板 <span className="rs2-template-count">{filtered.length} / {TEMPLATES.length}</span></summary>
+        <div className="rs2-template-filters">
+          <label>栏数<select aria-label="按栏数筛选模板" value={columnFilter} onChange={event => setColumnFilter(event.target.value)}><option value="">全部</option><option value="1">单栏</option><option value="2">双栏</option></select></label>
+          <label>用途<select aria-label="按用途筛选模板" value={scenarioFilter} onChange={event => setScenarioFilter(event.target.value)}><option value="">全部</option>{Object.entries(SCENARIO_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+          <label>ATS 风险<select aria-label="按 ATS 风险筛选模板" value={atsFilter} onChange={event => setAtsFilter(event.target.value)}><option value="">全部</option><option value="low">低风险</option><option value="medium">中等</option></select></label>
+        </div>
+        {filtered.length === 0 ? <div className="rs2-template-empty"><p>没有符合条件的模板。</p><button type="button" onClick={() => { setColumnFilter(""); setScenarioFilter(""); setAtsFilter(""); }}>清除筛选</button></div> : null}
         <div className="rs2-template-grid">
-          {TEMPLATES.map(template => <button key={template.id} type="button" data-template-card className="rs2-template-card" aria-label={`试穿${template.name}`} aria-pressed={resolveTemplateId(value.templateId) === template.id} onClick={() => onChange({ ...value, templateId: template.id })}>
+          {filtered.map(template => <button key={template.id} type="button" data-template-card className="rs2-template-card" aria-label={`试穿${template.name}`} aria-pressed={resolveTemplateId(value.templateId) === template.id} onClick={() => onChange({ ...value, templateId: template.id })}>
             <span className="rs2-template-card__paper" aria-hidden="true"><ResumeThumbnail content={content} presentation={{ ...value, templateId: template.id }} /></span>
             <strong>{template.name}</strong>
-            <span>{resolveTemplateId(applied.templateId) === template.id ? "已应用 · " : ""}{trying && resolveTemplateId(value.templateId) === template.id ? "试穿中 · " : ""}{template.columns} 栏</span>
-            <span>{templateMetaLine(template)}</span><span>{template.fitNote}</span>
+            <span>{template.columns === 2 ? "双栏" : "单栏"} · {SCENARIO_LABELS[template.scenarios[0] ?? ""]}</span>
           </button>)}
         </div>
       </details>
@@ -76,6 +97,11 @@ export function StyleInspector({ content, applied, value, trying, initialTab, on
       </details>
       <details><summary>版式检查 · {issues.length}</summary>{issues.length ? issues.map(issue => <button className="rs2-issue" type="button" key={issue.issueId} onClick={() => onIssue(issue)}>{issue.severity === "blocking" ? "阻断：" : "提示："}{issue.message}</button>) : <p>未发现版式问题。</p>}</details>
     </div>
-    <footer><p>{trying ? "试穿尚未保存，应用后可撤销。" : "当前为已应用样式。"}</p><div><button type="button" onClick={onCancel} disabled={!trying}>取消试穿</button><button type="button" className="jd-btn jd-btn--primary" onClick={onApply} disabled={!trying}>应用样式</button></div></footer>
+    <footer>
+      <p><span className="rs2-design-label">已应用</span> {appliedTemplate?.name ?? applied.templateId}</p>
+      {trying ? <p role="status"><span className="rs2-design-label rs2-design-label--candidate">正在试穿</span> {observedTemplate?.name ?? value.templateId} · {value.paper}</p> : null}
+      {observedTemplate ? <details className="rs2-design-details"><summary>版式说明</summary><p>{templateMetaLine(observedTemplate)}</p><p>{observedTemplate.fitNote}</p>{templateNotice ? <p>{templateNotice}</p> : null}</details> : null}
+      <div><button type="button" onClick={onCancel} disabled={!trying}>取消试穿</button><button type="button" className="jd-btn jd-btn--primary" onClick={onApply} disabled={!trying}>应用样式</button></div>
+    </footer>
   </aside>;
 }

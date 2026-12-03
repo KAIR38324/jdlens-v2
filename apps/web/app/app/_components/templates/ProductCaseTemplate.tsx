@@ -24,7 +24,7 @@ export function ProductCaseTemplate({ model }: { model: RenderModel }) {
 
   return (
     <article className="flex h-full flex-col" style={{ color: "#1b1e23" }}>
-      <header className="border-b-[0.16em] border-[#1b1e23] pb-[0.45em]">
+      <header data-paper-section="basics" className="border-b-[0.16em] border-[#1b1e23] pb-[0.45em]">
         <h1 className="text-[1.5em] font-semibold leading-tight tracking-tight">
           {model.fullName || "（未填写姓名）"}
         </h1>
@@ -42,13 +42,13 @@ export function ProductCaseTemplate({ model }: { model: RenderModel }) {
         <div>
           {main.map((section) => section.sectionId === "projects" ? (
             <Fragment key={section.sectionId}>
-              <section aria-label={section.title} className="mt-[0.75em]">
+              <section data-paper-section={section.sectionId} aria-label={section.title} className="mt-[0.75em]">
                 <h2 className="border-b border-[#d9dde3] pb-[0.22em] text-[0.78em] font-semibold tracking-[0.16em]">
                   {section.title}
                 </h2>
                 <ol className="mt-[0.35em] grid grid-cols-2 gap-[0.6em]">
                   {section.entries.slice(0, 2).map((entry) => (
-                    <li key={entry.itemId} className="break-inside-avoid rounded-[0.3em] border border-[#d9dde3] p-[0.6em]">
+                    <li key={entry.itemId} data-paper-entry={entry.itemId} className="break-inside-avoid rounded-[0.3em] border border-[#d9dde3] p-[0.6em]">
                       <ProductCard entry={entry} />
                     </li>
                   ))}
@@ -104,7 +104,7 @@ export function ProductCaseTemplate({ model }: { model: RenderModel }) {
 
         <aside className="border-l border-[#e9ecf0] pl-[1em]">
           {model.summary ? (
-            <section aria-label="产品总结">
+            <section data-paper-section="summary" aria-label="产品总结">
               <RailHeading title="产品总结" />
               <p className="mt-[0.3em] whitespace-pre-wrap text-[0.72em] leading-relaxed text-[#3c434e]">
                 {model.summary}
@@ -112,11 +112,11 @@ export function ProductCaseTemplate({ model }: { model: RenderModel }) {
             </section>
           ) : null}
           {rail.map((section) => (
-            <section key={section.sectionId} aria-label={section.title} className="mt-[0.7em]">
+            <section data-paper-section={section.sectionId} key={section.sectionId} aria-label={section.title} className="mt-[0.7em]">
               <RailHeading title={section.title} />
               <ul className="mt-[0.3em] space-y-[0.4em] text-[0.72em] leading-relaxed">
                 {section.entries.map((entry) => (
-                  <li key={entry.itemId}>
+                  <li key={entry.itemId} data-paper-entry={entry.itemId}>
                     <span className="font-semibold">{entry.title}</span>
                     {entry.subtitle ? <span className="text-[#5d6570]"> · {entry.subtitle}</span> : null}
                     {entry.bullets.length > 0 ? (

@@ -29,7 +29,7 @@ export function GrowthPulseTemplate({ model }: { model: RenderModel }) {
 
   return (
     <article className="flex h-full flex-col" style={{ color: "#1b1e23" }}>
-      <header className="border-b border-[#d9dde3] pb-[0.5em]">
+      <header data-paper-section="basics" className="border-b border-[#d9dde3] pb-[0.5em]">
         <h1 className="text-[1.6em] font-semibold leading-tight tracking-tight">
           {model.fullName || "（未填写姓名）"}
         </h1>
@@ -67,7 +67,7 @@ export function GrowthPulseTemplate({ model }: { model: RenderModel }) {
       ) : null}
 
       {model.summary ? (
-        <section aria-label="个人总结" className="mt-[0.8em]">
+        <section data-paper-section="summary" aria-label="个人总结" className="mt-[0.8em]">
           <PulseHeading title="个人总结" />
           <p className="mt-[0.3em] whitespace-pre-wrap text-[0.84em] leading-relaxed">
             {model.summary}
@@ -110,11 +110,11 @@ function PulseHeading({ title }: { title: string }) {
 
 function SkillsMatrix({ section }: { section: RenderSection }) {
   return (
-    <section aria-label={section.title} className="mt-[0.85em]">
+    <section data-paper-section={section.sectionId} aria-label={section.title} className="mt-[0.85em]">
       <PulseHeading title={section.title} />
       <ol className="mt-[0.35em] grid grid-cols-3 gap-x-[1em] gap-y-[0.3em]">
         {section.entries.map((entry) => (
-          <li key={entry.itemId} className="break-inside-avoid text-[0.78em] leading-relaxed">
+          <li key={entry.itemId} data-paper-entry={entry.itemId} className="break-inside-avoid text-[0.78em] leading-relaxed">
             <span className="font-semibold">{entry.title}</span>
             {entry.subtitle ? <span className="text-[#5d6570]"> · {entry.subtitle}</span> : null}
             {(() => {

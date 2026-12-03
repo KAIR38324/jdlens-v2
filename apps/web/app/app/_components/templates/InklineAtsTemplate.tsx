@@ -15,7 +15,7 @@ import {
 export function InklineAtsTemplate({ model }: { model: RenderModel }) {
   return (
     <article className="flex h-full flex-col" style={{ color: "#1b1e23" }}>
-      <header
+      <header data-paper-section="basics"
         className="flex items-baseline justify-between gap-[1.5em] border-b-[0.2em] pb-[0.5em]"
         style={{ borderColor: "#1b1e23" }}
       >
@@ -44,7 +44,7 @@ export function InklineAtsTemplate({ model }: { model: RenderModel }) {
       </header>
 
       {model.summary ? (
-        <section aria-label="个人总结" className="mt-[0.8em]">
+        <section data-paper-section="summary" aria-label="个人总结" className="mt-[0.8em]">
           <InklineHeading title="个人总结" />
           <p className="mt-[0.3em] whitespace-pre-wrap text-[0.84em] leading-relaxed">
             {model.summary}

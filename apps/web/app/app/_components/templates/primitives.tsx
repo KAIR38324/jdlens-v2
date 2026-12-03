@@ -36,7 +36,7 @@ export function StandardHeader({
   ruleColor?: string;
 }) {
   return (
-    <header
+    <header data-paper-section="basics"
       className={`border-b pb-[0.55em] ${align === "center" ? "text-center" : ""}`}
       style={{ borderColor: ruleColor }}
     >
@@ -192,11 +192,11 @@ export function Section({
   children: (entry: RenderEntry, index: number) => ReactNode;
 }) {
   return (
-    <section aria-label={section.title} className={className}>
+    <section data-paper-section={section.sectionId} aria-label={section.title} className={className}>
       {heading}
       <ol className={listClassName}>
         {section.entries.map((entry, index) => (
-          <li key={entry.itemId} className="break-inside-avoid">
+          <li key={entry.itemId} data-paper-entry={entry.itemId} className="break-inside-avoid">
             {children(entry, index)}
           </li>
         ))}
@@ -269,6 +269,7 @@ export function QuoteBlock({
 }) {
   return (
     <div
+      data-paper-section="summary"
       className={`border-l-[0.22em] pl-[0.8em] ${className}`}
       style={{ borderColor: barColor, ...style }}
     >

@@ -6,6 +6,7 @@ import { createReorderCommand } from "@jdlens/domain";
 import { inputClassName } from "../../../../_components/Field";
 import { PartialDateInput } from "../../../new/_components/PartialDateInput";
 import { createAddEntryCommand, createRemoveEntryCommand, newEmptyEntry } from "../_lib/commands-ext";
+import { entryLocationKey } from "../_lib/paper-location";
 import type { EntryArrayKey } from "../_lib/section-meta";
 import { DraftField } from "./DraftField";
 import type { EditorActions } from "./EntryListEditor";
@@ -21,6 +22,9 @@ export function EntryListEditorRS2({
   showDates = true,
   entries,
   actions,
+  collapsedEntries,
+  onToggleEntry,
+  selectedItemId,
 }: {
   sectionKey: EntryArrayKey;
   heading: string;
@@ -29,8 +33,10 @@ export function EntryListEditorRS2({
   showDates?: boolean;
   entries: Entry[];
   actions: EditorActions;
+  collapsedEntries: ReadonlySet<string>;
+  onToggleEntry: (sectionId: string, itemId: string) => void;
+  selectedItemId: string | undefined;
 }) {
-  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
   const [dragOver, setDragOver] = useState<string | null>(null);
   const { runCommand, editField, commitField } = actions;
   const path = (index: number, field: string) => `/content/${sectionKey}/${index}/${field}`;
@@ -38,25 +44,15 @@ export function EntryListEditorRS2({
     if (from === to || to < 0 || to >= entries.length) return;
     runCommand(createReorderCommand(sectionKey, from, to, `调整${heading}条目顺序`));
   };
-  const toggle = (itemId: string) => {
-    setCollapsed((previous) => {
-      const next = new Set(previous);
-      if (next.has(itemId)) {
-        next.delete(itemId);
-      } else {
-        next.add(itemId);
-      }
-      return next;
-    });
-  };
-
   return (
     <div className="space-y-3">
       {entries.map((entry, index) => {
-        const isCollapsed = collapsed.has(entry.itemId);
+        const isCollapsed = collapsedEntries.has(entryLocationKey(sectionKey, entry.itemId));
         return (
           <fieldset
             key={entry.itemId}
+            data-editor-entry={entry.itemId}
+            data-editor-current={selectedItemId === entry.itemId || undefined}
             className={`rs2-entry ${dragOver === entry.itemId ? "rs2-entry--drop-target" : ""}`}
             draggable
             onDragStart={(event) => {
@@ -112,7 +108,7 @@ export function EntryListEditorRS2({
                     <button type="button" role="menuitem" className="text-[var(--danger)]" onClick={() => runCommand(createRemoveEntryCommand(sectionKey, index, entry))}>删除（可撤销）</button>
                   </div>
                 </details>
-                <button type="button" className="rs2-icon-button rs2-icon-button--small" aria-label={`${isCollapsed ? "展开" : "折叠"}${heading}第 ${index + 1} 条`} aria-expanded={!isCollapsed} onClick={() => toggle(entry.itemId)}>{isCollapsed ? "⌄" : "⌃"}</button>
+                <button type="button" className="rs2-icon-button rs2-icon-button--small" aria-label={`${isCollapsed ? "展开" : "折叠"}${heading}第 ${index + 1} 条`} aria-expanded={!isCollapsed} onClick={() => onToggleEntry(sectionKey, entry.itemId)}>{isCollapsed ? "⌄" : "⌃"}</button>
               </div>
             </div>
 

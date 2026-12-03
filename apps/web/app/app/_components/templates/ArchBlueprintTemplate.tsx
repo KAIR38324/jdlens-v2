@@ -22,7 +22,7 @@ export function ArchBlueprintTemplate({ model }: { model: RenderModel }) {
 
   return (
     <article className="flex h-full flex-col" style={{ color: "#1b1e23" }}>
-      <header className="flex items-baseline justify-between gap-[1.5em] border-b border-dashed border-[#8a919c] pb-[0.5em]">
+      <header data-paper-section="basics" className="flex items-baseline justify-between gap-[1.5em] border-b border-dashed border-[#8a919c] pb-[0.5em]">
         <div className="min-w-0">
           <h1 className="font-mono text-[1.45em] font-semibold leading-tight tracking-tight">
             {model.fullName || "（未填写姓名）"}
@@ -110,7 +110,7 @@ function BlueprintHeading({ title }: { title: string }) {
 
 function BlueprintRailSection({ section }: { section: RenderSection }) {
   return (
-    <section aria-label={section.title} className="mt-[0.7em] first:mt-0">
+    <section data-paper-section={section.sectionId} aria-label={section.title} className="mt-[0.7em] first:mt-0">
       <BlueprintHeading title={section.title} />
       {section.sectionId === "skills" ? (
         <div className="mt-[0.35em] space-y-[0.4em]">
@@ -118,14 +118,14 @@ function BlueprintRailSection({ section }: { section: RenderSection }) {
             const terms = [...entry.keywords, ...entry.bullets];
             if (terms.length === 0) {
               return (
-                <p key={entry.itemId} className="text-[0.68em] font-semibold">
+                <p key={entry.itemId} data-paper-entry={entry.itemId} className="text-[0.68em] font-semibold">
                   {entry.title}
                   {entry.subtitle ? <span className="font-normal text-[#5d6570]"> · {entry.subtitle}</span> : null}
                 </p>
               );
             }
             return (
-              <div key={entry.itemId}>
+              <div key={entry.itemId} data-paper-entry={entry.itemId}>
                 <p className="font-mono text-[0.58em] uppercase tracking-[0.14em] text-[#5d6570]">
                   {entry.title}
                   {entry.subtitle ? ` · ${entry.subtitle}` : ""}
@@ -147,7 +147,7 @@ function BlueprintRailSection({ section }: { section: RenderSection }) {
       ) : (
         <ul className="mt-[0.3em] space-y-[0.35em] text-[0.7em] leading-relaxed">
           {section.entries.map((entry) => (
-            <li key={entry.itemId}>
+            <li key={entry.itemId} data-paper-entry={entry.itemId}>
               <span className="font-semibold">{entry.title}</span>
               {entry.subtitle ? <span className="text-[#5d6570]"> · {entry.subtitle}</span> : null}
               {entry.bullets.length > 0 ? (

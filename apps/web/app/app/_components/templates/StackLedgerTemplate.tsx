@@ -22,7 +22,7 @@ export function StackLedgerTemplate({ model }: { model: RenderModel }) {
 
   return (
     <article className="flex h-full flex-col" style={{ color: "#1b1e23" }}>
-      <header className="border-b-[0.16em] border-[#1b1e23] pb-[0.5em]">
+      <header data-paper-section="basics" className="border-b-[0.16em] border-[#1b1e23] pb-[0.5em]">
         <h1 className="text-[1.5em] font-semibold leading-tight tracking-tight">
           {model.fullName || "（未填写姓名）"}
         </h1>
@@ -42,7 +42,7 @@ export function StackLedgerTemplate({ model }: { model: RenderModel }) {
         {/* 左栏：深色墨底 rail（灰度 = 深灰底） */}
         <aside data-resume-surface="dark" className="bg-[#22262c] px-[0.9em] py-[0.8em] text-[#f2f3f5]">
           {model.summary ? (
-            <section aria-label="技术摘要">
+            <section data-paper-section="summary" aria-label="技术摘要">
               <RailHeading title="技术摘要" />
               <p className="mt-[0.3em] whitespace-pre-wrap text-[0.72em] leading-relaxed text-[#c9cdd3]">
                 {model.summary}
@@ -93,11 +93,11 @@ function RailHeading({ title }: { title: string }) {
 
 function RailSection({ section }: { section: RenderSection }) {
   return (
-    <section aria-label={section.title} className="mt-[0.75em] first:mt-0">
+    <section data-paper-section={section.sectionId} aria-label={section.title} className="mt-[0.75em] first:mt-0">
       <RailHeading title={section.title} />
       <ul className="mt-[0.3em] space-y-[0.45em] text-[0.72em] leading-relaxed">
         {section.entries.map((entry) => (
-          <li key={entry.itemId}>
+          <li key={entry.itemId} data-paper-entry={entry.itemId}>
             <span className="font-semibold text-[#f2f3f5]">{entry.title}</span>
             {entry.subtitle ? <span className="text-[#c9cdd3]"> · {entry.subtitle}</span> : null}
             {entry.bullets.length > 0 ? (

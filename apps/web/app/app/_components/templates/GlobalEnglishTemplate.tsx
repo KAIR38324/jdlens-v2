@@ -21,7 +21,7 @@ export function GlobalEnglishTemplate({ model }: { model: RenderModel }) {
 
   return (
     <article className="flex h-full flex-col leading-[1.6]" style={{ color: "#1b1e23" }}>
-      <header className="border-b-[0.14em] border-[#1b1e23] pb-[0.5em]">
+      <header data-paper-section="basics" className="border-b-[0.14em] border-[#1b1e23] pb-[0.5em]">
         <h1 className="text-[1.6em] font-semibold leading-tight tracking-tight">
           {model.fullName || "（未填写姓名）"}
         </h1>
@@ -36,7 +36,7 @@ export function GlobalEnglishTemplate({ model }: { model: RenderModel }) {
       </header>
 
       {model.summary ? (
-        <section aria-label="Summary" className="mt-[0.8em]">
+        <section data-paper-section="summary" aria-label="Summary" className="mt-[0.8em]">
           <GlobalHeading title="Profile" zhTitle="个人总结" />
           <p className="mt-[0.3em] whitespace-pre-wrap text-[0.9em] leading-[1.6]">
             {model.summary}

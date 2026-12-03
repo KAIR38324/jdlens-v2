@@ -111,7 +111,7 @@ export function BilingualTwinTemplate({ model }: { model: RenderModel }) {
   const zhSummary = summaryParts.zh || (enSummary ? "" : model.summary);
 
   const header = (
-    <header className="border-b border-[#1b1e23] pb-[0.5em] text-center">
+    <header data-paper-section="basics" className="border-b border-[#1b1e23] pb-[0.5em] text-center">
       <h1 className="text-[1.55em] font-semibold leading-tight tracking-tight">
         {[nameParts.zh || model.fullName, nameParts.en].filter(Boolean).join(" · ")}
       </h1>
@@ -134,7 +134,7 @@ export function BilingualTwinTemplate({ model }: { model: RenderModel }) {
       <article className="flex h-full flex-col" style={{ color: "#1b1e23" }}>
         {header}
         {model.summary ? (
-          <section aria-label="个人总结" className="mt-[0.8em]">
+          <section data-paper-section="summary" aria-label="个人总结" className="mt-[0.8em]">
             <RuleHeading title="个人总结" />
             <p className="mt-[0.3em] whitespace-pre-wrap text-[0.84em] leading-relaxed">
               {model.summary}
@@ -142,7 +142,7 @@ export function BilingualTwinTemplate({ model }: { model: RenderModel }) {
           </section>
         ) : null}
         {model.sections.map((section) => (
-          <TwinSectionBlock key={section.sectionId} title={section.title} entries={section.entries} />
+          <TwinSectionBlock key={section.sectionId} sectionId={section.sectionId} title={section.title} entries={section.entries} />
         ))}
       </article>
     );
@@ -154,7 +154,7 @@ export function BilingualTwinTemplate({ model }: { model: RenderModel }) {
       <div data-synchronize-columns="true" className="mt-[0.6em] grid grid-cols-2 gap-[1.2em]">
         <div className="border-r border-[#d9dde3] pr-[1.2em]">
           {zhSummary ? (
-            <section aria-label="个人总结">
+            <section data-paper-section="summary" aria-label="个人总结">
               <RuleHeading title="个人总结" size="0.78em" />
               <p className="mt-[0.3em] whitespace-pre-wrap text-[0.82em] leading-relaxed">
                 {zhSummary}
@@ -164,6 +164,7 @@ export function BilingualTwinTemplate({ model }: { model: RenderModel }) {
           {plan.sections.map((section) => (
             <TwinSectionBlock
               key={section.sectionId}
+              sectionId={section.sectionId}
               title={section.zhTitle}
               entries={section.entries.map((entry) => entry.zh)}
             />
@@ -171,7 +172,7 @@ export function BilingualTwinTemplate({ model }: { model: RenderModel }) {
         </div>
         <div>
           {enSummary ? (
-            <section aria-label="Summary">
+            <section data-paper-section="summary" aria-label="Summary">
               <RuleHeading title="Summary" size="0.78em" />
               <p className="mt-[0.3em] whitespace-pre-wrap text-[0.82em] leading-relaxed">
                 {enSummary}
@@ -181,6 +182,7 @@ export function BilingualTwinTemplate({ model }: { model: RenderModel }) {
           {plan.sections.map((section) => (
             <TwinSectionBlock
               key={section.sectionId}
+              sectionId={section.sectionId}
               title={section.enTitle}
               entries={section.entries.map((entry) => entry.en)}
               empty={section.entries.every((entry) => isEmptyEntry(entry.en))}
@@ -202,21 +204,23 @@ function isEmptyEntry(entry: RenderEntry): boolean {
 }
 
 function TwinSectionBlock({
+  sectionId,
   title,
   entries,
   empty = false,
 }: {
+  sectionId: string;
   title: string;
   entries: RenderEntry[];
   empty?: boolean;
 }) {
   if (empty || entries.length === 0) return null;
   return (
-    <section aria-label={title} className="mt-[0.6em] first:mt-0">
+    <section data-paper-section={sectionId} aria-label={title} className="mt-[0.6em] first:mt-0">
       <RuleHeading title={title} size="0.78em" />
       <ol className="mt-[0.3em] space-y-[0.35em]">
         {entries.map((entry) => (
-          <li key={entry.itemId} className="break-inside-avoid">
+          <li key={entry.itemId} data-paper-entry={entry.itemId} className="break-inside-avoid">
             <div className="flex flex-wrap items-baseline justify-between gap-x-[1em]">
               {entry.title || entry.subtitle ? (
                 <h3 className="text-[0.84em] font-semibold">

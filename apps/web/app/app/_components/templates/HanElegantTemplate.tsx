@@ -19,7 +19,7 @@ export function HanElegantTemplate({ model }: { model: RenderModel }) {
       className="flex h-full flex-col font-display leading-[1.64]"
       style={{ color: "#1b1e23" }}
     >
-      <header className="bg-[#f6f4ef] px-[1.1em] py-[0.85em] text-center">
+      <header data-paper-section="basics" className="bg-[#f6f4ef] px-[1.1em] py-[0.85em] text-center">
         <h1 className="text-[1.65em] font-semibold tracking-[0.08em]">
           {model.fullName || "（未填写姓名）"}
         </h1>
@@ -34,7 +34,7 @@ export function HanElegantTemplate({ model }: { model: RenderModel }) {
       </header>
 
       {model.summary ? (
-        <section aria-label="个人总结" className="mt-[0.9em]">
+        <section data-paper-section="summary" aria-label="个人总结" className="mt-[0.9em]">
           <ElegantHeading title="个人总结" />
           <p
             className="mt-[0.4em] whitespace-pre-wrap text-justify indent-[2em] text-[0.86em]"

@@ -22,7 +22,7 @@ export function LeadVistaTemplate({ model }: { model: RenderModel }) {
 
   return (
     <article className="flex h-full flex-col" style={{ color: "#1b1e23" }}>
-      <header className="border-b-[0.16em] border-[#1b1e23] pb-[0.5em]">
+      <header data-paper-section="basics" className="border-b-[0.16em] border-[#1b1e23] pb-[0.5em]">
         <h1 className="text-[1.6em] font-semibold leading-tight tracking-tight">
           {model.fullName || "（未填写姓名）"}
         </h1>
@@ -56,7 +56,7 @@ export function LeadVistaTemplate({ model }: { model: RenderModel }) {
       ) : null}
 
       {model.summary ? (
-        <section aria-label="个人总结" className="mt-[0.8em]">
+        <section data-paper-section="summary" aria-label="个人总结" className="mt-[0.8em]">
           <RuleHeading title="个人总结" />
           <p className="mt-[0.3em] whitespace-pre-wrap text-[0.84em] leading-relaxed">
             {model.summary}

@@ -20,7 +20,7 @@ export function ScholarRecordTemplate({ model }: { model: RenderModel }) {
       className="flex h-full flex-col px-[1.2em] font-display leading-[1.6]"
       style={{ color: "#1b1e23" }}
     >
-      <header className="border-b border-[#1b1e23] pb-[0.55em] text-center">
+      <header data-paper-section="basics" className="border-b border-[#1b1e23] pb-[0.55em] text-center">
         <h1 className="text-[1.6em] font-semibold tracking-[0.06em]">
           {model.fullName || "（未填写姓名）"}
         </h1>

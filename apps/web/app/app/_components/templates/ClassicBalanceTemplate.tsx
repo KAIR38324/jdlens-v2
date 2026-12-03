@@ -16,7 +16,7 @@ import {
 export function ClassicBalanceTemplate({ model }: { model: RenderModel }) {
   return (
     <article className="flex h-full flex-col font-display" style={{ color: "#1b1e23" }}>
-      <header className="border-b border-[#1b1e23] pb-[0.6em] text-center">
+      <header data-paper-section="basics" className="border-b border-[#1b1e23] pb-[0.6em] text-center">
         <h1 className="text-[1.7em] font-semibold leading-tight tracking-wide">
           {model.fullName || "（未填写姓名）"}
         </h1>
@@ -33,7 +33,7 @@ export function ClassicBalanceTemplate({ model }: { model: RenderModel }) {
       </header>
 
       {model.summary ? (
-        <section aria-label="个人总结" className="mt-[0.9em]">
+        <section data-paper-section="summary" aria-label="个人总结" className="mt-[0.9em]">
           <CenteredRuleHeading title="个人总结" />
           <p className="mx-auto mt-[0.35em] max-w-[92%] whitespace-pre-wrap text-center text-[0.84em] leading-relaxed">
             {model.summary}

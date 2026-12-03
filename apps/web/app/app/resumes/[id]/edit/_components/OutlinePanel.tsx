@@ -35,6 +35,7 @@ interface OutlinePanelProps {
   onLocate: (sectionId: string) => void;
   onIssue: (issue: LayoutIssue) => void;
   issues: LayoutIssue[];
+  selectedSectionId: string | null;
 }
 
 /**
@@ -50,6 +51,7 @@ export function OutlinePanel({
   onLocate,
   onIssue,
   issues,
+  selectedSectionId,
 }: OutlinePanelProps) {
   const sections = resolveEditorSections(draft);
   const hidden = new Set(draft.presentation.hiddenSections);
@@ -161,12 +163,14 @@ export function OutlinePanel({
           collapsed={collapsed}
           label="基本信息"
           count="资料"
+          selected={selectedSectionId === "basics"}
           onClick={() => onLocate("basics")}
         />
         <OutlineStaticItem
           collapsed={collapsed}
           label="个人总结"
           count={draft.content.basics.summary.trim() ? "已填写" : "待填写"}
+          selected={selectedSectionId === "summary"}
           onClick={() => onLocate("summary")}
         />
         {sections.map((section, index) => {
@@ -261,6 +265,8 @@ export function OutlinePanel({
                 type="button"
                 className="rs2-outline-item__target"
                 onClick={() => onLocate(section.id)}
+                aria-current={selectedSectionId === section.id ? "location" : undefined}
+                aria-label={collapsed ? section.title : undefined}
                 title={section.title}
               >
                 <span className="truncate">{collapsed ? section.title.slice(0, 1) : section.title}</span>
@@ -332,15 +338,17 @@ function OutlineStaticItem({
   collapsed,
   label,
   count,
+  selected,
   onClick,
 }: {
   collapsed: boolean;
   label: string;
   count: string;
+  selected: boolean;
   onClick: () => void;
 }) {
   return (
-    <button type="button" className="rs2-outline-item rs2-outline-item--static" onClick={onClick}>
+    <button type="button" className="rs2-outline-item rs2-outline-item--static" onClick={onClick} aria-current={selected ? "location" : undefined} aria-label={collapsed ? label : undefined}>
       <span className="rs2-outline-item__target">
         <span className="truncate">{collapsed ? label.slice(0, 1) : label}</span>
         {!collapsed ? <span className="rs2-static-count">{count}</span> : null}
