@@ -98,7 +98,9 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 确认前复核用户看到的完整存储版本。同修订号的第二次恢复会刷新对照并保留草稿，用户重新确认后才能继续。原稿被移除时，可另存并打开草稿副本。页面隐藏时保持暂停保存。整仓 `pnpm run check` 通过，含 Web 792 项。扩展浏览器回归通过 48 项，最终生产构建通过 3 项定向场景。独立提取核对桌面 3 页 Letter 和触控模拟 1 页 A4 下载文件的正文、隐藏内容与页面边界。 [整仓检查](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-comparison/2026-12-03/final-root-check.log>) · [扩展回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-comparison/2026-12-03/extended-browser.log>) · [最终生产构建复测](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-comparison/2026-12-03/verified-production-browser.log>) · [实际 PDF 核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-comparison/2026-12-03/verified-final-pdfs.json>)
 
-**命名版与恢复前版本随整库备份迁移，已获产品批准。** 当前处于精确 CCR 评审。候选 ZIP 与两份 Schema 通过 19 项格式验证。真实 Chromium 验证恢复前留档与事务回退，隔离迁移、旧网关重开、两代资料隔离、中断继续和清空另有 12 项原生数据库验证。正式启用需要回退方案裁决、新版界面和全入口并行门禁，以及正式安装包上的升级与回退验收。 [命名历史契约草案与证据](RESUME-VERSION-HISTORY-CCR-DRAFT.md)
+**整库合并已绑定确认时的完整资料。** `fb608cb` 在重新检查和写入事务内均核对本机稿与备份稿的内容。两个时间点均复现了相同修订号及时间的不同正文被覆盖。修复后会刷新核对、清除过期选择，并允许用户重新确认。整仓 `pnpm run check` 通过，Local Data 239 项、Web 792 项。生产构建 15 个 Chromium 恢复、编辑与导出场景通过。离线重连首轮因独立 Web 服务的健康接口返回 404，按仓库的 E2E 构建配齐模拟 API 后单独复测通过。 [整仓检查](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/ccr15-review/merge-root-verified.log>) · [双窗口回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/ccr15-review/merge-production-browser.log>) · [离线复测](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/ccr15-review/merge-reconnect-verified.log>)
+
+**CCR-15 获批，开始实现。** 命名版与恢复前的版本随整库迁移。首次使用前核验旧版可读备份，旧版重开显示空库，可恢复新版导出的最新兼容包继续改稿。精确 2.2 候选通过 20 项格式核对和 7 项恢复计划核对。两份 Schema、类型及浏览器验证器重复生成结果一致。生产界面、并行门禁和正式客户端验收继续按 CCR 推进。 [获批范围与证据](RESUME-VERSION-HISTORY-CCR-DRAFT.md)
 
 跨窗口原型在三个同源 Chromium 窗口验证了迁移期间阻止并行访问。持锁窗口关闭后，后续窗口按持久化的准备或激活状态继续。实际应用的库访问门禁仍需实现和验收。 [跨窗口验证](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/native-cross-window-guard.json>)
 
@@ -120,7 +122,7 @@ Electron 44.8.0 的隔离桌面试验用随 alpha.2 交付的 Web/API 资源通�
 
 整仓 `pnpm run check` 通过，含 Web 791 项。最终生产构建通过 3 项日期定向、39 项浏览器回归和 1 项校招向导。新版恢复由旧版 Web 编辑并重新导出的备份后，能读到具体年月日及已选写法。在该样稿上，22 款分别试穿 A4 和 Letter，44 次测量的日期文字均在纸页内。独立工具核对了中文 A4、手机定制稿 Letter 和旧版往返后从独立预览下载的 A4。冻结契约树为 `6ab133c8cdc3d18eb0d104d7c668d33140abcfbe`。 [整仓检查](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-date-format/2026-12-03/root-check-final.log>) · [浏览器回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-date-format/2026-12-03/browser-regression.log>) · [向导回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-date-format/2026-12-03/wizard-browser.log>) · [旧版备份往返](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-date-format/2026-12-03/date-legacy-backup-proof.json>) · [44 次纸面测量](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-date-format/2026-12-03/date-template-matrix.json>) · [实际 PDF 核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-date-format/2026-12-03/verified-date-pdf.json>)
 
-22 项中 17 项通过、4 项部分通过、1 项进入契约评审。六项最高优先级流程均通过。局部格式中的日期写法已交付，正文的粗体、带显示文字的链接及列表仍待产品裁决和契约评审。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
+22 项中 17 项通过、4 项部分通过、1 项获批后进入实现。六项最高优先级流程均通过。局部格式中的日期写法已交付，正文的粗体、带显示文字的链接及列表仍待产品裁决和契约评审。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
 
