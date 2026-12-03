@@ -31,7 +31,6 @@ import { isResumeHistoryBackupPackage, RESUME_HISTORY_FORMAT, type ResumeHistory
 import {
   BackupArchiveError,
   BackupBudgetError,
-  DEFAULT_BACKUP_BUDGETS,
   readBackupArchive,
   type BackupBudgets,
 } from "./backup-archive.js";
@@ -101,6 +100,24 @@ function archiveFiles(manifest: BackupManifest, keys: readonly ArchiveKey[]): Re
   return files;
 }
 
+function packReadableArchive(manifest: BackupManifest, keys: readonly ArchiveKey[]): Uint8Array {
+  const files = archiveFiles(manifest, keys);
+  const compressedZip = zipSync(files);
+  try {
+    readBackupArchive(compressedZip);
+    return compressedZip;
+  } catch (error) {
+    if (!(error instanceof BackupBudgetError) || error.budget !== "maxCompressionRatio") throw error;
+  }
+
+  // The manifest embeds every collection, so repetitive resume text can
+  // exceed the reader's ratio limit even in a legitimately generated ZIP.
+  // Store that member without compression, preserving its bytes and hashes.
+  const storedManifestZip = zipSync({ ...files, [BACKUP_MANIFEST_PATH]: [files[BACKUP_MANIFEST_PATH]!, { level: 0 }] });
+  readBackupArchive(storedManifestZip);
+  return storedManifestZip;
+}
+
 /**
  * Pure packing stage (Worker-safe, B-04): canonicalizes entities, hashes
  * every file, builds the frozen BackupPackage manifest and zips it. No
@@ -111,7 +128,7 @@ export async function packBackupPackage(
   options: ExportBackupOptions,
 ): Promise<ExportedBackup> {
   const manifest = await businessManifest(entities, options);
-  return { bytes: zipSync(archiveFiles(manifest, ENTITY_COLLECTION_KEYS)), manifest };
+  return { bytes: packReadableArchive(manifest, ENTITY_COLLECTION_KEYS), manifest };
 }
 
 export async function packHistoryBackupPackage(
@@ -133,18 +150,7 @@ export async function packHistoryBackupPackage(
   if (!isResumeHistoryBackupPackage(manifest)) throw new BackupInspectionError(["完整备份包含无效资料或版本"]);
   const issues = verifyHistoryOwners(entities, versions);
   if (issues.length || !base.dependencyCheck.valid) throw new BackupInspectionError([...issues, ...base.dependencyCheck.issues]);
-  const files = archiveFiles(manifest, HISTORY_KEYS);
-  let bytes = zipSync(files);
-  try {
-    readBackupArchive(bytes);
-  } catch (error) {
-    if (!(error instanceof BackupBudgetError) || error.budget !== "maxCompressionRatio") throw error;
-    // Legitimate history can contain many similar copies. Store the manifest
-    // without compression while keeping the same canonical bytes and hashes.
-    bytes = zipSync({ ...files, [BACKUP_MANIFEST_PATH]: [files[BACKUP_MANIFEST_PATH]!, { level: 0 }] });
-    readBackupArchive(bytes, DEFAULT_BACKUP_BUDGETS);
-  }
-  return { bytes, manifest };
+  return { bytes: packReadableArchive(manifest, HISTORY_KEYS), manifest };
 }
 
 /**

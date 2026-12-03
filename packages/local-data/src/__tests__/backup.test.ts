@@ -53,6 +53,32 @@ async function exportFrom(gateway: BusinessGateway) {
 }
 
 describe("exportBackupZip", () => {
+  it("restores a long, repetitive 2.1 export without changing any resume fields", async () => {
+    const source = makeGateway();
+    const text = "负责质量核对，并按批次归档重复记录。".repeat(110);
+    const master = makeResume({
+      content: {
+        basics: { fullName: "合成样例", summary: "批量记录" },
+        work: Array.from({ length: 18 }, (_, index) => ({
+          itemId: crypto.randomUUID(), title: `合成岗位 ${index + 1}`,
+          bullets: Array.from({ length: 24 }, (_, line) => `${text} 记录 ${index}-${line}`),
+        })),
+        projects: [], education: [], skills: [],
+      },
+    });
+    await source.create("resumes", master);
+    const { bytes, manifest } = await exportFrom(source);
+
+    const destination = makeGateway();
+    const review = await inspectBackupZip(bytes, { gateway: destination });
+    expect(review.issues).toEqual([]);
+    expect(review.valid).toBe(true);
+    expect(review.manifest?.schemaVersion).toBe("2.1.0");
+    expect(await destination.count("resumes")).toBe(0);
+    await restoreBackupZip(destination, bytes, { mode: "replace" });
+    expect(await destination.get("resumes", master.meta.id)).toEqual(manifest.entities.resumes[0]);
+  });
+
   it("exports a ZIP with manifest, per-file SHA-256 and frozen exclusions", async () => {
     const gateway = makeGateway();
     await gateway.create("resumes", makeResume());
