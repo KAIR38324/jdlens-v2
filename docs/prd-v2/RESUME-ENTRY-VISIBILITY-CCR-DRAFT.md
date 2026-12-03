@@ -10,7 +10,7 @@
 
 ## 契约候选
 
-候选采用独立的本地版本 `2.2.0`。在版式中增加可选 `hiddenEntries`，直接引用冻结 2.1 的 `ResumeAssemblyItemLocator`。内置栏目用 `category + itemId` 定位，自定义小节用 `category + sectionId + itemId` 定位。摘要沿用栏目显隐。候选上限 3480 由七个内置栏目上限和 `30 × 100` 个自定义条目推导。没有隐藏条目时省略该属性。
+候选采用独立的本地版本 `2.3.0`。在版式中增加可选 `hiddenEntries`，直接引用冻结 2.1 的 `ResumeAssemblyItemLocator`。内置栏目用 `category + itemId` 定位，自定义小节用 `category + sectionId + itemId` 定位。摘要沿用栏目显隐。候选上限 3480 由七个内置栏目上限和 `30 × 100` 个自定义条目推导。没有隐藏条目时省略该属性。
 
 ```json
 {
@@ -23,7 +23,7 @@
 
 每个引用必须在当前稿的对应栏目中恰好解析到一个条目。领域写入校验拒绝重复引用、悬挂引用及栏目内歧义。操作前确认引用仍解析到原条目。数组顺序用于存储和备份的确定性，拖动条目不会改写其显隐引用。实际数据中的历史歧义应当报告到可操作的行或栏目，保持草稿可编辑。使用者先处理歧义再对该行设置显隐。
 
-现有 `hiddenSections` 的成员是栏目 ID。`appearance` 的值是样式标量。两者继续表达各自原有的语义。候选采用独立生成的版本登记、严格 Schema、编译验证器、fixtures、冻结清单和审批收据。现有两个发行物、源指纹、总清单与 HTTP 版本白名单沿用原冻结规则。当前 2.1 生命周期绑定总清单和脚本目录的精确内容，新增本地契约及其工具应使用单独目录。
+现有 `hiddenSections` 的成员是栏目 ID。`appearance` 的值是样式标量。候选采用独立生成的版本登记、严格 Schema、编译验证器、fixtures、冻结清单和审批收据。2.0、2.1 和 CCR-15 本地 2.2 的冻结文件继续用各自登记的版本和校验器。2.1 生命周期绑定总清单和脚本目录的精确内容，新增本地契约及其工具应使用单独目录。HTTP 继续使用 2.0 和 2.1。
 
 ## 存储与入口
 
@@ -32,19 +32,24 @@
 | 编辑与恢复 | 入口沿用条目操作菜单和编辑状态提示。隐藏前若纸面选中该条目，编辑焦点留在原条目，纸面选区随之解除。恢复后定位到折行或迁页后的真实位置。显隐、复制、删除及撤销仅用一次草稿命令，并用已有修订号原子保存。 |
 | 模板、纸面、校样、PDF | 在公共版式模型建立可见条目的顺序，保留到原内容条目的映射。所有模板及 PDF 后备绘制器读取该模型。统计带、分页或内容检查仅读取可见数据。每次显隐变更使先前的布局和 PDF 缓存失效，下载前等待当前草稿的纸面就绪。 |
 | 三类实体 | 第一次持久化条目显隐时升级该条简历的实体格式和 revision。既有 `2.0.0`、`2.1.0` 档案用原版本校验器读取。新实体的复制、副本、导出记录或旧版本恢复都应走确切的实体版本校验。旧稿首次应用新版时保留稳定 ID。 |
-| 组装草稿与 API | 本地组装任务保存选择时的源版式。2.2 版式进入任务时，用带 `formatVersion` 的本地任务候选保留 `sourcePresentationSnapshot`。已有任务按原格式继续读。API-13 与旧 AI 端点沿用已冻结请求，继续由已有消费者投影所选事实和证据。生成的新稿按照用户选择建立自己的版式。 |
+| 组装草稿与 API | 2.3 母版进入组装任务时，以 `formatVersion`、`source.sourceSchemaVersion`、`sourceContentSnapshot` 和 `sourcePresentationSnapshot` 保存实际来源。已有任务继续按原格式读取。API-13 用冻结的 2.1 事实快照，沿用同一来源 ID 和修订号，并保留原事实路径与请求内快照路径的映射。默认建议只发送允许使用的可见事实。用户明确选择隐藏条目时，该事实才进入本次组装。生成的新稿按实际选择建立自己的版式。 |
 | 投递历史 | `Application.customResumeSnapshot.resume` 是完整实体。需要截取新版定制稿的投递记录与对应关系在同一事务内升级，保留 `assetId`、截取时间、显隐及事实。删除活资产后的历史仍能在新版读取。 |
-| 备份和回退 | 备份包含新版实体或含新版快照的投递记录时使用扩展包版本。新旧实体同包时按各自版本校验。先校验完整归档，再计划冲突和一次事务写入。旧软件恢复时使用迁移前经验证的备份。新版活动数据域与旧软件可直接访问的资料隔离，并明确迁移、保留恢复点和回退入口。 |
+| 命名版本与恢复 | 2.2 的命名版和「恢复前」自动记录保留原实体版本、记录 ID、所属简历、时间、正文和版式。捕获 2.3 稿件时保存 2.3 的历史记录及完整显隐状态。回到旧历史时旧快照没有逐条显隐设置，仍按旧版栏目显隐呈现。写入恢复结果时，在同一事务保存恢复前的新版快照。 |
+| 备份和回退 | 完整备份使用 2.3，含当前稿件、有关投递快照、2.2 及 2.3 历史。新旧实体同包时按各自版本校验，核验完整归档后再计划冲突和原子写入。首次启用前，将当前可由旧版读回的 2.2 整库包保存并核对。尚未启用命名历史的资料库用 2.1 包作为恢复点。回旧版时恢复该时间点的备份，切换后的最新正文和显隐历史留在新版。单份可编辑文件也应保留新版显隐。 |
 
 提高 Dexie 库版本号本身不足以隔离旧客户端。合成库从原生 IndexedDB 20 升为 30 后，同一旧 `BusinessDatabase` 类仍能打开并读取测试记录。当前资产库缩略图也直接读取业务表中的内容和版式。升级方案因此需要单独的数据域或经实测有等效读写隔离的做法。正式候选须在旧安装版和新版间验证完整的隔离、迁移与恢复，且将迁移前数据作为明确的恢复点供用户使用。 [旧库重开探针](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-section-visibility/2026-12-03/database-downgrade-probe.json>)
 
+Chromium 原型在独立资料上复制并核对 15 个业务表。源库清理和指针登记后注入失败，整笔原生 IndexedDB 事务回退。重试后，生产 2.2 应用重开导出空库，恢复切换前的 2.2 包就能打开同一稿件及两种历史。新版原型库里的隐藏条目和恢复前记录仍保留。该检查覆盖迁移结构和 2.2 回退界面，兼容 Windows 安装版及正式 2.3 的清空、并发和中断恢复随后验收。 [原生资料库探针](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-visibility/2026-12-03/contract-review/visibility-native-rollback.json>)
+
 ## 证据与冻结前门禁
 
-Git 外对照探针从冻结 Schema 派生隔离的候选，通过 33 项结构与兼容检查。样本覆盖三类简历、已删除定制稿的投递快照、组装草稿、新旧实体同包及独立备份版本。冻结 2.1 的 JSON 结构校验本身允许未知包版本字符串。实际旧版 ZIP 入口能识别并拒绝该包，定向测试确认了未知包版本、未知实体版本与原 2.0 备份恢复。证据覆盖候选数据关系与旧版拒收。新版保存、合并恢复及 UI 流程将在正式实现后验收。 [候选探针](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-section-visibility/2026-12-03/entry-visibility-candidate.mjs>) · [候选结果](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-section-visibility/2026-12-03/entry-visibility-candidate-results.json>) · [旧备份验证](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-section-visibility/2026-12-03/old-backup-rejection.log>)
+早期探针完成 33 项结构检查。CCR-15 冻结后，依据当前契约树 `21f27bd6ab0cf9e6463c4bc1eaf2ca9717c27b79` 重新生成 2.3 候选。九份 Schema、生成类型和浏览器静态校验器共 20 个工件，两次输出哈希一致，类型检查通过。候选清单 SHA256 为 `3f637a56821cba19f167921095e276af3e3c8594eb212a7701d4cf2c0a2bd502`。 [生成清单](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-visibility/2026-12-03/contract-review/visibility-candidate/candidate-manifest.json>) · [重生成核验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-visibility/2026-12-03/contract-review/visibility-generation-replay.log>)
+
+以虚构资料运行 19 项隔离验证。真实 2.2 导出里的两份命名记录和一份「恢复前」记录在混合包里保持原始内容及 ID。当前 2.2 读包入口拒绝 2.3 包，也拒绝重新签校验值后标作 2.2 的包，原始 2.0、2.1、2.2 同时可读。实际 API-13 请求入口接受投影后的 2.1 事实和路径，拒绝带本地 2.3 来源标记的请求。将候选可见内容送入现有模型及矢量 PDF 后备绘制器，独立提取 A4 和 Letter 的四页文字，确认只移除指定隐藏项及空栏目，同 ID 的其他栏目和自定义小节条目仍呈现。正式实现须验收编辑器、纸面、校样、正式下载路径和跨客户端回退。 [兼容与版本核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-visibility/2026-12-03/contract-review/visibility-candidate-verification.json>) · [PDF 核查](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-visibility/2026-12-03/contract-review/visibility-independent-pdf.log>)
 
 1. 构造相同 `itemId` 跨栏目、同栏目重复、未知目标、重复隐藏引用、已隐藏最后一项、旧稿及超长续页。验证隐藏内容消失，无关联条目误隐，并能撤销。
 2. 从实时编辑、独立预览、试穿、校样、PDF 下载各走真实路径。覆盖桌面、390 px 触控和键盘。A4 与 Letter 下载文件用独立工具核对文字、页码、统计及字段定位。隐去的虚构探针文字须从文本和可选层同时消失。
-3. 验证实体升级、历史快照、原包恢复、新旧同包、未知版本、旧软件打开新版资料、备份损坏和恢复回滚。失败路径要求原资料和有效显隐状态完整。
+3. 验证实体升级、历史快照、原包恢复、新旧同包、未知版本、旧软件打开新版资料、备份损坏和恢复回滚。覆盖启用前关闭窗口、其他窗口写入、清空全部本机资料及切换中断后重开。失败路径要求原资料和有效显隐状态完整。
 4. 以原有冻结校验、候选精确哈希、独立复审、包级检查和整仓门禁确认正式候选。产品裁决与精确契约批准分别记录。局部格式、手工分页、命名历史、单份编辑文件与分享按各自决策处理。
 
 [产品决策请求](RESUME-EDITOR-DECISION-REQUEST.md) · [PRD F05、F13](PRD-V2.0-P00.md) · [前端 TRD](TRD-Frontend-V2.0.md) · [冻结规则](M0-Contract-Freeze-Report.md)
