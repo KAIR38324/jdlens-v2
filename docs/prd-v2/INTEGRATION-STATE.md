@@ -98,7 +98,13 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 跨窗口原型在三个同源 Chromium 窗口验证了迁移期间阻止并行访问。持锁窗口关闭后，后续窗口按持久化的准备或激活状态继续。实际应用的库访问门禁仍需实现和验收。 [跨窗口验证](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/native-cross-window-guard.json>)
 
-22 项中 17 项通过、2 项部分通过、1 项进入契约评审、2 项待产品裁决。六项最高优先级流程均通过，完整对齐目标继续进行。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
+**六款模板的纸面分栏已在本地主线验收。** `10da86a` 从「样式 → 纸面分栏」选择侧栏位置和 22% 至 48% 的宽度。试穿时两栏的实际位置和页数同步，取消零写入，应用后可撤销、重做和刷新。续页起点标明主栏和侧栏。原构建把 24 条长技能挤在同一页，16 条的底部越过页界。修复后 24 条分布在四页，纸面和下载 PDF 的每一条均在页内。旧版 Web 构建实测可导入、保存正文并再导出带侧栏设置的备份。 [原构建复现](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-sidebar/2026-12-03/browser-layout-only/editor-sidebar-layout-narr-873a1-r-continuation-on-the-paper-chromium/sidebar-entry-pagination.json>) · [实际纸面和 PDF 核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-sidebar/2026-12-03/verified-sidebar-pdf.json>) · [旧版备份往返](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-sidebar/2026-12-03/sidebar-legacy-backup-proof.json>)
+
+**中英姓名分组同步修复。** 390 px 的陶土作品集实测原布局把合成姓名「欧阳嘉宁」拆行。最终版在中文名和英文名之间分行，单个姓名放得下一行时保持完整。实际 A4 文件独立提取为「欧阳嘉宁」和「Alex Chen」两行。最终整仓 `pnpm run check` 通过，Web 788 项。分栏版扩大回归 61 项全部通过，覆盖 22 款试穿、打印、保存冲突和派生简历的 A4/Letter 导出。最终生产构建再实测 6 项，含姓名、六款侧栏、长栏续页、390 px 触控及打印。 [整仓检查](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-sidebar/2026-12-03/delivery-root.log>) · [扩展回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-sidebar/2026-12-03/browser-regression.log>) · [最终生产构建](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-sidebar/2026-12-03/delivery-browser.log>) · [最终姓名 PDF](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-sidebar/2026-12-03/mixed-name-pdf-proof.json>)
+
+手工分页已形成决策请求。隔离探针实测了多个双栏组直接复用分页输入时会出现覆盖，并验证按计划页各自分页再拼接的模型。A4、Letter 各有 20 个合成条目全部输出，提前溢出的内容留在所属计划页的续页。手工移动栏目、分页点及储存结构待产品裁决和正式契约评审。 [手工排版决策请求](RESUME-MANUAL-LAYOUT-DECISION-REQUEST.md)
+
+22 项中 17 项通过、3 项部分通过、1 项进入契约评审、1 项待产品裁决。六项最高优先级流程均通过，完整对齐目标继续进行。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
 
