@@ -24,6 +24,7 @@ import {
 import { tokenizeForWrap, wrapText, layoutPdf } from "../app/_lib/pdf/engine";
 import { renderModelToPdfBytes } from "../app/_lib/pdf/engine";
 import { readGeneratedPdfText } from "../app/_lib/pdf/read-generated-text";
+import { buildPdf } from "../app/_lib/pdf/writer";
 import {
   defaultExportFileName,
   finalizeExportFileName,
@@ -159,6 +160,28 @@ describe("pdf 换行", () => {
 });
 
 describe("pdf 布局与装配", () => {
+  it("保留百分号转义和国际域名，跳过不可用的链接与点击区域", () => {
+    const box = { left: -0.25, top: 30, right: 62, bottom: 42 };
+    const uri = "https://作品.example.invalid/档案(2)?tag=%2F#notes";
+    const invalid = ["ftp://files.example.invalid/archive", "https://user@files.example.invalid/", "https:///files.example.invalid/"];
+    const bytes = buildPdf([{
+      widthPt: 200, heightPt: 300, content: "BT <0041> Tj ET",
+      links: [
+        { uri, ...box },
+        ...invalid.map(uri => ({ uri, ...box })),
+        { uri, ...box, right: Number.NaN },
+        { uri, ...box, left: 200, right: 240 },
+      ],
+    }], []);
+    const ascii = Buffer.from(bytes).toString("latin1");
+    const annotations = [...ascii.matchAll(/\/Subtype \/Link \/Rect \[([^\]]+)\][^\r\n]*\/URI <([\da-f]+)>/gi)];
+    expect(annotations).toHaveLength(1);
+    expect(annotations[0]![1]).toBe("0 258 62 270");
+    expect(Buffer.from(annotations[0]![2]!, "hex").toString("ascii"))
+      .toBe("https://xn--2qq64k.example.invalid/%E6%A1%A3%E6%A1%88(2)?tag=%2F#notes");
+    expect(readGeneratedPdfText(bytes)).toEqual(["A"]);
+  });
+
   it("分栏 PDF 的多页联系方式结束后才开始正文", async () => {
     const fonts = await loadFontsFromDisk();
     const { content, presentation } = loadFixture("zh-tech-resume.json");

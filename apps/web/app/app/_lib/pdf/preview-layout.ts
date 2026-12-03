@@ -10,6 +10,7 @@ interface TextRun {
   text: string; x: number; top: number; width: number; height: number;
   size: number; bold: boolean; color: Color; spacing: number;
   serif?: true;
+  uri?: string;
 }
 interface VectorShape { path: string; fill: Color | null; stroke: Color | null; strokeWidth: number }
 interface PreviewPage { width: number; height: number; shapes: VectorShape[]; text: TextRun[] }
@@ -104,6 +105,7 @@ export function readPreviewPdfLayout(model: RenderModel, source: PreviewPdfSourc
   const [widthMm, heightMm] = PAPER[model.paper];
   const widthPx = widthMm * 96 / 25.4;
   const heightPx = heightMm * 96 / 25.4;
+  const contactUrls = new Set(model.contactUrls);
   const pages = elements.map((sheet, index): PreviewPage => {
     if (!visible(sheet) || sheet.getAttribute("data-paper") !== model.paper || sheet.getAttribute("data-page") !== String(index + 1)) throw new Error("当前纸张布局尚未完成，请重新导出。");
     const sheetRect = sheet.getBoundingClientRect();
@@ -161,10 +163,12 @@ export function readPreviewPdfLayout(model: RenderModel, source: PreviewPdfSourc
       const family = style.fontFamily.split(",", 1)[0]?.trim().replace(/^['"]|['"]$/g, "");
       if (size <= 0) throw new Error("预览文字尺寸无效，请重试。");
       const ink: Color = color(style.color) ?? [0, 0, 0];
+      const address = parent.hasAttribute("data-paper-url") ? parent.textContent : null;
       const textStyle = {
         size: n(size), bold: Number(style.fontWeight) >= 600 || style.fontWeight === "bold",
         color: ink, spacing: n((parseFloat(style.letterSpacing) || 0) * PX_TO_PT),
         ...(family === PDF_SERIF_FAMILY ? { serif: true as const } : {}),
+        ...(address && contactUrls.has(address) ? { uri: address } : {}),
       };
       // Soft breaks and the inline English name group can split a logical line into nodes.
       const group = parent.classList.contains("resume-name-part") ? parent.parentElement : parent;
@@ -284,7 +288,15 @@ export function previewLayoutToPdfBytes(layout: PreviewPdfLayout, fonts: PdfFont
       const hex = points.map(char => char.codePointAt(0)!.toString(16).padStart(4, "0")).join("");
       commands.push(`BT /${tag} ${run.size} Tf ${run.color.join(" ")} rg ${n(horizontal)} Tz ${run.spacing} Tc 1 0 0 1 ${run.x} ${n(page.height - baseline)} Tm <${hex}> Tj ET`);
     }
-    return { widthPt: Math.round(page.width * 100) / 100, heightPt: Math.round(page.height * 100) / 100, content: commands.join("\n") };
+    const links = page.text.flatMap(run => run.uri ? [{
+      uri: run.uri, left: run.x, top: run.top, right: run.x + run.width, bottom: run.top + run.height,
+    }] : []);
+    return {
+      widthPt: Math.round(page.width * 100) / 100,
+      heightPt: Math.round(page.height * 100) / 100,
+      content: commands.join("\n"),
+      links,
+    };
   });
   const embedded = serifHeading ? [regular, bold, serifHeading] : [regular, bold];
   return buildPdf(pages, embedded.map(({ tag, weight, used }) => ({

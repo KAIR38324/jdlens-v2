@@ -39,6 +39,8 @@ export interface RenderModel {
   headline: string;
   /** Contact facts in display order (email/phone/location/links). */
   contact: string[];
+  /** Explicit link destinations, separate from labels and other contact text. */
+  contactUrls?: readonly string[];
   /** Existing link explicitly labelled as a portfolio. */
   portfolio?: NonNullable<ResumeContent["basics"]["links"]>[number];
   summary: string;
@@ -172,6 +174,7 @@ export function buildRenderModel(
     fullName: basics.fullName,
     headline: basics.headline ?? "",
     contact,
+    ...(basics.links?.length ? { contactUrls: basics.links.map(link => link.url) } : {}),
     ...(portfolio ? { portfolio } : {}),
     summary: hidden.has("summary") ? "" : basics.summary,
     sections,

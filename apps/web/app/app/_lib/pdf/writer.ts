@@ -7,13 +7,24 @@
  * keeps tests and perf measurements reproducible.
  */
 
+import { contactWebUrl } from "../render/contact-url";
 import type { PdfFontWeight } from "./fonts";
+
+interface PdfLinkInput {
+  uri: string;
+  /** Bounds in points from the top-left of the paper. */
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
 
 export interface PdfPageInput {
   widthPt: number;
   heightPt: number;
   /** Content stream ops (ASCII: hex glyph strings only). */
   content: string;
+  links?: PdfLinkInput[];
 }
 
 export interface PdfFontInput {
@@ -95,6 +106,20 @@ function streamObject(dict: string, data: Uint8Array): StreamBody {
   return { dict, data };
 }
 
+function linkAnnotation(link: PdfLinkInput, { widthPt, heightPt }: PdfPageInput): string | undefined {
+  const uri = contactWebUrl(link.uri);
+  if (!uri || ![link.left, link.right, link.top, link.bottom].every(Number.isFinite)) return;
+  const rect = [
+    Math.max(0, link.left),
+    Math.max(0, heightPt - link.bottom),
+    Math.min(widthPt, link.right),
+    Math.min(heightPt, heightPt - link.top),
+  ].map(value => Number(value.toFixed(3)));
+  if (rect[2]! <= rect[0]! || rect[3]! <= rect[1]!) return;
+  const hex = Array.from(encoder.encode(uri), byte => byte.toString(16).padStart(2, "0")).join("");
+  return `<< /Type /Annot /Subtype /Link /Rect [${rect.join(" ")}] /Border [0 0 0] /A << /S /URI /URI <${hex}> >> >>`;
+}
+
 /**
  * Assemble the full PDF. `fonts` are shared by all pages; the BaseFont tag
  * marks the font as an embedded subset per PDF convention.
@@ -154,10 +179,15 @@ export function buildPdf(pages: PdfPageInput[], fonts: PdfFontInput[]): Uint8Arr
     const contentId = add(
       streamObject(`<< /Length ${contentBytes.length} >>`, contentBytes),
     );
+    const annotations = page.links?.flatMap(link => {
+      const body = linkAnnotation(link, page);
+      return body ? [`${add(body)} 0 R`] : [];
+    }) ?? [];
     const pageId = add(
       `<< /Type /Page /Parent ${pagesId} 0 R ` +
         `/MediaBox [0 0 ${page.widthPt} ${page.heightPt}] ` +
         `/Resources << /Font << ${fontResourceEntries.join(" ")} >> >> ` +
+        (annotations.length ? `/Annots [${annotations.join(" ")}] ` : "") +
         `/Contents ${contentId} 0 R >>`,
     );
     pageIds.push(pageId);
