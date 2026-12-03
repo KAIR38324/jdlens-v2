@@ -25,7 +25,7 @@ export function Dialog({
   onClose: () => void;
   /** When false, Escape and the backdrop do not close the dialog. */
   dismissible?: boolean;
-  wide?: boolean;
+  wide?: boolean | "workspace";
   children: React.ReactNode;
   footer?: React.ReactNode;
 }) {
@@ -36,6 +36,7 @@ export function Dialog({
   const dismissibleRef = useRef(dismissible);
   onCloseRef.current = onClose;
   dismissibleRef.current = dismissible;
+  const workspace = wide === "workspace";
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
@@ -53,7 +54,7 @@ export function Dialog({
         'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
       )].filter(element => {
         const disclosure = element.closest("details:not([open])");
-        return !element.closest("[hidden]") && (!disclosure || disclosure.querySelector(":scope > summary")?.contains(element));
+        return !element.closest("[hidden], [inert]") && (!disclosure || disclosure.querySelector(":scope > summary")?.contains(element));
       });
       if (focusables.length === 0) {
         event.preventDefault();
@@ -110,13 +111,13 @@ export function Dialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`jd-dialog-panel w-full rounded-md border border-hairline bg-surface shadow-[var(--shadow-popover)] outline-none ${wide ? "max-w-3xl p-4 sm:p-6" : "max-w-lg p-6"}`}
+        className={`jd-dialog-panel w-full rounded-md border border-hairline bg-surface shadow-[var(--shadow-popover)] outline-none ${workspace ? "flex h-[calc(100dvh-32px)] max-w-6xl flex-col overflow-hidden! p-3 sm:p-5" : wide ? "max-w-3xl p-4 sm:p-6" : "max-w-lg p-6"}`}
       >
-        <h2 id={titleId} className="font-display text-xl font-semibold tracking-tight">
+        <h2 id={titleId} className="shrink-0 font-display text-xl font-semibold tracking-tight">
           {title}
         </h2>
-        <div className="mt-3 text-sm leading-relaxed">{children}</div>
-        {footer ? <div className="mt-6 flex flex-wrap justify-end gap-3">{footer}</div> : null}
+        <div className={`mt-3 text-sm leading-relaxed ${workspace ? "flex min-h-0 flex-1 flex-col overflow-auto overscroll-contain" : ""}`}>{children}</div>
+        {footer ? <div className={`${workspace ? "mt-3 shrink-0" : "mt-6"} flex flex-wrap justify-end gap-3`}>{footer}</div> : null}
       </div>
     </div>
   );

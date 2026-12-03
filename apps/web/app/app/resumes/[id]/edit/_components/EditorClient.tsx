@@ -4,10 +4,11 @@ import { PageSkeleton } from "../../../../_components/PageSkeleton";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { appendResumeExportRecord, loadResumeAsset, saveResumeAsset, createResumeAssetCopy, type ResumeAsset, type ResumeAssetData } from "../../../_lib/resume-asset";
 import {
   CommandStack,
+  canonicalStringify,
   computeCompleteness,
   createPaperCommand,
   createTemplateCommand,
@@ -23,7 +24,6 @@ import {
   templateMetaLine,
 } from "../../../../_lib/templates";
 import { buildRenderModel } from "../../../../_lib/render/model";
-import { Dialog } from "../../../../_components/Dialog";
 import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
 import type { DensityMode } from "../../../../_components/PaginatedPaper";
 import { useToast } from "../../../../_components/Toast";
@@ -33,10 +33,12 @@ import { BasicsEditor } from "./BasicsEditor";
 import { SectionPanels } from "./SectionPanels";
 import { EditorWorkbench } from "./EditorWorkbench";
 import { ResumeWritingDialog } from "./ResumeWritingDialog";
+import { ResumeSaveConflictDialog } from "./ResumeSaveConflictDialog";
 import { ResumeFileExportDialog, type ResumeFileRequest } from "../../../_components/ResumeFileDialogs";
 
 type SaveState = "saving" | "saved" | "failed";
 type LoadState = "loading" | "ready" | "not-found" | "error";
+type SaveConflict = { conflict: RevisionConflict; stored: ResumeAsset; unavailable?: true; notice?: string };
 
 const SAVE_LABEL: Record<SaveState, string> = {
   saving: "保存中",
@@ -64,6 +66,7 @@ function withSavedRevision<T extends ResumeAssetData>(draft: T, entity: ResumeAs
 export function EditorClient() {
   const params = useParams<{ id: string }>();
   const id = params.id;
+  const router = useRouter();
   const toast = useToast();
   const gatewayRef = useRef(getBusinessGateway());
   const gateway = gatewayRef.current;
@@ -72,8 +75,8 @@ export function EditorClient() {
   const [saved, setSaved] = useState<ResumeAssetData | null>(null);
   const [draft, setDraft] = useState<ResumeAssetData | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("saved");
-  const [conflict, setConflict] = useState<{ conflict: RevisionConflict; stored: ResumeAsset } | null>(null);
-  const [showDiff, setShowDiff] = useState(false);
+  const [conflict, setConflict] = useState<SaveConflict | null>(null);
+  const [resolvingConflict, setResolvingConflict] = useState<"copy" | "reload" | null>(null);
   const [writingTarget, setWritingTarget] = useState<WritingTarget | null>(null);
   const [writingJobId, setWritingJobId] = useState("");
   const [editableFile, setEditableFile] = useState<ResumeFileRequest | null>(null);
@@ -87,6 +90,8 @@ export function EditorClient() {
   const draftRef = useRef<ResumeAssetData | null>(null);
   const dirtyRef = useRef(false);
   const savingRef = useRef(false);
+  const conflictPausedRef = useRef(false);
+  const conflictResolutionRef = useRef<ResumeAsset | null>(null);
   const confirmedLinkRef = useRef(false);
   const [, forceRender] = useState(0);
 
@@ -111,6 +116,9 @@ export function EditorClient() {
     let cancelled = false;
     assetRef.current = null;
     dirtyRef.current = false;
+    conflictPausedRef.current = false;
+    conflictResolutionRef.current = null;
+    setResolvingConflict(null);
     stackRef.current.clear();
     setConflict(null);
     setWritingTarget(null);
@@ -142,7 +150,7 @@ export function EditorClient() {
   const save = useCallback(
     async (target: ResumeAssetData) => {
       const asset = assetRef.current;
-      if (!asset || target.meta.id !== asset.entity.meta.id || target.meta.revision !== asset.entity.meta.revision || savingRef.current) return;
+      if (!asset || target.meta.id !== asset.entity.meta.id || target.meta.revision !== asset.entity.meta.revision || savingRef.current || conflictPausedRef.current) return;
       savingRef.current = true;
       setSaveState("saving");
       try {
@@ -168,8 +176,12 @@ export function EditorClient() {
           const stored = await loadResumeAsset(gateway, id);
           if (assetRef.current !== asset) return;
           if (stored?.collection === asset.collection) {
+            conflictPausedRef.current = true;
             setWritingTarget(null);
-            setConflict({ conflict: result.conflict, stored });
+            setConflict({
+              conflict: { ...result.conflict, actualRevision: stored.entity.meta.revision, localUpdatedAt: stored.entity.meta.updatedAt },
+              stored,
+            });
           }
           setSaveState("failed");
         } else {
@@ -293,6 +305,7 @@ export function EditorClient() {
   // Keyboard undo/redo (skip native text editing contexts)
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
+      if (conflictPausedRef.current) return;
       const targetEl = event.target as HTMLElement | null;
       const inTextField =
         targetEl && (targetEl.tagName === "INPUT" || targetEl.tagName === "TEXTAREA" || targetEl.isContentEditable);
@@ -326,53 +339,64 @@ export function EditorClient() {
   // Conflict resolution (F05: 查看差异 / 保留副本 / 重新载入; never silent)
   // ------------------------------------------------------------------
 
-  const reloadStored = () => {
-    if (!conflict) return;
-    const { stored } = conflict;
-    assetRef.current = stored;
-    setWritingJobId(stored.kind === "variant" ? stored.entity.targetJdId : "");
-    setSaved(stored.entity);
-    setDraft(stored.entity);
-    stackRef.current.clear();
-    dirtyRef.current = false;
-    setConflict(null);
-    setSaveState("saved");
-    toast({ message: "已重新载入存储版本", tone: "info" });
-  };
-
-  const keepCopy = async () => {
-    if (!conflict || !draft) return;
+  const resolveConflict = async (keepCopy: boolean) => {
     const asset = assetRef.current;
-    if (!asset) return;
+    const current = draftRef.current;
+    if (!conflict || !asset || !current || conflictResolutionRef.current) return;
+    conflictResolutionRef.current = asset;
+    setResolvingConflict(keepCopy ? "copy" : "reload");
     try {
-      const result = await createResumeAssetCopy(gateway, asset, draft, crypto.randomUUID());
-      if (result.status === "created") {
-        toast({ message: "内存草稿已另存为冲突副本", tone: "success" });
-        reloadStored();
-      } else {
-        toast({ message: "副本保存失败，请重试", tone: "danger" });
+      const latest = await loadResumeAsset(gateway, id);
+      if (assetRef.current !== asset) return;
+      const stored = latest?.collection === asset.collection ? latest : null;
+      if (!stored && (!conflict.unavailable || !keepCopy)) {
+        setConflict({ ...conflict, unavailable: true, notice: "存储版本已被移除。你可以另存草稿，继续编辑副本。" });
+        return;
       }
+      // The user is resolving the version they saw, including same-revision backup restores.
+      if (stored && (conflict.unavailable || canonicalStringify(stored.entity) !== canonicalStringify(conflict.stored.entity))) {
+        setConflict({
+          conflict: { ...conflict.conflict, actualRevision: stored.entity.meta.revision, localUpdatedAt: stored.entity.meta.updatedAt },
+          stored,
+          notice: "存储版本刚刚又变了。对照已更新，请核对后再确认。",
+        });
+        return;
+      }
+
+      const copyId = keepCopy ? crypto.randomUUID() : null;
+      if (copyId) {
+        const result = await createResumeAssetCopy(gateway, asset, current, copyId);
+        if (assetRef.current !== asset) return;
+        if (result.status !== "created") throw new Error("Conflict copy was not created");
+        toast({ message: "内存草稿已另存为冲突副本", tone: "success" });
+      }
+      dirtyRef.current = false;
+      conflictPausedRef.current = false;
+      stackRef.current.clear();
+      setConflict(null);
+      setSaveState("saved");
+      if (!stored && copyId) {
+        setLoadState("loading");
+        router.push(`/app/resumes/${copyId}/edit`);
+        return;
+      }
+      if (!stored) return;
+      assetRef.current = stored;
+      setWritingJobId(stored.kind === "variant" ? stored.entity.targetJdId : "");
+      setSaved(stored.entity);
+      setDraft(stored.entity);
+      if (!copyId) toast({ message: "已重新载入存储版本", tone: "info" });
     } catch {
-      toast({ message: "副本保存失败，草稿仍在，请重试", tone: "danger" });
+      if (assetRef.current === asset) {
+        setConflict({ ...conflict, notice: "这次处理未完成，草稿仍在。请重试。" });
+      }
+    } finally {
+      if (conflictResolutionRef.current === asset) {
+        conflictResolutionRef.current = null;
+        setResolvingConflict(null);
+      }
     }
   };
-
-  const diffLines = useMemo(() => {
-    if (!conflict || !draft) return [];
-    const lines: string[] = [];
-    const tops: [string, string][] = [
-      ["name", "名称"],
-      ["content", "正文"],
-      ["presentation", "排版设置"],
-      ["language", "语言"],
-    ];
-    for (const [key, label] of tops) {
-      const a = JSON.stringify((draft as unknown as Record<string, unknown>)[key]);
-      const b = JSON.stringify((conflict.stored.entity as unknown as Record<string, unknown>)[key]);
-      lines.push(`${label}：${a === b ? "一致" : "不一致"}`);
-    }
-    return lines;
-  }, [conflict, draft]);
 
   // ------------------------------------------------------------------
   // Render
@@ -405,6 +429,12 @@ export function EditorClient() {
   }
 
   if (!draft) return null;
+
+  const conflictDialog = conflict && !editableFile ? (
+    <ResumeSaveConflictDialog conflict={conflict.conflict} stored={conflict.stored.entity} draft={draft}
+      unavailable={Boolean(conflict.unavailable)} notice={conflict.notice} pending={resolvingConflict}
+      onResolve={keepCopy => void resolveConflict(keepCopy)} />
+  ) : null;
 
   const template = getTemplate(draft.presentation.templateId);
   const paperUnsupported =
@@ -600,51 +630,7 @@ export function EditorClient() {
         </div>
       </div>
 
-      {/* CAS 冲突：绝不静默覆盖 */}
-      <Dialog
-        open={conflict !== null}
-        title="保存冲突"
-        dismissible={false}
-        onClose={() => {}}
-        footer={
-          <>
-            <button
-              type="button"
-              className="jd-btn jd-btn--secondary"
-              onClick={() => setShowDiff((v) => !v)}
-            >
-              {showDiff ? "收起差异" : "查看差异"}
-            </button>
-            <button type="button" className="jd-btn jd-btn--secondary" onClick={() => void keepCopy()}>
-              保留我的副本并载入存储版本
-            </button>
-            <button type="button" className="jd-btn jd-btn--primary" onClick={reloadStored}>
-              放弃草稿，重新载入
-            </button>
-          </>
-        }
-      >
-        {conflict ? (
-          <>
-            <p>
-              {conflict.conflict.actualRevision === conflict.conflict.expectedRevision
-                ? "存储中的简历已变化，自动保存已暂停。"
-                : `这份简历已在别处被修改（存储版本 rev ${conflict.conflict.actualRevision}，你的编辑基于 rev ${conflict.conflict.expectedRevision}）。自动保存已暂停。`}
-            </p>
-            <p className="mt-2 text-ink-soft">
-              存储版本更新于 {new Date(conflict.conflict.localUpdatedAt).toLocaleString("zh-CN")}
-              。你的内存草稿仍在，不会被清除。
-            </p>
-            {showDiff ? (
-              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm" aria-label="差异摘要">
-                {diffLines.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            ) : null}
-          </>
-        ) : null}
-      </Dialog>
+      {conflictDialog}
     </div>
   ) : (
     <>
@@ -676,12 +662,7 @@ export function EditorClient() {
             rerender();
           }
         }}
-        conflict={editableFile ? null : conflict?.conflict ?? null}
-        showDiff={showDiff}
-        onToggleDiff={() => setShowDiff((value) => !value)}
-        diffLines={diffLines}
-        onKeepCopy={() => void keepCopy()}
-        onReloadStored={reloadStored}
+        conflict={!editableFile && conflict !== null}
         onWritingAssist={setWritingTarget}
         onExportFile={() => {
           const asset = assetRef.current;
@@ -694,6 +675,7 @@ export function EditorClient() {
           setDraft(current => current?.meta.id === exportedId ? appendResumeExportRecord(current, at) : current);
         }}
       />
+      {conflictDialog}
       {editableFile ? <ResumeFileExportDialog gateway={gateway} request={editableFile} onClose={() => setEditableFile(null)} /> : null}
       {writingTarget && assetRef.current && !conflict ? (
         <ResumeWritingDialog

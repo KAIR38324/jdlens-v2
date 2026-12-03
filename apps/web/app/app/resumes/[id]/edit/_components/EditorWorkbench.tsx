@@ -6,13 +6,11 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import Link from "next/link";
 import type { LayoutIssue, ResumePresentation } from "@jdlens/contract-client/generated";
 import { analyzeLayout, createFieldUpdateCommand, hiddenResumeSectionIds, summarizeLayoutIssues } from "@jdlens/domain";
-import type { RevisionConflict } from "@jdlens/local-data";
 import { atsRiskNotice, getTemplate, templateMetaLine } from "../../../../_lib/templates";
 import { buildRenderModel } from "../../../../_lib/render/model";
 import { preferredScrollBehavior } from "../../../../_lib/motion";
 import { isPaperLayoutReady, type DensityMode, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
 import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
-import { Dialog } from "../../../../_components/Dialog";
 import { PdfExportDialog } from "../../../../_components/PdfExportDialog";
 import { BasicsEditor } from "./BasicsEditor";
 import type { EditorActions } from "./EntryListEditor";
@@ -82,11 +80,6 @@ export function EditorWorkbench({
   onUndo,
   onRedo,
   conflict,
-  showDiff,
-  onToggleDiff,
-  diffLines,
-  onKeepCopy,
-  onReloadStored,
   onExported,
   onExportFile,
   onWritingAssist,
@@ -104,12 +97,7 @@ export function EditorWorkbench({
   redoLabel?: string;
   onUndo: () => void;
   onRedo: () => void;
-  conflict: RevisionConflict | null;
-  showDiff: boolean;
-  onToggleDiff: () => void;
-  diffLines: string[];
-  onKeepCopy: () => void;
-  onReloadStored: () => void;
+  conflict: boolean;
   onExported?: (id: string, at: string) => void;
   onExportFile?: () => void;
   onWritingAssist: SectionPanelsRS2Props["onWritingAssist"];
@@ -726,15 +714,6 @@ export function EditorWorkbench({
         onConfirm={() => void pdf.run("download")}
         onClose={pdf.closeDialog}
       />
-      <Dialog open={conflict !== null} title="保存冲突" dismissible={false} onClose={() => {}} footer={<><button type="button" className="jd-btn jd-btn--secondary" onClick={onToggleDiff}>{showDiff ? "收起差异" : "查看差异"}</button><button type="button" className="jd-btn jd-btn--secondary" onClick={onKeepCopy}>保留我的副本并载入存储版本</button><button type="button" className="jd-btn jd-btn--primary" onClick={onReloadStored}>放弃草稿，重新载入</button></>}>
-        {conflict ? <>
-          <p>{conflict.actualRevision === conflict.expectedRevision
-            ? "存储中的简历已变化，自动保存已暂停。"
-            : `这份简历已在别处被修改（存储版本 rev ${conflict.actualRevision}，你的编辑基于 rev ${conflict.expectedRevision}）。自动保存已暂停。`}</p>
-          <p className="mt-2 text-ink-soft">你的草稿仍在，可以另存为副本。</p>
-          {showDiff ? <ul className="mt-3 list-disc space-y-1 pl-5 text-sm" aria-label="差异摘要">{diffLines.map((line) => <li key={line}>{line}</li>)}</ul> : null}
-        </> : null}
-      </Dialog>
     </div>
   );
 }

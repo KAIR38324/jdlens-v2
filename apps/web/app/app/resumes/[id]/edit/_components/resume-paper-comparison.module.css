@@ -1,0 +1,126 @@
+.controls {
+  display: flex;
+  flex: none;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.differences {
+  display: grid;
+  flex: 1;
+  max-width: 26rem;
+  min-width: 0;
+  gap: 3px;
+}
+
+.differences select {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.switcher {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.switcher button {
+  min-height: 40px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.switcher button[aria-pressed="true"] {
+  border-color: var(--hairline);
+  background: var(--surface);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.papers {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-height: 9rem;
+  gap: 10px;
+}
+
+.papers[data-side-by-side] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.card[data-inactive] {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.caption {
+  display: flex;
+  flex: none;
+  min-height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.location {
+  flex: none;
+  padding: 2px 6px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  background: color-mix(in srgb, var(--surface) 93%, var(--ink));
+}
+
+.viewport:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.viewport :global([data-comparison-target]) {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.sheet {
+  box-shadow: 0 1px 5px rgb(25 28 33 / .18);
+}

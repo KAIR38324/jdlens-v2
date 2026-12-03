@@ -235,6 +235,23 @@ describe("编辑器（F05）", () => {
     });
   });
 
+  it("保存冲突期间旧起点重新出现，页面隐藏也不能自动提交草稿", async () => {
+    const original = makeResume("保存暂停测试");
+    stubs.resumes.set(original.meta.id, original);
+    await renderReady();
+    stubs.resumes.set(original.meta.id, { ...original, name: "另一窗口的版本" });
+    fireEvent.change(summaryField(), { target: { value: "仍待确认的草稿" } });
+    const dialog = await screen.findByRole("dialog", { name: "保存冲突" });
+    stubs.resumes.set(original.meta.id, original);
+    fireEvent(window, new Event("pagehide"));
+    fireEvent.click(within(dialog).getByRole("button", { name: "放弃草稿，重新载入" }));
+    expect(await within(dialog).findByText(/对照已更新/)).toBeTruthy();
+    expect(stubs.resumes.get(original.meta.id)).toEqual(original);
+    fireEvent.click(within(dialog).getByRole("button", { name: "放弃草稿，重新载入" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "保存冲突" })).toBeNull());
+    expect(summaryField().value).toBe(original.content.basics.summary);
+  });
+
   it("隐藏模块后实时预览消失，恢复后回来；操作可撤销", async () => {
     const resume = makeResume("隐藏测试");
     stubs.resumes.set(resume.meta.id, resume);
