@@ -28,7 +28,7 @@
 2. 合并计划按精确内容跳过已有的相同版本。相同版本 ID 但内容或归属不同，暂停受影响的导入并说明冲突。若资料冲突的解决方式为另存，必须绑定新的目标 ID 并明确说明历史归属。全量替换旧包前显示会替换的历史数量。执行前复核整套计划。单份可编辑 ZIP 继续代表一个当前稿及其依赖，历史随整库备份迁移。
 3. 现有 ZIP 读器约束为压缩包 64 MiB、单成员 32 MiB、解压总量 128 MiB 及压缩比上限 100。当前清单内嵌实体且另外存实体成员。合成样本的一条历史在清单中占 1040 字节，对应数组成员 1042 字节。正式候选须按包布局和实际写入估算空间，验证恰好可容纳、超限和系统存储不足的情形。达到上限时提示处理历史，恢复仍需原子保护。
 4. 建议将历史资料库与原资料库隔离。在首次启用历史或恢复带历史的备份时，先导出并验证旧版可读的回退 ZIP，再把 14 张业务表完整复制到新资料库并验证。在原库的单个事务内核对来源、清除已迁出副本并写入激活指针。源记录有新写入时放弃当前计划。只有提交过激活指针的目标可作为新版资料库。目标库准备后遇到中断，以指针判断重试切换或继续使用原库。迁移控制表只存阶段、目标库标识和校验值。
-5. 旧客户端直接重开时仍可访问旧库。原型中它看到已腾空的资料，并可以创建独立记录，其清空操作只覆盖旧库。新版可以发现这部分新增资料并提出检查与导入。回退需要在旧版恢复启用前保存的旧格式 ZIP。建议新版数据中心也提供当前稿件的旧版兼容备份，回退前同时保留含历史的新版整库备份。若另外的 CCR 增加旧版无法表达的新字段，兼容备份入口须明确哪些内容可回退。正式启用前还需在旧安装版验证启动及回退说明、拦截并行新版写入，以及部署环境中的存储清理。新版清空需要覆盖两代资料库，先持久化清空意图，失败后恢复清空流程，完成前暂停重新启用资料库。
+5. 旧客户端直接重开时仍访问原资料库。切换完成后原库为空，旧端写入和清空作用在本代资料库。新版发现旧库新增资料后，可提供本机检查和导入。拟在回退前导出当前稿件的旧版兼容备份和含历史的整库备份。旧客户端恢复当前兼容备份，即可继续使用切换后更新的稿件。启用前留存的旧包是当前客户端无法再次导出时的恢复点。兼容入口须列出该包的覆盖范围，尤其要说明未完成的本地任务草稿仍在新版资料库。新版清空需要覆盖两代资料库，先持久化清空意图，失败后恢复清空流程，完成前暂停重新启用资料库。
 
 ## 已核验与正式验收
 
@@ -38,7 +38,11 @@
 
 三个同源 Chromium 窗口验证迁移期间以 Web Locks 协调新版访问。另一个窗口在迁移锁内无法进入，持锁窗口关闭后锁释放。只完成准备时，重新进入仍使用原资料库。激活指针提交后关闭窗口，重新进入可接续新版资料库。正式实现要在这些路径上核对所有读写入口和中断后的提示。 [跨窗口验证](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/native-cross-window-guard.json>)
 
-用已解包的 `2.0.0-alpha.2` Web 生产资源运行实际资料库和数据中心，核对了原运行清单中的 `server.js` 和 `BUILD_ID` 哈希。旧界面导出的 2.1 ZIP 可恢复母版和自定义稿。选取候选 2.2 ZIP 时界面拒绝读入，点「查看无效原因」会看到版本提示，恢复控件不可用。新版隔离库中的历史在旧版恢复后仍存在。直接打开已腾空的旧库时，旧界面显示空资料库。迁移确认和降级说明应交代这一行为。本次验证覆盖随安装包交付的 Web 资源，原生 Electron 安装、运行和实际配置文件迁移仍待验收。 [旧版界面验证](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/alpha2-rollback-ui-proof.json>)
+用已解包的 `2.0.0-alpha.2` Web 生产资源运行实际资料库和数据中心，核对了原运行清单中的 `server.js` 和 `BUILD_ID` 哈希。旧界面导出的 2.1 ZIP 可恢复母版和自定义稿。选取候选 2.2 ZIP 时，点「查看无效原因」会看到版本提示。直接打开已腾空的旧库时，旧界面显示空资料库。迁移确认和降级说明应交代这一行为。 [旧版界面验证](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/alpha2-rollback-ui-proof.json>)
+
+Electron 44.8.0 的开发壳使用现有桌面启动源码和随 alpha.2 交付的 Web/API 资源，关闭在线更新并指定临时资料目录。15 项检查覆盖四次启动、真实 Chromium 持久化分区、跨窗口锁及释放、准备后重启、真实编辑使旧计划失效、切换事务中止、切换后重启、旧界面拒收 2.2、旧界面恢复 2.1 和恢复后再重启。旧版恢复 2.1 后，母版、定向稿及自定义稿均可打开，新版隔离库保留三个历史版本和一条本地组装草稿。部署和安装器验收仍需在正式功能候选上执行。 [桌面切换核验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/electron-rollback/desktop-history-rollback.json>) · [旧版实际恢复](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/electron-rollback/desktop-rollback-restored.yaml>)
+
+在同一试验资料上，候选原型继续修改纸型并保存第四个历史版本，导出保留最新稿的 2.1 兼容包和经候选 Schema、依赖与哈希核验的 2.2 整库包。旧桌面从 2.1 包恢复后下载了 Letter PDF，独立提取工具核对了纸型和切换前补写的正文。新版资料库仍有四个历史版本和一条本机组装草稿。Windows 上使用 171 字符的试验资料路径时复现了 IndexedDB 后端存储打开错误，76 字符的临时路径实测可写，本轮正向试验使用较短的路径。 [最新稿回退及完整历史备份](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/electron-rollback/desktop-current-compatible-export.json>) · [实际 PDF 核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/electron-rollback/desktop-compatible-pdf-proof.json>) · [长路径复现](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-named-history/2026-12-03/electron-rollback/native-data-entry-long.json>)
 
 1. 使用虚构母版、定向稿和自定义稿在桌面及触控视口命名、比较、恢复，再找回恢复前的稿件。检查键盘焦点、不同纸型、超长续页、已隐藏内容、实际 PDF 文本和恢复后的继续编辑。
 2. 用两个窗口验证同时恢复、旧标签页写入、相同 revision 与时间、历史版本被删和保存中断。校验记录归属、修订、来源和投递关联，验证故障后无部分写入。
