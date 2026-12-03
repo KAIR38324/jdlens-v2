@@ -622,6 +622,37 @@ test("style comparison measures Letter and A4 pages, locates page starts and res
   await writeFile(info.outputPath("style-page-comparison.json"), JSON.stringify({ baseline: { paper: "A4", pages: baselinePages }, trial: { paper: "Letter", pages: candidatePages }, located }, null, 2));
 });
 
+test("an offscreen contact link does not block changing paper size and exporting", async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const master = mixedMaster(true);
+  const address = "https://example.invalid/portfolio/research";
+  master.content.basics.links = [{ label: "主页", url: address }];
+  master.presentation.templateId = "arch-blueprint";
+  master.presentation.appearance = { density: "standard", fontSize: 14, margin: 16 };
+  await seedMaster(page, master);
+  await page.goto(`/app/resumes/${master.meta.id}/preview`);
+
+  const scroller = page.getByRole("region", { name: "预览滚动区" });
+  const sheets = scroller.locator(".pp-sheets .resume-page");
+  await expect.poll(() => sheets.count()).toBeGreaterThan(2);
+  await scroller.evaluate(node => { node.scrollTop = node.scrollHeight; });
+  await expect.poll(() => sheets.first().evaluate(node => node.getBoundingClientRect().bottom)).toBeLessThan(0);
+  expect(await sheets.first().locator("wbr").evaluateAll(breaks => breaks.some(node => {
+    const { width, height, bottom } = node.getBoundingClientRect();
+    return width === 0 && height === 0 && bottom === 0;
+  }))).toBe(true);
+
+  await page.getByRole("combobox", { name: "纸张", exact: true }).selectOption("Letter");
+  await expect(sheets.first()).toHaveAttribute("data-paper", "Letter");
+  await expect.poll(() => sheets.first().evaluate(node => node.getBoundingClientRect().bottom)).toBeLessThan(0);
+  await expect(page.getByRole("button", { name: "导出 PDF", exact: true })).toBeEnabled();
+  const bytes = await exportPdf(page, info, "offscreen-contact-letter");
+  const text = pdfText(bytes).replaceAll("\n", "");
+  expect(text).toContain(address);
+  expect(text).toContain("Atlas Company 12");
+  expect(bytes.toString("latin1")).toContain("/MediaBox [0 0 612 792]");
+});
+
 test("proof locates the blocking entry on a later page and reads the actual downloaded PDF", async ({ page }, info) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1440, height: 900 });

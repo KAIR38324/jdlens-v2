@@ -565,7 +565,9 @@ export function PaginatedPaper({
         let maxRight = sheet.getBoundingClientRect().right + 1;
         let bottomElement: Element | null = null;
         let rightElement: Element | null = null;
-        inner.querySelectorAll("*").forEach((el) => {
+        // Soft URL breaks can report a zero box at the viewport origin. They
+        // have no painted content, even when the containing sheet is offscreen.
+        inner.querySelectorAll(":not(wbr)").forEach((el) => {
           const { bottom, right } = el.getBoundingClientRect();
           if (bottom > maxBottom) {
             maxBottom = bottom;
