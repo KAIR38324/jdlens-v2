@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.jdlens.local/local/resume-history/2.2/ResumeHistoryBackupPackage.schema.json",
+  "title": "ResumeHistoryBackupPackage",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "2.2.0"
+    },
+    "appVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "entities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "resumes": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.jdlens.local/v2/Resume.schema.json"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "resumeVariants": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.jdlens.local/v2/ResumeVariant.schema.json"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "jds": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.jdlens.local/v2/JD.schema.json"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "applications": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.jdlens.local/v2/Application.schema.json"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "applicationEvents": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.jdlens.local/v2/ApplicationEvent.schema.json"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.jdlens.local/v2/Question.schema.json"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "selfIntroDrafts": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.jdlens.local/v2/SelfIntroDraft.schema.json"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "mockInterviewSessions": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.jdlens.local/v2/MockInterviewSession.schema.json"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "activities": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.jdlens.local/v2/Activity.schema.json"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "viewConfigs": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.jdlens.local/v2/ViewConfig.schema.json"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "customResumes": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.jdlens.local/v2/CustomResume.schema.json"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "resumeVersions": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.jdlens.local/local/resume-history/2.2/ResumeVersion.schema.json"
+          }
+        }
+      },
+      "required": [
+        "resumes",
+        "resumeVariants",
+        "jds",
+        "applications",
+        "applicationEvents",
+        "questions",
+        "selfIntroDrafts",
+        "mockInterviewSessions",
+        "activities",
+        "viewConfigs",
+        "customResumes",
+        "resumeVersions"
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "resumes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fileSha256.resumes": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "resumeVariants": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fileSha256.resumeVariants": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "jds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fileSha256.jds": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "applications": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fileSha256.applications": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "applicationEvents": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fileSha256.applicationEvents": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "questions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fileSha256.questions": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "selfIntroDrafts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fileSha256.selfIntroDrafts": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "mockInterviewSessions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fileSha256.mockInterviewSessions": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "activities": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fileSha256.activities": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "viewConfigs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fileSha256.viewConfigs": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "customResumes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fileSha256.customResumes": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "resumeVersions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fileSha256.resumeVersions": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "resumes",
+        "fileSha256.resumes",
+        "resumeVariants",
+        "fileSha256.resumeVariants",
+        "jds",
+        "fileSha256.jds",
+        "applications",
+        "fileSha256.applications",
+        "applicationEvents",
+        "fileSha256.applicationEvents",
+        "questions",
+        "fileSha256.questions",
+        "selfIntroDrafts",
+        "fileSha256.selfIntroDrafts",
+        "mockInterviewSessions",
+        "fileSha256.mockInterviewSessions",
+        "activities",
+        "fileSha256.activities",
+        "viewConfigs",
+        "fileSha256.viewConfigs",
+        "customResumes",
+        "fileSha256.customResumes",
+        "resumeVersions",
+        "fileSha256.resumeVersions"
+      ]
+    },
+    "dependencyCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        }
+      },
+      "required": [
+        "valid",
+        "issues"
+      ]
+    },
+    "checksum": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "exclusions": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "apiKeys",
+          "originalFiles",
+          "caches",
+          "temporaryAiResponses",
+          "runtimeLogs"
+        ]
+      },
+      "minItems": 5,
+      "maxItems": 5,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "appVersion",
+    "exportedAt",
+    "source",
+    "entities",
+    "counts",
+    "dependencyCheck",
+    "checksum",
+    "exclusions"
+  ]
+}

@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import openapiTS, { astToString } from "openapi-typescript";
 import { compile } from "json-schema-to-typescript";
 import { CONTRACTS_ROOT, OUT_DIR, PACKAGE_ROOT, loadGenerationSources, sha256, snapshot } from "./generation-sources.mjs";
-import { generateStandaloneValidators, generateLocalImportValidators } from "./standalone-validators.mjs";
+import { generateStandaloneValidators, generateLocalHistoryValidators, generateLocalImportValidators } from "./standalone-validators.mjs";
 
 const ABSOLUTE_BASE = "https://schemas.jdlens.local/v2/";
 const banner = (version) => "/**\n * AUTO-GENERATED from @jdlens/contracts v" + version + " (frozen).\n * Do not edit by hand; run " + String.fromCharCode(96) + "pnpm --filter @jdlens/contract-client run generate" + String.fromCharCode(96) + ".\n */\n\n";
@@ -48,26 +48,36 @@ async function generateVersion({ version, entry, schemas, prefix }, schemaDirect
   } finally { fs.rmSync(temporary, { recursive: true, force: true }); }
 }
 
+async function generateLocalExtension({ directory, base, extension, schemaBase, decision, generateValidators }) {
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'jdlens-local-contract-gen-'));
+  const localOutput = path.join(OUT_DIR, directory);
+  fs.mkdirSync(path.join(localOutput, 'schemas'), { recursive: true });
+  const localBanner = `/** AUTO-GENERATED from approved ${decision}. Do not edit. */\n\n`;
+  try {
+    for (const { schema } of [...base, ...extension]) fs.writeFileSync(path.join(temporary, schema.title + '.schema.json'), JSON.stringify(schema).split(ABSOLUTE_BASE).join('./').split(schemaBase).join('./'));
+    for (const { schema } of extension) {
+      const staged = JSON.parse(fs.readFileSync(path.join(temporary, schema.title + '.schema.json'), 'utf8'));
+      fs.writeFileSync(path.join(localOutput, 'schemas', schema.title + '.ts'), localBanner + await compile(staged, schema.title, { bannerComment: '', cwd: temporary }));
+    }
+    fs.writeFileSync(path.join(localOutput, 'schemas/index.ts'), localBanner + extension.map(({ schema }) => `export type { ${schema.title} } from './${schema.title}.js';`).join('\n') + '\n');
+    generateValidators(localOutput, base, extension, localBanner);
+  } finally { fs.rmSync(temporary, { recursive: true, force: true }); }
+}
+
 async function main() {
-  const { registry, versions, markdown, sources, producers } = loadGenerationSources();
+  const { registry, versions, markdown, resumeHistory, sources, producers } = loadGenerationSources();
   // The recursive replacement is restricted to this package's generated directory.
   if (path.basename(OUT_DIR) !== "generated" || fs.realpathSync(path.dirname(OUT_DIR)) !== fs.realpathSync(path.join(PACKAGE_ROOT, "src")) || (fs.existsSync(OUT_DIR) && fs.lstatSync(OUT_DIR).isSymbolicLink())) throw new Error("unsafe generated output directory");
   fs.rmSync(OUT_DIR, { recursive: true, force: true });
   for (const version of versions) await generateVersion(version, versions.map(({ entry }) => entry.schemaDirectory));
-  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'jdlens-markdown-gen-'));
-  const localOutput = path.join(OUT_DIR, 'markdown');
-  fs.mkdirSync(path.join(localOutput, 'schemas'), { recursive: true });
-  const localBanner = '/** AUTO-GENERATED from approved CCR-14 local Markdown contract. Do not edit. */\n\n';
-  try {
-    const legacy = versions.find(({ version }) => version === '2.0.0').schemas;
-    for (const { schema } of [...legacy, ...markdown]) fs.writeFileSync(path.join(temporary, schema.title + '.schema.json'), JSON.stringify(schema).split(ABSOLUTE_BASE).join('./').split('https://schemas.jdlens.local/extensions/markdown-import/v1/').join('./'));
-    for (const { schema } of markdown) {
-      const staged = JSON.parse(fs.readFileSync(path.join(temporary, schema.title + '.schema.json'), 'utf8'));
-      fs.writeFileSync(path.join(localOutput, 'schemas', schema.title + '.ts'), localBanner + await compile(staged, schema.title, { bannerComment: '', cwd: temporary }));
-    }
-    fs.writeFileSync(path.join(localOutput, 'schemas/index.ts'), localBanner + markdown.map(({ schema }) => `export type { ${schema.title} } from './${schema.title}.js';`).join('\n') + '\n');
-    generateLocalImportValidators(localOutput, legacy, markdown, localBanner);
-  } finally { fs.rmSync(temporary, { recursive: true, force: true }); }
+  await generateLocalExtension({
+    directory: 'markdown', base: versions.find(({ version }) => version === '2.0.0').schemas, extension: markdown,
+    schemaBase: 'https://schemas.jdlens.local/extensions/markdown-import/v1/', decision: 'CCR-14 local Markdown contract', generateValidators: generateLocalImportValidators,
+  });
+  await generateLocalExtension({
+    directory: 'resume-history', base: versions.find(({ version }) => version === '2.1.0').schemas, extension: resumeHistory,
+    schemaBase: 'https://schemas.jdlens.local/local/resume-history/2.2/', decision: 'CCR-15 local resume history contract', generateValidators: generateLocalHistoryValidators,
+  });
   fs.writeFileSync(path.join(OUT_DIR, "version-registry.json"), JSON.stringify({ current: registry.current, legacy: registry.legacy, operationVersions: registry.operationVersions }, null, 2) + "\n");
   const outputs = Object.fromEntries([...snapshot()].map(([name, bytes]) => [name, crypto.createHash("sha256").update(bytes).digest("hex")]));
   fs.writeFileSync(path.join(OUT_DIR, "GENERATION-META.json"), JSON.stringify({ format: "jdlens-client-generation/v1", versions: versions.map(({ version }) => version), sources, producers, outputs }, null, 2) + "\n");

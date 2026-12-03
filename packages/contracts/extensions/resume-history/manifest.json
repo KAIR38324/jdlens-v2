@@ -1,0 +1,10 @@
+{
+  "version": "2.2.0",
+  "scope": "local resume history and full library backups",
+  "decision": "CCR-15",
+  "approvedCandidateSha256": "851ad66397ed67b0af8315789060ffc6831c4c580947bbda6d0da2c603232507",
+  "files": {
+    "ResumeHistoryBackupPackage.schema.json": "47645a619b53564017e310ea834dca2d05eb6a30cefd71333a04f2898d16958b",
+    "ResumeVersion.schema.json": "055c6f55552c83b957cd85cc061f7f50a3580255a879c495ee52a496eb822808"
+  }
+}

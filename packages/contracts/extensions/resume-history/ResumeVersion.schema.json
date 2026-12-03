@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.jdlens.local/local/resume-history/2.2/ResumeVersion.schema.json",
+  "title": "ResumeVersion",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "meta",
+    "owner",
+    "kind",
+    "capturedRevision",
+    "snapshotSchemaVersion",
+    "snapshot"
+  ],
+  "properties": {
+    "meta": {
+      "allOf": [
+        {
+          "$ref": "https://schemas.jdlens.local/v2/EntityMeta.schema.json"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schemaVersion": {
+              "const": "2.2.0"
+            },
+            "revision": {
+              "const": 1
+            },
+            "archivedAt": {
+              "type": "null"
+            }
+          }
+        }
+      ]
+    },
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "collection",
+        "id"
+      ],
+      "properties": {
+        "collection": {
+          "enum": [
+            "resumes",
+            "resumeVariants",
+            "customResumes"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+        }
+      }
+    },
+    "kind": {
+      "enum": [
+        "named",
+        "before-restore"
+      ]
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "\\S"
+    },
+    "capturedRevision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "snapshotSchemaVersion": {
+      "enum": [
+        "2.0.0",
+        "2.1.0"
+      ]
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "content",
+        "presentation"
+      ],
+      "properties": {
+        "content": {
+          "$ref": "https://schemas.jdlens.local/v2/ResumeContent.schema.json"
+        },
+        "presentation": {
+          "$ref": "https://schemas.jdlens.local/v2/ResumePresentation.schema.json"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "named"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "label": true
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "else": {
+        "properties": {
+          "label": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "owner": {
+            "type": "object",
+            "properties": {
+              "collection": {
+                "const": "customResumes"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "snapshotSchemaVersion": {
+            "const": "2.1.0"
+          }
+        }
+      }
+    }
+  ]
+}

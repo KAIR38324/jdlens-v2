@@ -70,3 +70,8 @@ export function generateLocalImportValidators(output, legacy, extension, banner)
   writeModule(output, 'validators', values, ['MarkdownParseResult', 'ResumeImportTask'], banner);
   writeModule(output, 'relaxed-ResumeImportTask', values.map(relaxDraftSchema), ['ResumeImportTask'], banner);
 }
+
+export function generateLocalHistoryValidators(output, current, extension, banner) {
+  const values = [...current, ...extension].map(({ schema }) => schema);
+  writeModule(output, 'validators', values, extension.map(({ schema }) => schema.title), banner);
+}

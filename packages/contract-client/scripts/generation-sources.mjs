@@ -61,7 +61,22 @@ export function loadGenerationSources() {
     sources[source] = hash;
   }
   const markdown = ['MarkdownParseResult', 'ResumeImportTask'].map(title => ({ name: extensionRoot + title + '.schema.json', schema: readJson(path.join(CONTRACTS_ROOT, extensionRoot + title + '.schema.json')) }));
-  return { registry, versions, markdown, producers, sources: Object.fromEntries(Object.entries(sources).sort(([a], [b]) => a.localeCompare(b))) };
+  const historyRoot = 'extensions/resume-history/';
+  const historyManifest = historyRoot + 'manifest.json';
+  const history = readJson(path.join(CONTRACTS_ROOT, historyManifest));
+  const names = ['ResumeHistoryBackupPackage', 'ResumeVersion'];
+  if (history.version !== '2.2.0' || history.decision !== 'CCR-15') throw new Error('unsupported local history version');
+  same(Object.keys(history.files).sort(), names.map((title) => title + '.schema.json'), 'local history source set');
+  sources[historyManifest] = sha256(path.join(CONTRACTS_ROOT, historyManifest));
+  const resumeHistory = names.map((title) => {
+    const file = title + '.schema.json';
+    const name = historyRoot + file;
+    const hash = sha256(path.join(CONTRACTS_ROOT, name));
+    if (hash !== history.files[file]) throw new Error('local history source drift: ' + name);
+    sources[name] = hash;
+    return { name, schema: readJson(path.join(CONTRACTS_ROOT, name)) };
+  });
+  return { registry, versions, markdown, resumeHistory, producers, sources: Object.fromEntries(Object.entries(sources).sort(([a], [b]) => a.localeCompare(b))) };
 }
 
 export function expectedOutputs(versions) {
@@ -70,7 +85,7 @@ export function expectedOutputs(versions) {
     `${prefix}validators.js`, `${prefix}validators.d.ts`,
     ...(prefix === "" ? ["relaxed-WizardDraft.js", "relaxed-WizardDraft.d.ts", "relaxed-ImportTask.js", "relaxed-ImportTask.d.ts"] : []),
     ...schemas.map(({ schema }) => `${prefix}schemas/${schema.title}.ts`),
-  ])].sort();
+  ]), 'resume-history/schemas/ResumeHistoryBackupPackage.ts', 'resume-history/schemas/ResumeVersion.ts', 'resume-history/schemas/index.ts', 'resume-history/validators.js', 'resume-history/validators.d.ts'].sort();
 }
 
 export function snapshot(dir = OUT_DIR) {

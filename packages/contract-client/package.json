@@ -6,6 +6,7 @@
   "license": "MIT",
   "exports": {
     "./markdown": "./src/markdown.ts",
+    "./resume-history": "./src/resume-history.ts",
     "./validation": "./src/validator.ts",
     ".": "./src/index.ts",
     "./generated": "./src/generated/schemas/index.ts",
