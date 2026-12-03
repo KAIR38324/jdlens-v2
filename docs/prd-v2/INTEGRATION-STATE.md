@@ -104,6 +104,12 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 手工分页已形成决策请求。隔离探针实测了多个双栏组直接复用分页输入时会出现覆盖，并验证按计划页各自分页再拼接的模型。A4、Letter 各有 20 个合成条目全部输出，提前溢出的内容留在所属计划页的续页。手工移动栏目、分页点及储存结构待产品裁决和正式契约评审。 [手工排版决策请求](RESUME-MANUAL-LAYOUT-DECISION-REQUEST.md)
 
+**简历网址检查与 PDF 跳转已在本地主线验收。** `94ed200` 在基本信息提供「打开链接」，键盘可进入独立标签页。编辑保存后刷新，独立预览下载的 PDF 使用新网址。正式填写在链接字段内的 HTTP 和 HTTPS 网址，每一行都能跳转到完整目的地。旧稿中带账号的地址和仅出现在标签里的网址按文字输出。模拟 Windows 桌面桥接时，编辑器按外链规则展示 HTTPS 打开入口，HTTP 地址可在下载的 PDF 中打开。 [原构建复现](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-links/2026-12-03/baseline-browser.log>) · [最终操作复测](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-links/2026-12-03/targeted-browser.log>)
+
+整仓 `pnpm run check` 通过，含 Web 789 项。最终生产构建通过 4 项定向和 63 项 Chromium 回归，其中 30 份派生稿遍历 15 款的 A4 和 Letter 下载。4 份定向下载由 PyMuPDF 和 Poppler 独立核对 32 处点击区域，两份长链接样稿和画面测量的最大偏差小于 0.01 pt。4 份均通过实际 API-03 的 multipart 导入。冻结契约树为 `6ab133c8cdc3d18eb0d104d7c668d33140abcfbe`。 [整仓检查](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-links/2026-12-03/delivery-root.log>) · [浏览器回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-links/2026-12-03/browser-regression.log>) · [实际文件核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-links/2026-12-03/verified-downloads.json>) · [重新导入](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-links/2026-12-03/verified-api03.log>)
+
+局部文字格式已补充首批范围。两版冻结校验器都能读取含普通星号和方括号的旧正文，也都会拒绝将摘要或单条要点写成格式对象。摘要和工作、项目要点的粗体、带显示文字的链接和列表继续按产品裁决及正式契约评审推进。 [局部格式决策请求](RESUME-EDITOR-DECISION-REQUEST.md#局部文字格式的首批范围待裁决)
+
 22 项中 17 项通过、3 项部分通过、1 项进入契约评审、1 项待产品裁决。六项最高优先级流程均通过，完整对齐目标继续进行。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
