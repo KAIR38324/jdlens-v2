@@ -50,7 +50,13 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 **12 月 3 日已恢复编辑体验对齐目标。** 第一批源码 `83f512e` 已在本地主线。1440 像素视口 A4 默认纸面从 485 像素增至 624 像素，工作台导航可展开。纸面与目录、表单按原条目 ID 联动，续页同名经历、键盘目录和文本选取均通过实测。320 与 390 像素首屏可达编辑、预览、结构检查和导出，手机改完可回原纸面位置，下载 PDF 含新内容。模板试穿与整张纸分区显示，可按栏数、用途及 ATS 风险筛选，试穿和取消零写入。
 
-整仓 `pnpm run check` 通过，Web 776 项。当前工作台改动的 Chromium 定向 7 项通过，覆盖 22 款试穿、白底与陶土在桌面及手机的整页显示、定位、触摸下载与键盘焦点返回。首轮浏览器的默认服务启动未监听 IPv4，本机显式监听环回后重跑。接下来继续手机试穿展开、校样定位、实际 PDF 文本和编辑器内下载。 [22 项验收清单](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-gap-checklist.md>) · [本轮浏览器证据](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-first-slice/2026-12-03/design/browser.log>)
+第一批的 Chromium 定向 7 项通过，覆盖 22 款试穿、白底与陶土在桌面及手机的整页显示、定位、触摸下载与键盘焦点返回。 [22 项验收清单](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-gap-checklist.md>) · [第一批浏览器证据](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-first-slice/2026-12-03/design/browser.log>)
+
+**六项高优先体验已在本地主线验证。** `fe18a7c` 补齐手机整页展开、校样定位和编辑器内下载。校样中的分页警告跟到条目的实际页码，包括栏目标题与条目分开的情况。首项阻断可直接打开校样，修正后可在原编辑器下载。校样按实际 PDF 文件中的操作顺序读取文字。白底与陶土的混排样例将英文名完整保留在一行。栏目排序反馈包含新位置，工具栏可撤销。
+
+主线实现的 `pnpm run check` 通过，Web 776 项。Chromium 验证覆盖编辑工作台 18 项、自定义简历即时下载 1 项和结构操作 5 项，并复测快速下载时自动密度从标准转为舒展，文件名、正文、母版来源及导出记录均完整。Letter 的校样与下载文件逐字一致，A4 及两款作品集的矢量 PDF 同批复测。 [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-first-slice/2026-12-03/delivery/root-check.log>) · [结构回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-first-slice/2026-12-03/delivery/verified-rs2-browser.log>) · [定制稿即时下载](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-first-slice/2026-12-03/delivery/derived-export-verified.log>)
+
+全量体验对齐目标保持进行中。下一步为条目内编辑、排序反馈和视觉状态的细化。命名历史、逐条显隐、局部格式、手工分页和可携带文件的持久化边界见[决策请求](RESUME-EDITOR-DECISION-REQUEST.md)。
 
 ## 已验证来源与证据
 
@@ -107,7 +113,7 @@ origin为私有GitHub jdlens-v2；本轮未推送私有源仓，云端资源未�
 - [PDF时延与碎字](PDF-AI-IMPORT-LOCAL-REVIEW-2026-10-24.md)、[引用修复](API04-EVIDENCE-REPAIR-LOCAL-REVIEW.md)：已合入；此前实际PDF成功15.126秒及连续25.887/23.047秒仅代表当次，不保证每次成功。
 - [扩展交接](DESKTOP-EXTENSION-ONBOARDING-REVIEW.md)、[离线逐步图文演示](../desktop/LOCAL-DEMO-GUIDE.md)已完成；桌面演示89配图步骤及ZIP保留。AI演示预设响应已明确标注；关键视频按用户选择以后补。
 
-真实干净VM/完整原生CU/读屏与物理打印/完整应用在线升级安装/全国网络等仍按各报告NOT RUN；不冒充稳定版或全平台验收。当前无待自动执行的新功能阶段。
+真实干净 VM、完整原生 CU、读屏与物理打印、完整应用在线升级安装及全国网络等仍按各报告登记。编辑体验对齐按上文目标继续执行。
 
 ## 完整历史归档
 
