@@ -110,7 +110,11 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 局部文字格式已补充首批范围。两版冻结校验器都能读取含普通星号和方括号的旧正文，也都会拒绝将摘要或单条要点写成格式对象。摘要和工作、项目要点的粗体、带显示文字的链接和列表继续按产品裁决及正式契约评审推进。 [局部格式决策请求](RESUME-EDITOR-DECISION-REQUEST.md#局部文字格式的首批范围待裁决)
 
-22 项中 17 项通过、3 项部分通过、1 项进入契约评审、1 项待产品裁决。六项最高优先级流程均通过，完整对齐目标继续进行。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
+**简历日期写法已在本地主线验收。** `ccb2b37` 在「样式 → 日期写法」提供模板默认、数字、中文年月及英文日期。已有具体日期时，三种明确写法都可呈现到日。桌面预览可试穿、取消、应用、撤销及重做。390 px 触控模拟下，定制稿的双语纸面两栏统一使用所选写法。恢复的旧稿可显示原先的年份，清除月份时按仅年份保存。 [桌面试穿](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-date-format/2026-12-03/targeted-browser/editor-date-format-trials--c0ad3-o-reload-proof-and-download-chromium/date-style-desktop.png>) · [旧稿编辑及手机试穿](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-date-format/2026-12-03/targeted-browser.log>)
+
+整仓 `pnpm run check` 通过，含 Web 791 项。最终生产构建通过 3 项日期定向、39 项浏览器回归和 1 项校招向导。新版恢复由旧版 Web 编辑并重新导出的备份后，能读到具体年月日及已选写法。在该样稿上，22 款分别试穿 A4 和 Letter，44 次测量的日期文字均在纸页内。独立工具核对了中文 A4、手机定制稿 Letter 和旧版往返后从独立预览下载的 A4。冻结契约树为 `6ab133c8cdc3d18eb0d104d7c668d33140abcfbe`。 [整仓检查](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-date-format/2026-12-03/root-check-final.log>) · [浏览器回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-date-format/2026-12-03/browser-regression.log>) · [向导回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-date-format/2026-12-03/wizard-browser.log>) · [旧版备份往返](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-date-format/2026-12-03/date-legacy-backup-proof.json>) · [44 次纸面测量](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-date-format/2026-12-03/date-template-matrix.json>) · [实际 PDF 核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-date-format/2026-12-03/verified-date-pdf.json>)
+
+22 项中 17 项通过、4 项部分通过、1 项进入契约评审。六项最高优先级流程均通过。局部格式中的日期写法已交付，正文的粗体、带显示文字的链接及列表仍待产品裁决和契约评审。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
 
