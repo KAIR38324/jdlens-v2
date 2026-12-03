@@ -46,6 +46,11 @@ export class CommandStack<T extends EditorDocument = Resume> {
     return this.future[0]?.label;
   }
 
+  getCommandState(id: string): "applied" | "undone" | undefined {
+    if (this.past.some(command => command.id === id)) return "applied";
+    return this.future.some(command => command.id === id) ? "undone" : undefined;
+  }
+
   execute(resume: T, command: EditorCommand<T>): T {
     const next = structuredClone(command.apply(structuredClone(resume)));
     this.past.push(command);

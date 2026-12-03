@@ -74,6 +74,29 @@ describe("CommandStack", () => {
     expect(state.name).toBe("B");
   });
 
+  it("reports a command's own position until it is discarded, evicted, or cleared", () => {
+    const stack = new CommandStack(1);
+    const first = createFieldUpdateCommand("/name", "A");
+    const second = createFieldUpdateCommand("/name", "B");
+    const third = createFieldUpdateCommand("/name", "C");
+
+    let state = stack.execute(makeResume(), first);
+    expect(stack.getCommandState(first.id)).toBe("applied");
+    state = stack.undo(state).resume;
+    expect(stack.getCommandState(first.id)).toBe("undone");
+    state = stack.redo(state).resume;
+    expect(stack.getCommandState(first.id)).toBe("applied");
+    state = stack.undo(state).resume;
+    state = stack.execute(state, second);
+    expect(stack.getCommandState(first.id)).toBeUndefined();
+    expect(stack.getCommandState(second.id)).toBe("applied");
+
+    stack.execute(state, third);
+    expect(stack.getCommandState(second.id)).toBeUndefined();
+    stack.clear();
+    expect(stack.getCommandState(third.id)).toBeUndefined();
+  });
+
   it("undo/redo on empty stack is a no-op", () => {
     const stack = new CommandStack();
     const state = makeResume();

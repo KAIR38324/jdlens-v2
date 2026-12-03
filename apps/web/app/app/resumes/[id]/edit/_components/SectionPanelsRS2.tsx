@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import type { ResumeAssetData } from "../../../_lib/resume-asset";
 
 import type { LayoutIssue } from "@jdlens/contract-client/generated";
@@ -12,13 +13,15 @@ import { DraftField } from "./DraftField";
 import type { EditorActions } from "./EntryListEditor";
 import { EntryListEditorRS2 } from "./EntryListEditorRS2";
 import { EntryOrderGrip, EntryOrderMenu, EntryOrderStatus, useEntryOrdering } from "./EntryOrdering";
+import { useEntryChanges, type EntryListControls, type GetCommandState } from "./useEntryChanges";
 
 const SECTION_DND_TYPE = "application/x-jdlens-section";
 type FocusEntry = (sectionId: string, itemId: string, trigger: HTMLElement) => void;
 
-interface SectionPanelsRS2Props {
+export interface SectionPanelsRS2Props {
   draft: ResumeAssetData;
   actions: EditorActions;
+  getCommandState: GetCommandState;
   collapsedSectionIds: ReadonlySet<string>;
   onToggleCollapsed: (sectionId: string) => void;
   collapsedEntries: ReadonlySet<string>;
@@ -27,12 +30,14 @@ interface SectionPanelsRS2Props {
   issueForSection: (sectionId: string) => LayoutIssue | undefined;
   focusedLocation: ResumeLocation | undefined;
   onFocusEntry: FocusEntry;
+  onSelectEntry: (location: ResumeLocation) => void;
 }
 
 /** Editing cards for the RS2 workbench. UI collapse never changes the resume. */
 export function SectionPanelsRS2({
   draft,
   actions,
+  getCommandState,
   collapsedSectionIds,
   onToggleCollapsed,
   collapsedEntries,
@@ -41,8 +46,10 @@ export function SectionPanelsRS2({
   issueForSection,
   focusedLocation,
   onFocusEntry,
+  onSelectEntry,
 }: SectionPanelsRS2Props) {
   const sections = resolveEditorSections(draft);
+  const controlsFor = useEntryChanges({ content: draft.content, actions, getCommandState, onFocusEntry, onSelectEntry });
   const hidden = new Set(draft.presentation.hiddenSections);
   const move = (from: number, to: number) => {
     if (from < 0 || from >= sections.length || from === to || to < 0 || to >= sections.length) return;
@@ -59,6 +66,10 @@ export function SectionPanelsRS2({
         const isCurrent = selection?.sectionId === section.id;
         const selectedItemId = isCurrent ? selection.itemId : undefined;
         const issue = issueForSection(section.id);
+        const sectionKey = section.id as EntryArrayKey;
+        const builtIn = section.builtIn ? SECTION_META[sectionKey] : undefined;
+        const customIndex = section.custom ? (draft.content.customSections ?? []).findIndex(item => item.sectionId === section.id) : -1;
+        const customPath = `/content/customSections/${customIndex}/items`;
         if (isHidden) {
           return (
             <section id={`editor-section-${section.id}`} key={section.id} data-editor-section={section.id} data-editor-current={isCurrent || undefined} className="rs2-restore-strip" aria-label={`${section.title} 已隐藏`} tabIndex={-1} hidden={parked}>
@@ -134,20 +145,29 @@ export function SectionPanelsRS2({
               </div>
             </header>
             {!isCollapsed ? <div className="rs2-editor-card__body">
-              {section.builtIn ? <EntryListEditorRS2
-                sectionKey={section.id as EntryArrayKey}
-                heading={SECTION_META[section.id as EntryArrayKey].title}
-                titleLabel={SECTION_META[section.id as EntryArrayKey].titleLabel}
-                {...(SECTION_META[section.id as EntryArrayKey].subtitleLabel ? { subtitleLabel: SECTION_META[section.id as EntryArrayKey].subtitleLabel } : {})}
-                showDates={SECTION_META[section.id as EntryArrayKey].showDates}
-                entries={draft.content[section.id as EntryArrayKey] ?? []}
+              {builtIn ? <EntryListEditorRS2
+                sectionKey={sectionKey}
+                heading={builtIn.title}
+                titleLabel={builtIn.titleLabel}
+                {...(builtIn.subtitleLabel ? { subtitleLabel: builtIn.subtitleLabel } : {})}
+                showDates={builtIn.showDates}
+                entries={draft.content[sectionKey] ?? []}
                 actions={actions}
+                entryControls={controlsFor(section.id, sectionKey, `/content/${sectionKey}`, draft.content[sectionKey])}
                 collapsedEntries={collapsedEntries}
                 onToggleEntry={onToggleEntry}
                 selectedItemId={selectedItemId}
                 focusedItemId={focusedItemId}
                 onFocusEntry={onFocusEntry}
-              /> : section.custom ? <CustomSectionEditor section={section.custom} customIndex={(draft.content.customSections ?? []).findIndex((item) => item.sectionId === section.id)} actions={actions} selectedItemId={selectedItemId} focusedItemId={focusedItemId} onFocusEntry={onFocusEntry} /> : null}
+              /> : section.custom ? <CustomSectionEditor
+                section={section.custom}
+                customIndex={customIndex}
+                actions={actions}
+                entryControls={controlsFor(section.id, "custom", customPath, section.custom.items)}
+                selectedItemId={selectedItemId}
+                focusedItemId={focusedItemId}
+                onFocusEntry={onFocusEntry}
+              /> : null}
             </div> : null}
           </section>
         );
@@ -157,10 +177,11 @@ export function SectionPanelsRS2({
   );
 }
 
-function CustomSectionEditor({ section, customIndex, actions, selectedItemId, focusedItemId, onFocusEntry }: {
+function CustomSectionEditor({ section, customIndex, actions, entryControls, selectedItemId, focusedItemId, onFocusEntry }: {
   section: CustomSection;
   customIndex: number;
   actions: EditorActions;
+  entryControls: EntryListControls;
   selectedItemId: string | undefined;
   focusedItemId: string | undefined;
   onFocusEntry: FocusEntry;
@@ -190,31 +211,46 @@ function CustomSectionEditor({ section, customIndex, actions, selectedItemId, fo
           return { ...item, title, bullets: bullets.filter(line => line.trim()) };
         };
         return (
-          <div key={item.itemId} className="rs2-entry" data-editor-entry={item.itemId} data-editor-current={selectedItemId === item.itemId || undefined} data-entry-focused={focused || undefined} hidden={!!focusedItemId && !focused} {...ordering.rowProps(item.itemId)}>
-            <div className="mb-3 flex items-center justify-between gap-2" hidden={focused}>
-              <div className="flex min-w-0 items-center gap-2">
-                <EntryOrderGrip ordering={ordering} index={index} items={section.items} label={`拖拽或使用 Alt 加方向键调整自定义条目 ${index + 1} 顺序`} />
-                <span className="rs2-entry-position">{index + 1} / {section.items.length}</span>
-                <span className="truncate text-sm text-ink-soft">{item.title || "未命名条目"}</span>
+          <Fragment key={item.itemId}>
+            {!focusedItemId ? entryControls.recoveryAt(index) : null}
+            <div className="rs2-entry" data-editor-entry={item.itemId} data-editor-current={selectedItemId === item.itemId || undefined} data-entry-focused={focused || undefined} hidden={!!focusedItemId && !focused} {...ordering.rowProps(item.itemId)}>
+              <div className="mb-3 flex items-center justify-between gap-2" hidden={focused}>
+                <div className="flex min-w-0 items-center gap-2">
+                  <EntryOrderGrip ordering={ordering} index={index} items={section.items} label={`拖拽或使用 Alt 加方向键调整自定义条目 ${index + 1} 顺序`} />
+                  <span className="rs2-entry-position">{index + 1} / {section.items.length}</span>
+                  <span className="truncate text-sm text-ink-soft">{item.title || "未命名条目"}</span>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <button type="button" className="rs2-entry-focus-link" aria-label={`单独编辑自定义条目第 ${index + 1} 条`} onClick={event => onFocusEntry(section.sectionId, item.itemId, event.currentTarget)}>单独编辑</button>
+                  <EntryOrderMenu
+                    ordering={ordering}
+                    index={index}
+                    items={section.items}
+                    label={`更多自定义条目第 ${index + 1} 条操作`}
+                    copyDisabled={entryControls.full}
+                    onCopy={trigger => entryControls.copy(index, trigger)}
+                    onDelete={() => entryControls.remove(index)}
+                  />
+                </div>
               </div>
-              <div className="flex shrink-0 items-center gap-1">
-                <button type="button" className="rs2-entry-focus-link" aria-label={`单独编辑自定义条目第 ${index + 1} 条`} onClick={event => onFocusEntry(section.sectionId, item.itemId, event.currentTarget)}>单独编辑</button>
-                <EntryOrderMenu ordering={ordering} index={index} items={section.items} label={`更多自定义条目第 ${index + 1} 条操作`} onDelete={() => updateItems(section.items, section.items.filter(candidate => candidate.itemId !== item.itemId), "删除自定义条目")} />
-              </div>
+              <DraftField
+                label="条目内容（首行为标题）"
+                path={`${path}/${index}`}
+                value={[item.title, ...item.bullets].join("\n")}
+                multiline
+                bufferInput
+                onEdit={(fieldPath, text) => actions.editField(fieldPath, parse(text))}
+                onCommit={(fieldPath, previous, next) => actions.commitField(fieldPath, parse(previous), parse(next))}
+              />
             </div>
-            <DraftField
-              label="条目内容（首行为标题）"
-              path={`${path}/${index}`}
-              value={[item.title, ...item.bullets].join("\n")}
-              multiline
-              bufferInput
-              onEdit={(fieldPath, text) => actions.editField(fieldPath, parse(text))}
-              onCommit={(fieldPath, previous, next) => actions.commitField(fieldPath, parse(previous), parse(next))}
-            />
-          </div>
+          </Fragment>
         );
       })}
-      {!focusedItemId ? <button type="button" className="jd-btn jd-btn--secondary" onClick={() => updateItems(section.items, [...section.items, { itemId: crypto.randomUUID(), title: "", bullets: [] }], "添加自定义条目")}>添加条目</button> : null}
+      {!focusedItemId ? <>
+        {entryControls.recoveryAt(section.items.length)}
+        <button type="button" className="jd-btn jd-btn--secondary" data-entry-add="" disabled={entryControls.full} onClick={entryControls.add}>添加条目</button>
+        {entryControls.full ? <p className="text-xs text-ink-soft">本栏最多 {entryControls.limit} 条。</p> : null}
+      </> : null}
     </div>
   );
 }

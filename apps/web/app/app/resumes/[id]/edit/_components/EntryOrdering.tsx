@@ -282,11 +282,13 @@ export function EntryOrderGrip({ ordering, index, items, label }: {
   );
 }
 
-export function EntryOrderMenu({ ordering, index, items, label, onDelete }: {
+export function EntryOrderMenu({ ordering, index, items, label, copyDisabled, onCopy, onDelete }: {
   ordering: ReturnType<typeof useEntryOrdering>;
   index: number;
   items: readonly Item[];
   label: string;
+  copyDisabled: boolean;
+  onCopy: (trigger: HTMLElement) => void;
   onDelete: () => void;
 }) {
   const menu = useRef<HTMLDetailsElement>(null);
@@ -323,6 +325,10 @@ export function EntryOrderMenu({ ordering, index, items, label, onDelete }: {
         <button type="button" role="menuitem" disabled={index === last} onClick={() => move(index + 1)}>下移</button>
         <button type="button" role="menuitem" disabled={index === 0} onClick={() => move(0)}>移至顶部</button>
         <button type="button" role="menuitem" disabled={index === last} onClick={() => move(last)}>移至底部</button>
+        <button type="button" role="menuitem" disabled={copyDisabled} onClick={() => {
+          close();
+          if (summary.current) onCopy(summary.current);
+        }}>复制条目</button>
         <button type="button" role="menuitem" className="text-[var(--danger)]" onClick={() => { close(); onDelete(); }}>删除（可撤销）</button>
       </div>
     </details>

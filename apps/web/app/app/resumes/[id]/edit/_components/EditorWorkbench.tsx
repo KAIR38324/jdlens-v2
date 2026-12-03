@@ -18,7 +18,7 @@ import { BasicsEditor } from "./BasicsEditor";
 import type { EditorActions } from "./EntryListEditor";
 import { OutlinePanel } from "./OutlinePanel";
 import { PreviewErrorBoundary } from "./PreviewErrorBoundary";
-import { SectionPanelsRS2 } from "./SectionPanelsRS2";
+import { SectionPanelsRS2, type SectionPanelsRS2Props } from "./SectionPanelsRS2";
 import { entryLocationKey, paperTargets, readPaperLocation, revealInPane, type ResumeLocation } from "../../../../_lib/render/paper-location";
 import { resolveEditorSections, sectionIdForFieldPath, type EntryArrayKey } from "../_lib/section-meta";
 import { useWorkbenchPdf } from "../_lib/useWorkbenchPdf";
@@ -73,6 +73,7 @@ export function EditorWorkbench({
   draft,
   saveState,
   actions,
+  getCommandState,
   onRetrySave,
   canUndo,
   canRedo,
@@ -93,6 +94,7 @@ export function EditorWorkbench({
   draft: ResumeAssetData;
   saveState: SaveState;
   actions: EditorActions;
+  getCommandState: SectionPanelsRS2Props["getCommandState"];
   onRetrySave: () => void;
   canUndo: boolean;
   canRedo: boolean;
@@ -603,7 +605,23 @@ export function EditorWorkbench({
               <header className="rs2-editor-card__header"><div><h2 className="text-base font-semibold">基本信息与个人总结</h2><p className="mt-1 text-xs text-ink-soft">联系人信息与开场表达会实时进入右侧纸张。</p></div><button type="button" className="rs2-icon-button rs2-icon-button--small" aria-label={`${collapsedCards.has("basics") ? "展开" : "折叠"}基本信息编辑卡片`} aria-expanded={!collapsedCards.has("basics")} onClick={() => toggleCard("basics")}>{collapsedCards.has("basics") ? "⌄" : "⌃"}</button></header>
               {!collapsedCards.has("basics") ? <div className="rs2-editor-card__body"><BasicsEditor draft={draft} actions={actions} /></div> : null}
             </section>
-            <SectionPanelsRS2 draft={draft} actions={actions} collapsedSectionIds={collapsedCards} onToggleCollapsed={toggleCard} collapsedEntries={collapsedEntries} onToggleEntry={toggleEntry} selection={selection} issueForSection={issueForSection} focusedLocation={focusedLocation} onFocusEntry={(sectionId, itemId, trigger) => openEntry({ sectionId, itemId }, trigger, false)} />
+            <SectionPanelsRS2
+              draft={draft}
+              actions={actions}
+              getCommandState={getCommandState}
+              collapsedSectionIds={collapsedCards}
+              onToggleCollapsed={toggleCard}
+              collapsedEntries={collapsedEntries}
+              onToggleEntry={toggleEntry}
+              selection={selection}
+              issueForSection={issueForSection}
+              focusedLocation={focusedLocation}
+              onFocusEntry={(sectionId, itemId, trigger) => openEntry({ sectionId, itemId }, trigger, false)}
+              onSelectEntry={location => {
+                revealPaper.current = !!location.itemId;
+                setSelection(location);
+              }}
+            />
           </div>
         </section>
 

@@ -244,6 +244,7 @@ export function EditorClient() {
     setDraft((prev) => (prev ? stackRef.current.execute(prev, command) : prev));
     rerender();
   }, [rerender]);
+  const getCommandState = useCallback((commandId: string) => stackRef.current.getCommandState(commandId), []);
 
   const editField = useCallback((path: string, value: unknown) => {
     setDraft((prev) => (prev ? setAtPath(prev, path, value) : prev));
@@ -622,6 +623,7 @@ export function EditorClient() {
       draft={draft}
       saveState={saveState === "saved" && draft !== saved ? "saving" : saveState}
       actions={actions}
+      getCommandState={getCommandState}
       onRetrySave={() => {
         if (draftRef.current) void save(draftRef.current);
       }}
