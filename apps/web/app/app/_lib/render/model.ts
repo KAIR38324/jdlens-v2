@@ -12,6 +12,7 @@ import type {
 } from "@jdlens/contract-client/generated";
 import { hiddenResumeSectionIds, orderedResumeSectionIds } from "@jdlens/domain";
 import { normalizeAppearance, type PaperAppearance } from "./appearance";
+import { getTemplate } from "../templates";
 
 export interface RenderEntry {
   itemId: string;
@@ -183,6 +184,8 @@ export function buildRenderModel(
     },
     paper: presentation.paper === "Letter" ? "Letter" : "A4",
     templateId: presentation.templateId,
-    ...(presentation.appearance && Object.keys(presentation.appearance).length ? { appearance: normalizeAppearance(presentation.appearance) } : {}),
+    ...(presentation.appearance && Object.keys(presentation.appearance).length
+      ? { appearance: normalizeAppearance(presentation.appearance, !!getTemplate(presentation.templateId)?.sidebar) }
+      : {}),
   };
 }

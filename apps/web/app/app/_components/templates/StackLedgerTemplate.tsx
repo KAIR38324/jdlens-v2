@@ -7,6 +7,7 @@ import {
   SOFT,
   PaperContactText,
   PaperName,
+  paperColumnAttributes,
 } from "./primitives";
 
 /** 左栏 rail 承载的章节。 */
@@ -40,9 +41,8 @@ export function StackLedgerTemplate({ model }: { model: RenderModel }) {
         ) : null}
       </header>
 
-      <div className="mt-[0.7em] grid flex-1 grid-cols-[31%_1fr] gap-[1.2em]">
-        {/* 左栏：深色墨底 rail（灰度 = 深灰底） */}
-        <aside data-resume-surface="dark" className="bg-[#22262c] px-[0.9em] py-[0.8em] text-[#f2f3f5]">
+      <div {...paperColumnAttributes(model)} className="mt-[0.7em] grid flex-1 grid-cols-[31%_1fr] gap-[1.2em]">
+        <aside data-paper-lane="sidebar" data-resume-surface="dark" className="bg-[#22262c] px-[0.9em] py-[0.8em] text-[#f2f3f5]">
           {model.summary ? (
             <section data-paper-section="summary" aria-label="技术摘要">
               <RailHeading title="技术摘要" />
@@ -57,7 +57,7 @@ export function StackLedgerTemplate({ model }: { model: RenderModel }) {
         </aside>
 
         {/* 主栏 */}
-        <div>
+        <div data-paper-lane="main">
           {main.map((section) => (
             <Section
               key={section.sectionId}
@@ -95,26 +95,18 @@ function RailHeading({ title }: { title: string }) {
 
 function RailSection({ section }: { section: RenderSection }) {
   return (
-    <section data-paper-section={section.sectionId} aria-label={section.title} className="mt-[0.75em] first:mt-0">
-      <RailHeading title={section.title} />
-      <ul className="mt-[0.3em] space-y-[0.45em] text-[0.72em] leading-relaxed">
-        {section.entries.map((entry) => (
-          <li key={entry.itemId} data-paper-entry={entry.itemId}>
-            <span className="font-semibold text-[#f2f3f5]">{entry.title}</span>
-            {entry.subtitle ? <span className="text-[#c9cdd3]"> · {entry.subtitle}</span> : null}
-            {entry.bullets.length > 0 ? (
-              <span className="mt-[0.15em] block text-[#c9cdd3]">
-                {entry.bullets.join("、")}
-              </span>
-            ) : null}
-            {entry.keywords.length > 0 ? (
-              <span className="mt-[0.15em] block font-mono text-[0.9em] text-[#aab0ba]">
-                {entry.keywords.join(" / ")}
-              </span>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Section section={section} heading={<RailHeading title={section.title} />}
+      className="mt-[0.75em] first:mt-0" listClassName="mt-[0.3em] space-y-[0.45em] text-[0.72em] leading-relaxed">
+      {entry => <>
+        <span className="font-semibold text-[#f2f3f5]">{entry.title}</span>
+        {entry.subtitle ? <span className="text-[#c9cdd3]"> · {entry.subtitle}</span> : null}
+        {entry.bullets.length > 0 ? (
+          <span className="mt-[0.15em] block text-[#c9cdd3]">{entry.bullets.join("、")}</span>
+        ) : null}
+        {entry.keywords.length > 0 ? (
+          <span className="mt-[0.15em] block font-mono text-[0.9em] text-[#aab0ba]">{entry.keywords.join(" / ")}</span>
+        ) : null}
+      </>}
+    </Section>
   );
 }

@@ -1,5 +1,5 @@
 import type { RenderEntry, RenderModel, RenderSection } from "../../_lib/render/model";
-import { PaperContactText, PaperName, Section } from "./primitives";
+import { PaperContactText, PaperName, Section, paperColumnAttributes } from "./primitives";
 import styles from "./designer-portfolio-template.module.css";
 
 const credentials = new Set(["education", "skills", "certifications", "awards", "languages"]);
@@ -104,9 +104,9 @@ export function DesignerPortfolioTemplate({ model }: { model: RenderModel }) {
         </Section>
       )}
       {work.length > 0 && background.length > 0 ? (
-        <div className={styles.details}>
-          <div>{work.map(detail)}</div>
-          <div className={styles.credentials}>{background.map(detail)}</div>
+        <div {...paperColumnAttributes(model)} className={styles.details}>
+          <div data-paper-lane="main">{work.map(detail)}</div>
+          <div data-paper-lane="sidebar" className={styles.credentials}>{background.map(detail)}</div>
         </div>
       ) : details.map(detail)}
     </article>

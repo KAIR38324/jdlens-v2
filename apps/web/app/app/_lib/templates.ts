@@ -12,6 +12,7 @@
  *   resolveTemplateId 再查组件表，二者不各自维护别名。
  */
 import type { TemplateDescriptor } from "@jdlens/contract-client/generated";
+import type { SidebarSide } from "./render/appearance";
 
 export interface ResumeTemplate extends TemplateDescriptor {
   /** Short, factual fit note shown in pickers (no marketing claims). */
@@ -22,6 +23,8 @@ export interface ResumeTemplate extends TemplateDescriptor {
   localFonts?: "sans" | "serif-heading";
   /** 是否在每页页脚渲染「第 X 页 / 共 Y 页」（DOM 预览与打印路径）。 */
   pageFooter?: boolean;
+  /** Visual defaults for templates with a main column and a distinct sidebar. */
+  sidebar?: { side: SidebarSide; width: number };
 }
 
 const ZH_EN_MIXED: TemplateDescriptor["supportedLanguages"] = ["zh-CN", "en-US", "mixed"];
@@ -96,6 +99,7 @@ export const TEMPLATES: readonly ResumeTemplate[] = [
     density: "medium",
     atsRisk: "low",
     fitNote: "技术研发与工程师岗位；技能栈前置、项目证据跟进。",
+    sidebar: { side: "left", width: 31 },
   },
   {
     id: "arch-blueprint",
@@ -111,6 +115,7 @@ export const TEMPLATES: readonly ResumeTemplate[] = [
     density: "medium",
     atsRisk: "low",
     fitNote: "架构师与复杂技术栈岗位；时间线与术语块矩阵。",
+    sidebar: { side: "right", width: 29 },
   },
   {
     id: "lead-vista",
@@ -157,6 +162,7 @@ export const TEMPLATES: readonly ResumeTemplate[] = [
     density: "medium",
     atsRisk: "low",
     fitNote: "产品经理与产品运营；产品证据与指标前置。",
+    sidebar: { side: "right", width: 27 },
   },
   {
     id: "growth-pulse",
@@ -188,6 +194,7 @@ export const TEMPLATES: readonly ResumeTemplate[] = [
     atsRisk: "low",
     fitNote: "销售与客户成功岗位；业绩、客户与周期信息醒目。",
     accent: "#8a3a12",
+    sidebar: { side: "right", width: 28 },
   },
   {
     id: "campus-origin",
@@ -334,6 +341,8 @@ export const TEMPLATES: readonly ResumeTemplate[] = [
     fitNote: "适合产品和交互设计；项目优先，白底细线。",
     accent: "#90432d",
     localFonts: "serif-heading",
+    // The details grid uses 1.32fr / 1fr with a 4% gutter.
+    sidebar: { side: "right", width: 96 / 2.32 },
   },
   {
     ...CHINESE_PRESET_DEFAULTS,
@@ -347,6 +356,7 @@ export const TEMPLATES: readonly ResumeTemplate[] = [
     fitNote: "适合产品和交互设计；陶土色突出作品集与项目结果。",
     accent: "#793d2e",
     localFonts: "serif-heading",
+    sidebar: { side: "right", width: 96 / 2.32 },
   },
 ] as const;
 

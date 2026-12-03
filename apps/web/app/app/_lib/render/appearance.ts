@@ -8,7 +8,10 @@ export const PAPER_STYLE_RANGES = {
   lineHeight: { min: 1.3, max: 2, step: 0.1, unit: "倍" },
   sectionSpacing: { min: 0.6, max: 1.6, step: 0.1, unit: "em" },
   margin: { min: 10, max: 24, step: 1, unit: "mm" },
+  sidebarWidth: { min: 22, max: 48, step: 1, unit: "%" },
 } as const;
+export type SidebarSide = "left" | "right";
+
 export interface PaperAppearance {
   fontFamily: "template" | "noto-sans-sc";
   density: "auto" | "relaxed" | "standard" | "compact";
@@ -17,16 +20,20 @@ export interface PaperAppearance {
   sectionSpacing?: number;
   margin?: number;
   accentColor?: string;
+  sidebarSide?: SidebarSide;
+  sidebarWidth?: number;
 }
 
 function bounded(value: unknown, { min, max }: { min: number; max: number }): number | undefined {
   return typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : undefined;
 }
-export function normalizeAppearance(value: ResumePresentation["appearance"] = {}): PaperAppearance {
+export function normalizeAppearance(value: ResumePresentation["appearance"] = {}, supportsSidebar = true): PaperAppearance {
   const fontSize = bounded(value.fontSize, PAPER_STYLE_RANGES.fontSize);
   const lineHeight = bounded(value.lineHeight, PAPER_STYLE_RANGES.lineHeight);
   const sectionSpacing = bounded(value.sectionSpacing, PAPER_STYLE_RANGES.sectionSpacing);
   const margin = bounded(value.margin, PAPER_STYLE_RANGES.margin);
+  const sidebarWidth = supportsSidebar ? bounded(value.sidebarWidth, PAPER_STYLE_RANGES.sidebarWidth) : undefined;
+  const sidebarSide = supportsSidebar && (value.sidebarSide === "left" || value.sidebarSide === "right") ? value.sidebarSide : undefined;
   const accent = typeof value.accentColor === "string" ? value.accentColor.toLowerCase() : "";
   return {
     fontFamily: value.fontFamily === "noto-sans-sc" ? "noto-sans-sc" : "template",
@@ -36,12 +43,14 @@ export function normalizeAppearance(value: ResumePresentation["appearance"] = {}
     ...(sectionSpacing !== undefined ? { sectionSpacing } : {}),
     ...(margin !== undefined ? { margin } : {}),
     ...(ACCENT_COLORS.some(color => color === accent) ? { accentColor: accent } : {}),
+    ...(sidebarSide ? { sidebarSide } : {}),
+    ...(sidebarWidth !== undefined ? { sidebarWidth } : {}),
   };
 }
 
 export function appearanceAttributes(value?: PaperAppearance) {
   return {
-    "data-custom-appearance": hasCustomAppearance(value) ? "true" : undefined,
+    "data-custom-appearance": hasCustomSheetStyle(value) ? "true" : undefined,
     "data-local-font": value?.fontFamily === "noto-sans-sc" ? "true" : undefined,
     "data-line-height": value?.lineHeight,
     "data-section-spacing": value?.sectionSpacing,
@@ -49,8 +58,12 @@ export function appearanceAttributes(value?: PaperAppearance) {
   };
 }
 
-export function hasCustomAppearance(value?: PaperAppearance): boolean {
+function hasCustomSheetStyle(value?: PaperAppearance): boolean {
   return !!value && (value.fontFamily === "noto-sans-sc" || value.density !== "auto" || value.fontSize !== undefined || value.lineHeight !== undefined || value.sectionSpacing !== undefined || value.margin !== undefined || value.accentColor !== undefined);
+}
+
+export function hasCustomAppearance(value?: PaperAppearance): boolean {
+  return hasCustomSheetStyle(value) || value?.sidebarSide !== undefined || value?.sidebarWidth !== undefined;
 }
 
 export function appearanceStyle(value?: PaperAppearance): CSSProperties {

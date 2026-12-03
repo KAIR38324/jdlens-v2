@@ -137,6 +137,20 @@ describe("pdf 换行", () => {
     expect(wrapText("林示例 Amelia\tChen", { size, bold: true, maxWidth, keepMixedName: true }, fonts)).toEqual(["林示例", "Amelia Chen"]);
   });
 
+  it("混排姓名分别按中文和英文姓名成组，极窄时完整保留字符", async () => {
+    const fonts = await loadFontsFromDisk();
+    const size = 18;
+    const maxWidth = measureWidth(fonts.bold, "欧阳嘉宁", size) + 0.1;
+    const options = { size, bold: true, maxWidth, keepMixedName: true };
+    const text = "欧阳嘉宁 Alexandria Carter";
+    const lines = wrapText(text, options, fonts);
+    expect(lines[0]).toBe("欧阳嘉宁");
+    expect(lines.join("").replaceAll(" ", "")).toBe(text.replaceAll(" ", ""));
+    const narrow = wrapText(text, { ...options, maxWidth: maxWidth * 0.55 }, fonts);
+    expect(narrow[0]).not.toBe("欧阳嘉宁");
+    expect(narrow.join("").replaceAll(" ", "")).toBe(text.replaceAll(" ", ""));
+  });
+
   it("空文本与纯空白安全降级", async () => {
     const fonts = await loadFontsFromDisk();
     expect(wrapText("", { size: 10, bold: false, maxWidth: 100 }, fonts)).toEqual([""]);

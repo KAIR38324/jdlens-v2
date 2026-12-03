@@ -7,6 +7,7 @@ import {
   Section,
   PaperContactText,
   PaperName,
+  paperColumnAttributes,
 } from "./primitives";
 
 const COPPER = "#8a3a12";
@@ -93,6 +94,8 @@ function contactParts(item: string): { icon: string; text: string } {
 export function SalesCompassTemplate({ model }: { model: RenderModel }) {
   const rail = model.sections.filter((section) => RAIL_SECTIONS.has(section.sectionId));
   const main = model.sections.filter((section) => !RAIL_SECTIONS.has(section.sectionId));
+  const columns = paperColumnAttributes(model);
+  const railEdge = columns["data-paper-columns"] === "left" ? "border-r pr-[1em]" : "border-l pl-[1em]";
   const intent = [model.headline, ...(model.targetRoles ?? [])].filter(
     (value, index, list) => value && list.indexOf(value) === index,
   );
@@ -125,8 +128,8 @@ export function SalesCompassTemplate({ model }: { model: RenderModel }) {
         </div>
       ) : null}
 
-      <div className="mt-[0.65em] grid flex-1 grid-cols-[1fr_28%] gap-[1.1em]">
-        <div>
+      <div {...columns} className="mt-[0.65em] grid flex-1 grid-cols-[1fr_28%] gap-[1.1em]">
+        <div data-paper-lane="main">
           {model.summary ? (
             <section data-paper-section="summary" aria-label="个人总结">
               <RuleHeading title="个人总结" />
@@ -166,7 +169,7 @@ export function SalesCompassTemplate({ model }: { model: RenderModel }) {
           ))}
         </div>
 
-        <aside className="border-l border-[#d9dde3] pl-[1em]">
+        <aside data-paper-lane="sidebar" className={`${railEdge} border-[#d9dde3]`}>
           {rail.map((section) => (
             <RailSection key={section.sectionId} section={section} />
           ))}
@@ -178,26 +181,18 @@ export function SalesCompassTemplate({ model }: { model: RenderModel }) {
 
 function RailSection({ section }: { section: RenderSection }) {
   return (
-    <section data-paper-section={section.sectionId} aria-label={section.title} className="mt-[0.7em] first:mt-0">
-      <h2 className="border-b border-[#d9dde3] pb-[0.22em] text-[0.72em] font-semibold tracking-[0.16em]">
-        {section.title}
-      </h2>
-      <ul className="mt-[0.3em] space-y-[0.4em] text-[0.72em] leading-relaxed">
-        {section.entries.map((entry) => (
-          <li key={entry.itemId} data-paper-entry={entry.itemId}>
-            <span className="font-semibold">{entry.title}</span>
-            {entry.subtitle ? <span className="text-[#5d6570]"> · {entry.subtitle}</span> : null}
-            {entry.bullets.length > 0 ? (
-              <span className="block text-[#5d6570]">{entry.bullets.join("、")}</span>
-            ) : null}
-            {entry.keywords.length > 0 ? (
-              <span className="block font-mono text-[0.9em] text-[#5d6570]">
-                {entry.keywords.join(" / ")}
-              </span>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Section section={section} className="mt-[0.7em] first:mt-0" listClassName="mt-[0.3em] space-y-[0.4em] text-[0.72em] leading-relaxed"
+      heading={<h2 className="border-b border-[#d9dde3] pb-[0.22em] text-[0.72em] font-semibold tracking-[0.16em]">{section.title}</h2>}>
+      {entry => <>
+        <span className="font-semibold">{entry.title}</span>
+        {entry.subtitle ? <span className="text-[#5d6570]"> · {entry.subtitle}</span> : null}
+        {entry.bullets.length > 0 ? (
+          <span className="block text-[#5d6570]">{entry.bullets.join("、")}</span>
+        ) : null}
+        {entry.keywords.length > 0 ? (
+          <span className="block font-mono text-[0.9em] text-[#5d6570]">{entry.keywords.join(" / ")}</span>
+        ) : null}
+      </>}
+    </Section>
   );
 }

@@ -14,6 +14,7 @@ import { Fragment, type ReactNode } from "react";
 import type { RenderEntry, RenderModel, RenderSection } from "../../_lib/render/model";
 import { boldNumbers } from "../../_lib/render/lang";
 import { splitMixedName, splitWebAddresses, webAddressParts } from "../../_lib/render/line-breaks";
+import { getTemplate } from "../../_lib/templates";
 
 export const INK = "#1b1e23";
 export const SOFT = "#3c434e";
@@ -24,10 +25,33 @@ export const LINE_SOFT = "#e9ecf0";
 export const WARM = "#f6f4ef";
 export const PAPER = "#ffffff";
 
+/** Move the tracks visually. The template's DOM order remains its PDF reading order. */
+export function paperColumnAttributes(model: RenderModel) {
+  const fallback = getTemplate(model.templateId)?.sidebar;
+  if (!fallback) return {};
+  const side = model.appearance?.sidebarSide ?? fallback.side;
+  const width = model.appearance?.sidebarWidth ?? fallback.width;
+  const adjusted = side !== fallback.side || width !== fallback.width;
+  const sidebar = `minmax(0, ${width}%)`;
+  const main = "minmax(0, 1fr)";
+  return {
+    "data-paper-columns": side,
+    "data-paper-columns-adjusted": adjusted || undefined,
+    style: adjusted ? {
+      gridTemplateColumns: side === "left" ? `${sidebar} ${main}` : `${main} ${sidebar}`,
+      gridTemplateAreas: side === "left" ? '"sidebar main"' : '"main sidebar"',
+    } : undefined,
+  };
+}
+
 export function PaperName({ text }: { text: string }) {
   const name = text || "（未填写姓名）";
   const parts = splitMixedName(name);
-  return parts ? <>{parts.leading}<span className="resume-name-part">{parts.english}</span>{parts.trailing}</> : name;
+  if (!parts) return name;
+  return <>
+    {parts.han ? <>{parts.han.prefix}<span className="resume-name-han">{parts.han.text}</span>{parts.han.suffix}</> : parts.leading}
+    <span className="resume-name-part">{parts.english}</span>{parts.trailing}
+  </>;
 }
 
 export function PaperContactText({ text }: { text: string }) {

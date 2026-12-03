@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { validateSchema } from "@jdlens/contract-client";
 import type { LayoutIssue, ResumeContent, ResumePresentation } from "@jdlens/contract-client/generated";
 import { isPaperLayoutReady, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
 import { ResumeThumbnail } from "../../../../_components/ResumeThumbnail";
@@ -10,7 +11,7 @@ import type { ResumeLocation } from "../../../../_lib/render/paper-location";
 import { atsRiskNotice, getTemplate, resolveTemplateId, SCENARIO_LABELS, templateMetaLine, TEMPLATES } from "../../../../_lib/templates";
 
 const DENSITY_LABELS = { relaxed: "舒展", standard: "标准", compact: "紧凑" } as const;
-const STYLE_KEYS = ["fontFamily", "density", "accentColor", ...Object.keys(PAPER_STYLE_RANGES)];
+const STYLE_KEYS = ["fontFamily", "density", "accentColor", "sidebarSide", ...Object.keys(PAPER_STYLE_RANGES)];
 type NumericStyle = keyof typeof PAPER_STYLE_RANGES;
 
 function NumericStyleSelect({ setting, label, value, onChange }: {
@@ -27,7 +28,7 @@ function NumericStyleSelect({ setting, label, value, onChange }: {
   return <label>{label}
     <select aria-label={label} value={value ?? ""} onChange={event => onChange(setting, event.target.value === "" ? "" : Number(event.target.value))}>
       <option value="">模板默认</option>
-      {options.map(option => <option key={option} value={option}>{option} {unit}</option>)}
+      {options.map(option => <option key={option} value={option}>{option}{unit === "%" ? unit : ` ${unit}`}</option>)}
     </select>
   </label>;
 }
@@ -96,6 +97,10 @@ export function StyleInspector({
     return () => document.removeEventListener("keydown", key);
   }, []);
   const appearance = normalizeAppearance(value.appearance);
+  const sidebar = observedTemplate?.sidebar;
+  const sidebarSide = appearance.sidebarSide ?? sidebar?.side;
+  const sidebarWidth = appearance.sidebarWidth ?? sidebar?.width;
+  const canSaveStyle = !trying || validateSchema("ResumePresentation", value).valid;
   const appliedPageCount = isPaperLayoutReady(appliedLayout) ? appliedLayout?.pageCount : undefined;
   const observedPageCount = isPaperLayoutReady(layout) ? layout?.pageCount : undefined;
   const pageDelta = appliedPageCount !== undefined && observedPageCount !== undefined ? observedPageCount - appliedPageCount : null;
@@ -138,11 +143,27 @@ export function StyleInspector({
             </select></label>
             <NumericStyleSelect setting="margin" label="页边距" value={appearance.margin} onChange={change} />
           </fieldset>
+          {sidebar && sidebarWidth !== undefined ? <fieldset className="rs2-style-fields">
+            <legend>纸面分栏</legend>
+            <div className="rs2-column-diagram" aria-hidden="true" data-side={sidebarSide} style={{
+              gridTemplateColumns: sidebarSide === "left"
+                ? `${sidebarWidth}% ${100 - sidebarWidth}%`
+                : `${100 - sidebarWidth}% ${sidebarWidth}%`,
+            }}><span>主栏</span><span>侧栏</span></div>
+            <label>侧栏位置<select value={appearance.sidebarSide ?? ""} onChange={event => change("sidebarSide", event.target.value)}>
+              <option value="">模板默认（{sidebar.side === "left" ? "左侧" : "右侧"}）</option>
+              <option value="left">左侧</option><option value="right">右侧</option>
+            </select></label>
+            <NumericStyleSelect setting="sidebarWidth" label="侧栏宽度" value={appearance.sidebarWidth} onChange={change} />
+          </fieldset> : null}
           {pageStarts.length ? <details className="rs2-page-starts">
             <summary>续页起点 <span className="rs2-template-count">{pageStarts.length} 页</span></summary>
             <ol aria-label="续页起始内容">
               {pageStarts.map(start => {
-                const labels = start.locations.map(location => pageStartLabel(model, location)).filter(Boolean);
+                const labels = start.locations.map(location => {
+                  const label = pageStartLabel(model, location);
+                  return label && location.lane ? `${location.lane === "main" ? "主栏" : "侧栏"} · ${label}` : label;
+                }).filter(Boolean);
                 return <li key={start.page}><button type="button" aria-label={`查看第 ${start.page} 页起始内容`} aria-pressed={activePageStart === start.page} onClick={() => onLocatePageStart(start.page)}>
                   <span>第 {start.page} 页</span>
                   <span>{labels.length ? labels.map((label, index) => <span key={index}>{label}</span>) : "查看纸面"}</span>
@@ -174,7 +195,8 @@ export function StyleInspector({
       </div>
       {trying && pageDelta !== null ? <p className="rs2-page-delta">{pageDelta === 0 ? "试穿前后页数相同" : `比已应用${pageDelta > 0 ? "多" : "少"} ${Math.abs(pageDelta)} 页`}</p> : null}
       {observedTemplate ? <details className="rs2-design-details"><summary>版式说明</summary><p>{templateMetaLine(observedTemplate)}</p><p>{observedTemplate.fitNote}</p>{templateNotice ? <p>{templateNotice}</p> : null}</details> : null}
-      <div><button type="button" onClick={onCancel} disabled={!trying}>取消试穿</button><button type="button" className="jd-btn jd-btn--primary" onClick={onApply} disabled={!trying || !observedPageCount}>应用样式</button></div>
+      {!canSaveStyle ? <p className="text-xs text-ink-soft" role="status">当前排版设置超出此简历可保存的范围，请减少自定义设置后再应用。</p> : null}
+      <div><button type="button" onClick={onCancel} disabled={!trying}>取消试穿</button><button type="button" className="jd-btn jd-btn--primary" onClick={onApply} disabled={!trying || !observedPageCount || !canSaveStyle}>应用样式</button></div>
     </footer>
   </aside>;
 }

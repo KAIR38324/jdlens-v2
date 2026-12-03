@@ -2,7 +2,9 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { emptyResumeContent } from "@jdlens/domain";
+import { validateSchema } from "@jdlens/contract-client";
 import { buildRenderModel } from "../app/_lib/render/model";
+import { appearanceAttributes, hasCustomAppearance } from "../app/_lib/render/appearance";
 const fonts = vi.hoisted(() => ({ ready: false, error: null as string | null }));
 vi.mock("../app/_lib/render/paper-fonts", () => ({ usePaperFonts: () => fonts }));
 import { PaginatedPaper } from "../app/_components/PaginatedPaper";
@@ -38,4 +40,20 @@ it("does not silently discard formal styles when PDF export has no visible paper
   const source = { json: async (url: string) => JSON.parse(readFileSync(`public${url}`, "utf8")), bytes: async (url: string) => new Uint8Array(readFileSync(`public${url}`)) };
   const result = await generateResumePdf(model, { source }).then(() => null, (error: Error) => error.message);
   expect(result).toBe("自定义样式需要当前纸页预览，请在预览页导出 PDF。");
+});
+
+it("uses bounded sidebar options in the existing presentation format and only for sidebar templates", () => {
+  const content = emptyResumeContent();
+  content.basics.fullName = "旧稿版式";
+  const presentation = { templateId: "stack-ledger", paper: "A4" as const, appearance: { sidebarSide: "right", sidebarWidth: 59 }, sectionOrder: [], hiddenSections: [] };
+  expect(validateSchema("ResumePresentation", presentation).valid).toBe(true);
+  const paper = buildRenderModel(content, presentation);
+  expect(paper.appearance).toMatchObject({ sidebarSide: "right", sidebarWidth: 48 });
+  expect(hasCustomAppearance(paper.appearance)).toBe(true);
+  expect(appearanceAttributes(paper.appearance)["data-custom-appearance"]).toBeUndefined();
+  for (const templateId of ["inkline-ats", "bilingual-twin"]) {
+    expect(hasCustomAppearance(buildRenderModel(content, { ...presentation, templateId }).appearance)).toBe(false);
+  }
+  const rejected = buildRenderModel(content, { ...presentation, appearance: { sidebarSide: "middle", sidebarWidth: "32%" } });
+  expect(hasCustomAppearance(rejected.appearance)).toBe(false);
 });

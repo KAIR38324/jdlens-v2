@@ -7,6 +7,7 @@ import {
   Section,
   PaperContactText,
   PaperName,
+  paperColumnAttributes,
 } from "./primitives";
 
 /** 右栏图纸栏承载的章节。 */
@@ -21,6 +22,8 @@ const RAIL_SECTIONS = new Set(["skills", "languages", "certifications", "awards"
 export function ArchBlueprintTemplate({ model }: { model: RenderModel }) {
   const rail = model.sections.filter((section) => RAIL_SECTIONS.has(section.sectionId));
   const main = model.sections.filter((section) => !RAIL_SECTIONS.has(section.sectionId));
+  const columns = paperColumnAttributes(model);
+  const railEdge = columns["data-paper-columns"] === "left" ? "border-r" : "border-l";
 
   return (
     <article className="flex h-full flex-col" style={{ color: "#1b1e23" }}>
@@ -44,9 +47,9 @@ export function ArchBlueprintTemplate({ model }: { model: RenderModel }) {
         ) : null}
       </header>
 
-      <div className="mt-[0.7em] grid flex-1 grid-cols-[1fr_29%] gap-[1.2em]">
+      <div {...columns} className="mt-[0.7em] grid flex-1 grid-cols-[1fr_29%] gap-[1.2em]">
         {/* 主栏：时间线 */}
-        <div>
+        <div data-paper-lane="main">
           {model.summary ? (
             <QuoteBlock barColor="#1b1e23" className="mt-[0.2em]">
               <p className="text-[0.68em] font-mono uppercase tracking-[0.2em] text-[#5d6570]">
@@ -88,8 +91,7 @@ export function ArchBlueprintTemplate({ model }: { model: RenderModel }) {
           ))}
         </div>
 
-        {/* 右栏：图纸栏 */}
-        <aside className="border-l border-[#c8cdd4] bg-[#f6f4ef] px-[0.85em] py-[0.7em]">
+        <aside data-paper-lane="sidebar" className={`${railEdge} border-[#c8cdd4] bg-[#f6f4ef] px-[0.85em] py-[0.7em]`}>
           {rail.map((section) => (
             <BlueprintRailSection key={section.sectionId} section={section} />
           ))}
@@ -111,54 +113,30 @@ function BlueprintHeading({ title }: { title: string }) {
 }
 
 function BlueprintRailSection({ section }: { section: RenderSection }) {
+  const skills = section.sectionId === "skills";
   return (
-    <section data-paper-section={section.sectionId} aria-label={section.title} className="mt-[0.7em] first:mt-0">
-      <BlueprintHeading title={section.title} />
-      {section.sectionId === "skills" ? (
-        <div className="mt-[0.35em] space-y-[0.4em]">
-          {section.entries.map((entry) => {
-            const terms = [...entry.keywords, ...entry.bullets];
-            if (terms.length === 0) {
-              return (
-                <p key={entry.itemId} data-paper-entry={entry.itemId} className="text-[0.68em] font-semibold">
-                  {entry.title}
-                  {entry.subtitle ? <span className="font-normal text-[#5d6570]"> · {entry.subtitle}</span> : null}
-                </p>
-              );
-            }
-            return (
-              <div key={entry.itemId} data-paper-entry={entry.itemId}>
-                <p className="font-mono text-[0.58em] uppercase tracking-[0.14em] text-[#5d6570]">
-                  {entry.title}
-                  {entry.subtitle ? ` · ${entry.subtitle}` : ""}
-                </p>
-                <ul className="mt-[0.2em] flex flex-wrap gap-[0.35em]">
-                  {terms.map((term) => (
-                    <li
-                      key={`${entry.itemId}-${term}`}
-                      className="rounded-[0.2em] border border-[#1b1e23] px-[0.5em] py-[0.1em] font-mono text-[0.62em]"
-                    >
-                      {term}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <ul className="mt-[0.3em] space-y-[0.35em] text-[0.7em] leading-relaxed">
-          {section.entries.map((entry) => (
-            <li key={entry.itemId} data-paper-entry={entry.itemId}>
-              <span className="font-semibold">{entry.title}</span>
-              {entry.subtitle ? <span className="text-[#5d6570]"> · {entry.subtitle}</span> : null}
-              {entry.bullets.length > 0 ? (
-                <span className="block text-[#5d6570]">{entry.bullets.join("、")}</span>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <Section section={section} heading={<BlueprintHeading title={section.title} />}
+      className="mt-[0.7em] first:mt-0" listClassName={skills ? "mt-[0.35em] space-y-[0.4em]" : "mt-[0.3em] space-y-[0.35em] text-[0.7em] leading-relaxed"}>
+      {entry => {
+        if (!skills) return <>
+          <span className="font-semibold">{entry.title}</span>
+          {entry.subtitle ? <span className="text-[#5d6570]"> · {entry.subtitle}</span> : null}
+          {entry.bullets.length > 0 ? <span className="block text-[#5d6570]">{entry.bullets.join("、")}</span> : null}
+        </>;
+        const terms = [...entry.keywords, ...entry.bullets];
+        if (terms.length === 0) return <p className="text-[0.68em] font-semibold">
+          {entry.title}
+          {entry.subtitle ? <span className="font-normal text-[#5d6570]"> · {entry.subtitle}</span> : null}
+        </p>;
+        return <>
+          <p className="font-mono text-[0.58em] uppercase tracking-[0.14em] text-[#5d6570]">
+            {entry.title}{entry.subtitle ? ` · ${entry.subtitle}` : ""}
+          </p>
+          <ul className="mt-[0.2em] flex flex-wrap gap-[0.35em]">
+            {terms.map((term, index) => <li key={index} className="rounded-[0.2em] border border-[#1b1e23] px-[0.5em] py-[0.1em] font-mono text-[0.62em]">{term}</li>)}
+          </ul>
+        </>;
+      }}
+    </Section>
   );
 }

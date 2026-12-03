@@ -100,8 +100,10 @@ body {
 
 /* Keep paper measurement, preview, and print on the same line-breaking rules. */
 .resume-appearance { line-break: strict; overflow-wrap: anywhere; }
+.resume-appearance [data-paper-columns-adjusted] > [data-paper-lane="main"] { grid-area: main; min-inline-size: 0; }
+.resume-appearance [data-paper-columns-adjusted] > [data-paper-lane="sidebar"] { grid-area: sidebar; min-inline-size: 0; }
 .resume-appearance h1, .resume-name-part { text-wrap: balance; }
-.resume-name-part { display: inline-block; max-width: 100%; }
+.resume-name-part, .resume-name-han { display: inline-block; max-width: 100%; }
 
 /* ---- 打印 / PDF 导出（F05）：只输出简历正文，浏览器完成分页 ---- */
 @media print {
@@ -404,6 +406,11 @@ button.rs2-writing-keyword:hover { border-color: #b4c8f4; }
 .rs2-style-fields legend { padding-inline: 5px; color: var(--ink); font-size: 12px; font-weight: 650; }
 .rs2-style-fields label { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 12px; }
 .rs2-style-fields select { min-width: 0; width: 100%; background: var(--surface); }
+.rs2-column-diagram { display: grid; overflow: hidden; border: 1px solid var(--hairline); border-radius: 5px; color: var(--ink); font-size: 11px; text-align: center; }
+.rs2-column-diagram > span { grid-row: 1; min-width: 0; padding-block: 5px; }
+.rs2-column-diagram > span:last-child { background: #ecf0f8; color: #24489c; }
+.rs2-column-diagram[data-side="left"] > span:first-child { grid-column: 2; }
+.rs2-column-diagram[data-side="left"] > span:last-child { grid-column: 1; }
 .rs2-style-reset { justify-self: start; }
 .rs2-page-starts { padding-inline: 9px; border: 1px solid var(--hairline); border-radius: 8px; }
 .rs2-page-starts ol { display: grid; gap: 5px; padding-bottom: 8px; }

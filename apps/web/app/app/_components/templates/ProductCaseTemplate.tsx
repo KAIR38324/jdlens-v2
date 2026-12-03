@@ -9,6 +9,7 @@ import {
   Section,
   PaperContactText,
   PaperName,
+  paperColumnAttributes,
 } from "./primitives";
 
 const RAIL_SECTIONS = new Set(["skills", "languages", "certifications", "awards"]);
@@ -23,6 +24,8 @@ const RAIL_SECTIONS = new Set(["skills", "languages", "certifications", "awards"
 export function ProductCaseTemplate({ model }: { model: RenderModel }) {
   const rail = model.sections.filter((section) => RAIL_SECTIONS.has(section.sectionId));
   const main = model.sections.filter((section) => !RAIL_SECTIONS.has(section.sectionId));
+  const columns = paperColumnAttributes(model);
+  const railEdge = columns["data-paper-columns"] === "left" ? "border-r pr-[1em]" : "border-l pl-[1em]";
 
   return (
     <article className="flex h-full flex-col" style={{ color: "#1b1e23" }}>
@@ -40,8 +43,8 @@ export function ProductCaseTemplate({ model }: { model: RenderModel }) {
         ) : null}
       </header>
 
-      <div className="mt-[0.6em] grid flex-1 grid-cols-[1fr_27%] gap-[1.1em]">
-        <div>
+      <div {...columns} className="mt-[0.6em] grid flex-1 grid-cols-[1fr_27%] gap-[1.1em]">
+        <div data-paper-lane="main">
           {main.map((section) => section.sectionId === "projects" ? (
             <Fragment key={section.sectionId}>
               <section data-paper-section={section.sectionId} aria-label={section.title} className="mt-[0.75em]">
@@ -104,7 +107,7 @@ export function ProductCaseTemplate({ model }: { model: RenderModel }) {
           ))}
         </div>
 
-        <aside className="border-l border-[#e9ecf0] pl-[1em]">
+        <aside data-paper-lane="sidebar" className={`${railEdge} border-[#e9ecf0]`}>
           {model.summary ? (
             <section data-paper-section="summary" aria-label="产品总结">
               <RailHeading title="产品总结" />
@@ -114,25 +117,19 @@ export function ProductCaseTemplate({ model }: { model: RenderModel }) {
             </section>
           ) : null}
           {rail.map((section) => (
-            <section data-paper-section={section.sectionId} key={section.sectionId} aria-label={section.title} className="mt-[0.7em]">
-              <RailHeading title={section.title} />
-              <ul className="mt-[0.3em] space-y-[0.4em] text-[0.72em] leading-relaxed">
-                {section.entries.map((entry) => (
-                  <li key={entry.itemId} data-paper-entry={entry.itemId}>
-                    <span className="font-semibold">{entry.title}</span>
-                    {entry.subtitle ? <span className="text-[#5d6570]"> · {entry.subtitle}</span> : null}
-                    {entry.bullets.length > 0 ? (
-                      <span className="block text-[#5d6570]">{entry.bullets.join("、")}</span>
-                    ) : null}
-                    {entry.keywords.length > 0 ? (
-                      <span className="mt-[0.15em] block font-mono text-[0.9em] text-[#5d6570]">
-                        {entry.keywords.join(" / ")}
-                      </span>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <Section key={section.sectionId} section={section} heading={<RailHeading title={section.title} />}
+              className="mt-[0.7em]" listClassName="mt-[0.3em] space-y-[0.4em] text-[0.72em] leading-relaxed">
+              {entry => <>
+                <span className="font-semibold">{entry.title}</span>
+                {entry.subtitle ? <span className="text-[#5d6570]"> · {entry.subtitle}</span> : null}
+                {entry.bullets.length > 0 ? (
+                  <span className="block text-[#5d6570]">{entry.bullets.join("、")}</span>
+                ) : null}
+                {entry.keywords.length > 0 ? (
+                  <span className="mt-[0.15em] block font-mono text-[0.9em] text-[#5d6570]">{entry.keywords.join(" / ")}</span>
+                ) : null}
+              </>}
+            </Section>
           ))}
         </aside>
       </div>

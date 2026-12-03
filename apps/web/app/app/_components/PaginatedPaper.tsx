@@ -45,7 +45,7 @@ const BASE_PADDING_MM = { vertical: 14, horizontal: 16 } as const;
 
 export type DensityMode = "auto" | Density;
 export type PaperLayoutIssue = PaginationIssue & { location?: ResumeLocation };
-export type PaperPageStart = { page: number; locations: ResumeLocation[] };
+export type PaperPageStart = { page: number; locations: Array<ResumeLocation & { lane?: "main" | "sidebar" }> };
 
 export interface PaperLayoutInfo {
   modelKey: string;
@@ -459,12 +459,16 @@ export function PaginatedPaper({
       };
       units.forEach(indexUnit);
 
-      const firstLocation = (cells: CellRef[]) => {
+      const firstLocation = (cells: CellRef[]): PaperPageStart["locations"][number] | null => {
         for (const cell of cells) {
           const unit = unitById.get(cell.unit.id);
           const entry = unit?.entries?.find(item => item.id === cell.entryIds[0]);
-          const location = readPaperLocation(entry?.el ?? unit?.el ?? null);
-          if (location) return location;
+          const source = entry?.el ?? unit?.el ?? null;
+          const location = readPaperLocation(source);
+          if (location) {
+            const lane = source?.closest<HTMLElement>("[data-paper-lane]")?.dataset.paperLane;
+            return { ...location, ...(lane === "main" || lane === "sidebar" ? { lane } : {}) };
+          }
         }
         return null;
       };

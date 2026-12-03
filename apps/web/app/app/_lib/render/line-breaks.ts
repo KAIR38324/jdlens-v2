@@ -12,11 +12,17 @@ export function webAddressParts(address: string): string[] {
   return [authority, ...pathAndQuery.split(/(?<=[/?&#_-])(?=[^/?&#_-])/u)];
 }
 
-/** Keep the English spelling of a mixed name together whenever it fits. */
+/** Identify the name groups without dropping the user's original spaces. */
 export function splitMixedName(name: string) {
   const tail = /(\(?[\p{Script=Latin}][\p{Script=Latin}\p{M}\p{Pd}.'’]*(?:[ \t]+[\p{Script=Latin}][\p{Script=Latin}\p{M}\p{Pd}.'’]*)+\)?)(\s*)$/u.exec(name);
   if (!tail) return null;
   const leading = name.slice(0, tail.index);
   if (!/\p{Script=Han}/u.test(leading)) return null;
-  return { leading, english: tail[1]!, trailing: tail[2]! };
+  const han = /^([ \t\u3000]*)(\p{Script=Han}+(?:[·・]\p{Script=Han}+)*)([ \t\u3000]*)$/u.exec(leading);
+  return {
+    leading,
+    english: tail[1]!,
+    trailing: tail[2]!,
+    ...(han ? { han: { prefix: han[1]!, text: han[2]!, suffix: han[3]! } } : {}),
+  };
 }
