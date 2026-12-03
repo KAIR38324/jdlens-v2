@@ -209,14 +209,21 @@ export function resetContractClient(): void {
   contractClient = null;
 }
 
-export function getContractClient(): ContractClient {
-  contractClient ??= createContractClient({
+function createRuntimeContractClient(getAuthToken: () => Promise<string | undefined>): ContractClient {
+  return createContractClient({
     baseUrl: getApiBaseUrl(),
-    // Request-time key channel (F12): the raw AI key is read from the secrets
-    // vault for the activated/default provider config at request time only.
-    getAuthToken: resolveRequestApiKey,
+    getAuthToken,
     fetchImpl: reportingFetch,
     extraHeaders: mockScenarioHeaders,
   });
+}
+
+export function getContractClient(): ContractClient {
+  contractClient ??= createRuntimeContractClient(resolveRequestApiKey);
   return contractClient;
+}
+
+/** Bind one asynchronous run to its chosen config for request-time authorization. */
+export function getContractClientForAiConfig(configId: string): ContractClient {
+  return createRuntimeContractClient(async () => (await getSecretsGateway().getApiKey(configId)) ?? undefined);
 }

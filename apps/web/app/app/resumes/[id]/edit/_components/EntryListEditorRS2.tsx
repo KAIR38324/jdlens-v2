@@ -6,6 +6,7 @@ import { createReorderCommand } from "@jdlens/domain";
 import { PartialDateInput } from "../../../new/_components/PartialDateInput";
 import { entryLocationKey } from "../../../../_lib/render/paper-location";
 import type { EntryArrayKey } from "../_lib/section-meta";
+import type { WritingTarget } from "../_lib/writing";
 import { DraftField } from "./DraftField";
 import type { EditorActions } from "./EntryListEditor";
 import { EntryOrderGrip, EntryOrderMenu, EntryOrderStatus, useEntryOrdering } from "./EntryOrdering";
@@ -31,6 +32,7 @@ export function EntryListEditorRS2({
   selectedItemId,
   focusedItemId,
   onFocusEntry,
+  onWritingAssist,
 }: {
   sectionKey: EntryArrayKey;
   heading: string;
@@ -45,8 +47,10 @@ export function EntryListEditorRS2({
   selectedItemId: string | undefined;
   focusedItemId: string | undefined;
   onFocusEntry: (sectionId: string, itemId: string, trigger: HTMLElement) => void;
+  onWritingAssist: (target: WritingTarget) => void;
 }) {
   const { runCommand, editField, commitField } = actions;
+  const writingSection = sectionKey === "work" || sectionKey === "projects" ? sectionKey : null;
   const path = (index: number, field: string) => `/content/${sectionKey}/${index}/${field}`;
   const ordering = useEntryOrdering(entries, (from, to) => {
     runCommand(createReorderCommand(sectionKey, from, to, `调整${heading}条目顺序`));
@@ -133,6 +137,12 @@ export function EntryListEditorRS2({
                     onEdit={(fieldPath, value) => editField(fieldPath, bulletLines(value))}
                     onCommit={(fieldPath, previous, next) => commitField(fieldPath, bulletLines(previous), bulletLines(next))}
                   />
+                  {writingSection ? (
+                    <button type="button" className="rs2-entry-focus-link justify-self-start" aria-label={`${heading}第 ${index + 1} 条的岗位对照与写作建议`}
+                      onClick={() => onWritingAssist({ sectionId: writingSection, itemId: entry.itemId })}>
+                      岗位对照与写作建议
+                    </button>
+                  ) : null}
                   <DraftField
                     label="关键词（逗号分隔，可选）"
                     path={path(index, "keywords")}

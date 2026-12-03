@@ -8,6 +8,7 @@ import { createSetHiddenCommand } from "@jdlens/domain";
 import { createAddCustomSectionCommand, createRemoveCustomSectionCommand, createSectionReorderCommand } from "../_lib/commands-ext";
 import type { ResumeLocation } from "../../../../_lib/render/paper-location";
 import { createSetValueCommand } from "../_lib/paths";
+import type { WritingTarget } from "../_lib/writing";
 import { SECTION_META, type CustomSection, type EntryArrayKey, resolveEditorSections } from "../_lib/section-meta";
 import { DraftField } from "./DraftField";
 import type { EditorActions } from "./EntryListEditor";
@@ -30,6 +31,7 @@ export interface SectionPanelsRS2Props {
   issueForSection: (sectionId: string) => LayoutIssue | undefined;
   focusedLocation: ResumeLocation | undefined;
   onFocusEntry: FocusEntry;
+  onWritingAssist: (target: WritingTarget) => void;
   onSelectEntry: (location: ResumeLocation) => void;
 }
 
@@ -46,6 +48,7 @@ export function SectionPanelsRS2({
   issueForSection,
   focusedLocation,
   onFocusEntry,
+  onWritingAssist,
   onSelectEntry,
 }: SectionPanelsRS2Props) {
   const sections = resolveEditorSections(draft);
@@ -159,6 +162,7 @@ export function SectionPanelsRS2({
                 selectedItemId={selectedItemId}
                 focusedItemId={focusedItemId}
                 onFocusEntry={onFocusEntry}
+                onWritingAssist={onWritingAssist}
               /> : section.custom ? <CustomSectionEditor
                 section={section.custom}
                 customIndex={customIndex}

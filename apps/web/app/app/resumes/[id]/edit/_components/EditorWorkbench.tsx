@@ -88,6 +88,7 @@ export function EditorWorkbench({
   onKeepCopy,
   onReloadStored,
   onExported,
+  onWritingAssist,
 }: {
   id: string;
   asset?: ResumeAsset;
@@ -109,6 +110,7 @@ export function EditorWorkbench({
   onKeepCopy: () => void;
   onReloadStored: () => void;
   onExported?: (id: string, at: string) => void;
+  onWritingAssist: SectionPanelsRS2Props["onWritingAssist"];
 }) {
   const [outlineCollapsed, setOutlineCollapsed] = useState(false);
   const workspaceRef = useRef<HTMLElement>(null);
@@ -617,6 +619,7 @@ export function EditorWorkbench({
               issueForSection={issueForSection}
               focusedLocation={focusedLocation}
               onFocusEntry={(sectionId, itemId, trigger) => openEntry({ sectionId, itemId }, trigger, false)}
+              onWritingAssist={onWritingAssist}
               onSelectEntry={location => {
                 revealPaper.current = !!location.itemId;
                 setSelection(location);

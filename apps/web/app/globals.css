@@ -285,6 +285,43 @@ body {
 .rs2-entry[data-entry-focused] textarea { min-height: min(33vh, 248px); }
 .rs2-entry-focus-link { min-height: 32px; padding: 4px 6px; border-radius: 6px; color: #24489c; font-size: 12px; font-weight: 600; }
 .rs2-entry-focus-link:hover { background: #eaf0fc; }
+.rs2-writing-context { position: sticky; inset-block-start: -6px; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block-end: 10px; padding-block: 8px; border-block-end: 1px solid var(--hairline); background: var(--surface); color: var(--ink-soft); }
+.rs2-writing-context p { display: -webkit-box; min-width: 0; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.rs2-writing-context .jd-btn { flex: none; min-height: 32px; padding: 3px 10px; font-size: 12px; }
+.rs2-writing-grid { display: grid; gap: 16px; }
+.rs2-writing-job, .rs2-writing-main, .rs2-writing-suggestions, .rs2-writing-results, .rs2-writing-comparison { display: grid; min-width: 0; align-content: start; gap: 12px; }
+.rs2-writing-job { padding-block-end: 16px; border-block-end: 1px solid var(--hairline); }
+.rs2-writing-grid select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.rs2-writing-grid h3, .rs2-writing-grid h4 { color: var(--ink); font-weight: 650; }
+.rs2-writing-comparison h3, .rs2-writing-evidence h4 { font-size: 12px; }
+.rs2-writing-keywords { display: flex; flex-wrap: wrap; gap: 4px; margin-block-start: 4px; }
+.rs2-writing-keywords li { min-width: 0; max-width: 100%; }
+.rs2-writing-keyword { display: inline-flex; min-height: 27px; max-width: 100%; align-items: center; padding: 2px 8px; border: 1px solid transparent; border-radius: 7px; background: var(--paper); color: var(--ink-soft); text-align: left; overflow-wrap: anywhere; font-size: 12px; }
+.rs2-writing-keyword[data-scope="current"] { background: #e9f5ed; color: #225d3a; }
+.rs2-writing-keyword[data-scope="other"] { background: #edf3ff; color: #24489c; }
+button.rs2-writing-keyword:hover { border-color: #b4c8f4; }
+.rs2-writing-details summary, .rs2-writing-link { width: fit-content; color: #24489c; font-weight: 600; font-size: 12px; }
+.rs2-writing-details summary { padding-block: 4px; cursor: pointer; }
+.rs2-writing-link { text-decoration: underline; text-underline-offset: 3px; }
+.rs2-writing-source { max-height: 8rem; padding: 8px 10px; overflow: auto; overscroll-behavior: contain; border-radius: 7px; background: var(--paper); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rs2-writing-before h3 { margin-block-end: 4px; }
+.rs2-writing-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rs2-writing-buttons [aria-disabled="true"] { cursor: wait; opacity: .72; }
+.rs2-writing-candidate { display: grid; gap: 8px; min-width: 0; padding: 12px; border: 1px solid var(--hairline); border-radius: 8px; }
+.rs2-writing-candidate .jd-btn { justify-self: start; }
+.rs2-writing-candidate-text { color: var(--ink); font-weight: 550; }
+.rs2-writing-candidate, .rs2-writing-notice { overflow-wrap: anywhere; white-space: pre-line; }
+.rs2-writing-evidence q { display: block; margin-block-start: 4px; padding-inline-start: 8px; border-inline-start: 2px solid #b4c8f4; color: var(--ink-soft); font-size: 12px; }
+.rs2-writing-notice { padding: 8px 10px; border-radius: 7px; background: var(--paper); color: var(--ink-soft); font-size: 12px; }
+.rs2-writing-questions { padding-inline-start: 1rem; list-style: disc; color: var(--ink-soft); font-size: 12px; }
+@media (min-width: 640px) {
+  .rs2-writing-grid { grid-template-columns: minmax(200px, 3fr) minmax(0, 5fr); gap: 20px; }
+  .rs2-writing-job { padding-block-end: 0; padding-inline-end: 18px; border-block-end: none; border-inline-end: 1px solid var(--hairline); }
+}
+@media (pointer: coarse) {
+  button.rs2-writing-keyword, .rs2-writing-context .jd-btn, .rs2-writing-grid .jd-btn { min-height: 44px; }
+  .rs2-writing-details summary { min-height: 38px; padding-block: 8px; }
+}
 .rs2-entry-recovery {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;

@@ -11,7 +11,7 @@ afterEach(cleanup);
 function ready() {
   const draft = JSON.parse(readFileSync("../../packages/contracts/fixtures/v2.1/custom-facts.json", "utf8")) as CustomResume;
   const runCommand = vi.fn();
-  render(<EditorWorkbench id={draft.meta.id} draft={draft} saveState="saved" actions={{ runCommand, editField: vi.fn(), commitField: vi.fn() }} getCommandState={vi.fn()} onRetrySave={vi.fn()} canUndo={false} canRedo={false} onUndo={vi.fn()} onRedo={vi.fn()} conflict={null} showDiff={false} onToggleDiff={vi.fn()} diffLines={[]} onKeepCopy={vi.fn()} onReloadStored={vi.fn()} />);
+  render(<EditorWorkbench id={draft.meta.id} draft={draft} saveState="saved" actions={{ runCommand, editField: vi.fn(), commitField: vi.fn() }} getCommandState={vi.fn()} onRetrySave={vi.fn()} canUndo={false} canRedo={false} onUndo={vi.fn()} onRedo={vi.fn()} conflict={null} showDiff={false} onToggleDiff={vi.fn()} diffLines={[]} onKeepCopy={vi.fn()} onReloadStored={vi.fn()} onWritingAssist={vi.fn()} />);
   return { draft, runCommand };
 }
 

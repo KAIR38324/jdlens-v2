@@ -27,9 +27,11 @@ import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
 import type { DensityMode } from "../../../../_components/PaginatedPaper";
 import { useToast } from "../../../../_components/Toast";
 import { createSetValueCommand, setAtPath } from "../_lib/paths";
+import { createWritingCommand, type WritingSnapshot, type WritingTarget } from "../_lib/writing";
 import { BasicsEditor } from "./BasicsEditor";
 import { SectionPanels } from "./SectionPanels";
 import { EditorWorkbench } from "./EditorWorkbench";
+import { ResumeWritingDialog } from "./ResumeWritingDialog";
 
 type SaveState = "saving" | "saved" | "failed";
 type LoadState = "loading" | "ready" | "not-found" | "error";
@@ -70,6 +72,8 @@ export function EditorClient() {
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [conflict, setConflict] = useState<{ conflict: RevisionConflict; stored: ResumeAssetData } | null>(null);
   const [showDiff, setShowDiff] = useState(false);
+  const [writingTarget, setWritingTarget] = useState<WritingTarget | null>(null);
+  const [writingJobId, setWritingJobId] = useState("");
   // RS1 纸张预览：密度（会话态）与适宽缩放；页数来自同一次真实分页布局。
   const [previewDensity, setPreviewDensity] = useState<DensityMode>("auto");
   const [previewFitScale, setPreviewFitScale] = useState(0.72);
@@ -106,6 +110,8 @@ export function EditorClient() {
     dirtyRef.current = false;
     stackRef.current.clear();
     setConflict(null);
+    setWritingTarget(null);
+    setWritingJobId("");
     setSaved(null);
     setDraft(null);
     setLoadState("loading");
@@ -117,6 +123,7 @@ export function EditorClient() {
           return;
         }
         assetRef.current = entity;
+        setWritingJobId(entity.kind === "variant" ? entity.entity.targetJdId : "");
         setSaved(entity.entity);
         setDraft(entity.entity);
         setLoadState("ready");
@@ -156,7 +163,10 @@ export function EditorClient() {
         } else if (result.status === "conflict") {
           const stored = await loadResumeAsset(gateway, id);
           if (assetRef.current !== asset) return;
-          if (stored?.collection === asset.collection) setConflict({ conflict: result.conflict, stored: stored.entity });
+          if (stored?.collection === asset.collection) {
+            setWritingTarget(null);
+            setConflict({ conflict: result.conflict, stored: stored.entity });
+          }
           setSaveState("failed");
         } else {
           setSaveState("failed");
@@ -244,6 +254,18 @@ export function EditorClient() {
     setDraft((prev) => (prev ? stackRef.current.execute(prev, command) : prev));
     rerender();
   }, [rerender]);
+
+  function applyWritingSuggestion(snapshot: WritingSnapshot, text: string) {
+    const current = draftRef.current;
+    if (!current || conflict || current.meta.id !== assetRef.current?.entity.meta.id) return false;
+    const command = createWritingCommand(current, snapshot, text);
+    if (!command) return false;
+    runCommand(command);
+    setWritingTarget(null);
+    toast({ message: `已替换第 ${snapshot.bulletIndex + 1} 条要点，可在工具栏撤销`, tone: "success" });
+    return true;
+  }
+
   const getCommandState = useCallback((commandId: string) => stackRef.current.getCommandState(commandId), []);
 
   const editField = useCallback((path: string, value: unknown) => {
@@ -617,43 +639,58 @@ export function EditorClient() {
       </Dialog>
     </div>
   ) : (
-    <EditorWorkbench
-      id={id}
-      asset={assetRef.current ?? undefined}
-      draft={draft}
-      saveState={saveState === "saved" && draft !== saved ? "saving" : saveState}
-      actions={actions}
-      getCommandState={getCommandState}
-      onRetrySave={() => {
-        if (draftRef.current) void save(draftRef.current);
-      }}
-      canUndo={stackRef.current.canUndo}
-      canRedo={stackRef.current.canRedo}
-      undoLabel={stackRef.current.undoLabel}
-      redoLabel={stackRef.current.redoLabel}
-      onUndo={() => {
-        const current = draftRef.current;
-        if (current && stackRef.current.canUndo) {
-          setDraft(stackRef.current.undo(current).resume);
-          rerender();
-        }
-      }}
-      onRedo={() => {
-        const current = draftRef.current;
-        if (current && stackRef.current.canRedo) {
-          setDraft(stackRef.current.redo(current).resume);
-          rerender();
-        }
-      }}
-      conflict={conflict}
-      showDiff={showDiff}
-      onToggleDiff={() => setShowDiff((value) => !value)}
-      diffLines={diffLines}
-      onKeepCopy={() => void keepCopy()}
-      onReloadStored={reloadStored}
-      onExported={(exportedId, at) => {
-        setDraft(current => current?.meta.id === exportedId ? appendResumeExportRecord(current, at) : current);
-      }}
-    />
+    <>
+      <EditorWorkbench
+        id={id}
+        asset={assetRef.current ?? undefined}
+        draft={draft}
+        saveState={saveState === "saved" && draft !== saved ? "saving" : saveState}
+        actions={actions}
+        getCommandState={getCommandState}
+        onRetrySave={() => {
+          if (draftRef.current) void save(draftRef.current);
+        }}
+        canUndo={stackRef.current.canUndo}
+        canRedo={stackRef.current.canRedo}
+        undoLabel={stackRef.current.undoLabel}
+        redoLabel={stackRef.current.redoLabel}
+        onUndo={() => {
+          const current = draftRef.current;
+          if (current && stackRef.current.canUndo) {
+            setDraft(stackRef.current.undo(current).resume);
+            rerender();
+          }
+        }}
+        onRedo={() => {
+          const current = draftRef.current;
+          if (current && stackRef.current.canRedo) {
+            setDraft(stackRef.current.redo(current).resume);
+            rerender();
+          }
+        }}
+        conflict={conflict}
+        showDiff={showDiff}
+        onToggleDiff={() => setShowDiff((value) => !value)}
+        diffLines={diffLines}
+        onKeepCopy={() => void keepCopy()}
+        onReloadStored={reloadStored}
+        onWritingAssist={setWritingTarget}
+        onExported={(exportedId, at) => {
+          setDraft(current => current?.meta.id === exportedId ? appendResumeExportRecord(current, at) : current);
+        }}
+      />
+      {writingTarget && assetRef.current && !conflict ? (
+        <ResumeWritingDialog
+          draft={draft}
+          kind={assetRef.current.kind}
+          target={writingTarget}
+          gateway={gateway}
+          jobId={writingJobId}
+          onJobChange={setWritingJobId}
+          onClose={() => setWritingTarget(null)}
+          onApply={applyWritingSuggestion}
+        />
+      ) : null}
+    </>
   );
 }

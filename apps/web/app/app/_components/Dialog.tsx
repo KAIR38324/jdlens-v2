@@ -16,6 +16,7 @@ export function Dialog({
   title,
   onClose,
   dismissible = true,
+  wide = false,
   children,
   footer,
 }: {
@@ -24,6 +25,7 @@ export function Dialog({
   onClose: () => void;
   /** When false, Escape and the backdrop do not close the dialog. */
   dismissible?: boolean;
+  wide?: boolean;
   children: React.ReactNode;
   footer?: React.ReactNode;
 }) {
@@ -47,9 +49,12 @@ export function Dialog({
       if (event.key !== "Tab") return;
       const panel = panelRef.current;
       if (!panel) return;
-      const focusables = panel.querySelectorAll<HTMLElement>(
+      const focusables = [...panel.querySelectorAll<HTMLElement>(
         'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      );
+      )].filter(element => {
+        const disclosure = element.closest("details:not([open])");
+        return !element.closest("[hidden]") && (!disclosure || disclosure.querySelector(":scope > summary")?.contains(element));
+      });
       if (focusables.length === 0) {
         event.preventDefault();
         panel.focus();
@@ -105,7 +110,7 @@ export function Dialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="jd-dialog-panel w-full max-w-lg rounded-md border border-hairline bg-surface p-6 shadow-[var(--shadow-popover)] outline-none"
+        className={`jd-dialog-panel w-full rounded-md border border-hairline bg-surface shadow-[var(--shadow-popover)] outline-none ${wide ? "max-w-3xl p-4 sm:p-6" : "max-w-lg p-6"}`}
       >
         <h2 id={titleId} className="font-display text-xl font-semibold tracking-tight">
           {title}
