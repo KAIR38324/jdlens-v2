@@ -150,6 +150,10 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 生产 Chromium 扩展回归 44 项全部通过。整仓 `pnpm run check` 通过，含 Web 799 项测试。 [浏览器回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-return-after-reflow/2026-12-05/regression-browser.log>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-return-after-reflow/2026-12-05/root-check.log>)
 
+**逐条显隐与手工分页的单份文件候选已复验。** 基于 `42c2d19` 更新隔离演练，整库的显隐、分页及历史恢复重新通过。补齐 2.3 单份可编辑 ZIP 的用途标记和范围检查。母版、定向稿与自定义稿导入独立资料库后各保留七页。390 px 触控模拟刷新后恢复一条隐藏经历，保留的分页点重新生效，资料变为八页。四份实际 PDF 共 29 页，独立核对了文字、纸型、边界和页码。 [复验记录](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-layout-single-file/2026-12-05/README.md>) · [实际 PDF 核验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-layout-single-file/2026-12-05/single-file-pdfs.json>)
+
+定向稿末步注入写入失败时，来源母版和岗位一并回退。候选离线导入 2.0 和 2.1。当前读包器在写入前拒绝 2.3 新文件及重新签校验值后错误标为 2.1 的文件。候选清单两次生成一致，整仓 `pnpm run check` 通过。本次提交记录评审证据。正式功能启用、回退和精确契约仍待裁决。 [候选清单](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-layout-single-file/2026-12-05/candidate/combined-manifest.json>) · [旧版读包](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-layout-single-file/2026-12-05/single-file-readers.json>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-layout-single-file/2026-12-05/root-check.log>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据

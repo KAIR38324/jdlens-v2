@@ -49,6 +49,8 @@ Chromium 原型在独立资料上复制并核对 15 个业务表。源库清理�
 
 联合演练在同一工作栏目保留两个分页点。隐藏其中一条时，原始条目和分页点仍随版本及整库包保留。恢复旧版与恢复前版本时，显隐和实际分页均回到对应稿。备份导入到独立资料库后，手机 Letter 和桌面共用同一份纸页分配。同 ID 的项目和另一自定义小节保留。候选校验额外拒绝放错栏目的分页点、同栏目歧义和重复的页或栏目分配。 [联合演练](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-and-layout/2026-12-03/README.md>) · [旧版读包与引用校验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-and-layout/2026-12-03/combined-original-reader.json>)
 
+12 月 5 日补齐单份可编辑文件的隔离候选。沿用归档清单和哈希，2.3 文件使用 `source: "resume-file"` 表达用途。候选检查单一主稿及必需来源，历史随整库包迁移。母版、定向稿和自定义稿在独立库导入后保留全部逐条显隐、两处分页点及适用的来源。定向稿末步写入失败时，母版与岗位一起回退。当前生产读包器拒绝三份新文件及重算哈希后错误标为 2.1 的文件。候选在 390 px 触控模拟中离线接收了两种旧格式。 [方案与复验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-layout-single-file/2026-12-05/README.md>) · [精确候选 Schema](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-layout-single-file/2026-12-05/candidate/EditableResumeFile.schema.json>)
+
 1. 构造相同 `itemId` 跨栏目、同栏目重复、未知目标、重复隐藏引用、已隐藏最后一项、旧稿及超长续页。验证隐藏内容消失，无关联条目误隐，并能撤销。
 2. 从实时编辑、独立预览、试穿、校样、PDF 下载各走真实路径。覆盖桌面、390 px 触控和键盘。A4 与 Letter 下载文件用独立工具核对文字、页码、统计及字段定位。隐去的虚构探针文字须从文本和可选层同时消失。
 3. 验证实体升级、历史快照、原包恢复、新旧同包、未知版本、旧软件打开新版资料、备份损坏和恢复回滚。覆盖启用前关闭窗口、其他窗口写入、清空全部本机资料及切换中断后重开。失败路径要求原资料和有效显隐状态完整。

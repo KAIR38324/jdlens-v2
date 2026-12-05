@@ -39,6 +39,8 @@
 
 隔离联合草案复用本地资料库的修订检查和历史事务。恢复旧稿使用自动排版，再恢复此前的版本会一起找回页序、分页点和显隐状态。过期窗口的写入被拒绝。390 px 触控模拟从独立库恢复 ZIP 后，Letter 与桌面同为七页。点一次可定位原分页条目，再点一次回到原按钮。验证四份实际 PDF 的 28 页，文字和页码均与纸面对应。旧版读包仍接收 2.1、2.2 验收样例，并拒绝误标为 2.2 的新版包。此演练用于确定多分页点与显隐、历史及备份共存的规则。 [手机实拍](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-and-layout/2026-12-03/phone-letter-anchor.png>) · [检查记录](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-and-layout/2026-12-03/README.md>)
 
+单份文件的隔离候选已在现有主线上复验。桌面 A4 的母版、定向稿及 390 px 触控模拟 Letter 的自定义稿，导入后各保持七页和相同的可见条目分布。刷新后恢复隐藏的工作经历，保留的分页点在第 2 页重新生效，手机 Letter 为八页。四份实际下载文件的独立核验覆盖 29 页。该证据供正式契约评审使用。 [文件复验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-layout-single-file/2026-12-05/README.md>) · [独立 PDF 核验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-layout-single-file/2026-12-05/single-file-pdfs.json>)
+
 ## 正式验收
 
 1. 在桌面用鼠标和键盘移动栏目至下一页另一栏，在手机用触控完成同一个任务。记录从看见栏目到成功定位的操作，以及关闭布局后回到原条目和页码的过程。
