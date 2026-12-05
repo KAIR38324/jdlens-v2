@@ -54,4 +54,6 @@ F05 明确要求条目可隐藏并可恢复。建议先批准逐条显隐，采�
 
 隔离原型已通过 1440 px 桌面和 390 px 触控模拟。分享者确认稿与收件人下载的 A4 两页、Letter 三页 PDF 逐字节一致。额外核对了隐藏备注、按选项显示联系方式、作品链接、旧链接撤回和准确到期。发送取消不会创建记录。实际记录包括六组浏览器用例和六组传输权限核对。正式接入需在 Major 决策后提交协议与审查。 [复验与样例](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-readonly-sharing/2026-12-03/README.md>)
 
+撤回权限的候选恢复方式已验证。生成链接后可下载管理凭证。换浏览器时仍在同一服务页面选择凭证，用编号和到期时间核对后确认撤回。凭证只携该链接的管理信息，授权不依赖原浏览器资料。核验在确认前只读，撤回后开放中的收件端后续下载会被拒绝，已保存的文件仍可阅读。恢复权限依赖事先留存的凭证。试验覆盖 320 px 及 390 px 触控、键盘、权限不匹配、连接重试和核验后到期。服务主域名、重启持久化与备份清除仍需在 Major 决策中明确。 [恢复流程与核验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-sharing-management-recovery/2026-12-06/README.md>)
+
 依据 [F05、F13 与后续路线图](PRD-V2.0-P00.md)、[前端 TRD §5.5、§6.5 与 §14.4](TRD-Frontend-V2.0.md) 和[冻结报告](M0-Contract-Freeze-Report.md)。
