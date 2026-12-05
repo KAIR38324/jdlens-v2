@@ -8,7 +8,7 @@ export function PdfProofText({ pages, ready, pending, error, onRead, onLocatePag
   pending: boolean;
   error: string | null;
   onRead: () => void;
-  onLocatePage?: (page: number) => void;
+  onLocatePage?: (page: number, trigger: HTMLButtonElement) => void;
 }) {
   const section = useRef<HTMLElement>(null);
   const reading = useRef<HTMLDivElement>(null);
@@ -30,7 +30,7 @@ export function PdfProofText({ pages, ready, pending, error, onRead, onLocatePag
             <section key={index} aria-label={`PDF 第 ${index + 1} 页`}>
               <div className="rs2-proof-page-heading">
                 <h4>第 {index + 1} 页</h4>
-                {onLocatePage ? <button type="button" className="jd-btn jd-btn--secondary" onClick={() => onLocatePage(index + 1)}>看第 {index + 1} 页纸面</button> : null}
+                {onLocatePage ? <button type="button" className="jd-btn jd-btn--secondary" onClick={event => onLocatePage(index + 1, event.currentTarget)}>看第 {index + 1} 页纸面</button> : null}
               </div>
               <pre>{text || "本页没有文字"}</pre>
             </section>

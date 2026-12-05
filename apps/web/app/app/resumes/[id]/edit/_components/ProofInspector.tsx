@@ -12,8 +12,11 @@ export function ProofInspector({
   pdfError,
   layoutReady,
   layoutError,
+  paperExpanded,
   onReadPdf,
   onLocate,
+  onLocatePage,
+  onReturnToText,
   onEdit,
   onClose,
 }: {
@@ -24,12 +27,17 @@ export function ProofInspector({
   pdfError: string | null;
   layoutReady: boolean;
   layoutError: string | null;
+  paperExpanded: boolean;
   onReadPdf: () => void;
   onLocate: (issue: ProofIssue) => void;
+  onLocatePage: (page: number) => void;
+  onReturnToText: () => void;
   onEdit: (issue: ProofIssue) => void;
   onClose: () => void;
 }) {
   const closeButton = useRef<HTMLButtonElement>(null);
+  const textPane = useRef<HTMLDivElement>(null);
+  const returnToText = useRef<{ trigger: HTMLButtonElement; top: number } | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   useLayoutEffect(() => {
@@ -43,6 +51,17 @@ export function ProofInspector({
       }
     };
   }, []);
+  useLayoutEffect(() => {
+    if (paperExpanded || !returnToText.current) return;
+    const { trigger, top } = returnToText.current;
+    returnToText.current = null;
+    if (trigger.isConnected && textPane.current) {
+      textPane.current.scrollTop = top;
+      trigger.focus({ preventScroll: true });
+    } else {
+      closeButton.current?.focus({ preventScroll: true });
+    }
+  }, [paperExpanded]);
   useEffect(() => {
     const onEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || document.querySelector('[role="dialog"][aria-modal="true"]')) return;
@@ -64,7 +83,7 @@ export function ProofInspector({
         </div>
         <button ref={closeButton} type="button" onClick={onClose} aria-label="关闭导出校样">关闭</button>
       </header>
-      <div className="rs2-style-inspector__body">
+      <div ref={textPane} className="rs2-style-inspector__body">
         {layoutError ? <p className="jd-alert" data-tone="danger" role="alert">{layoutError}</p> : null}
         {issues.length ? (
           <ul className="rs2-proof-list">
@@ -81,8 +100,16 @@ export function ProofInspector({
             ))}
           </ul>
         ) : null}
-        <PdfProofText pages={pages} ready={layoutReady && blocking.length === 0} pending={pdfPending} error={pdfError} onRead={onReadPdf} />
+        <PdfProofText pages={pages} ready={layoutReady && blocking.length === 0} pending={pdfPending} error={pdfError} onRead={onReadPdf}
+          onLocatePage={(page, trigger) => {
+            returnToText.current = { trigger, top: textPane.current?.scrollTop ?? 0 };
+            onLocatePage(page);
+          }} />
       </div>
+      {paperExpanded ? <footer className="rs2-proof-return">
+        <button type="button" className="jd-btn jd-btn--secondary" onClick={onReturnToText}>返回 PDF 文字</button>
+        <button type="button" className="jd-btn jd-btn--primary" onClick={onClose}>在纸面编辑</button>
+      </footer> : null}
     </aside>
   );
 }

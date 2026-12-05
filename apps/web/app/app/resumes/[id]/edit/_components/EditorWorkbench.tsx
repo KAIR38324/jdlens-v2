@@ -35,6 +35,9 @@ type Zoom = "fit" | "actual" | number;
 type FormDestination = ResumeLocation & { fieldPath?: string; focusText?: boolean };
 type EntryLocation = ResumeLocation & { itemId: string };
 type PaperEntrySource = { page?: string; point?: PaperPointAnchor | null };
+type PaperJump = { page: number; modelKey: string } & (
+  { from: "design" | "finish-proof" } | { from: "proof"; pages: string[] }
+);
 type EntryReturn = {
   location: EntryLocation;
   trigger: HTMLElement;
@@ -147,6 +150,7 @@ export function EditorWorkbench({
   const [recheckFragment, setRecheckFragment] = useState("");
   const recheckHref = recheckFragment ? `/app/resumes/${id}/preview${recheckFragment}` : null;
   const [designPaperExpanded, setDesignPaperExpanded] = useState(false);
+  const [proofPaperExpanded, setProofPaperExpanded] = useState(false);
   const [inspectorTab, setInspectorTab] = useState<"templates" | "style">("templates");
   const [candidate, setCandidate] = useState<ResumePresentation | null>(null);
   const [focusPreview, setFocusPreview] = useState(false);
@@ -164,8 +168,8 @@ export function EditorWorkbench({
   }>({ observed: null, applied: null, pageCount: 0 });
   const { observed: layout } = paperSnapshot;
   const pageCount = Math.max(1, paperSnapshot.pageCount);
-  const [pageStartRequest, setPageStartRequest] = useState<{ page: number; modelKey: string } | null>(null);
-  const lastRevealedPageStart = useRef<typeof pageStartRequest>(null);
+  const [paperJump, setPaperJump] = useState<PaperJump | null>(null);
+  const lastRevealedPaperJump = useRef<PaperJump | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const editorScrollRef = useRef<HTMLDivElement>(null);
   const previewScrollRef = useRef<HTMLDivElement>(null);
@@ -182,7 +186,8 @@ export function EditorWorkbench({
     setEntryFocus(null);
     setFormDestination(null);
     setSelection(null);
-    setPageStartRequest(null);
+    setPaperJump(null);
+    setProofPaperExpanded(false);
     setDrawerOpen(false);
     normalPaperScroll.current = null;
     pendingEntryReturn.current = null;
@@ -228,8 +233,8 @@ export function EditorWorkbench({
   const paperStatusLabel = paperError ? "纸面渲染失败"
     : paperReady ? trying ? "试穿纸面就绪" : "纸面已更新"
       : currentLayout?.waitingForFonts ? "正在准备字体" : "纸面更新中";
-  const activePageStart = inspectorOpen && pageStartRequest?.modelKey === modelKey
-    ? currentLayout?.pageStarts.find(start => start.page === pageStartRequest.page)
+  const activePageStart = inspectorOpen && paperJump?.from === "design" && paperJump.modelKey === modelKey
+    ? currentLayout?.pageStarts.find(start => start.page === paperJump.page)
     : null;
   const paginationIssues = useMemo(() => paginatedProofIssues(currentLayout), [currentLayout]);
   const allIssues = useMemo(() => [...contentIssues, ...paginationIssues], [contentIssues, paginationIssues]);
@@ -242,6 +247,11 @@ export function EditorWorkbench({
     allowed: !trying && !issueSummary.hasBlocking && !conflict,
     onDownloaded: onExported ? at => onExported(id, at) : undefined,
   });
+  const activeProofJump = proofOpen && paperJump?.from === "proof" && paperJump.modelKey === modelKey && paperJump.pages === pdf.pages
+    ? paperJump : null;
+  const expandedProofPaper = !!activeProofJump && proofPaperExpanded;
+  const resumePaperJump = !dock && paperReady && paperJump?.from === "finish-proof" && paperJump.modelKey === modelKey ? paperJump : null;
+  const activePaperJump = activePageStart ? paperJump : activeProofJump ?? resumePaperJump;
   const observationZoom = dock ? designZoom : zoom;
   const setObservationZoom = dock ? setDesignZoom : setZoom;
   const scale = observationZoom === "fit" ? fitScale : observationZoom === "actual" ? 1 : observationZoom;
@@ -280,7 +290,7 @@ export function EditorWorkbench({
     const observer = new ResizeObserver(update);
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [model.paper, observationZoom, activePanel, outlineCollapsed, dock, designPaperExpanded]);
+  }, [model.paper, observationZoom, activePanel, outlineCollapsed, dock, designPaperExpanded, expandedProofPaper]);
 
   const locateForm = useCallback((location: FormDestination, showPaper: boolean, focus: EntryReturn | null = null) => {
     const activeField = document.activeElement;
@@ -432,24 +442,27 @@ export function EditorWorkbench({
     const pane = previewScrollRef.current;
     if (!pane) return;
     pane.querySelectorAll("[data-paper-start]").forEach(node => node.removeAttribute("data-paper-start"));
-    if (!activePageStart) return;
-    const sheet = pane.querySelector<HTMLElement>(`.pp-sheets [data-page="${activePageStart.page}"]`);
+    if (!activePaperJump) return;
+    const sheet = pane.querySelector<HTMLElement>(`.pp-sheets [data-page="${activePaperJump.page}"]`);
     if (!sheet) return;
-    const targets = activePageStart.locations.flatMap(location => paperTargets(pane, location).filter(target => sheet.contains(target)));
-    (targets.length ? targets : [sheet]).forEach(target => target.setAttribute("data-paper-start", ""));
-    if (lastRevealedPageStart.current === pageStartRequest) return;
+    if (activePageStart) {
+      const targets = activePageStart.locations.flatMap(location => paperTargets(pane, location).filter(target => sheet.contains(target)));
+      (targets.length ? targets : [sheet]).forEach(target => target.setAttribute("data-paper-start", ""));
+    }
+    if (lastRevealedPaperJump.current === activePaperJump) return;
     const frame = requestAnimationFrame(() => {
       if (!sheet.isConnected) return;
-      // On a phone the expansion changes the fitted scale. Use the new
-      // geometry before completing this one-time jump.
-      if (observationZoom === "fit" && scale !== fittedPaperScale(pane, model.paper, true)) return;
-      lastRevealedPageStart.current = pageStartRequest;
+      // Changing the dock or expanding the paper can resize the fitted pages.
+      if (observationZoom === "fit" && scale !== fittedPaperScale(pane, model.paper, dock !== null)) return;
+      lastRevealedPaperJump.current = activePaperJump;
       revealInPane(pane, sheet, true);
-      setCurrentPage(activePageStart.page);
-      if (designPaperExpanded && window.matchMedia("(max-width: 767px)").matches) pane.focus({ preventScroll: true });
+      setCurrentPage(activePaperJump.page);
+      if (activePaperJump.from === "finish-proof" || (designPaperExpanded || expandedProofPaper) && window.matchMedia("(max-width: 767px)").matches) {
+        pane.focus({ preventScroll: true });
+      }
     });
     return () => cancelAnimationFrame(frame);
-  }, [activePageStart, pageStartRequest, designPaperExpanded, model.paper, observationZoom, scale]);
+  }, [activePageStart, activePaperJump, designPaperExpanded, dock, expandedProofPaper, model.paper, observationZoom, scale]);
 
   const followFormFocus = (event: FocusEvent<HTMLElement>) => {
     const field = event.target as HTMLElement;
@@ -510,6 +523,7 @@ export function EditorWorkbench({
     setObservationZoom(Math.min(1.5, Math.max(0.1, Math.round((scale + delta) * 100) / 100)));
   };
   const openDock = (next: "design" | "proof") => {
+    setProofPaperExpanded(false);
     if (dock === next) return;
     if (!dock) {
       const stage = previewScrollRef.current;
@@ -520,7 +534,7 @@ export function EditorWorkbench({
     }
     setDesignZoom("fit");
     setDesignPaperExpanded(false);
-    setPageStartRequest(null);
+    setPaperJump(null);
     setCandidate(null);
     setProofSelection(null);
     setDock(next);
@@ -531,7 +545,8 @@ export function EditorWorkbench({
   };
   const closeDock = (restoreScroll = true) => {
     setCandidate(null);
-    setPageStartRequest(null);
+    setPaperJump(null);
+    setProofPaperExpanded(false);
     setDock(null);
     const position = normalPaperScroll.current;
     normalPaperScroll.current = null;
@@ -541,6 +556,7 @@ export function EditorWorkbench({
   };
   const locateIssue = (issue: LayoutIssue) => {
     openDock("proof");
+    setPaperJump(null);
     revealProof.current = true;
     setProofSelection({ issueId: issue.issueId });
     setDrawerOpen(false);
@@ -600,11 +616,26 @@ export function EditorWorkbench({
     pdf.openDialog();
   };
   const locatePageStart = (page: number) => {
-    setPageStartRequest({ page, modelKey });
+    setPaperJump({ page, modelKey, from: "design" });
     if (window.matchMedia("(max-width: 767px)").matches) {
       setDesignZoom("fit");
       setDesignPaperExpanded(true);
     }
+  };
+  const locateProofPage = (page: number) => {
+    if (!pdf.pages) return;
+    setProofSelection(null);
+    setPaperJump({ page, modelKey, from: "proof", pages: pdf.pages });
+    if (window.matchMedia("(max-width: 767px)").matches) {
+      setDesignZoom("fit");
+      setProofPaperExpanded(true);
+    }
+  };
+  const closeProof = () => {
+    closeDock(!activeProofJump);
+    if (!activeProofJump) return;
+    setActivePanel("preview");
+    setPaperJump({ page: activeProofJump.page, modelKey, from: "finish-proof" });
   };
 
   return (
@@ -659,7 +690,8 @@ export function EditorWorkbench({
         <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={() => { setStaleProofLink(false); openDock("proof"); }}>打开当前校样</button>
       </div> : null}
 
-      <div className="rs2-workbench-body" data-inspecting={dock ? dock : undefined} data-paper-expanded={(inspectorOpen && designPaperExpanded) || undefined}>
+      <div className="rs2-workbench-body" data-inspecting={dock ? dock : undefined} data-paper-expanded={(inspectorOpen && designPaperExpanded) || undefined}
+        data-proof-paper-expanded={expandedProofPaper || undefined}>
       <main ref={workspaceRef} className="rs2-workspace" data-active-panel={dock || pdf.open ? "preview" : activePanel} style={{ "--rs2-edit-ratio": `${ratio}fr`, "--rs2-preview-ratio": `${100 - ratio}fr` } as CSSProperties}>
         <div className={`rs2-outline-layer ${drawerOpen ? "rs2-outline-layer--open" : ""}`}>
           <button type="button" className="rs2-drawer-scrim" aria-label="关闭结构抽屉" onClick={() => setDrawerOpen(false)} />
@@ -795,10 +827,13 @@ export function EditorWorkbench({
         pdfError={pdf.error?.operation === "text" ? pdf.error.message : null}
         layoutReady={paperReady}
         layoutError={paperError}
+        paperExpanded={expandedProofPaper}
         onReadPdf={() => void pdf.run("text")}
         onLocate={locateIssue}
+        onLocatePage={locateProofPage}
+        onReturnToText={() => setProofPaperExpanded(false)}
         onEdit={editIssue}
-        onClose={closeDock}
+        onClose={closeProof}
       /> : null}
       </div>
 

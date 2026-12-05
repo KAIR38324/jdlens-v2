@@ -777,8 +777,17 @@ test("proof locates the blocking entry on a later page and reads the actual down
   await proof.getByRole("button", { name: "读取 PDF 文字" }).click();
   const reading = proof.getByRole("region", { name: "已生成的 PDF 文字" });
   await expect(reading).toContainText("已校样，整理十二项交付记录");
+  const pageTwo = reading.getByRole("button", { name: "看第 2 页纸面", exact: true });
+  const pager = page.getByRole("spinbutton", { name: "跳转页码" });
+  await pageTwo.press("Enter");
+  await expect(pager).toHaveValue("2");
+  await expect(pageTwo).toBeFocused();
   await page.screenshot({ path: info.outputPath("pdf-reading-order.png") });
   const displayed = (await reading.locator("pre").allTextContents()).join("\n");
+  await page.keyboard.press("Escape");
+  await expect(proof).toBeHidden();
+  await expect(page.getByRole("region", { name: "实时预览滚动区" })).toBeFocused();
+  await expect(pager).toHaveValue("2");
   const bytes = await exportPdf(page, info, "proof-edited-letter");
   expect(pdfText(bytes)).toBe(displayed);
   expect(bytes.toString("latin1")).toContain("/MediaBox [0 0 612 792]");

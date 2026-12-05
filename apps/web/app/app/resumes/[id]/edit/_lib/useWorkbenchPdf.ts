@@ -28,7 +28,7 @@ export function useWorkbenchPdf({
 }) {
   const ready = allowed && layout?.modelKey === modelKey && isPaperLayoutReady(layout);
   const identity = `${draft.meta.id}|${modelKey}`;
-  const key = ready ? `${layout?.resolvedDensity}|${identity}` : null;
+  const key = ready ? `${layout?.resolvedDensity}|${layout?.pageCount}|${identity}` : null;
   const live = useRef({ identity, key });
   live.current = { identity, key };
   const [open, setOpen] = useState(false);
