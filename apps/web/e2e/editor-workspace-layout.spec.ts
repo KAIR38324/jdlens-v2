@@ -893,6 +893,76 @@ for (const sample of [
   });
 }
 
+for (const sample of [
+  { template: "inkline-ats", paper: "A4", viewport: { width: 1440, height: 900 }, touch: false },
+  { template: "arch-blueprint", paper: "Letter", viewport: { width: 390, height: 844 }, touch: true },
+] as const) {
+  test.describe(`return to the same point after repagination on ${sample.paper}`, () => {
+    test.use({ viewport: sample.viewport, hasTouch: sample.touch, isMobile: sample.touch });
+
+    test("keeps the original reading position after adding earlier points", async ({ page }, info) => {
+      test.setTimeout(120_000);
+      const entryId = "50800000-0000-4000-8000-000000000123";
+      const title = "分页回看项目";
+      const bullet = (marker: string) => marker + " 负责整理上线过程的记录，核对需求、执行和验收结果。"
+        + " Reviewed requirements and recorded the delivery notes for every stage.";
+      const original = Array.from({ length: 54 }, (_, index) => bullet("READBACK" + String(index + 1).padStart(2, "0")));
+      const added = Array.from({ length: 32 }, (_, index) => bullet("NEWPREFIX" + String(index + 1).padStart(2, "0")));
+      const updated = original.map((text, index) => sample.touch && index === 36 ? text + " 手机回看补充了验收记录。" : text);
+      await seed(page, 2, draft => {
+        draft.presentation.templateId = sample.template;
+        draft.presentation.paper = sample.paper;
+        draft.presentation.appearance = { density: "standard", fontSize: 14, margin: 16 };
+        draft.content.projects = [{ ...draft.content.work[0]!, itemId: entryId, title, bullets: original }];
+      });
+      if (sample.touch) await page.getByRole("button", { name: "预览", exact: true }).tap();
+      const pane = page.getByRole("region", { name: "实时预览滚动区" });
+      const point = pane.locator(".pp-sheets [data-paper-point]").filter({ hasText: "READBACK37" });
+      const position = () => point.evaluate(node => {
+        const stage = node.closest<HTMLElement>(".rs2-preview-stage")!;
+        const view = stage.getBoundingClientRect();
+        const rect = node.getBoundingClientRect();
+        return {
+          page: Number(node.closest<HTMLElement>("[data-page]")!.dataset.page),
+          offset: rect.top - view.top,
+          height: rect.height,
+          viewportHeight: stage.clientHeight,
+          scroll: stage.scrollTop,
+          documentScroll: window.scrollY,
+          visible: rect.bottom > view.top && rect.top < view.bottom,
+        };
+      });
+      await point.scrollIntoViewIfNeeded();
+      const before = await position();
+      expect(before.page).toBeGreaterThan(1);
+      if (sample.touch) {
+        await point.tap();
+        await page.getByRole("button", { name: "编辑纸面所选：" + title }).tap();
+      } else {
+        await point.click();
+      }
+      const field = page.locator(`[data-editor-entry="${entryId}"]`).getByRole("textbox", { name: "要点（每行一条）" });
+      await field.fill([...added, ...updated].join("\n"));
+      const back = page.getByRole("button", { name: sample.touch ? "返回纸面" : "返回全部内容" });
+      if (sample.touch) await back.tap();
+      else await back.click();
+      await expect.poll(async () => (await position()).page).toBeGreaterThan(before.page + 1);
+      const after = await position();
+      await writeFile(info.outputPath("repagination-return.json"), JSON.stringify({ paper: sample.paper, before, after }, null, 2));
+      await expect(point).toBeInViewport({ ratio: .2 });
+      await expect(sample.touch ? page.getByRole("button", { name: "编辑纸面所选：" + title }) : pane).toBeFocused();
+      expect(Math.abs(after.offset - before.offset)).toBeLessThanOrEqual(5);
+      expect(after.documentScroll).toBe(before.documentScroll);
+      await page.screenshot({ path: info.outputPath("return-to-reading-position.png") });
+      const bytes = await exportPdf(page, info, "return-after-repagination-" + sample.paper);
+      if (sample.touch) expect(pdfText(bytes)).toContain("手机回看补充了验收记录。");
+      expect(pdfText(bytes).match(/(?:READBACK|NEWPREFIX)\d{2}/g)).toEqual(
+        [...added, ...original].map(text => text.split(" ")[0]),
+      );
+    });
+  });
+}
+
 test("splitter clamps both pointer directions and clears cancel, blur and navigation capture", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 }); await seed(page, 2);
   const splitter = page.getByRole("separator", { name: "编辑与预览分栏" });

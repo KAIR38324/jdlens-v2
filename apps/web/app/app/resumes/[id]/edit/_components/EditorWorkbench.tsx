@@ -18,7 +18,7 @@ import type { EditorActions } from "./EntryListEditor";
 import { OutlinePanel } from "./OutlinePanel";
 import { PreviewErrorBoundary } from "./PreviewErrorBoundary";
 import { SectionPanelsRS2, type SectionPanelsRS2Props } from "./SectionPanelsRS2";
-import { entryLocationKey, paperTargets, readPaperLocation, revealInPane, type ResumeLocation } from "../../../../_lib/render/paper-location";
+import { capturePaperPoint, entryLocationKey, findPaperPoint, paperTargets, readPaperLocation, revealInPane, type PaperPointAnchor, type ResumeLocation } from "../../../../_lib/render/paper-location";
 import { resolveEditorSections, sectionIdForFieldPath, type EntryArrayKey } from "../_lib/section-meta";
 import { useWorkbenchPdf } from "../_lib/useWorkbenchPdf";
 import { useWorkspaceSplit, WorkspaceSeparator } from "./WorkspaceSeparator";
@@ -32,11 +32,12 @@ type SaveState = "saving" | "saved" | "failed";
 type Zoom = "fit" | "actual" | number;
 type FormDestination = ResumeLocation & { fieldPath?: string; focusText?: boolean };
 type EntryLocation = ResumeLocation & { itemId: string };
+type PaperEntrySource = { page?: string; point?: PaperPointAnchor | null };
 type EntryReturn = {
   location: EntryLocation;
   trigger: HTMLElement;
   editorTop: number;
-  paper: { top: number; left: number; page?: string } | null;
+  paper: (PaperEntrySource & { top: number; left: number }) | null;
   restorePreviewMode: boolean;
   returnToPaper: boolean;
 };
@@ -119,6 +120,7 @@ export function EditorWorkbench({
   const [formDestination, setFormDestination] = useState<FormDestination | null>(null);
   const [entryFocus, setEntryFocus] = useState<EntryReturn | null>(null);
   const pendingEntryReturn = useRef<EntryReturn | null>(null);
+  const paperSelection = useRef<{ location: ResumeLocation; source: PaperEntrySource } | null>(null);
   const revealPaper = useRef(false);
   const revealProof = useRef(false);
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
@@ -165,6 +167,8 @@ export function EditorWorkbench({
     setPageStartRequest(null);
     setDrawerOpen(false);
     normalPaperScroll.current = null;
+    pendingEntryReturn.current = null;
+    paperSelection.current = null;
   }, [historyRestoreCount]);
 
   useLayoutEffect(() => {
@@ -275,6 +279,8 @@ export function EditorWorkbench({
     if (activeField instanceof HTMLElement && activeField.matches("input, textarea, select") && editorScrollRef.current?.contains(activeField)) {
       activeField.blur();
     }
+    pendingEntryReturn.current = null;
+    if (!focus?.paper) paperSelection.current = null;
     setEntryFocus(focus);
     setActivePanel("edit");
     setFocusPreview(false);
@@ -290,18 +296,18 @@ export function EditorWorkbench({
     setFormDestination(location);
   }, []);
 
-  const openEntry = (location: EntryLocation, trigger: HTMLElement, fromPaper: boolean, page?: string) => {
+  const openEntry = (location: EntryLocation, trigger: HTMLElement, source?: PaperEntrySource) => {
     const stage = previewScrollRef.current;
-    const paper = fromPaper && stage
-      ? { top: stage.scrollTop, left: stage.scrollLeft, page: page ?? String(currentPage) }
+    const paper = source && stage
+      ? { ...source, top: stage.scrollTop, left: stage.scrollLeft, page: source.page ?? String(currentPage) }
       : null;
-    locateForm(location, !fromPaper, {
+    locateForm(location, !paper, {
       location,
       trigger,
       paper,
       editorTop: entryFocus?.editorTop ?? editorScrollRef.current?.scrollTop ?? 0,
-      restorePreviewMode: fromPaper && focusPreview,
-      returnToPaper: fromPaper && (focusPreview || window.matchMedia("(max-width: 1279px)").matches),
+      restorePreviewMode: !!paper && focusPreview,
+      returnToPaper: !!paper && (focusPreview || window.matchMedia("(max-width: 1279px)").matches),
     });
   };
 
@@ -324,16 +330,29 @@ export function EditorWorkbench({
   useLayoutEffect(() => {
     const destination = pendingEntryReturn.current;
     if (entryFocus || !destination) return;
-    pendingEntryReturn.current = null;
     const editor = editorScrollRef.current;
     const stage = previewScrollRef.current;
+    const saved = destination.paper;
+    if (saved) {
+      if (!stage || (!paperReady && !paperError)) return;
+      if (observationZoom === "fit" && scale !== fittedPaperScale(stage, model.paper, dock !== null)) return;
+    }
+    pendingEntryReturn.current = null;
     if (editor) editor.scrollTop = destination.editorTop;
-    if (stage && destination.paper) {
-      stage.scrollTo({ top: destination.paper.top, left: destination.paper.left, behavior: "instant" });
+    if (stage && saved) {
+      const point = saved.point ? findPaperPoint(stage, destination.location, saved.point) : null;
       const targets = paperTargets(stage, destination.location);
-      const target = targets.find(node => node.closest<HTMLElement>("[data-page]")?.dataset.page === destination.paper?.page) ?? targets[0];
-      const box = target?.getBoundingClientRect();
+      const target = point ?? targets.find(node => node.closest<HTMLElement>("[data-page]")?.dataset.page === saved.page) ?? targets[0];
       const viewport = stage.getBoundingClientRect();
+      let top = saved.top;
+      if (point && saved.point) {
+        const rect = point.getBoundingClientRect();
+        const visible = Math.min(16, rect.height);
+        const offset = Math.max(visible - rect.height, Math.min(saved.point.offset, stage.clientHeight - visible));
+        top = stage.scrollTop + rect.top - viewport.top - offset;
+      }
+      stage.scrollTo({ top, left: saved.left, behavior: "instant" });
+      const box = target?.getBoundingClientRect();
       if (target && box && (box.bottom <= viewport.top || box.top >= viewport.bottom || box.right <= viewport.left || box.left >= viewport.right)) {
         revealInPane(stage, target);
       }
@@ -341,7 +360,7 @@ export function EditorWorkbench({
     const fallback = destination.paper ? stage : editor;
     const origin = destination.trigger;
     (origin.isConnected && origin.getClientRects().length && getComputedStyle(origin).visibility !== "hidden" ? origin : fallback)?.focus({ preventScroll: true });
-  }, [entryFocus]);
+  }, [dock, entryFocus, model.paper, observationZoom, paperError, paperReady, scale]);
 
   useLayoutEffect(() => {
     const pane = editorScrollRef.current;
@@ -435,6 +454,7 @@ export function EditorWorkbench({
     const sectionId = field.dataset.editorPath === "/content/basics/summary" ? "summary" : cardId;
     const itemId = field.closest<HTMLElement>("[data-editor-entry]")?.dataset.editorEntry;
     if (selection?.sectionId === sectionId && selection.itemId === itemId) return;
+    paperSelection.current = null;
     revealPaper.current = true;
     setSelection({ sectionId, ...(itemId ? { itemId } : {}) });
   };
@@ -449,11 +469,16 @@ export function EditorWorkbench({
     if (range && !range.isCollapsed && event.currentTarget.contains(range.anchorNode)) return;
     const location = readPaperLocation(target);
     if (!location) return;
+    const source = {
+      page: target.closest<HTMLElement>("[data-page]")?.dataset.page,
+      point: capturePaperPoint(event.currentTarget, location, target),
+    };
     if (window.matchMedia("(max-width: 1279px)").matches) {
       revealPaper.current = false;
+      paperSelection.current = { location, source };
       setSelection(location);
     } else if (location.itemId) {
-      openEntry({ sectionId: location.sectionId, itemId: location.itemId }, event.currentTarget, true, target.closest<HTMLElement>("[data-page]")?.dataset.page);
+      openEntry({ sectionId: location.sectionId, itemId: location.itemId }, event.currentTarget, source);
     } else {
       locateForm(location, false);
     }
@@ -623,7 +648,7 @@ export function EditorWorkbench({
               selection={selection}
               issueForSection={issueForSection}
               focusedLocation={focusedLocation}
-              onFocusEntry={(sectionId, itemId, trigger) => openEntry({ sectionId, itemId }, trigger, false)}
+              onFocusEntry={(sectionId, itemId, trigger) => openEntry({ sectionId, itemId }, trigger)}
               onWritingAssist={onWritingAssist}
               onSelectEntry={location => {
                 revealPaper.current = !!location.itemId;
@@ -685,8 +710,11 @@ export function EditorWorkbench({
           </div>
           <footer className="rs2-preview-footer">
             {!dock && selection && selectedLabel ? <button type="button" className="rs2-paper-selection" onClick={event => {
-              if (selection.itemId) openEntry({ sectionId: selection.sectionId, itemId: selection.itemId }, event.currentTarget, true);
-              else locateForm(selection, false);
+              if (selection.itemId) {
+                const picked = paperSelection.current;
+                const source = picked?.location.sectionId === selection.sectionId && picked.location.itemId === selection.itemId ? picked.source : {};
+                openEntry({ sectionId: selection.sectionId, itemId: selection.itemId }, event.currentTarget, source);
+              } else locateForm(selection, false);
             }} aria-label={`编辑纸面所选：${selectedLabel}`}>编辑所选</button> : null}
             <span data-testid="editor-preview-pages" className={issueSummary.hasBlocking ? "text-[var(--danger)]" : "text-ink-soft"}>{paperReady && pageCount > 1 ? `共 ${pageCount} 页${paperFooterLabel ? " · " : ""}` : ""}{paperFooterLabel}</span>
             <div className="flex items-center gap-1" aria-label="页面导航">
