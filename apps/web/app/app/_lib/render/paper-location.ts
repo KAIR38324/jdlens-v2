@@ -91,5 +91,8 @@ export function revealInPane(pane: HTMLElement, target: HTMLElement, alignTop = 
   const left = rect.left >= bounds.right - margin || rect.right <= bounds.left + margin
     ? pane.scrollLeft + rect.left - bounds.left - margin
     : pane.scrollLeft;
+  // Replace the running keyboard scroll before finishing the jump in the same
+  // task. A single instant scroll can leave the old motion running in Chromium.
+  pane.scrollTo?.({ top, left, behavior: "smooth" });
   pane.scrollTo?.({ top, left, behavior: "instant" });
 }

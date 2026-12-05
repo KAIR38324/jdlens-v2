@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { writeFile } from "node:fs/promises";
 import type { Resume } from "@jdlens/contract-client/generated/current";
 import { mixedMaster } from "./resume-assembly-fixtures";
 import { artifact, exportPdf, pdfText, rows, seedMaster } from "./resume-assembly-helper";
@@ -54,11 +55,61 @@ for (const sample of [
       await expect(page.locator(".pp-sheets [data-paper-proof]")).toHaveCount(1);
       if (!sample.touch) {
         const stage = page.getByRole("region", { name: "预览滚动区" });
+        const bounds = await locate.boundingBox();
+        expect(bounds).not.toBeNull();
+        const moving = stage.evaluate(pane => new Promise<number>((resolve, reject) => {
+          const before = pane.scrollTop;
+          const timeout = window.setTimeout(() => {
+            pane.removeEventListener("scroll", onScroll);
+            reject(new Error("Home did not start scrolling through the preview"));
+          }, 2000);
+          function onScroll() {
+            const top = pane.scrollTop;
+            if (top <= 0 || top >= before - 140) return;
+            window.clearTimeout(timeout);
+            pane.removeEventListener("scroll", onScroll);
+            resolve(top);
+          }
+          pane.addEventListener("scroll", onScroll);
+        }));
+        const atClick = stage.evaluate(pane => new Promise<number>(resolve => {
+          document.addEventListener("click", () => resolve(pane.scrollTop), { once: true, capture: true });
+        }));
         await stage.press("Home");
-        await expect.poll(() => stage.evaluate(pane => pane.scrollTop)).toBe(0);
-        await expect(highlighted).not.toBeInViewport({ ratio: .02 });
-        await locate.click();
-        await expect(highlighted).toBeInViewport({ ratio: .02 });
+        const movingTop = await moving;
+        const point = bounds!;
+        await page.mouse.click(point.x + point.width / 2, point.y + point.height / 2);
+        const clickedTop = await atClick;
+        expect(clickedTop).toBeGreaterThan(0);
+        expect(clickedTop).toBeLessThanOrEqual(movingTop);
+        // Sample long enough to catch a late offset from the original keypress.
+        const observed = await stage.evaluate(pane => new Promise<{ min: number; max: number; last: number }>(resolve => {
+          const start = performance.now();
+          let min = pane.scrollTop;
+          let max = min;
+          function sample(now: number) {
+            const top = pane.scrollTop;
+            min = Math.min(min, top);
+            max = Math.max(max, top);
+            if (now - start >= 250) resolve({ min, max, last: top });
+            else requestAnimationFrame(sample);
+          }
+          requestAnimationFrame(sample);
+        }));
+        try {
+          await expect(highlighted).toBeInViewport({ ratio: .02 });
+          await expect(page.getByTestId("page-indicator")).toHaveText(new RegExp(`第 ${problemPage} /`));
+          expect(observed.max - observed.min).toBeLessThanOrEqual(1);
+        } finally {
+          const path = info.outputPath("proof-during-keyboard-scroll.json");
+          await writeFile(path, JSON.stringify({
+            movingTop,
+            clickedTop,
+            observed,
+            page: await page.getByTestId("page-indicator").textContent(),
+          }, null, 2));
+          await info.attach("proof-during-keyboard-scroll", { contentType: "application/json", path });
+        }
       }
       await artifact(page, info, "proof-anchored");
 
