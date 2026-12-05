@@ -196,6 +196,10 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 **键盘滚动中可直接定位问题纸面。** `ba3a239` 修复了旧滚动在定位完成后继续移动纸面的情况。用真实 Home 键开始滚动并在中途点击，桌面 A4 从旧实现回到第 1 页，改为稳定停在目标第 7 页。定位后 250 毫秒的采样位置一致。24 个生产 Chromium 场景通过，覆盖表单双向定位、手机纸面、历史对照和打印。重新下载的 A4 与 Letter 各 7 页，与上轮对应修正稿逐字节一致。整仓 `pnpm run check` 通过，含 Web 802 项。 [滚动复现与核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-proof-scroll-handoff/2026-12-06/README.md>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-proof-scroll-handoff/2026-12-06/root-check.log>)
 
+**公开分享完成本机双进程切换演练。** 两个独立进程共用 SQLite 授权库和密文库。发布写入后进程退出，由另一进程重试仍返回原编号、密文及到期时间。同一次确认的并发重试也只生成一条记录。跨进程撤回后，已打开的收件页面无法再次下载。另一个进程保持运行时，从旧密文备份恢复了仍有效的稿件，已撤回的稿件继续失效。到期边界两个进程均拒绝下载，库中授权与密文均清零。手机收件人实际下载的两页 A4 和三页 Letter 与发送确认稿逐字节一致。6 组双进程演练、6 组传输回归和整仓门禁通过。演练使用本机共享卷，正式运营、存储和授权库灾难恢复待 Major 决策。 [演练与实际 PDF](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-sharing-process-failover/2026-12-06/README.md>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-sharing-process-failover/2026-12-06/root-check.log>)
+
+**2.3 联合范围与回退方式已提请产品裁决。** 两轮各 14 个候选文件重新计算 SHA-256 后符合已记录清单。联合方案与逐条显隐先行方案均可由产品选择。正式接入按选定范围评审精确 CCR。 [决策请求](RESUME-EDITOR-DECISION-REQUEST.md) · [候选文件哈希](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-review-and-assembly/2026-12-06/candidate-sha256.json>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据

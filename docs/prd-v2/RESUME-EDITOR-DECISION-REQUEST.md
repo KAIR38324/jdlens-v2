@@ -22,6 +22,8 @@ F05 明确要求条目可隐藏并可恢复。建议先批准逐条显隐，采�
 
 逐条显隐、手工分页和局部格式已有联合验收证据，可在同一批 2.3 评审讨论按需启用及回退。启用前先核验 2.2 整库，供旧版恢复原资料。待裁决的补充路径是让用户另存最新可见稿为独立可编辑母版，从旧版继续修改。旧版副本使用自动排版。完整原稿、来源和历史由 2.3 整库保留。此方案在桌面及 390 px 触控模拟的生产 2.2 界面完成导入和 PDF 核对。 [回退方案及限制](RESUME-ENTRY-VISIBILITY-CCR-DRAFT.md#回到旧版后继续编辑的候选) · [复验证据](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visible-downgrade/2026-12-06/README.md>)
 
+12 月 6 日已提请产品决定联合评审或逐条显隐先行，连同按需启用及上述回退方式一起裁决。当前两轮候选各 14 个文件的 SHA-256 与已记录清单一致，可据此审查所选范围。 [联合候选与文件哈希](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-review-and-assembly/2026-12-06/README.md>)
+
 ## 命名历史与整库迁移
 
 2026-12-03 已批准整库备份同时保留用户命名版及恢复前自动留存的版本。产品随后批准首次使用时按需启用，切换前核验旧版可读备份。旧版重开显示空库，可通过新版导出的最新兼容包继续改稿。已核验备份格式、旧网关重开、迁移和恢复故障回退。手工分页、局部格式和公开分享按表中的验收行为分别裁决。 [CCR-15 与验证](RESUME-VERSION-HISTORY-CCR-DRAFT.md)
@@ -67,5 +69,7 @@ F05 明确要求条目可隐藏并可恢复。建议先批准逐条显隐，采�
 丢失发布响应的候选处理已补验。确认后先为该稿保留短时编号。第一次保存密文时同时消耗该编号，并固定有效期。同一编号的相同稿件重试返回原链接。保留本机会话信息时，刷新后可只读核对上次发布。取消或到期后旧上传请求无法再激活。另核对两个并发请求只生成一条记录、空编号到期清理及接收 PDF 逐字节一致。该候选与单进程存储证据供正式协议评审。 [发布确认丢失与重试复验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-sharing-idempotent-publish/2026-12-06/README.md>)
 
 备份复验显示，回滚旧单库会重新提供已撤回的稿件。候选把当前授权与密文分开保存，密文备份按当前授权、原期限及密文摘要核对后恢复。缺失密文时仍可撤回对应授权。实测保留了备份后新发出的链接，恢复稿下载与原件一致。方案以能获取同一服务的最新授权为前提。授权库丢失或整体回滚时，正式恢复流程仍需确定可信来源及失效边界。备份留存和清理期限同属本次 Major 决策。 [候选验证及限制](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-sharing-backup-recovery/2026-12-06/README.md>)
+
+双进程演练使用同一个环回地址和共享 SQLite 文件。发布进程退出后，另一进程重试返回同一记录。撤回和到期在两个进程均生效。在一个进程保持服务期间，另一个进程从旧密文备份恢复仍有效的稿件。正式运营仍需裁决可信授权来源以及多机存储、备份和清理规则。 [两进程复验和收件稿](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-sharing-process-failover/2026-12-06/README.md>)
 
 依据 [F05、F13 与后续路线图](PRD-V2.0-P00.md)、[前端 TRD §5.5、§6.5 与 §14.4](TRD-Frontend-V2.0.md) 和[冻结报告](M0-Contract-Freeze-Report.md)。
