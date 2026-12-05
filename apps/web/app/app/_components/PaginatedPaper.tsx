@@ -176,8 +176,10 @@ function measureChildren(container: HTMLElement, prefix: string): MeasuredElUnit
     const el = child as HTMLElement;
     const id = `${prefix}${index}`;
     if (el.tagName === "SECTION") return measureSection(el, id);
-    const display = getComputedStyle(el).display;
-    if (display === "grid" && el.children.length >= 2) {
+    // Templates mark the grids whose columns can flow across pages. A grid
+    // such as the leadership statistics stays in the document's block order.
+    const pageColumns = el.hasAttribute("data-paper-columns") || el.dataset.synchronizeColumns === "true";
+    if (pageColumns && el.children.length >= 2 && getComputedStyle(el).display === "grid") {
       return {
         id,
         kind: "columns",

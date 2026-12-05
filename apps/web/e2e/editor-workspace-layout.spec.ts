@@ -963,6 +963,51 @@ for (const sample of [
   });
 }
 
+test("leadership statistics stay ahead of a continued work entry in the A4 PDF", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const markers = Array.from({ length: 58 }, (_, i) => String(i + 1).padStart(2, "0"));
+  await seed(page, 2, draft => {
+    const source = { ...draft.content.work[0]!, subtitle: "", startDate: null, endDate: null, current: false, keywords: [] };
+    draft.content.basics = {
+      ...draft.content.basics,
+      fullName: "陆知行 Alex Lu", headline: "产品数据工程师 Data Engineer",
+      email: null, phone: null, location: null,
+      summary: "青石校验 **原始** [括号]。 SummaryTrace review records. 交付与归档验证真实字段。",
+      links: [{ label: "作品集 Portfolio", url: "https://example.invalid/format-matrix/contact" }],
+    };
+    draft.content.work = [{ ...source, title: "数据平台 Data Platform", bullets: [
+      "WORKSTABLE English review evidence for published handover.",
+      "复核专记 双人签收与后续归档。",
+      "样本交接 WORKANCHOR 对照原文。 Known source wording remains searchable.",
+      ...markers.map(n => "册录" + n + " 校核交付依据与变更记录。 LEADPOINT" + n + " Reconciled release evidence and archived notes."),
+    ] }];
+    draft.content.projects = [
+      { ...draft.content.projects[0]!, title: "档案项目 Records Project", bullets: ["项目原文 PROJECTANCHOR", "复核节省 30 分钟 CASEMETRIC，保留原始指标。"] },
+      { ...source, itemId: "13000000-0000-4000-8000-000000000096", title: "追加项目 Supplement", bullets: ["SECONDPROJECT 归档补充说明。"] },
+    ];
+    draft.content.languages = [];
+    draft.presentation = {
+      templateId: "lead-vista", paper: "A4", appearance: { density: "standard" },
+      sectionOrder: ["basics", "summary", "work", "projects"], hiddenSections: [],
+    };
+  });
+
+  const sheets = page.locator(".pp-sheets .resume-page");
+  const stats = page.getByRole("group", { name: "领导力速览" });
+  await expect(stats).toHaveCount(1);
+  await expect(sheets.first()).toContainText("LEADPOINT01");
+  await expect(sheets.nth(1)).toContainText("LEADPOINT58");
+  const first = (await sheets.first().textContent())!;
+  expect(first.indexOf("段任职")).toBeLessThan(first.indexOf("青石校验"));
+
+  // A template can place a numbered suffix in a separate PDF text run.
+  const text = pdfText(await exportPdf(page, info, "leadership-ordered-a4")).replace(/\s+/gu, "");
+  expect(text).toContain("段任职");
+  expect(text).toContain("青石校验");
+  expect(text.indexOf("段任职")).toBeLessThan(text.indexOf("青石校验"));
+  expect(text.match(/LEADPOINT\d{2}/g)).toEqual(markers.map(n => "LEADPOINT" + n));
+});
+
 test("splitter clamps both pointer directions and clears cancel, blur and navigation capture", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 }); await seed(page, 2);
   const splitter = page.getByRole("separator", { name: "编辑与预览分栏" });
