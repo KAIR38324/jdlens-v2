@@ -218,6 +218,8 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 **2.3 联合范围与回退方式已提请产品裁决。** 两轮各 14 个候选文件重新计算 SHA-256 后符合已记录清单。联合方案与逐条显隐先行方案均可由产品选择。正式接入按选定范围评审精确 CCR。 [决策请求](RESUME-EDITOR-DECISION-REQUEST.md) · [候选文件哈希](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-review-and-assembly/2026-12-06/candidate-sha256.json>)
 
+**2.3 联合候选通过当前工作台组件的隔离复验。** 基线 `6aa0197` 的表单、撤销、样式、文字校样与历史比较组件接入隔离候选。桌面直接选择要点加粗和加链接，隐藏后仍可编辑，撤销与重做同步恢复文字及格式。同 ID 的可见项目仍可定位和下载。A4 由 8 页变为 6 页，触控会话恢复同一备份和旧命名版，再从恢复前版本找回三项状态。候选修复冻结版样式检查挡住 Letter 应用的问题，实际 Letter 下载 7 页。五份 PDF 含未接入投影的对照文件，共核对 32 页、6 个链接区域和连续物理页码。旧版读包器拒绝新归档，14 份候选工件与既有哈希一致，整仓门禁通过。正式接入继续等待 2.3 产品裁决与精确 CCR。 [工作台复验、失败对照和实际 PDF](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-editor-integration/2026-12-06/README.md>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据

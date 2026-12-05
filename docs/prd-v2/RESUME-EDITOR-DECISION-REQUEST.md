@@ -24,6 +24,8 @@ F05 明确要求条目可隐藏并可恢复。建议先批准逐条显隐，采�
 
 12 月 6 日已提请产品决定联合评审或逐条显隐先行，连同按需启用及上述回退方式一起裁决。当前两轮候选各 14 个文件的 SHA-256 与已记录清单一致，可据此审查所选范围。 [联合候选与文件哈希](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-review-and-assembly/2026-12-06/README.md>)
 
+当前工作台的隔离复验已覆盖两处接入点。纸面、文字校样及 PDF 共用条目显隐投影，表单与撤销命令保留完整原稿。样式试穿用候选校验器和正文引用核对版式，触控会话可以从同一份备份恢复历史，再保存 Letter 纸型和三项版式数据。验收使用一份虚构母版和架构图谱模板。 [工作台、校样与实际下载](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-editor-integration/2026-12-06/README.md>)
+
 ## 命名历史与整库迁移
 
 2026-12-03 已批准整库备份同时保留用户命名版及恢复前自动留存的版本。产品随后批准首次使用时按需启用，切换前核验旧版可读备份。旧版重开显示空库，可通过新版导出的最新兼容包继续改稿。已核验备份格式、旧网关重开、迁移和恢复故障回退。手工分页、局部格式和公开分享按表中的验收行为分别裁决。 [CCR-15 与验证](RESUME-VERSION-HISTORY-CCR-DRAFT.md)
