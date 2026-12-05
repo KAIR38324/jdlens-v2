@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-12-05。本页保留当前可执行状态，完整经过与原失败见文末归档。主持/root持续担任集成、桌面收尾负责人。
+更新：2026-12-06。本页保留当前可执行状态，完整经过与原失败见文末归档。主持/root持续担任集成、桌面收尾负责人。
 
 ## 公开官网与投递演示（本地已验收，待发布决定）
 
@@ -157,6 +157,10 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 **局部文字格式的保存和迁移已通过隔离验证。** 摘要及工作、项目要点可保存粗体、链接和编号。47 条要点刷新后保持原标识。旧稿、命名版及恢复前版本可往返。正式正文提案函数替换虚构词组后，保留旁边的粗体，移除原词组的链接。本地搜索和事实定位读取原文字段。390 px 触控模拟用独立资料库恢复整库与单份文件，确认前均为零写入。 [浏览器及版本记录](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-inline-format-history/2026-12-05/inline-storage-browser.json>)
 
 四份 A4 和 Letter 实际 PDF 共 10 页，每份的 43 个编号均跨页延续。独立工具核对了全部 11 个链接区域、粗体及校样文字。候选读包挡住七份重算校验值的异常文件，以及两次整库与单份文件混用。正式读包器仍可读 2.0、2.1 和 2.2，并拒绝两个新文件及错误标成旧版本的副本。候选生成清单两次一致。主线 `pnpm run check` 通过，含 Web 799 项。正式契约评审前，复验范围限虚构母版和两款模板。 [复验入口](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-inline-format-history/2026-12-05/README.md>) · [PDF 核验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-inline-format-history/2026-12-05/inline-storage-independent-pdf.json>) · [旧版读包](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-inline-format-history/2026-12-05/inline-legacy-readers.json>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-inline-format-history/2026-12-05/root-check.log>)
+
+**长简历编辑时的纸面更新已加速。** `440534d` 先按原要点的位置估算长条目的分页点，再测量实际分片。86 条要点的四页 Letter 虚构稿在 390 px 触控模拟及 4 倍 CPU 限速下，输入到纸面就绪 P95 从 333 降到 201 ms，浏览器重新排版次数中位数从 30 降到 17。桌面同稿 A4 从 51 降到 38 ms，普通单页与复杂双页的 P95 均低于 20 ms。160 组确定性对照的切点、分片文字和尺寸一致。 [生产构建实测](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-responsiveness/2026-12-05/README.md>) · [分片对照](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-responsiveness/2026-12-05/matching-cuts.json>)
+
+两份实际下载的 A4 与 Letter PDF 共 6 页，保留每份全部 86 条要点及最后一次编辑。另四份来自不同模板的实际 PDF 共 30 页，逐页要点与上一版对应。Chromium 50 个场景通过，含试穿、纸面定位、校样、导出、历史与单份文件。整仓 `pnpm run check` 通过，含 Web 801 项。 [PDF 核验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-responsiveness/2026-12-05/profile-independent-pdfs.json>) · [四款模板分页](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-responsiveness/2026-12-05/regression-independent-pdfs.json>) · [浏览器回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-responsiveness/2026-12-05/verified-browser.log>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-responsiveness/2026-12-05/root-check.log>)
 
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
