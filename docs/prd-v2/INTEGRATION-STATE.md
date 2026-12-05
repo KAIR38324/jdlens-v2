@@ -182,6 +182,10 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 本批重放 2.0、2.1、2.2 旧包、2.3 整库与单份文件及三份重算校验值的无效包。三项版式与混合历史读回，旧版在写入前拒收新版包。主线 API-13 42 项和本地数据 48 项重跑通过。整仓门禁通过并复用缓存。2.3 候选仍须产品裁决、正式 CCR 批准和集成验收。 [候选哈希](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-review-and-assembly/2026-12-06/candidate-sha256.json>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-review-and-assembly/2026-12-06/root-check.log>)
 
+**投递详情可打开历史纸面并下载 PDF。** `1bf8836` 从现有自定义简历快照读取关联时的正文、模板和纸型。1440 px 桌面以键盘开启并返回触发按钮。原稿修改后按保留快照删除，再从整库备份恢复到一个 390 px 触控环境。一次点按打开投递稿，可切换实际大小、下载及返回。独立核对实际 PDF 的三页 Letter 及 60 条要点。10 个 Chromium 生产构建场景和整仓门禁通过，Web 802 项。 [复验与样例](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-application-snapshot/2026-12-06/README.md>) · [PDF 文字与尺寸](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-application-snapshot/2026-12-06/delivery-pdf-verification.json>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-application-snapshot/2026-12-06/root-check.log>)
+
+**2.3 投递快照事务已隔离联验。** 已保存的 2.1 记录保持原格式，含新版稿件的记录按 2.3 保存。删除时保留当时的已存快照，仅为缺少快照的历史引用补录删除前原稿。活稿和来源母版都移除后，整库仍能恢复投递历史。关联错稿、删除依赖变化、事务中断以及两份重算校验值的错误包均有独立失败路径。8 项复验的两次明细哈希一致，正式接入待产品裁决及精确 CCR 批准。 [隔离数据验证](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-application-snapshot/2026-12-06/application-candidate-verification.json>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
