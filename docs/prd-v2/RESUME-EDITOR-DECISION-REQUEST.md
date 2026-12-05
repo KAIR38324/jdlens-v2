@@ -46,6 +46,8 @@ F05 明确要求条目可隐藏并可恢复。建议先批准逐条显隐，采�
 
 同一份虚构母版已联验逐条显隐、手工分页和局部格式。隐藏时编辑的正文和格式可随整库备份或单份文件迁移，历史随整库保留。恢复显示后，保存的分页点和格式重新生效。实际 PDF 省略隐藏条目的正文和链接。即使文件校验值和结构通过，导入仍校验隐藏正文的格式绑定及历史快照。当前稿和历史的绑定异常分别给出重新导出的提示。 [联合演练与实际 PDF](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-layout-format/2026-12-06/README.md>) · [错误文件验证](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-layout-format/2026-12-06/joined-archive-rejections.json>)
 
+联合候选已补齐组装边界证据。三项版式数据随本地 2.3 原稿留存。默认建议和改写向 2.1 接口提交可见事实，使用栏目与条目 ID 定位。用户明确选用的隐藏条目可参与本次组装。新增的组装稿按本次选择自动排版。隔离演练用实际接口与本地数据网关验证原稿索引、请求快照路径、异常回退和重复保存。产品裁决覆盖 2.3 本地范围及回退方式，正式装入仍须精确 CCR 批准。 [候选与组装复验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-review-and-assembly/2026-12-06/README.md>)
+
 ## 只读投递分享（待 Major 决策）
 
 建议从当前简历生成一份固定的投递稿。分享者先看纸面，逐项选择邮箱、电话及作品链接，再确认发出。默认省略独立的联系方式字段，确认信息显示有效期、口令要求和拟发内容。自由正文中写入的内容由分享者在预览里核对。收件人无需账号即可预览纸面、阅读文字和下载 PDF。编辑后可另发新版，已有链接对应各自确认的版本。 [Reactive Resume 分享行为参考](https://docs.rxresu.me/guides/sharing-your-resume-publicly)

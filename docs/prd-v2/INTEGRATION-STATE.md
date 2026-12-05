@@ -178,6 +178,10 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 **2.3 回退后继续编辑的候选已复验。** 在生产 2.2 Web 界面先恢复完整演练备份，再通过普通 2.1 可编辑 ZIP 导入三种来源的最新可见稿。旧版按独立母版保存，恢复点中的原稿、岗位、投递和命名历史保持原值。三份实际 A4、Letter PDF 共 15 页，均保留旧版及新版改动、同 ID 的可见项目及普通链接。只删新版字段的对照文件使隐藏文字重新出现在 PDF。回到 2.3 候选后，原稿和三条命名历史完整读回。整仓门禁通过，复用含 Web 801 项的任务缓存。补充回退范围待产品裁决。 [回退复验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visible-downgrade/2026-12-06/README.md>) · [PDF 对照](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visible-downgrade/2026-12-06/old-independent-pdfs.json>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visible-downgrade/2026-12-06/root-check.log>)
 
+**2.3 联合候选补齐组装和旧版读包验收证据。** 在 `f70b1a1` 基线上两次生成 10 份 Schema 和校验工件，14 个文件与上次浏览器验证所用工件哈希一致。实际 Fastify 处理器配合测试提供商接收冻结 2.1 建议与改写请求。默认略过隐藏事实，显式选中的隐藏经历可用，同 ID 的可见项目仍独立。虚构母版原路径 `/work/2/bullets/0` 对应请求的 `/work/1/bullets/0`。隔离适配器保留 2.3 原始任务，复用 Dexie 网关拒绝旧修订响应和错误的源修订。写入后注入异常能回退，重试只生成一份独立稿。 [执行与复现](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-review-and-assembly/2026-12-06/README.md>) · [26 项核验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-review-and-assembly/2026-12-06/verification.json>)
+
+本批重放 2.0、2.1、2.2 旧包、2.3 整库与单份文件及三份重算校验值的无效包。三项版式与混合历史读回，旧版在写入前拒收新版包。主线 API-13 42 项和本地数据 48 项重跑通过。整仓门禁通过并复用缓存。2.3 候选仍须产品裁决、正式 CCR 批准和集成验收。 [候选哈希](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-review-and-assembly/2026-12-06/candidate-sha256.json>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-review-and-assembly/2026-12-06/root-check.log>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
