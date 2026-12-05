@@ -192,6 +192,8 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 **独立预览与 PDF 衔接已在本地主线验收。** `a5ec938` 让「独立预览」等最新草稿写入后再打开，写入失败时保留草稿，可再次进入并重试。编辑器和独立预览的导出确认显示实际模板、纸型和页数。390×844 触控模拟在首屏看到完整 A4，320 px 看到下载入口且无横向溢出。临时切换纸型和密度可按当前纸面导出，返回编辑时显示已应用的样式。实际下载 5 页 Letter、3 页 A4 和手机恢复后的 1 页 A4，分别核对正文、纸张尺寸与字形边界。两份长稿各保留全部 60 条虚构要点。生产 Chromium 33 项通过，整仓 `pnpm run check` 通过，含 Web 802 项。 [复验与截图](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-delivery-continuity/2026-12-06/README.md>) · [实际 PDF 核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-delivery-continuity/2026-12-06/verified-pdf.json>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-delivery-continuity/2026-12-06/root-check.log>)
 
+**独立预览可定位问题并进入修正。** 本地主线 `cee9791` 在桌面标出 A4 第 7 页，在 390×844 触控模拟标出 Letter 第 8 页。手机定位后收起检查列表，保留修正入口。同名同 ID 的两个条目分属不同栏目时，可直接进到有问题的自定义条目。邮箱、长网址和主题色进入各自的编辑位置。另一窗口删除前面的链接后，旧入口会提示检查当前稿。两份修正后的实际 PDF 各 7 页，核对了目标正文、其他 55 或 60 条要点和纸张边界。29 个 Chromium 场景均有通过记录，含滚动结束后的桌面重复定位复测。整仓 `pnpm run check` 通过，含 Web 802 项。 [桌面、手机与复验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-preview-issue-repair/2026-12-06/README.md>) · [实际 PDF](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-preview-issue-repair/2026-12-06/verified-repaired-pdf.json>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-preview-issue-repair/2026-12-06/root-check.log>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
