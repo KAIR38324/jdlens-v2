@@ -17,7 +17,7 @@ export function ResumeHistoryDialog({ gateway, asset, settled, saveFailed, onSav
   settled: boolean;
   saveFailed: boolean;
   onSave: () => void;
-  onReload: () => Promise<void>;
+  onReload: () => Promise<ResumeAssetData>;
   onRestored: (resume: ResumeAssetData) => void;
   onClose: () => void;
 }) {
@@ -34,6 +34,7 @@ export function ResumeHistoryDialog({ gateway, asset, settled, saveFailed, onSav
   const [changed, setChanged] = useState(false);
   const comparisonTrigger = useRef<HTMLButtonElement>(null);
   const versionList = useRef<HTMLUListElement>(null);
+  const nameInput = useRef<HTMLInputElement>(null);
   const comparisonHeading = useRef<HTMLParagraphElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
   const busyRef = useRef(false);
@@ -41,8 +42,10 @@ export function ResumeHistoryDialog({ gateway, asset, settled, saveFailed, onSav
 
   const refresh = useCallback(async () => {
     const status = await gateway.historyLibraryStatus();
+    const latest = status.enabled ? await gateway.listResumeVersions(owner) : [];
     setLibrary(status);
-    setVersions(status.enabled ? await gateway.listResumeVersions(owner) : []);
+    setVersions(latest);
+    return latest;
   }, [gateway, owner]);
 
   useEffect(() => {
@@ -60,11 +63,29 @@ export function ResumeHistoryDialog({ gateway, asset, settled, saveFailed, onSav
     setDecision(null); setComparison(null); setChanged(false); setError("");
     requestAnimationFrame(() => {
       if (comparisonTrigger.current?.isConnected) comparisonTrigger.current.focus({ preventScroll: true });
-      else versionList.current?.focus({ preventScroll: true });
+      else (versionList.current ?? nameInput.current)?.focus({ preventScroll: true });
     });
   }
 
-  async function run(action: () => Promise<void>) {
+  async function reloadComparison() {
+    const current = await onReload();
+    const latest = await refresh();
+    if (!comparison) {
+      goToList();
+      return;
+    }
+    const version = latest.find(item => item.meta.id === comparison.version.meta.id);
+    if (!version) {
+      goToList();
+      setNotice("所选历史版本已被移除。请从列表选择另一版。");
+      return;
+    }
+    setDecision(null);
+    setChanged(false);
+    setComparison({ current, version });
+  }
+
+  async function run(action: () => Promise<void>, fallback = "本次写入失败。请检查本机存储空间后重试。") {
     if (busyRef.current) return;
     busyRef.current = true;
     setBusy(true); setError(""); setNotice("");
@@ -73,7 +94,7 @@ export function ResumeHistoryDialog({ gateway, asset, settled, saveFailed, onSav
         setChanged(true); setDecision(null);
         await refresh().catch(() => undefined);
       }
-      setError(failure instanceof ResumeHistoryError ? failure.message : "本次写入失败。请检查本机存储空间后重试。");
+      setError(failure instanceof ResumeHistoryError ? failure.message : fallback);
     } finally { busyRef.current = false; setBusy(false); }
   }
 
@@ -99,9 +120,10 @@ export function ResumeHistoryDialog({ gateway, asset, settled, saveFailed, onSav
         <button type="button" className="jd-btn jd-btn--primary" disabled={!settled || busy || changed} onClick={() => setDecision("restore")}>恢复此版本…</button>
       </> : <button type="button" className="jd-btn jd-btn--secondary" disabled={busy} onClick={onClose}>返回编辑器</button>}>
       {error ? <p role="alert" className="mb-3 rounded-md border border-hairline bg-paper p-2 text-[var(--danger)]">{error}</p> : null}
-      {changed ? <button type="button" className="jd-btn jd-btn--secondary mb-3 self-start" disabled={!settled || busy} onClick={() => void run(async () => {
-        await onReload(); goToList(); await refresh();
-      })}>载入最新稿并重新比较</button> : null}
+      {changed ? <button type="button" className="jd-btn jd-btn--secondary mb-3 self-start" disabled={!settled || busy}
+        onClick={() => void run(reloadComparison, "无法载入最新稿。请重试。")}>
+        {comparison ? "载入最新稿并重新比较" : "载入最新稿"}
+      </button> : null}
       {notice ? <p role="status" className="mb-3 text-ink-soft">{notice}</p> : null}
       {!settled ? <p role="status" className="mb-3 text-ink-soft">{saveFailed ? "当前稿保存失败。请先重试，再保存或恢复历史版本。" : "正在保存当前稿…"}{saveFailed ? <button type="button" className="jd-btn jd-btn--secondary ml-2" onClick={onSave}>重试保存</button> : null}</p> : null}
       {!library && !error ? <p role="status">正在读取版本历史…</p> : null}
@@ -120,7 +142,7 @@ export function ResumeHistoryDialog({ gateway, asset, settled, saveFailed, onSav
           }}>
             <label htmlFor={nameId} className="font-semibold">版本名称</label>
             <div className="flex flex-wrap gap-2">
-              <input id={nameId} className="min-w-[10rem] flex-1 rounded-md border border-hairline bg-surface px-3 py-2" value={name} maxLength={200} placeholder="例如：校招投递稿" onChange={event => setName(event.target.value)} />
+              <input ref={nameInput} id={nameId} className="min-w-[10rem] flex-1 rounded-md border border-hairline bg-surface px-3 py-2" value={name} maxLength={200} placeholder="例如：校招投递稿" onChange={event => setName(event.target.value)} />
               <button type="submit" className="jd-btn jd-btn--primary" disabled={!settled || busy || changed || !name.trim()}>保存当前版本</button>
             </div>
           </form>

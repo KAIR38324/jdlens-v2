@@ -35,6 +35,110 @@ async function nameVersion(dialog: Locator, name: string) {
   await expect(dialog.getByRole("button", { name: new RegExp(`^比较${name}`) })).toBeVisible();
 }
 
+test("stale history comparison reloads the same version and requires a new restore confirmation", async ({ page, context }, info) => {
+  const resume = mixedMaster();
+  resume.content.basics.fullName = "周宜 HISTORY ORIGINAL";
+  const path = `/app/resumes/${resume.meta.id}/edit`;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await seedMaster(page, resume);
+  await page.goto(path);
+  const open = page.getByRole("button", { name: "版本历史", exact: true });
+  await open.click();
+  const dialog = historyDialog(page);
+  await (await prepareActivation(page, dialog, info)).click();
+  await nameVersion(dialog, "原始投递版");
+  await dialog.getByRole("button", { name: "返回编辑器", exact: true }).click();
+
+  await editorName(page).fill("周宜 HISTORY COMPARISON");
+  await saved(page);
+  await open.click();
+  await dialog.getByRole("button", { name: /^比较原始投递版/ }).click();
+  const current = dialog.getByRole("region", { name: "当前稿", exact: true });
+  const selected = dialog.getByRole("region", { name: "原始投递版", exact: true });
+  await expect(current).toContainText("HISTORY COMPARISON");
+  await expect(selected).toContainText("HISTORY ORIGINAL");
+
+  const peer = await context.newPage();
+  try {
+    await peer.goto(path);
+    await expect(editorName(peer)).toHaveValue("周宜 HISTORY COMPARISON");
+    await editorName(peer).fill("周宜 HISTORY OTHER WINDOW");
+    await saved(peer);
+  } finally { await peer.close(); }
+
+  const restoreVersion = dialog.getByRole("button", { name: "恢复此版本…", exact: true });
+  const confirm = dialog.getByRole("button", { name: "确认恢复", exact: true });
+  await restoreVersion.click();
+  await confirm.click();
+  await expect(dialog.getByRole("alert")).toContainText("当前稿已在另一处更新");
+  await dialog.getByRole("button", { name: "载入最新稿并重新比较", exact: true }).click();
+  await expect(current).toContainText("HISTORY OTHER WINDOW");
+  await expect(selected).toContainText("HISTORY ORIGINAL");
+  await expect(confirm).toHaveCount(0);
+  await expect(restoreVersion).toBeEnabled();
+  await artifact(page, info, "same-history-new-current");
+
+  await restoreVersion.click();
+  await confirm.click();
+  await expect(dialog).toBeHidden();
+  await expect(editorName(page)).toHaveValue("周宜 HISTORY ORIGINAL");
+  await expect(open).toBeFocused();
+  await open.click();
+  await expect(dialog.getByRole("button", { name: /^比较恢复前/ })).toHaveCount(1);
+  await dialog.getByRole("button", { name: /^比较恢复前/ }).click();
+  await expect(dialog.getByRole("region", { name: "恢复前", exact: true })).toContainText("HISTORY OTHER WINDOW");
+  await page.keyboard.press("Escape");
+  await editorName(page).fill("周宜 HISTORY CONTINUED");
+  await saved(page);
+  const pdf = pdfText(await exportPdf(page, info, "continued-after-history"));
+  expect(pdf).toContain("HISTORY CONTINUED");
+  expect(pdf).not.toContain("HISTORY OTHER WINDOW");
+});
+
+test("touch history returns to the version list if another window removes the selected snapshot", async ({ browser, baseURL }, info) => {
+  const touch = await browser.newContext({
+    baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: "block",
+  });
+  try {
+    const page = await touch.newPage();
+    const resume = mixedMaster();
+    await seedMaster(page, resume);
+    const path = `/app/resumes/${resume.meta.id}/edit`;
+    await page.goto(path);
+    await page.getByRole("button", { name: "版本历史", exact: true }).tap();
+    const dialog = historyDialog(page);
+    await (await prepareActivation(page, dialog, info)).tap();
+    await nameVersion(dialog, "保留的版本");
+    await nameVersion(dialog, "另一窗口删除的版本");
+    await dialog.getByRole("button", { name: /^比较另一窗口删除的版本/ }).tap();
+    await expect(dialog.getByRole("region", { name: "当前稿", exact: true })).toBeVisible();
+
+    const peer = await touch.newPage();
+    try {
+      await peer.goto(path);
+      await peer.getByRole("button", { name: "版本历史", exact: true }).tap();
+      const other = historyDialog(peer);
+      await other.getByRole("button", { name: /^比较另一窗口删除的版本/ }).tap();
+      await other.getByRole("button", { name: "删除此版本…", exact: true }).tap();
+      await other.getByRole("button", { name: "确认删除版本", exact: true }).tap();
+      await expect(other.getByText("历史版本已删除。", { exact: true })).toBeVisible();
+    } finally { await peer.close(); }
+
+    await dialog.getByRole("button", { name: "恢复此版本…", exact: true }).tap();
+    await dialog.getByRole("button", { name: "确认恢复", exact: true }).tap();
+    await expect(dialog.getByRole("alert")).toContainText("这条历史记录已变化");
+    await dialog.getByRole("button", { name: "载入最新稿并重新比较", exact: true }).tap();
+    const list = dialog.getByRole("list", { name: "历史版本列表", exact: true });
+    await expect(list).toHaveText(/保留的版本/);
+    await expect(list).toBeFocused();
+    await expect(dialog.getByText("所选历史版本已被移除。请从列表选择另一版。", { exact: true })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: /^比较恢复前/ })).toHaveCount(0);
+    await artifact(page, info, "touch-history-selected-version-removed");
+    await dialog.getByRole("button", { name: "返回编辑器", exact: true }).tap();
+    await expect(editorName(page)).toHaveValue(resume.content.basics.fullName);
+  } finally { await touch.close(); }
+});
+
 test("desktop protects cutover, compares real paper, saves prior revision and exports both backup formats", async ({ page, context, browser }, info) => {
   test.setTimeout(105_000);
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -66,7 +170,7 @@ test("desktop protects cutover, compares real paper, saves prior revision and ex
   await dialog.getByRole("textbox", { name: "版本名称" }).fill("初次投递");
   await dialog.getByRole("button", { name: "保存当前版本" }).click();
   await expect(dialog.getByRole("alert")).toContainText("当前稿已在另一处更新");
-  await dialog.getByRole("button", { name: "载入最新稿并重新比较" }).click();
+  await dialog.getByRole("button", { name: "载入最新稿", exact: true }).click();
   await nameVersion(dialog, "初次投递");
   await dialog.getByRole("button", { name: "返回编辑器" }).click();
   await expect(button).toBeFocused();

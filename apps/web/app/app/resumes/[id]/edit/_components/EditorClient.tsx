@@ -14,7 +14,7 @@ import {
   createTemplateCommand,
   type EditorCommand,
 } from "@jdlens/domain";
-import type { RevisionConflict } from "@jdlens/local-data";
+import { ResumeHistoryError, type RevisionConflict } from "@jdlens/local-data";
 import { getBusinessGateway } from "../../../../_lib/runtime";
 import {
   TEMPLATES,
@@ -696,9 +696,16 @@ export function EditorClient() {
         settled={draft === saved && saveState === "saved"} saveFailed={saveState === "failed"}
         onSave={() => draftRef.current && void save(draftRef.current)}
         onReload={async () => {
+          const expected = assetRef.current;
           const current = await loadResumeAsset(gateway, id);
-          if (!current || current.collection !== assetRef.current?.collection) throw new Error("简历已被移除");
+          if (!expected || !current || current.collection !== expected.collection) {
+            throw new ResumeHistoryError("missing", "这份简历已被移除。请返回资产库确认。");
+          }
+          if (assetRef.current !== expected) {
+            throw new ResumeHistoryError("changed", "当前稿已更新。请重新载入后继续比较。");
+          }
           applyRestoredVersion(current.entity);
+          return current.entity;
         }}
         onRestored={(result) => {
           applyRestoredVersion(result); setHistoryOpen(false);
