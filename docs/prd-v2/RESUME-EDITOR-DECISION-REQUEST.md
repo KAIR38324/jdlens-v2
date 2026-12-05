@@ -70,6 +70,8 @@ F05 明确要求条目可隐藏并可恢复。建议先批准逐条显隐，采�
 
 备份复验显示，回滚旧单库会重新提供已撤回的稿件。候选把当前授权与密文分开保存，密文备份按当前授权、原期限及密文摘要核对后恢复。缺失密文时仍可撤回对应授权。实测保留了备份后新发出的链接，恢复稿下载与原件一致。方案以能获取同一服务的最新授权为前提。授权库丢失或整体回滚时，正式恢复流程仍需确定可信来源及失效边界。备份留存和清理期限同属本次 Major 决策。 [候选验证及限制](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-sharing-backup-recovery/2026-12-06/README.md>)
 
-双进程演练使用同一个环回地址和共享 SQLite 文件。发布进程退出后，另一进程重试返回同一记录。撤回和到期在两个进程均生效。在一个进程保持服务期间，另一个进程从旧密文备份恢复仍有效的稿件。正式运营仍需裁决可信授权来源以及多机存储、备份和清理规则。 [两进程复验和收件稿](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-sharing-process-failover/2026-12-06/README.md>)
+双进程演练使用同一个环回地址和共享 SQLite 文件。发布进程退出后，另一进程重试返回同一记录。撤回和到期在两个进程均生效。在一个进程保持服务期间，另一个进程从旧密文备份恢复仍有效的稿件。 [两进程复验和收件稿](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-sharing-process-failover/2026-12-06/README.md>)
+
+授权库无法恢复到最新可信状态时，候选先暂停分享，再显式启用空授权库。独立保留的保护记录同时校验授权批次和修订号。演练拒绝了同一批次的过时授权与密文备份，两个仍在运行的旧进程均拒绝读写。启用新库后，原访问地址上的旧链接失效，分享者可重新发送。新链接的手机收件 PDF 与确认稿一致。当前证据适用于保护记录与业务备份分开且仍可信的本机环境。正式决策须确定保护记录也丢失时的恢复来源、多机存储、备份清理与运营责任。 [授权库恢复和旧链接失效复验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-share-authority-recovery/2026-12-06/README.md>)
 
 依据 [F05、F13 与后续路线图](PRD-V2.0-P00.md)、[前端 TRD §5.5、§6.5 与 §14.4](TRD-Frontend-V2.0.md) 和[冻结报告](M0-Contract-Freeze-Report.md)。

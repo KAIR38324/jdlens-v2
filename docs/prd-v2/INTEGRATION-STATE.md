@@ -198,6 +198,8 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 **公开分享完成本机双进程切换演练。** 两个独立进程共用 SQLite 授权库和密文库。发布写入后进程退出，由另一进程重试仍返回原编号、密文及到期时间。同一次确认的并发重试也只生成一条记录。跨进程撤回后，已打开的收件页面无法再次下载。另一个进程保持运行时，从旧密文备份恢复了仍有效的稿件，已撤回的稿件继续失效。到期边界两个进程均拒绝下载，库中授权与密文均清零。手机收件人实际下载的两页 A4 和三页 Letter 与发送确认稿逐字节一致。6 组双进程演练、6 组传输回归和整仓门禁通过。演练使用本机共享卷，正式运营、存储和授权库灾难恢复待 Major 决策。 [演练与实际 PDF](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-sharing-process-failover/2026-12-06/README.md>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-sharing-process-failover/2026-12-06/root-check.log>)
 
+**公开分享补齐本机授权库恢复演练。** 隔离候选用单独保留的保护记录核对授权批次与修订号。同批次的旧授权和密文备份在一次撤回后无法启动。保护记录写入失败时，授权和密文同事务回退，另一进程可重试。暂停期间两个进程都拒绝旧下载和上传。明确启用空授权库后，原地址上的旧链接统一失效，新链接可正常发出。390 px 收件页下载的三页 Letter 与确认稿逐字节一致。11 组双进程用例连续两轮结果一致，6 组传输回归及整仓门禁通过。结论以保护记录独立保留且可信为前提，保护记录的灾难恢复、多机存储、留存和运营待 Major 决策。 [恢复过程与实际 PDF](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-share-authority-recovery/2026-12-06/README.md>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-share-authority-recovery/2026-12-06/root-check.log>)
+
 **2.3 联合范围与回退方式已提请产品裁决。** 两轮各 14 个候选文件重新计算 SHA-256 后符合已记录清单。联合方案与逐条显隐先行方案均可由产品选择。正式接入按选定范围评审精确 CCR。 [决策请求](RESUME-EDITOR-DECISION-REQUEST.md) · [候选文件哈希](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-review-and-assembly/2026-12-06/candidate-sha256.json>)
 
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
