@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
 import type { Resume } from "@jdlens/contract-client/generated/current";
 import { mixedMaster } from "./resume-assembly-fixtures";
-import { artifact, exportPdf, pdfText, rows, seedMaster } from "./resume-assembly-helper";
+import { artifact, exportPdf, holdResumeWrites, pdfText, rows, seedMaster } from "./resume-assembly-helper";
 
 test.use({ serviceWorkers: "block" });
 
@@ -15,9 +15,9 @@ for (const sample of [
 
     test("points to the failing page, edits the exact entry and downloads the repaired paper", async ({ page }, info) => {
       const master = mixedMaster(true);
-      master.presentation.paper = sample.paper;
-      master.presentation.templateId = sample.template;
-      master.presentation.appearance = { density: "standard", fontSize: 14, lineHeight: 1.7, margin: 16 };
+      master.presentation.paper = sample.paper === "A4" ? "Letter" : "A4";
+      master.presentation.templateId = sample.template === "inkline-ats" ? "stack-ledger" : "inkline-ats";
+      master.presentation.appearance = { density: "auto", fontSize: 14, lineHeight: 1.7, margin: 16 };
       const custom = master.content.customSections![0]!;
       const first = master.content.work[0]!;
       const blocked = sample.touch ? custom.items[0]! : master.content.work.at(-1)!;
@@ -34,6 +34,12 @@ for (const sample of [
       const repair = `Proof Fixed ${sample.paper} 已校样，整理十二项交付记录。`;
       await seedMaster(page, master);
       await page.goto(`${base}/preview`);
+      const templateSetting = page.getByRole("combobox", { name: "模板预览", exact: true });
+      const paperSetting = page.getByRole("combobox", { name: "纸张", exact: true });
+      const densitySetting = page.getByRole("combobox", { name: "密度", exact: true });
+      await templateSetting.selectOption(sample.template);
+      await paperSetting.selectOption(sample.paper);
+      await densitySetting.selectOption("standard");
       const openChecks = page.getByRole("button", { name: "版式检查", exact: true });
       const download = page.getByRole("button", { name: "导出 PDF", exact: true });
       if (sample.touch) await openChecks.tap();
@@ -116,24 +122,62 @@ for (const sample of [
       const repairLink = (sample.touch ? page : issue).getByRole("link", { name: "到编辑器处理", exact: true });
       if (sample.touch) await repairLink.tap();
       else await repairLink.click();
-      await expect(page).toHaveURL(new RegExp(`${base}/edit$`));
+      const editorReturn = new RegExp(`${base}/edit$`);
+      await expect(page).toHaveURL(editorReturn);
       const field = page.locator(`[data-editor-section="${section}"] [data-editor-entry="${blocked.itemId}"] textarea`).first();
       await expect(field).toBeFocused();
       expect((await rows<Resume>(page, "resumes"))[0]!.meta.revision).toBe(master.meta.revision);
       await artifact(page, info, "repair-field-focused");
-      await field.fill(sample.touch ? `${blocked.title}\n${repair}` : repair);
-      await field.press("Tab");
-      await expect(page.getByRole("status", { name: "本地保存状态" })).toHaveText("已保存");
+      const returnToPaper = page.getByRole("link", { name: "返回校样", exact: true });
+      await expect(returnToPaper).toBeInViewport();
+      const release = await holdResumeWrites(page);
+      try {
+        await field.fill(sample.touch ? `${blocked.title}\n${repair}` : repair);
+        if (sample.touch) await returnToPaper.tap();
+        else await returnToPaper.press("Enter");
+        await expect(page.getByRole("status", { name: "本地保存状态" })).toHaveText("保存后打开预览…");
+        await expect(page).toHaveURL(editorReturn);
+        expect((await rows<Resume>(page, "resumes"))[0]!.meta.revision).toBe(master.meta.revision);
+        await artifact(page, info, "return-awaits-save");
+      } finally {
+        await release();
+      }
+
+      await expect(page).toHaveURL(new RegExp(`${base}/preview$`));
+      const repairedEntry = page.locator(`.pp-sheets [data-paper-section="${section}"] [data-paper-entry="${blocked.itemId}"][data-paper-current]`);
+      await expect(repairedEntry).toContainText(repair);
+      await expect(repairedEntry).toBeInViewport({ ratio: .1 });
+      const revisedPage = await repairedEntry.evaluate(node => Number(node.closest<HTMLElement>("[data-page]")?.dataset.page));
+      expect(revisedPage).toBeGreaterThan(1);
+      await expect(page.getByTestId("page-indicator")).toHaveText(new RegExp(`第 ${revisedPage} /`));
+      await expect(page.getByRole("region", { name: "预览滚动区" })).toBeFocused();
+      if (sample.touch) {
+        await expect(checks).toHaveCount(0);
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(sample.width);
+      } else {
+        await expect(checks).toBeVisible();
+        await expect(checks.getByText("单条内容超过一整页", { exact: false })).toHaveCount(0);
+      }
       const stored = (await rows<Resume>(page, "resumes"))[0]!;
       const changed = sample.touch ? stored.content.customSections![0]!.items[0] : stored.content.work.at(-1);
       expect(changed).toMatchObject({ itemId: blocked.itemId, title: blocked.title, bullets: [repair] });
       expect(stored.content.work[0]).toEqual(first);
-      if (sample.touch) await page.getByRole("group", { name: "简历工作区视图" }).getByRole("button", { name: "预览", exact: true }).tap();
-      const returnToPaper = page.getByRole("link", { name: "独立预览", exact: true });
-      if (sample.touch) await returnToPaper.tap();
-      else await returnToPaper.click();
-      await expect(page).toHaveURL(new RegExp(`${base}/preview$`));
-      await expect(page.locator(".pp-sheets")).toContainText(repair);
+      expect(stored.presentation).toEqual(master.presentation);
+      const returnedSettings = await page.getByRole("group", { name: "纸面设置", exact: true }).getByRole("combobox")
+        .evaluateAll(controls => controls.map(control => (control as HTMLSelectElement).value));
+      const proofPath = info.outputPath("returned-settings.json");
+      await writeFile(proofPath, JSON.stringify({
+        expected: [sample.template, sample.paper, "standard"],
+        actual: returnedSettings,
+        viewport: [sample.width, sample.height],
+        returnActions: 1,
+        workbenchViewSwitches: 0,
+        originalProblemPage: problemPage,
+        correctedEntryPage: revisedPage,
+      }, null, 2));
+      await info.attach("returned-settings", { contentType: "application/json", path: proofPath });
+      expect(returnedSettings).toEqual([sample.template, sample.paper, "standard"]);
+      await artifact(page, info, "rechecked-repair");
       await expect(download).toBeEnabled();
       const bytes = await exportPdf(page, info, `repaired-${sample.paper}`);
       const text = pdfText(bytes).replace(/\n/g, "");
@@ -163,8 +207,7 @@ test("points to a particular URL and detects a positional link made stale by ano
   expect(await fix.getAttribute("href")).not.toContain(target);
   await fix.click();
   await expect(page.locator('[data-editor-path="/content/basics/links/1/url"]')).toBeFocused();
-  await page.getByRole("link", { name: "独立预览", exact: true }).click();
-  await page.getByRole("button", { name: "版式检查", exact: true }).click();
+  await page.getByRole("link", { name: "返回校样", exact: true }).click();
   await expect(warning).toBeVisible();
   const other = await context.newPage();
   try {
@@ -199,8 +242,10 @@ test("preview sends contact and contrast warnings to their respective editor con
   await checks.getByRole("listitem").filter({ hasText: "缺少邮箱和电话" })
     .getByRole("link", { name: "到编辑器处理", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "邮箱", exact: true })).toBeFocused();
-  await page.getByRole("link", { name: "独立预览", exact: true }).click();
-  await openChecks.click();
+  await page.reload();
+  await page.getByRole("link", { name: "返回校样", exact: true }).click();
+  await expect(checks).toBeVisible();
+  await page.reload();
   await checks.getByRole("listitem").filter({ hasText: "主题色与纸面对比度" })
     .getByRole("link", { name: "到编辑器处理", exact: true }).click();
   await expect(page.getByRole("combobox", { name: "主题色", exact: true })).toBeVisible();

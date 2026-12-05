@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { summarizeLayoutIssues } from "@jdlens/domain";
 import { loadResumeAsset, recordResumeAssetExport, type ResumeAsset, type ResumeAssetData } from "../../../_lib/resume-asset";
-import { contentProofIssues, paginatedProofIssues, proofEditorHref, proofPaperTarget, repairForIssue, type ProofIssue } from "../../../_lib/proof-issues";
+import { contentProofIssues, paginatedProofIssues, proofEditorHref, proofPaperTarget, proofRecheckInHistory, readProofRecheck, rememberProofRecheck, repairForIssue, type ProofIssue, type ProofPreviewOverrides } from "../../../_lib/proof-issues";
 import { getBusinessGateway } from "../../../../_lib/runtime";
 import {
   TEMPLATES,
@@ -26,7 +26,7 @@ import { isPaperLayoutReady, type DensityMode, type PaperLayoutInfo } from "../.
 import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
 import { PdfExportDialog } from "../../../../_components/PdfExportDialog";
 import { normalizeAppearance } from "../../../../_lib/render/appearance";
-import { revealInPane } from "../../../../_lib/render/paper-location";
+import { paperTargets, revealInPane, type ResumeLocation } from "../../../../_lib/render/paper-location";
 import { usePreviewPan } from "../../../../_components/usePreviewPan";
 
 const MM_TO_PX = 96 / 25.4;
@@ -64,7 +64,8 @@ export function PreviewClient() {
   const pan = usePreviewPan(scrollRef);
   const [checksOpen, setChecksOpen] = useState(false);
   const [selectedProof, setSelectedProof] = useState<{ issueId: string; modelKey: string | null } | null>(null);
-  const revealProof = useRef(false);
+  const revealTarget = useRef(false);
+  const [recheckLocation, setRecheckLocation] = useState<ResumeLocation | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [fitScale, setFitScale] = useState(1);
 
@@ -77,6 +78,10 @@ export function PreviewClient() {
 
   useEffect(() => {
     let cancelled = false;
+    const { hash } = window.location;
+    const incoming = readProofRecheck(hash);
+    const recheck = incoming ?? readProofRecheck(proofRecheckInHistory());
+    if (incoming) rememberProofRecheck(hash);
     assetRef.current = null;
     exportAttemptRef.current += 1;
     setExporting(false);
@@ -84,11 +89,13 @@ export function PreviewClient() {
     setExportError(null);
     setResume(null);
     setLoadState("loading");
-    setPreviewTemplateId(null);
-    setPreviewPaper(null);
+    setPreviewTemplateId(recheck?.templateId ?? null);
+    setPreviewPaper(recheck?.paper ?? null);
     setExportRecordError(null);
-    setChecksOpen(false);
+    setChecksOpen(!!recheck && !window.matchMedia("(max-width: 767px)").matches);
     setSelectedProof(null);
+    setRecheckLocation(recheck?.location ?? null);
+    revealTarget.current = !!recheck?.location;
     // All three collections share the same render model and PDF path.
     void (async () => {
       try {
@@ -98,7 +105,7 @@ export function PreviewClient() {
         else {
           assetRef.current = entity;
           setResume(entity.entity);
-          setDensityMode(normalizeAppearance(entity.entity.presentation.appearance).density);
+          setDensityMode(recheck?.density ?? normalizeAppearance(entity.entity.presentation.appearance).density);
           setLoadState("ready");
         }
       } catch {
@@ -177,20 +184,26 @@ export function PreviewClient() {
   useLayoutEffect(() => {
     const pane = scrollRef.current;
     if (!pane) return;
-    pane.querySelectorAll("[data-paper-proof]").forEach(node => node.removeAttribute("data-paper-proof"));
-    if (!selectedIssue || !paperReady) return;
-    const target = proofPaperTarget(pane, selectedIssue);
+    pane.querySelectorAll("[data-paper-proof], [data-paper-current]").forEach(node => {
+      node.removeAttribute("data-paper-proof");
+      node.removeAttribute("data-paper-current");
+    });
+    if (!paperReady) return;
+    const target = selectedIssue ? proofPaperTarget(pane, selectedIssue)
+      : recheckLocation ? paperTargets(pane, recheckLocation)[0] : null;
     if (!target) return;
-    target.setAttribute("data-paper-proof", "");
-    if (!revealProof.current) return;
-    revealProof.current = false;
+    target.setAttribute(selectedIssue ? "data-paper-proof" : "data-paper-current", "");
+    if (!revealTarget.current) return;
+    revealTarget.current = false;
     revealInPane(pane, target, true);
-    if (selectedIssue.page) setCurrentPage(selectedIssue.page);
-    if (!checksOpen) pane.focus({ preventScroll: true });
-  }, [checksOpen, currentLayout, paperReady, scale, selectedIssue, selectedProof]);
+    const page = selectedIssue?.page ?? Number(target.closest<HTMLElement>("[data-page]")?.dataset.page);
+    if (page > 0) setCurrentPage(page);
+    if (!selectedIssue || !checksOpen) pane.focus({ preventScroll: true });
+  }, [checksOpen, currentLayout, paperReady, recheckLocation, scale, selectedIssue, selectedProof]);
 
   const locateIssue = (issue: ProofIssue) => {
-    revealProof.current = true;
+    revealTarget.current = true;
+    setRecheckLocation(null);
     setSelectedProof({ issueId: issue.issueId, modelKey });
     if (window.matchMedia("(max-width: 767px)").matches) setChecksOpen(false);
   };
@@ -314,6 +327,11 @@ export function PreviewClient() {
     presentation.paper !== resume.presentation.paper ? `纸张 ${presentation.paper}` : null,
     densityMode !== normalizeAppearance(resume.presentation.appearance).density ? `密度 ${densityLabel(densityMode)}` : null,
   ].filter(Boolean);
+  const overrides: ProofPreviewOverrides = {
+    templateId: previewTemplateId ?? undefined,
+    paper: previewPaper ?? undefined,
+    density: densityMode === normalizeAppearance(resume.presentation.appearance).density ? undefined : densityMode,
+  };
   const selectedRepair = selectedIssue ? repairForIssue(selectedIssue) : null;
 
   return (
@@ -476,7 +494,7 @@ export function PreviewClient() {
       {selectedIssue && !checksOpen ? (
         <div className="resume-preview-proof-selection no-print">
           <span role="status">{selectedIssue.page ? `第 ${selectedIssue.page} 页 · ` : ""}{selectedIssue.message}</span>
-          <Link href={proofEditorHref(resume.meta, selectedRepair)} className="jd-btn jd-btn--secondary">
+          <Link href={proofEditorHref(resume.meta, selectedRepair, overrides)} className="jd-btn jd-btn--secondary">
             {selectedRepair ? "到编辑器处理" : "返回编辑器"}
           </Link>
         </div>
@@ -514,7 +532,7 @@ export function PreviewClient() {
                     <p>{issue.message}</p>
                     <div className="rs2-proof-actions">
                       <button type="button" className="jd-btn jd-btn--secondary" disabled={!paperReady} aria-pressed={issue === selectedIssue} onClick={() => locateIssue(issue)}>定位到纸面</button>
-                      <Link href={proofEditorHref(resume.meta, repair)} className="jd-btn jd-btn--secondary">
+                      <Link href={proofEditorHref(resume.meta, repair, overrides)} className="jd-btn jd-btn--secondary">
                         {repair ? "到编辑器处理" : "返回编辑器"}
                       </Link>
                     </div>

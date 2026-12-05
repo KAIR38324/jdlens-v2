@@ -24,7 +24,7 @@ import { useWorkbenchPdf } from "../_lib/useWorkbenchPdf";
 import { useWorkspaceSplit, WorkspaceSeparator } from "./WorkspaceSeparator";
 import { StyleInspector } from "./StyleInspector";
 import { ProofInspector } from "./ProofInspector";
-import { contentProofIssues, paginatedProofIssues, proofPaperTarget, readProofRepair, repairForIssue, type ProofIssue, type ProofRepair } from "../../../_lib/proof-issues";
+import { contentProofIssues, paginatedProofIssues, proofPaperTarget, proofRecheckFragment, proofRecheckInHistory, readProofRepair, rememberProofRecheck, repairForIssue, type ProofIssue, type ProofRepair } from "../../../_lib/proof-issues";
 import { AssetIdentity } from "./AssetIdentity";
 import { normalizeAppearance } from "../../../../_lib/render/appearance";
 import { usePreviewPan } from "../../../../_components/usePreviewPan";
@@ -105,7 +105,7 @@ export function EditorWorkbench({
   draft: ResumeAssetData;
   saveState: SaveState;
   previewAfterSave?: boolean;
-  onPreviewNavigate?: (event: { preventDefault: () => void }) => void;
+  onPreviewNavigate?: (event: { preventDefault: () => void }, href?: string) => void;
   actions: EditorActions;
   getCommandState: SectionPanelsRS2Props["getCommandState"];
   onRetrySave: () => void;
@@ -143,6 +143,8 @@ export function EditorWorkbench({
   const proofOpen = dock === "proof";
   const [proofSelection, setProofSelection] = useState<{ issueId: string } | null>(null);
   const [staleProofLink, setStaleProofLink] = useState(false);
+  const [recheckFragment, setRecheckFragment] = useState("");
+  const recheckHref = recheckFragment ? `/app/resumes/${id}/preview${recheckFragment}` : null;
   const [designPaperExpanded, setDesignPaperExpanded] = useState(false);
   const [inspectorTab, setInspectorTab] = useState<"templates" | "style">("templates");
   const [candidate, setCandidate] = useState<ResumePresentation | null>(null);
@@ -568,16 +570,24 @@ export function EditorWorkbench({
     locateForm({ sectionId: sectionIdForFieldPath(issue.fieldPath) ?? "basics" }, true);
   };
 
-  // Consume the preview's one-time local intent after the asset is loaded.
+  // Consume the edit instruction once and retain only the local return path.
   useEffect(() => {
-    const { hash, pathname, search } = window.location;
+    const { hash } = window.location;
     const repair = readProofRepair(hash, draft);
-    if (!repair) return;
-    window.history.replaceState(window.history.state, "", pathname + search);
+    if (!repair) {
+      const remembered = proofRecheckInHistory();
+      if (remembered !== recheckFragment) setRecheckFragment(remembered);
+      return;
+    }
     if (repair === "stale" || (repair.kind === "section" && !hasRepairLocation(draft, repair.location))) {
+      rememberProofRecheck("");
       setStaleProofLink(true);
       return;
     }
+    const fragment = proofRecheckFragment(repair, hash);
+    rememberProofRecheck(fragment);
+    setRecheckFragment(fragment);
+    setStaleProofLink(false);
     openRepair(repair);
   });
   const openExport = () => {
@@ -601,7 +611,13 @@ export function EditorWorkbench({
     <div className="rs2-shell" data-focus-preview={focusPreview || dock !== null} data-app-nav={appNavOpen ? "open" : "closed"}>
       <header className="rs2-toolbar">
         <div className="rs2-toolbar__identity">
-          <Link href="/app/resumes" className="jd-btn jd-btn--secondary px-2 py-1 text-xs">← 返回资产库</Link>
+          {recheckHref ? (
+            <Link href={recheckHref} className="jd-btn jd-btn--secondary min-h-9 px-2 py-1 text-xs"
+              data-saved-draft-preview={onPreviewNavigate ? "" : undefined}
+              onNavigate={event => onPreviewNavigate?.(event, recheckHref)}>
+              返回校样
+            </Link>
+          ) : <Link href="/app/resumes" className="jd-btn jd-btn--secondary px-2 py-1 text-xs">← 返回资产库</Link>}
           <button type="button" className="rs2-app-nav-toggle jd-btn jd-btn--secondary px-2 py-1 text-xs" aria-expanded={appNavOpen} onClick={() => setAppNavOpen(open => !open)}>工作台导航</button>
           <div className="min-w-0"><AssetIdentity asset={asset} /><ResumeNameInput className="rs2-resume-name" value={draft.name} onEdit={actions.editField} onCommit={actions.commitField} /></div>
           <div className="rs2-document-state" role="group" aria-label="简历状态">
@@ -710,7 +726,7 @@ export function EditorWorkbench({
               <span aria-label="观察缩放">{Math.round(scale * 100)}%</span>
               <button type="button" className="rs2-zoom-extra" aria-pressed={pan.hand} onClick={() => pan.setHand(!pan.hand)} title="默认可选择正文；手形模式拖动纸张视口，Escape 返回文字选择">手形平移</button>
               <button type="button" className="rs2-zoom-extra" onClick={() => { pan.setHand(false); setObservationZoom("fit"); previewScrollRef.current?.scrollTo({ left: 0, top: 0 }); }}>重置视图</button>
-              {!dock ? (
+              {!dock && !recheckHref ? (
                 <Link className="rs2-standalone-preview" href={`/app/resumes/${id}/preview`}
                   data-saved-draft-preview={onPreviewNavigate ? "" : undefined} onNavigate={onPreviewNavigate}>
                   独立预览

@@ -78,7 +78,7 @@ export function EditorClient() {
   const [saved, setSaved] = useState<ResumeAssetData | null>(null);
   const [draft, setDraft] = useState<ResumeAssetData | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("saved");
-  const [previewAfterSave, setPreviewAfterSave] = useState(false);
+  const [previewAfterSave, setPreviewAfterSave] = useState<string | null>(null);
   const [conflict, setConflict] = useState<SaveConflict | null>(null);
   const [resolvingConflict, setResolvingConflict] = useState<"copy" | "reload" | null>(null);
   const [writingTarget, setWritingTarget] = useState<WritingTarget | null>(null);
@@ -125,7 +125,7 @@ export function EditorClient() {
     conflictPausedRef.current = false;
     conflictResolutionRef.current = null;
     setResolvingConflict(null);
-    setPreviewAfterSave(false);
+    setPreviewAfterSave(null);
     stackRef.current.clear();
     setConflict(null);
     setHistoryOpen(false);
@@ -220,24 +220,24 @@ export function EditorClient() {
   useEffect(() => {
     if (!previewAfterSave) return;
     if (conflict || saveState === "failed") {
-      setPreviewAfterSave(false);
+      setPreviewAfterSave(null);
       return;
     }
     if (!draft || !saved || savingRef.current) return;
     if (draft === saved) {
-      setPreviewAfterSave(false);
-      router.push(previewPath);
+      setPreviewAfterSave(null);
+      router.push(previewAfterSave);
     } else {
       void save(draft);
     }
-  }, [previewAfterSave, draft, saved, conflict, saveState, router, previewPath, save]);
+  }, [previewAfterSave, draft, saved, conflict, saveState, router, save]);
 
-  const preparePreviewNavigation = (event: { preventDefault: () => void }) => {
+  const preparePreviewNavigation = (event: { preventDefault: () => void }, href = previewPath) => {
     const current = draftRef.current;
     if (current === saved && !savingRef.current && !conflict) return;
     event.preventDefault();
     if (!current || conflictPausedRef.current) return;
-    setPreviewAfterSave(true);
+    setPreviewAfterSave(href);
     if (!savingRef.current) void save(current);
   };
 
@@ -289,7 +289,7 @@ export function EditorClient() {
         event.stopImmediatePropagation();
         return;
       }
-      setPreviewAfterSave(false);
+      setPreviewAfterSave(null);
       // A plain anchor may trigger beforeunload in the same click task. A Next
       // transition does not; reset the bypass before any later navigation.
       confirmedLinkRef.current = true;
@@ -682,7 +682,7 @@ export function EditorClient() {
         asset={assetRef.current ?? undefined}
         draft={draft}
         saveState={saveState === "saved" && draft !== saved ? "saving" : saveState}
-        previewAfterSave={previewAfterSave}
+        previewAfterSave={previewAfterSave !== null}
         onPreviewNavigate={preparePreviewNavigation}
         actions={actions}
         getCommandState={getCommandState}

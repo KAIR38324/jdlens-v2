@@ -25,6 +25,15 @@ export async function rows<T>(page: Page, store: string): Promise<T[]> {
     try { return await new Promise<unknown[]>((resolve, reject) => { const tx = db.transaction(store, "readonly"); const req = tx.objectStore(store).getAll(); req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); }); } finally { db.close(); }
   }, { name: dbName, store }) as Promise<T[]>;
 }
+export async function holdResumeWrites(page: Page) {
+  await page.evaluate(() => {
+    void navigator.locks.request("jdlens-business-v2:history-cutover", () => new Promise<void>(resolve => {
+      Reflect.set(window, "releaseResumeWriteLock", resolve);
+    }));
+  });
+  await expect.poll(() => page.evaluate(() => typeof Reflect.get(window, "releaseResumeWriteLock"))).toBe("function");
+  return () => page.evaluate(() => Reflect.get(window, "releaseResumeWriteLock")?.());
+}
 /** Explicit synthetic setup only. User operations themselves use rendered controls. */
 export async function seedMaster(page: Page, master: Resume) {
   expect(validateVersionedSchema(master.meta.schemaVersion, "Resume", master), "Synthetic master must satisfy its frozen schema before seed").toMatchObject({ valid: true });

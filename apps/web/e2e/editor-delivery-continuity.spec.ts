@@ -2,22 +2,12 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import type { Resume } from "@jdlens/contract-client/generated/current";
 import { mixedMaster } from "./resume-assembly-fixtures";
-import { artifact, pdfText, rows, seedMaster } from "./resume-assembly-helper";
+import { artifact, holdResumeWrites, pdfText, rows, seedMaster } from "./resume-assembly-helper";
 
 test.use({ serviceWorkers: "block" });
 
 const saveStatus = (page: Page) => page.getByRole("status", { name: "本地保存状态" });
 const paper = (page: Page) => page.locator(".pp-sheets .resume-page").first();
-
-async function holdResumeWrites(page: Page) {
-  await page.evaluate(() => {
-    void navigator.locks.request("jdlens-business-v2:history-cutover", () => new Promise<void>(resolve => {
-      Reflect.set(window, "releaseDeliverySave", resolve);
-    }));
-  });
-  await expect.poll(() => page.evaluate(() => typeof Reflect.get(window, "releaseDeliverySave"))).toBe("function");
-  return () => page.evaluate(() => Reflect.get(window, "releaseDeliverySave")?.());
-}
 
 async function openPdfDialog(page: Page, expectedPaper: string) {
   await page.getByRole("button", { name: "导出 PDF", exact: true }).click();
