@@ -41,6 +41,12 @@
 
 Chromium 原型在独立资料上复制并核对 15 个业务表。源库清理和指针登记后注入失败，整笔原生 IndexedDB 事务回退。重试后，生产 2.2 应用重开导出空库，恢复切换前的 2.2 包就能打开同一稿件及两种历史。新版原型库里的隐藏条目和恢复前记录仍保留。该检查覆盖迁移结构和 2.2 回退界面，兼容 Windows 安装版及正式 2.3 的清空、并发和中断恢复随后验收。 [原生资料库探针](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-visibility/2026-12-03/contract-review/visibility-native-rollback.json>)
 
+## 回到旧版后继续编辑的候选
+
+启用前核验的 2.2 整库继续作为回退恢复点。可额外从最新母版、定向稿或自定义稿生成一份旧版兼容副本。副本使用新的独立母版 ID，按冻结的 2.1 单份文件导出。内容以当前稿的纸面可见范围为准，保留旧版可表达的模板、纸型和样式，进入旧版后使用自动排版。2.3 整库仍完整保存原稿的来源、手工分页、文字格式和历史。旧版后续编辑归该副本。此补充路径待产品裁决。
+
+逐条显隐和栏目显隐须在兼容副本的正文中落实。只删新增版式字段的 2.1 文件通过旧版核验后，旧版 PDF 重新显示了五处隐藏探针文字。按可见范围生成的三份兼容文件均在生产 2.2 Web 界面完成先检查、再导入、再编辑和刷新。恢复点原有的母版、定向稿、自定义稿、岗位、投递和历史记录逐项核对。A4、Letter 共 15 页的三个实际 PDF 同时保留新版及旧版的改动，并省略隐藏文字。另在 390 px 触控模拟恢复完整 2.3 包，三份原稿及三条命名版本均可读，恢复显示后原分页点与粗体链接重新出现在下载稿。 [回退往返](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visible-downgrade/2026-12-06/README.md>) · [实际 PDF 核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visible-downgrade/2026-12-06/old-independent-pdfs.json>)
+
 ## 证据与冻结前门禁
 
 早期探针完成 33 项结构检查。CCR-15 冻结后，依据当前契约树 `21f27bd6ab0cf9e6463c4bc1eaf2ca9717c27b79` 重新生成 2.3 候选。九份 Schema、生成类型和浏览器静态校验器共 20 个工件，两次输出哈希一致，类型检查通过。候选清单 SHA256 为 `3f637a56821cba19f167921095e276af3e3c8594eb212a7701d4cf2c0a2bd502`。 [生成清单](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-visibility/2026-12-03/contract-review/visibility-candidate/candidate-manifest.json>) · [重生成核验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-visibility/2026-12-03/contract-review/visibility-generation-replay.log>)
