@@ -40,6 +40,8 @@ F05 明确要求条目可隐藏并可恢复。建议先批准逐条显隐，采�
 
 2.3 隔离候选在版式中保存正文的 UTF-8 SHA-256 摘要、要点标识及格式范围。命名版本和恢复前记录随整库备份迁移，单份文件携带当前稿件的格式。导入时检查正文、字符边界、链接和要点标识，确认后才写入本地。旧读包器遇到新文件时拒绝读取。实际 PDF 已分别核对 A4 和 Letter 的跨页编号及链接，虚构正文提案已核对保留与清除格式的边界。批准首批范围和回退方式后，提交精确 CCR 和全部适用资产与模板的验收矩阵。 [保存和迁移复验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-inline-format-history/2026-12-05/README.md>) · [异常备份验证](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-inline-format-history/2026-12-05/inline-storage-rejection.json>)
 
+现有 22 款模板已通过同一虚构母版的 44 份 A4、Letter 隔离下载。中英分栏、放大的摘要首字、成果数字及续页编号均核对了实际 PDF。两个 Letter 版式由两页变为三页，记录保留了开启、关闭格式的页数与纸面。三类简历的候选持久化已用实际本地网关和模拟 IndexedDB 核对，正式接入继续走 CCR 审批。 [模板与文件验证矩阵](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-inline-format-templates/2026-12-06/README.md>) · [三类简历往返](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-inline-format-templates/2026-12-06/formatted-asset-roundtrip.json>)
+
 ## 只读投递分享（待 Major 决策）
 
 建议从当前简历生成一份固定的投递稿。分享者先看纸面，逐项选择邮箱、电话及作品链接，再确认发出。默认省略独立的联系方式字段，确认信息显示有效期、口令要求和拟发内容。自由正文中写入的内容由分享者在预览里核对。收件人无需账号即可预览纸面、阅读文字和下载 PDF。编辑后可另发新版，已有链接对应各自确认的版本。 [Reactive Resume 分享行为参考](https://docs.rxresu.me/guides/sharing-your-resume-publicly)
