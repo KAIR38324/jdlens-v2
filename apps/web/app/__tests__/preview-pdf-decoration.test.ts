@@ -7,6 +7,7 @@ import { ArchBlueprintTemplate } from "../app/_components/templates/ArchBlueprin
 import { generateResumePdf } from "../app/_lib/pdf/export";
 import { PdfUnsupportedCharsError, resetPdfFontCache, type PdfFontSource } from "../app/_lib/pdf/fonts";
 import { readPreviewPdfLayout } from "../app/_lib/pdf/preview-layout";
+import { readGeneratedPdfText } from "../app/_lib/pdf/read-generated-text";
 import type { RenderModel } from "../app/_lib/render/model";
 
 const fonts: PdfFontSource = {
@@ -109,12 +110,12 @@ it("uses the local extended font only for the weight containing uncommon Han tex
   const ordinary = await generateResumePdf(model, options);
   expect(source.bytes.mock.calls.some(([url]) => url.includes("han-extension"))).toBe(false);
 
-  const name = document.createTextNode("張䶮");
+  const name = document.createTextNode("張䶮𠅤");
   title.append(name);
   const extended = await generateResumePdf(model, options);
-  expect(pdfText(extended)).toContain("張䶮");
+  expect(readGeneratedPdfText(extended).join("\n")).toContain("張䶮𠅤");
   expect(source.bytes.mock.calls.filter(([url]) => url.includes("han-extension"))).toEqual([
-    ["/fonts/pdf/han-extension-v1-bold.ttf.z"],
+    ["/fonts/pdf/han-extension-v2-bold.ttf.z"],
   ]);
   name.remove();
   expect(Buffer.from(await generateResumePdf(model, options)).equals(ordinary)).toBe(true);

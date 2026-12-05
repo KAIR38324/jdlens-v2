@@ -42,7 +42,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "public" / "fonts" / "pdf"
-HAN_COVERAGE = ROOT / "app" / "app" / "_lib" / "pdf" / "han-extension-v1.json"
+HAN_COVERAGE = ROOT / "app" / "app" / "_lib" / "pdf" / "han-extension-v2.json"
 SOURCES = {
     "Regular": "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
     "Bold": "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
@@ -118,13 +118,13 @@ def subset_font(font: TTFont, text: str, *, horizontal_cmap_only: bool = False) 
     subsetter.subset(font)
 
 
-def extract_metrics(font: TTFont) -> dict:
+def extract_metrics(font: TTFont, *, supplementary: bool = False) -> dict:
     head, hhea, hmtx = font["head"], font["hhea"], font["hmtx"]
     os2 = font["OS/2"]
     cmap = font.getBestCmap() or {}
     glyphs: dict[str, list[int]] = {}
     for cp, glyph_name in sorted(cmap.items()):
-        if cp > 0xFFFF:  # Identity-H BMP-only writer; skip SIP by design
+        if cp > 0xFFFF and not supplementary:
             continue
         glyphs[str(cp)] = [font.getGlyphID(glyph_name), hmtx[glyph_name][0]]
     post = font["post"]
@@ -211,7 +211,7 @@ def font_ranges(points: set[int]) -> str:
 def name_han_face(font: TTFont, family: str, style: str) -> None:
     postscript = f"{family.replace(' ', '')}-{style}"
     names = {
-        1: family, 2: style, 3: f"{postscript};JDLens-Han-v1", 4: f"{family} {style}",
+        1: family, 2: style, 3: f"{postscript};JDLens-Han-v2", 4: f"{family} {style}",
         6: postscript, 16: family, 17: style, 21: family, 22: style,
     }
     for record in list(font["name"].names):
@@ -225,7 +225,8 @@ def build_han_extension(regular: Path, bold: Path, serif: Path, unihan: Path) ->
     base = {int(cp) for cp in sans_metrics["regular"]["glyphs"]}
     if base != {int(cp) for cp in sans_metrics["bold"]["glyphs"]} or base != {int(cp) for cp in serif_metrics["glyphs"]}:
         raise ValueError("Expected the same baseline code points in the three faces")
-    additions = {cp for cp in common_han_table(unihan) | big5_level_one() if cp <= 0xFFFF} - base
+    additions = common_han_table(unihan) | big5_level_one()
+    additions -= base
     codepoints = base | additions
     text = "".join(map(chr, sorted(codepoints)))
 
@@ -244,12 +245,12 @@ def build_han_extension(regular: Path, bold: Path, serif: Path, unihan: Path) ->
         buffer = io.BytesIO()
         font.save(buffer)
         raw = buffer.getvalue()
-        metrics = extract_metrics(TTFont(io.BytesIO(raw)))
+        metrics = extract_metrics(TTFont(io.BytesIO(raw)), supplementary=True)
         if set(map(int, metrics["glyphs"])) != codepoints:
             raise ValueError(f"The {role} face does not cover the expected Han extension")
         packed = zlib.compress(raw, 9)
         metrics.update(ttfLength=len(raw), deflatedLength=len(packed))
-        prefix = f"han-extension-v1-{role}"
+        prefix = f"han-extension-v2-{role}"
         (OUT / f"{prefix}.ttf.z").write_bytes(packed)
         (OUT / f"{prefix}.json").write_text(json.dumps(metrics, separators=(",", ":")), encoding="utf-8")
         print(f"{role}: {len(codepoints)} code points, {len(packed)} deflated bytes")

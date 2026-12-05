@@ -19,7 +19,7 @@ import {
   PdfUnsupportedCharsError,
   type PdfFonts,
 } from "./fonts";
-import { buildPdf, type PdfPageInput } from "./writer";
+import { buildPdf, createPdfTextEncoding, type PdfPageInput, type PdfTextEncoding } from "./writer";
 
 const MM_TO_PT = 72 / 25.4;
 
@@ -62,6 +62,7 @@ function hexToRgb(hex: string): Rgb {
 
 /** CJK ideographs and CJK/fullwidth punctuation break between any two chars. */
 const CJK_BREAK_RE = /[㐀-䶿一-鿿豈-﫿　-〿＀-￯]/;
+const SUPPLEMENTARY_IDEOGRAPH_RE = /\p{Unified_Ideograph}/u;
 
 /** Preserve whole words and prefer meaningful breaks in web addresses. */
 export function tokenizeForWrap(text: string): string[] {
@@ -73,7 +74,7 @@ export function tokenizeForWrap(text: string): string[] {
     }
     let word = "";
     for (const ch of value) {
-      const cjk = CJK_BREAK_RE.test(ch);
+      const cjk = CJK_BREAK_RE.test(ch) || (ch.length > 1 && SUPPLEMENTARY_IDEOGRAPH_RE.test(ch));
       if (cjk || /\s/u.test(ch)) {
         if (word) units.push(word);
         word = "";
@@ -188,6 +189,7 @@ export function layoutPdf(
   model: RenderModel,
   fonts: PdfFonts,
   options: { accentColor?: string | null } = {},
+  encoding = createPdfTextEncoding(),
 ): PdfLayoutResult {
   // ---- preflight: every rendered character must be embeddable ----
   const allText = [
@@ -230,13 +232,13 @@ export function layoutPdf(
       ? hexToRgb(options.accentColor) : INK;
 
   if (templateId === "bilingual-twin" && planBilingualTwin(model).bilingual) {
-    return layoutComposedPdf({ ...model, templateId }, fonts, paper, accent, "bilingual");
+    return layoutComposedPdf({ ...model, templateId }, fonts, paper, accent, "bilingual", encoding);
   }
   if (templateId === "portfolio-folio") {
-    return layoutComposedPdf({ ...model, templateId }, fonts, paper, accent, "portfolio");
+    return layoutComposedPdf({ ...model, templateId }, fonts, paper, accent, "portfolio", encoding);
   }
   if (["stack-ledger", "arch-blueprint", "product-case", "sales-compass"].includes(templateId)) {
-    return layoutComposedPdf({ ...model, templateId }, fonts, paper, accent, "rail");
+    return layoutComposedPdf({ ...model, templateId }, fonts, paper, accent, "rail", encoding);
   }
 
   const lines: PdfLine[] = [];
@@ -384,7 +386,7 @@ export function layoutPdf(
     .map((page) => ({
       widthPt: round2(paper.width),
       heightPt: round2(paper.height),
-      content: serializeOps(page, usedRegular, usedBold),
+      content: serializeOps(page, usedRegular, usedBold, encoding),
     }));
 
   return {
@@ -417,6 +419,7 @@ function layoutComposedPdf(
   paper: PaperSize,
   userAccent: Rgb,
   family: ComposeFamily,
+  encoding: PdfTextEncoding,
 ): PdfLayoutResult {
   const purple = hexToRgb("#6b4fa3");
   const accent = family === "portfolio" ? purple : userAccent;
@@ -606,7 +609,7 @@ function layoutComposedPdf(
   const pages: PdfPageInput[] = pageOps.map((page) => ({
     widthPt: round2(paper.width),
     heightPt: round2(paper.height),
-    content: serializeOps(page, usedRegular, usedBold),
+    content: serializeOps(page, usedRegular, usedBold, encoding),
   }));
   return { pages, fonts: { regular: [...usedRegular].sort((a, b) => a - b), bold: [...usedBold].sort((a, b) => a - b) } };
 }
@@ -716,13 +719,7 @@ function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-function hexEncode(text: string): string {
-  let hex = "";
-  for (const ch of text) hex += (ch.codePointAt(0) ?? 0).toString(16).padStart(4, "0");
-  return hex;
-}
-
-function serializeOps(ops: PageOp[], usedRegular: Set<number>, usedBold: Set<number>): string {
+function serializeOps(ops: PageOp[], usedRegular: Set<number>, usedBold: Set<number>, encoding: PdfTextEncoding): string {
   const chunks: string[] = [];
   for (const op of ops) {
     if (op.type === "rect") {
@@ -750,7 +747,7 @@ function serializeOps(ops: PageOp[], usedRegular: Set<number>, usedBold: Set<num
     chunks.push(
       `BT /${op.bold ? "F2" : "F1"} ${round2(op.size)} Tf ` +
         `${op.color.map((c) => round2(c)).join(" ")} rg ` +
-        `1 0 0 1 ${round2(op.x)} ${round2(op.y)} Tm <${hexEncode(op.text)}> Tj ET`,
+        `1 0 0 1 ${round2(op.x)} ${round2(op.y)} Tm <${encoding.encode(op.text)}> Tj ET`,
     );
   }
   return chunks.join("\n");
@@ -762,9 +759,10 @@ export function renderModelToPdfBytes(
   fonts: PdfFonts,
   options: { accentColor?: string | null } = {},
 ): Uint8Array {
-  const layout = layoutPdf(model, fonts, options);
+  const encoding = createPdfTextEncoding();
+  const layout = layoutPdf(model, fonts, options, encoding);
   return buildPdf(layout.pages, [
     { tag: "F1", weight: fonts.regular, usedCodepoints: layout.fonts.regular },
     { tag: "F2", weight: fonts.bold, usedCodepoints: layout.fonts.bold },
-  ]);
+  ], encoding);
 }

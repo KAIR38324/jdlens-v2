@@ -1,6 +1,6 @@
 /**
  * Minimal PDF 1.7 assembler (F05): pages with text content streams and
- * Type0 / Identity-H CIDFontType2 fonts (CID = Unicode codepoint).
+ * Type0 / Identity-H CIDFontType2 fonts and per-font ToUnicode mappings.
  *
  * Deterministic by construction: fixed object order, no timestamps, no
  * random ids — the same inputs always produce byte-identical output, which
@@ -48,39 +48,74 @@ function hex16(value: number): string {
   return value.toString(16).padStart(4, "0");
 }
 
-/** /W array: runs of consecutive codepoints with their widths. */
-function widthsArray(weight: PdfFontWeight, cids: readonly number[]): string {
+export interface PdfTextEncoding {
+  cidFor(codepoint: number): number;
+  encode(text: string): string;
+}
+
+/** Keep existing BMP CIDs. The surrogate interval has no Unicode scalar values. */
+export function createPdfTextEncoding(): PdfTextEncoding {
+  const supplementary = new Map<number, number>();
+  function cidFor(codepoint: number): number {
+    if (codepoint <= 0xffff) {
+      if (codepoint >= 0xd800 && codepoint <= 0xdfff) throw new Error("PDF 文本含有无效字符。");
+      return codepoint;
+    }
+    const existing = supplementary.get(codepoint);
+    if (existing !== undefined) return existing;
+    if (supplementary.size >= 0x800) throw new Error("当前 PDF 的补充平面字符种类过多，无法嵌入。");
+    const cid = 0xd800 + supplementary.size;
+    supplementary.set(codepoint, cid);
+    return cid;
+  }
+  return {
+    cidFor,
+    encode(text) {
+      let hex = "";
+      for (const char of text) hex += hex16(cidFor(char.codePointAt(0)!));
+      return hex;
+    },
+  };
+}
+
+interface PdfCharacter {
+  cid: number;
+  codepoint: number;
+}
+
+/** /W array: runs of consecutive CIDs with their glyph widths. */
+function widthsArray(weight: PdfFontWeight, characters: readonly PdfCharacter[]): string {
   const { glyphs, unitsPerEm } = weight.metrics;
   const parts: string[] = [];
   let i = 0;
-  while (i < cids.length) {
+  while (i < characters.length) {
     let j = i;
-    while (j + 1 < cids.length && cids[j + 1] === cids[j]! + 1) j += 1;
+    while (j + 1 < characters.length && characters[j + 1]!.cid === characters[j]!.cid + 1) j += 1;
     const widths: number[] = [];
     for (let k = i; k <= j; k += 1) {
-      const entry = glyphs[String(cids[k])];
+      const entry = glyphs[String(characters[k]!.codepoint)];
       widths.push(Math.round(((entry ? entry[1] : unitsPerEm) / unitsPerEm) * 1000));
     }
-    parts.push(`${cids[i]} [${widths.join(" ")}]`);
+    parts.push(`${characters[i]!.cid} [${widths.join(" ")}]`);
     i = j + 1;
   }
   return `[${parts.join(" ")}]`;
 }
 
 /** CIDToGIDMap: big-endian uint16 gid per CID, from 0 to max used CID. */
-function cidToGidMap(weight: PdfFontWeight, cids: readonly number[]): Uint8Array {
-  const max = cids.length > 0 ? cids[cids.length - 1]! : 0;
+function cidToGidMap(weight: PdfFontWeight, characters: readonly PdfCharacter[]): Uint8Array {
+  const max = characters.at(-1)?.cid ?? 0;
   const map = new Uint8Array((max + 1) * 2);
   const view = new DataView(map.buffer);
-  for (const cid of cids) {
-    const entry = weight.metrics.glyphs[String(cid)];
+  for (const { cid, codepoint } of characters) {
+    const entry = weight.metrics.glyphs[String(codepoint)];
     view.setUint16(cid * 2, entry ? entry[0] : 0);
   }
   return map;
 }
 
-/** ToUnicode CMap — identity mapping (CID == codepoint), chunked bfchar. */
-function toUnicodeCMap(cids: readonly number[]): string {
+/** ToUnicode destinations are UTF-16BE, including surrogate pairs. */
+function toUnicodeCMap(characters: readonly PdfCharacter[]): string {
   const lines: string[] = [
     "/CIDInit /ProcSet findresource begin",
     "12 dict begin",
@@ -92,10 +127,14 @@ function toUnicodeCMap(cids: readonly number[]): string {
     "<0000> <FFFF>",
     "endcodespacerange",
   ];
-  for (let i = 0; i < cids.length; i += 100) {
-    const chunk = cids.slice(i, i + 100);
+  for (let i = 0; i < characters.length; i += 100) {
+    const chunk = characters.slice(i, i + 100);
     lines.push(`${chunk.length} beginbfchar`);
-    for (const cid of chunk) lines.push(`<${hex16(cid)}> <${hex16(cid)}>`);
+    for (const { cid, codepoint } of chunk) {
+      const unicode = String.fromCodePoint(codepoint);
+      const destination = unicode.split("").map(unit => hex16(unit.charCodeAt(0))).join("");
+      lines.push(`<${hex16(cid)}> <${destination}>`);
+    }
     lines.push("endbfchar");
   }
   lines.push("endcmap", "CMapName currentdict /CMap defineresource pop", "end", "end");
@@ -124,7 +163,11 @@ function linkAnnotation(link: PdfLinkInput, { widthPt, heightPt }: PdfPageInput)
  * Assemble the full PDF. `fonts` are shared by all pages; the BaseFont tag
  * marks the font as an embedded subset per PDF convention.
  */
-export function buildPdf(pages: PdfPageInput[], fonts: PdfFontInput[]): Uint8Array {
+export function buildPdf(
+  pages: PdfPageInput[],
+  fonts: PdfFontInput[],
+  encoding = createPdfTextEncoding(),
+): Uint8Array {
   if (pages.length === 0) throw new Error("PDF 至少需要一个页面");
   const objects: ObjectBody[] = [];
   const add = (body: ObjectBody): number => objects.push(body) && objects.length;
@@ -138,6 +181,8 @@ export function buildPdf(pages: PdfPageInput[], fonts: PdfFontInput[]): Uint8Arr
     const { weight, usedCodepoints } = font;
     const { metrics } = weight;
     const baseName = `JDLENS+${metrics.postScriptName ?? "NotoSansSC"}`;
+    const characters = usedCodepoints.map(codepoint => ({ cid: encoding.cidFor(codepoint), codepoint }))
+      .sort((left, right) => left.cid - right.cid);
 
     // The pre-deflated subset TTF is embedded verbatim: zlib == FlateDecode.
     const fontFileId = add(
@@ -154,15 +199,15 @@ export function buildPdf(pages: PdfPageInput[], fonts: PdfFontInput[]): Uint8Arr
         `/CapHeight ${metrics.capHeight} /StemV ${metrics.stemV} ` +
         `/FontFile2 ${fontFileId} 0 R >>`,
     );
-    const cidMap = cidToGidMap(weight, usedCodepoints);
+    const cidMap = cidToGidMap(weight, characters);
     const cidMapId = add(streamObject(`<< /Length ${cidMap.length} >>`, cidMap));
     const cidFontId = add(
       `<< /Type /Font /Subtype /CIDFontType2 /BaseFont /${baseName} ` +
         `/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> ` +
         `/FontDescriptor ${descriptorId} 0 R /CIDToGIDMap ${cidMapId} 0 R /DW 1000 ` +
-        `/W ${widthsArray(weight, usedCodepoints)} >>`,
+        `/W ${widthsArray(weight, characters)} >>`,
     );
-    const toUnicode = encoder.encode(toUnicodeCMap(usedCodepoints));
+    const toUnicode = encoder.encode(toUnicodeCMap(characters));
     const toUnicodeId = add(
       streamObject(`<< /Length ${toUnicode.length} >>`, toUnicode),
     );

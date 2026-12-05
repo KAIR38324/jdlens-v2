@@ -8,7 +8,7 @@
  * used for line breaking, the /W array and the CIDToGIDMap stream.
  */
 
-import hanCoverage from "./han-extension-v1.json";
+import hanCoverage from "./han-extension-v2.json";
 
 export interface PdfFontMetrics {
   postScriptName: string;
@@ -120,7 +120,7 @@ export function loadPdfSerifFont(source: PdfFontSource = browserSource): Promise
 export function loadHanPdfFont(role: PdfFontRole, source: PdfFontSource = browserSource): Promise<PdfFontWeight> {
   const cachedFont = hanFonts.get(role);
   if (cachedFont) return cachedFont;
-  const asset = `/fonts/pdf/han-extension-v1-${role}`;
+  const asset = `/fonts/pdf/han-extension-v2-${role}`;
   const font = Promise.all([source.json(`${asset}.json`), source.bytes(`${asset}.ttf.z`)])
     .then(([metrics, deflatedTtf]) => ({ metrics: metrics as PdfFontMetrics, deflatedTtf }));
   hanFonts.set(role, font);
@@ -154,7 +154,7 @@ export function findUnsupportedChars(weight: PdfFontWeight, text: string): strin
   const missing = new Set<string>();
   for (const ch of text) {
     const cp = ch.codePointAt(0) ?? 0;
-    if (cp > 0xffff || !(String(cp) in weight.metrics.glyphs)) missing.add(ch);
+    if ((cp >= 0xd800 && cp <= 0xdfff) || !(String(cp) in weight.metrics.glyphs)) missing.add(ch);
   }
   return [...missing].sort();
 }

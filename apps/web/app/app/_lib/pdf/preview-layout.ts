@@ -1,7 +1,7 @@
 /** Visible paper -> immutable vector layout. No second pagination or hidden measurement. */
 import type { RenderModel } from "../render/model";
 import { findUnsupportedChars, measureWidth, PDF_SERIF_FAMILY, PdfUnsupportedCharsError, type PdfFonts, type PdfFontWeight } from "./fonts";
-import { buildPdf } from "./writer";
+import { buildPdf, createPdfTextEncoding } from "./writer";
 
 const PX_TO_PT = 72 / 96;
 const PAPER = { A4: [210, 297], Letter: [215.9, 279.4] } as const;
@@ -263,6 +263,7 @@ export async function capturePreviewPdfLayout(model: RenderModel, source: Previe
 }
 
 export function previewLayoutToPdfBytes(layout: PreviewPdfLayout, fonts: PdfFonts, serif?: PdfFontWeight): Uint8Array {
+  const encoding = createPdfTextEncoding();
   const regular = { tag: "F1", weight: fonts.regular, used: new Set<number>() };
   const bold = { tag: "F2", weight: fonts.bold, used: new Set<number>() };
   const serifHeading = serif ? { tag: "F3", weight: serif, used: new Set<number>() } : null;
@@ -285,7 +286,7 @@ export function previewLayoutToPdfBytes(layout: PreviewPdfLayout, fonts: PdfFont
       const { ascent, descent, unitsPerEm } = weight.metrics;
       const fontHeight = (ascent - descent) / unitsPerEm * run.size;
       const baseline = run.top + (run.height - fontHeight) / 2 + ascent / unitsPerEm * run.size;
-      const hex = points.map(char => char.codePointAt(0)!.toString(16).padStart(4, "0")).join("");
+      const hex = encoding.encode(run.text);
       commands.push(`BT /${tag} ${run.size} Tf ${run.color.join(" ")} rg ${n(horizontal)} Tz ${run.spacing} Tc 1 0 0 1 ${run.x} ${n(page.height - baseline)} Tm <${hex}> Tj ET`);
     }
     const links = page.text.flatMap(run => run.uri ? [{
@@ -301,5 +302,5 @@ export function previewLayoutToPdfBytes(layout: PreviewPdfLayout, fonts: PdfFont
   const embedded = serifHeading ? [regular, bold, serifHeading] : [regular, bold];
   return buildPdf(pages, embedded.map(({ tag, weight, used }) => ({
     tag, weight, usedCodepoints: [...used].sort((a, b) => a - b),
-  })));
+  })), encoding);
 }

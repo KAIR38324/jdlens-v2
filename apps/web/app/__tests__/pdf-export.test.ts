@@ -15,6 +15,7 @@ import { buildRenderModel } from "../app/_lib/render/model";
 import { TEMPLATES } from "../app/_lib/templates";
 import {
   findUnsupportedChars,
+  loadHanPdfFont,
   loadPdfFonts,
   measureWidth,
   PdfUnsupportedCharsError,
@@ -24,7 +25,7 @@ import {
 import { tokenizeForWrap, wrapText, layoutPdf } from "../app/_lib/pdf/engine";
 import { renderModelToPdfBytes } from "../app/_lib/pdf/engine";
 import { readGeneratedPdfText } from "../app/_lib/pdf/read-generated-text";
-import { buildPdf } from "../app/_lib/pdf/writer";
+import { buildPdf, createPdfTextEncoding } from "../app/_lib/pdf/writer";
 import {
   defaultExportFileName,
   finalizeExportFileName,
@@ -33,12 +34,14 @@ import {
 
 const FONT_DIR = resolve(__dirname, "../../public/fonts/pdf");
 
+const diskFonts = {
+  json: (url: string) => Promise.resolve(JSON.parse(readFileSync(resolve(FONT_DIR, url.split("/").pop()!), "utf8"))),
+  bytes: (url: string) => Promise.resolve(new Uint8Array(readFileSync(resolve(FONT_DIR, url.split("/").pop()!)))),
+};
+
 async function loadFontsFromDisk(): Promise<PdfFonts> {
   resetPdfFontCache();
-  return loadPdfFonts({
-    json: (url) => Promise.resolve(JSON.parse(readFileSync(resolve(FONT_DIR, url.split("/").pop()!), "utf8"))),
-    bytes: (url) => Promise.resolve(new Uint8Array(readFileSync(resolve(FONT_DIR, url.split("/").pop()!)))),
-  });
+  return loadPdfFonts(diskFonts);
 }
 
 function loadFixture(name: string): { content: ResumeContent; presentation: ResumePresentation } {
@@ -51,7 +54,7 @@ function loadFixture(name: string): { content: ResumeContent; presentation: Resu
   return raw;
 }
 
-/** Decode our own content streams: hex CID runs == codepoints (Identity-H). */
+/** Check BMP fixtures without the application proof reader. */
 function extractTextFromPdf(bytes: Uint8Array): string {
   const ascii = new TextDecoder("latin1").decode(bytes);
   const parts: string[] = [];
@@ -85,6 +88,47 @@ describe("pdf 字体资产", () => {
     const missing = findUnsupportedChars(fonts.regular, "正常文本𠀀𪛖");
     expect(missing.length).toBeGreaterThan(0);
     expect(missing).not.toContain("正");
+  });
+
+  it("从每个字体的 ToUnicode 还原补充平面字形", async () => {
+    resetPdfFontCache();
+    const [regular, bold] = await Promise.all([loadHanPdfFont("regular", diskFonts), loadHanPdfFont("bold", diskFonts)]);
+    const encoding = createPdfTextEncoding();
+    const first = encoding.encode("林𠅤");
+    const second = encoding.encode("𬀩");
+    expect(first).toBe("6797d800");
+    expect(second).toBe("d801");
+    const bytes = buildPdf([{
+      widthPt: 200,
+      heightPt: 300,
+      content: `BT /F1 12 Tf 1 0 0 1 20 200 Tm <${first}> Tj ET\nBT /F2 12 Tf 1 0 0 1 20 180 Tm <${second}> Tj ET`,
+    }], [
+      { tag: "F1", weight: regular, usedCodepoints: [0x6797, 0x20164] },
+      { tag: "F2", weight: bold, usedCodepoints: [0x2c029] },
+    ], encoding);
+    const ascii = Buffer.from(bytes).toString("latin1");
+    expect(ascii).toContain("<d800> <d840dd64>");
+    expect(ascii).toContain("<d801> <d870dc29>");
+    expect(readGeneratedPdfText(bytes)).toEqual(["林𠅤\n𬀩"]);
+
+    const differentMap = Buffer.from(ascii.replace("<d800> <d840dd64>", "<d800> <d870dc29>"), "latin1");
+    expect(readGeneratedPdfText(differentMap)).toEqual(["林𬀩\n𬀩"]);
+  });
+
+  it("有补充平面姓名的模型可以独立导出并按汉字换行", async () => {
+    resetPdfFontCache();
+    const [regular, bold] = await Promise.all([loadHanPdfFont("regular", diskFonts), loadHanPdfFont("bold", diskFonts)]);
+    const { content, presentation } = loadFixture("zh-tech-resume.json");
+    content.basics.fullName = "林𠅤 Alex Lin";
+    content.basics.summary = "逐条核对𬀩及原始资料。";
+    for (const templateId of ["inkline-ats", "portfolio-folio"] as const) {
+      const model = buildRenderModel(content, { ...presentation, templateId });
+      const text = readGeneratedPdfText(renderModelToPdfBytes(model, { regular, bold })).join("\n");
+      expect(text).toContain("林𠅤 Alex Lin");
+      expect(text).toContain("逐条核对𬀩及原始资料。");
+    }
+    expect(tokenizeForWrap("林𠅤Alex")).toEqual(["林", "𠅤", "Alex"]);
+    expect(findUnsupportedChars(regular, "𠅤𬀩𠀀")).toEqual(["𠀀"]);
   });
 });
 

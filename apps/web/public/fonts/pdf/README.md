@@ -10,7 +10,7 @@
   `/FontFile2` 流（`/Filter /FlateDecode`，zlib 即 Flate），浏览器端无需解压。
 - `metrics.json`：每字重的 unitsPerEm、ascent/descent、bbox，以及
   `{码点: [gid, advanceWidth]}` 表。PDF writer 用它排版测量并生成
-  `/CIDToGIDMap` 与 `/W`（CID = Unicode 码点，Identity-H 编码）。
+  `/CIDToGIDMap` 与 `/W`。Identity-H 使用 16 位 CID，基本平面沿用码点作为 CID，补充平面字在文档内分配 CID。`ToUnicode` 映射用 UTF-16BE 保存原字，供选取、复制和搜索。 [PDF 1.7 §9.10.3](https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf#page=302)
 - `OFL.txt`：SIL Open Font License 1.1（Noto 字体的再分发许可证）。
 - `NotoSerifSC-SemiBold.subset.ttf.z`、`serif-metrics.json` 和 `OFL-NotoSerifSC.txt`：作品集式简历标题的思源宋体子集、对应度量与许可证。预览与 PDF 导出使用同一字体文件。
 
@@ -23,7 +23,7 @@ U+2000–206F + CJK 符号 U+3000–303F + 全角/半角形式 U+FF00–FF65，
 
 ### 汉字补充字体
 
-`han-extension-v1-*` 覆盖 10,975 个码点，在原字表基础上增加 3,282 个汉字。范围来自 Big5 第一级常用字和 Unihan 17.0 的 `kTGH` 2013 字表，取基本多文种平面里的码点。预览只在文稿使用补充字符时注册这些字体，并按补充 Unicode 范围选择字形。矢量 PDF 根据实际使用的字重和宋体字体载入相应资产。 [Big5 码位说明](https://www.ccli.gov.hk/doc/e_hkscs_2001.pdf#page=9) · [Unihan 属性定义](https://www.unicode.org/reports/tr38/tr38-34.html)
+`han-extension-v2-*` 覆盖 11,171 个码点，在原字表基础上增加 3,478 个汉字，其中 196 个位于 Unicode 补充平面。范围来自 Big5 第一级常用字和 Unihan 17.0 的 `kTGH` 2013 字表。预览只在文稿使用补充字符时注册这些字体，并按补充 Unicode 范围选择字形。矢量 PDF 根据实际使用的字重和宋体字体载入相应资产。 [Big5 码位说明](https://www.ccli.gov.hk/doc/e_hkscs_2001.pdf#page=9) · [Unihan 属性定义](https://www.unicode.org/reports/tr38/tr38-38.html)
 
 常规和粗体使用 Noto Sans CJK SC 2.004，宋体沿用下文的 Noto Serif SC 源文件。生成的是本地静态 TrueType 字体，采用默认横排字形和各自的 SIL OFL 许可证。字体文件、度量和覆盖范围通过同一生成命令产生。资产名含版本，供浏览器缓存。 [Noto Sans CJK 2.004](https://github.com/notofonts/noto-cjk/releases/tag/Sans2.004) · [Unihan 17.0 数据](https://www.unicode.org/Public/17.0.0/ucd/Unihan.zip)
 
