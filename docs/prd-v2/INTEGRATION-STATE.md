@@ -194,6 +194,8 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 **独立预览可定位问题并进入修正。** 本地主线 `cee9791` 在桌面标出 A4 第 7 页，在 390×844 触控模拟标出 Letter 第 8 页。手机定位后收起检查列表，保留修正入口。同名同 ID 的两个条目分属不同栏目时，可直接进到有问题的自定义条目。邮箱、长网址和主题色进入各自的编辑位置。另一窗口删除前面的链接后，旧入口会提示检查当前稿。两份修正后的实际 PDF 各 7 页，核对了目标正文、其他 55 或 60 条要点和纸张边界。29 个 Chromium 场景均有通过记录，含滚动结束后的桌面重复定位复测。整仓 `pnpm run check` 通过，含 Web 802 项。 [桌面、手机与复验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-preview-issue-repair/2026-12-06/README.md>) · [实际 PDF](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-preview-issue-repair/2026-12-06/verified-repaired-pdf.json>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-preview-issue-repair/2026-12-06/root-check.log>)
 
+**键盘滚动中可直接定位问题纸面。** `ba3a239` 修复了旧滚动在定位完成后继续移动纸面的情况。用真实 Home 键开始滚动并在中途点击，桌面 A4 从旧实现回到第 1 页，改为稳定停在目标第 7 页。定位后 250 毫秒的采样位置一致。24 个生产 Chromium 场景通过，覆盖表单双向定位、手机纸面、历史对照和打印。重新下载的 A4 与 Letter 各 7 页，与上轮对应修正稿逐字节一致。整仓 `pnpm run check` 通过，含 Web 802 项。 [滚动复现与核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-proof-scroll-handoff/2026-12-06/README.md>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-proof-scroll-handoff/2026-12-06/root-check.log>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
