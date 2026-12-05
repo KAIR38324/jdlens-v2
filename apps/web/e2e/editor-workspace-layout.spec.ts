@@ -1131,10 +1131,20 @@ for (const width of [1440, 390]) {
         return compactWidth;
       }).toBeGreaterThan(0);
       await page.getByRole("button", { name: "展开纸面" }).click();
-      await expect.poll(async () => (await sheet.boundingBox())?.width ?? 0).toBeGreaterThan(Math.max(220, compactWidth * 1.5));
+      await expect.poll(async () => (await sheet.boundingBox())?.width ?? 0).toBeGreaterThan(Math.max(280, compactWidth * 1.5));
       await expect.poll(fitsInside).toBe(true);
+      await expect(page.getByRole("status", { name: "纸面状态" })).toBeInViewport({ ratio: 1 });
+      await expect(shelf.getByRole("button", { name: "应用样式", exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(shelf.getByRole("button", { name: "取消试穿", exact: true })).toBeInViewport({ ratio: 1 });
       await page.screenshot({ path: info.outputPath("phone-paper-expanded.png") });
+      await page.setViewportSize({ width: 320, height: 740 });
+      await expect.poll(async () => (await sheet.boundingBox())?.width ?? 0).toBeGreaterThan(230);
+      await expect.poll(fitsInside).toBe(true);
+      await shelf.getByRole("button", { name: "应用样式", exact: true }).click({ trial: true });
+      await page.screenshot({ path: info.outputPath("narrow-paper-expanded.png") });
+      await page.setViewportSize({ width, height: 844 });
       await page.getByRole("button", { name: "收起纸面" }).click();
+      await expect(page.getByRole("navigation", { name: "工作台主导航", exact: true })).toBeVisible();
     }
     expect((await rows<Resume>(page, "resumes"))[0]).toEqual(before);
     await shelf.getByRole("button", { name: "取消试穿" }).click();

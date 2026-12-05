@@ -226,6 +226,8 @@ body {
 }
 @media (max-width: 1279px) { .rs2-workspace { height: auto; min-height: 0; }.rs2-outline-layer { width: auto; } }
 @media (max-width: 767px) {
+  .jd-app-shell:has(.rs2-workbench-body[data-paper-expanded]) { --mobile-nav-height: env(safe-area-inset-bottom, 0px); }
+  .jd-app-shell:has(.rs2-workbench-body[data-paper-expanded]) > .jd-app-sidebar { display: none; }
   .rs2-toolbar { flex-direction: column; gap: 8px; }
   .rs2-toolbar__identity, .rs2-toolbar__actions { width: 100%; }
   .rs2-toolbar__actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; }
@@ -237,7 +239,7 @@ body {
     line-height: 20px;
   }
   .rs2-resume-name { width: min(150px, 35vw); }
-  .rs2-shell:has(.rs2-workbench-body[data-paper-expanded]) .rs2-toolbar__tools { display: none; }
+  .rs2-shell:has(.rs2-workbench-body[data-paper-expanded]) :is(.rs2-toolbar__return, .rs2-toolbar__history, .rs2-toolbar__tools) { display: none; }
 }
 @media print { .jd-app-main { padding: 0; }.rs2-shell { display: block; height: auto; overflow: visible; }.rs2-workspace { height: auto; overflow: visible; } }
 
@@ -467,6 +469,7 @@ button.rs2-writing-keyword:hover { border-color: #b4c8f4; }
   .rs2-workbench-body[data-inspecting] .rs2-preview-toolbar .rs2-zoom-extra { display: none; }
   .rs2-workbench-body[data-inspecting="design"] .rs2-preview-toolbar .rs2-mobile-design { display: inline-flex; white-space: nowrap; }
   .rs2-workbench-body[data-paper-expanded] .rs2-style-inspector { flex-basis: auto; }
+  .rs2-workbench-body[data-paper-expanded] .rs2-preview-identity,
   .rs2-workbench-body[data-paper-expanded] .rs2-style-inspector__body,
   .rs2-workbench-body[data-paper-expanded] .rs2-style-inspector > header,
   .rs2-workbench-body[data-paper-expanded] .rs2-page-delta,

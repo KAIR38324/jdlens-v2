@@ -643,12 +643,12 @@ export function EditorWorkbench({
       <header className="rs2-toolbar">
         <div className="rs2-toolbar__identity">
           {recheckHref ? (
-            <Link href={recheckHref} className="jd-btn jd-btn--secondary min-h-9 px-2 py-1 text-xs"
+            <Link href={recheckHref} className="rs2-toolbar__return jd-btn jd-btn--secondary min-h-9 px-2 py-1 text-xs"
               data-saved-draft-preview={onPreviewNavigate ? "" : undefined}
               onNavigate={event => onPreviewNavigate?.(event, recheckHref)}>
               返回校样
             </Link>
-          ) : <Link href="/app/resumes" className="jd-btn jd-btn--secondary px-2 py-1 text-xs">← 返回资产库</Link>}
+          ) : <Link href="/app/resumes" className="rs2-toolbar__return jd-btn jd-btn--secondary px-2 py-1 text-xs">← 返回资产库</Link>}
           <button type="button" className="rs2-app-nav-toggle jd-btn jd-btn--secondary px-2 py-1 text-xs" aria-expanded={appNavOpen} onClick={() => setAppNavOpen(open => !open)}>工作台导航</button>
           <div className="min-w-0"><AssetIdentity asset={asset} /><ResumeNameInput className="rs2-resume-name" value={draft.name} onEdit={actions.editField} onCommit={actions.commitField} /></div>
           <div className="rs2-document-state" role="group" aria-label="简历状态">
@@ -658,7 +658,7 @@ export function EditorWorkbench({
             <span role="status" aria-label="纸面状态" className="rs2-paper-state" data-state={paperState}>{paperStatusLabel}</span>
           </div>
           {saveState === "failed" ? <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onRetrySave}>重试保存</button> : null}
-          {onOpenHistory ? <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onOpenHistory}>版本历史</button> : null}
+          {onOpenHistory ? <button type="button" className="rs2-toolbar__history jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onOpenHistory}>版本历史</button> : null}
         </div>
         <div className="rs2-toolbar__actions">
           <div className="rs2-toolbar__tools" role="group" aria-label="编辑工具">
