@@ -146,6 +146,10 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 四份下载文件共 30 页，每份均保留 64 条中英文要点。独立工具核对内容、逐页位置和物理边界。定向浏览器 5 项及扩展 Chromium 65 项在各自一轮全部通过。整仓 `pnpm run check` 通过，含 Web 799 项测试。 [PDF 核验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-first-sheet-fill/2026-12-03/final-independent-pdf.json>) · [浏览器回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-first-sheet-fill/2026-12-03/regression-browser.log>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-first-sheet-fill/2026-12-03/root-check.log>)
 
+**编辑导致重新分页后可回到原要点。** `1133ab5` 让「返回纸面」追踪原来读的要点。向 54 条虚构要点前插入 32 条后，桌面墨线 ATS A4 从第 3 页回到第 5 页，390 px 触控模拟的架构图谱 Letter 从第 4 页回到第 7 页。手机还改写了选中的要点。两处回到视口原位的误差均小于 1 px，焦点回到原触发处。两份实际 PDF 与浏览器页码一致，各保留 86 条要点。 [复现与操作记录](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-return-after-reflow/2026-12-05/README.md>) · [实际 PDF 核验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-return-after-reflow/2026-12-05/final-independent-pdf.json>)
+
+生产 Chromium 扩展回归 44 项全部通过。整仓 `pnpm run check` 通过，含 Web 799 项测试。 [浏览器回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-return-after-reflow/2026-12-05/regression-browser.log>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-return-after-reflow/2026-12-05/root-check.log>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
