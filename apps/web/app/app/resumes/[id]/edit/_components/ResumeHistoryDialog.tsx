@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ResumeVersion } from "@jdlens/contract-client/resume-history";
 import { ResumeHistoryError, type BusinessGateway } from "@jdlens/local-data";
 import { Dialog } from "../../../../_components/Dialog";
@@ -37,6 +37,7 @@ export function ResumeHistoryDialog({ gateway, asset, settled, saveFailed, onSav
   const nameInput = useRef<HTMLInputElement>(null);
   const comparisonHeading = useRef<HTMLParagraphElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
+  const returnListFocus = useRef(false);
   const busyRef = useRef(false);
   const nameId = useId();
 
@@ -58,13 +59,17 @@ export function ResumeHistoryDialog({ gateway, asset, settled, saveFailed, onSav
 
   useEffect(() => { if (decision) confirmButton.current?.focus({ preventScroll: true }); }, [decision]);
   useEffect(() => { if (comparison) comparisonHeading.current?.focus({ preventScroll: true }); }, [comparison]);
+  useLayoutEffect(() => {
+    if (!returnListFocus.current || comparison || busy) return;
+    returnListFocus.current = false;
+    const trigger = comparisonTrigger.current;
+    const target = trigger?.isConnected && !trigger.disabled ? trigger : versionList.current ?? nameInput.current;
+    target?.focus({ preventScroll: true });
+  }, [comparison, busy]);
 
   function goToList() {
+    returnListFocus.current = true;
     setDecision(null); setComparison(null); setChanged(false); setError("");
-    requestAnimationFrame(() => {
-      if (comparisonTrigger.current?.isConnected) comparisonTrigger.current.focus({ preventScroll: true });
-      else (versionList.current ?? nameInput.current)?.focus({ preventScroll: true });
-    });
   }
 
   async function reloadComparison() {
