@@ -25,6 +25,7 @@ import {
 import { isPaperLayoutReady, type DensityMode, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
 import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
 import { PdfExportDialog } from "../../../../_components/PdfExportDialog";
+import { PdfProofText } from "../../../../_components/PdfProofText";
 import { normalizeAppearance } from "../../../../_lib/render/appearance";
 import { paperTargets, revealInPane, type ResumeLocation } from "../../../../_lib/render/paper-location";
 import { usePreviewPan } from "../../../../_components/usePreviewPan";
@@ -35,6 +36,8 @@ const PAPER_HEIGHT_MM = { A4: 297, Letter: 279.4 } as const;
 const SHEET_GAP_PX = 24;
 
 type Zoom = "fit" | "actual" | number;
+type PdfOperation = "read" | "download";
+type PdfJob = { inputKey: string; operation: PdfOperation };
 
 /**
  * Preview & PDF export (F05). Same render model as the editor drives both
@@ -63,6 +66,8 @@ export function PreviewClient() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const pan = usePreviewPan(scrollRef);
   const [checksOpen, setChecksOpen] = useState(false);
+  const [checksView, setChecksView] = useState<"issues" | "text">("issues");
+  const checksRef = useRef<HTMLElement>(null);
   const [selectedProof, setSelectedProof] = useState<{ issueId: string; modelKey: string | null } | null>(null);
   const revealTarget = useRef(false);
   const [recheckLocation, setRecheckLocation] = useState<ResumeLocation | null>(null);
@@ -72,9 +77,11 @@ export function PreviewClient() {
   // ---- export state ----
   const [exportOpen, setExportOpen] = useState(false);
   const [fileName, setFileName] = useState("");
-  const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
-  const exportAttemptRef = useRef(0);
+  const [readError, setReadError] = useState<{ inputKey: string; message: string } | null>(null);
+  const [inspected, setInspected] = useState<{ key: string; bytes: Uint8Array; pages: string[] } | null>(null);
+  const [pdfJob, setPdfJob] = useState<PdfJob | null>(null);
+  const pdfJobRef = useRef<PdfJob | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -83,16 +90,19 @@ export function PreviewClient() {
     const recheck = incoming ?? readProofRecheck(proofRecheckInHistory());
     if (incoming) rememberProofRecheck(hash);
     assetRef.current = null;
-    exportAttemptRef.current += 1;
-    setExporting(false);
+    pdfJobRef.current = null;
+    setPdfJob(null);
     setExportOpen(false);
     setExportError(null);
+    setReadError(null);
+    setInspected(null);
     setResume(null);
     setLoadState("loading");
     setPreviewTemplateId(recheck?.templateId ?? null);
     setPreviewPaper(recheck?.paper ?? null);
     setExportRecordError(null);
     setChecksOpen(!!recheck && !window.matchMedia("(max-width: 767px)").matches);
+    setChecksView("issues");
     setSelectedProof(null);
     setRecheckLocation(recheck?.location ?? null);
     revealTarget.current = !!recheck?.location;
@@ -114,7 +124,7 @@ export function PreviewClient() {
     })();
     return () => {
       cancelled = true;
-      exportAttemptRef.current += 1;
+      pdfJobRef.current = null;
       assetRef.current = null;
     };
   }, [id]);
@@ -141,8 +151,6 @@ export function PreviewClient() {
   const modelKey = useMemo(() => model ? JSON.stringify(model) : null, [model]);
   const currentLayout = layout?.modelKey === modelKey ? layout : null;
   const paperReady = isPaperLayoutReady(currentLayout);
-  const currentPreviewRef = useRef({ model, densityMode });
-  currentPreviewRef.current = { model, densityMode };
 
   // 内容级提示（与分页无关的静态规则）；分页事实（页数/溢出）来自 PaginatedPaper 的同一次布局。
   const issues = useMemo(() => resume && presentation ? contentProofIssues(resume.content, presentation) : [], [resume, presentation]);
@@ -154,6 +162,15 @@ export function PreviewClient() {
     [issues, paginationIssues],
   );
   const issueSummary = useMemo(() => summarizeLayoutIssues(allIssues), [allIssues]);
+  const pdfInputKey = modelKey === null ? null : `${id}|${densityMode}|${modelKey}`;
+  const pdfKey = paperReady && currentLayout && pdfInputKey && !issueSummary.hasBlocking
+    ? `${currentLayout.resolvedDensity}|${currentLayout.pageCount}|${pdfInputKey}`
+    : null;
+  const livePdf = useRef({ input: pdfInputKey, key: pdfKey });
+  livePdf.current = { input: pdfInputKey, key: pdfKey };
+  const proof = inspected?.key === pdfKey ? inspected : null;
+  const reading = pdfJob?.operation === "read" && pdfJob.inputKey === pdfInputKey;
+  const exporting = pdfJob?.operation === "download";
   const selectedIssue = selectedProof?.modelKey === modelKey
     ? allIssues.find(issue => issue.issueId === selectedProof.issueId)
     : undefined;
@@ -223,6 +240,23 @@ export function PreviewClient() {
     container.scrollTo({ top: (target - 1) * sheetHeightPx, behavior: preferredScrollBehavior() });
   };
 
+  const locateTextPage = (page: number) => {
+    const pane = scrollRef.current;
+    const sheet = pane?.querySelector<HTMLElement>(`.pp-sheets [data-page="${page}"]`);
+    if (!pane || !sheet) return;
+    revealInPane(pane, sheet, true);
+    setCurrentPage(page);
+    if (window.matchMedia("(max-width: 767px)").matches) {
+      setChecksOpen(false);
+      pane.focus({ preventScroll: true });
+    }
+  };
+
+  const switchChecksView = (view: "issues" | "text") => {
+    setChecksView(view);
+    if (view !== checksView) checksRef.current?.scrollTo({ top: 0 });
+  };
+
   const handleLayout = useCallback((info: PaperLayoutInfo) => {
     setLayout(info);
     setCurrentPage((page) => Math.min(Math.max(1, page), Math.max(1, info.pageCount)));
@@ -258,27 +292,43 @@ export function PreviewClient() {
     }
   };
 
-  // 浏览器端生成真实 PDF：本地字体子集嵌入，导出失败不清空任何状态。
-  const runExport = async () => {
+  const runPdf = async (operation: PdfOperation) => {
     const asset = assetRef.current;
     const stage = stageRef.current;
-    if (!resume || !model || !presentation || !asset || !stage || exporting || !paperReady || issueSummary.hasBlocking) return;
-    const attempt = ++exportAttemptRef.current;
-    const isCurrent = () => exportAttemptRef.current === attempt && assetRef.current === asset &&
-      currentPreviewRef.current.model === model && currentPreviewRef.current.densityMode === densityMode;
+    const previous = pdfJobRef.current;
+    if (!resume || !model || !presentation || !asset || !stage || !pdfKey || !pdfInputKey ||
+        previous?.operation === "download" || previous?.inputKey === pdfInputKey) return;
+    const job = { inputKey: pdfInputKey, operation };
+    pdfJobRef.current = job;
+    setPdfJob(job);
+    // Capture verifies the settled paper geometry. Automatic density may settle
+    // during capture, while the asset and the user's choices must stay the same.
+    const isCurrent = () => pdfJobRef.current === job && assetRef.current === asset &&
+      livePdf.current.input === job.inputKey && stage.isConnected;
     const snapshotModel = structuredClone(model);
     const snapshotFileName = finalizeExportFileName(fileName, resume.name || "resume");
-    setExporting(true);
-    setExportRecordError(null);
-    setExportError(null);
+    if (operation === "read") setReadError(null);
+    else {
+      setExportRecordError(null);
+      setExportError(null);
+    }
     try {
       const { generateResumePdf, downloadPdf } = await import("../../../../_lib/pdf/export");
       const accent = presentation.appearance["accentColor"];
-      const bytes = await generateResumePdf(snapshotModel, {
+      const checked = proof?.key === livePdf.current.key ? proof : null;
+      const bytes = checked?.bytes ?? await generateResumePdf(snapshotModel, {
         accentColor: typeof accent === "string" ? accent : null,
         preview: { root: stage, isCurrent },
       });
-      if (!isCurrent()) throw new Error("导出期间简历或排版已改变，请重新导出。");
+      const settledKey = livePdf.current.key;
+      if (!isCurrent() || !settledKey) throw new Error("当前纸面已变化，请重新检查后再试。");
+      if (operation === "read") {
+        const { readGeneratedPdfText } = await import("../../../../_lib/pdf/read-generated-text");
+        if (isCurrent() && livePdf.current.key === settledKey) {
+          setInspected({ key: settledKey, bytes, pages: readGeneratedPdfText(bytes) });
+        }
+        return;
+      }
       downloadPdf(bytes, snapshotFileName);
       setExportOpen(false);
       try {
@@ -292,11 +342,16 @@ export function PreviewClient() {
         if (assetRef.current === asset) setExportRecordError("PDF 已下载，但导出记录保存失败。简历内容仍保留，请稍后重试。");
       }
     } catch (cause) {
-      if (exportAttemptRef.current === attempt && assetRef.current === asset) {
-        setExportError(cause instanceof Error ? cause.message : "PDF 生成失败，请重试。");
+      if (pdfJobRef.current === job && assetRef.current === asset) {
+        const message = cause instanceof Error ? cause.message : "PDF 生成失败，请重试。";
+        if (operation === "download") setExportError(message);
+        else if (livePdf.current.input === job.inputKey) setReadError({ inputKey: job.inputKey, message });
       }
     } finally {
-      if (exportAttemptRef.current === attempt) setExporting(false);
+      if (pdfJobRef.current === job) {
+        pdfJobRef.current = null;
+        setPdfJob(null);
+      }
     }
   };
 
@@ -351,7 +406,7 @@ export function PreviewClient() {
             type="button"
             className="jd-btn jd-btn--primary whitespace-nowrap px-3 py-1.5"
             onClick={openExport}
-            disabled={issueSummary.hasBlocking || !paperReady}
+            disabled={!pdfKey || reading}
             title={
               issueSummary.hasBlocking
                 ? `存在 ${issueSummary.blocking} 项阻断问题，请先在编辑器处理后再导出`
@@ -500,7 +555,7 @@ export function PreviewClient() {
         </div>
       ) : null}
 
-      <div className="resume-preview-body" data-checks-open={checksOpen}>
+      <div className="resume-preview-body" data-checks-open={checksOpen} data-checks-view={checksOpen ? checksView : undefined}>
         <div
           ref={scrollRef}
           {...pan.handlers}
@@ -517,9 +572,15 @@ export function PreviewClient() {
           </div>
         </div>
 
-        {checksOpen ? <aside className="resume-preview-checks no-print border-t border-hairline px-4 py-4 lg:border-t-0 lg:border-l" aria-label="布局检查">
-          <h2 className="text-sm font-semibold">布局检查</h2>
-          {allIssues.length === 0 ? (
+        {checksOpen ? <aside ref={checksRef} className="resume-preview-checks no-print border-t border-hairline px-4 py-4 lg:border-t-0 lg:border-l" aria-label="布局检查">
+          <div className="resume-preview-check-views" role="group" aria-label="校样视图">
+            <button type="button" className="jd-btn jd-btn--secondary" aria-pressed={checksView === "issues"} onClick={() => switchChecksView("issues")}>版式问题</button>
+            <button type="button" className="jd-btn jd-btn--secondary" aria-pressed={checksView === "text"} onClick={() => switchChecksView("text")}>PDF 文字</button>
+          </div>
+          {checksView === "text" ? (
+            <PdfProofText pages={proof?.pages ?? null} ready={!!pdfKey && !exporting} pending={reading}
+              error={readError?.inputKey === pdfInputKey ? readError.message : null} onRead={() => void runPdf("read")} onLocatePage={locateTextPage} />
+          ) : allIssues.length === 0 ? (
             <p className="mt-2 text-xs text-ink-soft" role="status">{currentLayout?.error ?? (paperReady ? "未发现问题。" : "正在检查当前纸面…")}</p>
           ) : (
             <ul className="rs2-proof-list mt-2">
@@ -548,14 +609,14 @@ export function PreviewClient() {
 
       <PdfExportDialog
         open={exportOpen}
-        ready={!issueSummary.hasBlocking && paperReady}
+        ready={!!pdfKey && !reading}
         pending={exporting}
         error={exportError ?? currentLayout?.error ?? null}
         fileName={fileName}
         paper={paperReady && currentLayout ? { template: template?.name ?? model.templateId, size: model.paper, pages: currentLayout.pageCount } : undefined}
         warnings={allIssues.filter(issue => issue.severity !== "blocking")}
         onFileName={setFileName}
-        onConfirm={() => void runExport()}
+        onConfirm={() => void runPdf("download")}
         onClose={() => { if (!exporting) setExportOpen(false); }}
       />
     </div>

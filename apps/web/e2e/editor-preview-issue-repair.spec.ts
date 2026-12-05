@@ -48,6 +48,9 @@ for (const sample of [
       const issue = checks.getByRole("listitem").filter({ hasText: "单条内容超过一整页" }).first();
       await expect(issue).toBeVisible();
       await expect(download).toBeDisabled();
+      await checks.getByRole("button", { name: "PDF 文字", exact: true }).click();
+      await expect(checks.getByRole("button", { name: "读取 PDF 文字", exact: true })).toBeDisabled();
+      await checks.getByRole("button", { name: "版式问题", exact: true }).click();
       const problemPage = Number((await issue.getByText(/第 \d+ 页/).textContent())?.match(/\d+/)?.[0]);
       expect(problemPage).toBeGreaterThan(1);
       const locate = issue.getByRole("button", { name: "定位到纸面" });

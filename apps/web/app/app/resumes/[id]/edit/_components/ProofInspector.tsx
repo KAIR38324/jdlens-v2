@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { PdfProofText } from "../../../../_components/PdfProofText";
 import type { ProofIssue } from "../../../_lib/proof-issues";
 
 export function ProofInspector({
@@ -80,25 +81,7 @@ export function ProofInspector({
             ))}
           </ul>
         ) : null}
-        <section className="rs2-proof-reading" aria-label="PDF 文字顺序">
-          <h3>PDF 文字顺序</h3>
-          {pages ? (
-            <div role="region" aria-label="已生成的 PDF 文字" tabIndex={0} className="rs2-proof-pages">
-              {pages.map((text, index) => (
-                <section key={index} aria-label={`PDF 第 ${index + 1} 页`}>
-                  <h4>第 {index + 1} 页</h4>
-                  <pre>{text || "本页没有文字"}</pre>
-                </section>
-              ))}
-            </div>
-          ) : (
-            <>
-              <p>从当前纸面在本机生成 PDF，按文件中的顺序读取文字。</p>
-              <button type="button" className="jd-btn jd-btn--secondary" disabled={!layoutReady || blocking.length > 0 || pdfPending} onClick={onReadPdf}>{pdfPending ? "正在读取…" : "读取 PDF 文字"}</button>
-            </>
-          )}
-          {pdfError ? <p role="alert" className="text-[var(--danger)]">{pdfError}</p> : null}
-        </section>
+        <PdfProofText pages={pages} ready={layoutReady && blocking.length === 0} pending={pdfPending} error={pdfError} onRead={onReadPdf} />
       </div>
     </aside>
   );
