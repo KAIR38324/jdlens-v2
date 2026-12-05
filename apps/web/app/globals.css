@@ -458,7 +458,7 @@ button.rs2-writing-keyword:hover { border-color: #b4c8f4; }
 .rs2-proof-pages h4 { margin-bottom: 6px; font-size: 11px; font-weight: 600; color: var(--ink-soft); }
 .rs2-proof-page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
 .rs2-proof-page-heading .jd-btn { min-height: 32px; padding: 3px 8px; font-size: 11px; }
-.rs2-proof-pages pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.6 var(--font-sans); }
+.rs2-proof-pages pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.6 "JDLens Han Sans", var(--font-sans); }
 .rs2-proof-inspector > .rs2-proof-return { display: none; }
 @media (max-width: 767px) {
   .rs2-workbench-body[data-inspecting] { flex-direction: column; }
@@ -480,7 +480,9 @@ button.rs2-writing-keyword:hover { border-color: #b4c8f4; }
 @media (max-width: 1279px) { .rs2-workspace { height: 100%; } .rs2-preview-toolbar { flex-wrap: wrap; } }
 
 /* Opt-in formal appearance; identical selectors on measurement and visible paper. */
-.resume-appearance[data-local-font="true"] article, .resume-appearance[data-local-font="true"] article * { font-family: "JDLens Noto Sans SC", sans-serif !important; }
+.resume-appearance { font-family: "JDLens Han Sans", var(--font-sans); }
+.resume-appearance .font-display { font-family: "JDLens Han Sans", var(--font-display); }
+.resume-appearance[data-local-font="true"] article, .resume-appearance[data-local-font="true"] article * { font-family: "JDLens Noto Sans SC", "JDLens Han Sans", sans-serif !important; }
 .resume-appearance[data-line-height] article :is(p, li) { line-height: var(--resume-line-height) !important; }
 .resume-appearance[data-section-spacing] article section[aria-label] { margin-top: var(--resume-section-spacing) !important; }
 .resume-appearance[data-accent-color] article :is(h1, h2) { color: var(--resume-accent) !important; border-color: var(--resume-accent) !important; }

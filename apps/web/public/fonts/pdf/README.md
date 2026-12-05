@@ -21,6 +21,18 @@ U+2000–206F + CJK 符号 U+3000–303F + 全角/半角形式 U+FF00–FF65，
 共 7693 字形/字重。简历正文超出子集范围的字符由导出预检如实列出，
 绝不静默渲染为 .notdef。
 
+### 汉字补充字体
+
+`han-extension-v1-*` 覆盖 10,975 个码点，在原字表基础上增加 3,282 个汉字。范围来自 Big5 第一级常用字和 Unihan 17.0 的 `kTGH` 2013 字表，取基本多文种平面里的码点。预览只在文稿使用补充字符时注册这些字体，并按补充 Unicode 范围选择字形。矢量 PDF 根据实际使用的字重和宋体字体载入相应资产。 [Big5 码位说明](https://www.ccli.gov.hk/doc/e_hkscs_2001.pdf#page=9) · [Unihan 属性定义](https://www.unicode.org/reports/tr38/tr38-34.html)
+
+常规和粗体使用 Noto Sans CJK SC 2.004，宋体沿用下文的 Noto Serif SC 源文件。生成的是本地静态 TrueType 字体，采用默认横排字形和各自的 SIL OFL 许可证。字体文件、度量和覆盖范围通过同一生成命令产生。资产名含版本，供浏览器缓存。 [Noto Sans CJK 2.004](https://github.com/notofonts/noto-cjk/releases/tag/Sans2.004) · [Unihan 17.0 数据](https://www.unicode.org/Public/17.0.0/ucd/Unihan.zip)
+
+```bash
+python3 apps/web/scripts/build-pdf-fonts.py --han-extension \
+  NotoSansCJKsc-Regular.otf NotoSansCJKsc-Bold.otf \
+  'NotoSerifSC[wght].ttf' Unihan-17.0.0.zip
+```
+
 ## 来源与再生成
 
 来源：系统 Noto Sans CJK SC（Debian `fonts-noto-cjk`，上游

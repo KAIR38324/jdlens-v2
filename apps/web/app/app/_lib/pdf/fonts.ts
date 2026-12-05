@@ -8,6 +8,8 @@
  * used for line breaking, the /W array and the CIDToGIDMap stream.
  */
 
+import hanCoverage from "./han-extension-v1.json";
+
 export interface PdfFontMetrics {
   postScriptName: string;
   unitsPerEm: number;
@@ -36,6 +38,8 @@ export interface PdfFonts {
   bold: PdfFontWeight;
 }
 
+export type PdfFontRole = keyof PdfFonts | "serif";
+
 /** Injectable asset source so unit tests can read from disk. */
 export interface PdfFontSource {
   json(url: string): Promise<unknown>;
@@ -62,8 +66,20 @@ interface MetricsFile {
 
 let cached: Promise<PdfFonts> | null = null;
 let cachedSerif: Promise<PdfFontWeight> | null = null;
+const hanFonts = new Map<PdfFontRole, Promise<PdfFontWeight>>();
+const additionalHan = new Set(hanCoverage.characters);
 
 export const PDF_SERIF_FAMILY = "JDLens Noto Serif SC";
+export const HAN_SANS_FAMILY = "JDLens Han Sans";
+export const HAN_SERIF_FAMILY = "JDLens Han Serif";
+export const HAN_UNICODE_RANGE = hanCoverage.unicodeRange;
+
+export function needsHanFont(text: string): boolean {
+  for (const character of text) {
+    if (additionalHan.has(character)) return true;
+  }
+  return false;
+}
 
 /** Load (once) the two subset weights + metrics. Export-time only. */
 export function loadPdfFonts(source: PdfFontSource = browserSource): Promise<PdfFonts> {
@@ -100,10 +116,25 @@ export function loadPdfSerifFont(source: PdfFontSource = browserSource): Promise
   return cachedSerif;
 }
 
+/** Load the broader face only for a role that uses one of its extra glyphs. */
+export function loadHanPdfFont(role: PdfFontRole, source: PdfFontSource = browserSource): Promise<PdfFontWeight> {
+  const cachedFont = hanFonts.get(role);
+  if (cachedFont) return cachedFont;
+  const asset = `/fonts/pdf/han-extension-v1-${role}`;
+  const font = Promise.all([source.json(`${asset}.json`), source.bytes(`${asset}.ttf.z`)])
+    .then(([metrics, deflatedTtf]) => ({ metrics: metrics as PdfFontMetrics, deflatedTtf }));
+  hanFonts.set(role, font);
+  font.catch(() => {
+    if (hanFonts.get(role) === font) hanFonts.delete(role);
+  });
+  return font;
+}
+
 /** Reset the module cache (tests). */
 export function resetPdfFontCache(): void {
   cached = null;
   cachedSerif = null;
+  hanFonts.clear();
 }
 
 /** Actionable preflight error: characters outside the embedded subset. */

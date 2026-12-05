@@ -3,12 +3,12 @@
   --secondary: #474f4e;
   --accent: var(--resume-accent, #90432d);
   --rule: #bcb5ad;
-  --serif: "JDLens Noto Serif SC", SimSun, serif;
+  --serif: "JDLens Noto Serif SC", "JDLens Han Serif", SimSun, serif;
   display: flex;
   flex-direction: column;
   min-width: 0;
   color: var(--ink);
-  font-family: "JDLens Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-family: "JDLens Noto Sans SC", "JDLens Han Sans", "Microsoft YaHei", sans-serif;
   font-synthesis: none;
   line-height: 1.57;
   line-break: strict;

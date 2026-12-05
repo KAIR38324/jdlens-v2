@@ -10,7 +10,7 @@ import { readPreviewPdfLayout } from "../app/_lib/pdf/preview-layout";
 import type { RenderModel } from "../app/_lib/render/model";
 
 const fonts: PdfFontSource = {
-  async json() { return JSON.parse(readFileSync("public/fonts/pdf/metrics.json", "utf8")); },
+  async json(url) { return JSON.parse(readFileSync(`public${url}`, "utf8")); },
   async bytes(url) { return new Uint8Array(readFileSync(`public${url}`)); },
 };
 const model: RenderModel = {
@@ -98,4 +98,24 @@ it("normalizes decorative vector coordinates with zoom along with body text", as
   vi.restoreAllMocks(); document.body.replaceChildren();
   const second = await generateResumePdf(model, { source: fonts, preview: preview(host(1.5).root) });
   expect(Buffer.from(first).equals(Buffer.from(second))).toBe(true);
+});
+
+it("uses the local extended font only for the weight containing uncommon Han text", async () => {
+  const { root } = host();
+  const title = root.querySelector("h3")!;
+  title.style.fontWeight = "700";
+  const source = { json: vi.fn(fonts.json), bytes: vi.fn(fonts.bytes) };
+  const options = { source, preview: preview(root) };
+  const ordinary = await generateResumePdf(model, options);
+  expect(source.bytes.mock.calls.some(([url]) => url.includes("han-extension"))).toBe(false);
+
+  const name = document.createTextNode("張䶮");
+  title.append(name);
+  const extended = await generateResumePdf(model, options);
+  expect(pdfText(extended)).toContain("張䶮");
+  expect(source.bytes.mock.calls.filter(([url]) => url.includes("han-extension"))).toEqual([
+    ["/fonts/pdf/han-extension-v1-bold.ttf.z"],
+  ]);
+  name.remove();
+  expect(Buffer.from(await generateResumePdf(model, options)).equals(ordinary)).toBe(true);
 });

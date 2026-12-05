@@ -3,10 +3,10 @@
  * Loaded on demand (dynamic import) so the preview route stays light.
  */
 
-import type { RenderModel } from "../render/model";
+import { renderTextParts, type RenderModel } from "../render/model";
 import { hasCustomAppearance } from "../render/appearance";
 import { renderModelToPdfBytes } from "./engine";
-import { loadPdfFonts, loadPdfSerifFont, type PdfFontSource } from "./fonts";
+import { loadHanPdfFont, loadPdfFonts, loadPdfSerifFont, needsHanFont, type PdfFontRole, type PdfFonts, type PdfFontSource, type PdfFontWeight } from "./fonts";
 import { capturePreviewPdfLayout, readPreviewPdfLayout, previewLayoutToPdfBytes, type PreviewPdfSource } from "./preview-layout";
 
 export interface ExportPdfOptions {
@@ -31,13 +31,28 @@ export async function generateResumePdf(
   }
   const preview = options.preview ? await capturePreviewPdfLayout(model, options.preview) : null;
   const usesSerif = preview?.pages.some(page => page.text.some(run => run.serif));
-  let fonts;
-  let serif;
+  const hanRoles = new Set<PdfFontRole>();
+  if (preview) {
+    for (const { text } of preview.pages) {
+      for (const run of text) {
+        if (needsHanFont(run.text)) hanRoles.add(run.serif ? "serif" : run.bold ? "bold" : "regular");
+      }
+    }
+  } else if (renderTextParts(model).some(needsHanFont)) {
+    hanRoles.add("regular");
+    hanRoles.add("bold");
+  }
+  let fonts: PdfFonts;
+  let serif: PdfFontWeight | undefined;
   try {
-    [fonts, serif] = await Promise.all([
+    const [base, regular, bold, heading] = await Promise.all([
       loadPdfFonts(options.source),
-      usesSerif ? loadPdfSerifFont(options.source) : undefined,
+      hanRoles.has("regular") ? loadHanPdfFont("regular", options.source) : undefined,
+      hanRoles.has("bold") ? loadHanPdfFont("bold", options.source) : undefined,
+      usesSerif ? (hanRoles.has("serif") ? loadHanPdfFont("serif", options.source) : loadPdfSerifFont(options.source)) : undefined,
     ]);
+    fonts = { regular: regular ?? base.regular, bold: bold ?? base.bold };
+    serif = heading;
   } catch (cause) {
     throw new Error(
       `PDF 字体资产加载失败：${cause instanceof Error ? cause.message : String(cause)}。请检查网络后重试（字体为本地资产，正常情况下不应失败）。`,

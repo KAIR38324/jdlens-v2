@@ -66,6 +66,23 @@ export interface RenderFacts {
   languageCount: number;
 }
 
+/** User text available to the templates, after the model applies visibility. */
+export function renderTextParts(model: RenderModel): string[] {
+  return [
+    model.fullName,
+    model.headline,
+    model.summary,
+    ...model.contact,
+    ...model.targetRoles,
+    model.portfolio?.label ?? "",
+    model.portfolio?.url ?? "",
+    ...model.sections.flatMap(section => [
+      section.title,
+      ...section.entries.flatMap(entry => [entry.title, entry.subtitle ?? "", ...entry.bullets, ...entry.keywords]),
+    ]),
+  ];
+}
+
 const SECTION_TITLES: Record<string, string> = {
   work: "工作经历",
   projects: "项目经历",

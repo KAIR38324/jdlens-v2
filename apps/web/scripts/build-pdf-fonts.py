@@ -32,6 +32,7 @@ import json
 import shutil
 import zlib
 from pathlib import Path
+from zipfile import ZipFile
 
 from fontTools import subset
 from fontTools.pens.cu2quPen import Cu2QuPen
@@ -41,6 +42,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "public" / "fonts" / "pdf"
+HAN_COVERAGE = ROOT / "app" / "app" / "_lib" / "pdf" / "han-extension-v1.json"
 SOURCES = {
     "Regular": "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
     "Bold": "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
@@ -98,7 +100,7 @@ def cff_to_truetype(font: TTFont, max_err: float = 1.0) -> None:
     font.sfntVersion = "\x00\x01\x00\x00"
 
 
-def subset_font(font: TTFont, text: str) -> None:
+def subset_font(font: TTFont, text: str, *, horizontal_cmap_only: bool = False) -> None:
     opts = subset.Options()
     opts.hinting = False  # outlines only; print rendering does not need hints
     opts.notdef_outline = True
@@ -106,6 +108,11 @@ def subset_font(font: TTFont, text: str) -> None:
     opts.recalc_average_width = True
     opts.prune_unicode_ranges = True
     opts.name_IDs = ["*"]  # keep copyright/license name entries (OFL requires)
+    if horizontal_cmap_only:
+        # The supplemental face is selected only for Han in the preview. The
+        # PDF writer maps default glyphs directly and does not shape text.
+        opts.layout_features = []
+        opts.drop_tables.extend(["GSUB", "GPOS", "GDEF", "BASE", "vhea", "vmtx"])
     subsetter = subset.Subsetter(opts)
     subsetter.populate(text=text)
     subsetter.subset(font)
@@ -158,11 +165,114 @@ def build_serif(source: Path, license_path: Path) -> None:
     print(f"Noto Serif SC: {len(codepoints)} glyphs, deflated {len(compressed) / 1e6:.2f}MB")
 
 
+def big5_level_one() -> set[int]:
+    codepoints = set()
+    for high in range(0xA4, 0xC7):
+        for low in (*range(0x40, 0x7F), *range(0xA1, 0xFF)):
+            if high == 0xC6 and low > 0x7E:
+                continue
+            try:
+                codepoints.add(ord(bytes((high, low)).decode("big5")))
+            except UnicodeDecodeError:
+                continue
+    if len(codepoints) != 5401:
+        raise ValueError("Expected all 5401 Big5 level-one characters")
+    return codepoints
+
+
+def common_han_table(unihan: Path) -> set[int]:
+    indices: dict[int, int] = {}
+    with ZipFile(unihan) as archive:
+        mappings = archive.read("Unihan_OtherMappings.txt").decode("utf-8")
+    for line in mappings.splitlines():
+        fields = line.split("\t")
+        if len(fields) != 3 or fields[1] != "kTGH":
+            continue
+        codepoint, _, values = fields
+        for value in values.split():
+            year, index = value.split(":")
+            if year == "2013":
+                indices[int(index)] = int(codepoint[2:], 16)
+    if set(indices) != set(range(1, 8106)) or len(set(indices.values())) != 8105:
+        raise ValueError("Expected the 8105 entries of the 2013 kTGH table")
+    return set(indices.values())
+
+
+def font_ranges(points: set[int]) -> str:
+    ranges: list[tuple[int, int]] = []
+    for point in sorted(points):
+        if ranges and point == ranges[-1][1] + 1:
+            ranges[-1] = (ranges[-1][0], point)
+        else:
+            ranges.append((point, point))
+    return ", ".join(f"U+{start:X}" if start == end else f"U+{start:X}-{end:X}" for start, end in ranges)
+
+
+def name_han_face(font: TTFont, family: str, style: str) -> None:
+    postscript = f"{family.replace(' ', '')}-{style}"
+    names = {
+        1: family, 2: style, 3: f"{postscript};JDLens-Han-v1", 4: f"{family} {style}",
+        6: postscript, 16: family, 17: style, 21: family, 22: style,
+    }
+    for record in list(font["name"].names):
+        if record.nameID in names:
+            font["name"].setName(names[record.nameID], record.nameID, record.platformID, record.platEncID, record.langID)
+
+
+def build_han_extension(regular: Path, bold: Path, serif: Path, unihan: Path) -> None:
+    sans_metrics = json.loads((OUT / "metrics.json").read_text(encoding="utf-8"))
+    serif_metrics = json.loads((OUT / "serif-metrics.json").read_text(encoding="utf-8"))
+    base = {int(cp) for cp in sans_metrics["regular"]["glyphs"]}
+    if base != {int(cp) for cp in sans_metrics["bold"]["glyphs"]} or base != {int(cp) for cp in serif_metrics["glyphs"]}:
+        raise ValueError("Expected the same baseline code points in the three faces")
+    additions = {cp for cp in common_han_table(unihan) | big5_level_one() if cp <= 0xFFFF} - base
+    codepoints = base | additions
+    text = "".join(map(chr, sorted(codepoints)))
+
+    for role, source, family, style in (
+        ("regular", regular, "JDLens Han Sans", "Regular"),
+        ("bold", bold, "JDLens Han Sans", "Bold"),
+        ("serif", serif, "JDLens Han Serif", "SemiBold"),
+    ):
+        font = TTFont(source, recalcTimestamp=False)
+        subset_font(font, text, horizontal_cmap_only=True)
+        if role == "serif":
+            instantiateVariableFont(font, {"wght": 600}, inplace=True, updateFontNames=True)
+        else:
+            cff_to_truetype(font)
+        name_han_face(font, family, style)
+        buffer = io.BytesIO()
+        font.save(buffer)
+        raw = buffer.getvalue()
+        metrics = extract_metrics(TTFont(io.BytesIO(raw)))
+        if set(map(int, metrics["glyphs"])) != codepoints:
+            raise ValueError(f"The {role} face does not cover the expected Han extension")
+        packed = zlib.compress(raw, 9)
+        metrics.update(ttfLength=len(raw), deflatedLength=len(packed))
+        prefix = f"han-extension-v1-{role}"
+        (OUT / f"{prefix}.ttf.z").write_bytes(packed)
+        (OUT / f"{prefix}.json").write_text(json.dumps(metrics, separators=(",", ":")), encoding="utf-8")
+        print(f"{role}: {len(codepoints)} code points, {len(packed)} deflated bytes")
+
+    coverage = {"characters": "".join(map(chr, sorted(additions))), "unicodeRange": font_ranges(additions)}
+    HAN_COVERAGE.write_text(json.dumps(coverage, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"Han extension: {len(additions)} additional code points")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--serif-source", type=Path, help="Noto Serif SC variable TrueType file")
     parser.add_argument("--serif-license", type=Path, help="SIL Open Font License supplied with the serif font")
+    parser.add_argument(
+        "--han-extension", nargs=4, type=Path, metavar=("REGULAR_OTF", "BOLD_OTF", "SERIF_TTF", "UNIHAN_ZIP"),
+        help="build the optional Han coverage using two Noto Sans OTFs, Noto Serif SC and the Unihan release",
+    )
     args = parser.parse_args()
+    if args.han_extension:
+        if args.serif_source or args.serif_license:
+            parser.error("--han-extension is separate from --serif-source and --serif-license")
+        build_han_extension(*args.han_extension)
+        return
     if args.serif_source or args.serif_license:
         if not args.serif_source or not args.serif_license:
             parser.error("--serif-source and --serif-license must be supplied together")

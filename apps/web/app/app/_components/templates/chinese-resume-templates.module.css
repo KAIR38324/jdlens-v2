@@ -9,7 +9,7 @@
   min-width: 0;
   flex-direction: column;
   color: var(--ink);
-  font-family: "JDLens Noto Sans SC", var(--font-sans);
+  font-family: "JDLens Noto Sans SC", "JDLens Han Sans", var(--font-sans);
   line-break: strict;
   overflow-wrap: anywhere;
   word-break: normal;

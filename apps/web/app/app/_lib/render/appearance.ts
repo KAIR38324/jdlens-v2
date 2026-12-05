@@ -80,6 +80,6 @@ export function appearanceStyle(value?: PaperAppearance): CSSProperties {
     ...(value?.lineHeight !== undefined ? { "--resume-line-height": value.lineHeight } : {}),
     ...(value?.sectionSpacing !== undefined ? { "--resume-section-spacing": `${value.sectionSpacing}em` } : {}),
     ...(value?.accentColor ? { "--resume-accent": value.accentColor } : {}),
-    ...(value?.fontFamily === "noto-sans-sc" ? { fontFamily: '"JDLens Noto Sans SC", sans-serif' } : {}),
+    ...(value?.fontFamily === "noto-sans-sc" ? { fontFamily: '"JDLens Noto Sans SC", "JDLens Han Sans", sans-serif' } : {}),
   } as CSSProperties;
 }

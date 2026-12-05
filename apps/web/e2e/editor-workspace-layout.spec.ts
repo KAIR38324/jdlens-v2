@@ -1214,7 +1214,7 @@ for (const [template, paper] of [["墨线 ATS", "A4"], ["技档清单", "Letter"
   await page.getByRole("link", { name: "独立预览", exact: true }).click();
   await expect(page.locator(".pp-sheets .resume-page").first()).toBeVisible();
   await expect(page.locator(".pp-root")).toHaveAttribute("data-density", "standard");
-  await expect(page.locator(".pp-sheets h1").first()).toHaveCSS("font-family", '"JDLens Noto Sans SC", sans-serif');
+  await expect(page.locator(".pp-sheets h1").first()).toHaveCSS("font-family", '"JDLens Noto Sans SC", "JDLens Han Sans", sans-serif');
   expect(await page.locator(".pp-sheets").evaluate(root => Array.from(root.querySelectorAll("h2")).filter(heading => {
     const list = heading.parentElement?.querySelector(":scope > ol");
     return list && list.children.length === 0;
