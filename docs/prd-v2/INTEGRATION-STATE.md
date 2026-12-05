@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-12-03。本页保留当前可执行状态，完整经过与原失败见文末归档。主持/root持续担任集成、桌面收尾负责人。
+更新：2026-12-05。本页保留当前可执行状态，完整经过与原失败见文末归档。主持/root持续担任集成、桌面收尾负责人。
 
 ## 公开官网与投递演示（本地已验收，待发布决定）
 
@@ -141,6 +141,10 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 **单条经历自动续页已在本地主线验收。** `25e52bd` 将可拆分的超页经历按完整要点续页。旧版在桌面 A4 和手机 Letter 都将同一条 64 要点的虚构项目挤在一页并阻断导出。修复后，桌面点续页可进入原条目，390 px 触控用两次点按进入，均可返回原页。校样指向首次续页。墨线 ATS、架构图谱和陶土作品集的三份实际 PDF 共 27 页，独立核对应有的中文和英文、顺序、逐页分布与纸张边界。单个要点超过整页时仍可在校样中定位并修正，修正前会阻止导出。 [浏览器与文件证据](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-long-entry-pagination/2026-12-03/README.md>) · [独立 PDF 核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-long-entry-pagination/2026-12-03/pdf-independent.json>)
 
 整仓 `pnpm run check` 通过，Web 796 项。64 个 Chromium 场景均有通过记录，其中 63 项首轮通过，包括命名历史、2.1 兼容包和写入回滚。另一项更新过时的警告定位后，随 5 项导出场景复跑通过。 [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-long-entry-pagination/2026-12-03/root-check.log>) · [浏览器回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-long-entry-pagination/2026-12-03/final-browser.log>) · [导出复跑](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-long-entry-pagination/2026-12-03/m3-recheck.log>)
+
+**长经历已能从首张纸的剩余空间起排。** 12 月 3 日验收的本地主线 `f37323f` 按完整要点利用当前页余量。虚构混排样稿的墨线 ATS A4 首张纸由 0 条要点增至 10 条，总页数 6 → 5。390 px 触控模拟的架构图谱 Letter 增至 4 条，总页数 8 → 7。陶土作品集首张纸增至 3 条。作品辑按卡片自身内容测量，解决相邻短卡片被拉高后误报超页的问题。 [实际首页对照](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-first-sheet-fill/2026-12-03/final-first-page-comparison.pdf>)
+
+四份下载文件共 30 页，每份均保留 64 条中英文要点。独立工具核对内容、逐页位置和物理边界。定向浏览器 5 项及扩展 Chromium 65 项在各自一轮全部通过。整仓 `pnpm run check` 通过，含 Web 799 项测试。 [PDF 核验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-first-sheet-fill/2026-12-03/final-independent-pdf.json>) · [浏览器回归](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-first-sheet-fill/2026-12-03/regression-browser.log>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-first-sheet-fill/2026-12-03/root-check.log>)
 
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
