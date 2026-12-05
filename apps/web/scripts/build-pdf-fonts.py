@@ -255,7 +255,8 @@ def build_han_extension(regular: Path, bold: Path, serif: Path, unihan: Path) ->
         print(f"{role}: {len(codepoints)} code points, {len(packed)} deflated bytes")
 
     coverage = {"characters": "".join(map(chr, sorted(additions))), "unicodeRange": font_ranges(additions)}
-    HAN_COVERAGE.write_text(json.dumps(coverage, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    coverage_json = json.dumps(coverage, ensure_ascii=False, separators=(",", ":")) + "\n"
+    HAN_COVERAGE.write_bytes(coverage_json.encode("utf-8"))
     print(f"Han extension: {len(additions)} additional code points")
 
 
