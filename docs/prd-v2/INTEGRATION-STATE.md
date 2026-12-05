@@ -220,6 +220,8 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 **2.3 联合候选通过当前工作台组件的隔离复验。** 基线 `6aa0197` 的表单、撤销、样式、文字校样与历史比较组件接入隔离候选。桌面直接选择要点加粗和加链接，隐藏后仍可编辑，撤销与重做同步恢复文字及格式。同 ID 的可见项目仍可定位和下载。A4 由 8 页变为 6 页，触控会话恢复同一备份和旧命名版，再从恢复前版本找回三项状态。候选修复冻结版样式检查挡住 Letter 应用的问题，实际 Letter 下载 7 页。五份 PDF 含未接入投影的对照文件，共核对 32 页、6 个链接区域和连续物理页码。旧版读包器拒绝新归档，14 份候选工件与既有哈希一致，整仓门禁通过。正式接入继续等待 2.3 产品裁决与精确 CCR。 [工作台复验、失败对照和实际 PDF](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-editor-integration/2026-12-06/README.md>)
 
+**2.3 条目操作候选补齐原位显隐以及复制、排序、删除和恢复。** 基线 `10246b0` 的条目菜单和单独编辑页接入显隐，隐藏时保留编辑焦点，恢复后纸面重新选中该条。对照候选会在复制和就地恢复时把隐藏内容带进实际 PDF。适配后复制继承显隐及局部格式，手工分页点仍归原项。全局撤销和就地恢复同步带回原条目、显隐和适用的分页及格式。390 px 触控模拟从独立资料库恢复同一份整库，再操作同 ID 的自定义条目与工作条目。独立工具核对四份 A4 和 Letter 的 28 页、13 个链接区域，以及归档条目及格式绑定。另重跑工作台和命名历史流程，五份实际下载共 32 页通过核验。旧版读包器拒绝 2.3，14 份工件哈希与既有清单匹配。主线整仓门禁通过，复用含 Web 805 项及本地数据 246 项的缓存。正式接入待 2.3 产品范围及精确 CCR 批准。 [条目操作、反馈和 PDF](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-entry-actions/2026-12-06/README.md>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-entry-actions/2026-12-06/root-check.log>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
