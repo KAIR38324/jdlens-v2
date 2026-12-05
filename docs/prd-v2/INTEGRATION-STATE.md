@@ -154,6 +154,10 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 定向稿末步注入写入失败时，来源母版和岗位一并回退。候选离线导入 2.0 和 2.1。当前读包器在写入前拒绝 2.3 新文件及重新签校验值后错误标为 2.1 的文件。候选清单两次生成一致，整仓 `pnpm run check` 通过。本次提交记录评审证据。正式功能启用、回退和精确契约仍待裁决。 [候选清单](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-layout-single-file/2026-12-05/candidate/combined-manifest.json>) · [旧版读包](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-layout-single-file/2026-12-05/single-file-readers.json>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visibility-layout-single-file/2026-12-05/root-check.log>)
 
+**局部文字格式的保存和迁移已通过隔离验证。** 摘要及工作、项目要点可保存粗体、链接和编号。47 条要点刷新后保持原标识。旧稿、命名版及恢复前版本可往返。正式正文提案函数替换虚构词组后，保留旁边的粗体，移除原词组的链接。本地搜索和事实定位读取原文字段。390 px 触控模拟用独立资料库恢复整库与单份文件，确认前均为零写入。 [浏览器及版本记录](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-inline-format-history/2026-12-05/inline-storage-browser.json>)
+
+四份 A4 和 Letter 实际 PDF 共 10 页，每份的 43 个编号均跨页延续。独立工具核对了全部 11 个链接区域、粗体及校样文字。候选读包挡住七份重算校验值的异常文件，以及两次整库与单份文件混用。正式读包器仍可读 2.0、2.1 和 2.2，并拒绝两个新文件及错误标成旧版本的副本。候选生成清单两次一致。主线 `pnpm run check` 通过，含 Web 799 项。正式契约评审前，复验范围限虚构母版和两款模板。 [复验入口](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-inline-format-history/2026-12-05/README.md>) · [PDF 核验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-inline-format-history/2026-12-05/inline-storage-independent-pdf.json>) · [旧版读包](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-inline-format-history/2026-12-05/inline-legacy-readers.json>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-inline-format-history/2026-12-05/root-check.log>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据

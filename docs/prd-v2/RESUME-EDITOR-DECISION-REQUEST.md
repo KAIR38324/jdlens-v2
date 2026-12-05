@@ -36,7 +36,9 @@ F05 明确要求条目可隐藏并可恢复。建议先批准逐条显隐，采�
 
 独立浏览器原型已用 JDLens 的纸面和 PDF 组件验证选字加粗、编辑或取消链接、插入编号项和撤销重做。1440 px 桌面用键盘选字和加粗。390 px 触控模拟切到 Letter 纸面后，可以一次点按下载，再一次点按返回原选区。两份实际 PDF 经独立工具核对了可复制正文、嵌入的粗体字重和 7 个链接区域。跨两行的链接在两行都可点击，同一要点里的两个链接指向各自的地址。触控测试由浏览器建立文字选区。 [原型复验与下载样例](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-inline-format/2026-12-03/README.md>)
 
-已用合成混排稿核对 2.0 和 2.1 的实际校验器。两版都能读取含星号和方括号的旧正文，也都会拒绝临时添加格式属性或把原字符串改写为对象。批准首批范围后提交精确 CCR，同时规定格式的持久化、命名历史、单份文件、整库备份及旧客户端行为。正式验收还需核对跨页编号、AI 替换、刷新恢复和旧版往返。 [两版结构核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-links/2026-12-03/rich-text-boundary.json>)
+已用合成混排稿核对 2.0 和 2.1 的实际校验器。两版都能读取含星号和方括号的旧正文，也都会拒绝临时添加格式属性或把原字符串改写为对象。 [两版结构核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-links/2026-12-03/rich-text-boundary.json>)
+
+2.3 隔离候选在版式中保存正文的 UTF-8 SHA-256 摘要、要点标识及格式范围。命名版本和恢复前记录随整库备份迁移，单份文件携带当前稿件的格式。导入时检查正文、字符边界、链接和要点标识，确认后才写入本地。旧读包器遇到新文件时拒绝读取。实际 PDF 已分别核对 A4 和 Letter 的跨页编号及链接，虚构正文提案已核对保留与清除格式的边界。批准首批范围和回退方式后，提交精确 CCR 和全部适用资产与模板的验收矩阵。 [保存和迁移复验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-inline-format-history/2026-12-05/README.md>) · [异常备份验证](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-inline-format-history/2026-12-05/inline-storage-rejection.json>)
 
 ## 只读投递分享（待 Major 决策）
 
