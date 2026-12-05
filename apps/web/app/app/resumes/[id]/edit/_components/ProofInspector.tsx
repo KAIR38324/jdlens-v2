@@ -1,13 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
-import type { LayoutIssue } from "@jdlens/contract-client/generated";
-import type { ResumeLocation } from "../../../../_lib/render/paper-location";
-
-export interface ProofIssue extends LayoutIssue {
-  page?: number;
-  location?: ResumeLocation;
-}
+import type { ProofIssue } from "../../../_lib/proof-issues";
 
 export function ProofInspector({
   issues,

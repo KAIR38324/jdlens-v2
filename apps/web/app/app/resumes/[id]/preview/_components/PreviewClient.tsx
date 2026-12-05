@@ -2,12 +2,12 @@
 
 import { PageSkeleton } from "../../../../_components/PageSkeleton";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import type { LayoutIssue } from "@jdlens/contract-client/generated";
-import { analyzeLayout, summarizeLayoutIssues } from "@jdlens/domain";
+import { summarizeLayoutIssues } from "@jdlens/domain";
 import { loadResumeAsset, recordResumeAssetExport, type ResumeAsset, type ResumeAssetData } from "../../../_lib/resume-asset";
+import { contentProofIssues, paginatedProofIssues, proofEditorHref, proofPaperTarget, repairForIssue, type ProofIssue } from "../../../_lib/proof-issues";
 import { getBusinessGateway } from "../../../../_lib/runtime";
 import {
   TEMPLATES,
@@ -26,6 +26,7 @@ import { isPaperLayoutReady, type DensityMode, type PaperLayoutInfo } from "../.
 import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
 import { PdfExportDialog } from "../../../../_components/PdfExportDialog";
 import { normalizeAppearance } from "../../../../_lib/render/appearance";
+import { revealInPane } from "../../../../_lib/render/paper-location";
 import { usePreviewPan } from "../../../../_components/usePreviewPan";
 
 const MM_TO_PX = 96 / 25.4;
@@ -34,9 +35,6 @@ const PAPER_HEIGHT_MM = { A4: 297, Letter: 279.4 } as const;
 const SHEET_GAP_PX = 24;
 
 type Zoom = "fit" | "actual" | number;
-
-/** 分页事实（页数/页码/溢出提示）与内容级版式问题共同构成展示与导出门禁。 */
-const CONTENT_ISSUE_TYPES = new Set(["missing-contact", "long-link", "low-contrast"]);
 
 /**
  * Preview & PDF export (F05). Same render model as the editor drives both
@@ -65,6 +63,8 @@ export function PreviewClient() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const pan = usePreviewPan(scrollRef);
   const [checksOpen, setChecksOpen] = useState(false);
+  const [selectedProof, setSelectedProof] = useState<{ issueId: string; modelKey: string | null } | null>(null);
+  const revealProof = useRef(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const [fitScale, setFitScale] = useState(1);
 
@@ -87,6 +87,8 @@ export function PreviewClient() {
     setPreviewTemplateId(null);
     setPreviewPaper(null);
     setExportRecordError(null);
+    setChecksOpen(false);
+    setSelectedProof(null);
     // All three collections share the same render model and PDF path.
     void (async () => {
       try {
@@ -136,29 +138,18 @@ export function PreviewClient() {
   currentPreviewRef.current = { model, densityMode };
 
   // 内容级提示（与分页无关的静态规则）；分页事实（页数/溢出）来自 PaginatedPaper 的同一次布局。
-  const issues = useMemo<LayoutIssue[]>(() => {
-    if (!resume || !presentation) return [];
-    const contentIssues = analyzeLayout(resume.content, presentation)
-      .filter((issue) => CONTENT_ISSUE_TYPES.has(issue.type))
-      .map((issue) => ({ ...issue, message: issue.message }));
-    return contentIssues as LayoutIssue[];
-  }, [resume, presentation]);
-
-  const paginationIssues = useMemo(() => {
-    return (currentLayout?.issues ?? []).map((issue) => ({
-      issueId: `pg-${issue.page}-${issue.fieldPath}`,
-      type: issue.type,
-      severity: issue.severity,
-      fieldPath: issue.fieldPath,
-      message: `${issue.message}（第 ${issue.page} 页）`,
-    }));
-  }, [currentLayout]);
+  const issues = useMemo(() => resume && presentation ? contentProofIssues(resume.content, presentation) : [], [resume, presentation]);
+  const paginationIssues = useMemo(() => paginatedProofIssues(currentLayout), [currentLayout]);
 
   const allIssues = useMemo(
-    () => [...issues, ...paginationIssues],
+    () => [...paginationIssues.filter(issue => issue.severity === "blocking"), ...issues,
+      ...paginationIssues.filter(issue => issue.severity !== "blocking")],
     [issues, paginationIssues],
   );
   const issueSummary = useMemo(() => summarizeLayoutIssues(allIssues), [allIssues]);
+  const selectedIssue = selectedProof?.modelKey === modelKey
+    ? allIssues.find(issue => issue.issueId === selectedProof.issueId)
+    : undefined;
   const pageCount = Math.max(1, layout?.pageCount ?? 1);
 
   const template = presentation ? getTemplate(presentation.templateId) : undefined;
@@ -182,6 +173,27 @@ export function PreviewClient() {
 
   const scale = zoom === "fit" ? fitScale : zoom === "actual" ? 1 : zoom;
   const sheetHeightPx = (PAPER_HEIGHT_MM[model?.paper ?? "A4"] * MM_TO_PX + SHEET_GAP_PX) * scale;
+
+  useLayoutEffect(() => {
+    const pane = scrollRef.current;
+    if (!pane) return;
+    pane.querySelectorAll("[data-paper-proof]").forEach(node => node.removeAttribute("data-paper-proof"));
+    if (!selectedIssue || !paperReady) return;
+    const target = proofPaperTarget(pane, selectedIssue);
+    if (!target) return;
+    target.setAttribute("data-paper-proof", "");
+    if (!revealProof.current) return;
+    revealProof.current = false;
+    revealInPane(pane, target, true);
+    if (selectedIssue.page) setCurrentPage(selectedIssue.page);
+    if (!checksOpen) pane.focus({ preventScroll: true });
+  }, [checksOpen, currentLayout, paperReady, scale, selectedIssue, selectedProof]);
+
+  const locateIssue = (issue: ProofIssue) => {
+    revealProof.current = true;
+    setSelectedProof({ issueId: issue.issueId, modelKey });
+    if (window.matchMedia("(max-width: 767px)").matches) setChecksOpen(false);
+  };
 
   const handleScroll = useCallback(() => {
     const container = scrollRef.current;
@@ -302,6 +314,7 @@ export function PreviewClient() {
     presentation.paper !== resume.presentation.paper ? `纸张 ${presentation.paper}` : null,
     densityMode !== normalizeAppearance(resume.presentation.appearance).density ? `密度 ${densityLabel(densityMode)}` : null,
   ].filter(Boolean);
+  const selectedRepair = selectedIssue ? repairForIssue(selectedIssue) : null;
 
   return (
     <div className="resume-preview-shell flex flex-col">
@@ -460,6 +473,14 @@ export function PreviewClient() {
           ATS 提示：{templateNotice}
         </p>
       ) : null}
+      {selectedIssue && !checksOpen ? (
+        <div className="resume-preview-proof-selection no-print">
+          <span role="status">{selectedIssue.page ? `第 ${selectedIssue.page} 页 · ` : ""}{selectedIssue.message}</span>
+          <Link href={proofEditorHref(resume.meta, selectedRepair)} className="jd-btn jd-btn--secondary">
+            {selectedRepair ? "到编辑器处理" : "返回编辑器"}
+          </Link>
+        </div>
+      ) : null}
 
       <div className="resume-preview-body" data-checks-open={checksOpen}>
         <div
@@ -481,33 +502,25 @@ export function PreviewClient() {
         {checksOpen ? <aside className="resume-preview-checks no-print border-t border-hairline px-4 py-4 lg:border-t-0 lg:border-l" aria-label="布局检查">
           <h2 className="text-sm font-semibold">布局检查</h2>
           {allIssues.length === 0 ? (
-            <p className="mt-2 text-xs text-ink-soft">未发现问题。</p>
+            <p className="mt-2 text-xs text-ink-soft" role="status">{currentLayout?.error ?? (paperReady ? "未发现问题。" : "正在检查当前纸面…")}</p>
           ) : (
-            <ul className="mt-2 space-y-2">
-              {allIssues.map((issue) => (
-                <li key={issue.issueId} className="rounded-[var(--radius-sm)] border border-hairline p-2 text-xs">
-                  <p>
-                    <span
-                      className={`mr-1 inline-block rounded-[var(--radius-sm)] border px-1 font-mono text-[10px] ${
-                        issue.severity === "blocking"
-                          ? "border-[var(--danger)] text-[var(--danger)]"
-                          : "border-hairline text-ink-soft"
-                      }`}
-                    >
-                      {issue.severity === "blocking" ? "阻断" : "提示"}
-                    </span>
-                    {issue.type}
-                  </p>
-                  <p className="mt-1 leading-relaxed">{issue.message}</p>
-                  <p className="mt-1 font-mono text-[10px] text-ink-soft">{issue.fieldPath}</p>
-                  <Link
-                    href={`/app/resumes/${id}/edit`}
-                    className="mt-1 inline-block text-[var(--info)] underline"
-                  >
-                    到编辑器处理
-                  </Link>
-                </li>
-              ))}
+            <ul className="rs2-proof-list mt-2">
+              {allIssues.map(issue => {
+                const repair = repairForIssue(issue);
+                return (
+                  <li key={issue.issueId} data-active={issue === selectedIssue || undefined}>
+                    <span className="rs2-proof-severity" data-blocking={issue.severity === "blocking" || undefined}>{issue.severity === "blocking" ? "阻断" : "提示"}</span>
+                    {issue.page ? <span className="rs2-proof-page">第 {issue.page} 页</span> : null}
+                    <p>{issue.message}</p>
+                    <div className="rs2-proof-actions">
+                      <button type="button" className="jd-btn jd-btn--secondary" disabled={!paperReady} aria-pressed={issue === selectedIssue} onClick={() => locateIssue(issue)}>定位到纸面</button>
+                      <Link href={proofEditorHref(resume.meta, repair)} className="jd-btn jd-btn--secondary">
+                        {repair ? "到编辑器处理" : "返回编辑器"}
+                      </Link>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </aside> : null}

@@ -251,12 +251,12 @@ test.describe("RS1 纸张与分页", () => {
     await page.screenshot({ path: `${SHEET_ARTIFACTS}/short-single-page.png`, fullPage: false });
   });
 
-  test("空联系方式：整页仍渲染且布局检查给出 missing-contact 提示", async ({ page }) => {
+  test("空联系方式：整页仍渲染且布局显示缺少联系方式提示", async ({ page }) => {
     await seedResume(page, { email: null, phone: null });
     await page.goto(`/app/resumes/${RESUME_ID}/preview`);
     await expect(page.locator(".pp-sheets .resume-page")).toHaveCount(1);
     await page.getByRole("button", { name: "版式检查", exact: true }).click();
-    await expect(page.getByText("missing-contact")).toBeVisible();
+    await expect(page.getByText(/缺少邮箱和电话/)).toBeVisible();
   });
 
   test("长简历：真实多页、条目零丢失、页码与纸张数一致、翻页同步", async ({ page }) => {
@@ -298,7 +298,7 @@ test.describe("RS1 纸张与分页", () => {
     });
     await page.goto(`/app/resumes/${RESUME_ID}/preview`);
     await page.getByRole("button", { name: "版式检查", exact: true }).click();
-    await expect(page.getByText("long-link")).toBeVisible();
+    await expect(page.getByText(/链接「GitHub」过长/)).toBeVisible();
     await expect(page.getByRole("button", { name: "导出 PDF" })).toBeEnabled();
 
     // 单条内容超过整页容量 → 显式阻断；长链接本身应安全折行。

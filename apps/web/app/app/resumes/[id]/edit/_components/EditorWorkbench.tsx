@@ -5,7 +5,7 @@ import type { ResumeAsset, ResumeAssetData } from "../../../_lib/resume-asset";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type MouseEvent } from "react";
 import Link from "next/link";
 import type { LayoutIssue, ResumePresentation } from "@jdlens/contract-client/generated";
-import { analyzeLayout, createFieldUpdateCommand, hiddenResumeSectionIds, summarizeLayoutIssues } from "@jdlens/domain";
+import { createFieldUpdateCommand, hiddenResumeSectionIds, summarizeLayoutIssues } from "@jdlens/domain";
 import { atsRiskNotice, getTemplate, templateMetaLine } from "../../../../_lib/templates";
 import { buildRenderModel } from "../../../../_lib/render/model";
 import { preferredScrollBehavior } from "../../../../_lib/motion";
@@ -23,7 +23,8 @@ import { resolveEditorSections, sectionIdForFieldPath, type EntryArrayKey } from
 import { useWorkbenchPdf } from "../_lib/useWorkbenchPdf";
 import { useWorkspaceSplit, WorkspaceSeparator } from "./WorkspaceSeparator";
 import { StyleInspector } from "./StyleInspector";
-import { ProofInspector, type ProofIssue } from "./ProofInspector";
+import { ProofInspector } from "./ProofInspector";
+import { contentProofIssues, paginatedProofIssues, proofPaperTarget, readProofRepair, repairForIssue, type ProofIssue, type ProofRepair } from "../../../_lib/proof-issues";
 import { AssetIdentity } from "./AssetIdentity";
 import { normalizeAppearance } from "../../../../_lib/render/appearance";
 import { usePreviewPan } from "../../../../_components/usePreviewPan";
@@ -46,7 +47,6 @@ const MM_TO_PX = 96 / 25.4;
 const PAPER_WIDTH_MM = { A4: 210, Letter: 215.9 } as const;
 const PAPER_HEIGHT_MM = { A4: 297, Letter: 279.4 } as const;
 const SHEET_GAP_PX = 24;
-const CONTENT_ISSUE_TYPES = new Set(["missing-contact", "long-link", "low-contrast"]);
 
 function fittedPaperScale(stage: HTMLElement, paper: "A4" | "Letter", fullPage: boolean) {
   const widthScale = (stage.clientWidth - 40) / (PAPER_WIDTH_MM[paper] * MM_TO_PX);
@@ -65,6 +65,16 @@ function expandCollapsed(previous: Set<string>, key: string) {
   const next = new Set(previous);
   next.delete(key);
   return next;
+}
+
+function hasRepairLocation(draft: ResumeAssetData, { sectionId, itemId }: ResumeLocation): boolean {
+  if (sectionId === "basics" || sectionId === "summary") return !itemId;
+  if (hiddenResumeSectionIds(draft.content, draft.presentation.hiddenSections).has(sectionId)) return false;
+  const section = resolveEditorSections(draft).find(candidate => candidate.id === sectionId);
+  if (!section) return false;
+  if (!itemId) return true;
+  const items = section.builtIn ? draft.content[section.id as EntryArrayKey] : section.custom?.items;
+  return items?.filter(item => item.itemId === itemId).length === 1;
 }
 
 export function EditorWorkbench({
@@ -132,6 +142,7 @@ export function EditorWorkbench({
   const inspectorOpen = dock === "design";
   const proofOpen = dock === "proof";
   const [proofSelection, setProofSelection] = useState<{ issueId: string } | null>(null);
+  const [staleProofLink, setStaleProofLink] = useState(false);
   const [designPaperExpanded, setDesignPaperExpanded] = useState(false);
   const [inspectorTab, setInspectorTab] = useState<"templates" | "style">("templates");
   const [candidate, setCandidate] = useState<ResumePresentation | null>(null);
@@ -202,13 +213,7 @@ export function EditorWorkbench({
   const template = getTemplate(presentation.templateId);
   const paperUnsupported = template && !template.supportedPaper.includes(presentation.paper as "A4" | "Letter");
   const templateNotice = template ? atsRiskNotice(template) : null;
-  const contentIssues = useMemo<ProofIssue[]>(() => analyzeLayout(draft.content, presentation)
-    .filter((issue) => CONTENT_ISSUE_TYPES.has(issue.type))
-    .map(issue => ({
-      ...issue,
-      issueId: `content-${issue.type}-${issue.fieldPath}`,
-      ...(issue.type === "missing-contact" || issue.type === "long-link" ? { page: 1, location: { sectionId: "basics" } } : {}),
-    })), [draft.content, presentation]);
+  const contentIssues = useMemo(() => contentProofIssues(draft.content, presentation), [draft.content, presentation]);
   const currentLayout = layout?.modelKey === modelKey ? layout : null;
   const appliedLayout = !trying
     ? currentLayout
@@ -223,10 +228,7 @@ export function EditorWorkbench({
   const activePageStart = inspectorOpen && pageStartRequest?.modelKey === modelKey
     ? currentLayout?.pageStarts.find(start => start.page === pageStartRequest.page)
     : null;
-  const paginationIssues = useMemo<ProofIssue[]>(() => (currentLayout?.issues ?? []).map((issue, index) => ({
-    ...issue,
-    issueId: `editor-page-${issue.page}-${issue.fieldPath}-${index}`,
-  })), [currentLayout]);
+  const paginationIssues = useMemo(() => paginatedProofIssues(currentLayout), [currentLayout]);
   const allIssues = useMemo(() => [...contentIssues, ...paginationIssues], [contentIssues, paginationIssues]);
   const issueSummary = useMemo(() => summarizeLayoutIssues(allIssues), [allIssues]);
   const paperFooterLabel = issueSummary.hasBlocking ? `${issueSummary.blocking} 项阻断问题，导出将被拦截`
@@ -399,9 +401,7 @@ export function EditorWorkbench({
     pane.querySelectorAll("[data-paper-proof]").forEach(node => node.removeAttribute("data-paper-proof"));
     if (proofOpen) {
       if (!proofIssue) return;
-      const sheet = proofIssue.page ? pane.querySelector<HTMLElement>(`.pp-sheets [data-page="${proofIssue.page}"]`) : null;
-      const targets = proofIssue.location ? paperTargets(pane, proofIssue.location) : [];
-      const target = targets.find(node => !sheet || sheet.contains(node)) ?? sheet ?? pane.querySelector<HTMLElement>(".pp-sheets .resume-page");
+      const target = proofPaperTarget(pane, proofIssue);
       if (target) {
         target.setAttribute("data-paper-proof", "");
         if (revealProof.current) {
@@ -543,17 +543,43 @@ export function EditorWorkbench({
     setProofSelection({ issueId: issue.issueId });
     setDrawerOpen(false);
   };
-  const editIssue = (issue: ProofIssue) => {
-    if (issue.type === "low-contrast") {
+  const openRepair = (repair: ProofRepair) => {
+    if (repair.kind === "style") {
       openInspector("style");
       return;
     }
     closeDock(false);
-    const location = issue.location ?? { sectionId: sectionIdForFieldPath(issue.fieldPath) ?? "basics" };
-    const fieldPath = issue.type === "long-link" ? `/content${issue.fieldPath}`
-      : issue.type === "missing-contact" ? "/content/basics/email" : undefined;
-    locateForm({ ...location, ...(fieldPath ? { fieldPath } : {}), focusText: issue.type === "overflow" }, true);
+    if (repair.kind === "section") {
+      locateForm({ ...repair.location, focusText: repair.focusText }, true);
+    } else {
+      locateForm({
+        sectionId: "basics",
+        fieldPath: repair.kind === "email" ? "/content/basics/email" : `/content/basics/links/${repair.index}/url`,
+      }, true);
+    }
   };
+  const editIssue = (issue: ProofIssue) => {
+    const repair = repairForIssue(issue);
+    if (repair) {
+      openRepair(repair);
+      return;
+    }
+    closeDock(false);
+    locateForm({ sectionId: sectionIdForFieldPath(issue.fieldPath) ?? "basics" }, true);
+  };
+
+  // Consume the preview's one-time local intent after the asset is loaded.
+  useEffect(() => {
+    const { hash, pathname, search } = window.location;
+    const repair = readProofRepair(hash, draft);
+    if (!repair) return;
+    window.history.replaceState(window.history.state, "", pathname + search);
+    if (repair === "stale" || (repair.kind === "section" && !hasRepairLocation(draft, repair.location))) {
+      setStaleProofLink(true);
+      return;
+    }
+    openRepair(repair);
+  });
   const openExport = () => {
     if (issueSummary.hasBlocking || currentLayout?.error) {
       const firstBlocking = allIssues.find(issue => issue.severity === "blocking");
@@ -612,6 +638,10 @@ export function EditorWorkbench({
       </header>
 
       {paperUnsupported ? <p className="rs2-inline-alert" role="status">纸张说明：{template?.name} 仅支持 {template?.supportedPaper.join("/")}；预览与导出将使用 {template?.supportedPaper[0]}。</p> : null}
+      {staleProofLink ? <div className="rs2-inline-alert flex items-center justify-between gap-2">
+        <span role="status">这处内容已变动，请检查当前稿。</span>
+        <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={() => { setStaleProofLink(false); openDock("proof"); }}>打开当前校样</button>
+      </div> : null}
 
       <div className="rs2-workbench-body" data-inspecting={dock ? dock : undefined} data-paper-expanded={(inspectorOpen && designPaperExpanded) || undefined}>
       <main ref={workspaceRef} className="rs2-workspace" data-active-panel={dock || pdf.open ? "preview" : activePanel} style={{ "--rs2-edit-ratio": `${ratio}fr`, "--rs2-preview-ratio": `${100 - ratio}fr` } as CSSProperties}>

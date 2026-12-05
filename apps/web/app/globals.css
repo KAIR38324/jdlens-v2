@@ -486,10 +486,14 @@ button.rs2-writing-keyword:hover { border-color: #b4c8f4; }
 .resume-preview-body { position: relative; display: grid; flex: 1; min-height: 0; min-width: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 .resume-preview-scroll { min-width: 0; }
 .resume-preview-checks { min-height: 0; overflow: auto; background: #f8fafc; overscroll-behavior: contain; }
+.resume-preview-checks .rs2-proof-actions :is(button, a) { min-height: 34px; padding: 4px 8px; font-size: 12px; }
+.resume-preview-proof-selection { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 24px; border-bottom: 1px solid #ead7b2; background: #fffaf0; font-size: 12px; }
+.resume-preview-proof-selection .jd-btn { flex: none; min-height: 34px; padding: 4px 8px; }
 @media (min-width: 768px) { .resume-preview-shell { height: 100dvh; } .resume-preview-body[data-checks-open="true"] { grid-template-columns: minmax(0, 1fr) 280px; } }
 @media (max-width: 767px) {
   .resume-preview-header { gap: 6px; padding-block: 6px; }
   .resume-preview-header, .resume-preview-template-details { padding-inline: 12px; }
+  .resume-preview-proof-selection { padding-inline: 12px; }
   .resume-preview-heading > .jd-btn { min-height: 38px; }
   .resume-preview-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
   .resume-preview-settings { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(3.75rem, .55fr) minmax(0, 1fr); }
