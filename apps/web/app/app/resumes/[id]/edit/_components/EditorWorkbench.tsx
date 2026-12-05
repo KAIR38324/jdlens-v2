@@ -24,6 +24,7 @@ import { useWorkbenchPdf } from "../_lib/useWorkbenchPdf";
 import { useWorkspaceSplit, WorkspaceSeparator } from "./WorkspaceSeparator";
 import { StyleInspector } from "./StyleInspector";
 import { ProofInspector } from "./ProofInspector";
+import { PaperEntryPicker } from "./PaperEntryPicker";
 import { contentProofIssues, paginatedProofIssues, proofPaperTarget, proofRecheckFragment, proofRecheckInHistory, readProofRepair, rememberProofRecheck, repairForIssue, type ProofIssue, type ProofRepair } from "../../../_lib/proof-issues";
 import { AssetIdentity } from "./AssetIdentity";
 import { normalizeAppearance } from "../../../../_lib/render/appearance";
@@ -234,8 +235,7 @@ export function EditorWorkbench({
   const allIssues = useMemo(() => [...contentIssues, ...paginationIssues], [contentIssues, paginationIssues]);
   const issueSummary = useMemo(() => summarizeLayoutIssues(allIssues), [allIssues]);
   const paperFooterLabel = issueSummary.hasBlocking ? `${issueSummary.blocking} 项阻断问题，导出将被拦截`
-    : !paperReady ? "" : issueSummary.warnings ? `${issueSummary.warnings} 项版式提示`
-      : dock ? "" : "点选纸面可定位内容";
+    : paperReady && issueSummary.warnings ? `${issueSummary.warnings} 项版式提示` : "";
   const proofIssue = proofOpen ? allIssues.find(issue => issue.issueId === proofSelection?.issueId) : null;
   const pdf = useWorkbenchPdf({
     asset, draft, model, modelKey, layout: currentLayout, previewRef: paperCanvasRef,
@@ -367,7 +367,7 @@ export function EditorWorkbench({
     }
     const fallback = destination.paper ? stage : editor;
     const origin = destination.trigger;
-    (origin.isConnected && origin.getClientRects().length && getComputedStyle(origin).visibility !== "hidden" ? origin : fallback)?.focus({ preventScroll: true });
+    (origin.isConnected && !origin.matches(":disabled") && origin.getClientRects().length && getComputedStyle(origin).visibility !== "hidden" ? origin : fallback)?.focus({ preventScroll: true });
   }, [dock, entryFocus, model.paper, observationZoom, paperError, paperReady, scale]);
 
   useLayoutEffect(() => {
@@ -764,6 +764,8 @@ export function EditorWorkbench({
             </div>
           </div>
           <footer className="rs2-preview-footer">
+            {!dock ? <PaperEntryPicker paneRef={previewScrollRef} page={currentPage} modelKey={modelKey}
+              sections={model.sections} ready={paperReady} selection={selection} onEdit={openEntry} /> : null}
             {!dock && selection && selectedLabel ? <button type="button" className="rs2-paper-selection" onClick={event => {
               if (selection.itemId) {
                 const picked = paperSelection.current;
