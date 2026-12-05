@@ -5,7 +5,7 @@ import { zipSync, strToU8 } from "fflate";
 import { canonicalStringify } from "@jdlens/domain";
 import type { Application, CustomResume, Resume } from "@jdlens/contract-client/generated/current";
 import { mixedMaster } from "./resume-assembly-fixtures";
-import { artifact, cardInLibrary, direction, enterAssembly, facts, rows, seedMaster } from "./resume-assembly-helper";
+import { artifact, cardInLibrary, direction, enterAssembly, facts, pdfText, rows, seedMaster } from "./resume-assembly-helper";
 import { businessSnapshot, exportBackup, inspect, legacyBackup, nativeV1, patchManifest, restore, zipManifest } from "./resume-assembly-backup-helper";
 import type { BackupPackage } from "@jdlens/domain";
 import { configureSyntheticAi } from "./resume-assembly-provider";
@@ -89,6 +89,115 @@ test("AS-17 native restore transaction fault after destructive writes rolls back
   expect(await page.evaluate(() => (window as Window & { asClears?: number }).asClears)).toBeGreaterThan(0); expect(await page.evaluate(() => (window as Window & { asFaults?: number }).asFaults)).toBe(1);
   expect(await businessSnapshot(page)).toEqual(before); await artifact(page, info, "restore-rolled-back");
   await page.evaluate(() => { const scope = window as Window & { asPut?: typeof IDBObjectStore.prototype.put; asClear?: typeof IDBObjectStore.prototype.clear }; IDBObjectStore.prototype.put = scope.asPut!; IDBObjectStore.prototype.clear = scope.asClear!; }); await inspect(page, backup.bytes, true); await restore(page, "replace"); await expect(page.getByText("恢复报告", { exact: true })).toBeVisible(); expect((await rows<CustomResume>(page, "customResumes"))[0]!.name).toBe(asset.name);
+});
+
+test("a captured application resume stays readable and downloadable after editing, deletion and mobile restore", async ({ page, browser, baseURL }, info) => {
+  const master = mixedMaster(true);
+  const capturedText = "DeliveryPaperOriginal 投递时保留的工程记录。";
+  const laterText = "DeliveryPaperLater 关联后修改的正文。";
+  master.content.basics.summary = capturedText;
+  master.presentation.paper = "Letter";
+  master.presentation.appearance = { density: "standard", accentColor: "#17645C" };
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await seedMaster(page, master);
+  await enterAssembly(page, master, "留存投递稿");
+  const asset = await facts(page);
+  expect(asset.presentation.paper).toBe("Letter");
+
+  await page.goto("/app/applications");
+  await page.getByRole("button", { name: "新增投递", exact: true }).click();
+  const create = page.getByRole("dialog", { name: "新增投递" });
+  await create.getByLabel(/^公司/).fill("留档用合成机构");
+  await create.getByLabel(/^职位/).fill("工程师");
+  await create.getByLabel(/^使用自定义简历/).selectOption(asset.meta.id);
+  await create.getByRole("button", { name: "创建投递", exact: true }).click();
+  await expect(create).toBeHidden();
+  const original = (await rows<Application>(page, "applications"))[0]!;
+  expect(original.customResumeSnapshot?.resume.presentation).toEqual(asset.presentation);
+
+  await page.goto(`/app/resumes/${asset.meta.id}/edit`);
+  const summary = page.getByRole("textbox", { name: "个人总结", exact: true });
+  await summary.fill(laterText);
+  await summary.blur();
+  await expect.poll(async () => (await rows<CustomResume>(page, "customResumes"))[0]?.content.basics.summary).toBe(laterText);
+  const updated = (await rows<CustomResume>(page, "customResumes"))[0]!;
+  expect(updated.meta.revision).toBeGreaterThan(asset.meta.revision);
+
+  const applicationUrl = `/app/applications?id=${original.meta.id}`;
+  await page.goto(applicationUrl);
+  const open = page.getByRole("button", { name: "查看投递稿", exact: true });
+  await open.focus();
+  await open.press("Enter");
+  const desktop = page.getByRole("dialog", { name: "投递稿", exact: true });
+  const originalSheets = desktop.getByRole("region", { name: "投递稿纸面", exact: true }).locator(".pp-sheets");
+  await expect(originalSheets).toContainText(capturedText);
+  await expect(originalSheets).not.toContainText(laterText);
+  await expect(originalSheets.locator("[data-page]").first()).toHaveAttribute("data-paper", "Letter");
+  expect(await originalSheets.locator("[data-page]").count()).toBeGreaterThan(1);
+  await expect(desktop).toHaveCSS("opacity", "1");
+  await artifact(page, info, "live-changed-desktop-snapshot");
+  await page.keyboard.press("Escape");
+  await expect(desktop).toBeHidden();
+  await expect(open).toBeFocused();
+
+  await page.goto("/app/resumes");
+  await cardInLibrary(page, asset.name).getByRole("button", { name: "删除", exact: true }).click();
+  await page.getByRole("button", { name: "保留资产快照后解除关联并删除", exact: true }).click();
+  await expect.poll(async () => (await rows<CustomResume>(page, "customResumes")).length).toBe(0);
+  const retained = (await rows<Application>(page, "applications"))[0]!;
+  expect(retained.customResumeId).toBeNull();
+  expect(retained.customResumeSnapshot).toEqual({ ...original.customResumeSnapshot, deleted: true });
+  const backup = await exportBackup(page, info);
+  expect(backup.manifest.entities.customResumes).toEqual([]);
+
+  const receiver = await browser.newContext({
+    baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: "block",
+  });
+  try {
+    const phone = await receiver.newPage();
+    await inspect(phone, backup.bytes, true, "delivery-snapshot.zip");
+    await restore(phone, "replace");
+    await expect(phone.getByText("恢复报告", { exact: true })).toBeVisible();
+    expect((await rows<Application>(phone, "applications"))[0]!.customResumeSnapshot).toEqual(retained.customResumeSnapshot);
+    await phone.goto(applicationUrl);
+    await phone.getByRole("button", { name: "查看投递稿", exact: true }).tap();
+    const mobile = phone.getByRole("dialog", { name: "投递稿", exact: true });
+    const viewport = mobile.getByRole("region", { name: "投递稿纸面", exact: true });
+    const sheets = viewport.locator(".pp-sheets");
+    await expect(sheets).toContainText(capturedText);
+    await expect(sheets).not.toContainText(laterText);
+    await expect(sheets.locator("[data-page]").first()).toHaveAttribute("data-paper", "Letter");
+    const actual = mobile.getByRole("button", { name: "实际大小" });
+    const first = sheets.locator("[data-page]").first();
+    const fitWidth = (await first.boundingBox())!.width;
+    expect(fitWidth).toBeGreaterThan(280);
+    expect(fitWidth).toBeLessThan(390);
+    await actual.tap();
+    await expect.poll(async () => (await first.boundingBox())?.width).toBeGreaterThan(800);
+    await mobile.getByRole("button", { name: "适合宽度" }).tap();
+    await expect.poll(async () => (await first.boundingBox())?.width).toBeLessThan(390);
+    await artifact(phone, info, "restored-mobile-snapshot");
+    const downloadButton = mobile.getByRole("button", { name: "下载投递稿 PDF", exact: true });
+    await expect(downloadButton).toBeEnabled();
+    const downloaded = phone.waitForEvent("download", { timeout: 15000 });
+    await downloadButton.tap();
+    const pdf = await downloaded;
+    expect(pdf.suggestedFilename()).toBe("留存投递稿-投递快照.pdf");
+    const path = info.outputPath("restored-delivery-snapshot-letter.pdf");
+    await pdf.saveAs(path);
+    await info.attach("restored-delivery-snapshot", { path, contentType: "application/pdf" });
+    const bytes = await readFile(path);
+    expect(pdfText(bytes).replace(/\n/g, "")).toContain("DeliveryPaperOriginal");
+    expect(pdfText(bytes)).not.toContain("DeliveryPaperLater");
+    expect(pdfText(bytes).replace(/\n/g, "")).toContain("事实 12-5");
+    const pdfStructure = bytes.toString("latin1");
+    expect(pdfStructure).toMatch(/\/MediaBox \[0 0 612 792\]/u);
+    expect([...pdfStructure.matchAll(/\/Type\s*\/Page\b/g)]).toHaveLength(await sheets.locator("[data-page]").count());
+    expect(await rows<CustomResume>(phone, "customResumes")).toEqual([]);
+    expect((await rows<Application>(phone, "applications"))[0]!.customResumeSnapshot).toEqual(retained.customResumeSnapshot);
+    await mobile.getByRole("button", { name: "返回投递详情" }).tap();
+    await expect(phone.getByRole("complementary", { name: "投递详情：留档用合成机构" })).toBeVisible();
+  } finally { await receiver.close(); }
 });
 
 test("AS-17 corrupt hash/count/closed-set/unknown-version/dangling parent all inspect zero-write", async ({ page }, info) => {

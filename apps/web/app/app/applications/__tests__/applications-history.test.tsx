@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Application, JD, Resume, ResumeVariant } from "@jdlens/contract-client/generated";
+import type { Application as CurrentApplication } from "@jdlens/contract-client/generated/current";
 import { ApplicationDetailPanel } from "../_components/ApplicationDetailPanel";
+import { CustomResumeReference } from "../_components/CustomResumeReference";
 import type { ApplicationCommandApi } from "../_components/ApplicationsClient";
 import { makeApp, TEST_NOW } from "./stub-gateway";
 
@@ -102,5 +104,26 @@ describe("QA1-A04 / F10-AC07 投递关联资产历史", () => {
     render(panel(JSON.parse(JSON.stringify(stored)) as Application));
     expect(assetText()).toContain("JD：已删除（快照：历史岗位 @ 历史公司）");
     expect(assetText()).toContain("简历变体：已删除（快照：历史定向简历）");
+  });
+
+  it("先解除关联再保存新快照时，旧预览不会随新关系重新打开", () => {
+    const original = JSON.parse(readFileSync(
+      resolve(process.cwd(), "../../packages/contracts/fixtures/v2.1/application-custom.json"), "utf8",
+    )) as CurrentApplication;
+    const unlinked = { ...original, customResumeId: null };
+    delete unlinked.customResumeSnapshot;
+    const recaptured = structuredClone(original);
+    recaptured.customResumeSnapshot!.capturedAt = "2026-10-11T08:00:00Z";
+    recaptured.customResumeSnapshot!.resume.name = "重新关联的投递稿";
+
+    const view = render(<CustomResumeReference application={original} customs={[]} />);
+    fireEvent.click(screen.getByRole("button", { name: "查看投递稿" }));
+    expect(screen.getByRole("dialog", { name: "投递稿" })).toBeTruthy();
+    view.rerender(<CustomResumeReference application={unlinked} customs={[]} />);
+    expect(screen.queryByRole("dialog", { name: "投递稿" })).toBeNull();
+    view.rerender(<CustomResumeReference application={recaptured} customs={[]} />);
+    expect(screen.queryByRole("dialog", { name: "投递稿" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "查看投递稿" }));
+    expect(within(screen.getByRole("dialog", { name: "投递稿" })).getByText("重新关联的投递稿")).toBeTruthy();
   });
 });
