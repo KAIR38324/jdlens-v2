@@ -9,6 +9,7 @@ export function PdfExportDialog({
   pending,
   error,
   fileName,
+  paper,
   warnings,
   onFileName,
   onConfirm,
@@ -19,6 +20,7 @@ export function PdfExportDialog({
   pending: boolean;
   error: string | null;
   fileName: string;
+  paper?: { template: string; size: "A4" | "Letter"; pages: number };
   warnings: readonly LayoutIssue[];
   onFileName: (value: string) => void;
   onConfirm: () => void;
@@ -41,6 +43,7 @@ export function PdfExportDialog({
         文件名（可编辑）
         <input aria-label="导出文件名" className="mt-1 w-full rounded-[var(--radius-sm)] border border-hairline bg-surface px-2 py-1.5 text-sm" value={fileName} onChange={event => onFileName(event.target.value)} disabled={pending} />
       </label>
+      {paper ? <p className="mt-3 text-xs text-ink-soft">{paper.template} · {paper.size} · {paper.pages} 页</p> : null}
       {warnings.length ? (
         <div className="mt-3">
           <p className="text-xs font-semibold text-[var(--warning)]">布局检查发现 {warnings.length} 项提示</p>
@@ -49,7 +52,7 @@ export function PdfExportDialog({
           </ul>
         </div>
       ) : null}
-      <p className="mt-3 text-xs text-ink-soft">PDF 使用当前纸张、模板与密度，在本机生成，文字可复制和搜索。</p>
+      <p className="mt-3 text-xs text-ink-soft">PDF 在本机生成，文字可复制和搜索。</p>
       {!ready && !error ? <p className="mt-3 text-xs text-ink-soft" role="status">正在核对当前纸面</p> : null}
       {error ? <p className="mt-3 text-xs text-[var(--danger)]" role="alert">{error}</p> : null}
     </Dialog>

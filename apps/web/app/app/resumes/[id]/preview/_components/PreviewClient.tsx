@@ -110,7 +110,7 @@ export function PreviewClient() {
     };
   }, [id]);
 
-  const presentation = useMemo(() => {
+  const presentation = useMemo<ResumeAssetData["presentation"] | null>(() => {
     if (!resume) return null;
     const templateId = previewTemplateId ?? resume.presentation.templateId;
     const template = getTemplate(templateId);
@@ -118,8 +118,12 @@ export function PreviewClient() {
     const paper = template && !template.supportedPaper.includes(requestedPaper as "A4" | "Letter")
       ? template.supportedPaper[0]
       : requestedPaper;
-    return { ...resume.presentation, templateId, paper };
-  }, [resume, previewTemplateId, previewPaper]);
+    const savedAppearance = resume.presentation.appearance;
+    const appearance = densityMode === normalizeAppearance(savedAppearance).density
+      ? savedAppearance
+      : { ...savedAppearance, density: densityMode };
+    return { ...resume.presentation, templateId, paper, appearance };
+  }, [resume, previewTemplateId, previewPaper, densityMode]);
 
   const model = useMemo(
     () => (resume && presentation ? buildRenderModel(resume.content, presentation) : null),
@@ -293,143 +297,151 @@ export function PreviewClient() {
     );
   }
 
+  const temporarySettings = [
+    presentation.templateId !== resume.presentation.templateId ? `模板 ${template?.name ?? model.templateId}` : null,
+    presentation.paper !== resume.presentation.paper ? `纸张 ${presentation.paper}` : null,
+    densityMode !== normalizeAppearance(resume.presentation.appearance).density ? `密度 ${densityLabel(densityMode)}` : null,
+  ].filter(Boolean);
+
   return (
     <div className="resume-preview-shell flex flex-col">
       {/* 动态 @page：纸张跟随预览设置；打印内容只有简历正文 */}
       <style>{`@page { size: ${presentation.paper}; margin: 0; }`}</style>
 
-      <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-6 py-3">
-        <div className="flex items-center gap-3">
-          <Link href={`/app/resumes/${id}/edit`} className="jd-btn jd-btn--secondary px-2 py-1 text-xs">
+      <header className="resume-preview-header no-print border-b border-hairline">
+        <div className="resume-preview-heading">
+          <Link href={`/app/resumes/${id}/edit`} className="jd-btn jd-btn--secondary whitespace-nowrap px-2 py-1 text-xs">
             ← 返回编辑
           </Link>
-          <h1 className="font-display text-lg font-semibold tracking-tight">
+          <h1 className="min-w-0 flex-1 truncate font-display text-base font-semibold tracking-tight sm:text-lg" title={resume.name}>
             {resume.name} · 预览
           </h1>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <label className="flex items-center gap-1">
-            模板预览
-            <select
-              aria-label="模板预览"
-              className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
-              value={resolveTemplateId(presentation.templateId)}
-              onChange={(event) => setPreviewTemplateId(event.target.value)}
-            >
-              {TEMPLATES.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex items-center gap-1">
-            纸张
-            <select
-              className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
-              value={previewPaper ?? resume.presentation.paper}
-              onChange={(event) => setPreviewPaper(event.target.value as "A4" | "Letter")}
-            >
-              {(["A4", "Letter"] as const).map((paper) => (
-                <option
-                  key={paper}
-                  value={paper}
-                  disabled={template ? !template.supportedPaper.includes(paper) : false}
-                >
-                  {paper}
-                  {template && !template.supportedPaper.includes(paper) ? "（不支持）" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex items-center gap-1" title="密度只在模板安全范围内调整字号与页边距，不改动任何事实">
-            密度
-            <select
-              aria-label="密度"
-              className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
-              value={densityMode}
-              onChange={(event) => setDensityMode(event.target.value as DensityMode)}
-            >
-              <option value="auto">自动{layout ? `（当前：${densityLabel(layout.resolvedDensity)}）` : ""}</option>
-              <option value="relaxed">舒展</option>
-              <option value="standard">标准</option>
-              <option value="compact">紧凑</option>
-            </select>
-          </label>
-          <div role="group" aria-label="缩放" className="flex gap-1">
-            {(
-              [
-                ["fit", "适宽"],
-                ["actual", "实际大小"],
-                [0.75, "75%"],
-                [1.5, "150%"],
-              ] as [Zoom, string][]
-            ).map(([value, label]) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={zoom === value}
-                className={`rounded-[var(--radius-sm)] border px-2 py-1 ${
-                  zoom === value ? "border-accent font-semibold" : "border-hairline text-ink-soft"
-                }`}
-                onClick={() => setZoom(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <button type="button" className="jd-btn jd-btn--secondary" aria-pressed={pan.hand} onClick={() => pan.setHand(!pan.hand)}>手形平移</button>
-          <button type="button" className="jd-btn jd-btn--secondary" onClick={() => { pan.setHand(false); setZoom("fit"); scrollRef.current?.scrollTo({ top: 0, left: 0 }); }}>重置视图</button>
-          <button type="button" className="jd-btn jd-btn--secondary" aria-expanded={checksOpen} onClick={() => setChecksOpen(value => !value)}>版式检查</button>
-          <div className="flex items-center gap-1" aria-label="页面导航">
-            <button
-              type="button"
-              className="rounded-[var(--radius-sm)] border border-hairline px-2 py-1"
-              disabled={currentPage <= 1}
-              onClick={() => goToPage(currentPage - 1)}
-            >
-              上一页
-            </button>
-            <span className="tabular-nums" data-testid="page-indicator">
-              第 {currentPage} / {pageCount} 页
-            </span>
-            <button
-              type="button"
-              className="rounded-[var(--radius-sm)] border border-hairline px-2 py-1"
-              disabled={currentPage >= pageCount}
-              onClick={() => goToPage(currentPage + 1)}
-            >
-              下一页
-            </button>
-          </div>
           <button
             type="button"
-            className="jd-btn jd-btn--primary px-3 py-1.5"
+            className="jd-btn jd-btn--primary whitespace-nowrap px-3 py-1.5"
             onClick={openExport}
             disabled={issueSummary.hasBlocking || !paperReady}
             title={
               issueSummary.hasBlocking
                 ? `存在 ${issueSummary.blocking} 项阻断问题，请先在编辑器处理后再导出`
-                : "导出为 PDF（浏览器本地生成，文本可选择/可搜索）"
+                : "导出可选中文字的 PDF"
             }
           >
             导出 PDF
           </button>
-          {issueSummary.hasBlocking ? (
-            <span className="text-[var(--danger)]" role="status">
-              {issueSummary.blocking} 项阻断问题待处理，暂不可导出
-            </span>
-          ) : null}
         </div>
-      </div>
+        <div className="resume-preview-tools text-xs">
+          <div className="resume-preview-settings" role="group" aria-label="纸面设置">
+            <label>
+              模板预览
+              <select
+                aria-label="模板预览"
+                className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
+                value={resolveTemplateId(presentation.templateId)}
+                onChange={(event) => setPreviewTemplateId(event.target.value)}
+              >
+                {TEMPLATES.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              纸张
+              <select
+                className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
+                value={previewPaper ?? resume.presentation.paper}
+                onChange={(event) => setPreviewPaper(event.target.value as "A4" | "Letter")}
+              >
+                {(["A4", "Letter"] as const).map((paper) => (
+                  <option
+                    key={paper}
+                    value={paper}
+                    disabled={template ? !template.supportedPaper.includes(paper) : false}
+                  >
+                    {paper}
+                    {template && !template.supportedPaper.includes(paper) ? "（不支持）" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label title="密度只在模板安全范围内调整字号与页边距">
+              密度
+              <select
+                aria-label="密度"
+                className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
+                value={densityMode}
+                onChange={(event) => setDensityMode(event.target.value as DensityMode)}
+              >
+                <option value="auto">自动{currentLayout ? `（当前：${densityLabel(currentLayout.resolvedDensity)}）` : ""}</option>
+                <option value="relaxed">舒展</option>
+                <option value="standard">标准</option>
+                <option value="compact">紧凑</option>
+              </select>
+            </label>
+          </div>
+          <div className="resume-preview-observation" role="group" aria-label="观察纸面">
+            <div role="group" aria-label="缩放" className="flex gap-1">
+              {(
+                [
+                  ["fit", "适宽"],
+                  ["actual", "实际大小"],
+                  [0.75, "75%"],
+                  [1.5, "150%"],
+                ] as [Zoom, string][]
+              ).map(([value, label]) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={zoom === value}
+                  className={`rounded-[var(--radius-sm)] border px-2 py-1 ${
+                    zoom === value ? "border-accent font-semibold" : "border-hairline text-ink-soft"
+                  }`}
+                  onClick={() => setZoom(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button type="button" className="jd-btn jd-btn--secondary" aria-pressed={pan.hand} onClick={() => pan.setHand(!pan.hand)}>手形平移</button>
+            <button type="button" className="jd-btn jd-btn--secondary" onClick={() => { pan.setHand(false); setZoom("fit"); scrollRef.current?.scrollTo({ top: 0, left: 0 }); }}>重置视图</button>
+          </div>
+          <div className="resume-preview-paging">
+            <div className="flex items-center gap-1" role="group" aria-label="页面导航">
+              <button
+                type="button"
+                className="rounded-[var(--radius-sm)] border border-hairline px-2 py-1"
+                disabled={currentPage <= 1}
+                onClick={() => goToPage(currentPage - 1)}
+              >
+                上一页
+              </button>
+              <span className="tabular-nums" data-testid="page-indicator">
+                第 {currentPage} / {pageCount} 页
+              </span>
+              <button
+                type="button"
+                className="rounded-[var(--radius-sm)] border border-hairline px-2 py-1"
+                disabled={currentPage >= pageCount}
+                onClick={() => goToPage(currentPage + 1)}
+              >
+                下一页
+              </button>
+            </div>
+            <button type="button" className="jd-btn jd-btn--secondary" aria-expanded={checksOpen} onClick={() => setChecksOpen(value => !value)}>版式检查</button>
+          </div>
+        </div>
+        {issueSummary.hasBlocking ? (
+          <p className="text-xs text-[var(--danger)]" role="status">
+            {issueSummary.blocking} 项阻断问题待处理，暂不可导出
+          </p>
+        ) : null}
+      </header>
 
-      {(previewTemplateId !== null && previewTemplateId !== resume.presentation.templateId) ||
-      previewPaper !== null ||
-      densityMode !== normalizeAppearance(resume.presentation.appearance).density ? (
+      {temporarySettings.length ? (
         <p className="no-print border-b border-hairline bg-surface px-6 py-2 text-xs text-ink-soft">
-          正在临时预览{previewTemplateId !== null ? "其他模板" : ""}
-          {previewPaper !== null ? "其他纸张" : ""}
-          {densityMode !== "auto" ? "手动密度" : ""}，正文未被修改；要保存模板/纸张请回到编辑器切换。
+          临时预览 · {temporarySettings.join(" · ")}。要应用这些样式，请返回编辑器。
         </p>
       ) : null}
       {requestedPaperUnsupported && template ? (
@@ -438,9 +450,10 @@ export function PreviewClient() {
         </p>
       ) : null}
       {template ? (
-        <p className="no-print border-b border-hairline px-6 py-2 text-xs text-ink-soft" data-testid="template-meta">
-          {templateMetaLine(template)} — {template.fitNote}
-        </p>
+        <details className="resume-preview-template-details no-print border-b border-hairline py-1.5 text-xs text-ink-soft">
+          <summary className="cursor-pointer">版式说明</summary>
+          <p className="mt-1 mb-0.5" data-testid="template-meta">{templateMetaLine(template)} — {template.fitNote}</p>
+        </details>
       ) : null}
       {templateNotice ? (
         <p className="no-print border-b border-hairline px-6 py-2 text-xs text-[var(--warning)]" role="status">
@@ -508,6 +521,7 @@ export function PreviewClient() {
         pending={exporting}
         error={exportError ?? currentLayout?.error ?? null}
         fileName={fileName}
+        paper={paperReady && currentLayout ? { template: template?.name ?? model.templateId, size: model.paper, pages: currentLayout.pageCount } : undefined}
         warnings={allIssues.filter(issue => issue.severity !== "blocking")}
         onFileName={setFileName}
         onConfirm={() => void runExport()}
@@ -517,6 +531,7 @@ export function PreviewClient() {
   );
 }
 
-function densityLabel(density: "relaxed" | "standard" | "compact"): string {
+function densityLabel(density: DensityMode): string {
+  if (density === "auto") return "自动";
   return density === "relaxed" ? "舒展" : density === "compact" ? "紧凑" : "标准";
 }

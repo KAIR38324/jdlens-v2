@@ -72,6 +72,8 @@ export function EditorWorkbench({
   asset,
   draft,
   saveState,
+  previewAfterSave = false,
+  onPreviewNavigate,
   actions,
   getCommandState,
   onRetrySave,
@@ -92,6 +94,8 @@ export function EditorWorkbench({
   asset?: ResumeAsset;
   draft: ResumeAssetData;
   saveState: SaveState;
+  previewAfterSave?: boolean;
+  onPreviewNavigate?: (event: { preventDefault: () => void }) => void;
   actions: EditorActions;
   getCommandState: SectionPanelsRS2Props["getCommandState"];
   onRetrySave: () => void;
@@ -576,7 +580,7 @@ export function EditorWorkbench({
           <div className="min-w-0"><AssetIdentity asset={asset} /><ResumeNameInput className="rs2-resume-name" value={draft.name} onEdit={actions.editField} onCommit={actions.commitField} /></div>
           <div className="rs2-document-state" role="group" aria-label="简历状态">
             <span role="status" aria-label="本地保存状态" className={`rs2-save-state rs2-save-state--${saveState}`}>
-              {saveState === "saving" ? "保存中" : saveState === "failed" ? "保存失败，草稿仍在" : "已保存"}
+              {previewAfterSave ? "保存后打开预览…" : saveState === "saving" ? "保存中" : saveState === "failed" ? "保存失败，草稿仍在" : "已保存"}
             </span>
             <span role="status" aria-label="纸面状态" className="rs2-paper-state" data-state={paperState}>{paperStatusLabel}</span>
           </div>
@@ -676,7 +680,12 @@ export function EditorWorkbench({
               <span aria-label="观察缩放">{Math.round(scale * 100)}%</span>
               <button type="button" className="rs2-zoom-extra" aria-pressed={pan.hand} onClick={() => pan.setHand(!pan.hand)} title="默认可选择正文；手形模式拖动纸张视口，Escape 返回文字选择">手形平移</button>
               <button type="button" className="rs2-zoom-extra" onClick={() => { pan.setHand(false); setObservationZoom("fit"); previewScrollRef.current?.scrollTo({ left: 0, top: 0 }); }}>重置视图</button>
-              {!dock ? <Link className="rs2-standalone-preview" href={`/app/resumes/${id}/preview`}>独立预览</Link> : null}
+              {!dock ? (
+                <Link className="rs2-standalone-preview" href={`/app/resumes/${id}/preview`}
+                  data-saved-draft-preview={onPreviewNavigate ? "" : undefined} onNavigate={onPreviewNavigate}>
+                  独立预览
+                </Link>
+              ) : null}
             </div>
           </div>
           <div
@@ -751,6 +760,7 @@ export function EditorWorkbench({
         pending={pdf.pending !== null}
         error={pdf.error?.operation === "download" ? pdf.error.message : paperError ?? (issueSummary.hasBlocking ? "当前纸面有阻断问题，请在校样中处理后再导出。" : null)}
         fileName={pdf.fileName}
+        paper={pdf.ready && currentLayout ? { template: template?.name ?? model.templateId, size: model.paper, pages: currentLayout.pageCount } : undefined}
         warnings={allIssues.filter(issue => issue.severity !== "blocking")}
         onFileName={pdf.setFileName}
         onConfirm={() => void pdf.run("download")}

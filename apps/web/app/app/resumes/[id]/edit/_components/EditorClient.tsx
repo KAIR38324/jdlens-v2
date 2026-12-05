@@ -68,6 +68,7 @@ function withSavedRevision<T extends ResumeAssetData>(draft: T, entity: ResumeAs
 export function EditorClient() {
   const params = useParams<{ id: string }>();
   const id = params.id;
+  const previewPath = `/app/resumes/${id}/preview`;
   const router = useRouter();
   const toast = useToast();
   const gatewayRef = useRef(getBusinessGateway());
@@ -77,6 +78,7 @@ export function EditorClient() {
   const [saved, setSaved] = useState<ResumeAssetData | null>(null);
   const [draft, setDraft] = useState<ResumeAssetData | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("saved");
+  const [previewAfterSave, setPreviewAfterSave] = useState(false);
   const [conflict, setConflict] = useState<SaveConflict | null>(null);
   const [resolvingConflict, setResolvingConflict] = useState<"copy" | "reload" | null>(null);
   const [writingTarget, setWritingTarget] = useState<WritingTarget | null>(null);
@@ -123,6 +125,7 @@ export function EditorClient() {
     conflictPausedRef.current = false;
     conflictResolutionRef.current = null;
     setResolvingConflict(null);
+    setPreviewAfterSave(false);
     stackRef.current.clear();
     setConflict(null);
     setHistoryOpen(false);
@@ -214,6 +217,30 @@ export function EditorClient() {
     return () => clearTimeout(timer);
   }, [draft, saved, save, conflict]);
 
+  useEffect(() => {
+    if (!previewAfterSave) return;
+    if (conflict || saveState === "failed") {
+      setPreviewAfterSave(false);
+      return;
+    }
+    if (!draft || !saved || savingRef.current) return;
+    if (draft === saved) {
+      setPreviewAfterSave(false);
+      router.push(previewPath);
+    } else {
+      void save(draft);
+    }
+  }, [previewAfterSave, draft, saved, conflict, saveState, router, previewPath, save]);
+
+  const preparePreviewNavigation = (event: { preventDefault: () => void }) => {
+    const current = draftRef.current;
+    if (current === saved && !savingRef.current && !conflict) return;
+    event.preventDefault();
+    if (!current || conflictPausedRef.current) return;
+    setPreviewAfterSave(true);
+    if (!savingRef.current) void save(current);
+  };
+
   // Flush on hide/leave (best effort)
   useEffect(() => {
     const flush = () => {
@@ -255,11 +282,14 @@ export function EditorClient() {
       const destination = new URL(link.href);
       if (destination.origin !== window.location.origin) return;
       if (destination.pathname === window.location.pathname && destination.search === window.location.search) return;
+      // This link's onNavigate waits for the current editor draft to be saved.
+      if (destination.pathname === previewPath && link.hasAttribute("data-saved-draft-preview")) return;
       if (!window.confirm("尚有未保存的修改。确定离开编辑器吗？")) {
         event.preventDefault();
         event.stopImmediatePropagation();
         return;
       }
+      setPreviewAfterSave(false);
       // A plain anchor may trigger beforeunload in the same click task. A Next
       // transition does not; reset the bypass before any later navigation.
       confirmedLinkRef.current = true;
@@ -269,7 +299,7 @@ export function EditorClient() {
     };
     document.addEventListener("click", confirmLinkLeave, true);
     return () => document.removeEventListener("click", confirmLinkLeave, true);
-  }, [save]);
+  }, [save, previewPath]);
 
   const runCommand = useCallback((command: EditorCommand<ResumeAssetData>) => {
     setDraft((prev) => (prev ? stackRef.current.execute(prev, command) : prev));
@@ -479,7 +509,7 @@ export function EditorClient() {
             aria-live="polite"
             className={`text-xs ${saveState === "failed" ? "text-[var(--danger)]" : "text-ink-soft"}`}
           >
-            {SAVE_LABEL[saveState]}
+            {previewAfterSave ? "保存后打开预览…" : SAVE_LABEL[saveState]}
             {saveState === "failed" ? "（内容未丢失，可重试）" : ""}
           </span>
           {saveState === "failed" ? (
@@ -562,7 +592,9 @@ export function EditorClient() {
             </select>
           </span>
           <Link
-            href={`/app/resumes/${id}/preview`}
+            href={previewPath}
+            data-saved-draft-preview=""
+            onNavigate={preparePreviewNavigation}
             className="jd-btn jd-btn--primary px-3 py-1.5 text-xs"
           >
             预览与导出
@@ -650,6 +682,8 @@ export function EditorClient() {
         asset={assetRef.current ?? undefined}
         draft={draft}
         saveState={saveState === "saved" && draft !== saved ? "saving" : saveState}
+        previewAfterSave={previewAfterSave}
+        onPreviewNavigate={preparePreviewNavigation}
         actions={actions}
         getCommandState={getCommandState}
         onRetrySave={() => {

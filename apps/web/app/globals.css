@@ -364,7 +364,7 @@ button.rs2-writing-keyword:hover { border-color: #b4c8f4; }
 .rs2-preview-controls .rs2-mobile-design { display: none; }
 .rs2-standalone-preview { padding: 4px 6px; font-size: 11px; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {
-  .rs2-preview-stage[data-hand="false"] .pp-sheets :is([data-paper-entry]:hover, [data-paper-section]:not(:has([data-paper-entry])):hover):not([data-paper-current]) {
+  .rs2-workspace .rs2-preview-stage[data-hand="false"] .pp-sheets :is([data-paper-entry]:hover, [data-paper-section]:not(:has([data-paper-entry])):hover):not([data-paper-current]) {
     outline: 1px dashed #2f5fd0;
     outline-offset: 3px;
   }
@@ -472,11 +472,33 @@ button.rs2-writing-keyword:hover { border-color: #b4c8f4; }
 /* Heading contrast follows the template surface, not the semantic aside tag. */
 .resume-appearance[data-accent-color] article [data-resume-surface="dark"] :is(h1, h2) { color: #f2f3f5 !important; border-color: #aab0ba !important; }
 @media print { .rs2-workbench-body { display: block; } .rs2-style-inspector, .rs2-separator { display: none; } }
-.resume-preview-shell { height: calc(100dvh - var(--mobile-nav-height, 48px)); min-height: 0; min-width: 0; }
+.resume-preview-shell { height: calc(100dvh - 2.5rem - var(--mobile-nav-height, 48px)); min-height: 0; min-width: 0; }
 .resume-preview-shell > .no-print { flex-shrink: 0; }
+.resume-preview-header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-block: 10px; }
+.resume-preview-header, .resume-preview-template-details { padding-inline: 24px; }
+.resume-preview-heading, .resume-preview-tools, .resume-preview-settings,
+.resume-preview-observation, .resume-preview-paging { display: flex; align-items: center; gap: 8px; }
+.resume-preview-heading > .jd-btn { flex: none; }
+.resume-preview-tools { flex-wrap: wrap; column-gap: 14px; }
+.resume-preview-settings label { display: flex; align-items: center; gap: 4px; }
+.resume-preview-observation, .resume-preview-paging { gap: 4px; }
+.resume-preview-tools button { min-height: 34px; padding: 4px 8px; font-size: inherit; white-space: nowrap; }
 .resume-preview-body { position: relative; display: grid; flex: 1; min-height: 0; min-width: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 .resume-preview-scroll { min-width: 0; }
 .resume-preview-checks { min-height: 0; overflow: auto; background: #f8fafc; overscroll-behavior: contain; }
 @media (min-width: 768px) { .resume-preview-shell { height: 100dvh; } .resume-preview-body[data-checks-open="true"] { grid-template-columns: minmax(0, 1fr) 280px; } }
-@media (max-width: 767px) { .resume-preview-checks { position: absolute; inset: 0 0 0 auto; width: min(280px, 90%); z-index: 10; box-shadow: -8px 0 24px rgb(25 28 33 / .16); } }
+@media (max-width: 767px) {
+  .resume-preview-header { gap: 6px; padding-block: 6px; }
+  .resume-preview-header, .resume-preview-template-details { padding-inline: 12px; }
+  .resume-preview-heading > .jd-btn { min-height: 38px; }
+  .resume-preview-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .resume-preview-settings { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(3.75rem, .55fr) minmax(0, 1fr); }
+  .resume-preview-settings label { display: grid; gap: 2px; min-width: 0; }
+  .resume-preview-settings select { min-width: 0; min-height: 34px; width: 100%; }
+  .resume-preview-observation { flex-wrap: wrap; }
+  .resume-preview-tools button { padding-inline: 6px; }
+  .resume-preview-paging { justify-content: space-between; }
+  .resume-preview-scroll .rs2-paper-canvas { padding-block: 12px; }
+  .resume-preview-checks { position: absolute; inset: 0 0 0 auto; width: min(280px, 90%); z-index: 10; box-shadow: -8px 0 24px rgb(25 28 33 / .16); }
+}
 @media print { .resume-preview-shell { display: block; height: auto; } .resume-preview-body { display: block; } .resume-preview-scroll { overflow: visible; } .resume-preview-scroll .rs2-paper-canvas { padding: 0; min-height: 0; } }
