@@ -186,6 +186,10 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 **2.3 投递快照事务已隔离联验。** 已保存的 2.1 记录保持原格式，含新版稿件的记录按 2.3 保存。删除时保留当时的已存快照，仅为缺少快照的历史引用补录删除前原稿。活稿和来源母版都移除后，整库仍能恢复投递历史。关联错稿、删除依赖变化、事务中断以及两份重算校验值的错误包均有独立失败路径。8 项复验的两次明细哈希一致，正式接入待产品裁决及精确 CCR 批准。 [隔离数据验证](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-application-snapshot/2026-12-06/application-candidate-verification.json>)
 
+**版本历史可在跨窗口变更后继续同一份对照。** `11883c8` 修复了载入最新稿后退回列表的流程。另一窗口保存后，旧确认仍由事务拦截。一次点按载入最新稿并保留已选历史，用户再次确认才会恢复。恢复前版本保存另一窗口的最新正文，回到编辑器可直接继续编辑。390 px 触控验证所选历史被删除时回到版本列表并恢复焦点。四个生产构建浏览器场景通过，三份实际 A4、Letter PDF 共七页，整仓门禁通过。 [界面与复验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-history-resume-after-restore/2026-12-06/README.md>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-history-resume-after-restore/2026-12-06/root-check.log>)
+
+**2.3 联合候选完成原生库切换及回退演练。** 在主线 2.2 Web 界面与隔离候选目标之间演练。复制 15 个表后，另一窗口修改正文并新增历史会使切换作废。再次导出后，清空原库和写指针之后的异常触发整笔回滚。重试成功后，旧界面可从核验的 2.2 整库恢复并继续编辑。独立 2.3 目标的逐条显隐、手工分页、局部格式及四条历史保持原值。该证据面向一份虚构母版，正式切换和精确契约待裁决。 [原生事务演练](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-history-resume-after-restore/2026-12-06/joint-cutover-native.json>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据

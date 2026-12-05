@@ -50,6 +50,8 @@ F05 明确要求条目可隐藏并可恢复。建议先批准逐条显隐，采�
 
 投递快照的隔离复验覆盖同时保存旧 2.1 及新 2.3 快照、原稿修改、图删除失败回退及整库恢复。删除源简历后可在投递记录中继续读取已保存的快照。当前 2.1 投递详情已接入纸面和 PDF，2.3 投递持久化待正式契约批准。 [投递稿复验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-application-snapshot/2026-12-06/README.md>)
 
+原生 IndexedDB 隔离演练用同一份虚构母版验证三个新版版式属性同时启用时的切换与回退。另一窗口在复制后保存会作废切换。清空原库和写入指针后的故障可整体回退。核验并恢复 2.2 整库后可继续在旧版编辑，2.3 的原稿、分页点、格式和历史仍留在候选资料库。 [原生切换复验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-history-resume-after-restore/2026-12-06/README.md>)
+
 ## 只读投递分享（待 Major 决策）
 
 建议从当前简历生成一份固定的投递稿。分享者先看纸面，逐项选择邮箱、电话及作品链接，再确认发出。默认省略独立的联系方式字段，确认信息显示有效期、口令要求和拟发内容。自由正文中写入的内容由分享者在预览里核对。收件人无需账号即可预览纸面、阅读文字和下载 PDF。编辑后可另发新版，已有链接对应各自确认的版本。 [Reactive Resume 分享行为参考](https://docs.rxresu.me/guides/sharing-your-resume-publicly)
