@@ -6,7 +6,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { summarizeLayoutIssues } from "@jdlens/domain";
-import { loadResumeAsset, recordResumeAssetExport, sameResumePreviewSource, type ResumeAsset, type ResumeAssetData } from "../../../_lib/resume-asset";
+import { affectsResumeAsset, loadResumeAsset, recordResumeAssetExport, sameResumePreviewSource, type ResumeAsset, type ResumeAssetData } from "../../../_lib/resume-asset";
 import { contentProofIssues, paginatedProofIssues, proofEditorHref, proofPaperTarget, proofRecheckInHistory, readProofRecheck, rememberProofRecheck, repairForIssue, type ProofIssue, type ProofPreviewOverrides } from "../../../_lib/proof-issues";
 import { getBusinessGateway } from "../../../../_lib/runtime";
 import {
@@ -168,10 +168,7 @@ export function PreviewClient() {
   useEffect(() => {
     const off = gatewayRef.current.subscribeBroadcast(message => {
       const asset = assetRef.current;
-      if (!asset) return;
-      if ((message.kind === "data-cleared" && message.scope === "business") ||
-          ((message.kind === "entity-revision" || message.kind === "entity-removed") &&
-            message.entityId === asset.entity.meta.id && message.collection === asset.collection)) {
+      if (asset && affectsResumeAsset(message, asset)) {
         void confirmPreviewSource(asset).catch(() => {});
       }
     });

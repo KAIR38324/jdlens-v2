@@ -12,6 +12,8 @@ export function ProofInspector({
   pdfError,
   layoutReady,
   layoutError,
+  pdfReady,
+  sourceChanged,
   paperExpanded,
   onReadPdf,
   onLocate,
@@ -27,6 +29,8 @@ export function ProofInspector({
   pdfError: string | null;
   layoutReady: boolean;
   layoutError: string | null;
+  pdfReady: boolean;
+  sourceChanged: boolean;
   paperExpanded: boolean;
   onReadPdf: () => void;
   onLocate: (issue: ProofIssue) => void;
@@ -79,7 +83,7 @@ export function ProofInspector({
       <header>
         <div>
           <h2>导出校样</h2>
-          <p>{layoutError ? "纸面渲染失败" : !layoutReady ? "正在准备当前纸面" : issues.length ? `${blocking.length} 项阻断 · ${warnings.length} 项提示` : "未发现版式问题"}</p>
+          <p>{sourceChanged ? "校样已过期" : layoutError ? "纸面渲染失败" : !layoutReady ? "正在准备当前纸面" : issues.length ? `${blocking.length} 项阻断 · ${warnings.length} 项提示` : "未发现版式问题"}</p>
         </div>
         <button ref={closeButton} type="button" onClick={onClose} aria-label="关闭导出校样">关闭</button>
       </header>
@@ -100,7 +104,7 @@ export function ProofInspector({
             ))}
           </ul>
         ) : null}
-        <PdfProofText pages={pages} ready={layoutReady && blocking.length === 0} pending={pdfPending} error={pdfError} onRead={onReadPdf}
+        <PdfProofText pages={pages} ready={pdfReady} pending={pdfPending} error={pdfError} onRead={onReadPdf}
           onLocatePage={(page, trigger) => {
             returnToText.current = { trigger, top: textPane.current?.scrollTop ?? 0 };
             onLocatePage(page);

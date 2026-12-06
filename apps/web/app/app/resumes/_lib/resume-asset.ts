@@ -1,7 +1,7 @@
 import { validateVersionedSchema } from "@jdlens/contract-client";
 import type { CustomResume, Resume, ResumeVariant } from "@jdlens/contract-client/generated/current";
 import { canonicalStringify, computeCompleteness } from "@jdlens/domain";
-import type { BusinessGateway, CreateResult, UpdateResult } from "@jdlens/local-data";
+import type { BusinessGateway, CreateResult, LocalDataBroadcastMessage, UpdateResult } from "@jdlens/local-data";
 
 /** Asset identity comes from the collection read, never from a shared parent FK. */
 export type ResumeAsset =
@@ -91,6 +91,12 @@ function previewSource(asset: ResumeAsset) {
 /** Export bookkeeping can change the revision. A restore can keep it with different paper content. */
 export function sameResumePreviewSource(left: ResumeAsset, right: ResumeAsset): boolean {
   return canonicalStringify(previewSource(left)) === canonicalStringify(previewSource(right));
+}
+
+export function affectsResumeAsset(message: LocalDataBroadcastMessage, asset: ResumeAsset): boolean {
+  return (message.kind === "data-cleared" && message.scope === "business") ||
+    ((message.kind === "entity-revision" || message.kind === "entity-removed") &&
+      message.entityId === asset.entity.meta.id && message.collection === asset.collection);
 }
 
 /** Record the download only while the saved paper source still matches the exported snapshot. */

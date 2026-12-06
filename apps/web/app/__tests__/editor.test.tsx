@@ -70,6 +70,7 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("../app/_lib/runtime", () => {
   const gateway = {
+    subscribeBroadcast: () => () => {},
     get: async (_collection: string, id: string) => stubs.resumes.get(id),
     update: async (_collection: string, entity: Resume, base: number | Resume) => {
       if (stubs.failNextSave) {

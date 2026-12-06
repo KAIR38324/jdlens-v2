@@ -2,7 +2,7 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import type { Resume } from "@jdlens/contract-client/generated/current";
 import { mixedMaster } from "./resume-assembly-fixtures";
-import { artifact, holdResumeWrites, pdfText, rows, seedMaster } from "./resume-assembly-helper";
+import { artifact, exportPdf, holdResumeWrites, pdfText, rows, seedMaster } from "./resume-assembly-helper";
 
 test.use({ serviceWorkers: "block" });
 
@@ -29,6 +29,114 @@ async function downloadPaper(page: Page, info: TestInfo, name: string, expectedP
   await expect(dialog).toBeHidden();
   return readFile(path);
 }
+
+const proofPanel = (page: Page) => page.getByRole("complementary", { name: "导出校样", exact: true });
+const proofText = (page: Page) => proofPanel(page).getByRole("region", { name: "已生成的 PDF 文字", exact: true });
+const sourceNotice = (page: Page) => page.getByRole("group", { name: "稿件更新", exact: true });
+
+test("an already open workbench withdraws its PDF after another tab saves a hidden summary", async ({ page, context }, info) => {
+  const asset = mixedMaster(true);
+  asset.presentation.paper = "Letter";
+  asset.content.basics.summary = "WITHDRAWNFROMWORKBENCH 已撤回的虚构总结";
+  await seedMaster(page, asset);
+  const editor = `/app/resumes/${asset.meta.id}/edit`;
+  await page.goto(editor);
+  await page.getByRole("button", { name: "打开导出校样", exact: true }).click();
+  await proofPanel(page).getByRole("button", { name: "读取 PDF 文字", exact: true }).click();
+  await expect(proofText(page)).toContainText("WITHDRAWNFROMWORKBENCH");
+  await page.getByRole("button", { name: "导出 PDF", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "导出 PDF", exact: true })).toBeVisible();
+  const downloads: string[] = [];
+  page.on("download", file => downloads.push(file.suggestedFilename()));
+
+  const writer = await context.newPage();
+  await writer.goto(editor);
+  const latestName = "乔乔 WORKBENCH UPDATED";
+  await writer.getByRole("textbox", { name: "姓名", exact: true }).fill(latestName);
+  await writer.getByRole("button", { name: "隐藏「个人总结」模块", exact: true }).click();
+  await expect.poll(async () => (await rows<Resume>(writer, "resumes"))[0]).toMatchObject({
+    content: { basics: { fullName: latestName } }, presentation: { hiddenSections: expect.arrayContaining(["summary"]) },
+  });
+  // The storage event reaches the workbench even before switching focus back to it.
+  const notice = sourceNotice(page);
+  await expect(notice).toBeVisible();
+  await expect(page.getByRole("status", { name: "纸面状态" })).toHaveText("纸面待更新");
+  await expect(page.getByRole("dialog", { name: "导出 PDF", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "导出 PDF", exact: true })).toBeDisabled();
+  await expect(proofText(page)).toHaveCount(0);
+  expect(downloads).toHaveLength(0);
+  await page.bringToFront();
+  await notice.getByRole("button", { name: "载入最新稿", exact: true }).click();
+  await expect(notice).toHaveCount(0);
+  await expect(page.getByRole("status", { name: "纸面状态" })).toHaveText("纸面已更新");
+  await expect(page.getByRole("button", { name: "打开导出校样", exact: true })).toBeFocused();
+  await proofPanel(page).getByRole("button", { name: "读取 PDF 文字", exact: true }).click();
+  await expect(proofText(page)).toContainText("WORKBENCH");
+  await expect(proofText(page)).not.toContainText("WITHDRAWNFROMWORKBENCH");
+  const inspected = (await proofText(page).locator("pre").allTextContents()).join("\n");
+  const pdf = await exportPdf(page, info, "workbench-latest-letter");
+  expect(pdfText(pdf)).toBe(inspected);
+  expect(downloads).toHaveLength(1);
+});
+
+test("a same-revision restore during workbench PDF capture preserves the subsequent local draft as a copy", async ({ page, context }, info) => {
+  const original = mixedMaster(true);
+  original.content.basics.summary = "WORKBENCH ORIGINAL 已撤回的虚构总结";
+  await seedMaster(page, original);
+  await page.goto(`/app/resumes/${original.meta.id}/edit`);
+  await page.getByRole("button", { name: "打开导出校样", exact: true }).click();
+  const read = proofPanel(page).getByRole("button", { name: "读取 PDF 文字", exact: true });
+  const other = await context.newPage();
+  await other.goto("/app/resumes");
+  await page.bringToFront();
+  let fetched!: () => void;
+  let release!: () => void;
+  const fetching = new Promise<void>(resolve => { fetched = resolve; });
+  const hold = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/fonts/pdf/metrics.json", async route => {
+    fetched();
+    await hold;
+    await route.continue();
+  });
+  const restored = structuredClone(original);
+  restored.content.basics.fullName = "乔乔 RESTORE WINNER";
+  restored.presentation.paper = "Letter";
+  restored.presentation.templateId = "arch-blueprint";
+  restored.presentation.hiddenSections.push("summary");
+  try {
+    await read.click();
+    await fetching;
+    // Change the saved paper without a revision bump or a browser notification.
+    await seedMaster(other, restored);
+    await expect(sourceNotice(page)).toHaveCount(0);
+  } finally {
+    release();
+  }
+  await expect(sourceNotice(page)).toBeVisible({ timeout: 20_000 });
+  await expect(read).toBeDisabled();
+  await expect(proofText(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "关闭导出校样", exact: true }).click();
+
+  const formName = page.getByRole("textbox", { name: "姓名", exact: true });
+  const local = "乔乔 LOCAL DRAFT";
+  await formName.fill(local);
+  const conflict = page.getByRole("dialog", { name: "保存冲突", exact: true });
+  await conflict.getByRole("button", { name: "查看差异", exact: true }).click();
+  await expect(conflict.getByRole("region", { name: "我的草稿", exact: true })).toContainText("LOCAL DRAFT");
+  await expect(conflict.getByRole("region", { name: "存储版本", exact: true })).toContainText("RESTORE WINNER");
+  await conflict.getByRole("button", { name: "保留我的副本并载入存储版本", exact: true }).click();
+  await expect(formName).toHaveValue(restored.content.basics.fullName);
+  const entries = await rows<Resume>(other, "resumes");
+  expect(entries).toHaveLength(2);
+  expect(entries.find(row => row.meta.id !== original.meta.id)?.content.basics.fullName).toBe(local);
+  expect(entries.find(row => row.meta.id === original.meta.id)).toMatchObject({ ...restored });
+  await expect(sourceNotice(page)).toHaveCount(0);
+  const pdf = await downloadPaper(page, info, "workbench-restore-winner", "架构图谱 · Letter");
+  const text = pdfText(pdf);
+  expect(text).toContain("RESTORE WINNER");
+  expect(text).not.toContain("WORKBENCH ORIGINAL");
+  expect(text).not.toContain("LOCAL DRAFT");
+});
 
 test("independent preview waits for the latest draft before downloading the chosen paper", async ({ page }, info) => {
   await page.setViewportSize({ width: 1440, height: 900 });

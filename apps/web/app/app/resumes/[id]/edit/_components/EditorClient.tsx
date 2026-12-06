@@ -5,7 +5,7 @@ import { PageSkeleton } from "../../../../_components/PageSkeleton";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { appendResumeExportRecord, loadResumeAsset, saveResumeAsset, createResumeAssetCopy, type ResumeAsset, type ResumeAssetData } from "../../../_lib/resume-asset";
+import { affectsResumeAsset, appendResumeExportRecord, loadResumeAsset, saveResumeAsset, createResumeAssetCopy, sameResumePreviewSource, type ResumeAsset, type ResumeAssetData } from "../../../_lib/resume-asset";
 import {
   CommandStack,
   canonicalStringify,
@@ -78,6 +78,7 @@ export function EditorClient() {
   const [saved, setSaved] = useState<ResumeAssetData | null>(null);
   const [draft, setDraft] = useState<ResumeAssetData | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("saved");
+  const [sourceState, setSourceState] = useState<"current" | "changed" | "loading" | "error">("current");
   const [previewAfterSave, setPreviewAfterSave] = useState<string | null>(null);
   const [conflict, setConflict] = useState<SaveConflict | null>(null);
   const [resolvingConflict, setResolvingConflict] = useState<"copy" | "reload" | null>(null);
@@ -105,6 +106,36 @@ export function EditorClient() {
 
   const rerender = useCallback(() => forceRender((n) => n + 1), []);
 
+  const applySavedAsset = useCallback((asset: ResumeAsset) => {
+    assetRef.current = asset;
+    draftRef.current = asset.entity;
+    dirtyRef.current = false;
+    conflictPausedRef.current = false;
+    stackRef.current.clear();
+    setConflict(null);
+    setSourceState("current");
+    setWritingJobId(asset.kind === "variant" ? asset.entity.targetJdId : "");
+    setSaved(asset.entity);
+    setDraft(asset.entity);
+    setSaveState("saved");
+  }, []);
+
+  const pauseForConflict = useCallback((asset: ResumeAsset, stored: ResumeAsset | null) => {
+    const base = asset.entity.meta;
+    const latest = stored?.entity.meta ?? base;
+    conflictPausedRef.current = true;
+    setWritingTarget(null);
+    setConflict({
+      conflict: {
+        entityType: asset.collection, entityId: base.id, expectedRevision: base.revision, actualRevision: latest.revision,
+        incomingUpdatedAt: base.updatedAt, localUpdatedAt: latest.updatedAt, resolution: "pending",
+      },
+      stored: stored ?? asset,
+      ...(stored ? {} : { unavailable: true, notice: "存储版本已被移除。你可以另存草稿，继续编辑副本。" }),
+    });
+    setSaveState("failed");
+  }, []);
+
   // 编辑器右栏适宽缩放：缩放只改观察尺寸，不改排版与导出。
   useEffect(() => {
     const stage = previewStageRef.current;
@@ -126,6 +157,7 @@ export function EditorClient() {
     conflictResolutionRef.current = null;
     setResolvingConflict(null);
     setPreviewAfterSave(null);
+    setSourceState("current");
     stackRef.current.clear();
     setConflict(null);
     setHistoryOpen(false);
@@ -141,10 +173,7 @@ export function EditorClient() {
           setLoadState("not-found");
           return;
         }
-        assetRef.current = entity;
-        setWritingJobId(entity.kind === "variant" ? entity.entity.targetJdId : "");
-        setSaved(entity.entity);
-        setDraft(entity.entity);
+        applySavedAsset(entity);
         setLoadState("ready");
       })
       .catch(() => {
@@ -152,8 +181,66 @@ export function EditorClient() {
       });
     return () => {
       cancelled = true;
+      assetRef.current = null;
     };
+  }, [applySavedAsset, gateway, id]);
+
+  const confirmPaperSource = useCallback(async () => {
+    while (assetRef.current?.entity.meta.id === id && !conflictPausedRef.current) {
+      const base = assetRef.current;
+      const stored = await loadResumeAsset(gateway, id).catch(() => {
+        throw new Error("无法核对本地稿件，请重试。");
+      });
+      // Our own autosave can advance the loaded base during the IndexedDB read.
+      if (assetRef.current !== base) continue;
+      if (conflictPausedRef.current) return false;
+      if (stored && sameResumePreviewSource(base, stored)) return true;
+      setSourceState(current => current === "current" ? "changed" : current);
+      return false;
+    }
+    return false;
   }, [gateway, id]);
+
+  useEffect(() => {
+    const recheck = () => { void confirmPaperSource().catch(() => {}); };
+    const off = gateway.subscribeBroadcast(message => {
+      const asset = assetRef.current;
+      if (asset && affectsResumeAsset(message, asset)) recheck();
+    });
+    const checkOnReturn = () => { if (document.visibilityState === "visible") recheck(); };
+    window.addEventListener("focus", checkOnReturn);
+    document.addEventListener("visibilitychange", checkOnReturn);
+    return () => {
+      off();
+      window.removeEventListener("focus", checkOnReturn);
+      document.removeEventListener("visibilitychange", checkOnReturn);
+    };
+  }, [confirmPaperSource, gateway]);
+
+  async function reloadPaperSource() {
+    const base = assetRef.current;
+    if (!base || sourceState === "loading" || savingRef.current || conflictPausedRef.current) return;
+    setSourceState("loading");
+    try {
+      const latest = await loadResumeAsset(gateway, id);
+      if (assetRef.current !== base || savingRef.current || conflictPausedRef.current) {
+        if (assetRef.current?.entity.meta.id === id) setSourceState(current => current === "loading" ? "changed" : current);
+        return;
+      }
+      const stored = latest?.collection === base.collection ? latest : null;
+      if (draftRef.current !== base.entity) {
+        setSourceState("changed");
+        pauseForConflict(base, stored);
+      } else if (stored) {
+        applySavedAsset(stored);
+      } else {
+        assetRef.current = null;
+        setLoadState("not-found");
+      }
+    } catch {
+      if (assetRef.current === base) setSourceState("error");
+    }
+  }
 
   const save = useCallback(
     async (target: ResumeAssetData) => {
@@ -183,17 +270,9 @@ export function EditorClient() {
         } else if (result.status === "conflict") {
           const stored = await loadResumeAsset(gateway, id);
           if (assetRef.current !== asset) return;
-          if (stored?.collection === asset.collection) {
-            conflictPausedRef.current = true;
-            setWritingTarget(null);
-            setConflict({
-              conflict: { ...result.conflict, actualRevision: stored.entity.meta.revision, localUpdatedAt: stored.entity.meta.updatedAt },
-              stored,
-            });
-          }
-          setSaveState("failed");
+          pauseForConflict(asset, stored?.collection === asset.collection ? stored : null);
         } else {
-          setSaveState("failed");
+          pauseForConflict(asset, null);
         }
       } catch {
         // 保存失败不得清空内存草稿 — draft state untouched.
@@ -202,7 +281,7 @@ export function EditorClient() {
         savingRef.current = false;
       }
     },
-    [gateway, id],
+    [gateway, id, pauseForConflict],
   );
 
   // Debounced autosave
@@ -416,10 +495,7 @@ export function EditorClient() {
         return;
       }
       if (!stored) return;
-      assetRef.current = stored;
-      setWritingJobId(stored.kind === "variant" ? stored.entity.targetJdId : "");
-      setSaved(stored.entity);
-      setDraft(stored.entity);
+      applySavedAsset(stored);
       if (!copyId) toast({ message: "已重新载入存储版本", tone: "info" });
     } catch {
       if (assetRef.current === asset) {
@@ -468,13 +544,7 @@ export function EditorClient() {
   const applyRestoredVersion = (restored: ResumeAssetData) => {
     const asset = assetRef.current;
     if (!asset || asset.entity.meta.id !== restored.meta.id) return;
-    assetRef.current = { ...asset, entity: restored } as ResumeAsset;
-    stackRef.current.clear();
-    dirtyRef.current = false;
-    draftRef.current = restored;
-    setDraft(restored);
-    setSaved(restored);
-    setSaveState("saved");
+    applySavedAsset({ ...asset, entity: restored } as ResumeAsset);
   };
 
   const conflictDialog = conflict && !editableFile ? (
@@ -708,6 +778,10 @@ export function EditorClient() {
           }
         }}
         conflict={!editableFile && conflict !== null}
+        sourceState={sourceState}
+        onCheckSource={confirmPaperSource}
+        onReloadSource={() => void reloadPaperSource()}
+        hasUnsavedChanges={draft !== saved}
         onWritingAssist={setWritingTarget}
         onOpenHistory={() => {
           setHistoryOpen(true);

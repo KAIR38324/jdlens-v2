@@ -99,6 +99,10 @@ export function EditorWorkbench({
   onUndo,
   onRedo,
   conflict,
+  sourceState = "current",
+  hasUnsavedChanges = false,
+  onCheckSource,
+  onReloadSource,
   onExported,
   onExportFile,
   onOpenHistory,
@@ -121,6 +125,10 @@ export function EditorWorkbench({
   onUndo: () => void;
   onRedo: () => void;
   conflict: boolean;
+  sourceState?: "current" | "changed" | "loading" | "error";
+  hasUnsavedChanges?: boolean;
+  onCheckSource?: () => Promise<boolean>;
+  onReloadSource?: () => void;
   onExported?: (id: string, at: string) => void;
   onExportFile?: () => void;
   onOpenHistory?: () => void;
@@ -129,6 +137,9 @@ export function EditorWorkbench({
 }) {
   const [outlineCollapsed, setOutlineCollapsed] = useState(false);
   const workspaceRef = useRef<HTMLElement>(null);
+  const reloadSourceRef = useRef<HTMLButtonElement>(null);
+  const proofButtonRef = useRef<HTMLButtonElement>(null);
+  const reloadRequested = useRef(false);
   const { ratio, setRatio, resetSplit } = useWorkspaceSplit();
   const [appNavOpen, setAppNavOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -229,9 +240,10 @@ export function EditorWorkbench({
     : paperSnapshot.applied?.modelKey === appliedModelKey ? paperSnapshot.applied : null;
   const paperReady = isPaperLayoutReady(currentLayout);
   const paperError = currentLayout?.error ?? null;
+  const sourceChanged = sourceState !== "current";
   const hasPageNavigation = paperSnapshot.pageCount > 0 && !paperError;
-  const paperState = paperError ? "failed" : paperReady ? "ready" : "updating";
-  const paperStatusLabel = paperError ? "纸面渲染失败"
+  const paperState = sourceChanged ? "updating" : paperError ? "failed" : paperReady ? "ready" : "updating";
+  const paperStatusLabel = sourceChanged ? "纸面待更新" : paperError ? "纸面渲染失败"
     : paperReady ? trying ? "试穿纸面就绪" : "纸面已更新"
       : currentLayout?.waitingForFonts ? "正在准备字体" : "纸面更新中";
   const activePageStart = inspectorOpen && paperJump?.from === "design" && paperJump.modelKey === modelKey
@@ -242,12 +254,22 @@ export function EditorWorkbench({
   const issueSummary = useMemo(() => summarizeLayoutIssues(allIssues), [allIssues]);
   const paperFooterLabel = issueSummary.hasBlocking ? `${issueSummary.blocking} 项阻断问题，导出将被拦截`
     : paperReady && issueSummary.warnings ? `${issueSummary.warnings} 项版式提示` : "";
-  const proofIssue = proofOpen ? allIssues.find(issue => issue.issueId === proofSelection?.issueId) : null;
+  const proofIssue = proofOpen && !sourceChanged ? allIssues.find(issue => issue.issueId === proofSelection?.issueId) : null;
   const pdf = useWorkbenchPdf({
     asset, draft, model, modelKey, layout: currentLayout, previewRef: paperCanvasRef,
-    allowed: !trying && !issueSummary.hasBlocking && !conflict,
+    allowed: !trying && !issueSummary.hasBlocking,
+    blocked: sourceChanged || conflict,
+    onCheckSource,
     onDownloaded: onExported ? at => onExported(id, at) : undefined,
   });
+  useLayoutEffect(() => {
+    if (sourceChanged && !conflict && (pdf.open || (proofOpen && document.activeElement === document.body))) {
+      reloadSourceRef.current?.focus({ preventScroll: true });
+    } else if (!sourceChanged && reloadRequested.current) {
+      reloadRequested.current = false;
+      proofButtonRef.current?.focus({ preventScroll: true });
+    }
+  }, [conflict, pdf.open, proofOpen, sourceChanged]);
   const activeProofJump = proofOpen && paperJump?.from === "proof" && paperJump.modelKey === modelKey && paperJump.pages === pdf.pages
     ? paperJump : null;
   const expandedProofPaper = !!activeProofJump && proofPaperExpanded;
@@ -694,12 +716,21 @@ export function EditorWorkbench({
             <button type="button" className="rs2-tablet-control" aria-label="打开结构与校样台" aria-expanded={drawerOpen} onClick={() => { if (dock) closeDock(); setDrawerOpen(true); }}>结构</button>
           </div>
           <div className="rs2-toolbar__delivery">
-            <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" aria-expanded={proofOpen} aria-label="打开导出校样" onClick={() => openDock("proof")}>检查{issueSummary.blocking ? ` ${issueSummary.blocking}` : ""}</button>
-            <button type="button" className="rs2-toolbar__export jd-btn jd-btn--primary px-3 py-1.5 text-xs" disabled={trying} onClick={openExport}>导出 PDF</button>
+            <button ref={proofButtonRef} type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" aria-expanded={proofOpen} aria-label="打开导出校样" onClick={() => openDock("proof")}>检查{issueSummary.blocking && !sourceChanged ? ` ${issueSummary.blocking}` : ""}</button>
+            <button type="button" className="rs2-toolbar__export jd-btn jd-btn--primary px-3 py-1.5 text-xs" disabled={trying || sourceChanged || conflict} onClick={openExport}>导出 PDF</button>
           </div>
         </div>
       </header>
 
+      {sourceChanged && !conflict ? <div className="rs2-inline-alert flex items-center justify-between gap-2" role="group" aria-label="稿件更新">
+        <span role="alert">{sourceState === "error" ? "无法载入最新稿，请重试。" : hasUnsavedChanges
+          ? "存储稿件已更新。当前草稿仍在，请先核对两份稿件。"
+          : "本地稿件已变化。载入最新稿后可继续校样和下载。"}</span>
+        <button ref={reloadSourceRef} type="button" className="jd-btn jd-btn--secondary shrink-0 px-2 py-1 text-xs"
+          disabled={sourceState === "loading" || saveState === "saving"} onClick={() => { reloadRequested.current = true; onReloadSource?.(); }}>
+          {sourceState === "loading" ? "正在载入…" : hasUnsavedChanges ? "处理草稿冲突" : "载入最新稿"}
+        </button>
+      </div> : null}
       {paperUnsupported ? <p className="rs2-inline-alert" role="status">纸张说明：{template?.name} 仅支持 {template?.supportedPaper.join("/")}；预览与导出将使用 {template?.supportedPaper[0]}。</p> : null}
       {staleProofLink ? <div className="rs2-inline-alert flex items-center justify-between gap-2">
         <span role="status">这处内容已变动，请检查当前稿。</span>
@@ -836,13 +867,15 @@ export function EditorWorkbench({
         setCandidate(null);
       }} onClose={closeDock} issues={allIssues} onIssue={editIssue} /> : null}
       {proofOpen ? <ProofInspector
-        issues={allIssues}
+        issues={sourceChanged ? [] : allIssues}
         activeIssueId={proofIssue?.issueId ?? null}
         pages={pdf.pages}
         pdfPending={pdf.pending === "text"}
         pdfError={pdf.error?.operation === "text" ? pdf.error.message : null}
         layoutReady={paperReady}
         layoutError={paperError}
+        pdfReady={pdf.ready}
+        sourceChanged={sourceChanged}
         paperExpanded={expandedProofPaper}
         onReadPdf={() => {
           setProofSelection(null);
@@ -857,7 +890,7 @@ export function EditorWorkbench({
       </div>
 
       <PdfExportDialog
-        open={pdf.open && !conflict}
+        open={pdf.open && !sourceChanged && !conflict}
         ready={pdf.ready}
         pending={pdf.pending !== null}
         error={pdf.error?.operation === "download" ? pdf.error.message : paperError ?? (issueSummary.hasBlocking ? "当前纸面有阻断问题，请在校样中处理后再导出。" : null)}
