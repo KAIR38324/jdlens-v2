@@ -250,6 +250,7 @@ export function EditorWorkbench({
   const activeProofJump = proofOpen && paperJump?.from === "proof" && paperJump.modelKey === modelKey && paperJump.pages === pdf.pages
     ? paperJump : null;
   const expandedProofPaper = !!activeProofJump && proofPaperExpanded;
+  const readingProofText = proofOpen && !!pdf.pages && !proofIssue && !expandedProofPaper;
   const resumePaperJump = !dock && paperReady && paperJump?.from === "finish-proof" && paperJump.modelKey === modelKey ? paperJump : null;
   const activePaperJump = activePageStart ? paperJump : activeProofJump ?? resumePaperJump;
   const observationZoom = dock ? designZoom : zoom;
@@ -512,7 +513,10 @@ export function EditorWorkbench({
   const goToPage = (page: number) => {
     const target = Math.min(Math.max(1, page), pageCount);
     setCurrentPage(target);
-    previewScrollRef.current?.scrollTo({ top: (target - 1) * sheetHeight, behavior: preferredScrollBehavior() });
+    previewScrollRef.current?.scrollTo({
+      top: (target - 1) * sheetHeight,
+      behavior: expandedProofPaper ? "instant" : preferredScrollBehavior(),
+    });
   };
   const handlePreviewScroll = () => {
     const scroll = previewScrollRef.current;
@@ -635,7 +639,7 @@ export function EditorWorkbench({
     closeDock(!activeProofJump);
     if (!activeProofJump) return;
     setActivePanel("preview");
-    setPaperJump({ page: activeProofJump.page, modelKey, from: "finish-proof" });
+    setPaperJump({ page: expandedProofPaper ? currentPage : activeProofJump.page, modelKey, from: "finish-proof" });
   };
 
   return (
@@ -691,7 +695,7 @@ export function EditorWorkbench({
       </div> : null}
 
       <div className="rs2-workbench-body" data-inspecting={dock ? dock : undefined} data-paper-expanded={(inspectorOpen && designPaperExpanded) || undefined}
-        data-proof-paper-expanded={expandedProofPaper || undefined}>
+        data-proof-paper-expanded={expandedProofPaper || undefined} data-proof-text-view={readingProofText || undefined}>
       <main ref={workspaceRef} className="rs2-workspace" data-active-panel={dock || pdf.open ? "preview" : activePanel} style={{ "--rs2-edit-ratio": `${ratio}fr`, "--rs2-preview-ratio": `${100 - ratio}fr` } as CSSProperties}>
         <div className={`rs2-outline-layer ${drawerOpen ? "rs2-outline-layer--open" : ""}`}>
           <button type="button" className="rs2-drawer-scrim" aria-label="关闭结构抽屉" onClick={() => setDrawerOpen(false)} />
@@ -828,7 +832,10 @@ export function EditorWorkbench({
         layoutReady={paperReady}
         layoutError={paperError}
         paperExpanded={expandedProofPaper}
-        onReadPdf={() => void pdf.run("text")}
+        onReadPdf={() => {
+          setProofSelection(null);
+          void pdf.run("text");
+        }}
         onLocate={locateIssue}
         onLocatePage={locateProofPage}
         onReturnToText={() => setProofPaperExpanded(false)}

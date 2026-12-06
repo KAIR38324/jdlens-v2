@@ -886,6 +886,16 @@ for (const sample of [
       const reading = proof.getByRole("region", { name: "已生成的 PDF 文字" });
       await expect(reading).toContainText(markers.at(-1)!);
       const proofText = (await reading.locator("pre").allTextContents()).join("\n");
+      if (sample.touch) {
+        const viewport = page.getByRole("region", { name: "实时预览滚动区", exact: true });
+        await expect(viewport).toBeHidden();
+        const paperTrigger = reading.getByRole("button", { name: `看第 ${nextPage} 页纸面`, exact: true });
+        await paperTrigger.tap();
+        await expect(viewport).toBeFocused();
+        await page.keyboard.press("Escape");
+        await expect(paperTrigger).toBeFocused();
+        await expect(viewport).toBeHidden();
+      }
       const file = await exportPdf(page, info, "long-project-" + sample.paper);
       const text = pdfText(file);
       expect(text).toBe(proofText);
@@ -894,6 +904,16 @@ for (const sample of [
       expect(text).toContain("PROJECTAFTER");
       if (sample.last) expect(text.indexOf("PROJECTAFTER")).toBeLessThan(text.indexOf(markers[0]!));
       if (portfolio) expect(text).toMatch(/15\s*分钟/);
+      if (sample.touch) {
+        await reading.getByRole("button", { name: `看第 ${nextPage} 页纸面`, exact: true }).tap();
+        const pager = page.getByRole("spinbutton", { name: "跳转页码", exact: true });
+        await expect(pager).toHaveValue(String(nextPage));
+        await page.getByRole("button", { name: "上一页", exact: true }).tap();
+        await expect(pager).toHaveValue(String(nextPage - 1));
+        await proof.getByRole("button", { name: "在纸面编辑", exact: true }).tap();
+        await expect(proof).toBeHidden();
+        await expect(pager).toHaveValue(String(nextPage - 1));
+      }
       await page.reload();
       const after = (await rows<Resume>(page, "resumes"))[0]!;
       expect(after.content.projects).toEqual(master.content.projects);

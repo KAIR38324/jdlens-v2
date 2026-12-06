@@ -480,6 +480,21 @@ button.rs2-writing-keyword:hover { border-color: #b4c8f4; }
   .rs2-workbench-body[data-proof-paper-expanded] .rs2-proof-inspector > :is(header, .rs2-style-inspector__body) { display: none; }
   .rs2-workbench-body[data-proof-paper-expanded] .rs2-proof-inspector > .rs2-proof-return { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 }
+@media screen and (max-width: 767px) {
+  .jd-app-shell:has(.rs2-workbench-body:is([data-proof-text-view], [data-proof-paper-expanded]), .resume-preview-shell[data-proof-paper]) {
+    --mobile-nav-height: env(safe-area-inset-bottom, 0px);
+  }
+  .jd-app-shell:has(.rs2-workbench-body:is([data-proof-text-view], [data-proof-paper-expanded]), .resume-preview-shell[data-proof-paper]) > .jd-app-sidebar { display: none; }
+  .rs2-shell:has(.rs2-workbench-body:is([data-proof-text-view], [data-proof-paper-expanded])) :is(.rs2-toolbar__return, .rs2-toolbar__history, .rs2-toolbar__tools, .rs2-toolbar__views) { display: none; }
+  .rs2-shell:has(.rs2-workbench-body:is([data-proof-text-view], [data-proof-paper-expanded])) .rs2-toolbar__delivery { grid-column: 2; }
+  .rs2-workbench-body[data-proof-text-view] > .rs2-workspace { position: absolute; inset: 0; visibility: hidden; }
+  .rs2-workbench-body[data-proof-text-view] .rs2-proof-inspector { flex: 1; }
+  .rs2-workbench-body[data-proof-paper-expanded] .rs2-preview-identity { display: none; }
+  :is(.rs2-proof-inspector, .resume-preview-checks) .rs2-proof-page-heading .jd-btn,
+  .rs2-proof-inspector > header > button, .rs2-proof-return .jd-btn,
+  .resume-preview-shell[data-proof-paper] .resume-preview-paging > button { min-height: 44px; }
+  .rs2-proof-inspector .rs2-proof-pages pre { font-size: 14px; line-height: 1.6; }
+}
 @media (max-width: 1279px) { .rs2-workspace { height: 100%; } .rs2-preview-toolbar { flex-wrap: wrap; } }
 
 /* Opt-in formal appearance; identical selectors on measurement and visible paper. */
@@ -533,5 +548,6 @@ button.rs2-writing-keyword:hover { border-color: #b4c8f4; }
   .resume-preview-scroll .rs2-paper-canvas { padding-block: 12px; }
   .resume-preview-checks { position: absolute; inset: 0 0 0 auto; width: min(280px, 90%); z-index: 10; box-shadow: -8px 0 24px rgb(25 28 33 / .16); }
   .resume-preview-body[data-checks-view="text"] .resume-preview-checks { width: 100%; box-shadow: none; }
+  .resume-preview-checks .rs2-proof-pages pre { font-size: 14px; line-height: 1.6; }
 }
 @media print { .resume-preview-shell { display: block; height: auto; } .resume-preview-body { display: block; } .resume-preview-scroll { overflow: visible; } .resume-preview-scroll .rs2-paper-canvas { padding: 0; min-height: 0; } }

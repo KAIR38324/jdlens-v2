@@ -38,8 +38,8 @@ export function ProofInspector({
   const closeButton = useRef<HTMLButtonElement>(null);
   const textPane = useRef<HTMLDivElement>(null);
   const returnToText = useRef<{ trigger: HTMLButtonElement; top: number } | null>(null);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  const onEscapeRef = useRef(onClose);
+  onEscapeRef.current = paperExpanded ? onReturnToText : onClose;
   useLayoutEffect(() => {
     const trigger = document.activeElement as HTMLElement | null;
     const panel = closeButton.current?.closest("aside");
@@ -66,7 +66,7 @@ export function ProofInspector({
     const onEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       event.preventDefault();
-      onCloseRef.current();
+      onEscapeRef.current();
     };
     document.addEventListener("keydown", onEscape);
     return () => document.removeEventListener("keydown", onEscape);

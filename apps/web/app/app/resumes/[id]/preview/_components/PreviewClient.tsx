@@ -23,21 +23,19 @@ import {
   finalizeExportFileName,
 } from "../../../../_lib/pdf/filename";
 import { isPaperLayoutReady, type DensityMode, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
-import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
+import { paperSizeInPixels, ZoomedSheets } from "../../../../_components/ZoomedSheets";
 import { PdfExportDialog } from "../../../../_components/PdfExportDialog";
 import { PdfProofText } from "../../../../_components/PdfProofText";
 import { normalizeAppearance } from "../../../../_lib/render/appearance";
 import { paperTargets, revealInPane, type ResumeLocation } from "../../../../_lib/render/paper-location";
 import { usePreviewPan } from "../../../../_components/usePreviewPan";
 
-const MM_TO_PX = 96 / 25.4;
-const PAPER_WIDTH_MM = { A4: 210, Letter: 215.9 } as const;
-const PAPER_HEIGHT_MM = { A4: 297, Letter: 279.4 } as const;
 const SHEET_GAP_PX = 24;
 
 type Zoom = "fit" | "actual" | number;
 type PdfOperation = "read" | "download";
 type PdfJob = { inputKey: string; operation: PdfOperation };
+type ProofPageReturn = { key: string; page: number; top: number; trigger: HTMLButtonElement };
 
 /**
  * Preview & PDF export (F05). Same render model as the editor drives both
@@ -68,6 +66,7 @@ export function PreviewClient() {
   const [checksOpen, setChecksOpen] = useState(false);
   const [checksView, setChecksView] = useState<"issues" | "text">("issues");
   const checksRef = useRef<HTMLElement>(null);
+  const [proofPageReturn, setProofPageReturn] = useState<ProofPageReturn | null>(null);
   const [selectedProof, setSelectedProof] = useState<{ issueId: string; modelKey: string | null } | null>(null);
   const revealTarget = useRef(false);
   const [recheckLocation, setRecheckLocation] = useState<ResumeLocation | null>(null);
@@ -103,6 +102,7 @@ export function PreviewClient() {
     setExportRecordError(null);
     setChecksOpen(!!recheck && !window.matchMedia("(max-width: 767px)").matches);
     setChecksView("issues");
+    setProofPageReturn(null);
     setSelectedProof(null);
     setRecheckLocation(recheck?.location ?? null);
     revealTarget.current = !!recheck?.location;
@@ -169,6 +169,7 @@ export function PreviewClient() {
   const livePdf = useRef({ input: pdfInputKey, key: pdfKey });
   livePdf.current = { input: pdfInputKey, key: pdfKey };
   const proof = inspected?.key === pdfKey ? inspected : null;
+  const viewingTextPaper = !checksOpen && proofPageReturn?.key === proof?.key ? proofPageReturn : null;
   const reading = pdfJob?.operation === "read" && pdfJob.inputKey === pdfInputKey;
   const exporting = pdfJob?.operation === "download";
   const selectedIssue = selectedProof?.modelKey === modelKey
@@ -181,22 +182,48 @@ export function PreviewClient() {
   const requestedPaperUnsupported =
     resume && presentation && (previewPaper ?? resume.presentation.paper) !== presentation.paper;
 
-  // 适宽：跟随舞台宽度（缩放只改观察尺寸，不改排版与 PDF）。
-  useEffect(() => {
+  const { width: paperWidth, height: paperHeight } = paperSizeInPixels(model?.paper ?? "A4");
+  useLayoutEffect(() => {
     if (zoom !== "fit") return;
     const stage = scrollRef.current;
     if (!stage) return;
     const update = () => {
-      setFitScale(Math.min(1, Math.max(.1, (stage.clientWidth - 40) / (PAPER_WIDTH_MM[model?.paper ?? "A4"] * MM_TO_PX))));
+      const widthScale = (stage.clientWidth - 40) / paperWidth;
+      const heightScale = viewingTextPaper && window.matchMedia("(max-width: 767px)").matches
+        ? (stage.clientHeight - 32) / paperHeight : 1;
+      setFitScale(Math.min(1, Math.max(.1, Math.min(widthScale, heightScale))));
     };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [zoom, model?.paper]);
+  }, [loadState, zoom, paperWidth, paperHeight, viewingTextPaper]);
 
   const scale = zoom === "fit" ? fitScale : zoom === "actual" ? 1 : zoom;
-  const sheetHeightPx = (PAPER_HEIGHT_MM[model?.paper ?? "A4"] * MM_TO_PX + SHEET_GAP_PX) * scale;
+  const sheetHeightPx = (paperHeight + SHEET_GAP_PX) * scale;
+
+  useLayoutEffect(() => {
+    if (!viewingTextPaper) return;
+    const frame = requestAnimationFrame(() => {
+      const pane = scrollRef.current;
+      const sheet = pane?.querySelector<HTMLElement>(`.pp-sheets [data-page="${viewingTextPaper.page}"]`);
+      if (!pane || !sheet) return;
+      revealInPane(pane, sheet, true);
+      setCurrentPage(viewingTextPaper.page);
+      pane.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [viewingTextPaper]);
+
+  useLayoutEffect(() => {
+    if (!checksOpen || !proofPageReturn) return;
+    const { key, trigger, top } = proofPageReturn;
+    if (proof?.key === key && checksRef.current && trigger.isConnected) {
+      checksRef.current.scrollTop = top;
+      trigger.focus({ preventScroll: true });
+    }
+    setProofPageReturn(null);
+  }, [checksOpen, proof?.key, proofPageReturn]);
 
   useLayoutEffect(() => {
     const pane = scrollRef.current;
@@ -240,16 +267,17 @@ export function PreviewClient() {
     container.scrollTo({ top: (target - 1) * sheetHeightPx, behavior: preferredScrollBehavior() });
   };
 
-  const locateTextPage = (page: number) => {
+  const locateTextPage = (page: number, trigger: HTMLButtonElement) => {
     const pane = scrollRef.current;
     const sheet = pane?.querySelector<HTMLElement>(`.pp-sheets [data-page="${page}"]`);
     if (!pane || !sheet) return;
+    if (proof && window.matchMedia("(max-width: 767px)").matches) {
+      setProofPageReturn({ key: proof.key, page, trigger, top: checksRef.current?.scrollTop ?? 0 });
+      setChecksOpen(false);
+      return;
+    }
     revealInPane(pane, sheet, true);
     setCurrentPage(page);
-    if (window.matchMedia("(max-width: 767px)").matches) {
-      setChecksOpen(false);
-      pane.focus({ preventScroll: true });
-    }
   };
 
   const switchChecksView = (view: "issues" | "text") => {
@@ -390,7 +418,12 @@ export function PreviewClient() {
   const selectedRepair = selectedIssue ? repairForIssue(selectedIssue) : null;
 
   return (
-    <div className="resume-preview-shell flex flex-col">
+    <div className="resume-preview-shell flex flex-col" data-proof-paper={!!viewingTextPaper || undefined}
+      onKeyDown={event => {
+        if (!viewingTextPaper || exportOpen || event.defaultPrevented || event.key !== "Escape") return;
+        event.preventDefault();
+        setChecksOpen(true);
+      }}>
       {/* 动态 @page：纸张跟随预览设置；打印内容只有简历正文 */}
       <style>{`@page { size: ${presentation.paper}; margin: 0; }`}</style>
 
@@ -424,7 +457,7 @@ export function PreviewClient() {
                 aria-label="模板预览"
                 className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
                 value={resolveTemplateId(presentation.templateId)}
-                onChange={(event) => setPreviewTemplateId(event.target.value)}
+                onChange={event => { setProofPageReturn(null); setPreviewTemplateId(event.target.value); }}
               >
                 {TEMPLATES.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -438,7 +471,7 @@ export function PreviewClient() {
               <select
                 className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
                 value={previewPaper ?? resume.presentation.paper}
-                onChange={(event) => setPreviewPaper(event.target.value as "A4" | "Letter")}
+                onChange={event => { setProofPageReturn(null); setPreviewPaper(event.target.value as "A4" | "Letter"); }}
               >
                 {(["A4", "Letter"] as const).map((paper) => (
                   <option
@@ -458,7 +491,7 @@ export function PreviewClient() {
                 aria-label="密度"
                 className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
                 value={densityMode}
-                onChange={(event) => setDensityMode(event.target.value as DensityMode)}
+                onChange={event => { setProofPageReturn(null); setDensityMode(event.target.value as DensityMode); }}
               >
                 <option value="auto">自动{currentLayout ? `（当前：${densityLabel(currentLayout.resolvedDensity)}）` : ""}</option>
                 <option value="relaxed">舒展</option>
@@ -471,7 +504,7 @@ export function PreviewClient() {
             <div role="group" aria-label="缩放" className="flex gap-1">
               {(
                 [
-                  ["fit", "适宽"],
+                  ["fit", viewingTextPaper ? "适合整页" : "适宽"],
                   ["actual", "实际大小"],
                   [0.75, "75%"],
                   [1.5, "150%"],
@@ -515,7 +548,9 @@ export function PreviewClient() {
                 下一页
               </button>
             </div>
-            <button type="button" className="jd-btn jd-btn--secondary" aria-expanded={checksOpen} onClick={() => setChecksOpen(value => !value)}>版式检查</button>
+            <button type="button" className="jd-btn jd-btn--secondary" aria-expanded={checksOpen} onClick={() => setChecksOpen(value => !value)}>
+              {viewingTextPaper ? "返回 PDF 文字" : "版式检查"}
+            </button>
           </div>
         </div>
         {issueSummary.hasBlocking ? (
@@ -572,7 +607,7 @@ export function PreviewClient() {
           </div>
         </div>
 
-        {checksOpen ? <aside ref={checksRef} className="resume-preview-checks no-print border-t border-hairline px-4 py-4 lg:border-t-0 lg:border-l" aria-label="布局检查">
+        {checksOpen || proofPageReturn ? <aside ref={checksRef} hidden={!checksOpen} className="resume-preview-checks no-print border-t border-hairline px-4 py-4 lg:border-t-0 lg:border-l" aria-label="布局检查">
           <div className="resume-preview-check-views" role="group" aria-label="校样视图">
             <button type="button" className="jd-btn jd-btn--secondary" aria-pressed={checksView === "issues"} onClick={() => switchChecksView("issues")}>版式问题</button>
             <button type="button" className="jd-btn jd-btn--secondary" aria-pressed={checksView === "text"} onClick={() => switchChecksView("text")}>PDF 文字</button>

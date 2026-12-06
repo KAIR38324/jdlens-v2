@@ -72,20 +72,23 @@ export function useWorkbenchPdf({
     // Automatic density can settle during capture. The capture itself verifies
     // the final paper, while this guard holds the document and its choices fixed.
     const isCurrent = () => live.current.identity === identity && live.current.key !== null &&
-      root.isConnected && !root.closest('[aria-hidden="true"]') && getComputedStyle(root).visibility !== "hidden";
+      root.isConnected;
+    const canCapture = () => isCurrent() && !root.closest('[aria-hidden="true"]') && getComputedStyle(root).visibility !== "hidden";
     pendingRef.current = true;
     setPending(operation);
     setError(null);
     try {
       const { generateResumePdf, downloadPdf } = await import("../../../../_lib/pdf/export");
       const current = prepared?.key === live.current.key ? prepared : null;
-      const bytes = current?.bytes ?? await generateResumePdf(model, { preview: { root, isCurrent } });
-      if (!isCurrent()) throw new Error("当前纸面已变化，请重新检查后再试。");
+      // The reader can cover the paper while offering the exact bytes already inspected for this layout.
+      const outputIsCurrent = () => current ? isCurrent() && live.current.key === current.key : canCapture();
+      const bytes = current?.bytes ?? await generateResumePdf(model, { preview: { root, isCurrent: canCapture } });
+      if (!outputIsCurrent()) throw new Error("当前纸面已变化，请重新检查后再试。");
       if (operation === "text") {
         const capturedKey = live.current.key;
         const { readGeneratedPdfText } = await import("../../../../_lib/pdf/read-generated-text");
         const pages = readGeneratedPdfText(bytes);
-        if (!capturedKey || capturedKey !== live.current.key || !isCurrent()) throw new Error("当前纸面已变化，请重新检查后再试。");
+        if (!capturedKey || capturedKey !== live.current.key || !outputIsCurrent()) throw new Error("当前纸面已变化，请重新检查后再试。");
         setPrepared({ key: capturedKey, bytes, pages });
       } else {
         downloadPdf(bytes, finalizeExportFileName(fileName, draft.name || "resume"));

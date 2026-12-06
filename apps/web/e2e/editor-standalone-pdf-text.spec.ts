@@ -97,11 +97,21 @@ for (const sample of [
       if (sample.touch) {
         await showText.tap();
         expect(await pdfPages.allTextContents()).toEqual(inspected);
-        await reading.getByRole("button", { name: "看第 2 页纸面", exact: true }).tap();
+        const paperTrigger = reading.getByRole("button", { name: "看第 2 页纸面", exact: true });
+        await paperTrigger.scrollIntoViewIfNeeded();
+        const readingOffset = await panel.evaluate(element => element.scrollTop);
+        expect(readingOffset).toBeGreaterThan(0);
+        await paperTrigger.tap();
         await expect(panel).toHaveCount(0);
         await expect(page.getByRole("region", { name: "预览滚动区" })).toBeFocused();
         await expect(page.getByTestId("page-indicator")).toContainText("第 2 /");
+        await page.getByRole("button", { name: "返回 PDF 文字", exact: true }).tap();
+        await expect(paperTrigger).toBeFocused();
+        await expect.poll(() => panel.evaluate(element => element.scrollTop)).toBe(readingOffset);
+        expect(await pdfPages.allTextContents()).toEqual(inspected);
+        await paperTrigger.tap();
         await density.selectOption("standard");
+        await expect(page.getByRole("button", { name: "返回 PDF 文字", exact: true })).toHaveCount(0);
         await check.tap();
         await expect(reading).toHaveCount(0);
         await expect(read).toBeEnabled();
