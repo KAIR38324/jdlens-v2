@@ -48,6 +48,12 @@
 - 建立应用共用的原创矢量图标资产及视觉规范，在工作台和各业务页统一导航、图标语义与摆放、菜单层级、字体、间距、色彩及悬停、选中、焦点和禁用反馈。同一动作跨页可辨认，桌面、平板和手机均可获得一致的操作反馈。
 - 用同一份虚构简历复测改造前后，记录首屏视觉重心、入口查找、点按次数、焦点和返回位置，并实际完成编辑、试穿、校样、下载和历史恢复。原 22 项仍须逐项验收，覆盖中文排版、本地保存、母版派生、22 款预设、长内容、旧数据、A4/Letter 和实际 PDF。各应用页面的视觉与操作一致、原体验路径可用且相关回归和整仓门禁通过后，才判定目标完成。共享结构及公开分享仍按现有审批流程执行。
 
+**工作台布局与应用共用导航已在本地主线验收。** `c31e41c` 将稿名、保存状态和返回放在左侧，编辑、预览、排版与校样居中，导出 PDF 靠右。版本历史、可编辑文件和工作台导航归入「简历操作」。纸面旁保留缩放入口，窄屏将四个视图放在底部。用同一份虚构简历对照，1440 px 桌面工具栏由 106 降至 64 px，纸面由 624 增至 794 px。390 px 手机首屏可看完整张 A4，320 px 无横向溢出。768 px 平板展开全局导航后，视图入口可见且不重叠。 [三种尺寸的前后对照](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-unified-editor-ui/2026-12-06/compare.html>) · [平板打开导航](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-unified-editor-ui/2026-12-06/after-tablet-application-navigation.png>)
+
+九个业务入口共用图标及选中、聚焦反馈，另交付 33 枚独立 SVG。模板与样式来回切换可保留试穿及各自浏览位置。按 Escape 可先取消拖动或关闭当前菜单，退出目录后回到打开的位置。390 px 触控模拟从试穿、改经历到原位返回、校样及下载，独立提取确认 Letter 文件为 612 × 792 pt，含编辑前的公司及修改后的职位。各业务页内部的版式与操作层级继续按新目标逐页验收。 [图标预览](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-unified-editor-ui/2026-12-06/workspace-icons/index.html>) · [SVG 图标包](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-unified-editor-ui/2026-12-06/JDLens-workspace-icons.zip>) · [实际下载 PDF](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-unified-editor-ui/2026-12-06/after-touch-letter-proof.pdf>)
+
+本地主线的 `pnpm run check` 通过，含 Web 806 项。生产 Chromium 的 76 个不同场景均有通过记录。整组通过 73 项，历史回退用例更新菜单入口后完整复测通过，另有离线下载及单语模板两项通过。验证覆盖 22 款试穿、A4/Letter、旧稿、跨窗口、历史恢复和实际 PDF。 [复现与验收记录](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-unified-editor-ui/2026-12-06/README.md>) · [主线整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-unified-editor-ui/2026-12-06/root-check-main.log>)
+
 12 月 2 日由单个独立评审 Agent 对标 JDLens 主线 `b75631b` 与 Reactive Resume `v6.1.2`。JDLens 生产构建的 Chromium 实测覆盖 1440×900 桌面和 390×844 手机视口，七组操作全部通过，含编辑和撤销、排序和隐藏、22 款试穿、保存与刷新、自定义简历和 Letter 矢量 PDF。 [完整报告](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/report.md>) · [Reactive Resume 发行记录](https://github.com/reactive-resume/reactive-resume/releases/tag/v6.1.2)
 
 Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF。正式编辑器需要账户，编辑能力以官方指南实拍和锁定标签源码核对。公开 ATS 触发样例请求，本次未取得检查结果。优先差距是纸面与表单双向定位、移动端预览和导出可见性、检查问题与 PDF 提取文字可定位。 [Reactive Resume 编辑器指南](https://docs.rxresu.me/guides/editor-overview)
