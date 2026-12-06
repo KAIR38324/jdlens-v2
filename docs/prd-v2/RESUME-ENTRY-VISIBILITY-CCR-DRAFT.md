@@ -47,6 +47,8 @@ Chromium 原型在独立资料上复制并核对 15 个业务表。源库清理�
 
 逐条显隐和栏目显隐须在兼容副本的正文中落实。只删新增版式字段的 2.1 文件通过旧版核验后，旧版 PDF 重新显示了五处隐藏探针文字。按可见范围生成的三份兼容文件均在生产 2.2 Web 界面完成先检查、再导入、再编辑和刷新。恢复点原有的母版、定向稿、自定义稿、岗位、投递和历史记录逐项核对。A4、Letter 共 15 页的三个实际 PDF 同时保留新版及旧版的改动，并省略隐藏文字。另在 390 px 触控模拟恢复完整 2.3 包，三份原稿及三条命名版本均可读，恢复显示后原分页点与粗体链接重新出现在下载稿。 [回退往返](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visible-downgrade/2026-12-06/README.md>) · [实际 PDF 核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-visible-downgrade/2026-12-06/old-independent-pdfs.json>)
 
+Windows 客户端补验使用已验收的 2.2 生产运行资源，2.3 切换由隔离候选驱动。切换失败整体回滚，两次强制终止并重开后保留候选库及指针。旧版空库和非空库均拒收完整 2.3 包。实测恢复切换前的 2.2 整库，三类兼容副本均可继续编辑和刷新。三份实际 PDF 共 15 页保留最新可见内容和旧版新增修改，且省略隐藏内容。原稿和七条新旧历史在候选目标保持原值。该证据供回退方案及正式契约评审。 [Windows 往返与文件核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-windows-rollback/2026-12-06/README.md>)
+
 ## 证据与冻结前门禁
 
 早期探针完成 33 项结构检查。CCR-15 冻结后，依据当前契约树 `21f27bd6ab0cf9e6463c4bc1eaf2ca9717c27b79` 重新生成 2.3 候选。九份 Schema、生成类型和浏览器静态校验器共 20 个工件，两次输出哈希一致，类型检查通过。候选清单 SHA256 为 `3f637a56821cba19f167921095e276af3e3c8594eb212a7701d4cf2c0a2bd502`。 [生成清单](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-visibility/2026-12-03/contract-review/visibility-candidate/candidate-manifest.json>) · [重生成核验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-entry-visibility/2026-12-03/contract-review/visibility-generation-replay.log>)
