@@ -226,6 +226,10 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 **2.3 局部文字格式候选接入工作台的摘要和要点字段。** 基线 `33cc6e4` 的旧候选在整段替换带格式摘要后因空格式记录保存失败。隔离接入修复此路径，一次撤销恢复原摘要及格式。就地工具条在长字段上方，粗体、链接及编号在编辑框里可见。桌面通过 Ctrl+B、Ctrl+K、撤销重做、中文选词确认及要点拆合。390 px 触控模拟恢复独立资料库后完成链接修改、移除、撤销及 Letter 下载。独立工具核对两份实际 A4、Letter 的 14 页、6 个链接区域及 11 个要点标识。字库外的「𠮷」触发 PDF 校样拦截，撤销后可下载并保留「𠳐」及原格式。旧读包器拒绝新版归档，14 个候选契约工件哈希一致。既有工作台及历史流程五份实际下载共 32 页复跑通过，主线整仓门禁通过并复用缓存。正式接入待 2.3 范围和精确 CCR 批准。 [就地编辑与实际下载](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-inline-tools/2026-12-06/README.md>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-inline-tools/2026-12-06/root-check.log>)
 
+**简历纸面和 PDF 已补齐一批生僻姓名用字。** 本地主线 `3181566` 更新黑体常规、粗体和宋体的补充字体，增加三种字体共同支持的 2,055 个补充平面汉字。旧构建会在校样与导出时拦截「𠮷」，修复后桌面墨线 ATS A4 和 390 px 触控模拟的陶土 Letter 均保留实际纸面字形、校样文本、文件名和 PDF 原字。五份实际下载共 14 页，独立提取两份压力测试中的全部 2,251 字。普通稿与旧版逐字节一致。字体失败后重试、校样后离线下载及两处字库外字符同时提示均通过。 [实际文件、取字和字体哈希](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-han-name-glyphs/2026-12-06/README.md>)
+
+同一批字体也在隔离的 2.3 局部格式候选中复验。摘要中的「𠮷」和「𠀋」随整库迁移，A4、Letter 的 14 页保留原字、粗体和六个链接区域，14 份候选工件哈希一致。该候选仍待 2.3 范围和精确 CCR。生产 Chromium 回归覆盖 72 个不同场景，71 项在整组运行通过，触控独立预览量测断言修正于 `6f961f5` 后连续通过三次。整仓 `pnpm run check` 通过，Web 81 个测试文件共 806 项。 [隔离 PDF 核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-han-name-glyphs/2026-12-06/inline-candidate/inline-independent-files.json>) · [浏览器覆盖](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-han-name-glyphs/2026-12-06/browser-coverage.json>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-han-name-glyphs/2026-12-06/root-check-final.log>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
