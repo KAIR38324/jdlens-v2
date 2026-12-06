@@ -174,9 +174,30 @@ test.describe("on a touch viewport", () => {
     expect(pdfText(a4).replace(/\n/g, "")).toContain("Mobile Recovery");
     await artifact(page, info, "mobile-preview-recovered");
 
-    await page.setViewportSize({ width: 320, height: 740 });
+    await page.setViewportSize({ width: 320, height: 640 });
+    await expect.poll(() => viewport.evaluate(region => {
+      const sheet = region.querySelector(".pp-sheets .resume-page");
+      const navigation = document.querySelector(".jd-app-sidebar");
+      if (!sheet || !navigation) return false;
+      const paper = sheet.getBoundingClientRect();
+      const stage = region.getBoundingClientRect();
+      return paper.top >= stage.top && paper.bottom <= Math.min(stage.bottom, navigation.getBoundingClientRect().top) + 1;
+    })).toBe(true);
     await expect(page.getByRole("button", { name: "导出 PDF", exact: true })).toBeInViewport();
+    await expect(checkLayout).toBeInViewport();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    const settings = page.getByRole("button", { name: "纸面设置", exact: true });
+    const paper = page.getByRole("combobox", { name: "纸张", exact: true });
+    await expect(settings).toHaveAttribute("aria-expanded", "false");
+    await expect(paper).toBeHidden();
+    await settings.tap();
+    await expect(paper).toHaveValue("A4");
+    await paper.press("Escape");
+    await expect(paper).toBeHidden();
+    await expect(settings).toBeFocused();
+    await settings.tap();
+    await viewport.tap({ position: { x: 12, y: 410 } });
+    await expect(settings).toHaveAttribute("aria-expanded", "false");
     await page.getByRole("link", { name: /返回编辑/ }).tap();
     await expect(summary).toHaveValue(text);
   });

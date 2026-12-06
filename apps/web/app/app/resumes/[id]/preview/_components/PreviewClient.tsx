@@ -2,7 +2,7 @@
 
 import { PageSkeleton } from "../../../../_components/PageSkeleton";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { summarizeLayoutIssues } from "@jdlens/domain";
@@ -32,6 +32,7 @@ import { usePreviewPan } from "../../../../_components/usePreviewPan";
 import { usePaperZoomAnchor } from "../../../../_components/usePaperZoomAnchor";
 
 const SHEET_GAP_PX = 24;
+const MOBILE_PREVIEW_QUERY = "(max-width: 767px)";
 
 type Zoom = "fit" | "actual" | number;
 type PdfOperation = "read" | "download";
@@ -62,6 +63,9 @@ export function PreviewClient() {
   const [previewPaper, setPreviewPaper] = useState<"A4" | "Letter" | null>(null);
   const [layout, setLayout] = useState<PaperLayoutInfo | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const optionsId = useId();
+  const optionsButtonRef = useRef<HTMLButtonElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const pan = usePreviewPan(scrollRef);
   const [checksOpen, setChecksOpen] = useState(false);
@@ -101,7 +105,8 @@ export function PreviewClient() {
     setPreviewTemplateId(recheck?.templateId ?? null);
     setPreviewPaper(recheck?.paper ?? null);
     setExportRecordError(null);
-    setChecksOpen(!!recheck && !window.matchMedia("(max-width: 767px)").matches);
+    setOptionsOpen(false);
+    setChecksOpen(!!recheck && !window.matchMedia?.(MOBILE_PREVIEW_QUERY).matches);
     setChecksView("issues");
     setProofPageReturn(null);
     setSelectedProof(null);
@@ -191,10 +196,10 @@ export function PreviewClient() {
     : null);
   const fitToStage = useCallback((stage: HTMLElement) => {
     const widthScale = (stage.clientWidth - 40) / paperWidth;
-    const heightScale = viewingTextPaper && window.matchMedia("(max-width: 767px)").matches
+    const heightScale = window.matchMedia?.(MOBILE_PREVIEW_QUERY).matches
       ? (stage.clientHeight - 32) / paperHeight : 1;
     return Math.min(1, Math.max(.1, Math.min(widthScale, heightScale)));
-  }, [paperWidth, paperHeight, viewingTextPaper]);
+  }, [paperWidth, paperHeight]);
   useLayoutEffect(() => {
     if (zoom !== "fit") return;
     const stage = scrollRef.current;
@@ -204,7 +209,7 @@ export function PreviewClient() {
     const observer = new ResizeObserver(update);
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [loadState, zoom, fitToStage]);
+  }, [loadState, zoom, fitToStage, viewingTextPaper]);
   const changeZoom = (next: Zoom) => {
     const stage = scrollRef.current;
     const fittedScale = next === "fit" && stage ? fitToStage(stage) : fitScale;
@@ -260,7 +265,7 @@ export function PreviewClient() {
     revealTarget.current = true;
     setRecheckLocation(null);
     setSelectedProof({ issueId: issue.issueId, modelKey });
-    if (window.matchMedia("(max-width: 767px)").matches) setChecksOpen(false);
+    if (window.matchMedia?.(MOBILE_PREVIEW_QUERY).matches) setChecksOpen(false);
   };
 
   const handleScroll = useCallback(() => {
@@ -273,6 +278,7 @@ export function PreviewClient() {
   const goToPage = (page: number) => {
     const container = scrollRef.current;
     if (!container) return;
+    setOptionsOpen(false);
     const target = Math.min(Math.max(1, page), pageCount);
     setCurrentPage(target);
     container.scrollTo({ top: (target - 1) * sheetHeightPx, behavior: preferredScrollBehavior() });
@@ -282,7 +288,7 @@ export function PreviewClient() {
     const pane = scrollRef.current;
     const sheet = pane?.querySelector<HTMLElement>(`.pp-sheets [data-page="${page}"]`);
     if (!pane || !sheet) return;
-    if (proof && window.matchMedia("(max-width: 767px)").matches) {
+    if (proof && window.matchMedia?.(MOBILE_PREVIEW_QUERY).matches) {
       setProofPageReturn({ key: proof.key, page, trigger, top: checksRef.current?.scrollTop ?? 0 });
       setChecksOpen(false);
       return;
@@ -305,6 +311,7 @@ export function PreviewClient() {
   const openExport = () => {
     const asset = assetRef.current;
     if (!resume || !asset) return;
+    setOptionsOpen(false);
     setExportError(null);
     const base = {
       fullName: resume.content.basics.fullName,
@@ -430,8 +437,16 @@ export function PreviewClient() {
 
   return (
     <div className="resume-preview-shell flex flex-col" data-proof-paper={!!viewingTextPaper || undefined}
+      data-options-open={optionsOpen || undefined}
       onKeyDown={event => {
-        if (!viewingTextPaper || exportOpen || event.defaultPrevented || event.key !== "Escape") return;
+        if (exportOpen || event.defaultPrevented || event.key !== "Escape") return;
+        if (optionsOpen && window.matchMedia?.(MOBILE_PREVIEW_QUERY).matches) {
+          event.preventDefault();
+          setOptionsOpen(false);
+          optionsButtonRef.current?.focus({ preventScroll: true });
+          return;
+        }
+        if (!viewingTextPaper) return;
         event.preventDefault();
         setChecksOpen(true);
       }}>
@@ -440,12 +455,18 @@ export function PreviewClient() {
 
       <header className="resume-preview-header no-print border-b border-hairline">
         <div className="resume-preview-heading">
-          <Link href={`/app/resumes/${id}/edit`} className="jd-btn jd-btn--secondary whitespace-nowrap px-2 py-1 text-xs">
-            ← 返回编辑
+          <Link href={`/app/resumes/${id}/edit`} className="jd-btn jd-btn--secondary whitespace-nowrap px-2 py-1 text-xs" aria-label="返回编辑">
+            <span className="resume-preview-back-full">← 返回编辑</span>
+            <span className="resume-preview-back-compact">← 编辑</span>
           </Link>
-          <h1 className="min-w-0 flex-1 truncate font-display text-base font-semibold tracking-tight sm:text-lg" title={resume.name}>
-            {resume.name} · 预览
-          </h1>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate font-display text-base font-semibold tracking-tight sm:text-lg" title={resume.name}>
+              {resume.name} · 预览
+            </h1>
+            <p className="resume-preview-compact-paper truncate">
+              {presentation.paper} · {temporarySettings.length ? "临时预览" : (template?.name ?? "当前版式")}
+            </p>
+          </div>
           <button
             type="button"
             className="jd-btn jd-btn--primary whitespace-nowrap px-3 py-1.5"
@@ -461,105 +482,148 @@ export function PreviewClient() {
           </button>
         </div>
         <div className="resume-preview-tools text-xs">
-          <div className="resume-preview-settings" role="group" aria-label="纸面设置">
-            <label>
-              模板预览
-              <select
-                aria-label="模板预览"
-                className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
-                value={resolveTemplateId(presentation.templateId)}
-                onChange={event => { setProofPageReturn(null); setPreviewTemplateId(event.target.value); }}
-              >
-                {TEMPLATES.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              纸张
-              <select
-                className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
-                value={previewPaper ?? resume.presentation.paper}
-                onChange={event => { setProofPageReturn(null); setPreviewPaper(event.target.value as "A4" | "Letter"); }}
-              >
-                {(["A4", "Letter"] as const).map((paper) => (
-                  <option
-                    key={paper}
-                    value={paper}
-                    disabled={template ? !template.supportedPaper.includes(paper) : false}
-                  >
-                    {paper}
-                    {template && !template.supportedPaper.includes(paper) ? "（不支持）" : ""}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label title="密度只在模板安全范围内调整字号与页边距">
-              密度
-              <select
-                aria-label="密度"
-                className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
-                value={densityMode}
-                onChange={event => { setProofPageReturn(null); setDensityMode(event.target.value as DensityMode); }}
-              >
-                <option value="auto">自动{currentLayout ? `（当前：${densityLabel(currentLayout.resolvedDensity)}）` : ""}</option>
-                <option value="relaxed">舒展</option>
-                <option value="standard">标准</option>
-                <option value="compact">紧凑</option>
-              </select>
-            </label>
-          </div>
-          <div className="resume-preview-observation" role="group" aria-label="观察纸面">
-            <div role="group" aria-label="缩放" className="flex gap-1">
-              {(
-                [
-                  ["fit", viewingTextPaper ? "适合整页" : "适宽"],
-                  ["actual", "实际大小"],
-                  [0.75, "75%"],
-                  [1.5, "150%"],
-                ] as [Zoom, string][]
-              ).map(([value, label]) => (
-                <button
-                  key={label}
-                  type="button"
-                  aria-pressed={zoom === value}
-                  className={`rounded-[var(--radius-sm)] border px-2 py-1 ${
-                    zoom === value ? "border-accent font-semibold" : "border-hairline text-ink-soft"
-                  }`}
-                  onClick={() => changeZoom(value)}
+          <button
+            ref={optionsButtonRef}
+            type="button"
+            className="resume-preview-options-button jd-btn jd-btn--secondary"
+            aria-label="纸面设置"
+            aria-description={templateNotice ? "含 ATS 提示" : undefined}
+            aria-expanded={optionsOpen}
+            aria-controls={optionsId}
+            onClick={() => {
+              if (!optionsOpen) setChecksOpen(false);
+              setOptionsOpen(!optionsOpen);
+            }}
+          >
+            设置
+            {templateNotice ? <span className="resume-preview-ats-label" aria-hidden="true">ATS</span> : null}
+          </button>
+          <div className="resume-preview-options" id={optionsId}>
+            <div className="resume-preview-settings" role="group" aria-label="纸面设置">
+              <label>
+                模板预览
+                <select
+                  aria-label="模板预览"
+                  className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
+                  value={resolveTemplateId(presentation.templateId)}
+                  onChange={event => { setProofPageReturn(null); setPreviewTemplateId(event.target.value); }}
                 >
-                  {label}
-                </button>
-              ))}
+                  {TEMPLATES.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                纸张
+                <select
+                  className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
+                  value={previewPaper ?? resume.presentation.paper}
+                  onChange={event => { setProofPageReturn(null); setPreviewPaper(event.target.value as "A4" | "Letter"); }}
+                >
+                  {(["A4", "Letter"] as const).map((paper) => (
+                    <option
+                      key={paper}
+                      value={paper}
+                      disabled={template ? !template.supportedPaper.includes(paper) : false}
+                    >
+                      {paper}
+                      {template && !template.supportedPaper.includes(paper) ? "（不支持）" : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label title="密度只在模板安全范围内调整字号与页边距">
+                密度
+                <select
+                  aria-label="密度"
+                  className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
+                  value={densityMode}
+                  onChange={event => { setProofPageReturn(null); setDensityMode(event.target.value as DensityMode); }}
+                >
+                  <option value="auto">自动{currentLayout ? `（当前：${densityLabel(currentLayout.resolvedDensity)}）` : ""}</option>
+                  <option value="relaxed">舒展</option>
+                  <option value="standard">标准</option>
+                  <option value="compact">紧凑</option>
+                </select>
+              </label>
             </div>
-            <button type="button" className="jd-btn jd-btn--secondary" aria-pressed={pan.hand} onClick={() => pan.setHand(!pan.hand)}>手形平移</button>
-            <button type="button" className="jd-btn jd-btn--secondary" onClick={() => { pan.setHand(false); setZoom("fit"); scrollRef.current?.scrollTo({ top: 0, left: 0 }); }}>重置视图</button>
+            <div className="resume-preview-observation" role="group" aria-label="观察纸面">
+              <div role="group" aria-label="缩放" className="flex gap-1">
+                {(
+                  [
+                    ["fit", viewingTextPaper ? "适合整页" : "适宽"],
+                    ["actual", "实际大小"],
+                    [0.75, "75%"],
+                    [1.5, "150%"],
+                  ] as [Zoom, string][]
+                ).map(([value, label]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={zoom === value}
+                    className={`rounded-[var(--radius-sm)] border px-2 py-1 ${
+                      zoom === value ? "border-accent font-semibold" : "border-hairline text-ink-soft"
+                    }`}
+                    onClick={() => changeZoom(value)}
+                  >
+                    {value === "fit" ? <>
+                      <span className="resume-preview-wide-fit-label">{label}</span>
+                      <span className="resume-preview-compact-fit-label">适合整页</span>
+                    </> : label}
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="jd-btn jd-btn--secondary" aria-pressed={pan.hand} onClick={() => pan.setHand(!pan.hand)}>手形平移</button>
+              <button type="button" className="jd-btn jd-btn--secondary" onClick={() => { pan.setHand(false); setZoom("fit"); scrollRef.current?.scrollTo({ top: 0, left: 0 }); }}>重置视图</button>
+            </div>
+            <div className="resume-preview-option-notes">
+              {temporarySettings.length ? (
+                <p className="bg-surface px-6 py-2 text-xs text-ink-soft">
+                  临时预览 · {temporarySettings.join(" · ")}。要应用这些样式，请返回编辑器。
+                </p>
+              ) : null}
+              {template ? (
+                <details className="resume-preview-template-details border-t border-hairline py-1.5 text-xs text-ink-soft">
+                  <summary className="cursor-pointer">版式说明</summary>
+                  <p className="mt-1 mb-0.5" data-testid="template-meta">{templateMetaLine(template)} — {template.fitNote}</p>
+                </details>
+              ) : null}
+              {templateNotice ? (
+                <p className="border-t border-hairline px-6 py-2 text-xs text-[var(--warning)]" role="status">
+                  ATS 提示：{templateNotice}
+                </p>
+              ) : null}
+            </div>
           </div>
           <div className="resume-preview-paging">
             <div className="flex items-center gap-1" role="group" aria-label="页面导航">
               <button
                 type="button"
-                className="rounded-[var(--radius-sm)] border border-hairline px-2 py-1"
+                className="resume-preview-page-button rounded-[var(--radius-sm)] border border-hairline px-2 py-1"
+                aria-label="上一页"
                 disabled={currentPage <= 1}
                 onClick={() => goToPage(currentPage - 1)}
               >
-                上一页
+                <span className="resume-preview-page-word" aria-hidden="true">上一页</span>
+                <span className="resume-preview-page-arrow" aria-hidden="true">‹</span>
               </button>
               <span className="tabular-nums" data-testid="page-indicator">
-                第 {currentPage} / {pageCount} 页
+                <span className="resume-preview-page-unit">第 </span>{currentPage} / {pageCount}<span className="resume-preview-page-unit"> 页</span>
               </span>
               <button
                 type="button"
-                className="rounded-[var(--radius-sm)] border border-hairline px-2 py-1"
+                className="resume-preview-page-button rounded-[var(--radius-sm)] border border-hairline px-2 py-1"
+                aria-label="下一页"
                 disabled={currentPage >= pageCount}
                 onClick={() => goToPage(currentPage + 1)}
               >
-                下一页
+                <span className="resume-preview-page-word" aria-hidden="true">下一页</span>
+                <span className="resume-preview-page-arrow" aria-hidden="true">›</span>
               </button>
             </div>
-            <button type="button" className="jd-btn jd-btn--secondary" aria-expanded={checksOpen} onClick={() => setChecksOpen(value => !value)}>
+            <button type="button" className="jd-btn jd-btn--secondary" aria-expanded={checksOpen} onClick={() => { setOptionsOpen(false); setChecksOpen(value => !value); }}>
               {viewingTextPaper ? "返回 PDF 文字" : "版式检查"}
             </button>
           </div>
@@ -571,25 +635,9 @@ export function PreviewClient() {
         ) : null}
       </header>
 
-      {temporarySettings.length ? (
-        <p className="no-print border-b border-hairline bg-surface px-6 py-2 text-xs text-ink-soft">
-          临时预览 · {temporarySettings.join(" · ")}。要应用这些样式，请返回编辑器。
-        </p>
-      ) : null}
       {requestedPaperUnsupported && template ? (
         <p className="no-print border-b border-hairline px-6 py-2 text-xs text-[var(--warning)]">
           {template.name} 仅支持 {template.supportedPaper.join("/")}，已按 {presentation.paper} 渲染。
-        </p>
-      ) : null}
-      {template ? (
-        <details className="resume-preview-template-details no-print border-b border-hairline py-1.5 text-xs text-ink-soft">
-          <summary className="cursor-pointer">版式说明</summary>
-          <p className="mt-1 mb-0.5" data-testid="template-meta">{templateMetaLine(template)} — {template.fitNote}</p>
-        </details>
-      ) : null}
-      {templateNotice ? (
-        <p className="no-print border-b border-hairline px-6 py-2 text-xs text-[var(--warning)]" role="status">
-          ATS 提示：{templateNotice}
         </p>
       ) : null}
       {selectedIssue && !checksOpen ? (
@@ -601,7 +649,8 @@ export function PreviewClient() {
         </div>
       ) : null}
 
-      <div className="resume-preview-body" data-checks-open={checksOpen} data-checks-view={checksOpen ? checksView : undefined}>
+      <div className="resume-preview-body" data-checks-open={checksOpen} data-checks-view={checksOpen ? checksView : undefined}
+        onPointerDown={optionsOpen ? () => setOptionsOpen(false) : undefined}>
         <div
           ref={scrollRef}
           {...pan.handlers}

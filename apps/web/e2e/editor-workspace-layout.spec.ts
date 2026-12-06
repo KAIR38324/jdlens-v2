@@ -789,11 +789,14 @@ test("an offscreen contact link does not block changing paper size and exporting
     return width === 0 && height === 0 && bottom === 0;
   }))).toBe(true);
 
+  const settings = page.getByRole("button", { name: "纸面设置", exact: true });
+  await settings.click();
   await page.getByRole("combobox", { name: "纸张", exact: true }).selectOption("Letter");
   await expect(sheets.first()).toHaveAttribute("data-paper", "Letter");
   await expect.poll(() => sheets.first().evaluate(node => node.getBoundingClientRect().bottom)).toBeLessThan(0);
   await expect(page.getByRole("button", { name: "导出 PDF", exact: true })).toBeEnabled();
   const bytes = await exportPdf(page, info, "offscreen-contact-letter");
+  await expect(settings).toHaveAttribute("aria-expanded", "false");
   const text = pdfText(bytes).replaceAll("\n", "");
   expect(text).toContain(address);
   expect(text).toContain("Atlas Company 12");

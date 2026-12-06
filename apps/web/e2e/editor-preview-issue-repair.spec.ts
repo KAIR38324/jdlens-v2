@@ -37,6 +37,8 @@ for (const sample of [
       const templateSetting = page.getByRole("combobox", { name: "模板预览", exact: true });
       const paperSetting = page.getByRole("combobox", { name: "纸张", exact: true });
       const densitySetting = page.getByRole("combobox", { name: "密度", exact: true });
+      const settings = page.getByRole("button", { name: "纸面设置", exact: true });
+      if (sample.touch) await settings.tap();
       await templateSetting.selectOption(sample.template);
       await paperSetting.selectOption(sample.paper);
       await densitySetting.selectOption("standard");
@@ -166,8 +168,10 @@ for (const sample of [
       expect(changed).toMatchObject({ itemId: blocked.itemId, title: blocked.title, bullets: [repair] });
       expect(stored.content.work[0]).toEqual(first);
       expect(stored.presentation).toEqual(master.presentation);
+      if (sample.touch) await settings.tap();
       const returnedSettings = await page.getByRole("group", { name: "纸面设置", exact: true }).getByRole("combobox")
         .evaluateAll(controls => controls.map(control => (control as HTMLSelectElement).value));
+      if (sample.touch) await settings.tap();
       const proofPath = info.outputPath("returned-settings.json");
       await writeFile(proofPath, JSON.stringify({
         expected: [sample.template, sample.paper, "standard"],

@@ -27,7 +27,9 @@ for (const sample of [
       const paper = page.getByRole("combobox", { name: "纸张", exact: true });
       const template = page.getByRole("combobox", { name: "模板预览", exact: true });
       const density = page.getByRole("combobox", { name: "密度", exact: true });
+      const settings = page.getByRole("button", { name: "纸面设置", exact: true });
       const exportButton = page.getByRole("button", { name: "导出 PDF", exact: true });
+      if (sample.touch) await settings.tap();
       await template.selectOption(sample.template);
       await paper.selectOption("Letter");
       await density.selectOption("compact");
@@ -110,12 +112,15 @@ for (const sample of [
         await expect.poll(() => panel.evaluate(element => element.scrollTop)).toBe(readingOffset);
         expect(await pdfPages.allTextContents()).toEqual(inspected);
         await paperTrigger.tap();
+        await settings.tap();
         await density.selectOption("standard");
         await expect(page.getByRole("button", { name: "返回 PDF 文字", exact: true })).toHaveCount(0);
         await check.tap();
         await expect(reading).toHaveCount(0);
         await expect(read).toBeEnabled();
+        await settings.tap();
         await density.selectOption(sample.density);
+        await check.tap();
         await expect(reading).toBeVisible();
         expect(await pdfPages.allTextContents()).toEqual(inspected);
         await check.tap();

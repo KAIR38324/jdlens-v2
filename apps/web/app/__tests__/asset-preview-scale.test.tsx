@@ -91,7 +91,8 @@ describe("custom preview preserves physical pagination under visual zoom", () =>
       fireEvent.click(screen.getByRole("button", { name: "实际大小" }));
       await expectPages("Letter", 4);
       await expectPages("A4", 3);
-      fireEvent.click(screen.getByRole("button", { name: "适宽" }));
+      // JSDOM does not apply the responsive visibility of the two fit labels.
+      fireEvent.click(screen.getByRole("button", { name: /适宽/ }));
       await expectPages("Letter", 4);
       await expectPages("A4", 3);
     });
