@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { ConfirmDialog } from "../../../_components/ConfirmDialog";
 import { isCampusFirstStructure } from "@jdlens/domain";
 import { createBlankEntry, EntrySectionEditor } from "./EntrySectionEditor";
 import type { WizardStepProps } from "./step-props";
@@ -11,6 +13,14 @@ import type { WizardStepProps } from "./step-props";
  */
 export function StepWork(props: WizardStepProps) {
   const campusFirst = isCampusFirstStructure(props.draft.content);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const hasWorkFacts = props.draft.content.work.some(({ itemId: _id, ...fields }) =>
+    Object.values(fields).some(hasValue),
+  );
+  const setNoWork = (checked: boolean) => {
+    const work = checked ? [] : [createBlankEntry()];
+    props.patchContent((content) => ({ ...content, work }));
+  };
   return (
     <div className="space-y-4">
       <label className="flex items-start gap-3 rounded-[var(--radius)] border border-hairline bg-surface p-4">
@@ -19,8 +29,9 @@ export function StepWork(props: WizardStepProps) {
           className="mt-1"
           checked={campusFirst}
           onChange={(event) => {
-            const work = event.currentTarget.checked ? [] : [createBlankEntry()];
-            props.patchContent((content) => ({ ...content, work }));
+            const checked = event.currentTarget.checked;
+            if (checked && hasWorkFacts) setConfirmClear(true);
+            else setNoWork(checked);
           }}
           aria-describedby="campus-first-note"
         />
@@ -31,6 +42,15 @@ export function StepWork(props: WizardStepProps) {
           </span>
         </span>
       </label>
+      <ConfirmDialog
+        open={confirmClear}
+        title="清除已填写的工作经历？"
+        body="选择暂无工作经历会清除当前向导中已填写的工作经历。"
+        confirmLabel="清除工作经历"
+        destructive
+        onCancel={() => setConfirmClear(false)}
+        onConfirm={() => { setNoWork(true); setConfirmClear(false); }}
+      />
       {campusFirst ? (
         <p className="rounded-[var(--radius)] border border-dashed border-hairline px-4 py-6 text-sm text-ink-soft">
           已声明暂无工作经历。下一步请重点填写项目经历。
@@ -49,6 +69,15 @@ export function StepWork(props: WizardStepProps) {
       )}
     </div>
   );
+}
+
+function hasValue(value: unknown): boolean {
+  if (typeof value === "string") return value.trim().length > 0;
+  if (typeof value === "number") return true;
+  if (typeof value === "boolean") return value;
+  if (Array.isArray(value)) return value.some(hasValue);
+  if (value && typeof value === "object") return Object.values(value).some(hasValue);
+  return false;
 }
 
 /** Step 3: 项目经历（校招结构下的主体部分）。 */

@@ -354,7 +354,16 @@ describe("七步向导（F02）", () => {
       expect(envelopeDraft(row).content.work[0]?.title).toBe("示例机构");
     });
 
+    noWork.focus();
     fireEvent.click(noWork);
+    expect(noWork.checked).toBe(false);
+    expect(screen.getByRole("dialog", { name: "清除已填写的工作经历？" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "取消" }));
+    expect(noWork.checked).toBe(false);
+    expect((screen.getByRole("textbox", { name: /^公司 \/ 组织$/ }) as HTMLInputElement).value).toBe("示例机构");
+    expect(document.activeElement).toBe(noWork);
+    fireEvent.click(noWork);
+    fireEvent.click(screen.getByRole("button", { name: "清除工作经历" }));
     expect(noWork.checked).toBe(true);
     expect(await screen.findByText(/已声明暂无工作经历/)).toBeTruthy();
     expect(screen.queryByRole("textbox", { name: /^公司 \/ 组织$/ })).toBeNull();

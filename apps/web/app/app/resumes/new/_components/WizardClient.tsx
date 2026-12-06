@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import type { ResumeContent, WizardDraft } from "@jdlens/contract-client/generated";
 import type { ProviderInvocation } from "@jdlens/contract-client/generated";
 import {
+  blockingWizardIssues,
   createWizardDraft,
   validateWizardContent,
   wizardDraftToResume,
@@ -32,6 +33,7 @@ import {
 } from "../_lib/draft-storage";
 import { encodeWizardFormState, validateWizardDraftStrict } from "../_lib/wizard-form-state";
 import { AiAssistPanel } from "./AiAssistPanel";
+import { WorkIcon } from "../../../_components/WorkIcon";
 import { StepBasics } from "./StepBasics";
 import { StepEducation, StepProjects, StepSkills, StepWork } from "./StepSections";
 import { StepExtra } from "./StepExtra";
@@ -483,10 +485,10 @@ export function WizardClient() {
   };
 
   return (
-    <div className={`mx-auto px-6 py-10 ${stepIndex === 0 || stepIndex === 6 ? "max-w-6xl" : "max-w-3xl"}`}>
-      <p className="jd-eyebrow">新建母版</p>
-      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">七步简历母版向导</h1>
+    <div className="jd-collection jd-workflow jd-resume-entry">
+      <Link href="/app/resumes" className="jd-work-button jd-collection-back"><WorkIcon name="back" />返回简历资产库</Link>
+      <div className="jd-collection-header">
+        <h1>七步简历母版向导</h1>
         <p className="text-xs text-ink-soft" role="status" aria-live="polite">
           草稿{SAVE_STATE_LABEL[saveState]}
           {saveState === "failed" ? "（内容仍在内存中，请勿关闭页面）" : ""}
@@ -533,14 +535,35 @@ export function WizardClient() {
         </ol>
       </nav>
 
-      <div className="mt-8">
+      <div className="jd-resume-entry__navigation">
+        <button
+          type="button"
+          className="jd-btn jd-btn--secondary"
+          disabled={creating || conflicted || stepIndex === 0}
+          onClick={() => goToStep(stepIndex - 1)}
+        >
+          上一步
+        </button>
+        <span className="text-xs text-ink-soft">
+          第 {stepIndex + 1} / {WIZARD_STEPS.length} 步
+        </span>
+        {stepIndex === WIZARD_STEPS.length - 1 ? (
+          <button type="button" className="jd-btn jd-btn--primary" disabled={creating || conflicted || !draft.masterResumeName.trim() || blockingWizardIssues(draft.content).length > 0} data-loading={creating || undefined} onClick={() => void create()}>
+            {creating ? "正在创建…" : "创建母版并进入编辑器"}
+          </button>
+        ) : (
+          <button type="button" className="jd-btn jd-btn--primary" disabled={creating || conflicted} onClick={() => goToStep(stepIndex + 1)}>下一步</button>
+        )}
+      </div>
+
+      <div className="jd-resume-entry__content">
         {stepIndex === 0 ? <StepBasics {...stepProps} /> : null}
         {stepIndex === 1 ? <StepWork {...stepProps} /> : null}
         {stepIndex === 2 ? <StepProjects {...stepProps} /> : null}
         {stepIndex === 3 ? <StepEducation {...stepProps} /> : null}
         {stepIndex === 4 ? <StepSkills {...stepProps} /> : null}
         {stepIndex === 5 ? <StepExtra {...stepProps} /> : null}
-        {stepIndex === 6 ? <StepFinish {...stepProps} onCreate={() => void create()} creating={creating} /> : null}
+        {stepIndex === 6 ? <StepFinish {...stepProps} /> : null}
       </div>
 
       {assistRequest ? (
@@ -582,27 +605,7 @@ export function WizardClient() {
         ) : null
       ) : null}
 
-      <div className="mt-10 flex items-center justify-between border-t border-hairline pt-6">
-        <button
-          type="button"
-          className="jd-btn jd-btn--secondary"
-          disabled={creating || conflicted || stepIndex === 0}
-          onClick={() => goToStep(stepIndex - 1)}
-        >
-          上一步
-        </button>
-        <span className="text-xs text-ink-soft">
-          第 {stepIndex + 1} / {WIZARD_STEPS.length} 步
-        </span>
-        <button
-          type="button"
-          className="jd-btn jd-btn--secondary"
-          disabled={creating || conflicted || stepIndex === WIZARD_STEPS.length - 1}
-          onClick={() => goToStep(stepIndex + 1)}
-        >
-          下一步
-        </button>
-      </div>
+
       </div>
     </div>
   );

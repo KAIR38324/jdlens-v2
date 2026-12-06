@@ -18,12 +18,7 @@ import { WizardResumePreview } from "./WizardResumePreview";
  */
 export function StepFinish({
   draft,
-  onCreate,
-  creating,
-}: WizardStepProps & {
-  onCreate: () => void;
-  creating: boolean;
-}) {
+}: WizardStepProps) {
   const content = draft.content;
   const completeness = computeCompleteness(content);
   const issues = validateWizardContent(content);
@@ -31,7 +26,6 @@ export function StepFinish({
   const nonBlocking = issues.filter((issue) => !blocking.includes(issue));
   const template = getTemplate(draft.templateId);
   const missingName = draft.masterResumeName.trim().length === 0;
-  const ready = blocking.length === 0 && !missingName;
 
   return (
     <div className="space-y-6">
@@ -100,15 +94,7 @@ export function StepFinish({
         <WizardResumePreview draft={draft} />
       </div>
 
-      <button
-        type="button"
-        className="jd-btn jd-btn--primary"
-        disabled={!ready || creating}
-        data-loading={creating || undefined}
-        onClick={onCreate}
-      >
-        {creating ? "正在创建…" : "创建母版并进入编辑器"}
-      </button>
+
     </div>
   );
 }

@@ -19,7 +19,7 @@ export function StepBasics({ draft, issues, patchContent, patchDraft, requestAss
 
   return (
     <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
-      <section aria-label="母版与目标" className="min-w-0 space-y-4">
+      <section aria-label="母版与目标" className="order-2 min-w-0 space-y-4 xl:order-none">
         <h3 className="text-base font-semibold">母版与目标</h3>
         <div className="grid gap-4 md:grid-cols-2">
           <Field
@@ -72,24 +72,9 @@ export function StepBasics({ draft, issues, patchContent, patchDraft, requestAss
               />
             )}
           </Field>
-          <Field label="纸张">
-            {(props) => (
-              <select
-                {...props}
-                className={inputClassName}
-                value={draft.paper}
-                onChange={(event) =>
-                  patchDraft((d) => ({ ...d, paper: event.target.value as typeof d.paper }))
-                }
-              >
-                <option value="A4">A4</option>
-                <option value="Letter">Letter</option>
-              </select>
-            )}
-          </Field>
         </div>
 
-        <fieldset className="min-w-0 space-y-2">
+        <fieldset className="jd-wizard-template-cards min-w-0 space-y-2">
           <legend className="text-sm font-medium">初始模板（创建后可随时更换，不影响正文）</legend>
           <div className="grid max-h-80 gap-3 overflow-y-auto overscroll-contain p-1 sm:grid-cols-2">
             {TEMPLATES.map((template) => (
@@ -125,9 +110,9 @@ export function StepBasics({ draft, issues, patchContent, patchDraft, requestAss
         </fieldset>
       </section>
 
-      <WizardResumePreview draft={draft} className="xl:sticky xl:top-6 xl:col-start-2 xl:row-span-2 xl:row-start-1" />
+      <WizardResumePreview draft={draft} patchDraft={patchDraft} className="order-1 xl:order-none xl:sticky xl:top-6 xl:col-start-2 xl:row-span-2 xl:row-start-1" />
 
-      <section aria-label="基本信息" className="min-w-0 space-y-4 xl:col-start-1">
+      <section aria-label="基本信息" className="order-3 min-w-0 space-y-4 xl:order-none xl:col-start-1">
         <h3 className="text-base font-semibold">基本信息</h3>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="姓名" required error={issueAt(issues, "/basics/fullName")}>

@@ -137,7 +137,7 @@ export function ReviewScreen(props: ReviewScreenProps) {
   };
 
   return (
-    <fieldset disabled={disabled} className="mx-auto min-w-0 w-full max-w-4xl">
+    <fieldset disabled={disabled} className="jd-import-review min-w-0 w-full">
       {/* 结果级警告（多栏错序等 review_required 显著提示重点校对） */}
       {parseResult.warnings.length > 0 ? (
         <div
@@ -161,7 +161,26 @@ export function ReviewScreen(props: ReviewScreenProps) {
         </div>
       ) : null}
 
-      <div className="space-y-6">
+      {/* 提交区：阻塞问题清单 + 创建 / 取消 */}
+      <div className="jd-import-review__toolbar">
+          <span>{blockingIssues.length > 0 ? `需解决 ${blockingIssues.length} 个问题` : props.resumeName.trim().length === 0 ? "请填写母版名称" : "可创建母版"}</span>
+          <button type="button" className="jd-btn jd-btn--secondary" onClick={props.onCancel} disabled={disabled}>取消导入</button>
+          <button type="button" className="jd-btn jd-btn--primary" disabled={disabled || blockingIssues.length > 0 || props.resumeName.trim().length === 0} onClick={props.onCommit}>确认并创建母版</button>
+        </div>
+        {blockingIssues.length > 0 ? (
+          <div className="jd-alert mb-4" data-tone="warning" role="status">
+            <span className="jd-alert__label">必须先解决 {blockingIssues.length} 个问题才能创建</span>
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
+              {blockingIssues.map((issue, index) => (
+                <li key={index}>
+                  {reviewFieldLabel(issue.fieldPath)}：{issue.message}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+      <div className="jd-import-review__columns">
         <details open={sourceOpen} onToggle={(event) => setSourceOpen(event.currentTarget.open)} className="rounded-[var(--radius)] border border-hairline bg-surface p-4">
           <summary className="cursor-pointer text-sm font-medium"><span>查看原文</span></summary>
           {sourceOpen ? (
@@ -522,39 +541,7 @@ export function ReviewScreen(props: ReviewScreenProps) {
         </section>
       ) : null}
 
-      {/* 提交区：阻塞问题清单 + 创建 / 取消 */}
-      <div className="mt-8 border-t border-hairline pt-6">
-        {blockingIssues.length > 0 ? (
-          <div className="jd-alert mb-4" data-tone="warning" role="status">
-            <span className="jd-alert__label">必须先解决 {blockingIssues.length} 个问题才能创建</span>
-            <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
-              {blockingIssues.map((issue, index) => (
-                <li key={index}>
-                  {reviewFieldLabel(issue.fieldPath)}：{issue.message}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            className="jd-btn jd-btn--secondary"
-            onClick={props.onCancel}
-            disabled={disabled}
-          >
-            取消导入
-          </button>
-          <button
-            type="button"
-            className="jd-btn jd-btn--primary"
-            disabled={disabled || blockingIssues.length > 0 || props.resumeName.trim().length === 0}
-            onClick={props.onCommit}
-          >
-            确认并创建母版
-          </button>
-        </div>
-      </div>
+
     </fieldset>
   );
 }

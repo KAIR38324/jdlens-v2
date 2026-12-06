@@ -164,3 +164,42 @@
 @media (max-width: 767px) {
   .jd-workflow :is(.jd-workflow-start, .jd-workflow-fields) :is(input, select) { min-height: 44px; }
 }
+
+
+/* Resume entry flows share the workbench rhythm and keep actions near context. */
+.jd-resume-entry { max-width: 1180px; }
+.jd-resume-entry__meta { margin-top: 3px; color: var(--ink-soft); font-size: 13px; overflow-wrap: anywhere; }
+.jd-resume-entry__navigation { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-block: 12px; }
+.jd-resume-entry__navigation span { color: var(--ink-soft); font-size: 12px; }
+.jd-resume-entry__content { margin-block-start: 16px; }
+.jd-resume-entry__stages { margin-block-start: 12px; }
+.jd-import-review__columns { display: grid; gap: 16px; align-items: start; margin-block-start: 16px; }
+.jd-assembly__selection { margin-block: 8px; color: var(--ink-soft); font-size: 13px; }
+.jd-assembly__fields { margin-block-start: 16px; }
+.jd-wizard-preview__toggle { display: none; }
+@media (min-width: 1024px) {
+  .jd-import-review__columns { grid-template-columns: minmax(230px, .8fr) minmax(0, 1.2fr); }
+  .jd-import-review__columns > details { position: sticky; top: 16px; }
+}
+@media (max-width: 767px) {
+  .jd-wizard-preview__toggle { display: inline-flex; }
+  .jd-wizard-preview:not([data-expanded]) .jd-wizard-preview__paper { max-height: 150px !important; }
+  .jd-wizard-preview:not([data-expanded]) .jd-wizard-preview__paper > div { max-width: 90px !important; }
+}
+
+.jd-resume-entry__navigation, .jd-import-review__toolbar, .jd-assembly__action {
+  position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  border: 1px solid var(--hairline); border-radius: 9px; padding: 7px; background: var(--surface); box-shadow: var(--shadow-popover);
+}
+.jd-import-review__toolbar span, .jd-assembly__selection { flex: 1 1 130px; margin: 0; font-size: 12px; }
+.jd-resume-entry :is(input, textarea, select, button, summary, [role="alert"]) { scroll-margin-block-start: 110px; scroll-margin-block-end: 90px; }
+
+.jd-wizard-preview__choices { display: flex; gap: 10px; padding: 8px 16px; border-bottom: 1px solid var(--hairline); }
+.jd-wizard-preview__choices label { display: grid; gap: 3px; min-width: 0; color: var(--ink-soft); font-size: 12px; }
+.jd-wizard-preview__choices select { min-height: 38px; }
+.jd-wizard-preview__template { display: none !important; }
+.jd-import-phases { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1279px) {
+  .jd-wizard-template-cards { display: none; }
+  .jd-wizard-preview__template { display: grid !important; flex: 1; }
+}

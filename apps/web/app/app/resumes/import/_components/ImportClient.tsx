@@ -18,7 +18,6 @@ import {
   canTransitionImportStage,
   createImportTask,
   finalizeImportReview,
-  IMPORT_PIPELINE_STAGES,
   importReviewToResume,
   recordFragmentDecision,
   transitionImportTask,
@@ -36,6 +35,7 @@ import {
 } from "../../../_lib/runtime";
 import { DEFAULT_TEMPLATE_ID } from "../../../_lib/templates";
 import { Dialog } from "../../../_components/Dialog";
+import { WorkIcon } from "../../../_components/WorkIcon";
 import { ConfirmDialog } from "../../../_components/ConfirmDialog";
 import { useToast } from "../../../_components/Toast";
 import { OfflineNotice } from "../../../_components/OfflineNotice";
@@ -907,11 +907,9 @@ export function ImportClient() {
 
   if (phase === "idle") {
     return (
-      <div className="mx-auto max-w-3xl px-6 py-10">
-        <p className="jd-eyebrow">导入简历</p>
-        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">
-          从 PDF / DOCX / Markdown 导入母版
-        </h1>
+      <div className="jd-collection jd-workflow jd-resume-entry">
+        <Link href="/app/resumes" className="jd-work-button jd-collection-back"><WorkIcon name="back" />返回简历资产库</Link>
+        <header className="jd-collection-header"><h1>导入简历</h1></header>
         <p className="mt-2 text-sm text-ink-soft">
           上传已有简历文件，解析为文本后逐项校对，确认后生成唯一的简历母版。
         </p>
@@ -929,10 +927,6 @@ export function ImportClient() {
           <FilePicker onFileAccepted={onFileAccepted} onPreflightError={setPreflightError} />
         </div>
         <p className="mt-6 text-sm">
-          <Link href="/app/resumes" className="text-accent-ink underline">
-            返回简历资产库
-          </Link>
-          <span className="mx-2 text-ink-soft">·</span>
           <Link href="/app/resumes/new" className="text-accent-ink underline">
             改用七步向导手工创建
           </Link>
@@ -943,14 +937,13 @@ export function ImportClient() {
 
   if (!task) return null;
   const stage = task.stage;
+  const currentPhase = stage === "committing" || stage === "completed" ? 2 : stage === "reviewing" || stage === "structuring" || (stage === "failed" && !!task.parseResult) ? 1 : 0;
+  const detailedStage = stage === "uploading" && markdownSelected ? "读取文件" : STAGE_LABEL[stage];
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10">
-      <p className="jd-eyebrow">导入简历</p>
-      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">
-          {extras.fileName ?? "文件导入"}
-        </h1>
+    <div className="jd-collection jd-workflow jd-resume-entry">
+      <div className="jd-collection-header">
+        <div><h1>{stage === "reviewing" || stage === "committing" ? "校对简历" : "导入简历"}</h1><p className="jd-resume-entry__meta">{extras.fileName ?? "文件导入"}</p></div>
         <p className="text-xs text-ink-soft" role="status" aria-live="polite">
           进度{SAVE_STATE_LABEL[saveState]}
           {saveState === "failed" ? "（内容仍在内存中，请勿关闭页面）" : ""}
@@ -975,33 +968,16 @@ export function ImportClient() {
         </div>
       ) : null}
 
-      <nav aria-label="导入阶段" className="mt-6">
-        <ol className="flex flex-wrap gap-1">
-          {IMPORT_PIPELINE_STAGES.map((pipelineStage, index) => (
-            <li key={pipelineStage}>
-              <span
-                aria-current={pipelineStage === stage ? "step" : undefined}
-                className={`inline-block rounded-[var(--radius-sm)] border px-2.5 py-1.5 text-xs ${
-                  pipelineStage === stage
-                    ? "border-accent bg-surface font-semibold"
-                    : "border-hairline bg-surface text-ink-soft"
-                }`}
-              >
-                {index + 1}. {pipelineStage === 'uploading' && markdownSelected ? '读取文件' : STAGE_LABEL[pipelineStage]}
-              </span>
-            </li>
+      <nav aria-label="导入阶段" className="jd-resume-entry__stages">
+        <ol className="jd-workflow-stages jd-import-phases">
+          {["选文件", "校对", "建档"].map((label, index) => (
+            <li key={label} aria-current={index === currentPhase ? "step" : undefined} data-stage-state={index < currentPhase ? "done" : undefined}>{index + 1}. {label}</li>
           ))}
-          {stage === "failed" ? (
-            <li>
-              <span className="inline-block rounded-[var(--radius-sm)] border border-[var(--danger)] px-2.5 py-1.5 text-xs text-[var(--danger)]">
-                失败
-              </span>
-            </li>
-          ) : null}
         </ol>
+        <p className="jd-resume-entry__meta" role="status">当前：{detailedStage}</p>
       </nav>
 
-      <div className="mt-8">
+      <div className="jd-resume-entry__content">
         {stage === "selected" ? (
           <section aria-label="确认文件" className="max-w-2xl">
             <div className="rounded-[var(--radius)] border border-hairline bg-surface p-4">
