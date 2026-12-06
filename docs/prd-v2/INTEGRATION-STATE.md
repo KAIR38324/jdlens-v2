@@ -44,13 +44,21 @@
 
 **12 月 6 日执行分工。** 用户指定 GPT-6.2 Sol max 负责规划、设计方向、任务分配和验证标准；gpt-6.1-terra xhigh 子 agent 在明确分配下执行资产制作、代码、浏览器与测试及其他执行工作。主持人保持集成裁决和责任边界。
 
+**产品入口、设置和品牌本批已在本地主线验证。** 源码 `a3f00d67006cd1c37311a3a306117dcae1847402` 将 J 形标志接入产品欢迎页、工作台及帮助页，统一总览的下一步入口与 AI 设置页的配置卡、记录菜单和操作层级。390×844、两条虚构配置下，首条“编辑”按钮底部由 850.5 移至 291.3 CSS px，底栏顶部为 790；旧版总览的继续向导按钮本已完整可见。四种视口的七类入口页面无整页横向溢出。 [前后对照](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/product-entry-layout/2026-12-06/final/compare.html>) · [独立验收及范围](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/product-entry-layout/2026-12-06/final/independent-verification.md>)
+
+虚构资料的独立浏览器复验覆盖向导草稿菜单、取消和确认丢弃：取消保留两份草稿，确认只删除目标；模拟另一页面更新后，CAS 冲突提示出现且两份均保留。设置的两个配置分别完成默认切换、菜单和取消焦点、删除非默认项；留空 Key 单独保存及受控 API-01 失败测试后，原合成 Key 和已保存名称保留，请求正文及 DOM 不含完整 Key。320×670 与 390×844 的最终弹窗三个操作按钮初始均完整可见；320 用触控手势滚动字段并保存，两个视口的 Tab 限制、Escape 和触控取消焦点返回通过。健康检查的 live 成功、ready 失败没有误报全部可达；非环回请求被阻断。模拟无效桌面 bridge 仅验证保护未就绪提示和隐藏网页 API 覆盖，未验证实际 Windows 密钥库。
+
+浏览器实际 favicon 与欢迎页头、页脚、桌面及移动导航、帮助页使用同一 J 形路径；候选 SVG 按打包转换算法在隔离环境生成并核对 16、24、32、48、64、128、256 px 的七帧 ICO。尚未验证该图标在实际 Windows 安装包或已安装应用中的呈现。 [ICO 七帧校验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/product-entry-layout/2026-12-06/brand/ico-validation.json>) · [像素证明](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/product-entry-layout/2026-12-06/brand/ico-pixel-proof.png>)
+
+正式 Web 构建通过；根 `pnpm run check` 退出码 0，Web 81 个测试文件共 814 项本轮实跑，契约检查使用缓存。最终设置 E2E 6/6，上一轮调整时设置和体验回归 14/14，较早的 M1 回归 24/24，分别对应各轮范围。独立编辑器浏览器复验使用 E2E 构建 `mS510tnx4_PCyqgOhQRg3`，早于仅修改配置弹窗滚动与操作区布局的 `bHoD5nVboJUOY0vYWnl0f`；实际 A4 和 Letter 各两页，尺寸及修改后的文字通过独立核验。 [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/product-entry-layout/2026-12-06/root-check-final.log>) · [实际 PDF 核验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/product-entry-layout/2026-12-06/independent-editor-smoke/final/pdf-verification.json>) · [22 项历史基线证据盘点](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/product-entry-layout/2026-12-06/alignment-evidence-89ed296.md>)。该批验收不代表全产品体验对齐目标完成。
+
 **匹配与面试工作流本批已在本地主线验证。** 源码提交 `97e4ce17fd9e022c1aea37e5bef8d86db25d37e0` 统一匹配任务列表、报告与建议审核，以及面试资料栏、题库、自我介绍和模拟面试的布局与操作。正式 Web 构建通过，根 `pnpm run check` 退出码 0；Web 81 个测试文件共 810 项为本轮实跑，契约检查使用缓存。最终 Playwright 19/19 通过。 [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/match-interview-workspace/2026-12-06/root-check-final.log>)
 
 独立 Edge 验收以同一组合成简历、岗位和会话对照原构建及最终 E2E 候选。390×844 首屏未滚动时，匹配报告主按钮顶部由 1400 降至 431.7 CSS px，模拟面试回答框由 1094 降至 440.2 CSS px，均完整位于顶部为 790 px 的手机底栏上方。1440×900 分别由 1151 降至 309.3、由 939 降至 351.5；320×670 和 768×900 的报告及会话页面横向溢出均为 0。 [五页面前后对照](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/match-interview-workspace/2026-12-06/compare.html>) · [独立验证、范围和测量](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/match-interview-workspace/2026-12-06/independent-verification.md>)
 
 独立隔离浏览器中，打开会话 A 后改选不同岗位 B 和简历 B，拦截的面试请求仍引用岗位 A，且不含 B 的简历标记。另在隔离合成库移除会话 A 的源简历，重开时提示源实体缺失、无提交入口或面试请求，历史会话保留。关闭会话和返回匹配列表时焦点分别回到原按钮及任务链接；离开面试页后浏览器后退及刷新保留岗位、简历和模拟面试标签。上述缺失来源负例针对简历；独立复验阻断非环回请求。本批验证完成，全部业务页面体验对齐的整体目标仍在进行。
 
-**A 版 J 形标志为 SVG 候选。** 已在 Chrome 的 16/24/32 CSS px、DPR 1/2 查看，保留独立证明页和资产包。横向组合使用可编辑文字，字体外观取决于平台。本批未生成 ICO，产品内标志与 Windows 图标接入仍待完成。 [标志证明](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/brand-identity-study/selected-a-proof.html>) · [SVG 资产包](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/brand-identity-study/JDLens-A-refined-SVG-assets.zip>)
+**A 版 J 形标志的原始 SVG 候选。** 已在 Chrome 的 16/24/32 CSS px、DPR 1/2 查看，保留独立证明页和资产包。横向组合使用可编辑文字，字体外观取决于平台。该原始候选批次未生成 ICO；后续产品接入和七帧隔离校验见上文。 [标志证明](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/brand-identity-study/selected-a-proof.html>) · [SVG 资产包](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/brand-identity-study/JDLens-A-refined-SVG-assets.zip>)
 
 **12 月 6 日按产品反馈调整对齐目标。** JDLens V2 产品内各页采用一致、精致、容易操作的界面。简历工作台以 Reactive Resume v6.1.2 的体验等级为参照，沿用 JDLens 自有的视觉语言、交互与代码。
 
