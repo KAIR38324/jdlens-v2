@@ -23,14 +23,14 @@ U+2000–206F + CJK 符号 U+3000–303F + 全角/半角形式 U+FF00–FF65，
 
 ### 汉字补充字体
 
-`han-extension-v2-*` 覆盖 11,171 个码点，在原字表基础上增加 3,478 个汉字，其中 196 个位于 Unicode 补充平面。范围来自 Big5 第一级常用字和 Unihan 17.0 的 `kTGH` 2013 字表。预览只在文稿使用补充字符时注册这些字体，并按补充 Unicode 范围选择字形。矢量 PDF 根据实际使用的字重和宋体字体载入相应资产。 [Big5 码位说明](https://www.ccli.gov.hk/doc/e_hkscs_2001.pdf#page=9) · [Unihan 属性定义](https://www.unicode.org/reports/tr38/tr38-38.html)
+`han-extension-v3-*` 覆盖 13,226 个码点，在原字表基础上增加 5,533 个汉字，其中 2,251 个位于 Unicode 补充平面。保留 Big5 第一级常用字和 Unihan 17.0 的 `kTGH` 2013 字表，并加入三种源字体共同覆盖的补充平面 CJK 统一汉字，包括姓名用字「𠮷」。预览只在文稿使用补充字符时注册这些字形。矢量 PDF 按实际使用的字重加载本地资产。 [Big5 码位说明](https://www.ccli.gov.hk/doc/e_hkscs_2001.pdf#page=9) · [Unihan 属性定义](https://www.unicode.org/reports/tr38/tr38-38.html)
 
-常规和粗体使用 Noto Sans CJK SC 2.004，宋体沿用下文的 Noto Serif SC 源文件。生成的是本地静态 TrueType 字体，采用默认横排字形和各自的 SIL OFL 许可证。字体文件、度量和覆盖范围通过同一生成命令产生。资产名含版本，供浏览器缓存。 [Noto Sans CJK 2.004](https://github.com/notofonts/noto-cjk/releases/tag/Sans2.004) · [Unihan 17.0 数据](https://www.unicode.org/Public/17.0.0/ucd/Unihan.zip)
+补充黑体使用 Noto Sans CJK SC 2.004 的 Regular 和 Bold，补充宋体使用 Noto Serif CJK SC 2.003 的 SemiBold 静态 OTF。补充宋体的许可证为 `OFL-NotoSerifCJK.txt`。生成会同步写入重命名后的静态 TrueType、字形度量和覆盖范围。既有基本字形使用原有资产，补充字体由版本化路径缓存。 [Noto Sans CJK 2.004](https://github.com/notofonts/noto-cjk/releases/tag/Sans2.004) · [Noto Serif CJK 2.003](https://github.com/notofonts/noto-cjk/releases/tag/Serif2.003) · [Unihan 17.0 数据](https://www.unicode.org/Public/17.0.0/ucd/Unihan.zip)
 
 ```bash
 python3 apps/web/scripts/build-pdf-fonts.py --han-extension \
   NotoSansCJKsc-Regular.otf NotoSansCJKsc-Bold.otf \
-  'NotoSerifSC[wght].ttf' Unihan-17.0.0.zip
+  NotoSerifCJKsc-SemiBold.otf Unihan-17.0.0.zip
 ```
 
 ## 来源与再生成

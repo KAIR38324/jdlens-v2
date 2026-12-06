@@ -119,16 +119,37 @@ describe("pdf 字体资产", () => {
     resetPdfFontCache();
     const [regular, bold] = await Promise.all([loadHanPdfFont("regular", diskFonts), loadHanPdfFont("bold", diskFonts)]);
     const { content, presentation } = loadFixture("zh-tech-resume.json");
-    content.basics.fullName = "林𠅤 Alex Lin";
-    content.basics.summary = "逐条核对𬀩及原始资料。";
+    content.basics.fullName = "林𠮷 Alex Lin";
+    content.basics.summary = "逐条核对𬀩和𠀋及原始资料。";
     for (const templateId of ["inkline-ats", "portfolio-folio"] as const) {
       const model = buildRenderModel(content, { ...presentation, templateId });
       const text = readGeneratedPdfText(renderModelToPdfBytes(model, { regular, bold })).join("\n");
-      expect(text).toContain("林𠅤 Alex Lin");
-      expect(text).toContain("逐条核对𬀩及原始资料。");
+      expect(text).toContain("林𠮷 Alex Lin");
+      expect(text).toContain("逐条核对𬀩和𠀋及原始资料。");
     }
     expect(tokenizeForWrap("林𠅤Alex")).toEqual(["林", "𠅤", "Alex"]);
     expect(findUnsupportedChars(regular, "𠅤𬀩𠀀")).toEqual(["𠀀"]);
+  });
+
+  it("字库全部 2251 个补充平面汉字可在同一 PDF 中按序提取", async () => {
+    resetPdfFontCache();
+    const [regular, bold] = await Promise.all([loadHanPdfFont("regular", diskFonts), loadHanPdfFont("bold", diskFonts)]);
+    const codepoints = Object.keys(regular.metrics.glyphs).map(Number).filter(point => point > 0xffff).sort((a, b) => a - b);
+    expect(codepoints).toHaveLength(2251);
+    const { content, presentation } = loadFixture("zh-tech-resume.json");
+    content.basics.summary = String.fromCodePoint(...codepoints);
+    const model = buildRenderModel(content, { ...presentation, templateId: "inkline-ats" });
+    const text = readGeneratedPdfText(renderModelToPdfBytes(model, { regular, bold })).join("\n");
+    expect([...text].map(char => char.codePointAt(0)!).filter(point => point > 0xffff)).toEqual(codepoints);
+
+    const reservePrivateUse = {
+      ...bold,
+      metrics: { ...bold.metrics, glyphs: { ...bold.metrics.glyphs, [0xe000]: [1, 1000] as [number, number] } },
+    };
+    const encoding = createPdfTextEncoding([regular, reservePrivateUse]);
+    for (const point of codepoints.slice(0, 2048)) encoding.cidFor(point);
+    expect(encoding.cidFor(codepoints[2048]!)).toBe(0xe001);
+    expect(encoding.cidFor(0xe000)).toBe(0xe000);
   });
 });
 

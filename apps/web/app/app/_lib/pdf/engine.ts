@@ -189,7 +189,7 @@ export function layoutPdf(
   model: RenderModel,
   fonts: PdfFonts,
   options: { accentColor?: string | null } = {},
-  encoding = createPdfTextEncoding(),
+  encoding = createPdfTextEncoding([fonts.regular, fonts.bold]),
 ): PdfLayoutResult {
   // ---- preflight: every rendered character must be embeddable ----
   const allText = [
@@ -759,7 +759,7 @@ export function renderModelToPdfBytes(
   fonts: PdfFonts,
   options: { accentColor?: string | null } = {},
 ): Uint8Array {
-  const encoding = createPdfTextEncoding();
+  const encoding = createPdfTextEncoding([fonts.regular, fonts.bold]);
   const layout = layoutPdf(model, fonts, options, encoding);
   return buildPdf(layout.pages, [
     { tag: "F1", weight: fonts.regular, usedCodepoints: layout.fonts.regular },

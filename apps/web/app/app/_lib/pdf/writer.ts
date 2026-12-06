@@ -53,9 +53,21 @@ export interface PdfTextEncoding {
   encode(text: string): string;
 }
 
-/** Keep existing BMP CIDs. The surrogate interval has no Unicode scalar values. */
-export function createPdfTextEncoding(): PdfTextEncoding {
+/** Keep BMP CIDs and allocate supplementary ones in the surrogate interval, then unused private-use slots. */
+export function createPdfTextEncoding(weights: readonly PdfFontWeight[] = []): PdfTextEncoding {
   const supplementary = new Map<number, number>();
+  let nextPrivateUse = 0xe000;
+
+  function overflowCid(): number {
+    if (weights.length) {
+      while (nextPrivateUse <= 0xf8ff) {
+        const candidate = nextPrivateUse++;
+        if (weights.every(weight => weight.metrics.glyphs[String(candidate)] === undefined)) return candidate;
+      }
+    }
+    throw new Error("当前 PDF 的补充平面字符种类过多，无法嵌入。");
+  }
+
   function cidFor(codepoint: number): number {
     if (codepoint <= 0xffff) {
       if (codepoint >= 0xd800 && codepoint <= 0xdfff) throw new Error("PDF 文本含有无效字符。");
@@ -63,8 +75,7 @@ export function createPdfTextEncoding(): PdfTextEncoding {
     }
     const existing = supplementary.get(codepoint);
     if (existing !== undefined) return existing;
-    if (supplementary.size >= 0x800) throw new Error("当前 PDF 的补充平面字符种类过多，无法嵌入。");
-    const cid = 0xd800 + supplementary.size;
+    const cid = supplementary.size < 0x800 ? 0xd800 + supplementary.size : overflowCid();
     supplementary.set(codepoint, cid);
     return cid;
   }

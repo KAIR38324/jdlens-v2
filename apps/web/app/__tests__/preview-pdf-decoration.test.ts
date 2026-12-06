@@ -84,7 +84,8 @@ it("rejects unknown aria-hidden glyphs and mixed marker content through the orig
   const { root, marker } = host(); marker.textContent = "✚正文";
   await expect(generateResumePdf(model, { source: fonts, preview: preview(root) })).rejects.toBeInstanceOf(PdfUnsupportedCharsError);
   marker.textContent = "𠀀";
-  await expect(generateResumePdf(model, { source: fonts, preview: preview(root) })).rejects.toMatchObject({ chars: ["𠀀"] });
+  root.querySelector("h3")!.append("🦄");
+  await expect(generateResumePdf(model, { source: fonts, preview: preview(root) })).rejects.toMatchObject({ chars: ["🦄", "𠀀"] });
 });
 
 it("does not convert an ordinary cross or a matching element from another template", async () => {
@@ -110,12 +111,12 @@ it("uses the local extended font only for the weight containing uncommon Han tex
   const ordinary = await generateResumePdf(model, options);
   expect(source.bytes.mock.calls.some(([url]) => url.includes("han-extension"))).toBe(false);
 
-  const name = document.createTextNode("張䶮𠅤");
+  const name = document.createTextNode("張䶮𠅤𠮷");
   title.append(name);
   const extended = await generateResumePdf(model, options);
-  expect(readGeneratedPdfText(extended).join("\n")).toContain("張䶮𠅤");
+  expect(readGeneratedPdfText(extended).join("\n")).toContain("張䶮𠅤𠮷");
   expect(source.bytes.mock.calls.filter(([url]) => url.includes("han-extension"))).toEqual([
-    ["/fonts/pdf/han-extension-v2-bold.ttf.z"],
+    ["/fonts/pdf/han-extension-v3-bold.ttf.z"],
   ]);
   name.remove();
   expect(Buffer.from(await generateResumePdf(model, options)).equals(ordinary)).toBe(true);

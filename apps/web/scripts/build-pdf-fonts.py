@@ -42,7 +42,9 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "public" / "fonts" / "pdf"
-HAN_COVERAGE = ROOT / "app" / "app" / "_lib" / "pdf" / "han-extension-v2.json"
+HAN_EXTENSION_VERSION = 3
+HAN_EXTENSION_STEM = f"han-extension-v{HAN_EXTENSION_VERSION}"
+HAN_COVERAGE = ROOT / "app" / "app" / "_lib" / "pdf" / f"{HAN_EXTENSION_STEM}.json"
 SOURCES = {
     "Regular": "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
     "Bold": "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
@@ -211,7 +213,7 @@ def font_ranges(points: set[int]) -> str:
 def name_han_face(font: TTFont, family: str, style: str) -> None:
     postscript = f"{family.replace(' ', '')}-{style}"
     names = {
-        1: family, 2: style, 3: f"{postscript};JDLens-Han-v2", 4: f"{family} {style}",
+        1: family, 2: style, 3: f"{postscript};JDLens-Han-v{HAN_EXTENSION_VERSION}", 4: f"{family} {style}",
         6: postscript, 16: family, 17: style, 21: family, 22: style,
     }
     for record in list(font["name"].names):
@@ -225,22 +227,26 @@ def build_han_extension(regular: Path, bold: Path, serif: Path, unihan: Path) ->
     base = {int(cp) for cp in sans_metrics["regular"]["glyphs"]}
     if base != {int(cp) for cp in sans_metrics["bold"]["glyphs"]} or base != {int(cp) for cp in serif_metrics["glyphs"]}:
         raise ValueError("Expected the same baseline code points in the three faces")
-    additions = common_han_table(unihan) | big5_level_one()
-    additions -= base
-    codepoints = base | additions
-    text = "".join(map(chr, sorted(codepoints)))
-
-    for role, source, family, style in (
+    sources = (
         ("regular", regular, "JDLens Han Sans", "Regular"),
         ("bold", bold, "JDLens Han Sans", "Bold"),
         ("serif", serif, "JDLens Han Serif", "SemiBold"),
-    ):
-        font = TTFont(source, recalcTimestamp=False)
+    )
+    faces = [(role, TTFont(source, recalcTimestamp=False), family, style)
+             for role, source, family, style in sources]
+    shared_cmap = set.intersection(*(set(font.getBestCmap() or {}) for _, font, _, _ in faces))
+    # CJK Unified Ideographs Extension B–I, excluding compatibility ideographs.
+    supplementary_han = {cp for cp in shared_cmap
+                         if 0x20000 <= cp <= 0x2EE5F or 0x30000 <= cp <= 0x323AF}
+    codepoints = base | common_han_table(unihan) | big5_level_one() | supplementary_han
+    if missing := codepoints - shared_cmap:
+        raise ValueError(f"The source fonts are missing {len(missing)} required Han extension codepoints")
+    additions = codepoints - base
+    text = "".join(map(chr, sorted(codepoints)))
+
+    for role, font, family, style in faces:
         subset_font(font, text, horizontal_cmap_only=True)
-        if role == "serif":
-            instantiateVariableFont(font, {"wght": 600}, inplace=True, updateFontNames=True)
-        else:
-            cff_to_truetype(font)
+        cff_to_truetype(font)
         name_han_face(font, family, style)
         buffer = io.BytesIO()
         font.save(buffer)
@@ -250,7 +256,7 @@ def build_han_extension(regular: Path, bold: Path, serif: Path, unihan: Path) ->
             raise ValueError(f"The {role} face does not cover the expected Han extension")
         packed = zlib.compress(raw, 9)
         metrics.update(ttfLength=len(raw), deflatedLength=len(packed))
-        prefix = f"han-extension-v2-{role}"
+        prefix = f"{HAN_EXTENSION_STEM}-{role}"
         (OUT / f"{prefix}.ttf.z").write_bytes(packed)
         (OUT / f"{prefix}.json").write_text(json.dumps(metrics, separators=(",", ":")), encoding="utf-8")
         print(f"{role}: {len(codepoints)} code points, {len(packed)} deflated bytes")
@@ -266,8 +272,8 @@ def main() -> None:
     parser.add_argument("--serif-source", type=Path, help="Noto Serif SC variable TrueType file")
     parser.add_argument("--serif-license", type=Path, help="SIL Open Font License supplied with the serif font")
     parser.add_argument(
-        "--han-extension", nargs=4, type=Path, metavar=("REGULAR_OTF", "BOLD_OTF", "SERIF_TTF", "UNIHAN_ZIP"),
-        help="build the optional Han coverage using two Noto Sans OTFs, Noto Serif SC and the Unihan release",
+        "--han-extension", nargs=4, type=Path, metavar=("REGULAR_OTF", "BOLD_OTF", "SERIF_OTF", "UNIHAN_ZIP"),
+        help="build the Han extension using static Noto Sans CJK and Noto Serif CJK OTFs and the Unihan release",
     )
     args = parser.parse_args()
     if args.han_extension:

@@ -263,10 +263,12 @@ export async function capturePreviewPdfLayout(model: RenderModel, source: Previe
 }
 
 export function previewLayoutToPdfBytes(layout: PreviewPdfLayout, fonts: PdfFonts, serif?: PdfFontWeight): Uint8Array {
-  const encoding = createPdfTextEncoding();
   const regular = { tag: "F1", weight: fonts.regular, used: new Set<number>() };
   const bold = { tag: "F2", weight: fonts.bold, used: new Set<number>() };
   const serifHeading = serif ? { tag: "F3", weight: serif, used: new Set<number>() } : null;
+  const embedded = serifHeading ? [regular, bold, serifHeading] : [regular, bold];
+  const encoding = createPdfTextEncoding(embedded.map(font => font.weight));
+  const unsupported = new Set<string>();
   const pages = layout.pages.map(page => {
     const commands = page.shapes.map(shape => [
       ...(shape.fill ? [`${shape.fill.join(" ")} rg`] : []),
@@ -278,7 +280,10 @@ export function previewLayoutToPdfBytes(layout: PreviewPdfLayout, fonts: PdfFont
       if (!font) throw new Error("PDF 宋体尚未加载，请重新导出。");
       const { tag, weight, used } = font;
       const missing = findUnsupportedChars(weight, run.text);
-      if (missing.length) throw new PdfUnsupportedCharsError(missing);
+      if (missing.length) {
+        for (const character of missing) unsupported.add(character);
+        continue;
+      }
       const points = Array.from(run.text);
       for (const char of points) used.add(char.codePointAt(0)!);
       const measured = measureWidth(weight, run.text, run.size) + Math.max(0, points.length - 1) * run.spacing;
@@ -299,7 +304,7 @@ export function previewLayoutToPdfBytes(layout: PreviewPdfLayout, fonts: PdfFont
       links,
     };
   });
-  const embedded = serifHeading ? [regular, bold, serifHeading] : [regular, bold];
+  if (unsupported.size) throw new PdfUnsupportedCharsError([...unsupported].sort());
   return buildPdf(pages, embedded.map(({ tag, weight, used }) => ({
     tag, weight, usedCodepoints: [...used].sort((a, b) => a - b),
   })), encoding);
