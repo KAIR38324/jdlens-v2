@@ -222,6 +222,8 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 **2.3 条目操作候选补齐原位显隐以及复制、排序、删除和恢复。** 基线 `10246b0` 的条目菜单和单独编辑页接入显隐，隐藏时保留编辑焦点，恢复后纸面重新选中该条。对照候选会在复制和就地恢复时把隐藏内容带进实际 PDF。适配后复制继承显隐及局部格式，手工分页点仍归原项。全局撤销和就地恢复同步带回原条目、显隐和适用的分页及格式。390 px 触控模拟从独立资料库恢复同一份整库，再操作同 ID 的自定义条目与工作条目。独立工具核对四份 A4 和 Letter 的 28 页、13 个链接区域，以及归档条目及格式绑定。另重跑工作台和命名历史流程，五份实际下载共 32 页通过核验。旧版读包器拒绝 2.3，14 份工件哈希与既有清单匹配。主线整仓门禁通过，复用含 Web 805 项及本地数据 246 项的缓存。正式接入待 2.3 产品范围及精确 CCR 批准。 [条目操作、反馈和 PDF](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-entry-actions/2026-12-06/README.md>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-entry-actions/2026-12-06/root-check.log>)
 
+**2.3 手工排版候选接入工作台的样式栏和页码导航。** 基线 `afb85e3` 上可按计划页分配主栏和侧栏，试排后取消或一次应用及撤销。桌面拖放把教育经历从实际第 7 页主栏移到第 8 页侧栏，键盘六次按键完成另一次移栏并保留栏目焦点。390 px 触控模拟恢复桌面整库，移动自定义小节后能在同一视口看整页并回到原定位按钮。Letter 和栏目位置可一次保存。独立工具核对 A4、Letter 两份实际下载的 16 页和 6 个链接区域。六款可调侧栏模板与墨线 ATS 共七款完成纸面位置复验。另一标签保存正文时，过期的排版写入被拒。对照期间存储再次更新会要求确认最新稿，随后可继续编辑。14 份候选工件哈希与既有清单一致，旧版读包器拒绝 2.3，整仓门禁通过并复用缓存。正式接入待 2.3 范围及精确 CCR 批准。 [工作台、跨窗口与实际文件](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-layout-inspector/2026-12-06/README.md>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-layout-inspector/2026-12-06/root-check.log>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
