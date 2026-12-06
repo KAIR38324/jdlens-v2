@@ -1,4 +1,9 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
+
+export async function clickCollectionCommand(scope: Locator | Page, action: string, trigger: string | RegExp = /^操作：/) {
+  await scope.getByRole("button", { name: trigger, exact: typeof trigger === "string" }).click();
+  await scope.getByRole("button", { name: action, exact: true }).click();
+}
 
 /** localStorage key consumed by the web runtime for mock scenario selection. */
 export const MOCK_SCENARIO_KEY = "jdlens.mockScenario";

@@ -30,6 +30,9 @@ import { getTemplate } from "../../_lib/templates";
 import { Dialog } from "../../_components/Dialog";
 import { Field, inputClassName } from "../../_components/Field";
 import { ResumeThumbnail } from "../../_components/ResumeThumbnail";
+import { CollectionEmpty, CollectionHeader, CollectionSearch } from "../../_components/CollectionChrome";
+import { WorkIcon } from "../../_components/WorkIcon";
+import { WorkMenu } from "../../_components/WorkMenu";
 import { useToast } from "../../_components/Toast";
 import { readLibraryView, rememberLibraryView, type ResumeLibraryView } from "../_lib/library-view";
 import { checkedCustomResume } from "../_lib/custom-resume";
@@ -469,111 +472,75 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
     );
   }
 
-  return (
-    <div className="mx-auto max-w-5xl px-6 py-10">
-      <p className="jd-eyebrow">Resumes</p>
-      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-4">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">简历资产库</h1>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/app/resumes/assemble" className="jd-btn jd-btn--primary">新建自定义简历</Link>
-          <Link href="/app/resumes/import" className="jd-btn jd-btn--secondary">
-            导入文件
-          </Link>
-          <button type="button" className="jd-btn jd-btn--secondary" onClick={() => setImportFileOpen(true)}>导入可编辑文件</button>
-          <Link href="/app/resumes/new" className="jd-btn jd-btn--primary">
-            新建母版
-          </Link>
-        </div>
-      </div>
-      {operationError && <p className="jd-alert mt-4" role="alert" data-tone="danger">{operationError}</p>}
-      <nav aria-label="简历资产类型" className="mt-4 flex flex-wrap gap-2">
-        {([["all", "全部简历"], ["master", `母版 · ${resumes.length}`], ["variant", `定向简历 · ${variants.length}`], ["custom", `自定义简历 · ${customs.length}`]] as const).map(([kind, label]) => <button key={kind} type="button" className="jd-btn jd-btn--secondary" aria-pressed={typeFilter === kind} onClick={() => setTypeFilter(kind)}>{label}</button>)}
-      </nav>
-      {drafts.length > 0 && <section aria-label="组装草稿" className="mt-4 rounded-[var(--radius)] border border-hairline p-4"><h2 className="font-medium">继续组装草稿</h2><ul className="mt-2 space-y-1">{drafts.map(task => <li key={task.id}><Link className="text-sm underline" href={`/app/resumes/assemble?task=${task.id}`}>{typeof task.payload.name === "string" && task.payload.name.trim() ? task.payload.name : "未命名组装草稿"}</Link></li>)}</ul></section>}
+  const clearFilters = () => {
+    setQuery("");
+    setTypeFilter("all");
+    setShowArchived(false);
+  };
+  const assetTypes = [
+    { key: "all", label: "全部简历", count: null },
+    { key: "master", label: "母版", count: resumes.length },
+    { key: "variant", label: "定向简历", count: variants.length },
+    { key: "custom", label: "自定义简历", count: customs.length },
+  ] as const;
 
-      <div className="mt-6 flex flex-wrap items-end gap-3">
-        <Field label="搜索">
-          {(props) => (
-            <input
-              {...props}
-              type="search"
-              className={`${inputClassName} w-64`}
-              placeholder="名称、公司、岗位或正文…"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          )}
-        </Field>
-        <Field label="类型">
-          {(props) => (
-            <select
-              {...props}
-              className={inputClassName}
-              value={typeFilter}
-              onChange={(event) => setTypeFilter(event.target.value as typeof typeFilter)}
-            >
-              <option value="all">全部</option>
-              <option value="master">仅母版</option>
-              <option value="variant">仅定向</option>
-              <option value="custom">仅自定义</option>
-            </select>
-          )}
-        </Field>
-        <label className="flex items-center gap-2 pb-2 text-sm">
-          <input
-            type="checkbox"
-            checked={showArchived}
-            onChange={(event) => setShowArchived(event.target.checked)}
-          />
-          显示已归档
-        </label>
-        {filtersActive ? (
-          <button
-            type="button"
-            className="jd-btn jd-btn--secondary mb-0.5 px-2 py-1 text-xs"
-            onClick={() => {
-              setQuery("");
-              setTypeFilter("all");
-              setShowArchived(false);
-            }}
-          >
-            清除筛选
-          </button>
-        ) : null}
+  return (
+    <div className="jd-collection">
+      <CollectionHeader title="简历资产库">
+        <WorkMenu label="导入简历" caption="导入" icon="upload" className="jd-collection-menu--start">
+          <Link href="/app/resumes/import"><WorkIcon name="paper" />导入文件</Link>
+          <button type="button" onClick={() => setImportFileOpen(true)}><WorkIcon name="archive" />导入可编辑文件</button>
+        </WorkMenu>
+        <Link href="/app/resumes/assemble" className="jd-work-button">新建自定义简历</Link>
+        <Link href="/app/resumes/new" className="jd-btn jd-btn--primary jd-collection-action">
+          <WorkIcon name="plus" />新建母版
+        </Link>
+      </CollectionHeader>
+      {operationError && <p className="jd-alert mt-4" role="alert" data-tone="danger">{operationError}</p>}
+      <div className="jd-asset-filters">
+        <nav aria-label="简历资产类型" className="jd-collection-segments">
+          {assetTypes.map(({ key, label, count }) => (
+            <button key={key} type="button" className="jd-collection-segment"
+              aria-pressed={typeFilter === key} onClick={() => setTypeFilter(key)}>
+              {label}{count !== null ? <span className="jd-asset-count">{count}</span> : null}
+            </button>
+          ))}
+        </nav>
       </div>
+      <div className="jd-collection-toolbar">
+        <CollectionSearch label="搜索" placeholder="简历名称或正文" value={query} onChange={setQuery} />
+        <div className="jd-collection-toolbar__options">
+          <label className="jd-collection-check">
+            <input type="checkbox" checked={showArchived} onChange={event => setShowArchived(event.target.checked)} />
+            显示已归档
+          </label>
+          {filtersActive ? <button type="button" className="jd-work-button" onClick={clearFilters}>清除筛选</button> : null}
+        </div>
+        <span className="jd-collection-result" role="status">{searchPending ? "正在搜索…" : `共 ${items.length} 份`}</span>
+      </div>
+      {drafts.length > 0 ? (
+        <section aria-label="组装草稿" className="jd-asset-drafts">
+          <h2>继续组装草稿</h2>
+          <ul>{drafts.map(task => (
+            <li key={task.id}><Link href={`/app/resumes/assemble?task=${task.id}`}>
+              {typeof task.payload.name === "string" && task.payload.name.trim() ? task.payload.name : "未命名组装草稿"}
+            </Link></li>
+          ))}</ul>
+        </section>
+      ) : null}
 
       {items.length === 0 ? (
-        <div className="mt-10 rounded-[var(--radius)] border border-dashed border-hairline px-6 py-12 text-center">
-          {resumes.length === 0 && variants.length === 0 && customs.length === 0 && !filtersActive ? (
-            <>
-              <p className="font-display text-xl font-semibold">还没有简历</p>
-              <p className="mt-2 text-sm text-ink-soft">
-                用七步向导建立唯一可信的母版，之后为每个岗位派生定向版本。
-              </p>
-              <Link href="/app/resumes/new" className="jd-btn jd-btn--primary mt-6 inline-block">
-                开始七步向导
-              </Link>
-            </>
-          ) : (
-            <>
-              <p className="font-display text-xl font-semibold">没有匹配的简历</p>
-              <p className="mt-2 text-sm text-ink-soft">当前搜索或筛选条件下没有结果。</p>
-              <button
-                type="button"
-                className="jd-btn jd-btn--secondary mt-6"
-                onClick={() => {
-                  setQuery("");
-                  setTypeFilter("all");
-                  setShowArchived(false);
-                }}
-              >
-                清除搜索与筛选
-              </button>
-            </>
-          )}
-        </div>
+        resumes.length === 0 && variants.length === 0 && customs.length === 0 && !filtersActive ? (
+          <CollectionEmpty icon="document" title="还没有简历" detail="建一份母版保存完整经历，再为不同岗位准备投递稿。">
+            <Link href="/app/resumes/new" className="jd-btn jd-btn--primary jd-collection-action">开始七步向导</Link>
+          </CollectionEmpty>
+        ) : searchPending ? null : (
+          <CollectionEmpty icon="search" title="没有匹配的简历">
+            <button type="button" className="jd-btn jd-btn--secondary jd-collection-action" onClick={clearFilters}>清除搜索与筛选</button>
+          </CollectionEmpty>
+        )
       ) : (
-        <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2" aria-label="简历列表">
+        <ul className="jd-assets-grid" aria-label="简历列表">
           {items.map((item) => (
             <ResumeCard
               key={`${item.kind}:${item.id}`}
@@ -768,87 +735,56 @@ function ResumeCard({
   const completeness =
     item.kind === "master" ? item.resume.completeness : computeCompleteness(entity.content);
   const template = getTemplate(entity.presentation.templateId);
+  const title = item.name || "（未命名）";
+  const updated = new Date(entity.meta.updatedAt);
+  const language = item.kind === "master" ? item.resume.language : item.kind === "custom" ? item.custom.language : "随母版";
 
   return (
-    <li className="min-w-0 rounded-[var(--radius)] border border-hairline bg-surface p-3 sm:p-4">
-      <div className="flex gap-4">
-        <div className="h-36 w-[104px] shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-hairline">
-          <ResumeThumbnail content={entity.content} presentation={entity.presentation} />
-        </div>
-        <div className="min-w-0 flex-1 break-words">
-          <div className="flex items-center gap-2">
-            <span className="jd-m1-badge shrink-0">{TYPE_LABEL[item.kind]}</span>
-            {archived ? <span className="jd-m1-badge shrink-0">已归档</span> : null}
-            <h2 className="truncate font-medium">{item.name || "（未命名）"}</h2>
-          </div>
-          {item.kind !== "master" ? (
-            <p className="mt-1 text-xs text-ink-soft">派生自：{parentName}</p>
-          ) : null}
-          {item.kind === "variant" && <p className="mt-1 text-xs text-ink-soft">目标 JD：{jdName}</p>}
-          {item.kind === "custom" && <p className="mt-1 text-xs text-ink-soft">{item.custom.direction ? `${item.custom.direction.functionCategory} · ${item.custom.direction.role}${item.custom.direction.industry ? ` · ${item.custom.direction.industry}` : ""}` : "未设置目标方向"} · {item.custom.creationMeta.method === "facts" ? "按原文组装" : "方向改写"} · {item.custom.selection.items.length} 条来源内容</p>}
-          <dl className="mt-2 space-y-0.5 text-xs text-ink-soft">
-            <div className="flex gap-2">
-              <dt>完整度</dt>
-              <dd>{Math.round(completeness * 100)}%</dd>
-            </div>
-            <div className="flex gap-2">
-              <dt>模板</dt>
-              <dd>{template?.name ?? entity.presentation.templateId}</dd>
-            </div>
-            <div className="flex gap-2">
-              <dt>语言 / 纸张</dt>
-              <dd>
-                {item.kind === "master" ? item.resume.language : item.kind === "custom" ? item.custom.language : "随母版"} · {entity.presentation.paper}
-              </dd>
-            </div>
-            <div className="flex gap-2">
-              <dt>更新于</dt>
-              <dd>{new Date(entity.meta.updatedAt).toLocaleString("zh-CN")}</dd>
-            </div>
-          </dl>
-        </div>
+    <li className="jd-asset-card">
+      <div className="jd-asset-card__paper" aria-hidden="true">
+        <ResumeThumbnail content={entity.content} presentation={entity.presentation} scale={0.205} />
+        <span className="jd-asset-card__paper-note">{entity.presentation.paper}</span>
       </div>
-      <div className="mt-3 flex flex-wrap gap-1.5 border-t border-hairline pt-3">
-        {item.kind === "master" && !archived && <Link href={`/app/resumes/assemble?source=${item.id}`} className="jd-btn jd-btn--secondary px-2 py-1 text-xs">用此母版组装</Link>}
-        <Link href={`/app/resumes/${item.id}/preview`} className="jd-btn jd-btn--secondary px-2 py-1 text-xs">导出 PDF</Link>
-        <ActionButton label="导出可编辑文件" onClick={onExportFile} />
-        <Link
-          href={`/app/resumes/${item.id}/preview`}
-          className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
-        >
-          预览
+      <div className="jd-asset-card__content">
+        <div className="jd-asset-card__types">
+          <span className="jd-collection-tag" data-kind={item.kind}>{TYPE_LABEL[item.kind]}</span>
+          {archived ? <span className="jd-collection-tag">已归档</span> : null}
+          <time dateTime={entity.meta.updatedAt} title={`更新于 ${updated.toLocaleString("zh-CN")}`}>{updated.toLocaleDateString("zh-CN")}</time>
+        </div>
+        <h2>{title}</h2>
+        {item.kind !== "master" ? <p>派生自：{parentName}</p> : null}
+        {item.kind === "variant" ? <p>目标 JD：{jdName}</p> : null}
+        {item.kind === "custom" ? <p>{item.custom.direction ? `${item.custom.direction.functionCategory} · ${item.custom.direction.role}${item.custom.direction.industry ? ` · ${item.custom.direction.industry}` : ""}` : "未设置目标方向"} · {item.custom.creationMeta.method === "facts" ? "按原文组装" : "方向改写"} · {item.custom.selection.items.length} 条来源内容</p> : null}
+        <dl className="jd-asset-card__facts">
+          <div><dt>模板</dt><dd>{template?.name ?? entity.presentation.templateId}</dd></div>
+          <div><dt>语言</dt><dd>{language}</dd></div>
+          <div><dt>完整度</dt><dd>{Math.round(completeness * 100)}%</dd></div>
+        </dl>
+      </div>
+      <div className="jd-asset-card__actions">
+        <Link href={`/app/resumes/${item.id}/preview`} className="jd-work-button" title="预览与导出 PDF">
+          <WorkIcon name="eye" />预览
         </Link>
-        <Link
-          href={`/app/resumes/${item.id}/edit`}
-          className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
-        >
-          编辑
+        <Link href={`/app/resumes/${item.id}/edit`} className="jd-work-button">
+          <WorkIcon name="edit" />编辑
         </Link>
-        <ActionButton label="复制" onClick={onDuplicate} />
-        <ActionButton label="重命名" onClick={onRename} />
-        {archived ? (
-          <ActionButton label="恢复" onClick={onRestore} />
-        ) : (
-          <ActionButton label="归档" onClick={onArchive} />
-        )}
-        <ActionButton label="导出 JSON" onClick={onExport} />
-        <button
-          type="button"
-          className="jd-btn jd-btn--secondary px-2 py-1 text-xs text-[var(--danger)]"
-          onClick={onDelete}
-        >
-          删除
-        </button>
+        <WorkMenu label={`操作：${title}`}>
+          {item.kind === "master" && !archived ? (
+            <Link href={`/app/resumes/assemble?source=${item.id}`}><WorkIcon name="layout" />用此母版组装</Link>
+          ) : null}
+          <button type="button" onClick={onRename}><WorkIcon name="edit" />重命名</button>
+          <button type="button" onClick={onDuplicate}><WorkIcon name="copy" />复制</button>
+          <div className="jd-work-menu__divider" />
+          <button type="button" onClick={onExportFile}><WorkIcon name="download" />导出可编辑文件</button>
+          <button type="button" onClick={onExport}><WorkIcon name="download" />导出 JSON</button>
+          <div className="jd-work-menu__divider" />
+          <button type="button" onClick={archived ? onRestore : onArchive}>
+            <WorkIcon name={archived ? "undo" : "archive"} />{archived ? "恢复" : "归档"}
+          </button>
+          <button type="button" className="jd-collection-menu-danger" onClick={onDelete}><WorkIcon name="trash" />删除</button>
+        </WorkMenu>
       </div>
     </li>
-  );
-}
-
-function ActionButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onClick}>
-      {label}
-    </button>
   );
 }
 

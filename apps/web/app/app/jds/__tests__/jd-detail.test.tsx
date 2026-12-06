@@ -133,7 +133,7 @@ describe("详情页画像与编辑", () => {
         <JdDetailClient gateway={gateway} checkAiProvider={async () => null} />
       </ToastProvider>,
     );
-    await screen.findByText("分析需要 AI 配置");
+    await screen.findByText(/^分析需要 AI 配置。/);
     expect(screen.queryByRole("button", { name: /开始分析|重新分析/ })).toBeNull();
     expect(screen.getByRole("link", { name: "前往 AI 设置" }).getAttribute("href")).toBe("/app/settings");
   });

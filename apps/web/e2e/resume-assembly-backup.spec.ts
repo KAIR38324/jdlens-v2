@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { clickCollectionCommand } from "./helpers";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { zipSync, strToU8 } from "fflate";
@@ -73,7 +74,7 @@ for (const mode of ["merge", "replace"] as const) test(`AS-17 ${mode} full new b
   const before = await businessSnapshot(page); await inspect(page, backup.bytes, true); expect(await businessSnapshot(page)).toEqual(before); await restore(page, mode); await expect(page.getByText("恢复报告", { exact: true })).toBeVisible();
   const restored = (await rows<CustomResume>(page, "customResumes"))[0]!; expect(restored.content).toEqual(asset.content); expect(restored.selection).toEqual(asset.selection); expect(restored.direction).toEqual(asset.direction); expect(restored.name).toBe(asset.name); expect(restored.parentResumeId).toBe(master.meta.id);
   const restoredApp = (await rows<Application>(page, "applications"))[0]!; expect(restoredApp.customResumeId).toBe(asset.meta.id); expect(restoredApp.customResumeSnapshot).toEqual(application.customResumeSnapshot); expect(await rows(page, "applicationEvents")).toHaveLength(1);
-  await page.goto("/app/resumes"); await cardInLibrary(page, asset.name).getByRole("button", { name: "删除", exact: true }).click(); const deletion = page.getByRole("dialog"); await expect(deletion).toContainText(`投递（${application.meta.id.slice(0, 8)}`); await deletion.getByRole("button", { name: "保留资产快照后解除关联并删除", exact: true }).click();
+  await page.goto("/app/resumes"); await clickCollectionCommand(cardInLibrary(page, asset.name), "删除"); const deletion = page.getByRole("dialog"); await expect(deletion).toContainText(`投递（${application.meta.id.slice(0, 8)}`); await deletion.getByRole("button", { name: "保留资产快照后解除关联并删除", exact: true }).click();
   await expect.poll(async () => (await rows<Application>(page, "applications"))[0]!.customResumeId).toBeNull(); const historical = (await rows<Application>(page, "applications"))[0]!; expect(historical.customResumeSnapshot?.resume.content).toEqual(asset.content); expect(historical.customResumeSnapshot?.deleted).toBe(true);
   await page.goto("/app/applications"); await page.getByRole("button", { name: "打开详情：合成投递机构", exact: true }).click(); await expect(page.getByRole("complementary", { name: "投递详情：合成投递机构", exact: true })).toContainText(asset.name); await artifact(page, info, `${mode}-history`);
 });
@@ -141,7 +142,7 @@ test("a captured application resume stays readable and downloadable after editin
   await expect(open).toBeFocused();
 
   await page.goto("/app/resumes");
-  await cardInLibrary(page, asset.name).getByRole("button", { name: "删除", exact: true }).click();
+  await clickCollectionCommand(cardInLibrary(page, asset.name), "删除");
   await page.getByRole("button", { name: "保留资产快照后解除关联并删除", exact: true }).click();
   await expect.poll(async () => (await rows<CustomResume>(page, "customResumes")).length).toBe(0);
   const retained = (await rows<Application>(page, "applications"))[0]!;

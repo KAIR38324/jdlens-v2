@@ -6,6 +6,7 @@ import { strFromU8, unzipSync } from "fflate";
 import { validateVersionedSchema } from "@jdlens/contract-client";
 import type { CustomResume } from "@jdlens/contract-client/generated/current";
 import { canonicalStringify } from "@jdlens/domain";
+import { clickCollectionCommand } from "./helpers";
 import { applicationAndEvent, assertRelations, graphCounts as legacyGraphCounts, KEY, makeBaseGraph, makeInterviewGraph, MARKERS, putSeeds, readGraph as readLegacyGraph, semanticGraph, STORES as LEGACY_STORES, type BaseGraph } from "./full-qa-graph-roundtrip-seed";
 
 const STORES = [...LEGACY_STORES, "customResumes"] as const;
@@ -131,7 +132,7 @@ test("T12 full master graph: dependency preview and cancel preserve data; explic
   assertRelations(before);
   expect(graphCounts(before)).toMatchObject({ resumes: 1, resumeVariants: 1, jds: 1, applications: 1, applicationEvents: 1, questions: 1, selfIntroDrafts: 1, mockInterviewSessions: 1 });
   const masterCard = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: base.master.name, exact: true }) });
-  await masterCard.getByRole("button", { name: "删除", exact: true }).click();
+  await clickCollectionCommand(masterCard, "删除");
   const dialog = page.getByRole("dialog", { name: `删除「${base.master.name}」` });
   // Required parent and interview resume references prohibit detach. Preview
   // must include the transitive application/event/question impact, not just RV.
@@ -142,7 +143,7 @@ test("T12 full master graph: dependency preview and cancel preserve data; explic
   await expect(dialog.getByRole("button", { name: "解除关联后删除", exact: true })).toHaveCount(0);
   await dialog.getByRole("button", { name: "取消", exact: true }).click();
   expect(await readGraph(page)).toEqual(before);
-  await masterCard.getByRole("button", { name: "删除", exact: true }).click();
+  await clickCollectionCommand(masterCard, "删除");
   await dialog.getByRole("button", { name: "一并删除关联实体（共 7 个）", exact: true }).click();
   await expect.poll(async () => graphCounts(await readGraph(page))).toMatchObject({ resumes: 0, resumeVariants: 0, jds: 1, applications: 0, applicationEvents: 0, questions: 0, selfIntroDrafts: 0, mockInterviewSessions: 0 });
   const deleted = await readGraph(page); assertRelations(deleted);
@@ -161,13 +162,13 @@ test("T12 variant snapshot detach: cancel preserves graph, real application hist
   await page.goto("/app/resumes");
   const before = await readGraph(page);
   const variantCard = page.getByRole("listitem").filter({ hasText: base.variant.name });
-  await variantCard.getByRole("button", { name: "删除", exact: true }).click();
+  await clickCollectionCommand(variantCard, "删除");
   const dialog = page.getByRole("dialog", { name: `删除「${base.variant.name}」` });
   await expect(dialog).toContainText(applicationId.slice(0, 8));
   await expect(dialog).toContainText(before.applicationEvents[0]!.meta.id.slice(0, 8));
   await dialog.getByRole("button", { name: "取消", exact: true }).click();
   expect(await readGraph(page)).toEqual(before);
-  await variantCard.getByRole("button", { name: "删除", exact: true }).click();
+  await clickCollectionCommand(variantCard, "删除");
   await dialog.getByRole("button", { name: "保留资产快照后解除关联并删除", exact: true }).click();
   await expect.poll(async () => (await readGraph(page)).resumeVariants.length).toBe(0);
   const deleted = await readGraph(page); assertRelations(deleted);
@@ -198,8 +199,9 @@ test("T12 variant snapshot detach: cancel preserves graph, real application hist
 test("T26/T30 keyboard application and ZIP export → isolated new browser context zero-write inspection → complete relationship restore without Key", async ({ page, browser, baseURL }) => {
   const base = await baseSeed(page);
   const applicationId = await createLinkedApplication(page, base, true);
-  const fieldsButton = page.getByRole("button", { name: "自定义字段", exact: true });
+  const fieldsButton = page.getByRole("button", { name: "投递设置", exact: true });
   await fieldsButton.click();
+  await page.getByRole("button", { name: "自定义字段", exact: true }).click();
   const fields = page.getByRole("dialog", { name: "自定义字段" });
   await fields.getByLabel("名称", { exact: true }).fill("图谱推荐来源");
   await fields.getByRole("button", { name: "添加", exact: true }).click();

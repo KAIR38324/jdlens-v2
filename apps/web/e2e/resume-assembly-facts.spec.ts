@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { clickCollectionCommand } from "./helpers";
 import type { CustomResume, Resume } from "@jdlens/contract-client/generated/current";
 import { mixedMaster, customSectionId } from "./resume-assembly-fixtures";
 import { artifact, assemblyError, assemblyStatus, cardInLibrary, direction, enterAssembly, facts, rows, saved, seedMaster, selectOnly } from "./resume-assembly-helper";
@@ -96,10 +97,10 @@ test("AS-14 source updated choice, archive exclusion, dependent deletion explici
   const other = await context.newPage(); await other.goto(`/app/resumes/${master.meta.id}/edit`); await other.getByRole("textbox", { name: "简历名称", exact: true }).fill("已更新事实母版");
   await expect.poll(async () => (await rows<Resume>(other, "resumes"))[0]!.meta.revision).toBeGreaterThan(1); await page.reload();
   await expect(page.getByRole("button", { name: "继续原快照", exact: true })).toBeVisible(); await page.getByRole("button", { name: "继续原快照", exact: true }).click(); const asset = await facts(page); expect(asset.sourceResumeVersion).toBe(1);
-  await other.goto("/app/resumes"); await cardInLibrary(other, "已更新事实母版").getByRole("button", { name: "删除", exact: true }).click();
+  await other.goto("/app/resumes"); await clickCollectionCommand(cardInLibrary(other, "已更新事实母版"), "删除");
   const deletion = other.getByRole("dialog"); await expect(deletion).toContainText(`自定义简历（${asset.meta.id.slice(0, 8)}`); await expect(deletion.getByRole("button", { name: /一并删除关联实体/ })).toBeVisible();
   await deletion.getByRole("button", { name: "取消", exact: true }).click(); expect(await rows(page, "resumes")).toHaveLength(1); expect(await rows(page, "customResumes")).toHaveLength(1);
-  await cardInLibrary(other, "已更新事实母版").getByRole("button", { name: "归档", exact: true }).click(); await expect.poll(async () => (await rows<Resume>(other, "resumes"))[0]!.meta.archivedAt).not.toBeNull();
+  await clickCollectionCommand(cardInLibrary(other, "已更新事实母版"), "归档"); await expect.poll(async () => (await rows<Resume>(other, "resumes"))[0]!.meta.archivedAt).not.toBeNull();
   await page.goto(url); await saved(page); expect((await rows<CustomResume>(page, "customResumes"))[0]!.content).toEqual(asset.content);
   await page.goto("/app/resumes"); await page.getByRole("link", { name: "新建自定义简历", exact: true }).click();
   await expect(page.getByRole("combobox", { name: /^来源母版/ }).locator(`option[value="${master.meta.id}"]`)).toHaveCount(0);
@@ -108,7 +109,7 @@ test("AS-14 source updated choice, archive exclusion, dependent deletion explici
 
 for (const action of ["archive", "delete"] as const) test(`AS-14 active source ${action} blocks commit and retains captured draft`, async ({ page, context }, info) => {
   const master = mixedMaster(); await seedMaster(page, master); const url = await enterAssembly(page, master); await selectOnly(page, [["工作经历", "互联网科技"]]);
-  const other = await context.newPage(); await other.goto("/app/resumes"); await cardInLibrary(other, master.name).getByRole("button", { name: action === "archive" ? "归档" : "删除", exact: true }).click();
+  const other = await context.newPage(); await other.goto("/app/resumes"); await clickCollectionCommand(cardInLibrary(other, master.name), action === "archive" ? "归档" : "删除");
   if (action === "delete") await other.getByRole("dialog").getByRole("button", { name: "确认删除", exact: true }).click();
   await expect.poll(async () => action === "delete" ? (await rows<Resume>(other, "resumes")).length === 0 : (await rows<Resume>(other, "resumes"))[0]!.meta.archivedAt !== null).toBe(true);
   await page.reload(); expect(page.url()).toBe(url); await page.getByRole("button", { name: "按原文生成并保存", exact: true }).click(); await expect(assemblyError(page)).toContainText(action === "delete" ? "删除" : "归档");
@@ -117,12 +118,12 @@ for (const action of ["archive", "delete"] as const) test(`AS-14 active source $
 
 test("AS-03/14 custom library search rename clone archive restore delete undo keeps independent identity", async ({ page }) => {
   const master = mixedMaster(); await seedMaster(page, master); const source = await rows(page, "resumes"); await enterAssembly(page, master); const first = await facts(page);
-  await page.goto("/app/resumes"); await cardInLibrary(page, first.name).getByRole("button", { name: "重命名", exact: true }).click(); const rename = page.getByRole("dialog", { name: "重命名" }); await rename.getByLabel(/^新名称/).fill("可搜索独立版本"); await rename.getByRole("button", { name: "保存", exact: true }).click();
-  await expect(cardInLibrary(page, "可搜索独立版本")).toBeVisible(); await cardInLibrary(page, "可搜索独立版本").getByRole("button", { name: "复制", exact: true }).click(); await expect.poll(async () => (await rows(page, "customResumes")).length).toBe(2);
+  await page.goto("/app/resumes"); await clickCollectionCommand(cardInLibrary(page, first.name), "重命名"); const rename = page.getByRole("dialog", { name: "重命名" }); await rename.getByLabel(/^新名称/).fill("可搜索独立版本"); await rename.getByRole("button", { name: "保存", exact: true }).click();
+  await expect(cardInLibrary(page, "可搜索独立版本")).toBeVisible(); await clickCollectionCommand(cardInLibrary(page, "可搜索独立版本"), "复制"); await expect.poll(async () => (await rows(page, "customResumes")).length).toBe(2);
   const clone = (await rows<CustomResume>(page, "customResumes")).find(asset => asset.meta.id !== first.meta.id)!; expect(clone.content).toEqual(first.content); expect(clone.meta.id).not.toBe(first.meta.id);
-  await cardInLibrary(page, clone.name).getByRole("button", { name: "归档", exact: true }).click(); await expect(cardInLibrary(page, clone.name)).toHaveCount(0); await page.getByRole("checkbox", { name: "显示已归档", exact: true }).check(); await cardInLibrary(page, clone.name).getByRole("button", { name: "恢复", exact: true }).click();
+  await clickCollectionCommand(cardInLibrary(page, clone.name), "归档"); await expect(cardInLibrary(page, clone.name)).toHaveCount(0); await page.getByRole("checkbox", { name: "显示已归档", exact: true }).check(); await clickCollectionCommand(cardInLibrary(page, clone.name), "恢复");
   await expect.poll(async () => (await rows<CustomResume>(page, "customResumes")).find(asset => asset.meta.id === clone.meta.id)!.meta.archivedAt).toBeNull();
-  await cardInLibrary(page, clone.name).getByRole("button", { name: "删除", exact: true }).click(); await page.getByRole("dialog").getByRole("button", { name: "确认删除", exact: true }).click(); await expect.poll(async () => (await rows(page, "customResumes")).length).toBe(1);
+  await clickCollectionCommand(cardInLibrary(page, clone.name), "删除"); await page.getByRole("dialog").getByRole("button", { name: "确认删除", exact: true }).click(); await expect.poll(async () => (await rows(page, "customResumes")).length).toBe(1);
   await page.getByRole("button", { name: "撤销", exact: true }).click(); await expect.poll(async () => (await rows(page, "customResumes")).length).toBe(2); expect(await rows(page, "resumes")).toEqual(source);
   await page.getByRole("searchbox").fill("可搜索独立版本"); await expect(cardInLibrary(page, "可搜索独立版本")).toBeVisible();
 });

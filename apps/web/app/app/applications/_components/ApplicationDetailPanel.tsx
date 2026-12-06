@@ -7,7 +7,7 @@
  * 标签/自定义字段编辑、归档/恢复、删除（图级原子流程）。状态编辑与看板
  * 拖拽、表格行内编辑走同一条 changeApplicationStatus 命令路径（AC02）。
  */
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Application, ApplicationEvent, JD, ResumeVariant } from "@jdlens/contract-client/generated";
 import type { CustomResume } from "@jdlens/contract-client/generated/current";
 import { checkedApplication } from "../_lib/resume-reference";
@@ -29,6 +29,7 @@ import {
   type NextStepType,
 } from "@jdlens/domain";
 import { inputClassName } from "../../_components/Field";
+import { WorkIcon } from "../../_components/WorkIcon";
 import type { ApplicationCommandApi } from "./ApplicationsClient";
 import { EVENT_TYPE_COLOR, formatDateTime, PRIORITY_LABELS } from "../_lib/view-config";
 import { CustomResumeReference } from "./CustomResumeReference";
@@ -159,13 +160,12 @@ export function ApplicationDetailPanel({
     setNextStepDate(application.nextStepAt?.slice(0, 10) ?? "");
   }, [application]);
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  const drawerTitle = useRef<HTMLHeadingElement>(null);
+  const drawerContent = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (drawerContent.current) drawerContent.current.scrollTop = 0;
+    drawerTitle.current?.focus({ preventScroll: true });
+  }, [application.meta.id]);
 
   const commitText = (field: "company" | "position" | "location" | "source" | "url" | "contactName" | "contactRole" | "contactInfo" | "notes") => {
     const value = draft[field];
@@ -213,18 +213,25 @@ export function ApplicationDetailPanel({
   return (
     <aside
       aria-label={`投递详情：${application.company}`}
-      className="fixed inset-y-0 right-0 z-40 flex w-full max-w-md flex-col border-l border-hairline bg-surface shadow-[var(--shadow-popover)]"
+      className="jd-application-drawer fixed inset-y-0 right-0 flex flex-col border-l border-hairline bg-surface shadow-[var(--shadow-popover)]"
+      onKeyDown={event => {
+        if (event.key !== "Escape" || event.defaultPrevented) return;
+        event.preventDefault();
+        event.stopPropagation();
+        onClose();
+      }}
     >
-      <header className="flex items-center justify-between border-b border-hairline px-4 py-3">
-        <h2 className="min-w-0 truncate font-display text-lg font-semibold">
-          {application.company} · {application.position}
-        </h2>
-        <button type="button" aria-label="关闭详情" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onClose}>
-          关闭
+      <header className="jd-application-drawer__header">
+        <div>
+          <h2 tabIndex={-1} ref={drawerTitle} aria-label={`${application.company} · ${application.position}`}>{application.position}</h2>
+          <p>{application.company}</p>
+        </div>
+        <button type="button" aria-label="关闭详情" className="jd-work-button jd-work-icon-button" onClick={onClose}>
+          <WorkIcon name="close" />
         </button>
       </header>
 
-      <div className="flex-1 space-y-6 overflow-y-auto px-4 py-4">
+      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-4" ref={drawerContent}>
         {application.meta.archivedAt !== null ? (
           <p className="jd-alert text-xs" data-tone="info">
             <span className="jd-alert__label">已归档</span> 归档于 {formatDateTime(application.meta.archivedAt)}；归档不是删除，可恢复。

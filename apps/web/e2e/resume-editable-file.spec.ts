@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
+import { clickCollectionCommand } from "./helpers";
 import type { CustomResume, JD, Resume, ResumeVariant } from "@jdlens/contract-client/generated/current";
 import { canonicalStringify, emptyEntityCollection, type BackupPackage } from "@jdlens/domain";
 import { META_MIRROR_KEYS, packBackupPackage } from "@jdlens/local-data";
@@ -42,7 +43,7 @@ async function downloadFile(page: Page, trigger: Locator, info: TestInfo, name: 
 
 async function chooseFile(page: Page, bytes: Uint8Array, name = "JDLens-测试简历.zip") {
   const dialog = page.getByRole("dialog", { name: "导入可编辑文件" });
-  if (!await dialog.isVisible()) await page.getByRole("button", { name: "导入可编辑文件", exact: true }).click();
+  if (!await dialog.isVisible()) await clickCollectionCommand(page, "导入可编辑文件", "导入简历");
   await dialog.getByLabel("选择可编辑简历 ZIP").setInputFiles({ name, mimeType: "application/zip", buffer: Buffer.from(bytes) });
   return dialog;
 }
@@ -113,7 +114,10 @@ test("a variant file previews both dependencies and rolls back a failed copy wit
   await seedMaster(page, master);
   await putSeeds(page, { jds: [jd], resumeVariants: [variant], resumes: [makeBaseGraph().master] });
   await page.reload();
-  const { bytes, manifest } = await downloadFile(page, cardInLibrary(page, variant.name).getByRole("button", { name: "导出可编辑文件" }), info, "variant");
+  const variantCard = cardInLibrary(page, variant.name);
+  const variantMenu = variantCard.getByRole("button", { name: /^操作：/ });
+  await variantMenu.click();
+  const { bytes, manifest } = await downloadFile(page, variantCard.getByRole("button", { name: "导出可编辑文件" }), info, "variant", variantMenu);
   expect(manifest.entities).toEqual({ ...emptyEntityCollection(), resumes: [master], resumeVariants: [variant], jds: [jd] });
 
   const receiver = await browser.newContext({ baseURL, serviceWorkers: "block" });
@@ -176,7 +180,7 @@ test("old ZIPs are checked before import and damaged or full backups stay outsid
   await chooseFile(page, bytes);
   await expect(dialog.getByText(graph.variant.name, { exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "导入可编辑文件", exact: true })).toBeFocused();
+  await expect(page.getByRole("button", { name: "导入简历", exact: true })).toBeFocused();
   expect(await businessSnapshot(page)).toEqual(before);
   await chooseFile(page, bytes);
   await dialog.getByRole("button", { name: "导入到资产库" }).click();
@@ -259,6 +263,6 @@ test.describe("320 px resume transfer", () => {
     await expect(dialog.getByRole("button", { name: "另存为新副本" })).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: info.outputPath("narrow-import-review.png") });
     await dialog.getByRole("button", { name: "取消" }).tap();
-    await expect(page.getByRole("button", { name: "导入可编辑文件", exact: true })).toBeFocused();
+    await expect(page.getByRole("button", { name: "导入简历", exact: true })).toBeFocused();
   });
 });

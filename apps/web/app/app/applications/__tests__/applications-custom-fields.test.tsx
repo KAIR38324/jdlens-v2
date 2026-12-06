@@ -52,6 +52,7 @@ describe("F10-AC04 自定义字段影响面与删除", () => {
     );
 
     await screen.findAllByText("甲公司");
+    fireEvent.click(screen.getByRole("button", { name: "投递设置" }));
     fireEvent.click(screen.getByRole("button", { name: "自定义字段" }));
 
     // 定义恢复：字段名出现在管理对话框中。
@@ -86,7 +87,8 @@ describe("F10-AC04 自定义字段影响面与删除", () => {
       </ToastProvider>,
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "自定义字段" }));
+    fireEvent.click(await screen.findByRole("button", { name: "投递设置" }));
+    fireEvent.click(screen.getByRole("button", { name: "自定义字段" }));
     fireEvent.change(screen.getByLabelText("名称"), { target: { value: "期望薪资" } });
     fireEvent.click(screen.getByRole("button", { name: "添加" }));
 

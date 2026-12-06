@@ -5,7 +5,7 @@
  * 包含已归档开关、活动筛选 chips、视图切换 tabs、新增投递、自定义字段管理、
  * 提醒入口。查询对象只有一份，由父组件持有 —— 切换视图不触碰筛选（AC01）。
  */
-import { useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import type { Application } from "@jdlens/contract-client/generated";
 import {
   APPLICATION_STATUS_LABELS,
@@ -17,7 +17,16 @@ import {
   type CustomFieldDef,
 } from "@jdlens/domain";
 import { inputClassName } from "../../_components/Field";
+import { CollectionSearch, CollectionTabs } from "../../_components/CollectionChrome";
+import { WorkIcon, type WorkIconName } from "../../_components/WorkIcon";
 import { APPLICATION_VIEW_LABELS, APPLICATION_VIEW_TYPES, PRIORITY_LABELS, type ApplicationViewType } from "../_lib/view-config";
+
+const VIEW_ICONS: Readonly<Record<ApplicationViewType, WorkIconName>> = {
+  table: "list", board: "applications", calendar: "calendar", statistics: "chart",
+};
+const VIEW_TABS = APPLICATION_VIEW_TYPES.map(value => ({
+  value, label: APPLICATION_VIEW_LABELS[value], icon: VIEW_ICONS[value],
+}));
 
 const DATE_FIELD_LABELS: Readonly<Record<ApplicationDateField, string>> = {
   appliedAt: "投递时间",
@@ -39,10 +48,8 @@ export function ApplicationsToolbar({
   defs,
   activeView,
   onViewChange,
-  reminderCount,
-  onOpenCreate,
-  onOpenCustomFields,
-  onOpenReminders,
+  resultCount,
+  panelId,
 }: {
   query: ApplicationQuery;
   onQueryChange: (query: ApplicationQuery) => void;
@@ -50,12 +57,12 @@ export function ApplicationsToolbar({
   defs: readonly CustomFieldDef[];
   activeView: ApplicationViewType;
   onViewChange: (view: ApplicationViewType) => void;
-  reminderCount: number;
-  onOpenCreate: () => void;
-  onOpenCustomFields: () => void;
-  onOpenReminders: () => void;
+  resultCount: number;
+  panelId: string;
 }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersId = useId();
+  const filterTrigger = useRef<HTMLButtonElement>(null);
 
   const sourceOptions = useMemo(
     () => [...new Set(applications.map((app) => app.source).filter((source): source is string => source !== null))].sort(),
@@ -172,55 +179,34 @@ export function ApplicationsToolbar({
   );
 
   return (
-    <div className="mt-4 space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <input
-          type="search"
-          aria-label="搜索投递"
-          placeholder="搜索公司 / 职位 / 备注 / 地点…"
-          className={`${inputClassName} w-64`}
-          value={query.search}
-          onChange={(event) => onQueryChange({ ...query, search: event.target.value })}
-        />
+    <div>
+      <div className="jd-collection-tabrow">
+        <CollectionTabs label="视图切换" options={VIEW_TABS} active={activeView} onChange={onViewChange} panelId={panelId} />
+      </div>
+      <div className="jd-collection-toolbar">
+        <CollectionSearch label="搜索投递" placeholder="公司或职位" value={query.search}
+          onChange={value => onQueryChange({ ...query, search: value })} />
         <button
           type="button"
-          className="jd-btn jd-btn--secondary"
-          aria-expanded={filtersOpen}
+          className="jd-work-button"
+          aria-expanded={filtersOpen} aria-controls={filtersOpen ? filtersId : undefined}
+          ref={filterTrigger}
           onClick={() => setFiltersOpen((open) => !open)}
         >
-          筛选{chips.length > 0 ? `（${chips.length}）` : ""}
+          <WorkIcon name="filter" />筛选{chips.length > 0 ? `（${chips.length}）` : ""}
         </button>
-
-        <div role="tablist" aria-label="视图切换" className="flex rounded-[var(--radius)] border border-hairline">
-          {APPLICATION_VIEW_TYPES.map((viewType) => (
-            <button
-              key={viewType}
-              type="button"
-              role="tab"
-              aria-selected={activeView === viewType}
-              className={`px-3 py-1.5 text-sm ${activeView === viewType ? "bg-[var(--accent-wash)] font-medium" : "text-ink-soft"}`}
-              onClick={() => onViewChange(viewType)}
-            >
-              {APPLICATION_VIEW_LABELS[viewType]}
-            </button>
-          ))}
-        </div>
-
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <button type="button" className="jd-btn jd-btn--secondary" onClick={onOpenReminders}>
-            提醒{reminderCount > 0 ? <span className="ml-1 rounded-full bg-[var(--danger)] px-1.5 text-xs text-white">{reminderCount}</span> : null}
-          </button>
-          <button type="button" className="jd-btn jd-btn--secondary" onClick={onOpenCustomFields}>
-            自定义字段
-          </button>
-          <button type="button" className="jd-btn jd-btn--primary" onClick={onOpenCreate}>
-            新增投递
-          </button>
-        </div>
+        <span className="jd-collection-result" role="status">共 {resultCount} 条</span>
       </div>
 
-      {filtersOpen ? (
-        <div className="space-y-4 rounded-[var(--radius)] border border-hairline bg-surface p-4">
+      {filtersOpen ? <div id={filtersId}
+        className="jd-application-filters space-y-4 rounded-[var(--radius)] border border-hairline bg-surface p-4"
+        onKeyDown={event => {
+          if (event.key !== "Escape") return;
+          event.preventDefault();
+          event.stopPropagation();
+          setFiltersOpen(false);
+          filterTrigger.current?.focus({ preventScroll: true });
+        }}>
           <div className="grid gap-4 md:grid-cols-2">
             {multiCheckGroup(
               "状态",
@@ -375,16 +361,15 @@ export function ApplicationsToolbar({
             />
             包含已归档
           </label>
-        </div>
-      ) : null}
+      </div> : null}
 
       {chips.length > 0 ? (
-        <ul aria-label="活动筛选" className="flex flex-wrap gap-1.5">
+        <ul aria-label="活动筛选" className="mt-2 flex flex-wrap gap-1.5">
           {chips.map((chip) => (
             <li key={chip.key} className="flex items-center gap-1 rounded-full border border-hairline px-2.5 py-1 text-xs">
               {chip.label}
               <button type="button" aria-label={`清除筛选：${chip.label}`} className="text-ink-soft" onClick={chip.clear}>
-                ×
+                <WorkIcon name="close" />
               </button>
             </li>
           ))}

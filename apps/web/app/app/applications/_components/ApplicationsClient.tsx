@@ -13,7 +13,7 @@ import { PageSkeleton } from "../../_components/PageSkeleton";
  * 600ms，CAS 冲突时提示并可重新载入。活动视图与详情侧栏经 ?view= / ?id=
  * 落入 URL，刷新与前进/后退可恢复。
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type {
   Application,
@@ -46,6 +46,9 @@ import {
 import { getBusinessGateway } from "../../_lib/runtime";
 import { useToast } from "../../_components/Toast";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
+import { CollectionHeader } from "../../_components/CollectionChrome";
+import { WorkIcon } from "../../_components/WorkIcon";
+import { WorkMenu } from "../../_components/WorkMenu";
 import {
   APPLICATION_VIEW_TYPES,
   defaultViewConfigRow,
@@ -90,6 +93,7 @@ export interface ApplicationCommandApi {
 }
 
 const SAVE_DEBOUNCE_MS = 600;
+const ACTIVE_VIEW_PANEL = "application-results";
 
 function rowKey(viewType: ApplicationViewType, name: string): string {
   return `${viewType}:${name}`;
@@ -126,6 +130,10 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   const [activeView, setActiveView] = useState<ApplicationViewType>("table");
   const [detailId, setDetailId] = useState<string | null>(null);
   const urlInitialized = useRef(false);
+  const detailTrigger = useRef<HTMLElement | null>(null);
+  const detailWasOpen = useRef(false);
+  const remindersTrigger = useRef<HTMLButtonElement>(null);
+  const createTrigger = useRef<HTMLButtonElement>(null);
 
   const rowsRef = useRef<Record<string, ViewConfig>>({});
   const knownRowsRef = useRef<Set<string>>(new Set());
@@ -184,7 +192,8 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   );
 
   const openDetail = useCallback(
-    (id: string) => {
+    (id: string, trigger?: HTMLElement | null) => {
+      detailTrigger.current = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
       setDetailId(id);
       navigate(activeView, id);
     },
@@ -363,6 +372,20 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   );
 
   const detailApp = detailId ? (applications.find((app) => app.meta.id === detailId) ?? null) : null;
+  useLayoutEffect(() => {
+    if (detailApp) {
+      detailWasOpen.current = true;
+      return;
+    }
+    if (!detailWasOpen.current) return;
+    detailWasOpen.current = false;
+    const origin = detailTrigger.current;
+    detailTrigger.current = null;
+    const target = origin?.isConnected && origin.getClientRects().length
+      ? origin
+      : document.getElementById(`${ACTIVE_VIEW_PANEL}-${activeView}`);
+    target?.focus({ preventScroll: true });
+  }, [detailApp, activeView]);
   const detailEvents = useMemo(
     () =>
       detailId
@@ -702,7 +725,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
       toast({
         message: "已创建投递",
         tone: "success",
-        action: { label: "查看", onClick: () => openDetail(application.meta.id) },
+        action: { label: "查看", onClick: () => openDetail(application.meta.id, createTrigger.current) },
       });
       return application.meta.id;
     },
@@ -804,11 +827,19 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   const calendarRow = rows[rowKey("calendar", "calendar")] ?? defaultViewConfigRow("calendar", "calendar", nowTick);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 md:px-6">
-      <p className="jd-eyebrow">Applications</p>
-      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-4">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">投递管理</h1>
-      </div>
+    <div className="jd-collection">
+      <CollectionHeader title="投递管理">
+        <WorkMenu label="投递设置" icon="settings" className="jd-collection-menu--start">
+          <button type="button" onClick={() => setCustomFieldsOpen(true)}><WorkIcon name="settings" />自定义字段</button>
+        </WorkMenu>
+        <button type="button" ref={remindersTrigger} className="jd-work-button" onClick={() => setRemindersOpen(true)}>
+          <WorkIcon name="bell" />提醒
+          {reminders.length > 0 ? <span className="jd-application-reminder-count">{reminders.length}</span> : null}
+        </button>
+        <button type="button" ref={createTrigger} className="jd-btn jd-btn--primary jd-collection-action" onClick={() => setCreateOpen(true)}>
+          <WorkIcon name="plus" />新增投递
+        </button>
+      </CollectionHeader>
 
       <ApplicationsToolbar
         query={query}
@@ -817,13 +848,12 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
         defs={defs}
         activeView={activeView}
         onViewChange={setView}
-        reminderCount={reminders.length}
-        onOpenCreate={() => setCreateOpen(true)}
-        onOpenCustomFields={() => setCustomFieldsOpen(true)}
-        onOpenReminders={() => setRemindersOpen(true)}
+        resultCount={filtered.length}
+        panelId={ACTIVE_VIEW_PANEL}
       />
 
-      <div className="mt-4">
+      <div className="jd-application-view" role="tabpanel" id={ACTIVE_VIEW_PANEL}
+        aria-labelledby={`${ACTIVE_VIEW_PANEL}-${activeView}`}>
         {activeView === "table" ? (
           <ApplicationTableView
             apps={filtered}
@@ -898,7 +928,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
         applications={applications}
         onOpenDetail={(id) => {
           setRemindersOpen(false);
-          openDetail(id);
+          openDetail(id, remindersTrigger.current);
         }}
         onClose={() => setRemindersOpen(false)}
       />

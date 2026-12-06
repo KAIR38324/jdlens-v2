@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { strFromU8, unzipSync } from "fflate";
+import { clickCollectionCommand } from "./helpers";
 
 const APP_ID = "a0000019-0000-4000-8000-000000000019";
 const EVENT_ID = "e0000019-0000-4000-8000-000000000019";
@@ -155,7 +156,7 @@ test("T19: custom field is backed up and linked JD deletion leaves readable appl
 
   await page.goto("/app/applications");
   await expect(page.getByLabel("搜索投递")).toBeVisible();
-  await page.getByRole("button", { name: "自定义字段" }).click();
+  await clickCollectionCommand(page, "自定义字段", "投递设置");
   const fieldsDialog = page.getByRole("dialog", { name: "自定义字段" });
   await fieldsDialog.getByLabel("名称", { exact: true }).fill("推荐来源");
   await fieldsDialog.getByRole("button", { name: "添加" }).click();
@@ -195,7 +196,7 @@ test("T19: custom field is backed up and linked JD deletion leaves readable appl
   await page.goto("/app/jds");
   const jdEntry = page.getByRole("link", { name: POSITION });
   await expect(jdEntry).toBeVisible();
-  await page.getByRole("button", { name: "删除" }).click();
+  await clickCollectionCommand(page, "删除", `操作：${POSITION}`);
   const deleteDialog = page.getByRole("dialog", { name: `删除「${POSITION}」` });
   await expect(deleteDialog.getByText(/以下实体引用了这份 JD/)).toBeVisible();
   await expect(deleteDialog.getByText(new RegExp(APP_ID.slice(0, 8)))).toBeVisible();

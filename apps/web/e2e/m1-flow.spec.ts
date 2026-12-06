@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { emptyEntityCollection } from "@jdlens/domain";
 import { DEFAULT_BACKUP_BUDGETS, packBackupPackage } from "@jdlens/local-data";
 import { unzipSync } from "fflate";
+import { openEditorDesign } from "./editor-chrome";
 import {
   MOCK_SCENARIO_KEY,
   createMasterViaWizard,
@@ -324,30 +325,34 @@ test.describe("M1 核心闭环", () => {
 
   test("4. 编辑 → 去抖自动保存 → 刷新恢复", async ({ page }) => {
     const id = await createMasterViaWizard(page);
-    const summary = page.getByRole("group", { name: "简历内容编辑" }).getByLabel("个人总结");
+    const summary = page.getByRole("group", { name: "简历内容编辑" }).getByRole("textbox", { name: "个人总结", exact: true });
     await summary.click();
     await summary.fill("八年经验，主导过三次大型重构。");
     await summary.blur();
     await expect(page.getByText("已保存").first()).toBeVisible({ timeout: 5000 });
     await page.reload();
-    await expect(
-      page.getByRole("group", { name: "简历内容编辑" }).getByLabel("个人总结"),
-    ).toHaveValue("八年经验，主导过三次大型重构。");
+    await expect(summary).toHaveValue("八年经验，主导过三次大型重构。");
     expect(page.url()).toContain(`/app/resumes/${id}/edit`);
   });
 
   test("5. 切换两个模板，正文不变", async ({ page }) => {
     await createMasterViaWizard(page, { summary: "模板切换正文校验文本。" });
     const editor = page.getByRole("group", { name: "简历内容编辑" });
-    await expect(editor.getByLabel("个人总结")).toHaveValue("模板切换正文校验文本。");
-    await page.getByLabel("模板", { exact: true }).selectOption("stack-ledger");
+    const summary = editor.getByRole("textbox", { name: "个人总结", exact: true });
+    await expect(summary).toHaveValue("模板切换正文校验文本。");
+    await openEditorDesign(page, "模板");
+    await page.getByRole("button", { name: "试穿技档清单", exact: true }).click();
+    await page.getByRole("button", { name: "应用样式", exact: true }).click();
+    await expect(page.locator(".rs2-save-state")).toHaveText("已保存");
+    await page.getByRole("button", { name: "关闭样式快捷栏", exact: true }).click();
     await expect(page.getByRole("region", { name: "实时预览滚动区" })).toContainText("测试用户");
     // 正文不变
-    await expect(editor.getByLabel("个人总结")).toHaveValue("模板切换正文校验文本。");
+    await expect(summary).toHaveValue("模板切换正文校验文本。");
     await expect(editor.getByLabel("姓名")).toHaveValue("测试用户");
     // 撤销模板切换
     await page.getByRole("button", { name: /^撤销/ }).click();
-    await expect(page.getByLabel("模板", { exact: true })).toHaveValue("inkline-ats");
+    await openEditorDesign(page, "模板");
+    await expect(page.getByRole("button", { name: "试穿墨线 ATS", exact: true })).toHaveAttribute("aria-pressed", "true");
   });
 
   test("6. 预览：A4/Letter、缩放、分页与 PDF 导出入口", async ({ page }) => {
@@ -362,7 +367,10 @@ test.describe("M1 核心闭环", () => {
     await page.getByRole("button", { name: "实际大小" }).click();
     await page.getByRole("button", { name: "适宽" }).click();
     // LayoutIssue 面板存在且可操作
-    await expect(page.getByText(/布局检查/).first()).toBeVisible();
+    const layoutChecks = page.getByRole("button", { name: "版式检查", exact: true });
+    await layoutChecks.click();
+    await expect(page.getByRole("complementary", { name: "布局检查", exact: true })).toBeVisible();
+    await layoutChecks.click();
     // M3 起 PDF 为浏览器端真实生成：入口打开导出对话框（文件名可编辑），
     // 完整导出与文本可选择断言见 e2e/m3-export.spec.ts。
     await page.getByRole("button", { name: "导出 PDF" }).click();
@@ -485,21 +493,25 @@ test.describe("M1 核心闭环", () => {
     await expect(page.getByText("资产库母版")).toBeVisible();
     // 无结果 → 一键清除
     await page.getByLabel("搜索").fill("绝不可能命中的词");
-    await expect(page.getByText(/没有结果/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "没有匹配的简历", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "清除搜索与筛选" }).click();
     await expect(page.getByText("资产库母版")).toBeVisible();
     // 归档 → 显示已归档 → 恢复
+    const recordActions = page.getByRole("list", { name: "简历列表" }).getByRole("button", { name: /^操作：/ }).first();
+    await recordActions.click();
     await page.getByRole("button", { name: "归档" }).first().click();
     await page.getByLabel("显示已归档").check();
     await expect(page.getByText("已归档").first()).toBeVisible();
+    await recordActions.click();
     await page.getByRole("button", { name: "恢复" }).first().click();
     await expect(page.getByText("资产库母版")).toBeVisible();
     // 删除（确认）→ 会话内撤销
+    await recordActions.click();
     await page.getByRole("button", { name: "删除" }).first().click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: /确认删除/ }).click();
-    await expect(page.getByText(/还没有简历|没有结果/).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: /还没有简历|没有匹配的简历/ })).toBeVisible();
     await page.getByRole("button", { name: "撤销" }).click();
     await expect(page.getByText("资产库母版")).toBeVisible();
   });

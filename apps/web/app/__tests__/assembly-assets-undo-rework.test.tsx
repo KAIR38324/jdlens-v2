@@ -28,6 +28,7 @@ async function setup() {
   const before = checkedApplication(await peer.get("applications", app.meta.id));
   render(<ToastProvider><ResumesClient gateway={gateway} /></ToastProvider>);
   await screen.findByText(custom.name);
+  fireEvent.click(screen.getByRole("button", { name: `操作：${custom.name}` }));
   fireEvent.click(within(screen.getByText(custom.name).closest("li")!).getByRole("button", { name: "删除" }));
   fireEvent.click(await screen.findByRole("button", { name: "保留资产快照后解除关联并删除" }));
   await waitFor(async () => expect(await peer.get("customResumes", custom.meta.id)).toBeUndefined());

@@ -32,6 +32,15 @@ const strokes = {
   eye: "M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Zm11.5 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z",
   eyeOff: "M3.5 4.5 20.5 20M8 7a9.3 9.3 0 0 1 4-1c5.5 0 9 6 9 6s-1 1.7-2.8 3.2M5.6 8.8C3.9 10.3 3 12 3 12s3.5 6 9 6c1.1 0 2.1-.2 3-.6",
   grip: "M9 6h.01m6 0h.01M9 12h.01m6 0h.01M9 18h.01m6 0h.01",
+  search: "M14.9 14.9 19 19m-2.8-8.4a5.6 5.6 0 1 1-11.2 0 5.6 5.6 0 0 1 11.2 0Z",
+  filter: "M4.5 5.5h15l-6 6.5v5l-3 1.5V12z",
+  upload: "M12 15V5m-3.5 3.5L12 5l3.5 3.5M5 15v4h14v-4",
+  copy: "M8 8h11v12H8zM16 8V4H4v12h4",
+  trash: "M5 7h14m-9-2V4h4v1m3.5 2-1 13h-9l-1-13m4 3v7m3-7v7",
+  list: "M5 5h14v14H5zM5 9.5h14m-14 5h14m-10-5V19",
+  calendar: "M4.5 6.5h15v13h-15zm0 4h15M8 4.5v4m8-4v4m-8 5h2m3 0h2m-7 3h2",
+  chart: "M5 5v14h14M8.5 15v-3.5m4 3.5V8m4 7v-5",
+  bell: "M6 16.5h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v4.5zm4 2.5a2 2 0 0 0 4 0",
 } as const;
 
 export type WorkIconName = keyof typeof strokes;

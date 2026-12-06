@@ -68,7 +68,7 @@ export function ApplicationBoardView({
   defs: readonly CustomFieldDef[];
   onRowChange: (updater: (row: ViewConfig) => ViewConfig) => void;
   api: ApplicationCommandApi;
-  onOpenDetail: (id: string) => void;
+  onOpenDetail: (id: string, trigger: HTMLElement) => void;
 }) {
   // 看板不允许「不分组」：缺省按状态。
   type BoardGroupBy = Exclude<ApplicationGroupBy, null>;
@@ -371,7 +371,7 @@ export function ApplicationBoardView({
                             <button
                               type="button"
                               className="min-w-0 flex-1 truncate text-left font-medium"
-                              onClick={() => onOpenDetail(app.meta.id)}
+                              onClick={event => onOpenDetail(app.meta.id, event.currentTarget)}
                             >
                               {app.company}
                             </button>

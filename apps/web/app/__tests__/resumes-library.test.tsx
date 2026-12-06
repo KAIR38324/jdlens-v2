@@ -4,7 +4,7 @@
  * target real behavior: search filtering, archive/restore, dependency-aware
  * deletion with session undo, rename CAS and duplication.
  */
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Resume, ResumeVariant } from "@jdlens/contract-client/generated";
 import { computeCompleteness, emptyResumeContent } from "@jdlens/domain";
@@ -216,7 +216,7 @@ describe("简历资产库（F04）", () => {
     stubs.resumes.set("r1", { ...makeResume("主母版"), meta: { ...makeResume("x").meta, id: "r1" } });
     renderWithProviders(<ResumesClient />);
     expect(await screen.findByText("主母版")).toBeTruthy();
-    expect(screen.getByText("母版")).toBeTruthy();
+    expect(screen.getByRole("list", { name: "简历列表" }).textContent).toContain("母版");
     expect(screen.getByText(/完整度/)).toBeTruthy();
     expect(screen.getByText("墨线 ATS")).toBeTruthy();
   });
@@ -247,10 +247,12 @@ describe("简历资产库（F04）", () => {
     stubs.resumes.set(resume.meta.id, resume);
     renderWithProviders(<ResumesClient />);
     await screen.findByText("待归档");
+    fireEvent.click(screen.getByRole("button", { name: "操作：待归档" }));
     fireEvent.click(screen.getByRole("button", { name: "归档" }));
     await waitFor(() => expect(screen.queryByText("待归档")).toBeNull());
     fireEvent.click(screen.getByRole("checkbox", { name: "显示已归档" }));
     expect(await screen.findByText("待归档")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "操作：待归档" }));
     fireEvent.click(screen.getByRole("button", { name: "恢复" }));
     await waitFor(() => {
       expect(stubs.resumes.get(resume.meta.id)?.meta.archivedAt).toBeNull();
@@ -261,6 +263,7 @@ describe("简历资产库（F04）", () => {
     const resume = makeResume("旧名字");
     stubs.resumes.set(resume.meta.id, resume);
     renderWithProviders(<ResumesClient />);
+    fireEvent.click(await screen.findByRole("button", { name: "操作：旧名字" }));
     fireEvent.click(await screen.findByRole("button", { name: "重命名" }));
     const input = await screen.findByLabelText(/新名称/);
     fireEvent.change(input, { target: { value: "新名字" } });
@@ -275,6 +278,7 @@ describe("简历资产库（F04）", () => {
     const resume = makeResume("原始");
     stubs.resumes.set(resume.meta.id, resume);
     renderWithProviders(<ResumesClient />);
+    fireEvent.click(await screen.findByRole("button", { name: "操作：原始" }));
     fireEvent.click(await screen.findByRole("button", { name: "复制" }));
     await waitFor(() => {
       expect(stubs.resumes.size).toBe(2);
@@ -288,6 +292,7 @@ describe("简历资产库（F04）", () => {
     const resume = makeResume("可删除");
     stubs.resumes.set(resume.meta.id, resume);
     renderWithProviders(<ResumesClient />);
+    fireEvent.click(await screen.findByRole("button", { name: "操作：可删除" }));
     fireEvent.click(await screen.findByRole("button", { name: "删除" }));
     const dialog = await screen.findByRole("dialog");
     expect(dialog.textContent).toContain("删除「可删除」");
@@ -322,7 +327,8 @@ describe("简历资产库（F04）", () => {
     renderWithProviders(<ResumesClient />);
     await screen.findByText("有依赖");
     const card = screen.getByText("有依赖").closest("li")!;
-    fireEvent.click(Array.from(card.querySelectorAll("button")).find((b) => b.textContent === "删除")!);
+    fireEvent.click(within(card).getByRole("button", { name: /^操作：/ }));
+    fireEvent.click(within(card).getByRole("button", { name: "删除" }));
     const dialog = await screen.findByRole("dialog");
     expect(dialog.textContent).toContain("定向简历");
     expect(dialog.textContent).toContain("一并删除关联实体（共 2 个）");
@@ -358,7 +364,8 @@ describe("简历资产库（F04）", () => {
     renderWithProviders(<ResumesClient />);
     await screen.findByText("有依赖2");
     const card = screen.getByText("有依赖2").closest("li")!;
-    fireEvent.click(Array.from(card.querySelectorAll("button")).find((b) => b.textContent === "删除")!);
+    fireEvent.click(within(card).getByRole("button", { name: /^操作：/ }));
+    fireEvent.click(within(card).getByRole("button", { name: "删除" }));
     await screen.findByRole("dialog");
     fireEvent.click(screen.getByRole("button", { name: /一并删除关联实体/ }));
     await waitFor(() => {
@@ -369,6 +376,7 @@ describe("简历资产库（F04）", () => {
 
   it("导出入口在 M2 落地为真实链接", async () => {
     renderWithProviders(<ResumesClient />);
+    fireEvent.click(await screen.findByRole("button", { name: "导入简历" }));
     const importLink = await screen.findByRole("link", { name: /导入文件/ });
     expect(importLink.getAttribute("href")).toBe("/app/resumes/import");
   });

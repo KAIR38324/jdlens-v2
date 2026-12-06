@@ -17,7 +17,7 @@
  * Application/ApplicationEvent schema 的全部必填字段。
  */
 import { expect, test, type Page } from "@playwright/test";
-import { watchConsoleErrors } from "./helpers";
+import { clickCollectionCommand, watchConsoleErrors } from "./helpers";
 
 // ---------------------------------------------------------------------------
 // 种子数据
@@ -206,7 +206,8 @@ test.describe("F10 投递管理", () => {
     await expect(page.getByRole("button", { name: "打开详情：另一家公司" })).toHaveCount(0);
 
     // 看板：同一查询。
-    await viewTab(page, "看板").click();
+    await viewTab(page, "表格").press("ArrowRight");
+    await expect(viewTab(page, "看板")).toBeFocused();
     await expect(page.getByText("共 2 条 · 拖拽或用 Ctrl+←/→ 移动卡片")).toBeVisible();
     await expect(page.getByLabel("投递卡片：合成科技 后端工程师")).toBeVisible();
     await expect(page.getByLabel("投递卡片：合成科技 平台工程师")).toBeVisible();
@@ -330,12 +331,16 @@ test.describe("F10 投递管理", () => {
       timeout: 10000,
     });
 
-    await page.getByRole("button", { name: "打开详情：行内编辑公司" }).click();
-    const timeline = page
-      .getByRole("complementary", { name: "投递详情：行内编辑公司" })
-      .getByRole("region", { name: "时间线" });
+    const openDetail = page.getByRole("button", { name: "打开详情：行内编辑公司" });
+    await openDetail.press("Enter");
+    const panel = page.getByRole("complementary", { name: "投递详情：行内编辑公司" });
+    await expect(panel.getByRole("heading", { name: "行内编辑公司 · 后端工程师", exact: true })).toBeFocused();
+    const timeline = panel.getByRole("region", { name: "时间线" });
     await expect(timeline.getByText("已投递 → 面试")).toBeVisible();
     await expect(timeline.getByText("状态变更").first()).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0);
+    await expect(openDetail).toBeFocused();
     expect(errors).toEqual([]);
   });
 
@@ -394,7 +399,7 @@ test.describe("F10 投递管理", () => {
     await expect(page.getByRole("columnheader", { name: "标签" })).toHaveCount(0);
 
     // 自定义字段：创建 text 字段「内推人」。
-    await page.getByRole("button", { name: "自定义字段" }).click();
+    await clickCollectionCommand(page, "自定义字段", "投递设置");
     const cfDialog = page.getByRole("dialog", { name: "自定义字段" });
     await expect(cfDialog).toBeVisible();
     await cfDialog.getByLabel("名称", { exact: true }).fill("内推人");
@@ -429,7 +434,7 @@ test.describe("F10 投递管理", () => {
     await expect(page.getByText("共 2 条", { exact: true })).toBeVisible();
 
     // 删除字段：先给出影响面报告（受影响条数 + 样例值），确认后才剥离。
-    await page.getByRole("button", { name: "自定义字段" }).click();
+    await clickCollectionCommand(page, "自定义字段", "投递设置");
     await cfDialog
       .getByRole("listitem")
       .filter({ has: page.getByLabel("字段名称：内推人") })

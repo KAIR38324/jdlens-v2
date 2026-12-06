@@ -26,6 +26,8 @@ import {
   setActiveAiConfigId,
 } from "../../../_lib/runtime";
 import { Field, inputClassName } from "../../../_components/Field";
+import { CollectionHeader, CollectionTabs } from "../../../_components/CollectionChrome";
+import { WorkIcon } from "../../../_components/WorkIcon";
 import { useToast } from "../../../_components/Toast";
 import { getNetworkStatus } from "../../../_lib/network-status";
 import { useNetworkStatus } from "../../../_lib/use-network-status";
@@ -40,7 +42,12 @@ import {
 import { JD_FIELD_LABEL, JdAnalysisReview, SOURCE_LABEL, formatJdValue } from "./JdAnalysisReview";
 
 type Tab = "original" | "profile" | "related";
-const TAB_LABEL: Record<Tab, string> = { original: "原文", profile: "画像", related: "关联" };
+const JD_TABS = [
+  { value: "original", label: "原文", icon: "paper" },
+  { value: "profile", label: "画像", icon: "proof" },
+  { value: "related", label: "关联", icon: "match" },
+] as const;
+const JD_CONTENT = "jd-detail-content";
 
 const SCALAR_FIELDS = ["title", "company", "location", "employmentType", "seniority", "department"] as const;
 const LIST_FIELDS = [
@@ -373,65 +380,38 @@ export function JdDetailClient({
   const analyzing = analysis.phase === "streaming" || analysis.phase === "partial";
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-10">
-      <p className="jd-eyebrow">JD Detail</p>
-      <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight">{jd.title}</h1>
-          <p className="mt-1 text-sm text-ink-soft">
-            {jd.company}
-            {jd.location ? ` · ${jd.location}` : ""}
-            {jd.sourceUrl ? (
-              <>
-                {" · "}
-                <a href={jd.sourceUrl} target="_blank" rel="noreferrer" className="underline">
-                  来源链接
-                </a>
-                （不保证永久可访问）
-              </>
-            ) : null}
-          </p>
-        </div>
-        <div className="flex flex-col items-end gap-2">
-          {ai === null ? (
-            <div className="jd-alert max-w-sm" data-tone="info" role="status">
-              <span className="jd-alert__label">分析需要 AI 配置</span>
-              <p className="mt-1 text-xs">
-                结构化分析调用你自己配置的模型（BYO Key）。请先在设置中添加一个带 Key 的 AI
-                配置；粘贴与手工保存不依赖 AI。
-              </p>
-              <Link href="/app/settings" className="jd-btn jd-btn--secondary mt-2 px-2 py-1 text-xs">
-                前往 AI 设置
-              </Link>
-            </div>
-          ) : (
-            <button
-              type="button"
-              className="jd-btn jd-btn--primary"
-              disabled={analyzing || ai === undefined || !networkAllowed}
-              data-loading={analyzing || undefined}
-              onClick={() => void startAnalysis()}
-            >
-              {jd.parseStatus === "raw" ? "开始分析" : "重新分析"}
-            </button>
-          )}
-          {!networkAllowed ? (
-            <p className="max-w-sm text-xs text-ink-soft" role="status">
-              分析需要联网；{networkStatus === "offline" ? "当前离线" : "API 暂不可达"}。
-              本地编辑和已有结果仍可使用，联网后请手动重试。
-            </p>
-          ) : null}
-          {analyzing ? (
-            <button
-              type="button"
-              className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
-              onClick={() => abortRef.current?.cancel()}
-            >
-              取消分析
-            </button>
-          ) : null}
-        </div>
-      </div>
+    <div className="jd-collection jd-collection--detail">
+      <Link href="/app/jds" className="jd-work-button jd-collection-back">
+        <WorkIcon name="back" />返回 JD 库
+      </Link>
+      <CollectionHeader title={jd.title} detail={
+        <p>
+          {jd.company}{jd.location ? ` · ${jd.location}` : ""}
+          {jd.sourceUrl ? <> · <a href={jd.sourceUrl} target="_blank" rel="noreferrer" className="underline">来源链接</a></> : null}
+        </p>
+      }>
+        {analyzing ? (
+          <button type="button" className="jd-work-button" onClick={() => abortRef.current?.cancel()}>取消分析</button>
+        ) : null}
+        {ai === null ? (
+          <Link href="/app/settings" className="jd-btn jd-btn--secondary jd-collection-action">
+            <WorkIcon name="settings" />前往 AI 设置
+          </Link>
+        ) : (
+          <button type="button" className="jd-btn jd-btn--primary jd-collection-action"
+            disabled={analyzing || ai === undefined || !networkAllowed} data-loading={analyzing || undefined}
+            onClick={() => void startAnalysis()}>
+            <WorkIcon name="proof" />{jd.parseStatus === "raw" ? "开始分析" : "重新分析"}
+          </button>
+        )}
+      </CollectionHeader>
+      {ai === null ? <p className="mb-3 text-xs text-ink-soft" role="status">分析需要 AI 配置。可继续查看和编辑本地岗位。</p> : null}
+      {!networkAllowed ? (
+        <p className="mb-3 text-xs text-ink-soft" role="status">
+          分析需要联网；{networkStatus === "offline" ? "当前离线" : "API 暂不可达"}。
+          本地编辑和已有结果仍可使用，联网后请手动重试。
+        </p>
+      ) : null}
 
       {userEditedCount > 0 ? (
         <p className="mt-3 text-xs text-ink-soft" role="note">
@@ -490,21 +470,11 @@ export function JdDetailClient({
         </div>
       ) : null}
 
-      <div role="tablist" aria-label="JD 详情" className="mt-6 flex gap-2">
-        {(Object.keys(TAB_LABEL) as Tab[]).map((key) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={tab === key}
-            className={tab === key ? "jd-btn jd-btn--primary" : "jd-btn jd-btn--secondary"}
-            onClick={() => setTab(key)}
-          >
-            {TAB_LABEL[key]}
-          </button>
-        ))}
+      <div className="jd-collection-toolbar mt-4">
+        <CollectionTabs label="JD 详情" options={JD_TABS} active={tab} onChange={setTab} panelId={JD_CONTENT} />
       </div>
 
+      <div role="tabpanel" id={JD_CONTENT} aria-labelledby={`${JD_CONTENT}-${tab}`}>
       {tab === "original" ? (
         <section aria-label="原文" className="mt-6">
           <OriginalText rawText={jd.rawText} highlight={highlight} onClearHighlight={() => setHighlight(null)} />
@@ -547,6 +517,7 @@ export function JdDetailClient({
       ) : null}
 
       {tab === "related" ? <RelatedSection gateway={gateway} jd={jd} /> : null}
+      </div>
 
       {/* 字段编辑器 */}
       {editing ? (

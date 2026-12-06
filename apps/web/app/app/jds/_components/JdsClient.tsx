@@ -2,7 +2,7 @@
 
 import { PageSkeleton } from "../../_components/PageSkeleton";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { JD } from "@jdlens/contract-client/generated";
 import {
@@ -18,8 +18,10 @@ import type {
 } from "@jdlens/local-data";
 import { getBusinessGateway } from "../../_lib/runtime";
 import { Dialog } from "../../_components/Dialog";
-import { Field, inputClassName } from "../../_components/Field";
+import { CollectionEmpty, CollectionHeader, CollectionSearch } from "../../_components/CollectionChrome";
 import { useToast } from "../../_components/Toast";
+import { WorkIcon } from "../../_components/WorkIcon";
+import { WorkMenu } from "../../_components/WorkMenu";
 
 const SOURCE_TYPE_LABEL: Record<JD["sourceType"], string> = {
   paste: "粘贴",
@@ -60,6 +62,9 @@ export function collectionLabel(collection: EntityCollectionKey): string {
   return labels[collection];
 }
 
+// Restore one visit from a JD opened here, in this tab only.
+let returnToList: { id: string; query: string; scrollY: number } | null = null;
+
 export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } = {}) {
   const toast = useToast();
   const gatewayRef = useRef<BusinessGateway | null>(null);
@@ -68,8 +73,12 @@ export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } =
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [jds, setJds] = useState<JD[]>([]);
-  const [query, setQuery] = useState("");
-  const [searchHits, setSearchHits] = useState<Set<string> | null>(null);
+  const [returnPoint] = useState(() => returnToList);
+  const [query, setQuery] = useState(returnPoint?.query ?? "");
+  const [searchResult, setSearchResult] = useState<{ query: string; hits: Set<string> } | null>(null);
+  const trimmed = query.trim();
+  const searchPending = Boolean(trimmed && searchResult?.query !== trimmed);
+  const collection = useRef<HTMLDivElement>(null);
   const [deleteTarget, setDeleteTarget] = useState<{
     jd: JD;
     plan: DeletionPlan;
@@ -97,34 +106,38 @@ export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } =
 
   // Debounced local full-text search (title/company/location/rawText, TRD §6.4).
   useEffect(() => {
-    const trimmed = query.trim();
-    if (!trimmed) {
-      setSearchHits(null);
-      return;
-    }
+    if (!trimmed || loading) return;
     let cancelled = false;
     const timer = setTimeout(() => {
       void gateway
         .search(trimmed, { collections: ["jds"] })
         .then((hits) => {
-          if (!cancelled) setSearchHits(new Set(hits.map((hit) => hit.entity.meta.id)));
+          if (!cancelled) setSearchResult({ query: trimmed, hits: new Set(hits.map((hit) => hit.entity.meta.id)) });
         })
         .catch(() => {
-          if (!cancelled) setSearchHits(new Set());
+          if (!cancelled) setSearchResult({ query: trimmed, hits: new Set() });
         });
     }, 250);
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [query, gateway]);
+  }, [trimmed, gateway, loading, jds]);
+
+  useLayoutEffect(() => {
+    if (!returnPoint || returnToList !== returnPoint || loading || searchPending || loadError) return;
+    returnToList = null;
+    window.scrollTo({ top: returnPoint.scrollY, behavior: "instant" });
+    const link = document.getElementById(`jd-record-${returnPoint.id}`);
+    (link ?? collection.current?.querySelector("input"))?.focus({ preventScroll: true });
+  }, [returnPoint, loading, searchPending, loadError]);
 
   const items = useMemo(
     () =>
       jds
-        .filter((jd) => searchHits === null || searchHits.has(jd.meta.id))
-        .sort((a, b) => (a.meta.updatedAt < b.meta.updatedAt ? 1 : -1)),
-    [jds, searchHits],
+        .filter((jd) => !trimmed || searchResult?.hits.has(jd.meta.id))
+        .sort((a, b) => b.meta.updatedAt.localeCompare(a.meta.updatedAt)),
+    [jds, searchResult, trimmed],
   );
 
   // ------------------------------------------------------------------
@@ -282,117 +295,59 @@ export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } =
     );
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-10">
-      <p className="jd-eyebrow">Job Descriptions</p>
-      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-4">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">JD 库</h1>
-        <Link href="/app/jds/new" className="jd-btn jd-btn--primary">
-          新建 JD
+    <div className="jd-collection" ref={collection}>
+      <CollectionHeader title="JD 库">
+        <Link href="/app/jds/new" className="jd-btn jd-btn--primary jd-collection-action">
+          <WorkIcon name="plus" />新建 JD
         </Link>
-      </div>
+      </CollectionHeader>
 
-      <div className="mt-6 flex flex-wrap items-end gap-3">
-        <Field label="搜索">
-          {(props) => (
-            <input
-              {...props}
-              type="search"
-              className={`${inputClassName} w-64`}
-              placeholder="标题、公司、地点或正文…"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          )}
-        </Field>
-        {query.trim() ? (
-          <button
-            type="button"
-            className="jd-btn jd-btn--secondary mb-0.5 px-2 py-1 text-xs"
-            onClick={() => setQuery("")}
-          >
-            清除搜索
-          </button>
-        ) : null}
+      <div className="jd-collection-toolbar">
+        <CollectionSearch label="搜索" placeholder="岗位、公司或正文" value={query} onChange={setQuery} />
+        {trimmed ? <button type="button" className="jd-work-button" onClick={() => setQuery("")}>清除搜索</button> : null}
+        <span className="jd-collection-result" role="status">{searchPending ? "正在搜索…" : `共 ${items.length} 个岗位`}</span>
       </div>
 
       {items.length === 0 ? (
-        <div className="mt-10 rounded-[var(--radius)] border border-dashed border-hairline px-6 py-12 text-center">
-          {jds.length === 0 && !query.trim() ? (
-            <>
-              <p className="font-display text-xl font-semibold">还没有 JD</p>
-              <p className="mt-2 text-sm text-ink-soft">
-                粘贴岗位正文、输入公开招聘链接，或手工填写结构化字段——三种方式都不依赖 AI。
-              </p>
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <Link href="/app/jds/new?tab=paste" className="jd-btn jd-btn--primary">
-                  粘贴正文
-                </Link>
-                <Link href="/app/jds/new?tab=url" className="jd-btn jd-btn--secondary">
-                  从 URL 抓取
-                </Link>
-                <Link href="/app/jds/new?tab=manual" className="jd-btn jd-btn--secondary">
-                  手工创建
-                </Link>
-              </div>
-              <p className="mt-6 text-xs text-ink-soft">
-                浏览器扩展一键发送将在后续里程碑（F08，M5）提供；当前版本请先使用上述三种方式。
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="font-display text-xl font-semibold">没有匹配的 JD</p>
-              <p className="mt-2 text-sm text-ink-soft">当前搜索条件下没有结果。</p>
-              <button
-                type="button"
-                className="jd-btn jd-btn--secondary mt-6"
-                onClick={() => setQuery("")}
-              >
-                清除搜索
-              </button>
-            </>
-          )}
-        </div>
+        jds.length === 0 && !trimmed ? (
+          <CollectionEmpty icon="job" title="还没有 JD" detail="把感兴趣的岗位存下来，方便做匹配和跟进投递。">
+            <Link href="/app/jds/new?tab=paste" className="jd-btn jd-btn--primary jd-collection-action">粘贴正文</Link>
+            <Link href="/app/jds/new?tab=url" className="jd-btn jd-btn--secondary jd-collection-action">从 URL 抓取</Link>
+            <Link href="/app/jds/new?tab=manual" className="jd-work-button">手工创建</Link>
+          </CollectionEmpty>
+        ) : searchPending ? null : (
+          <CollectionEmpty icon="search" title="没有匹配的 JD" detail="可用公司、岗位名称、地点或正文中的词搜索。">
+            <button type="button" className="jd-btn jd-btn--secondary jd-collection-action" onClick={() => setQuery("")}>显示全部岗位</button>
+          </CollectionEmpty>
+        )
       ) : (
-        <ul className="mt-8 space-y-3" aria-label="JD 列表">
+        <ul className="jd-record-list" aria-label="JD 列表">
           {items.map((jd) => (
-            <li
-              key={jd.meta.id}
-              className="rounded-[var(--radius)] border border-hairline bg-surface p-4"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                      href={`/app/jds/${jd.meta.id}`}
-                      className="truncate font-medium hover:underline"
-                    >
-                      {jd.title}
-                    </Link>
-                    <span className="jd-m1-badge">{SOURCE_TYPE_LABEL[jd.sourceType]}</span>
-                    <span className="jd-m1-badge">{PARSE_STATUS_LABEL[jd.parseStatus]}</span>
-                  </div>
-                  <p className="mt-1 text-xs text-ink-soft">
-                    {jd.company}
-                    {jd.location ? ` · ${jd.location}` : ""} · 更新于{" "}
-                    {new Date(jd.meta.updatedAt).toLocaleString("zh-CN")}
-                  </p>
-                </div>
-                <div className="flex shrink-0 gap-1.5">
-                  <Link
-                    href={`/app/jds/${jd.meta.id}`}
-                    className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
-                  >
-                    查看
-                  </Link>
-                  <button
-                    type="button"
-                    className="jd-btn jd-btn--secondary px-2 py-1 text-xs text-[var(--danger)]"
-                    onClick={() => void requestDelete(jd)}
-                  >
-                    删除
-                  </button>
-                </div>
-              </div>
+            <li key={jd.meta.id} className="jd-record">
+              <Link href={`/app/jds/${jd.meta.id}`} className="jd-record-link" id={`jd-record-${jd.meta.id}`}
+                aria-labelledby={`jd-record-title-${jd.meta.id}`} aria-describedby={`jd-record-meta-${jd.meta.id}`}
+                onNavigate={() => { returnToList = { id: jd.meta.id, query, scrollY: window.scrollY }; }}>
+                <span className="jd-record-icon"><WorkIcon name="job" /></span>
+                <span>
+                  <span className="jd-record-title" id={`jd-record-title-${jd.meta.id}`}>{jd.title}</span>
+                  <span className="jd-record-subtitle" id={`jd-record-meta-${jd.meta.id}`}>
+                    {jd.company}{jd.location ? ` · ${jd.location}` : ""}
+                  </span>
+                </span>
+                <span className="jd-record-tags">
+                  <span className="jd-collection-tag">{SOURCE_TYPE_LABEL[jd.sourceType]}</span>
+                  <span className="jd-collection-tag">{PARSE_STATUS_LABEL[jd.parseStatus]}</span>
+                </span>
+                <time dateTime={jd.meta.updatedAt} title={`更新于 ${new Date(jd.meta.updatedAt).toLocaleString("zh-CN")}`}>
+                  {new Date(jd.meta.updatedAt).toLocaleDateString("zh-CN")}
+                </time>
+                <span className="jd-record-arrow"><WorkIcon name="right" /></span>
+              </Link>
+              <WorkMenu label={`操作：${jd.title}`}>
+                <button type="button" className="jd-collection-menu-danger" onClick={() => void requestDelete(jd)}>
+                  <WorkIcon name="trash" />删除
+                </button>
+              </WorkMenu>
             </li>
           ))}
         </ul>

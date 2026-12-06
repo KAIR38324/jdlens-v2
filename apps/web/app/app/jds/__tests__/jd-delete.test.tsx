@@ -179,6 +179,7 @@ describe("删除依赖提示（F07-AC06）", () => {
     );
 
     await screen.findByText("后端工程师");
+    fireEvent.click(screen.getByRole("button", { name: "操作：后端工程师" }));
     fireEvent.click(screen.getByRole("button", { name: "删除" }));
 
     // 对话框列出关联投递，且提供解除关联选项。
@@ -216,6 +217,7 @@ describe("删除依赖提示（F07-AC06）", () => {
     );
 
     await screen.findByText("后端工程师");
+    fireEvent.click(screen.getByRole("button", { name: "操作：后端工程师" }));
     fireEvent.click(screen.getByRole("button", { name: "删除" }));
     await screen.findByText(/删除后不可直接恢复/);
     fireEvent.click(screen.getByRole("button", { name: "确认删除" }));
@@ -239,6 +241,7 @@ describe("删除依赖提示（F07-AC06）", () => {
     );
 
     await screen.findByText("后端工程师");
+    fireEvent.click(screen.getByRole("button", { name: "操作：后端工程师" }));
     fireEvent.click(screen.getByRole("button", { name: "删除" }));
     await screen.findByText(/以下实体引用了这份 JD/);
     // 计划生成之后、确认之前：另一个写入者改动了投递，CAS 必然冲突。

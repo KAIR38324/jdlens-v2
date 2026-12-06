@@ -72,7 +72,7 @@ export function ApplicationCalendarView({
   apps: readonly Application[];
   row: ViewConfig;
   onRowChange: (updater: (row: ViewConfig) => ViewConfig) => void;
-  onOpenDetail: (id: string) => void;
+  onOpenDetail: (id: string, trigger: HTMLElement) => void;
   onCreateNextStep: (date: string) => void;
 }) {
   const mode = readMode(row);
@@ -218,7 +218,7 @@ export function ApplicationCalendarView({
                       type="button"
                       className="block w-full truncate rounded px-1 text-left text-xs hover:bg-[var(--accent-wash)]"
                       style={{ borderLeft: `2px solid ${entry.color}` }}
-                      onClick={() => onOpenDetail(entry.appId)}
+                      onClick={event => onOpenDetail(entry.appId, event.currentTarget)}
                     >
                       {entry.label}
                     </button>

@@ -26,6 +26,8 @@ import {
 } from "@jdlens/domain";
 import { Dialog } from "../../_components/Dialog";
 import { inputClassName } from "../../_components/Field";
+import { CollectionEmpty } from "../../_components/CollectionChrome";
+import { WorkIcon } from "../../_components/WorkIcon";
 import type { ApplicationCommandApi } from "./ApplicationsClient";
 import {
   CUSTOM_COLUMN_PREFIX,
@@ -99,7 +101,7 @@ export function ApplicationTableView({
   defs: readonly CustomFieldDef[];
   onRowChange: (updater: (row: ViewConfig) => ViewConfig) => void;
   api: ApplicationCommandApi;
-  onOpenDetail: (id: string) => void;
+  onOpenDetail: (id: string, trigger: HTMLElement) => void;
 }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [editing, setEditing] = useState<{ appId: string; columnId: string; draft: string } | null>(null);
@@ -475,9 +477,9 @@ export function ApplicationTableView({
                 type="button"
                 aria-label={`打开详情：${app.company}`}
                 className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                onClick={() => onOpenDetail(app.meta.id)}
+                onClick={event => onOpenDetail(app.meta.id, event.currentTarget)}
               >
-                →
+                <WorkIcon name="right" />
               </button>
             </span>
           ) : (
@@ -494,17 +496,14 @@ export function ApplicationTableView({
 
   if (apps.length === 0) {
     return (
-      <div className="rounded-[var(--radius)] border border-dashed border-hairline px-6 py-10 text-center">
-        <p className="font-display text-lg font-semibold">没有符合条件的投递</p>
-        <p className="mt-2 text-sm text-ink-soft">调整筛选条件，或点击「新增投递」记录一次投递。</p>
-      </div>
+      <CollectionEmpty icon="applications" title="没有符合条件的投递" detail="调整筛选条件，或点击「新增投递」记录一次投递。" />
     );
   }
 
   return (
     <div>
       {/* 表格工具行：分组 / 列配置 / 批量操作 */}
-      <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
+      <div className="jd-application-view-controls hidden flex-wrap items-center gap-2 text-sm md:flex">
         <select
           aria-label="分组方式"
           className={`${inputClassName} w-32`}
@@ -519,10 +518,9 @@ export function ApplicationTableView({
           <option value="company">按公司</option>
           <option value="month">按月份</option>
         </select>
-        <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={() => setColumnsOpen(true)}>
-          列设置
+        <button type="button" className="jd-work-button" onClick={() => setColumnsOpen(true)}>
+          <WorkIcon name="settings" />列设置
         </button>
-        <span className="text-xs text-ink-soft">共 {apps.length} 条</span>
         {selected.size > 0 ? (
           <div className="flex flex-wrap items-center gap-2 rounded-[var(--radius)] border border-hairline bg-surface px-2 py-1">
             <span className="text-xs">已选 {selected.size} 条</span>
@@ -596,7 +594,7 @@ export function ApplicationTableView({
         role="table"
         aria-label="投递表格"
         aria-rowcount={flatRows.length}
-        className="hidden overflow-auto rounded-[var(--radius)] border border-hairline bg-surface md:block"
+        className="jd-application-table hidden overflow-auto rounded-[var(--radius)] border border-hairline bg-surface md:block"
         style={{ maxHeight: "65vh" }}
         onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
       >
@@ -670,16 +668,19 @@ export function ApplicationTableView({
       </div>
 
       {/* 移动端：字段摘要卡片列表（渲染上限保护，无横向溢出） */}
-      <ul className="space-y-2 md:hidden">
+      <ul className="jd-application-summary space-y-2 md:hidden" aria-label="投递摘要">
         {sorted.slice(0, mobileCap).map((app) => (
-          <li key={app.meta.id} className="rounded-[var(--radius)] border border-hairline bg-surface p-3 text-sm">
+            <li key={app.meta.id} className="jd-application-mobile-record">
             <div className="flex items-center justify-between gap-2">
-              <button type="button" className="min-w-0 truncate font-medium text-left" onClick={() => onOpenDetail(app.meta.id)}>
-                {app.company} · {app.position}
+              <button type="button" className="jd-application-mobile-record__open"
+                aria-label={`${app.company} · ${app.position}`}
+                onClick={event => onOpenDetail(app.meta.id, event.currentTarget)}>
+                <div><b>{app.position}</b><span>{app.company}</span></div>
+                <WorkIcon name="right" />
               </button>
               <select
                 aria-label={`状态：${app.company}`}
-                className="shrink-0 rounded border border-hairline bg-surface px-1 py-0.5 text-xs"
+                className="shrink-0 rounded border border-hairline bg-surface px-1.5 text-xs"
                 style={{ color: statusColorVar(app.status) }}
                 value={app.status}
                 onChange={(event) => void api.changeStatus(app, event.target.value as ApplicationStatus)}
@@ -691,11 +692,15 @@ export function ApplicationTableView({
                 ))}
               </select>
             </div>
-            <p className="mt-1 text-xs text-ink-soft">
-              {PRIORITY_LABELS[app.priority]} · {app.source ?? "未知来源"} · 投递 {formatDate(app.appliedAt)} · 下一步{" "}
-              {app.nextStepAt ? `${formatDate(app.nextStepAt)} ${nextStepTypeLabel(app.nextStepType)}` : "未设置"}
-            </p>
-          </li>
+              <p className="mt-1">
+                {[
+                  app.priority === "high" ? PRIORITY_LABELS[app.priority] : null,
+                  app.source,
+                  app.appliedAt ? `投递 ${formatDate(app.appliedAt)}` : null,
+                  app.nextStepAt ? `下一步 ${formatDate(app.nextStepAt)} ${nextStepTypeLabel(app.nextStepType)}` : null,
+                ].filter(Boolean).join(" · ")}
+              </p>
+            </li>
         ))}
         {sorted.length > mobileCap ? (
           <li>

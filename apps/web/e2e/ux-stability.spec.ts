@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { assertValid } from "@jdlens/contract-client";
 import type { JD, Resume } from "@jdlens/contract-client/generated";
+import { openEditorMenuAction } from "./editor-chrome";
 
 // UX-only regression: only synthetic frozen-fixture writes. No AI calls,
 // secret writes, real user data, or production test hooks.
@@ -133,7 +134,7 @@ test("UX01 九个工作台路径：首访和键盘返回保留主导航状态", 
     await page.goto(href);
     await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
     await ready(page);
-    const active = page.locator(`nav a[href="${href}"][aria-current="page"]`);
+    const active = page.locator(`nav a[href="${href}"][aria-current="page"]:visible`);
     await expect(active).toHaveCount(1);
     expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), href).toBeLessThanOrEqual(1);
     const frames = await evidence(page, info, href.replaceAll("/", "-"));
@@ -146,7 +147,7 @@ test("UX01 九个工作台路径：首访和键盘返回保留主导航状态", 
   await expect(page.getByRole("heading", { name: "简历资产库" })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole("heading", { name: "帮助 / 隐私 / 版本" })).toBeVisible();
-  await expect(page.locator('nav a[href="/app/help"]')).toHaveAttribute("aria-current", "page");
+  await expect(page.locator('nav a[href="/app/help"]:visible')).toHaveAttribute("aria-current", "page");
 });
 
 test("UX02 编辑器首个可见纸张预留尺寸，加载结构与桌面三栏一致", async ({ page }, info) => {
@@ -210,7 +211,8 @@ test("UX05 从资产库预览后浏览器返回：筛选与滚动上下文恢复
   await seedAssets(page, 24);
   await page.reload();
   await expect(page.getByRole("list", { name: "简历列表" }).locator(":scope > li")).toHaveCount(24);
-  await page.getByLabel("类型", { exact: true }).selectOption("master");
+  const masterFilter = page.getByRole("navigation", { name: "简历资产类型" }).getByRole("button", { name: /^母版/ });
+  await masterFilter.click();
   const card = page.getByRole("list", { name: "简历列表" }).locator(":scope > li").nth(14);
   await card.scrollIntoViewIfNeeded();
   const targetName = await card.getByRole("heading", { level: 2 }).innerText();
@@ -226,8 +228,8 @@ test("UX05 从资产库预览后浏览器返回：筛选与滚动上下文恢复
   await expect(returnedCard).toHaveCount(1);
   await expect(returnedCard.getByRole("link", { name: "预览", exact: true })).toHaveAttribute("href", targetHref!);
   const after = { scroll: await libraryScrollPosition(page), box: await returnedCard.boundingBox() };
-  await info.attach("library-return-context", { body: JSON.stringify({ targetName, targetHref, before, after, typeFilter: await page.getByLabel("类型", { exact: true }).inputValue() }), contentType: "application/json" });
-  expect.soft(await page.getByLabel("类型", { exact: true }).inputValue()).toBe("master");
+  await info.attach("library-return-context", { body: JSON.stringify({ targetName, targetHref, before, after, masterFilterSelected: await masterFilter.getAttribute("aria-pressed") }), contentType: "application/json" });
+  await expect.soft(masterFilter).toHaveAttribute("aria-pressed", "true");
   expect.soft(Math.abs(after.box!.y - before.box!.y), "浏览器返回资产库后同一条目应恢复视口位置").toBeLessThanOrEqual(24);
 });
 
@@ -251,8 +253,12 @@ test("UX06 对话框键盘焦点闭环与背景滚动保护", async ({ page }, i
   await page.reload();
   const list = page.getByRole("list", { name: "简历列表" });
   await expect(list.locator(":scope > li")).toHaveCount(24);
-  const rename = list.locator(":scope > li").nth(8).getByRole("button", { name: "重命名", exact: true });
-  await rename.scrollIntoViewIfNeeded();
+  const record = list.locator(":scope > li").nth(8);
+  const recordMenu = record.getByRole("button", { name: /^操作：/ });
+  await recordMenu.scrollIntoViewIfNeeded();
+  await recordMenu.focus();
+  await recordMenu.press("Enter");
+  const rename = record.getByRole("button", { name: "重命名", exact: true });
   await rename.focus();
   await rename.press("Enter");
   await expect(dialog).toBeVisible();
@@ -276,15 +282,20 @@ test("UX06 对话框键盘焦点闭环与背景滚动保护", async ({ page }, i
   expect.soft(after.top, "模态打开期间背景不应随滚轮移动").toBe(before.top);
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
-  await expect(rename).toBeFocused();
+  await expect(recordMenu).toBeFocused();
 });
 
 test("UX07 减少动效：结构定位直接到位，不播放持续滚动", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const { resumes } = await seedAssets(page, 1, true);
   await page.goto(`/app/resumes/${resumes[0]!.meta.id}/edit`);
   await expect(page.getByRole("group", { name: "简历内容编辑" })).toBeVisible();
   await ready(page);
+  const outline = page.getByRole("complementary", { name: "结构与校样台", exact: true });
+  await outline.getByRole("button", { name: "展开结构与校样台", exact: true }).click();
+  const target = outline.getByRole("button", { name: /^技能/ });
+  await expect(target).toBeVisible();
   const trajectory = page.evaluate(async () => {
     const scroll = document.querySelector<HTMLElement>(".rs2-editor-column")!;
     const samples: { time: number; top: number }[] = [];
@@ -297,7 +308,7 @@ test("UX07 减少动效：结构定位直接到位，不播放持续滚动", asy
     });
     return samples;
   });
-  await page.getByRole("complementary", { name: "结构与校样台" }).getByRole("button", { name: /^技能/ }).click();
+  await target.click();
   const samples = await trajectory;
   await info.attach("reduced-motion-scroll-trajectory", { body: JSON.stringify(samples), contentType: "application/json" });
   const firstMovement = samples.findIndex((sample) => sample.top > 2);
@@ -341,9 +352,11 @@ test("UX09 减少动效三视口：主导航、编辑与完整预览保持可用
     await page.goto(`/app/resumes/${resumes[0]!.meta.id}/edit`);
     await expect(page.getByRole("group", { name: "简历内容编辑" })).toBeVisible();
     await ready(page);
+    await openEditorMenuAction(page, "简历操作", "工作台导航");
     const navigation = page.getByRole("navigation", { name: "工作台主导航" });
     await expect(navigation.getByRole("link")).toHaveCount(6);
     for (const link of await navigation.getByRole("link").all()) await expect.soft(link).toBeInViewport();
+    await openEditorMenuAction(page, "简历操作", "工作台导航");
     const summary = page.getByRole("textbox", { name: "个人总结", exact: true });
     await expect(summary).toBeVisible();
     if (viewport.width < 1280) await page.getByRole("button", { name: "预览", exact: true }).click();

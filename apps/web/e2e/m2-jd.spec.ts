@@ -15,7 +15,7 @@
  * （本 spec 由集成方在 M2 集成期运行；交付时不单独执行。）
  */
 import { expect, test, type Page } from "@playwright/test";
-import { MOCK_SCENARIO_KEY, seedAiProvider } from "./helpers";
+import { clickCollectionCommand, MOCK_SCENARIO_KEY, seedAiProvider } from "./helpers";
 
 async function setScenario(page: Page, scenario: string) {
   await page.addInitScript(
@@ -42,6 +42,32 @@ async function createJdViaPaste(
 }
 
 test.describe("F07 JD 创建与分析", () => {
+  test("打开岗位并返回时保留搜索结果和原记录焦点", async ({ page }) => {
+    await createJdViaPaste(page, { rawText: "企业工具设计系统与无障碍复核。", title: "设计系统工程师", company: "合成工具公司" });
+    await createJdViaPaste(page, { rawText: "用户访谈及研究资料整理。", title: "用户研究员", company: "合成研究公司" });
+    await page.goto("/app/jds");
+    const search = page.getByRole("searchbox", { name: "搜索", exact: true });
+    const result = page.getByRole("link", { name: "设计系统工程师", exact: true });
+    await search.fill("设计系统");
+    await expect(result).toBeVisible();
+    await expect(page.getByRole("link", { name: "用户研究员" })).toHaveCount(0);
+
+    await result.press("Enter");
+    await expect(page.getByRole("heading", { name: "设计系统工程师" })).toBeVisible();
+    await page.getByRole("tab", { name: "原文" }).press("ArrowRight");
+    await expect(page.getByRole("tab", { name: "画像", selected: true })).toBeFocused();
+    await page.getByRole("link", { name: "返回 JD 库" }).click();
+    await expect(search).toHaveValue("设计系统");
+    await expect(result).toBeFocused();
+    await expect(page.getByRole("link", { name: "用户研究员" })).toHaveCount(0);
+
+    await result.press("Enter");
+    await expect(page.getByRole("heading", { name: "设计系统工程师" })).toBeVisible();
+    await page.goBack();
+    await expect(search).toHaveValue("设计系统");
+    await expect(result).toBeFocused();
+  });
+
   test("1. 粘贴保存不依赖 AI → 详情 → 流式分析 → 差异审核 → 采纳写入", async ({ page }) => {
     // 粘贴保存全程无 AI：不 seed provider 也能保存。
     await createJdViaPaste(page, {
@@ -242,7 +268,7 @@ test.describe("F07 JD 创建与分析", () => {
     // 列表项是链接；删除确认 Dialog 的标题也含岗位名，断言须限定到链接角色。
     const listItem = page.getByRole("link", { name: "待删除岗位" });
     await expect(listItem).toBeVisible();
-    await page.getByRole("button", { name: "删除" }).click();
+    await clickCollectionCommand(page, "删除");
 
     // 无关联实体：直接确认删除。
     const dialog = page.getByRole("dialog", { name: /删除「待删除岗位」/ });
