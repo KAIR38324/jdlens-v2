@@ -126,6 +126,21 @@ describe("详情页画像与编辑", () => {
     expect(saved.meta.revision).toBe(3);
   });
 
+  it("字段编辑 Escape 取消并返回触发按钮，不写入本地", async () => {
+    const { gateway, calls } = makeGatewayStub(makeJd());
+    render(<ToastProvider><JdDetailClient gateway={gateway} checkAiProvider={async () => null} /></ToastProvider>);
+    const companyLabel = await screen.findByText("公司", { selector: "span" });
+    const companyCard = companyLabel.closest("div")!.parentElement as HTMLElement;
+    const button = within(companyCard).getByRole("button", { name: "编辑" });
+    button.focus(); fireEvent.click(button);
+    const dialog = await screen.findByRole("dialog", { name: "编辑公司" });
+    fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "未保存名称" } });
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "编辑公司" })).toBeNull();
+    expect(document.activeElement).toBe(button);
+    expect(calls.update).toHaveLength(0);
+  });
+
   it("无 AI 配置时如实说明前置条件，不伪装可分析", async () => {
     const { gateway } = makeGatewayStub(makeJd());
     render(

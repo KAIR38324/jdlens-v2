@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { MatchHomeClient } from "./_components/MatchHomeClient";
 
 export const metadata: Metadata = {
@@ -6,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function MatchPage() {
-  return <MatchHomeClient />;
+  return <Suspense><MatchHomeClient /></Suspense>;
 }

@@ -143,6 +143,44 @@ describe("粘贴创建（F07-AC01）", () => {
 });
 
 describe("URL 抓取（F07-AC04）", () => {
+  it("抓取确认可阅读并保存超过 2000 字符的完整原文", async () => {
+    const text = `${"岗位原文".repeat(650)}\n末尾证据`;
+    const { gateway, calls } = makeGatewayStub();
+    const { client } = makeClientStub({ result: { data: { ...FETCH_RESULT.data, text } } });
+    render(<ToastProvider><JdNewClient initialTab="url" gateway={gateway} client={client} /></ToastProvider>);
+    fireEvent.change(screen.getByLabelText(/招聘页面 URL/), { target: { value: "https://example.com/jobs/long" } });
+    fireEvent.click(screen.getByRole("button", { name: "抓取" }));
+    const original = await screen.findByRole("region", { name: "抓取的岗位正文全文" });
+    expect(original.textContent).toBe(text);
+    expect(original.tabIndex).toBe(0);
+    fireEvent.click(screen.getByRole("button", { name: "查看原文" }));
+    expect(document.activeElement).toBe(original);
+    expect(calls.create).toHaveLength(0);
+    expect(screen.queryByLabelText(/招聘页面 URL/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "返回修改 URL" }));
+    const urlInput = screen.getByLabelText(/招聘页面 URL/) as HTMLInputElement;
+    expect(urlInput.value).toBe("https://example.com/jobs/long");
+    expect(document.activeElement).toBe(urlInput);
+    fireEvent.click(screen.getByRole("button", { name: "抓取" }));
+    await screen.findByRole("region", { name: "抓取的岗位正文全文" });
+    fireEvent.click(screen.getByRole("button", { name: "确认并保存" }));
+    await waitFor(() => expect(calls.create[0]?.rawText).toBe(text));
+  });
+
+  it("返回时确认放弃已有输入，取消保留表单与焦点", async () => {
+    const { gateway } = makeGatewayStub();
+    render(<ToastProvider><JdNewClient gateway={gateway} /></ToastProvider>);
+    fireEvent.change(screen.getByLabelText(/岗位正文/), { target: { value: "尚未保存的岗位" } });
+    const back = screen.getByRole("link", { name: "返回 JD 库" });
+    back.focus();
+    fireEvent.click(back);
+    expect(screen.getByRole("dialog", { name: "放弃尚未保存的输入？" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "继续编辑" }));
+    expect((screen.getByLabelText(/岗位正文/) as HTMLTextAreaElement).value).toBe("尚未保存的岗位");
+    expect(document.activeElement).toBe(back);
+    expect(navigation.push).not.toHaveBeenCalled();
+  });
+
   it("非 http(s) 输入本地阻断，不发出任何请求", async () => {
     const { gateway } = makeGatewayStub();
     const { client, calls } = makeClientStub({ result: FETCH_RESULT });

@@ -203,3 +203,17 @@
   .jd-wizard-template-cards { display: none; }
   .jd-wizard-preview__template { display: grid !important; flex: 1; }
 }
+
+
+/* JD creation and handoff keep their actions close to the content in review. */
+.jd-jd-entry { max-width: 980px; }
+.jd-jd-entry__title { font: 650 clamp(26px, 2.7vw, 36px)/1.18 var(--font-display); overflow-wrap: anywhere; }
+.jd-jd-entry__actions { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; padding: 7px; border: 1px solid var(--hairline); border-radius: 9px; background: var(--surface); box-shadow: var(--shadow-popover); }
+.jd-jd-entry :is(input, textarea, select, button, [role="region"]) { scroll-margin-block-start: 80px; scroll-margin-block-end: 85px; }
+.jd-jd-entry__original, .jd-jd-original { min-width: 0; overflow-wrap: anywhere; word-break: normal; }
+.jd-jd-entry .jd-collection-segments { flex-wrap: wrap; }
+
+.jd-jd-original { line-height: 1.75; }
+
+.jd-jd-entry__actions > .jd-btn--primary { margin-inline-start: auto; }
+.jd-jd-entry__title:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }

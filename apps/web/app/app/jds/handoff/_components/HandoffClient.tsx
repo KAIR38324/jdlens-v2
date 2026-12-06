@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { BusinessGateway } from "@jdlens/local-data";
 import { getBusinessGateway } from "../../../_lib/runtime";
+import { WorkIcon } from "../../../_components/WorkIcon";
 import { Dialog } from "../../../_components/Dialog";
 import { Field, inputClassName } from "../../../_components/Field";
 import { useToast } from "../../../_components/Toast";
@@ -148,6 +149,7 @@ export function HandoffClient({
   const [cancelling, setCancelling] = useState(false);
   const sessionRef = useRef<HandoffSession | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const originalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!handoffId || !HANDOFF_ID_RE.test(handoffId)) {
@@ -181,7 +183,7 @@ export function HandoffClient({
             error: {
               title: "交接数据未通过安全校验",
               happened: `收到的交接应答未通过校验：${reason}。已按 fail-closed 策略拒绝。`,
-              safety: "交接内容未被展示，也未写入本地 JD 库；扩展侧会保留记录直至过期清除。",
+              safety: "交接内容未被展示，也未写入本地 JD 库；尚未收到扩展侧清理确认；请重新发起交接或等待其过期。",
               next: "请确认扩展为最新版本后，回到招聘页面重新发起交接。",
               canRetrySave: false,
             },
@@ -282,7 +284,7 @@ export function HandoffClient({
             title: "保存到 JD 库失败",
             happened: `写入本地 JD 库时出错：${error instanceof Error ? error.message : "未知错误"}。`,
             safety:
-              "本次交接没有产生任何 JD 记录，也没有通知扩展确认；扩展会保留交接内容直至过期，不会丢失。",
+              "本次交接没有产生任何 JD 记录，也没有通知扩展确认；尚未收到扩展侧清理确认；可重试保存或取消交接。",
             next: "可以重试保存；若持续失败，可选择取消交接后从扩展重新发起。",
             canRetrySave: true,
           },
@@ -372,12 +374,12 @@ export function HandoffClient({
   const saving = view.kind === "saving";
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
-      <p className="jd-eyebrow">Extension Handoff</p>
+    <div className="jd-collection jd-workflow jd-jd-entry">
+      {view.kind === "connecting" || view.kind === "waiting" ? <Link href="/app/jds" className="jd-work-button jd-collection-back"><WorkIcon name="back" />返回 JD 库</Link> : null}
       <h1
         ref={headingRef}
         tabIndex={-1}
-        className="mt-2 font-display text-3xl font-semibold tracking-tight outline-none"
+        className="jd-jd-entry__title outline-none"
       >
         {view.kind === "success"
           ? "交接完成"
@@ -438,8 +440,7 @@ export function HandoffClient({
       {readyDelivery ? (
         <section aria-label="确认交接内容" className="mt-6 space-y-4">
           <p className="text-sm text-ink-soft">
-            请核对扩展抓取的岗位内容。这是保存前的最后一次确认：只有点击「保存到 JD
-            库」后内容才会写入本地，取消则扩展侧立即清除。
+            核对后保存到本地；取消会请求清除，并显示确认结果。
           </p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="岗位标题" required description="来自扩展抓取，可修改">
@@ -462,6 +463,11 @@ export function HandoffClient({
                 />
               )}
             </Field>
+          </div>
+          <div className="jd-jd-entry__actions">
+            <button type="button" className="jd-work-button" onClick={() => originalRef.current?.focus()}><WorkIcon name="eye" />查看原文</button>
+            <button type="button" className="jd-btn jd-btn--secondary" disabled={saving || cancelling} onClick={() => void cancelHandoff()}>取消</button>
+            <button type="button" className="jd-btn jd-btn--primary" disabled={title.trim().length === 0 || saving} data-loading={saving || undefined} onClick={() => void saveWithDedup(readyDelivery)}>保存到 JD 库</button>
           </div>
           <dl className="space-y-1 text-xs text-ink-soft">
             <div className="flex gap-2">
@@ -487,33 +493,16 @@ export function HandoffClient({
           <div>
             <h2 className="text-sm font-medium">岗位正文（全文）</h2>
             <div
+              ref={originalRef}
               role="region"
               aria-label="岗位正文全文"
               tabIndex={0}
-              className="jd-user-original mt-2 max-h-96 overflow-y-auto whitespace-pre-wrap rounded-[var(--radius)] border border-hairline bg-surface p-3"
+              className="jd-jd-entry__original jd-user-original mt-2 max-h-96 overflow-y-auto whitespace-pre-wrap rounded-[var(--radius)] border border-hairline bg-surface p-3"
             >
               {readyDelivery.payload.rawText}
             </div>
           </div>
-          <div className="flex gap-3">
-            <button
-              type="button"
-              className="jd-btn jd-btn--primary"
-              disabled={title.trim().length === 0 || saving}
-              data-loading={saving || undefined}
-              onClick={() => void saveWithDedup(readyDelivery)}
-            >
-              保存到 JD 库
-            </button>
-            <button
-              type="button"
-              className="jd-btn jd-btn--secondary"
-              disabled={saving || cancelling}
-              onClick={() => void cancelHandoff()}
-            >
-              取消
-            </button>
-          </div>
+
         </section>
       ) : null}
 
@@ -527,8 +516,8 @@ export function HandoffClient({
                 ? "JD 库中已有相同岗位，已保留现有记录；扩展侧已收到确认并清除交接内容。"
                 : "岗位已保存到本地 JD 库，扩展侧已收到确认并清除交接内容。本次交接已完成，不能重复使用。"
               : view.merged
-                ? "JD 库中已有相同岗位，已保留现有记录；但未收到扩展侧的清除确认——交接内容仍保留在扩展中，将在 10 分钟有效期后自动清除。"
-                : "岗位已保存到本地 JD 库；但未收到扩展侧的清除确认——交接内容仍保留在扩展中，将在 10 分钟有效期后自动清除。"}
+                ? "JD 库中已有相同岗位，已保留现有记录；但未收到扩展侧的清除确认——交接内容是否已清除尚不确定；可重试确认，未清除的内容将在有效期后清理。"
+                : "岗位已保存到本地 JD 库；但未收到扩展侧的清除确认——交接内容是否已清除尚不确定；可重试确认，未清除的内容将在有效期后清理。"}
           </p>
           {!view.ackConfirmed ? (
             <div className="jd-alert" data-tone="warning" role="alert">
@@ -565,7 +554,7 @@ export function HandoffClient({
               ? '已取消本次交接，待接收草稿已清除，本地没有创建任何 JD。'
               : '已请求取消，但桌面接收通道的清理确认尚未收到。请重试确认或等待草稿过期；本地没有创建任何 JD。') : view.ackConfirmed
               ? "已通知扩展取消本次交接，扩展侧的内容已清除，本地没有创建任何记录。"
-              : "已发送取消请求，但未收到扩展侧的清除确认——交接内容仍保留在扩展中，将在 10 分钟有效期后自动清除；本地没有创建任何记录。"}
+              : "已发送取消请求，但未收到扩展侧的清除确认——交接内容是否已清除尚不确定；可重试确认，未清除的内容将在有效期后清理；本地没有创建任何记录。"}
           </p>
           {!view.ackConfirmed ? (
             <div className="mt-3">

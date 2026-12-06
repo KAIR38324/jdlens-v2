@@ -25,6 +25,7 @@ import {
   getSecretsGateway,
   setActiveAiConfigId,
 } from "../../../_lib/runtime";
+import { Dialog } from "../../../_components/Dialog";
 import { Field, inputClassName } from "../../../_components/Field";
 import { CollectionHeader, CollectionTabs } from "../../../_components/CollectionChrome";
 import { WorkIcon } from "../../../_components/WorkIcon";
@@ -390,6 +391,7 @@ export function JdDetailClient({
           {jd.sourceUrl ? <> · <a href={jd.sourceUrl} target="_blank" rel="noreferrer" className="underline">来源链接</a></> : null}
         </p>
       }>
+        {jd.meta.archivedAt === null ? <Link href={`/app/match?jd=${encodeURIComponent(id)}`} className="jd-btn jd-btn--primary jd-collection-action"><WorkIcon name="match" />用此 JD 开始匹配</Link> : null}
         {analyzing ? (
           <button type="button" className="jd-work-button" onClick={() => abortRef.current?.cancel()}>取消分析</button>
         ) : null}
@@ -398,13 +400,14 @@ export function JdDetailClient({
             <WorkIcon name="settings" />前往 AI 设置
           </Link>
         ) : (
-          <button type="button" className="jd-btn jd-btn--primary jd-collection-action"
+          <button type="button" className="jd-btn jd-btn--secondary jd-collection-action"
             disabled={analyzing || ai === undefined || !networkAllowed} data-loading={analyzing || undefined}
             onClick={() => void startAnalysis()}>
             <WorkIcon name="proof" />{jd.parseStatus === "raw" ? "开始分析" : "重新分析"}
           </button>
         )}
       </CollectionHeader>
+      {jd.meta.archivedAt !== null ? <p className="mb-3 text-xs text-ink-soft" role="status">此岗位已归档，请先在 JD 库恢复后再匹配。</p> : null}
       {ai === null ? <p className="mb-3 text-xs text-ink-soft" role="status">分析需要 AI 配置。可继续查看和编辑本地岗位。</p> : null}
       {!networkAllowed ? (
         <p className="mb-3 text-xs text-ink-soft" role="status">
@@ -521,9 +524,10 @@ export function JdDetailClient({
 
       {/* 字段编辑器 */}
       {editing ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: "rgb(25 28 31 / 0.32)" }}>
-          <div role="dialog" aria-modal="true" aria-label={`编辑${JD_FIELD_LABEL[editing.field]}`} className="w-full max-w-lg rounded-md border border-hairline bg-surface p-6">
-            <h2 className="font-display text-xl font-semibold">编辑{JD_FIELD_LABEL[editing.field]}</h2>
+        <Dialog open title={`编辑${JD_FIELD_LABEL[editing.field]}`} onClose={() => { if (!busy) setEditing(null); }} footer={<>
+          <button type="button" className="jd-btn jd-btn--secondary" onClick={() => setEditing(null)} disabled={busy}>取消</button>
+          <button type="button" className="jd-btn jd-btn--primary" onClick={() => void saveEdit()} disabled={busy} data-loading={busy || undefined}>保存</button>
+        </>}>
             <div className="mt-4">
               {(LIST_FIELDS as readonly string[]).includes(editing.field) ? (
                 <Field label="每行一条">
@@ -581,22 +585,7 @@ export function JdDetailClient({
               )}
             </div>
             <p className="mt-2 text-xs text-ink-soft">保存后此字段标记为「我的修改」，后续 AI 分析不会覆盖它。</p>
-            <div className="mt-6 flex justify-end gap-3">
-              <button type="button" className="jd-btn jd-btn--secondary" onClick={() => setEditing(null)} disabled={busy}>
-                取消
-              </button>
-              <button
-                type="button"
-                className="jd-btn jd-btn--primary"
-                onClick={() => void saveEdit()}
-                disabled={busy}
-                data-loading={busy || undefined}
-              >
-                保存
-              </button>
-            </div>
-          </div>
-        </div>
+        </Dialog>
       ) : null}
 
       {/* 差异审核（重新分析同样先过此视图，F07-AC05） */}
@@ -654,7 +643,7 @@ function OriginalText({
     highlight.end <= points.length;
   return (
     <div>
-      <p className="jd-user-original whitespace-pre-wrap" data-testid="jd-raw-text">
+      <p className="jd-jd-original jd-user-original whitespace-pre-wrap" data-testid="jd-raw-text">
         {inRange ? (
           <>
             {points.slice(0, highlight.start).join("")}
@@ -816,7 +805,7 @@ function RelatedSection({ gateway, jd }: { gateway: BusinessGateway; jd: JD }) {
     <section aria-label="关联" className="mt-6">
       {groups.length === 0 ? (
         <p className="text-sm text-ink-soft">
-          暂无关联的投递、定向简历或面试记录。匹配（F09）与投递（F10）模块交付后可在这里看到关联。
+          暂无关联的投递、定向简历或面试记录。开始匹配或创建投递后，可在这里查看关联。
         </p>
       ) : (
         <ul className="space-y-3">

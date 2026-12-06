@@ -1,7 +1,10 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { CollectionHeader, CollectionTabs } from "../../../_components/CollectionChrome";
+import { WorkIcon } from "../../../_components/WorkIcon";
 import type { JD, JdFetchResult, SalaryRange } from "@jdlens/contract-client/generated";
 import {
   buildExperienceYearsRange,
@@ -14,6 +17,7 @@ import type { BusinessGateway } from "@jdlens/local-data";
 import type { ContractClient } from "@jdlens/contract-client";
 import { getBusinessGateway, getContractClient } from "../../../_lib/runtime";
 import { useNetworkStatus } from "../../../_lib/use-network-status";
+import { ConfirmDialog } from "../../../_components/ConfirmDialog";
 import { Dialog } from "../../../_components/Dialog";
 import { Field, inputClassName } from "../../../_components/Field";
 import { OfflineNotice } from "../../../_components/OfflineNotice";
@@ -23,7 +27,11 @@ import { describeFetchError, localSchemeBlockedView, type FetchErrorView } from 
 
 type Tab = "paste" | "url" | "manual";
 
-const TAB_LABEL: Record<Tab, string> = { paste: "粘贴正文", url: "从 URL 抓取", manual: "手工创建" };
+const CREATE_TABS = [
+  { value: "paste", label: "粘贴正文", icon: "paper" },
+  { value: "url", label: "从 URL 抓取", icon: "external" },
+  { value: "manual", label: "手工创建", icon: "edit" },
+] as const;
 
 /** Pending creation while the user resolves a duplicate prompt. */
 interface PendingCreate {
@@ -60,6 +68,7 @@ export function JdNewClient({
   const [tab, setTab] = useState<Tab>(initialTab);
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<PendingCreate | null>(null);
+  const [leaveOpen, setLeaveOpen] = useState(false);
 
   // F14 离线门禁：URL 抓取依赖网络；离线/不可达时禁用并提示粘贴兜底。
   const networkStatus = useNetworkStatus();
@@ -77,6 +86,15 @@ export function JdNewClient({
   // 抓取进行中（驱动「取消」按钮）+ 中止控制器（F14）
   const [fetching, setFetching] = useState(false);
   const fetchAbortRef = useRef<AbortController | null>(null);
+  const fetchedOriginalRef = useRef<HTMLDivElement>(null);
+  const urlInputRef = useRef<HTMLInputElement>(null);
+  const returnToUrlRef = useRef(false);
+  useLayoutEffect(() => {
+    if (!review && returnToUrlRef.current) {
+      returnToUrlRef.current = false;
+      urlInputRef.current?.focus();
+    }
+  }, [review]);
 
   // Manual tab state
   const [manual, setManual] = useState({
@@ -314,36 +332,29 @@ export function JdNewClient({
     }
   };
 
+  const hasInput = !!(pasteText.trim() || pasteTitle.trim() || pasteCompany.trim() || url.trim() || review || Object.entries(manual).some(([key, value]) => key !== "salaryCurrency" && key !== "salaryPeriod" && value.trim()));
   const pasteValid = pasteText.trim().length > 0;
   const manualValid =
     manual.title.trim().length > 0 && manual.company.trim().length > 0 && manual.rawText.trim().length > 0;
   const reviewValid = review !== null && review.title.trim().length > 0;
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
-      <p className="jd-eyebrow">New JD</p>
-      <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">新建 JD</h1>
-
-      <div role="tablist" aria-label="创建方式" className="mt-6 flex gap-2">
-        {(Object.keys(TAB_LABEL) as Tab[]).map((key) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={tab === key}
-            className={tab === key ? "jd-btn jd-btn--primary" : "jd-btn jd-btn--secondary"}
-            onClick={() => {
-              setTab(key);
-              setUrlError(null);
-            }}
-          >
-            {TAB_LABEL[key]}
-          </button>
-        ))}
-      </div>
-
+    <div className="jd-collection jd-workflow jd-jd-entry">
+      <Link href="/app/jds" className="jd-work-button jd-collection-back" onClick={event => { if (hasInput) { event.preventDefault(); setLeaveOpen(true); } }}><WorkIcon name="back" />返回 JD 库</Link>
+      <CollectionHeader title="新建 JD" />
+      <div className="jd-collection-toolbar"><CollectionTabs label="创建方式" options={CREATE_TABS} active={tab} panelId="jd-new-content" onChange={key => { setTab(key); setUrlError(null); }} /></div>
+      <div role="tabpanel" id="jd-new-content" aria-labelledby={`jd-new-content-${tab}`}>
       {tab === "paste" ? (
         <section aria-label="粘贴正文" className="mt-6 space-y-4">
+          <div className="jd-jd-entry__actions"><button
+            type="button"
+            className="jd-btn jd-btn--primary"
+            disabled={!pasteValid || busy}
+            data-loading={busy || undefined}
+            onClick={() => void savePaste()}
+          >
+            保存 JD
+          </button></div>
           <p className="text-sm text-ink-soft">
             直接粘贴岗位正文即可保存，不需要 AI。保存后可在详情页随时发起结构化分析。
           </p>
@@ -380,20 +391,13 @@ export function JdNewClient({
               )}
             </Field>
           </div>
-          <button
-            type="button"
-            className="jd-btn jd-btn--primary"
-            disabled={!pasteValid || busy}
-            data-loading={busy || undefined}
-            onClick={() => void savePaste()}
-          >
-            保存 JD
-          </button>
+
         </section>
       ) : null}
 
       {tab === "url" ? (
         <section aria-label="从 URL 抓取" className="mt-6 space-y-4">
+          {!review ? <>
           <p className="text-sm text-ink-soft">
             输入公开招聘页面地址（仅 http/https）。抓取成功后你会先确认标题、公司与正文，确认后才写入 JD
             库；失败时可直接改为粘贴正文。
@@ -403,6 +407,7 @@ export function JdNewClient({
               <input
                 {...props}
                 type="url"
+                ref={urlInputRef}
                 className={inputClassName}
                 value={url}
                 onChange={(event) => setUrl(event.target.value)}
@@ -413,7 +418,7 @@ export function JdNewClient({
           {!networkAllowed ? (
             <OfflineNotice description="离线期间无法抓取 URL，可改用粘贴正文。已保存的数据不受影响。" />
           ) : null}
-          <div className="flex gap-3">
+          {!review ? <div className="flex gap-3">
             <button
               type="button"
               className="jd-btn jd-btn--primary"
@@ -432,7 +437,8 @@ export function JdNewClient({
                 取消
               </button>
             ) : null}
-          </div>
+          </div> : null}
+          </> : null}
 
           {urlError ? (
             <div className="jd-alert" data-tone="danger" role="alert">
@@ -468,6 +474,11 @@ export function JdNewClient({
           {review ? (
             <div className="rounded-[var(--radius)] border border-hairline bg-surface p-4">
               <h2 className="font-medium">确认抓取结果</h2>
+              <div className="jd-jd-entry__actions mt-3">
+                <button type="button" className="jd-work-button" onClick={() => fetchedOriginalRef.current?.focus()}><WorkIcon name="eye" />查看原文</button>
+                <button type="button" className="jd-btn jd-btn--secondary" onClick={() => { returnToUrlRef.current = true; setReview(null); }}>返回修改 URL</button>
+                <button type="button" className="jd-btn jd-btn--primary" disabled={!reviewValid || busy} data-loading={busy || undefined} onClick={() => void confirmFetchCreate()}>确认并保存</button>
+              </div>
               <dl className="mt-2 space-y-1 text-xs text-ink-soft">
                 <div className="flex gap-2">
                   <dt>最终地址</dt>
@@ -519,28 +530,8 @@ export function JdNewClient({
                   <option key={candidate} value={candidate} />
                 ))}
               </datalist>
-              <p className="jd-user-original mt-4 max-h-40 overflow-y-auto whitespace-pre-wrap">
-                {review.result.text.slice(0, 2000)}
-                {review.result.text.length > 2000 ? "…" : ""}
-              </p>
-              <div className="mt-4 flex gap-3">
-                <button
-                  type="button"
-                  className="jd-btn jd-btn--primary"
-                  disabled={!reviewValid || busy}
-                  data-loading={busy || undefined}
-                  onClick={() => void confirmFetchCreate()}
-                >
-                  确认并保存
-                </button>
-                <button
-                  type="button"
-                  className="jd-btn jd-btn--secondary"
-                  onClick={() => setReview(null)}
-                >
-                  返回修改 URL
-                </button>
-              </div>
+              <div ref={fetchedOriginalRef} role="region" aria-label="抓取的岗位正文全文" tabIndex={0} className="jd-jd-entry__original jd-user-original mt-4 max-h-64 overflow-y-auto whitespace-pre-wrap">{review.result.text}</div>
+
             </div>
           ) : null}
         </section>
@@ -548,8 +539,17 @@ export function JdNewClient({
 
       {tab === "manual" ? (
         <section aria-label="手工创建" className="mt-6 space-y-4">
+          <div className="jd-jd-entry__actions"><button
+            type="button"
+            className="jd-btn jd-btn--primary"
+            disabled={!manualValid || busy}
+            data-loading={busy || undefined}
+            onClick={() => void saveManual()}
+          >
+            保存 JD
+          </button></div>
           <p className="text-sm text-ink-soft">
-            手工填写结构化字段；所有字段都会标记为你的输入（source=user），后续 AI 分析不会覆盖它们。
+            手动填写的字段会保留，后续 AI 分析不会覆盖它们。
           </p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="岗位标题" required>
@@ -572,6 +572,18 @@ export function JdNewClient({
                 />
               )}
             </Field>
+          </div>
+          <Field label="岗位正文" required description="原文始终是匹配与分析的依据">
+            {(props) => (
+              <textarea
+                {...props}
+                className={`${inputClassName} min-h-32`}
+                value={manual.rawText}
+                onChange={(event) => setManual({ ...manual, rawText: event.target.value })}
+              />
+            )}
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
             <Field label="地点">
               {(props) => (
                 <input
@@ -705,16 +717,6 @@ export function JdNewClient({
               </Field>
             </div>
           </fieldset>
-          <Field label="岗位正文" required description="原文始终是匹配与分析的依据">
-            {(props) => (
-              <textarea
-                {...props}
-                className={`${inputClassName} min-h-32`}
-                value={manual.rawText}
-                onChange={(event) => setManual({ ...manual, rawText: event.target.value })}
-              />
-            )}
-          </Field>
           {(
             [
               ["responsibilities", "岗位职责"],
@@ -738,18 +740,12 @@ export function JdNewClient({
               )}
             </Field>
           ))}
-          <button
-            type="button"
-            className="jd-btn jd-btn--primary"
-            disabled={!manualValid || busy}
-            data-loading={busy || undefined}
-            onClick={() => void saveManual()}
-          >
-            保存 JD
-          </button>
+
         </section>
       ) : null}
 
+      </div>
+      <ConfirmDialog open={leaveOpen} title="放弃尚未保存的输入？" body="返回 JD 库后，本页尚未保存的输入将丢失。" confirmLabel="放弃并返回" cancelLabel="继续编辑" destructive onCancel={() => setLeaveOpen(false)} onConfirm={() => { fetchAbortRef.current?.abort(); setLeaveOpen(false); router.push("/app/jds"); }} />
       {/* 重复检测三选（F07-AC03）：合并 / 另存为副本 / 取消 */}
       <Dialog
         open={pending !== null}

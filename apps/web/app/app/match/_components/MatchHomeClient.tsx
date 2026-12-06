@@ -10,7 +10,7 @@ import { PageSkeleton } from "../../_components/PageSkeleton";
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import type { JD, MatchTask, Resume } from "@jdlens/contract-client/generated";
 import type { BusinessGateway, TaskStateRow } from "@jdlens/local-data";
 import { getBusinessGateway } from "../../_lib/runtime";
@@ -37,6 +37,9 @@ let returnToMatch: string | null = null;
 
 export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGateway } = {}) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const jdParams = searchParams.getAll("jd");
+  const requestedJdId = jdParams.length === 1 ? jdParams[0]! : "";
   const toast = useToast();
   const gatewayRef = useRef<BusinessGateway | null>(null);
   const gateway = injected ?? (gatewayRef.current ??= getBusinessGateway());
@@ -50,6 +53,7 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
   const [resumeId, setResumeId] = useState("");
   const [jdId, setJdId] = useState("");
   const [creating, setCreating] = useState(false);
+  const creatingRef = useRef(false);
   const [deleteTarget, setDeleteTarget] = useState<TaskStateRow | null>(null);
   const [purgeConfirm, setPurgeConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -97,7 +101,17 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
     return (id: string) => map.get(id) ?? "（JD 已删除）";
   }, [jds]);
 
-  const canCreate = resumeId !== "" && jdId !== "" && !creating;
+  const activeJds = useMemo(() => jds.filter(jd => jd.meta.archivedAt === null), [jds]);
+  useEffect(() => {
+    if (!loading && !loadError) setJdId(activeJds.some(jd => jd.meta.id === requestedJdId) ? requestedJdId : "");
+  }, [activeJds, loading, loadError, requestedJdId]);
+  const chooseJd = (id: string) => {
+    setJdId(id);
+    const url = new URL(window.location.href);
+    if (id) url.searchParams.set("jd", id); else url.searchParams.delete("jd");
+    window.history.replaceState(null, "", url);
+  };
+  const canCreate = resumeId !== "" && activeJds.some(jd => jd.meta.id === jdId) && !creating;
 
   // payload 逐行校验：损坏行不静默强转，标注「数据损坏」且只允许删除。
   const parsedRows = useMemo(
@@ -138,13 +152,24 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
   };
 
   const create = async () => {
-    if (!canCreate) return;
-    const resume = resumes.find((entry) => entry.meta.id === resumeId);
-    const jd = jds.find((entry) => entry.meta.id === jdId);
+    if (!canCreate || creatingRef.current) return;
+    const selectedResumeId = resumeId;
+    const selectedJdId = jdId;
+    const resume = resumes.find((entry) => entry.meta.id === selectedResumeId);
+    const jd = activeJds.find((entry) => entry.meta.id === selectedJdId);
     if (!resume || !jd) return;
+    creatingRef.current = true;
     setCreating(true);
     try {
-      const row = await createMatchTaskRow(gateway, resume, jd);
+      const latestJd = await gateway.get("jds", selectedJdId);
+      if (!latestJd || latestJd.meta.archivedAt !== null) {
+        setJdId("");
+        creatingRef.current = false;
+        setCreating(false);
+        toast({ message: "该 JD 已删除或归档，请选择可用岗位", tone: "info" });
+        return;
+      }
+      const row = await createMatchTaskRow(gateway, resume, latestJd as JD);
       returnToMatch = row.id;
       router.push(`/app/match/${row.id}`);
     } catch (error) {
@@ -152,6 +177,7 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
         message: `创建匹配任务失败：${error instanceof Error ? error.message : "未知错误"}`,
         tone: "danger",
       });
+      creatingRef.current = false;
       setCreating(false);
     }
   };
@@ -203,14 +229,14 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
             <p>选择母版和岗位，先查看匹配报告，再决定要采纳哪些改写。</p>
           </div>
         </div>
-        {resumes.length === 0 || jds.length === 0 ? (
+        {resumes.length === 0 || activeJds.length === 0 ? (
           <div className="jd-workflow-actions">
             {resumes.length === 0 ? (
               <Link href="/app/resumes/new" className="jd-btn jd-btn--secondary jd-collection-action">
                 <WorkIcon name="document" />先创建简历
               </Link>
             ) : null}
-            {jds.length === 0 ? (
+            {activeJds.length === 0 ? (
               <Link href="/app/jds/new" className="jd-btn jd-btn--secondary jd-collection-action">
                 <WorkIcon name="job" />先导入 JD
               </Link>
@@ -223,7 +249,7 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
           }}>
             <Field label="母版简历">
               {props => (
-                <select {...props} className={inputClassName} value={resumeId}
+                <select {...props} className={inputClassName} value={resumeId} disabled={creating}
                   onChange={event => setResumeId(event.target.value)}>
                   <option value="">选择简历…</option>
                   {resumes.map(resume => <option key={resume.meta.id} value={resume.meta.id}>{resume.name}</option>)}
@@ -232,10 +258,10 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
             </Field>
             <Field label="目标 JD">
               {props => (
-                <select {...props} className={inputClassName} value={jdId}
-                  onChange={event => setJdId(event.target.value)}>
+                <select {...props} className={inputClassName} value={jdId} disabled={creating}
+                  onChange={event => chooseJd(event.target.value)}>
                   <option value="">选择 JD…</option>
-                  {jds.map(jd => <option key={jd.meta.id} value={jd.meta.id}>{jd.title} @ {jd.company}</option>)}
+                  {activeJds.map(jd => <option key={jd.meta.id} value={jd.meta.id}>{jd.title} @ {jd.company}</option>)}
                 </select>
               )}
             </Field>
