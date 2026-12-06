@@ -41,7 +41,9 @@ import {
   type SkippedProposalEntry,
 } from "@jdlens/domain";
 import { getBusinessGateway, getContractClient, setActiveAiConfigId } from "../../../_lib/runtime";
+import { CollectionHeader } from "../../../_components/CollectionChrome";
 import { useToast } from "../../../_components/Toast";
+import { WorkIcon } from "../../../_components/WorkIcon";
 import {
   applyMatchDecision,
   commitMatchVariant,
@@ -99,6 +101,30 @@ const SKIPPED_REASON_LABEL: Record<SkippedProposalEntry["reason"], string> = {
 /** CAS 冲突（其他标签页/会话已写入）：不透原始英文错误，引导刷新。 */
 const CAS_CONFLICT_MESSAGE = "数据已在其他标签页/会话被修改，请刷新后重试";
 
+const MATCH_STEPS = [
+  { key: "report", label: "匹配报告", icon: "proof" },
+  { key: "rewrite", label: "定向建议", icon: "edit" },
+  { key: "review", label: "逐条审核", icon: "outline" },
+  { key: "completed", label: "定向简历", icon: "document" },
+] as const;
+
+function MatchSteps({ task }: { task: MatchTask }) {
+  const known = MATCH_STEPS.findIndex(step => step.key === task.stage);
+  const active = known >= 0 ? known : task.report ? 1 : 0;
+  return (
+    <nav aria-label="匹配流程">
+      <ol className="jd-workflow-stages">
+        {MATCH_STEPS.map(({ key, label, icon }, index) => (
+          <li key={key} aria-current={index === active ? "step" : undefined}
+            data-stage-state={index < active ? "done" : undefined}>
+            <WorkIcon name={icon} />{label}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
 export function MatchWorkspaceClient({ gateway: injected }: { gateway?: BusinessGateway } = {}) {
   const params = useParams<{ taskId: string }>();
   const taskId = params.taskId;
@@ -119,6 +145,7 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
   const [sessionInfo, setSessionInfo] = useState<{ missingScopes: string[]; warnings: Warning[] } | null>(null);
   const [committedVariantId, setCommittedVariantId] = useState<string | null>(null);
   const [compareOpen, setCompareOpen] = useState(false);
+  const compareTrigger = useRef<HTMLButtonElement>(null);
   const [committing, setCommitting] = useState(false);
   const abortRef = useRef<{ signal: AbortSignal; cancel: () => void } | null>(null);
   const autoStartedRef = useRef(false);
@@ -404,37 +431,36 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
   }
 
   const streaming = progress.phase === "streaming" || progress.phase === "partial";
+  const comparison = compareOpen ? (
+    <ComparePanel
+      diffs={diffResumeContents(resume.content, previewVariantContent(resume, row).content)}
+      onClose={() => {
+        setCompareOpen(false);
+        compareTrigger.current?.focus({ preventScroll: true });
+      }}
+    />
+  ) : null;
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-8">
-      {/* 头部 */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="jd-eyebrow">Match Workspace</p>
-          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight">
-            {resume.name} × {jd.title} @ {jd.company}
-          </h1>
-          <p className="mt-1 text-xs text-ink-soft">
-            阶段：{MATCH_STAGE_LABEL[task.stage]} · 基于简历 v{task.inputRevisions.resumeRevision} / JD v
-            {task.inputRevisions.jdRevision} 生成
-          </p>
-        </div>
-        <Link href="/app/match" className="jd-btn jd-btn--secondary px-2 py-1 text-xs">
-          返回列表
-        </Link>
-      </div>
+    <div className="jd-collection jd-workflow">
+      <Link href={`/app/match#match-task-${encodeURIComponent(task.taskId)}`} scroll={false}
+        className="jd-work-button jd-collection-back">
+        <WorkIcon name="back" />返回列表
+      </Link>
+      <CollectionHeader title={jd.title} detail={
+        <p>{jd.company} · 母版 {resume.name} · 简历 v{task.inputRevisions.resumeRevision} / JD v{task.inputRevisions.jdRevision}</p>
+      }>
+        {task.stage === "failed" || task.stage === "cancelled" || task.stage === "unknown" ? (
+          <span className="jd-collection-tag">{MATCH_STAGE_LABEL[task.stage]}</span>
+        ) : null}
+      </CollectionHeader>
+      <MatchSteps task={task} />
 
       {/* AI 不可用（缺 Key）：诚实状态，绝不静默 */}
       {!ai ? (
-        <div className="jd-alert mt-6" data-tone="warning" role="status">
-          <span className="jd-alert__label">AI 未配置</span>
-          <p className="mt-1 text-sm">
-            匹配报告与定向建议需要可用的 AI 供应商 Key。
-            <Link href="/app/settings" className="ml-1 underline underline-offset-2">
-              到设置页配置
-            </Link>
-            。已生成的内容与审核决定不受影响。
-          </p>
+        <div className="jd-workflow-notice mb-3" role="status">
+          <WorkIcon name="settings" /><span>AI 未配置。已有报告和审核结果仍可查看。</span>
+          <Link href="/app/settings">到设置页配置</Link>
         </div>
       ) : null}
 
@@ -471,20 +497,20 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
       ) : null}
 
       {task.stage === "rewrite" ? (
-        <section aria-label="生成建议" className="mt-6 rounded-[var(--radius)] border border-hairline bg-surface p-6">
-          <h2 className="font-display text-lg font-semibold">正在生成定向建议</h2>
+        <section aria-label="生成建议" className="jd-workflow-card">
+          <h2 className="jd-workflow-section-title">{streaming ? "正在生成定向建议" : "定向建议待恢复"}</h2>
           <p className="mt-2 text-sm text-ink-soft">
             已收到 {progress.eventCount} 个事件
             {task.rewritePartial ? `，已完成 ${task.rewritePartial.proposals.length} 条草稿建议` : ""}
             。草稿只是前缀快照，校验通过后才会进入审核队列。
           </p>
-          <button
+          {streaming ? <button
             type="button"
             className="jd-btn jd-btn--secondary mt-4"
             onClick={() => abortRef.current?.cancel()}
           >
             取消
-          </button>
+          </button> : null}
         </section>
       ) : null}
 
@@ -494,13 +520,20 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
           resume={resume}
           sessionInfo={sessionInfo}
           committing={committing}
+          compareAction={
+            <button type="button" className="jd-work-button" ref={compareTrigger}
+              aria-expanded={compareOpen} onClick={() => setCompareOpen(open => !open)}>
+              <WorkIcon name="layout" />{compareOpen ? "收起比较" : "预览与母版的差异"}
+            </button>
+          }
+          comparison={comparison}
           onDecide={(id, decision, text) => void decide(id, decision, text)}
           onCommit={() => void commit()}
         />
       ) : null}
 
       {task.stage === "failed" || task.stage === "cancelled" ? (
-        <section aria-label="任务状态" className="mt-6 rounded-[var(--radius)] border border-hairline bg-surface p-6">
+        <section aria-label="任务状态" className="jd-workflow-card">
           <div className="jd-alert" data-tone={task.stage === "failed" ? "danger" : "warning"} role="alert">
             <span className="jd-alert__label">{task.stage === "failed" ? "任务失败" : "任务已取消"}</span>
             <p className="mt-1 text-sm">
@@ -545,32 +578,15 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
       ) : null}
 
       {task.stage === "completed" ? (
-        <CompletedStage
-          task={task}
-          resume={resume}
-          variantId={committedVariantId}
-          compareOpen={compareOpen}
-          onToggleCompare={() => setCompareOpen((open) => !open)}
-        />
-      ) : null}
-
-      {/* 母版 / 变体比较（review 与 completed 都可用） */}
-      {compareOpen && resume ? (
-        <ComparePanel
-          diffs={diffResumeContents(resume.content, previewVariantContent(resume, row).content)}
-          onClose={() => setCompareOpen(false)}
-        />
-      ) : null}
-      {task.stage === "review" ? (
-        <div className="mt-4">
-          <button
-            type="button"
-            className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
-            onClick={() => setCompareOpen((open) => !open)}
-          >
-            {compareOpen ? "收起比较" : "预览与母版的差异"}
-          </button>
-        </div>
+        <>
+          <CompletedStage task={task} variantId={committedVariantId} compareAction={
+            <button type="button" className="jd-work-button" ref={compareTrigger}
+              aria-expanded={compareOpen} onClick={() => setCompareOpen(open => !open)}>
+              <WorkIcon name="layout" />{compareOpen ? "收起比较" : "与母版比较"}
+            </button>
+          } />
+          {comparison}
+        </>
       ) : null}
     </div>
   );
@@ -659,10 +675,10 @@ function ReportStage({
 }) {
   if (task.report === null) {
     return (
-      <section aria-label="生成报告" className="mt-6 rounded-[var(--radius)] border border-hairline bg-surface p-6">
-        <h2 className="font-display text-lg font-semibold">正在生成匹配报告</h2>
+      <section aria-label="生成报告" className="jd-workflow-card">
+        <h2 className="jd-workflow-section-title">{streaming ? "正在生成匹配报告" : "匹配报告"}</h2>
         <p className="mt-2 text-sm text-ink-soft">
-          已收到 {progress.eventCount} 个事件
+          {streaming ? `已收到 ${progress.eventCount} 个事件` : "报告会对照岗位要求和母版经历"}
           {task.reportPartial ? `，草稿中已覆盖 ${task.reportPartial.capabilities.length} 项能力` : ""}。
         </p>
         {streaming ? (
@@ -678,19 +694,16 @@ function ReportStage({
     );
   }
   return (
-    <section aria-label="匹配报告" className="mt-6 space-y-6">
-      <ReportView report={task.report} content={resume.content} resumeId={resume.meta.id} />
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          className="jd-btn jd-btn--primary"
-          disabled={!aiReady}
-          onClick={onRewrite}
-        >
-          生成定向改写建议
-        </button>
-        {!aiReady ? <span className="text-xs text-ink-soft">配置 AI 后可用</span> : null}
-      </div>
+    <section aria-label="匹配报告">
+      <ReportView report={task.report} content={resume.content} resumeId={resume.meta.id} action={
+        <div className="jd-match-result__action">
+          <button type="button" className="jd-btn jd-btn--primary jd-collection-action" disabled={!aiReady}
+            onClick={onRewrite}>
+            <WorkIcon name="edit" />生成定向改写建议
+          </button>
+          {!aiReady ? <span className="text-xs text-ink-soft">配置 AI 后可用</span> : null}
+        </div>
+      } />
     </section>
   );
 }
@@ -699,25 +712,28 @@ function ReportView({
   report,
   content,
   resumeId,
+  action,
 }: {
   report: MatchReport;
   content: ResumeContent;
   resumeId: string;
+  action: React.ReactNode;
 }) {
   return (
     <>
-      <div className="rounded-[var(--radius)] border border-hairline bg-surface p-6">
-        <div className="flex flex-wrap items-baseline gap-4">
-          <p className="font-display text-4xl font-semibold tabular-nums" aria-label="匹配得分">
-            {report.score}
-          </p>
-          <p className="text-xs text-ink-soft">
-            评分仅为匹配度参考，不构成录用概率预测（reportVersion {report.reportVersion}）
-          </p>
+      <div className="jd-workflow-card jd-match-result">
+        <div className="jd-match-result__score">
+          <strong aria-label="匹配得分">{report.score}</strong><span>匹配得分</span>
         </div>
-        <p className="mt-3 text-sm leading-relaxed">{report.scoring.explanation}</p>
+        <div className="jd-match-result__copy">
+          <h2 className="jd-workflow-section-title">匹配报告</h2>
+          <p>{report.scoring.explanation}</p>
+          <p>评分仅反映匹配程度，与录用概率无关。</p>
+        </div>
+        {action}
       </div>
 
+      <div className="jd-match-result-detail">
       <ReportSection title={`基本条件（${report.basicFit.length}）`}>
         <ul className="space-y-3">
           {report.basicFit.map((item, index) => (
@@ -777,13 +793,14 @@ function ReportView({
           ))}
         </ul>
       </ReportSection>
+      </div>
     </>
   );
 }
 
 function ReportSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-[var(--radius)] border border-hairline bg-surface p-4">
+    <section className="jd-workflow-card">
       <h3 className="text-sm font-semibold">{title}</h3>
       <div className="mt-3">{children}</div>
     </section>
@@ -821,6 +838,8 @@ function ReviewStage({
   resume,
   sessionInfo,
   committing,
+  compareAction,
+  comparison,
   onDecide,
   onCommit,
 }: {
@@ -828,6 +847,8 @@ function ReviewStage({
   resume: Resume;
   sessionInfo: { missingScopes: string[]; warnings: Warning[] } | null;
   committing: boolean;
+  compareAction: React.ReactNode;
+  comparison: React.ReactNode;
   onDecide: (
     proposalId: string,
     decision: "accepted" | "accepted-edited" | "rejected" | "restored",
@@ -847,7 +868,7 @@ function ReviewStage({
   }, [task]);
 
   return (
-    <section aria-label="审核建议" className="mt-6">
+    <section aria-label="审核建议" className="jd-workflow-section">
       {sessionInfo && (sessionInfo.missingScopes.length > 0 || sessionInfo.warnings.length > 0) ? (
         <div className="jd-alert mb-4" data-tone="warning" role="status">
           <span className="jd-alert__label">结果范围说明</span>
@@ -862,24 +883,25 @@ function ReviewStage({
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-ink-soft">
-          共 {task.proposals.length} 条建议 · 已采纳 {counts.accepted} · 已拒绝 {counts.rejected} · 待审{" "}
-          {counts.pending}
-        </p>
-        <button
-          type="button"
-          className="jd-btn jd-btn--primary"
-          disabled={counts.accepted === 0 || committing}
-          data-loading={committing || undefined}
-          onClick={onCommit}
-        >
-          生成定向版本
-        </button>
+      <div className="jd-match-review-commands">
+        <div className="jd-workflow-panel-heading">
+          <div>
+            <h2>审核建议</h2>
+            <p role="status">共 {task.proposals.length} 条建议 · 已采纳 {counts.accepted} · 已拒绝 {counts.rejected} · 待审 {counts.pending}</p>
+          </div>
+          <div className="jd-workflow-actions">
+            {compareAction}
+            <button type="button" className="jd-btn jd-btn--primary jd-collection-action"
+              disabled={counts.accepted === 0 || committing} data-loading={committing || undefined} onClick={onCommit}>
+              <WorkIcon name="document" />生成定向版本
+            </button>
+          </div>
+        </div>
       </div>
       {counts.accepted === 0 ? (
         <p className="mt-2 text-xs text-ink-soft">至少采纳一条建议后才能生成定向版本。</p>
       ) : null}
+      {comparison}
 
       <ul className="mt-4 space-y-4">
         {task.proposals.map((proposal) => (
@@ -929,7 +951,7 @@ function ProposalCard({
       : null;
 
   return (
-    <li className="rounded-[var(--radius)] border border-hairline bg-surface p-4">
+    <li className="jd-match-proposal">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-[10px] text-ink-soft">{proposal.targetField}</span>
         <span className="jd-m1-badge">{proposal.evidenceLevel}</span>
@@ -956,7 +978,7 @@ function ProposalCard({
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           <div>
             <p className="text-xs text-ink-soft">原文</p>
-            <p className="mt-1 whitespace-pre-wrap rounded-[var(--radius-sm)] border border-hairline bg-[var(--paper)] p-2 text-sm">
+            <p className="jd-match-proposal__copy mt-1 text-sm">
               {proposal.originalText}
             </p>
           </div>
@@ -971,7 +993,7 @@ function ProposalCard({
                 onChange={(event) => setEditText(event.target.value)}
               />
             ) : (
-              <p className="mt-1 whitespace-pre-wrap rounded-[var(--radius-sm)] border border-hairline bg-[var(--paper)] p-2 text-sm">
+              <p className="jd-match-proposal__copy jd-match-proposal__copy--suggested mt-1 text-sm">
                 {proposal.suggestedText ?? "（无建议文本）"}
               </p>
             )}
@@ -1067,42 +1089,34 @@ function ProposalCard({
 
 function CompletedStage({
   task,
-  resume,
   variantId,
-  compareOpen,
-  onToggleCompare,
+  compareAction,
 }: {
   task: MatchTask;
-  resume: Resume;
   variantId: string | null;
-  compareOpen: boolean;
-  onToggleCompare: () => void;
+  compareAction: React.ReactNode;
 }) {
   const accepted = task.decisions.filter(
     (entry) => entry.decision === "accepted" || entry.decision === "accepted-edited",
   ).length;
   return (
-    <section aria-label="已完成" className="mt-6 rounded-[var(--radius)] border border-hairline bg-surface p-6">
-      <h2 className="font-display text-lg font-semibold">定向版本已生成</h2>
+    <section aria-label="已完成" className="jd-workflow-card">
+      <h2 className="jd-workflow-section-title">定向版本已生成</h2>
       <p className="mt-2 text-sm text-ink-soft">
         已采纳 {accepted} 条建议并落入新变体；母版简历未被修改。
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         {variantId ? (
-          <Link href={`/app/resumes/${variantId}/preview`} className="jd-btn jd-btn--primary">
-            预览 / 导出定向简历
+          <Link href={`/app/resumes/${variantId}/preview`} className="jd-btn jd-btn--primary jd-collection-action">
+            <WorkIcon name="eye" />预览 / 导出定向简历
           </Link>
         ) : (
           <Link href="/app/resumes" className="jd-btn jd-btn--primary">
             到资产库查看定向简历
           </Link>
         )}
-        <button type="button" className="jd-btn jd-btn--secondary" onClick={onToggleCompare}>
-          {compareOpen ? "收起比较" : "与母版比较"}
-        </button>
+        {compareAction}
       </div>
-      {/* compare 面板由父级渲染（需要 row） */}
-      <p className="sr-only">{resume.name}</p>
     </section>
   );
 }
@@ -1111,7 +1125,7 @@ function ComparePanel({ diffs, onClose }: { diffs: ContentDiff[]; onClose: () =>
   return (
     <section
       aria-label="与母版比较"
-      className="mt-6 rounded-[var(--radius)] border border-hairline bg-surface p-4"
+      className="jd-workflow-card jd-workflow-section"
     >
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold">字段级差异（{diffs.length}）</h2>

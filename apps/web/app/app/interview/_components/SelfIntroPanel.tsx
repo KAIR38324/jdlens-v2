@@ -263,9 +263,9 @@ export function SelfIntroPanel({
       ) : null}
 
       {/* 参数表单 */}
-      <div className="rounded-[var(--radius)] border border-hairline bg-surface p-4">
-        <h3 className="text-sm font-semibold">生成参数</h3>
-        <div className="mt-3 flex flex-wrap items-end gap-4">
+      <div className="jd-workflow-card">
+        <h2 className="jd-workflow-section-title">生成自我介绍</h2>
+        <div className="jd-intro-params">
           <Field label="语言">
             {(props) => (
               <select

@@ -13,6 +13,7 @@ import { WorkMenu } from "./_components/WorkMenu";
 import homeNavigation from "./home-navigation.module.css";
 import "./workbench-ui.css";
 import "./collection-ui.css";
+import "./workflow-ui.css";
 
 export const metadata: Metadata = {
   title: "工作台",

@@ -6,14 +6,16 @@
  * 「清空全部面试历史」都走 destructive ConfirmDialog；清空的范围是
  * 全部会话（不限当前上下文），文案中显式说明（F11-AC07）。
  */
-import { useMemo, useState } from "react";
-import type { MockInterviewSession } from "@jdlens/contract-client/generated";
+import { useMemo, useRef, useState } from "react";
+import type { JD, MockInterviewSession, Resume } from "@jdlens/contract-client/generated";
 import type { TaskStateRow } from "@jdlens/local-data";
 import { createMockInterviewSession, isSessionResumable } from "@jdlens/domain";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
 import { Dialog } from "../../_components/Dialog";
 import { Field, inputClassName } from "../../_components/Field";
 import { useToast } from "../../_components/Toast";
+import { WorkIcon } from "../../_components/WorkIcon";
+import { WorkMenu } from "../../_components/WorkMenu";
 import { ResumableTaskBanner, type InterviewPanelProps } from "./InterviewClient";
 import { MockSessionRunner } from "./MockSessionRunner";
 import { taskPayloadFromRow } from "../_lib/interview-run";
@@ -38,8 +40,12 @@ export function MockInterviewPanel({
   sessions,
   taskRows,
   reload,
-}: InterviewPanelProps) {
+  contextJds,
+  contextResumes,
+}: InterviewPanelProps & { contextJds: JD[]; contextResumes: Resume[] }) {
   const toast = useToast();
+  const returnFocusRef = useRef<string | null>(null);
+  const listHeadingRef = useRef<HTMLHeadingElement | null>(null);
 
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -148,9 +154,16 @@ export function MockInterviewPanel({
         client={client}
         ai={ai}
         session={activeSession}
-        jd={jd}
-        resume={resume}
-        onClose={() => setActiveSessionId(null)}
+        jd={contextJds.find((source) => source.meta.id === activeSession.jdId) ?? null}
+        resume={contextResumes.find((source) => source.meta.id === activeSession.resumeId) ?? null}
+        onClose={() => {
+          setActiveSessionId(null);
+          requestAnimationFrame(() => {
+            const target = returnFocusRef.current ? document.getElementById(returnFocusRef.current) : null;
+            if (target) target.focus();
+            else listHeadingRef.current?.focus();
+          });
+        }}
         onChanged={reload}
       />
     );
@@ -187,19 +200,18 @@ export function MockInterviewPanel({
         </section>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="jd-workflow-panel-heading">
+        <h2 ref={listHeadingRef} tabIndex={-1}>模拟面试</h2>
         <p className="text-sm text-ink-soft">
           选择 JD 与简历后创建会话；每轮提问由 AI 生成，回答由你亲自输入 —— 没有自动代答。
         </p>
         <div className="flex gap-2">
           {sessions.length > 0 ? (
-            <button
-              type="button"
-              className="jd-btn jd-btn--secondary px-2 py-1 text-xs text-[var(--danger)]"
-              onClick={() => setConfirmClearAll(true)}
-            >
-              清空全部面试历史
-            </button>
+            <WorkMenu label="面试历史操作" icon="settings">
+              <button type="button" className="jd-collection-menu-danger" onClick={() => setConfirmClearAll(true)}>
+                <WorkIcon name="trash" />清空全部面试历史
+              </button>
+            </WorkMenu>
           ) : null}
           <button
             type="button"
@@ -223,17 +235,15 @@ export function MockInterviewPanel({
       ) : (
         <ul className="mt-4 space-y-3">
           {contextSessions.map((session) => (
-            <li
-              key={session.meta.id}
-              className="rounded-[var(--radius)] border border-hairline bg-surface p-4"
-            >
+            <li key={session.meta.id} className="jd-interview-session-row">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       className="truncate font-medium hover:underline"
-                      onClick={() => setActiveSessionId(session.meta.id)}
+                      id={`interview-session-${session.meta.id}-title`}
+                      onClick={(event) => { returnFocusRef.current = event.currentTarget.id; setActiveSessionId(session.meta.id); }}
                     >
                       {session.interviewType}面试 · 计划 {session.plannedQuestionCount} 题
                     </button>
@@ -254,7 +264,8 @@ export function MockInterviewPanel({
                   <button
                     type="button"
                     className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
-                    onClick={() => setActiveSessionId(session.meta.id)}
+                    id={`interview-session-${session.meta.id}-action`}
+                    onClick={(event) => { returnFocusRef.current = event.currentTarget.id; setActiveSessionId(session.meta.id); }}
                   >
                     {isSessionResumable(session)
                       ? session.status === "draft"
@@ -262,13 +273,11 @@ export function MockInterviewPanel({
                         : "继续"
                       : "查看"}
                   </button>
-                  <button
-                    type="button"
-                    className="jd-btn jd-btn--secondary px-2 py-1 text-xs text-[var(--danger)]"
-                    onClick={() => setDeleteTarget(session)}
-                  >
-                    删除
-                  </button>
+                  <WorkMenu label={`会话操作：${session.interviewType}面试 · ${new Date(session.meta.updatedAt).toLocaleString("zh-CN")}`}>
+                    <button type="button" className="jd-collection-menu-danger" onClick={() => setDeleteTarget(session)}>
+                      <WorkIcon name="trash" />删除
+                    </button>
+                  </WorkMenu>
                 </div>
               </div>
             </li>

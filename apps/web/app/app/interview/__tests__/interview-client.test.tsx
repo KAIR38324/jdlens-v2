@@ -250,6 +250,7 @@ function makeReport(overrides: Partial<InterviewReportResult> = {}): InterviewRe
 
 import { InterviewClient } from "../_components/InterviewClient";
 import { MockSessionRunner } from "../_components/MockSessionRunner";
+import { MockInterviewPanel } from "../_components/MockInterviewPanel";
 import { ToastProvider } from "../../_components/Toast";
 
 const aiAvailable = () =>
@@ -274,6 +275,7 @@ beforeEach(() => {
   stubs.reset();
   navigation.search = "";
   navigation.replaced = [];
+  window.history.replaceState(null, "", "/app/interview");
   stubs.put("jds", makeJd());
   stubs.put("resumes", makeResume());
 });
@@ -302,12 +304,22 @@ describe("InterviewClient 上下文与 AI 门", () => {
     renderClient();
     const jdSelect = await screen.findByLabelText(/目标 JD/);
     fireEvent.change(jdSelect, { target: { value: "jd-1" } });
-    expect(navigation.replaced.at(-1)).toContain("jd=jd-1");
+    expect(window.location.search).toContain("jd=jd-1");
     // tab 恢复
     navigation.search = "jd=jd-1&tab=mock";
     cleanup();
     renderClient();
     expect(await screen.findByText(/还没有模拟面试/)).toBeTruthy();
+  });
+
+  it("快速切换岗位、简历和标签时合并最新 URL", async () => {
+    renderClient();
+    fireEvent.change(await screen.findByLabelText(/目标 JD/), { target: { value: "jd-1" } });
+    fireEvent.change(screen.getByLabelText(/简历（自我介绍/), { target: { value: "resume-1" } });
+    fireEvent.click(screen.getByRole("tab", { name: "模拟面试" }));
+    expect(window.location.search).toContain("jd=jd-1");
+    expect(window.location.search).toContain("resume=resume-1");
+    expect(window.location.search).toContain("tab=mock");
   });
 });
 
@@ -442,6 +454,55 @@ describe("模拟面试", () => {
     resume: makeResume(),
     onClose: () => undefined,
     onChanged: () => Promise.resolve(),
+  });
+
+  it("打开的会话始终使用保存的岗位和简历，切换准备资料不会改变请求来源", async () => {
+    const jdA = makeJd();
+    const resumeA = makeResume();
+    const jdB = { ...makeJd(), meta: { ...makeJd().meta, id: "jd-2" }, title: "另一岗位", rawText: "另一岗位资料" };
+    const resumeB = { ...makeResume(), meta: { ...makeResume().meta, id: "resume-2" }, name: "另一简历", content: { ...makeResume().content, basics: { ...makeResume().content.basics, summary: "另一份简历事实" } } };
+    const session = createMockInterviewSession({ id: "session-source", jdId: "jd-1", resumeId: "resume-1", interviewType: "综合", difficulty: "medium", plannedQuestionCount: 5 }, NOW);
+    stubs.put("mockInterviewSessions", session);
+    const nextInterviewTurn = vi.fn(async (_request: unknown) => null);
+    const props = { gateway: makeGateway() as never, client: { nextInterviewTurn } as never, ai: await aiAvailable(), jd: jdA, resume: resumeA, application: null, questions: [], drafts: [], sessions: [session], taskRows: [], reload: async () => undefined, contextJds: [jdA, jdB], contextResumes: [resumeA, resumeB] };
+    const view = render(<ToastProvider><MockInterviewPanel {...props} /></ToastProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "开始" }));
+    expect(await screen.findByRole("heading", { name: /后端工程师/ })).toBeTruthy();
+    view.rerender(<ToastProvider><MockInterviewPanel {...props} jd={jdB} resume={resumeB} /></ToastProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "开始面试" }));
+    await waitFor(() => expect(nextInterviewTurn).toHaveBeenCalledOnce());
+    const request = nextInterviewTurn.mock.calls[0]![0] as unknown as { input: { jd: { title: string }; resumeFacts: string } };
+    expect(request.input.jd.title).toBe(jdA.title);
+    expect(request.input.resumeFacts).toContain("专注服务端工程");
+    expect(request.input.resumeFacts).not.toContain("另一份简历事实");
+  });
+
+  it("传入不属于会话的来源时不允许发起请求", async () => {
+    const session = makeSessionWithTurn();
+    stubs.put("mockInterviewSessions", session);
+    const client = { nextInterviewTurn: vi.fn() };
+    const otherJd = { ...makeJd(), meta: { ...makeJd().meta, id: "jd-2" } };
+    render(<ToastProvider><MockSessionRunner {...baseProps()} client={client as never} jd={otherJd} session={session} /></ToastProvider>);
+    expect(await screen.findByText("源实体缺失")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "提交回答" })).toBeNull();
+    expect(client.nextInterviewTurn).not.toHaveBeenCalled();
+  });
+
+  it("关闭会话后返回原触发按钮；记录被筛掉时返回列表标题", async () => {
+    const session = makeSessionWithTurn();
+    stubs.put("mockInterviewSessions", session);
+    const jd = makeJd();
+    const other = { ...jd, meta: { ...jd.meta, id: "jd-2" } };
+    const resume = makeResume();
+    const props = { gateway: makeGateway() as never, client: {} as never, ai: null, jd, resume, application: null, questions: [], drafts: [], sessions: [session], taskRows: [], reload: async () => undefined, contextJds: [jd, other], contextResumes: [resume] };
+    const view = render(<ToastProvider><MockInterviewPanel {...props} /></ToastProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "继续" }));
+    fireEvent.click(screen.getByRole("button", { name: "返回会话列表" }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "继续" })));
+    fireEvent.click(screen.getByRole("button", { name: "继续" }));
+    view.rerender(<ToastProvider><MockInterviewPanel {...props} jd={other} /></ToastProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "返回会话列表" }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("heading", { name: "模拟面试" })));
   });
 
   it("刷新恢复：进行中的会话从 IndexedDB 重读并停在前一轮", async () => {

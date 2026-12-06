@@ -375,8 +375,21 @@ export function QuestionBankPanel({
         onRestart={() => setGenOpen(true)}
       />
 
+      <div className="jd-workflow-panel-heading">
+        <h2>题库</h2>
+        <div className="jd-workflow-actions">
+          <button type="button" className="jd-btn jd-btn--secondary" onClick={() => setManualOpen(true)}>
+            手动录入
+          </button>
+          <button type="button" className="jd-btn jd-btn--primary" disabled={!jd || !ai}
+            title={!jd ? "请先选择目标 JD" : !ai ? "请先在设置页配置 AI" : undefined}
+            onClick={() => setGenOpen(true)}>
+            AI 生成题目
+          </button>
+        </div>
+      </div>
       {/* 工具行 */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="jd-interview-tools flex flex-wrap items-center gap-2">
         <div className="flex gap-1" role="group" aria-label="掌握度筛选">
           {(["all", "not-started", "learning", "mastered"] as const).map((value) => (
             <button
@@ -434,24 +447,6 @@ export function QuestionBankPanel({
           />
           显示全部岗位
         </label>
-        <span className="ml-auto flex gap-2">
-          <button
-            type="button"
-            className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
-            onClick={() => setManualOpen(true)}
-          >
-            手动录入
-          </button>
-          <button
-            type="button"
-            className="jd-btn jd-btn--primary px-2 py-1 text-xs"
-            disabled={!jd || !ai}
-            title={!jd ? "请先选择目标 JD" : !ai ? "请先在设置页配置 AI" : undefined}
-            onClick={() => setGenOpen(true)}
-          >
-            AI 生成题目
-          </button>
-        </span>
       </div>
 
       {/* 批量操作条 */}

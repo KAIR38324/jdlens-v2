@@ -6,15 +6,15 @@ import { PageSkeleton } from "../../_components/PageSkeleton";
  * F11 面试准备主界面（/app/interview）：上下文栏 + 三个标签页
  * （题库 / 自我介绍 / 模拟面试），共享同一份 JD/简历/投递上下文
  * （F11-AC01）。URL 状态 ?jd=&resume=&application=&tab= 经
- * router.replace 同步，刷新/后退可恢复上下文与标签（TRD 恢复键
+ * History API 同步，刷新/后退可恢复上下文与标签（TRD 恢复键
  * prepContextId+tab）。选择上下文绝不触发网络请求。
  *
  * 恢复语义：挂载时列出未完成的 aiTask 行（API-09~12），显式 恢复/丢弃，
  * 过期任务标注「已过期」——绝不自动重放进行中的流。
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import type {
   Application,
   JD,
@@ -27,6 +27,9 @@ import type { BusinessGateway, TaskStateRow } from "@jdlens/local-data";
 import type { ContractClient } from "@jdlens/contract-client";
 import { computePrepOverview } from "@jdlens/domain";
 import { getBusinessGateway, getContractClient } from "../../_lib/runtime";
+import { CollectionHeader, CollectionTabs } from "../../_components/CollectionChrome";
+import { inputClassName } from "../../_components/Field";
+import { WorkIcon } from "../../_components/WorkIcon";
 import {
   isInterviewTaskRow,
   isTaskExpired,
@@ -41,11 +44,12 @@ import { MockInterviewPanel } from "./MockInterviewPanel";
 
 export type InterviewTab = "questions" | "intro" | "mock";
 
-const TAB_LABEL: Record<InterviewTab, string> = {
-  questions: "题库",
-  intro: "自我介绍",
-  mock: "模拟面试",
-};
+const INTERVIEW_TABS = [
+  { value: "questions", label: "题库", icon: "list" },
+  { value: "intro", label: "自我介绍", icon: "document" },
+  { value: "mock", label: "模拟面试", icon: "interview" },
+] as const;
+const INTERVIEW_PANEL = "jd-interview-panel";
 
 /** 标签页 -> 该页负责的 AI 能力（恢复入口按能力过滤）。 */
 const TAB_CAPABILITY: Record<InterviewTab, InterviewCapability[]> = {
@@ -83,8 +87,9 @@ export function InterviewClient({
   /** Test hook: overrides the secrets-vault AI availability lookup. */
   checkAiProvider?: () => Promise<InterviewAiAvailability | null>;
 } = {}) {
-  const router = useRouter();
   const searchParams = useSearchParams();
+  const contextId = useId();
+  const [showContext, setShowContext] = useState<boolean | null>(null);
   const gatewayRef = useRef<BusinessGateway | null>(null);
   const gateway = injectedGateway ?? (gatewayRef.current ??= getBusinessGateway());
   const clientRef = useRef<ContractClient | null>(null);
@@ -154,19 +159,16 @@ export function InterviewClient({
 
   const replaceContext = useCallback(
     (patch: { jd?: string; resume?: string; application?: string; tab?: InterviewTab }) => {
-      const params = new URLSearchParams();
-      const nextJd = patch.jd ?? jdId;
-      const nextResume = patch.resume ?? resumeId;
-      const nextApplication = patch.application ?? applicationId;
-      const nextTab = patch.tab ?? tab;
-      if (nextJd) params.set("jd", nextJd);
-      if (nextResume) params.set("resume", nextResume);
-      if (nextApplication) params.set("application", nextApplication);
-      if (nextTab !== "questions") params.set("tab", nextTab);
+      // Use the latest address so rapid selections compose before React re-renders.
+      const params = new URLSearchParams(window.location.search);
+      for (const [key, value] of Object.entries(patch)) {
+        if (!value || (key === "tab" && value === "questions")) params.delete(key);
+        else params.set(key, value);
+      }
       const qs = params.toString();
-      router.replace(qs ? `/app/interview?${qs}` : "/app/interview", { scroll: false });
+      window.history.replaceState(null, "", qs ? `/app/interview?${qs}` : "/app/interview");
     },
-    [router, jdId, resumeId, applicationId, tab],
+    [],
   );
 
   const jd = useMemo(() => jds.find((entry) => entry.meta.id === jdId) ?? null, [jds, jdId]);
@@ -179,8 +181,8 @@ export function InterviewClient({
     [applications, jdId],
   );
   const application = useMemo(
-    () => applications.find((entry) => entry.meta.id === applicationId) ?? null,
-    [applications, applicationId],
+    () => jdApplications.find((entry) => entry.meta.id === applicationId) ?? null,
+    [jdApplications, applicationId],
   );
 
   // 引用状态：已删除 / 已归档（F11-AC01 引用状态感知）。
@@ -248,215 +250,120 @@ export function InterviewClient({
     );
   }
 
+  const contextOpen = showContext ?? (!jd || jdMissing || resumeMissing || applicationMissing || (tab !== "questions" && !resume));
+  const panelProps: InterviewPanelProps = { gateway, client, ai, jd, resume, application, questions, drafts, sessions, taskRows: tabTaskRows, reload };
+
   return (
-    <div className="mx-auto max-w-6xl px-6 py-8">
-      <p className="jd-eyebrow">Interview</p>
-      <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">面试准备</h1>
-      <p className="mt-2 max-w-2xl text-sm text-ink-soft">
-        围绕真实 JD 与简历沉淀问答、自我介绍与模拟面试；AI 生成的内容先进入候选区，经你确认后才入库。
-      </p>
+    <div className="jd-collection jd-workflow">
+      <CollectionHeader title="面试准备">
+        {!ai ? (
+          <div className="jd-workflow-notice" role="status">
+            <span>AI 未配置</span><Link href="/app/settings">到设置页配置</Link>
+          </div>
+        ) : null}
+      </CollectionHeader>
 
-      {/* 上下文栏（F11-AC01：三个标签页共享同一上下文） */}
-      <section
-        aria-label="准备上下文"
-        className="mt-6 rounded-[var(--radius)] border border-hairline bg-surface p-4"
-      >
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium">目标 JD（必选）</span>
-            <select
-              className="w-64 rounded-[var(--radius)] border border-hairline bg-surface px-3 py-2 text-sm"
-              value={jdId}
-              onChange={(event) =>
-                replaceContext({ jd: event.target.value, application: "" })
-              }
-            >
-              <option value="">选择 JD…</option>
-              {jds.map((entry) => (
-                <option key={entry.meta.id} value={entry.meta.id}>
-                  {entry.title} @ {entry.company}
-                  {entry.meta.archivedAt ? "（已归档）" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium">简历（自我介绍/模拟面试必选）</span>
-            <select
-              className="w-56 rounded-[var(--radius)] border border-hairline bg-surface px-3 py-2 text-sm"
-              value={resumeId}
-              onChange={(event) => replaceContext({ resume: event.target.value })}
-            >
-              <option value="">选择简历…</option>
-              {resumes.map((entry) => (
-                <option key={entry.meta.id} value={entry.meta.id}>
-                  {entry.name}
-                  {entry.meta.archivedAt ? "（已归档）" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium">关联投递（可选）</span>
-            <select
-              className="w-56 rounded-[var(--radius)] border border-hairline bg-surface px-3 py-2 text-sm"
-              value={applicationId}
-              onChange={(event) => replaceContext({ application: event.target.value })}
-              disabled={jdId === ""}
-            >
-              <option value="">不关联</option>
-              {jdApplications.map((entry) => (
-                <option key={entry.meta.id} value={entry.meta.id}>
-                  {entry.position} @ {entry.company}
-                  {entry.meta.archivedAt ? "（已归档）" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
+      <section aria-label="准备上下文" className="jd-interview-context">
+        <div className="jd-interview-context__summary">
+          <span className="jd-record-icon"><WorkIcon name="job" /></span>
+          <div>
+            <h2>{jd?.title ?? "准备资料"}</h2>
+            <p>{jd ? `${jd.company} · ${resume?.name ?? "未选简历"}` : "选择岗位，可同时关联简历和投递。"}</p>
+          </div>
         </div>
-
+        <button type="button" className="jd-work-button jd-interview-context__toggle"
+          aria-expanded={contextOpen} aria-controls={contextId} onClick={() => setShowContext(!contextOpen)}>
+          <WorkIcon name="settings" />{contextOpen ? "收起资料" : "调整资料"}
+          <WorkIcon name={contextOpen ? "up" : "down"} />
+        </button>
+        <div id={contextId} className="jd-interview-context__body" hidden={!contextOpen}>
+          <div className="jd-workflow-fields">
+            <label className="block text-sm">
+              <span className="mb-1 block font-medium">目标 JD</span>
+              <select className={inputClassName} value={jdId} aria-label="目标 JD（必选）"
+                onChange={event => replaceContext({ jd: event.target.value, application: "" })}>
+                <option value="">选择 JD…</option>
+                {jds.map(entry => (
+                  <option key={entry.meta.id} value={entry.meta.id}>
+                    {entry.title} @ {entry.company}{entry.meta.archivedAt ? "（已归档）" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-sm">
+              <span className="mb-1 block font-medium">简历</span>
+              <select className={inputClassName} value={resumeId} aria-label="简历（自我介绍/模拟面试必选）"
+                onChange={event => replaceContext({ resume: event.target.value })}>
+                <option value="">选择简历…</option>
+                {resumes.map(entry => (
+                  <option key={entry.meta.id} value={entry.meta.id}>
+                    {entry.name}{entry.meta.archivedAt ? "（已归档）" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-sm">
+              <span className="mb-1 block font-medium">关联投递（可选）</span>
+              <select className={inputClassName} value={applicationId} disabled={!jd}
+                onChange={event => replaceContext({ application: event.target.value })}>
+                <option value="">不关联</option>
+                {jdApplications.map(entry => (
+                  <option key={entry.meta.id} value={entry.meta.id}>
+                    {entry.position} @ {entry.company}{entry.meta.archivedAt ? "（已归档）" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
         {jdMissing || resumeMissing || applicationMissing ? (
-          <div className="jd-alert mt-3" data-tone="warning" role="status">
+          <div className="jd-alert col-span-full" data-tone="warning" role="status">
             <span className="jd-alert__label">引用已失效</span>
             <p className="mt-1 text-sm">
               {[
                 jdMissing ? "所选 JD 已删除" : null,
                 resumeMissing ? "所选简历已删除" : null,
-                applicationMissing ? "所选投递已删除" : null,
-              ]
-                .filter(Boolean)
-                .join("；")}
-              。你仍可选择其他上下文继续准备。
+                applicationMissing ? "所选投递已删除或与当前 JD 不一致" : null,
+              ].filter(Boolean).join("；")}。请重新选择准备资料。
             </p>
-          </div>
-        ) : null}
-
-        {jd ? (
-          <div className="mt-4 space-y-3 border-t border-hairline pt-3 text-sm">
-            {jdFocus.length > 0 ? (
-              <p>
-                <span className="mr-2 text-ink-soft">岗位重点</span>
-                {jdFocus.map((item, index) => (
-                  <span
-                    key={index}
-                    className="mr-1.5 inline-block rounded-[var(--radius-sm)] border border-hairline px-1.5 py-0.5 text-xs"
-                    title={item.kind}
-                  >
-                    {item.text}
-                  </span>
-                ))}
-              </p>
-            ) : null}
-            {interviewAt ? (
-              <p>
-                <span className="mr-2 text-ink-soft">面试时间</span>
-                {new Date(interviewAt).toLocaleString("zh-CN")}
-                <span className="ml-1 text-xs text-ink-soft">（来自关联投递的下一步）</span>
-              </p>
-            ) : null}
-            <p>
-              <span className="mr-2 text-ink-soft">准备进度</span>
-              共 {overview.totalQuestions} 题 · 未开始 {overview.byMastery["not-started"]} · 学习中{" "}
-              {overview.byMastery.learning} · 已掌握 {overview.byMastery.mastered} · 已完成面试{" "}
-              {overview.completedSessions} 场
-              {overview.activeSessions > 0 ? ` · 进行中 ${overview.activeSessions} 场` : ""}
-            </p>
-            {overview.weakCategories.length > 0 ? (
-              <p>
-                <span className="mr-2 text-ink-soft">薄弱主题</span>
-                {overview.weakCategories.map((weak) => (
-                  <span
-                    key={weak.category}
-                    className="mr-1.5 inline-block rounded-[var(--radius-sm)] border border-[var(--warning)] px-1.5 py-0.5 text-xs text-[var(--warning)]"
-                  >
-                    {weak.label}（已掌握 {weak.mastered}/{weak.total}）
-                  </span>
-                ))}
-              </p>
-            ) : null}
           </div>
         ) : null}
       </section>
 
-      {/* AI 未配置：fail-closed，按钮在各自面板内禁用 */}
-      {!ai ? (
-        <div className="jd-alert mt-4" data-tone="warning" role="status">
-          <span className="jd-alert__label">AI 未配置</span>
-          <p className="mt-1 text-sm">
-            题库生成、自我介绍与模拟面试需要可用的 AI 供应商 Key。
-            <Link href="/app/settings" className="ml-1 underline underline-offset-2">
-              到设置页配置
-            </Link>
-            。手动录入题目、已有草稿与历史面试记录不受影响。
-          </p>
-        </div>
-      ) : null}
-
-      {/* 标签页 */}
-      <div role="tablist" aria-label="面试准备" className="mt-6 flex gap-2 border-b border-hairline">
-        {(Object.keys(TAB_LABEL) as InterviewTab[]).map((key) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={tab === key}
-            className={`px-3 py-2 text-sm ${
-              tab === key
-                ? "border-b-2 border-accent font-semibold text-ink"
-                : "text-ink-soft hover:text-ink"
-            }`}
-            onClick={() => replaceContext({ tab: key })}
-          >
-            {TAB_LABEL[key]}
-          </button>
-        ))}
+      <div className="jd-interview-tabs">
+        <CollectionTabs label="面试准备" options={INTERVIEW_TABS} active={tab}
+          onChange={nextTab => replaceContext({ tab: nextTab })} panelId={INTERVIEW_PANEL} />
       </div>
 
-      <div className="mt-6">
-        {tab === "questions" ? (
-          <QuestionBankPanel
-            gateway={gateway}
-            client={client}
-            ai={ai}
-            jd={jd}
-            resume={resume}
-            application={application}
-            questions={questions}
-            drafts={drafts}
-            sessions={sessions}
-            taskRows={tabTaskRows}
-            reload={reload}
-          />
-        ) : null}
-        {tab === "intro" ? (
-          <SelfIntroPanel
-            gateway={gateway}
-            client={client}
-            ai={ai}
-            jd={jd}
-            resume={resume}
-            application={application}
-            questions={questions}
-            drafts={drafts}
-            sessions={sessions}
-            taskRows={tabTaskRows}
-            reload={reload}
-          />
-        ) : null}
-        {tab === "mock" ? (
-          <MockInterviewPanel
-            gateway={gateway}
-            client={client}
-            ai={ai}
-            jd={jd}
-            resume={resume}
-            application={application}
-            questions={questions}
-            drafts={drafts}
-            sessions={sessions}
-            taskRows={tabTaskRows}
-            reload={reload}
-          />
+      <div className="jd-interview-layout">
+        <div role="tabpanel" id={INTERVIEW_PANEL} aria-labelledby={`${INTERVIEW_PANEL}-${tab}`}>
+          {tab === "questions" ? <QuestionBankPanel {...panelProps} /> : null}
+          {tab === "intro" ? <SelfIntroPanel {...panelProps} /> : null}
+          {tab === "mock" ? <MockInterviewPanel {...panelProps} contextJds={jds} contextResumes={resumes} /> : null}
+        </div>
+        {jd ? (
+          <aside className="jd-workflow-card jd-interview-overview" aria-label="准备概况">
+            <h2 className="jd-workflow-section-title">准备概况</h2>
+            <dl className="jd-interview-overview__facts">
+              <div><dt>已掌握题目</dt><dd>{overview.byMastery.mastered}/{overview.totalQuestions}</dd></div>
+              <div><dt>已完成面试</dt><dd>{overview.completedSessions}</dd></div>
+            </dl>
+            <p>未开始 {overview.byMastery["not-started"]} 题 · 学习中 {overview.byMastery.learning} 题
+              {overview.activeSessions > 0 ? ` · 进行中 ${overview.activeSessions} 场` : ""}</p>
+            {interviewAt ? (
+              <div><h3>面试时间</h3><p><time dateTime={interviewAt}>{new Date(interviewAt).toLocaleString("zh-CN")}</time></p></div>
+            ) : null}
+            {jdFocus.length > 0 ? (
+              <div><h3>岗位重点</h3><ul>{jdFocus.map((item, index) => (
+                <li key={index} title={item.kind}>{item.text}</li>
+              ))}</ul></div>
+            ) : null}
+            {overview.weakCategories.length > 0 ? (
+              <div><h3>薄弱主题</h3><ul>{overview.weakCategories.map(weak => (
+                <li key={weak.category}>{weak.label}（已掌握 {weak.mastered}/{weak.total}）</li>
+              ))}</ul></div>
+            ) : null}
+          </aside>
         ) : null}
       </div>
     </div>

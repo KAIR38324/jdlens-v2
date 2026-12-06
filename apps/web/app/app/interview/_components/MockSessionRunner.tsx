@@ -90,7 +90,8 @@ export function MockSessionRunner({
     () => buildInterviewPlan(session.interviewType, session.plannedQuestionCount),
     [session.interviewType, session.plannedQuestionCount],
   );
-  const resumeFacts = useMemo(() => (resume ? buildResumeFacts(resume) : ""), [resume]);
+  const sourcesMatch = jd?.meta.id === session.jdId && resume?.meta.id === session.resumeId;
+  const resumeFacts = useMemo(() => (resume && sourcesMatch ? buildResumeFacts(resume) : ""), [resume, sourcesMatch]);
 
   // 刷新恢复：从 IndexedDB 重读会话（拿到最新 revision），从断点继续。
   useEffect(() => {
@@ -130,7 +131,7 @@ export function MockSessionRunner({
 
   const runTurn = useCallback(
     async (mode: { kind: "opening" } | { kind: "answer"; text: string } | { kind: "skip" } | { kind: "clarify"; text: string }) => {
-      if (!jd || !resume || !ai || readOnly) return;
+      if (!jd || !resume || !sourcesMatch || !ai || readOnly) return;
       setActiveAiConfigId(ai.configId);
       const abort = createInterviewAbort();
       abortRef.current = abort;
@@ -180,11 +181,11 @@ export function MockSessionRunner({
         toast({ message: outcome.progress.error?.message ?? "下一轮提问失败", tone: "danger" });
       }
     },
-    [ai, client, gateway, jd, resume, session, plan, resumeFacts, readOnly, persistSession, toast],
+    [ai, client, gateway, jd, resume, sourcesMatch, session, plan, resumeFacts, readOnly, persistSession, toast],
   );
 
   const finishWithReport = async () => {
-    if (!jd || !resume || !ai || readOnly || !canFinishSession(session)) return;
+    if (!jd || !resume || !sourcesMatch || !ai || readOnly || !canFinishSession(session)) return;
     setActiveAiConfigId(ai.configId);
     const abort = createInterviewAbort();
     abortRef.current = abort;
@@ -254,13 +255,13 @@ export function MockSessionRunner({
   // 渲染
   // ------------------------------------------------------------------
 
-  if (!jd || !resume) {
+  if (!jd || !resume || !sourcesMatch) {
     return (
       <div className="rounded-[var(--radius)] border border-hairline bg-surface p-6">
         <div className="jd-alert" data-tone="danger" role="alert">
           <span className="jd-alert__label">源实体缺失</span>
           <p className="mt-1 text-sm">
-            该会话引用的{!jd ? "JD" : "简历"}已被删除，会话无法继续。历史记录仍保留在本地。
+            该会话引用的{!jd || jd.meta.id !== session.jdId ? "JD" : "简历"}不可用，会话无法继续。历史记录仍保留在本地。
           </p>
         </div>
         <button type="button" className="jd-btn jd-btn--secondary mt-4" onClick={onClose}>
@@ -311,57 +312,6 @@ export function MockSessionRunner({
         </div>
       ) : null}
 
-      {/* 面试计划 */}
-      <div className="rounded-[var(--radius)] border border-hairline bg-surface p-3">
-        <p className="text-xs text-ink-soft">面试计划</p>
-        <ol className="mt-1 flex flex-wrap gap-1.5 text-xs">
-          {plan.map((step, index) => (
-            <li
-              key={index}
-              className={`rounded-[var(--radius-sm)] border px-1.5 py-0.5 ${
-                index < session.turns.length
-                  ? "border-hairline text-ink-soft line-through"
-                  : "border-hairline"
-              }`}
-            >
-              {step}
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      {/* 历史轮次 */}
-      {session.turns.length > 0 ? (
-        <ol className="space-y-3">
-          {session.turns.map((turn, index) => {
-            const isOpen = openTurn?.turnId === turn.turnId && session.status !== "completed";
-            return (
-              <li
-                key={turn.turnId}
-                className="rounded-[var(--radius)] border border-hairline bg-surface p-4"
-              >
-                <p className="text-sm font-medium">
-                  第 {index + 1} 问：{turn.question}
-                </p>
-                {turn.answer !== null && turn.answer !== "" ? (
-                  <p className="jd-user-original mt-2 whitespace-pre-wrap text-sm">{turn.answer}</p>
-                ) : turn.answeredAt !== null ? (
-                  <p className="mt-2 text-xs text-ink-soft">（空回答）</p>
-                ) : isOpen ? null : (
-                  <p className="mt-2 text-xs text-ink-soft">（未作答，已跳过）</p>
-                )}
-                {turn.feedback ? (
-                  <div className="jd-system-analysis mt-2">
-                    <p className="jd-system-analysis__title">AI 反馈 / 澄清</p>
-                    <p className="mt-1 text-sm">{turn.feedback}</p>
-                  </div>
-                ) : null}
-              </li>
-            );
-          })}
-        </ol>
-      ) : null}
-
       {/* 最近一次结果的告警与上下文裁剪提示（异常内容告警也走这里，如实展示） */}
       {lastResult && (lastResult.warnings.length > 0 || lastResult.contextTruncated) ? (
         <div className="jd-alert" data-tone="warning" role="status">
@@ -404,7 +354,7 @@ export function MockSessionRunner({
 
       {/* 操作区 */}
       {session.status !== "completed" && !readOnly ? (
-        <div className="rounded-[var(--radius)] border border-hairline bg-surface p-4">
+        <div className="jd-workflow-card jd-interview-composer">
           {session.status === "draft" && session.turns.length === 0 ? (
             <button
               type="button"
@@ -503,6 +453,58 @@ export function MockSessionRunner({
           ) : null}
         </div>
       ) : null}
+
+      {/* 面试计划 */}
+      <div className="rounded-[var(--radius)] border border-hairline bg-surface p-3">
+        <p className="text-xs text-ink-soft">面试计划</p>
+        <ol className="mt-1 flex flex-wrap gap-1.5 text-xs">
+          {plan.map((step, index) => (
+            <li
+              key={index}
+              className={`rounded-[var(--radius-sm)] border px-1.5 py-0.5 ${
+                index < session.turns.length
+                  ? "border-hairline text-ink-soft line-through"
+                  : "border-hairline"
+              }`}
+            >
+              {step}
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      {/* 历史轮次 */}
+      {session.turns.length > 0 ? (
+        <ol className="space-y-3">
+          {session.turns.map((turn, index) => {
+            const isOpen = openTurn?.turnId === turn.turnId && session.status !== "completed";
+            return (
+              <li
+                key={turn.turnId}
+                className="rounded-[var(--radius)] border border-hairline bg-surface p-4"
+              >
+                <p className="text-sm font-medium">
+                  第 {index + 1} 问：{turn.question}
+                </p>
+                {turn.answer !== null && turn.answer !== "" ? (
+                  <p className="jd-user-original mt-2 whitespace-pre-wrap text-sm">{turn.answer}</p>
+                ) : turn.answeredAt !== null ? (
+                  <p className="mt-2 text-xs text-ink-soft">（空回答）</p>
+                ) : isOpen ? null : (
+                  <p className="mt-2 text-xs text-ink-soft">（未作答，已跳过）</p>
+                )}
+                {turn.feedback ? (
+                  <div className="jd-system-analysis mt-2">
+                    <p className="jd-system-analysis__title">AI 反馈 / 澄清</p>
+                    <p className="mt-1 text-sm">{turn.feedback}</p>
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+        </ol>
+      ) : null}
+
 
       {/* 报告 */}
       {session.report ? (

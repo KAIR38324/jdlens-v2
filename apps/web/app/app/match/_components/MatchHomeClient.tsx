@@ -8,15 +8,18 @@ import { PageSkeleton } from "../../_components/PageSkeleton";
  * 已完成/失败/取消的任务保留为历史，可继续查看或删除（仅删任务记录，
  * 已生成的定向简历不受影响）。
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { JD, MatchTask, Resume } from "@jdlens/contract-client/generated";
 import type { BusinessGateway, TaskStateRow } from "@jdlens/local-data";
 import { getBusinessGateway } from "../../_lib/runtime";
 import { Dialog } from "../../_components/Dialog";
+import { CollectionEmpty, CollectionHeader } from "../../_components/CollectionChrome";
 import { Field, inputClassName } from "../../_components/Field";
 import { useToast } from "../../_components/Toast";
+import { WorkIcon } from "../../_components/WorkIcon";
+import { WorkMenu } from "../../_components/WorkMenu";
 import { createMatchTaskRow, isMatchTaskRowExpired, taskFromRow } from "../_lib/match-run";
 
 export const MATCH_STAGE_LABEL: Record<MatchTask["stage"], string> = {
@@ -29,6 +32,9 @@ export const MATCH_STAGE_LABEL: Record<MatchTask["stage"], string> = {
   unknown: "未知",
 };
 
+// A return within this tab can focus the record that opened the workspace.
+let returnToMatch: string | null = null;
+
 export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGateway } = {}) {
   const router = useRouter();
   const toast = useToast();
@@ -40,6 +46,7 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
   const [resumes, setResumes] = useState<Resume[]>([]);
   const [jds, setJds] = useState<JD[]>([]);
   const [rows, setRows] = useState<TaskStateRow[]>([]);
+  const listHeading = useRef<HTMLHeadingElement>(null);
   const [resumeId, setResumeId] = useState("");
   const [jdId, setJdId] = useState("");
   const [creating, setCreating] = useState(false);
@@ -70,6 +77,15 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  useLayoutEffect(() => {
+    if (loading || loadError) return;
+    const fragment = window.location.hash.slice(1);
+    const rowId = returnToMatch;
+    returnToMatch = null;
+    const anchor = fragment.startsWith("match-task-") ? fragment : rowId ? `match-task-${rowId}` : null;
+    if (anchor) (document.getElementById(anchor) ?? listHeading.current)?.focus();
+  }, [loading, loadError]);
 
   const resumeName = useMemo(() => {
     const map = new Map(resumes.map((resume) => [resume.meta.id, resume.name]));
@@ -129,6 +145,7 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
     setCreating(true);
     try {
       const row = await createMatchTaskRow(gateway, resume, jd);
+      returnToMatch = row.id;
       router.push(`/app/match/${row.id}`);
     } catch (error) {
       toast({
@@ -176,182 +193,112 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-10">
-      <p className="jd-eyebrow">Match</p>
-      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-4">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">匹配工作区</h1>
-      </div>
-      <p className="mt-2 max-w-2xl text-sm text-ink-soft">
-        选一份母版简历和一个 JD，生成匹配报告与定向改写建议；所有建议经你逐条审核后才落入新变体，母版永不被修改。
-      </p>
+    <div className="jd-collection jd-workflow">
+      <CollectionHeader title="匹配工作区" />
 
-      {/* 创建任务 */}
-      <section aria-label="新建匹配任务" className="mt-8 rounded-[var(--radius)] border border-hairline bg-surface p-4">
-        <h2 className="text-sm font-semibold">新建匹配任务</h2>
+      <section aria-label="新建匹配任务" className="jd-workflow-card">
+        <div className="jd-workflow-panel-heading">
+          <div>
+            <h2>新建匹配任务</h2>
+            <p>选择母版和岗位，先查看匹配报告，再决定要采纳哪些改写。</p>
+          </div>
+        </div>
         {resumes.length === 0 || jds.length === 0 ? (
-          <p className="mt-2 text-sm text-ink-soft">
-            需要至少一份母版简历和一个 JD。
+          <div className="jd-workflow-actions">
             {resumes.length === 0 ? (
-              <Link href="/app/resumes/new" className="ml-1 underline underline-offset-2">
-                先创建简历
+              <Link href="/app/resumes/new" className="jd-btn jd-btn--secondary jd-collection-action">
+                <WorkIcon name="document" />先创建简历
               </Link>
             ) : null}
             {jds.length === 0 ? (
-              <Link href="/app/jds/new" className="ml-1 underline underline-offset-2">
-                先导入 JD
+              <Link href="/app/jds/new" className="jd-btn jd-btn--secondary jd-collection-action">
+                <WorkIcon name="job" />先导入 JD
               </Link>
             ) : null}
-          </p>
+          </div>
         ) : (
-          <div className="mt-3 flex flex-wrap items-end gap-3">
+          <form className="jd-workflow-start" onSubmit={event => {
+            event.preventDefault();
+            void create();
+          }}>
             <Field label="母版简历">
-              {(props) => (
-                <select
-                  {...props}
-                  className={`${inputClassName} w-56`}
-                  value={resumeId}
-                  onChange={(event) => setResumeId(event.target.value)}
-                >
+              {props => (
+                <select {...props} className={inputClassName} value={resumeId}
+                  onChange={event => setResumeId(event.target.value)}>
                   <option value="">选择简历…</option>
-                  {resumes.map((resume) => (
-                    <option key={resume.meta.id} value={resume.meta.id}>
-                      {resume.name}
-                    </option>
-                  ))}
+                  {resumes.map(resume => <option key={resume.meta.id} value={resume.meta.id}>{resume.name}</option>)}
                 </select>
               )}
             </Field>
             <Field label="目标 JD">
-              {(props) => (
-                <select
-                  {...props}
-                  className={`${inputClassName} w-64`}
-                  value={jdId}
-                  onChange={(event) => setJdId(event.target.value)}
-                >
+              {props => (
+                <select {...props} className={inputClassName} value={jdId}
+                  onChange={event => setJdId(event.target.value)}>
                   <option value="">选择 JD…</option>
-                  {jds.map((jd) => (
-                    <option key={jd.meta.id} value={jd.meta.id}>
-                      {jd.title} @ {jd.company}
-                    </option>
-                  ))}
+                  {jds.map(jd => <option key={jd.meta.id} value={jd.meta.id}>{jd.title} @ {jd.company}</option>)}
                 </select>
               )}
             </Field>
-            <button
-              type="button"
-              className="jd-btn jd-btn--primary"
-              disabled={!canCreate}
-              data-loading={creating || undefined}
-              onClick={() => void create()}
-            >
-              创建并进入工作区
+            <button type="submit" className="jd-btn jd-btn--primary jd-collection-action" disabled={!canCreate}
+              data-loading={creating || undefined}>
+              <WorkIcon name="plus" />创建并进入工作区
             </button>
-          </div>
+          </form>
         )}
       </section>
 
-      {/* 任务列表 */}
-      <section aria-label="匹配任务列表" className="mt-8">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold">匹配任务</h2>
+      <section aria-label="匹配任务列表" className="jd-workflow-section">
+        <div className="jd-workflow-panel-heading">
+          <div>
+            <h2 tabIndex={-1} ref={listHeading}>匹配任务</h2>
+            <p>共 {rows.length} 项</p>
+          </div>
           {expiredRows.length > 0 ? (
-            <button
-              type="button"
-              className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
-              onClick={() => setPurgeConfirm(true)}
-            >
-              清理过期任务（{expiredRows.length}）
-            </button>
+            <WorkMenu label="匹配任务操作" icon="settings">
+              <button type="button" onClick={() => setPurgeConfirm(true)}>
+                <WorkIcon name="archive" />清理过期任务（{expiredRows.length}）
+              </button>
+            </WorkMenu>
           ) : null}
         </div>
         {rows.length === 0 ? (
-          <div className="mt-4 rounded-[var(--radius)] border border-dashed border-hairline px-6 py-10 text-center">
-            <p className="font-display text-lg font-semibold">还没有匹配任务</p>
-            <p className="mt-2 text-sm text-ink-soft">创建任务后，可随时回到这里继续；刷新或重开浏览器不会丢失进度。</p>
-          </div>
+          <CollectionEmpty icon="match" title="还没有匹配任务" detail="开始一个匹配任务后，可在这里继续审核或打开结果。" />
         ) : (
-          <ul className="mt-4 space-y-3">
+          <ul className="jd-record-list" aria-label="匹配任务">
             {parsedRows.map(({ row, task, corrupted }) => {
               const expired = isMatchTaskRowExpired(row);
-              if (corrupted || !task) {
-                return (
-                  <li
-                    key={row.id}
-                    className="rounded-[var(--radius)] border border-[var(--danger)] bg-surface p-4"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-medium text-ink-soft">（无法识别的任务记录）</span>
-                          <span className="jd-m1-badge" data-stage="unknown">
-                            数据损坏
-                          </span>
-                        </div>
-                        <p className="mt-1 text-xs text-ink-soft">
-                          本地记录不符合当前数据结构，无法安全打开；原始数据未被修改。
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 gap-1.5">
-                        <button
-                          type="button"
-                          className="jd-btn jd-btn--secondary px-2 py-1 text-xs text-[var(--danger)]"
-                          onClick={() => setDeleteTarget(row)}
-                        >
-                          删除
-                        </button>
-                      </div>
-                    </div>
-                  </li>
-                );
-              }
+              const label = task ? `${resumeName(task.resumeId)} × ${jdLabel(task.jdId)}` : "无法识别的任务记录";
+              const updated = new Date(row.updatedAt);
               return (
-                <li
-                  key={row.id}
-                  className="rounded-[var(--radius)] border border-hairline bg-surface p-4"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Link
-                          href={`/app/match/${row.id}`}
-                          className="truncate font-medium hover:underline"
-                        >
-                          {resumeName(task.resumeId)} × {jdLabel(task.jdId)}
-                        </Link>
-                        <span className="jd-m1-badge" data-stage={task.stage}>
-                          {MATCH_STAGE_LABEL[task.stage]}
-                        </span>
-                        {expired ? (
-                          <span className="jd-m1-badge" data-stage="unknown">
-                            已过期
-                          </span>
-                        ) : null}
-                      </div>
-                      <p className="mt-1 text-xs text-ink-soft">
-                        {task.proposals.length > 0 ? `${task.proposals.length} 条建议 · ` : ""}
-                        更新于 {new Date(row.updatedAt).toLocaleString("zh-CN")}
-                        {expired
-                          ? ` · 已于 ${new Date(row.expiresAt as string).toLocaleString("zh-CN")} 过期`
-                          : ""}
-                      </p>
+                <li key={row.id} className="jd-record">
+                  {corrupted || !task ? (
+                    <div className="jd-workflow-recovery-row">
+                      <span className="jd-record-icon"><WorkIcon name="match" /></span>
+                      <div><span className="jd-record-title">{label}</span><span className="jd-record-subtitle">该本地记录无法打开，可移除任务记录。</span></div>
+                      <span className="jd-collection-tag" data-stage="unknown">数据损坏</span>
                     </div>
-                    <div className="flex shrink-0 gap-1.5">
-                      <Link
-                        href={`/app/match/${row.id}`}
-                        className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
-                      >
-                        {task.stage === "completed" ? "查看" : "继续"}
-                      </Link>
-                      <button
-                        type="button"
-                        className="jd-btn jd-btn--secondary px-2 py-1 text-xs text-[var(--danger)]"
-                        onClick={() => setDeleteTarget(row)}
-                      >
-                        删除
-                      </button>
-                    </div>
-                  </div>
+                  ) : (
+                    <Link href={`/app/match/${row.id}`} className="jd-record-link" aria-label={label}
+                      id={`match-task-${row.id}`} onNavigate={() => { returnToMatch = row.id; }}>
+                      <span className="jd-record-icon"><WorkIcon name="match" /></span>
+                      <span>
+                        <span className="jd-record-title">{jdLabel(task.jdId)}</span>
+                        <span className="jd-record-subtitle">{resumeName(task.resumeId)}</span>
+                      </span>
+                      <span className="jd-record-tags">
+                        <span className="jd-collection-tag" data-stage={task.stage}>{MATCH_STAGE_LABEL[task.stage]}</span>
+                        {expired ? <span className="jd-collection-tag">已过期</span> : null}
+                        {task.proposals.length > 0 ? <span className="jd-collection-tag">{task.proposals.length} 条建议</span> : null}
+                      </span>
+                      <time dateTime={row.updatedAt} title={`更新于 ${updated.toLocaleString("zh-CN")}`}>{updated.toLocaleDateString("zh-CN")}</time>
+                      <span className="jd-record-arrow"><WorkIcon name="right" /></span>
+                    </Link>
+                  )}
+                  <WorkMenu label={`任务操作：${label}`}>
+                    <button type="button" className="jd-collection-menu-danger" onClick={() => setDeleteTarget(row)}>
+                      <WorkIcon name="trash" />删除
+                    </button>
+                  </WorkMenu>
                 </li>
               );
             })}

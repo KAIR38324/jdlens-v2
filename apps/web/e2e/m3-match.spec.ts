@@ -313,10 +313,11 @@ test.describe("F09 匹配工作区", () => {
     await expect(page.getByLabel("匹配得分")).toHaveText("82", { timeout: 20000 });
 
     await page.goto("/app/match");
-    await expect(page.getByText("E2E 合成母版 × 后端工程师 @ 合成招聘公司")).toBeVisible();
+    await expect(page.getByRole("link", { name: "E2E 合成母版 × 后端工程师 @ 合成招聘公司" })).toBeVisible();
     await expect(page.getByText("生成报告").first()).toBeVisible();
 
-    await page.getByRole("button", { name: "删除" }).click();
+    await page.getByRole("button", { name: "任务操作：E2E 合成母版 × 后端工程师 @ 合成招聘公司" }).click();
+    await page.getByRole("button", { name: "删除", exact: true }).click();
     await page.getByRole("button", { name: "确认删除" }).click();
     await expect(page.getByText("已删除匹配任务记录")).toBeVisible();
     await expect(page.getByText("还没有匹配任务")).toBeVisible();
