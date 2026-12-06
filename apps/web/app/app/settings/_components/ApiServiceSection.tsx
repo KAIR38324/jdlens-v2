@@ -123,8 +123,8 @@ export function ApiServiceSection() {
         : current.baseUrl;
 
   return (
-    <section aria-label="API 服务" className="mt-8 rounded-[var(--radius)] border border-hairline bg-surface p-4">
-      <h2 className="text-lg font-medium">API 服务</h2>
+    <section aria-label="API 服务" className="jd-entry-panel">
+      <h2>API 服务</h2>
       <dl className="mt-3 space-y-1 text-sm">
         <div>
           <dt className="inline text-ink-soft">当前地址：</dt>

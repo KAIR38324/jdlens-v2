@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const stubs = vi.hoisted(() => ({
   fail: false,
+  empty: false,
   backup: Promise.resolve<unknown>(null),
   drafts: Promise.resolve({ items: [] }),
 }));
@@ -11,7 +12,7 @@ const stubs = vi.hoisted(() => ({
 vi.mock("../app/_lib/runtime", () => ({ getBusinessGateway: () => ({
   list: async (collection: string) => {
     if (stubs.fail) throw new Error("unavailable");
-    return collection === "resumes" ? [{ name: "Synthetic resume", status: "active", meta: { id: "synthetic", archivedAt: null, updatedAt: "2026-10-01T00:00:00Z" } }] : [];
+    return collection === "resumes" && !stubs.empty ? [{ name: "Synthetic resume", status: "active", meta: { id: "synthetic", archivedAt: null, updatedAt: "2026-10-01T00:00:00Z" } }] : [];
   },
   getMeta: () => stubs.backup,
 }) }));
@@ -19,10 +20,27 @@ vi.mock("../app/resumes/new/_lib/draft-storage", () => ({ loadResumableDrafts: (
 
 import { OverviewPanel } from "../app/_components/OverviewPanel";
 
-beforeEach(() => { stubs.fail = false; stubs.backup = Promise.resolve(null); stubs.drafts = Promise.resolve({ items: [] }); });
+beforeEach(() => { stubs.fail = false; stubs.empty = false; stubs.backup = Promise.resolve(null); stubs.drafts = Promise.resolve({ items: [] }); });
 afterEach(cleanup);
 
 describe("overview loading truthfulness", () => {
+  it("offers one primary first-resume action for an empty library", async () => {
+    stubs.empty = true;
+    render(<OverviewPanel />);
+    const action = await screen.findByRole("link", { name: "新建母版简历" });
+    expect(action.getAttribute("href")).toBe("/app/resumes/new");
+    expect(screen.getAllByRole("link", { name: "新建母版简历" })).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "JD 库" }).getAttribute("href")).toBe("/app/jds");
+  });
+
+  it("puts the unfinished wizard before the recent resume and preserves its edit route", async () => {
+    stubs.drafts = Promise.resolve({ items: [{ draft: { taskId: "draft-1", currentStep: 2, updatedAt: "2026-10-01T00:00:00Z" }, rowUpdatedAt: "stamp" }] } as never);
+    render(<OverviewPanel />);
+    const wizard = await screen.findByRole("link", { name: "继续向导" });
+    const recent = screen.getByRole("link", { name: "继续编辑" });
+    expect(wizard.compareDocumentPosition(recent) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(recent.getAttribute("href")).toBe("/app/resumes/synthetic/edit");
+  });
   it("waits for both summary and continuation before revealing the final layout", async () => {
     let resolveDrafts!: (value: { items: [] }) => void;
     stubs.drafts = new Promise((resolve) => { resolveDrafts = resolve; });

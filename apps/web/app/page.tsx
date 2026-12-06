@@ -3,6 +3,7 @@ import Link from "next/link";
 import { buildRenderModel } from "./app/_lib/render/model";
 import { TEMPLATES } from "./app/_lib/templates";
 import { ContinuePanel } from "./_components/ContinuePanel";
+import { BrandMark } from "./_components/BrandMark";
 import { HomeResumeShowcase } from "./_components/HomeResumeShowcase";
 import { SAMPLE_PRESENTATION, sampleResumeContent } from "./_lib/sample-resume";
 import "./homepage.css";
@@ -49,7 +50,7 @@ export default function LandingPage() {
       </noscript>
       <header className="home-header">
         <nav aria-label="主导航" className="home-width home-nav">
-          <Link href="/" className="home-brand">JDLens<span>求职工作台</span></Link>
+          <Link href="/" className="home-brand"><BrandMark /><b>JDLens</b><span className="home-brand-subtitle">求职工作台</span></Link>
           <div className="home-nav-links">
             <a href="#templates" className="home-nav-detail">模板</a>
             <a href="#flow" className="home-nav-detail">四步闭环</a>
@@ -158,7 +159,7 @@ export default function LandingPage() {
       </main>
 
       <footer className="home-footer">
-        <div className="home-width"><p><span className="home-footer-brand">JDLens</span> · 版本 2.0.0-alpha.2 · Windows 预览候选 · MIT 开源许可</p><nav aria-label="页脚导航"><Link href="/privacy">隐私</Link><Link href="/docs">文档</Link><Link href="/app">进入工作台</Link></nav></div>
+        <div className="home-width"><p><span className="home-footer-brand"><BrandMark />JDLens</span> · 版本 2.0.0-alpha.2 · Windows 预览候选 · MIT 开源许可</p><nav aria-label="页脚导航"><Link href="/privacy">隐私</Link><Link href="/docs">文档</Link><Link href="/app">进入工作台</Link></nav></div>
       </footer>
     </div>
   );

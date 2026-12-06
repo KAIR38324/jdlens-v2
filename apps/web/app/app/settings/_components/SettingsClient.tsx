@@ -21,6 +21,9 @@ import { PROVIDER_PRESETS, getPreset, type ProviderPreset } from "../_lib/provid
 import { ApiServiceSection } from "./ApiServiceSection";
 import { isDesktopMode, desktopBridgeIsReady } from "../../_lib/desktop-bridge";
 import { ProviderConfigDialog, TestOutcomeView } from "./ProviderConfigDialog";
+import { CollectionHeader } from "../../_components/CollectionChrome";
+import { WorkIcon } from "../../_components/WorkIcon";
+import { WorkMenu } from "../../_components/WorkMenu";
 
 function formatTime(iso: string): string {
   return new Date(iso).toLocaleString("zh-CN");
@@ -49,6 +52,7 @@ export function SettingsClient() {
   const [outcomes, setOutcomes] = useState<Record<string, ConnectionTestOutcome>>({});
   const [testingId, setTestingId] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const listHeading = useRef<HTMLHeadingElement>(null);
 
   const reload = useCallback(async () => {
     setConfigs(await getSecretsGateway().listMasked());
@@ -105,43 +109,25 @@ export function SettingsClient() {
   );
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
-      <p className="jd-eyebrow">AI Settings</p>
-      <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">AI 状态与设置</h1>
-      <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-soft">
-        配置你自己的 API Key（BYO Key）。Key 只保存在本机密钥库，以掩码显示，不会进入
-        备份、日志、错误详情或剪贴板；后端每次请求临时取用，用完即释放。未配置 AI 时，
-        简历、JD、投递等全部非 AI 功能不受影响。
-      </p>
-
-      {desktop ? (
-        <section aria-label="API 服务" className="mt-8 rounded-[var(--radius)] border border-hairline bg-surface p-4">
-          <h2 className="text-lg font-medium">内置 API 服务</h2>
-          <p className="mt-2 text-sm text-ink-soft">
-            桌面版使用随应用启动的本机服务，API 地址固定为当前应用来源。原有网页覆盖地址不会生效。
-            {bridgeReady
-              ? " 新保存的 Key 经 Windows 系统保护后存入独立秘密库；业务简历数据未加密。"
-              : " 本机 Key 保护未就绪，无法保存新 Key；请重启应用。本地手工功能仍可使用。"}
-          </p>
-        </section>
-      ) : <ApiServiceSection />}
-
-      <div className="mt-6 flex items-center gap-3">
+    <div className="jd-collection jd-entry jd-settings">
+      <CollectionHeader title="AI 状态与设置" detail="管理本机 AI 配置。未配置时，手工功能仍可使用。">
         <button
           type="button"
-          className="jd-btn jd-btn--primary"
+          className="jd-btn jd-btn--primary jd-collection-action"
           onClick={() => setPickerOpen(true)}
         >
-          新增配置
+          <WorkIcon name="plus" />新增配置
         </button>
-      </div>
+      </CollectionHeader>
+      <section aria-labelledby="jd-settings-config-heading">
+      <div className="jd-entry-heading"><div><h2 id="jd-settings-config-heading" ref={listHeading} tabIndex={-1}>AI 配置</h2></div></div>
 
       {configs === null ? (
-        <p className="mt-8 text-sm text-ink-soft" role="status">
+        <p className="mt-4 text-sm text-ink-soft" role="status">
           正在读取本机配置…
         </p>
       ) : configs.length === 0 ? (
-        <div className="jd-alert mt-8" data-tone="info" role="status">
+        <div className="jd-alert mt-4" data-tone="info" role="status">
           <span className="jd-alert__label">未配置 AI</span>
           <p className="mt-1 text-sm">
             本设备还没有任何 AI 配置。点击「新增配置」选择厂商并输入 Key 即可启用 AI
@@ -149,59 +135,33 @@ export function SettingsClient() {
           </p>
         </div>
       ) : (
-        <ul aria-label="AI 配置列表" className="mt-8 space-y-4">
+        <ul aria-label="AI 配置列表" className="jd-settings-list">
           {configs.map((config) => (
-            <li key={config.id} className="rounded-[var(--radius)] border border-hairline bg-surface p-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="font-medium">
-                  {config.displayName}
-                  <span className="ml-2 text-xs text-ink-soft">
-                    {getPreset(config.providerId)?.label ?? config.providerId}
-                  </span>
-                  {config.isDefault ? (
-                    <span className="jd-m1-badge ml-2" data-tone="success">
-                      默认
-                    </span>
-                  ) : null}
-                </p>
-                <div className="flex gap-2">
-                  {!config.isDefault ? (
-                    <button
-                      type="button"
-                      className="jd-btn jd-btn--secondary"
-                      onClick={() => void setDefault(config)}
-                    >
-                      设为默认
-                    </button>
-                  ) : null}
+            <li key={config.id} className="jd-settings-card">
+              <div className="jd-settings-card__header">
+                <div className="jd-settings-card__title">
+                  <p>{config.displayName}{config.isDefault ? <span className="jd-m1-badge ml-2" data-tone="success">默认</span> : null}</p>
+                  <p className="jd-settings-card__kind">{getPreset(config.providerId)?.label ?? config.providerId}</p>
+                </div>
+                <div className="jd-entry-actions">
                   <button
                     type="button"
-                    className="jd-btn jd-btn--secondary"
-                    onClick={() => void testConfig(config)}
-                    disabled={testingId !== null}
-                    data-loading={testingId === config.id || undefined}
-                  >
-                    连接测试
-                  </button>
-                  <button
-                    type="button"
-                    className="jd-btn jd-btn--secondary"
+                    className="jd-work-button"
                     onClick={() =>
                       setEditor({ preset: getPreset(config.providerId) ?? PROVIDER_PRESETS[4]!, config })
                     }
                   >
-                    编辑
+                    <WorkIcon name="edit" />编辑
                   </button>
-                  <button
-                    type="button"
-                    className="jd-btn jd-btn--secondary"
-                    onClick={() => setDeleteTarget(config)}
-                  >
-                    删除
-                  </button>
+                  <WorkMenu label={`配置操作：${config.displayName}`}>
+                    <button type="button" onClick={() => void testConfig(config)} disabled={testingId !== null}
+                      data-loading={testingId === config.id || undefined}><WorkIcon name="settings" />连接测试</button>
+                    {!config.isDefault ? <button type="button" onClick={() => void setDefault(config)}><WorkIcon name="proof" />设为默认</button> : null}
+                    <button type="button" className="jd-collection-menu-danger" onClick={() => setDeleteTarget(config)}><WorkIcon name="trash" />删除</button>
+                  </WorkMenu>
                 </div>
               </div>
-              <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+              <dl className="jd-settings-facts">
                 <div>
                   <dt className="inline text-ink-soft">模型：</dt>
                   <dd className="inline">{config.model}</dd>
@@ -251,6 +211,19 @@ export function SettingsClient() {
           ))}
         </ul>
       )}
+      </section>
+
+      <div className="jd-settings-service">
+        {desktop ? (
+          <section aria-label="API 服务" className="jd-entry-panel">
+            <h2>内置 API 服务</h2>
+            <p>桌面版使用随应用启动的本机服务，API 地址固定为当前应用来源。原有网页覆盖地址不会生效。
+              {bridgeReady ? " 新保存的 Key 经 Windows 系统保护后存入独立秘密库；业务简历数据未加密。" : " 本机 Key 保护未就绪，无法保存新 Key；请重启应用。本地手工功能仍可使用。"}
+            </p>
+          </section>
+        ) : <ApiServiceSection />}
+        <p className="jd-settings-privacy">Key 只保存在本机密钥库，以掩码显示，不进入备份、日志、错误详情或剪贴板；后端每次请求临时取用，用完即释放。</p>
+      </div>
 
       {pickerOpen ? (
         <Dialog open title="选择厂商" onClose={() => setPickerOpen(false)}>
@@ -294,6 +267,7 @@ export function SettingsClient() {
             if (deleted) {
               toast({ message: "配置已删除", tone: "success" });
               await reload();
+              requestAnimationFrame(() => listHeading.current?.focus({ preventScroll: true }));
             }
           }}
         />

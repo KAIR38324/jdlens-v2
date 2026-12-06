@@ -18,6 +18,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+.jd-brand-mark { display: block; width: 26px; height: 26px; flex: none; color: #bc3f24; }
+[data-theme="dark"] .jd-brand-mark { color: #edeae2; }
+
 /* 跳转主内容链接：仅键盘焦点时可见 */
 .jd-skip-link {
   position: absolute;

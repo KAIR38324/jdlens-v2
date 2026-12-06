@@ -3,7 +3,7 @@
  * F01 tests: returning-user "continue" panel (explicit click only, never
  * auto-redirect) and the no-JavaScript SSR smoke for the landing page.
  */
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Resume, WizardDraft } from "@jdlens/contract-client/generated";
@@ -123,8 +123,25 @@ describe("首次使用与返回用户（F01）", () => {
     const draft = seedDraft();
     render(<ContinuePanel />);
     fireEvent.click(await screen.findByRole("button", { name: "丢弃草稿" }));
+    const dialog = await screen.findByRole("dialog", { name: "丢弃向导草稿" });
+    expect(stubs.taskStates.has(draft.taskId)).toBe(true);
+    fireEvent.click(within(dialog).getByRole("button", { name: "确认丢弃" }));
     await waitFor(() => expect(stubs.taskStates.has(draft.taskId)).toBe(false));
     await waitFor(() => expect(screen.queryByText(/未完成的母版向导/)).toBeNull());
+  });
+
+  it("取消或另一窗口更新草稿时保留原草稿", async () => {
+    const draft = seedDraft();
+    render(<ContinuePanel />);
+    fireEvent.click(await screen.findByRole("button", { name: "丢弃草稿" }));
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "取消" }));
+    expect(stubs.taskStates.has(draft.taskId)).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "丢弃草稿" }));
+    stubs.taskStates.set(draft.taskId, { ...stubs.taskStates.get(draft.taskId), updatedAt: "2026-08-02T00:00:00.000Z" });
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "确认丢弃" }));
+    expect(await screen.findByRole("alert")).toHaveProperty("textContent", expect.stringContaining("其他页面更新"));
+    expect(stubs.taskStates.has(draft.taskId)).toBe(true);
+    expect(screen.getByRole("button", { name: "丢弃草稿" })).toBeTruthy();
   });
 });
 

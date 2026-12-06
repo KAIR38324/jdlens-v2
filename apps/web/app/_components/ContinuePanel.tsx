@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Resume } from "@jdlens/contract-client/generated";
 import { TaskStateConflictError } from "@jdlens/local-data";
 import { getBusinessGateway } from "../app/_lib/runtime";
+import { WorkIcon } from "../app/_components/WorkIcon";
+import { WorkMenu } from "../app/_components/WorkMenu";
+import { ConfirmDialog } from "../app/_components/ConfirmDialog";
 import {
   discardDraft,
   loadResumableDrafts,
@@ -17,11 +20,15 @@ import {
  * ever happens after an explicit click. Renders nothing for first-time
  * visitors (no drafts, no resumes).
  */
-export function ContinuePanel({ onSettled, retryToken = 0 }: { onSettled?: (successful: boolean) => void; retryToken?: number }) {
+export function ContinuePanel({ onSettled, retryToken = 0, variant = "landing" }: { onSettled?: (successful: boolean) => void; retryToken?: number; variant?: "landing" | "overview" }) {
   const [state, setState] = useState<{
     drafts: ResumableDraft[];
     recent: Resume | null;
   } | null>(null);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [discardBusy, setDiscardBusy] = useState(false);
+  const [discardError, setDiscardError] = useState<string | null>(null);
+  const overviewHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -43,9 +50,85 @@ export function ContinuePanel({ onSettled, retryToken = 0 }: { onSettled?: (succ
     };
   }, [onSettled, retryToken]);
 
-  if (!state || (state.drafts.length === 0 && !state.recent)) return null;
+  if (!state) return null;
 
   const draft = state.drafts[0];
+  const discard = async () => {
+    if (!draft) return;
+    const gateway = getBusinessGateway();
+    setDiscardBusy(true);
+    setDiscardError(null);
+    try {
+      await discardDraft(gateway, draft.draft.taskId, draft.rowUpdatedAt);
+      setState((prev) => prev ? {
+        ...prev,
+        drafts: prev.drafts.filter((d) => d.draft.taskId !== draft.draft.taskId),
+      } : prev);
+      setConfirmDiscard(false);
+      requestAnimationFrame(() => {
+        if (variant === "overview") overviewHeading.current?.focus({ preventScroll: true });
+        else document.querySelector<HTMLAnchorElement>('.home-header a[href="/app"]')?.focus({ preventScroll: true });
+      });
+    } catch (error) {
+      setConfirmDiscard(false);
+      setDiscardError(error instanceof TaskStateConflictError
+        ? "草稿已在其他页面更新，请重新读取后再丢弃。"
+        : "未能丢弃草稿，请重试。");
+    } finally {
+      setDiscardBusy(false);
+    }
+  };
+  const confirmation = <ConfirmDialog open={confirmDiscard} title="丢弃向导草稿"
+    body="将删除这份未完成的向导草稿，已保存的简历不受影响。此操作不可撤销。"
+    confirmLabel="确认丢弃" destructive busy={discardBusy}
+    onConfirm={() => void discard()} onCancel={() => { if (!discardBusy) setConfirmDiscard(false); }} />;
+
+  if (variant === "overview") {
+    return (
+      <section aria-label="继续上次任务" className="jd-overview-next">
+        <div className="jd-entry-heading"><div><h2 ref={overviewHeading} tabIndex={-1}>下一步</h2></div></div>
+        {draft ? (
+          <article className="jd-overview-action">
+            <span className="jd-entry-icon"><WorkIcon name="document" /></span>
+            <div className="jd-overview-action__body">
+              <h3>继续母版向导</h3>
+              <p>第 {Math.min(draft.draft.currentStep + 1, 7)} / 7 步 · 更新于 {new Date(draft.draft.updatedAt).toLocaleString("zh-CN")}</p>
+              <div className="jd-entry-actions">
+                <Link href="/app/resumes/new" className="jd-btn jd-btn--primary jd-collection-action">继续向导 <WorkIcon name="right" /></Link>
+                <WorkMenu label="向导草稿操作"><button type="button" className="jd-collection-menu-danger" onClick={() => setConfirmDiscard(true)}><WorkIcon name="trash" />丢弃草稿</button></WorkMenu>
+              </div>
+            </div>
+          </article>
+        ) : null}
+        {state.recent ? (
+          <article className="jd-overview-action">
+            <span className="jd-entry-icon"><WorkIcon name="edit" /></span>
+            <div className="jd-overview-action__body">
+              <h3>最近的简历：{state.recent.name}</h3>
+              <p>更新于 {new Date(state.recent.meta.updatedAt).toLocaleString("zh-CN")}</p>
+              <div className="jd-entry-actions">
+                <Link href={`/app/resumes/${state.recent.meta.id}/edit`} className={`jd-btn ${draft ? "jd-btn--secondary" : "jd-btn--primary"} jd-collection-action`}>继续编辑 <WorkIcon name="right" /></Link>
+              </div>
+            </div>
+          </article>
+        ) : null}
+        {!draft && !state.recent ? (
+          <article className="jd-overview-action">
+            <span className="jd-entry-icon"><WorkIcon name="document" /></span>
+            <div className="jd-overview-action__body">
+              <h3>创建第一份母版简历</h3>
+              <p>把真实经历整理成母版，后续可针对岗位创建版本。</p>
+              <div className="jd-entry-actions"><Link href="/app/resumes/new" className="jd-btn jd-btn--primary jd-collection-action">新建母版简历 <WorkIcon name="right" /></Link></div>
+            </div>
+          </article>
+        ) : null}
+        {discardError ? <p className="jd-alert mt-3" data-tone="danger" role="alert">{discardError}</p> : null}
+        {confirmation}
+      </section>
+    );
+  }
+
+  if (!draft && !state.recent) return null;
 
   return (
     <section
@@ -68,25 +151,7 @@ export function ContinuePanel({ onSettled, retryToken = 0 }: { onSettled?: (succ
               <button
                 type="button"
                 className="jd-btn jd-btn--secondary px-3 py-1.5 text-xs"
-                onClick={() => {
-                  const gateway = getBusinessGateway();
-                  // CAS discard paired with the load-time stamp (F-R3-B02):
-                  // if another tab moved the row, keep it and drop the card.
-                  void discardDraft(gateway, draft.draft.taskId, draft.rowUpdatedAt)
-                    .catch((error: unknown) => {
-                      if (!(error instanceof TaskStateConflictError)) throw error;
-                    })
-                    .then(() =>
-                      setState((prev) =>
-                        prev
-                          ? {
-                              ...prev,
-                              drafts: prev.drafts.filter((d) => d.draft.taskId !== draft.draft.taskId),
-                            }
-                          : prev,
-                      ),
-                    );
-                }}
+                onClick={() => setConfirmDiscard(true)}
               >
                 丢弃草稿
               </button>
@@ -108,6 +173,8 @@ export function ContinuePanel({ onSettled, retryToken = 0 }: { onSettled?: (succ
           </div>
         ) : null}
       </div>
+      {discardError ? <p className="jd-alert mt-3" data-tone="danger" role="alert">{discardError}</p> : null}
+      {confirmation}
     </section>
   );
 }

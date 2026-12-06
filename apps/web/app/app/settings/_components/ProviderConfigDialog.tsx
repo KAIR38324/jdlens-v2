@@ -170,10 +170,11 @@ export function ProviderConfigDialog({
   return (
     <Dialog
       open
-      title={`${current ? "编辑" : "新建"}配置 · ${preset.label}`}
+      title={current ? "编辑配置" : "新建配置"}
       onClose={onClose}
       footer={
         <>
+          <button type="button" className="jd-btn jd-btn--secondary" onClick={onClose} disabled={busy !== null}>取消</button>
           {busy === "test" ? (
             <button
               type="button"
@@ -190,7 +191,7 @@ export function ProviderConfigDialog({
             disabled={busy !== null}
             data-loading={busy === "test" || undefined}
           >
-            连接测试
+            保存并测试连接
           </button>
           <button
             type="button"
@@ -204,7 +205,8 @@ export function ProviderConfigDialog({
         </>
       }
     >
-      <div className="space-y-4">
+      <div className="jd-provider-dialog space-y-4">
+        <p className="text-xs text-ink-soft">厂商：{preset.label}</p>
         {preset.keyHelpUrl ? (
           <p className="text-xs text-ink-soft">
             在{" "}

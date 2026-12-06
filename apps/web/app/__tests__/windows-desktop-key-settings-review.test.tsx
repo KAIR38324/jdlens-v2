@@ -67,6 +67,7 @@ describe("independent settings recovery using the real secrets gateway", () => {
     await db.providerConfigs.update("broken", { keyProtection: 777 });
     page();
     expect((await screen.findByRole("alert")).textContent).toContain("SECRET_DECRYPT_FAILED");
+    fireEvent.click(screen.getByRole("button", { name: "配置操作：Recovery config" }));
     fireEvent.click(screen.getByRole("button", { name: "连接测试" }));
     await waitFor(() => expect(screen.getAllByRole("alert").length).toBe(2));
     expect(state.fetch).not.toHaveBeenCalled();
@@ -77,6 +78,7 @@ describe("independent settings recovery using the real secrets gateway", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect((await db.providerConfigs.get("broken"))?.keyProtection).toBe(1);
     expect(JSON.stringify(await db.providerConfigs.toArray())).not.toContain("replacement-synthetic-key");
+    fireEvent.click(screen.getByRole("button", { name: "配置操作：Recovery config" }));
     fireEvent.click(screen.getByRole("button", { name: "删除" }));
     fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "确认删除" }));
     await waitFor(async () => expect(await db.providerConfigs.count()).toBe(0));

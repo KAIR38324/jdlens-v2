@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EmptyState } from "../_components/EmptyState";
 import { DesktopExtensionPanel } from './_components/DesktopExtensionPanel';
+import { BrandMark } from "../../_components/BrandMark";
 
 const links = [
   { href: "/docs", label: "使用与自托管文档" },
@@ -34,7 +35,7 @@ export default function HelpPage() {
           </li>
         ))}
         <li className="flex items-baseline justify-between py-4 text-ink-soft">
-          <span>当前版本</span>
+          <span className="jd-help-brand"><BrandMark />JDLens · 当前版本</span>
           <span className="font-mono text-xs">2.0.0-alpha.2 · MIT 开源</span>
         </li>
       </ul>

@@ -176,6 +176,22 @@ beforeEach(() => stubs.reset());
 afterEach(() => cleanup());
 
 describe("F12 AI 设置页", () => {
+  it("配置菜单 Escape 返回触发按钮，删除后焦点回配置标题", async () => {
+    seedConfig({ isDefault: true });
+    renderPage();
+    const trigger = await screen.findByRole("button", { name: "配置操作：Kimi 配置" });
+    trigger.focus();
+    fireEvent.click(trigger);
+    fireEvent.keyDown(trigger, { key: "Escape" });
+    expect(document.activeElement).toBe(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole("button", { name: "删除" }));
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "确认删除" }));
+    await screen.findByText("未配置 AI");
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("heading", { name: "AI 配置" })));
+  });
+
   it("a successfully saved replacement Key is cleared from the edit dialog even when its connection test fails", async () => {
     const original = seedConfig();
     renderPage();
@@ -183,7 +199,7 @@ describe("F12 AI 设置页", () => {
     const dialog = await screen.findByRole("dialog");
     const input = within(dialog).getByLabelText(/API Key/) as HTMLInputElement;
     fireEvent.change(input, { target: { value: "replacement-synthetic-9876" } });
-    fireEvent.click(within(dialog).getByRole("button", { name: "连接测试" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "保存并测试连接" }));
     await waitFor(() => expect(stubs.configs.get(original.id)?.apiKey).toBe("replacement-synthetic-9876"));
     expect(input.value).toBe("");
     expect(document.body.innerHTML).not.toContain("replacement-synthetic-9876");
@@ -220,7 +236,8 @@ describe("F12 AI 设置页", () => {
     seedConfig({ isDefault: true });
     stubs.testError = Object.assign(new Error(FULL_KEY), { name: "SecretProtectionError", code: "SECRET_DECRYPT_FAILED" });
     renderPage();
-    fireEvent.click(await screen.findByRole("button", { name: "连接测试" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^配置操作：/ }));
+    fireEvent.click(screen.getByRole("button", { name: "连接测试" }));
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("SECRET_DECRYPT_FAILED");
     expect(alert.textContent).toContain("重新输入");
@@ -316,6 +333,7 @@ describe("F12 AI 设置页", () => {
     });
     renderPage();
     const card = (await screen.findByText("DeepSeek 配置")).closest("li")!;
+    fireEvent.click(within(card).getByRole("button", { name: /^配置操作：/ }));
     fireEvent.click(within(card).getByRole("button", { name: "设为默认" }));
 
     await waitFor(() => {
@@ -335,6 +353,7 @@ describe("F12 AI 设置页", () => {
     });
     renderPage();
     const card = (await screen.findByText("Kimi 配置")).closest("li")!;
+    fireEvent.click(within(card).getByRole("button", { name: /^配置操作：/ }));
     fireEvent.click(within(card).getByRole("button", { name: "删除" }));
 
     const dialog = await screen.findByRole("dialog");
@@ -359,7 +378,8 @@ describe("F12 AI 设置页", () => {
     const only = seedConfig({ isDefault: true });
     stubs.activeId = only.id;
     renderPage();
-    fireEvent.click(await screen.findByRole("button", { name: "删除" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^配置操作：/ }));
+    fireEvent.click(screen.getByRole("button", { name: "删除" }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText(/删除后 AI 将进入未配置状态/)).toBeTruthy();
     fireEvent.click(within(dialog).getByRole("button", { name: "确认删除" }));
@@ -375,6 +395,7 @@ describe("F12 AI 设置页", () => {
     seedConfig({ providerId: "qwen", displayName: "Qwen 配置", apiKey: "qwen-key-1234" });
     renderPage();
     const card = (await screen.findByText("Kimi 配置")).closest("li")!;
+    fireEvent.click(within(card).getByRole("button", { name: /^配置操作：/ }));
     fireEvent.click(within(card).getByRole("button", { name: "删除" }));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByLabelText(/不设置默认/));
@@ -405,7 +426,8 @@ describe("F12 AI 设置页", () => {
       promptVersion: "settings-connection-test-v1",
     };
     renderPage();
-    fireEvent.click(await screen.findByRole("button", { name: "连接测试" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^配置操作：/ }));
+    fireEvent.click(screen.getByRole("button", { name: "连接测试" }));
 
     expect(await screen.findByText("连接成功")).toBeTruthy();
     const successAlert = screen.getByText("连接成功").closest(".jd-alert")!;
@@ -449,7 +471,8 @@ describe("F12 AI 设置页", () => {
     seedConfig({ isDefault: true });
     stubs.testError = new ContractError({ code, message: "raw upstream message", retryable });
     renderPage();
-    fireEvent.click(await screen.findByRole("button", { name: "连接测试" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^配置操作：/ }));
+    fireEvent.click(screen.getByRole("button", { name: "连接测试" }));
 
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain(title);
@@ -467,7 +490,8 @@ describe("F12 AI 设置页", () => {
       retryable: false,
     });
     renderPage();
-    fireEvent.click(await screen.findByRole("button", { name: "连接测试" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^配置操作：/ }));
+    fireEvent.click(screen.getByRole("button", { name: "连接测试" }));
 
     expect(await screen.findByText("AI Key 无效")).toBeTruthy();
     expect(document.body.innerHTML).not.toContain(FULL_KEY);
@@ -482,7 +506,7 @@ describe("F12 AI 设置页", () => {
     });
     fireEvent.change(within(dialog).getByLabelText(/模型 ID/), { target: { value: "m" } });
     fireEvent.change(within(dialog).getByLabelText(/API Key/), { target: { value: FULL_KEY } });
-    fireEvent.click(within(dialog).getByRole("button", { name: "连接测试" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "保存并测试连接" }));
 
     expect(
       await within(dialog).findByText(/必须使用 HTTPS（本地开发仅允许|必须使用 HTTPS/),
@@ -514,7 +538,8 @@ describe("F12 AI 设置页", () => {
   it("无 Key 配置发起测试时给出 AI_KEY_MISSING 本地诊断，不发请求", async () => {
     seedConfig({ apiKey: "", isDefault: true });
     renderPage();
-    fireEvent.click(await screen.findByRole("button", { name: "连接测试" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^配置操作：/ }));
+    fireEvent.click(screen.getByRole("button", { name: "连接测试" }));
 
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("未提供 AI Key");

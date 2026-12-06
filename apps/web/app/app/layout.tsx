@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { BrandMark } from "../_components/BrandMark";
 import { AiStatusBadge } from "./_components/AiStatusBadge";
 import { DesktopInboxNotice } from './_components/DesktopInboxNotice';
 import { NavLink } from "./_components/NavLink";
@@ -14,6 +14,7 @@ import homeNavigation from "./home-navigation.module.css";
 import "./workbench-ui.css";
 import "./collection-ui.css";
 import "./workflow-ui.css";
+import "./entry-ui.css";
 
 export const metadata: Metadata = {
   title: "工作台",
@@ -36,7 +37,7 @@ const utilityNav = [
 
 function AppWordmark() {
   return <Link href="/" className="jd-app-wordmark" aria-label="JDLens · 首页">
-    <Image src="/icon.svg" width={26} height={26} alt="" unoptimized />
+    <BrandMark />
     <span>JDLens</span>
   </Link>;
 }

@@ -3,8 +3,9 @@
 .homepage .home-header, .homepage .home-section, .homepage .home-footer { border-color: var(--hairline); border-style: solid; border-width: 0; }
 .homepage .home-header { border-bottom-width: 1px; }
 .homepage .home-nav { display: flex; min-height: 72px; align-items: center; justify-content: space-between; gap: 24px; }
-.homepage .home-brand { display: flex; align-items: baseline; gap: 12px; font-family: var(--font-display); font-size: 24px; font-weight: 600; letter-spacing: -.025em; }
-.homepage .home-brand span { font-family: var(--font-sans); font-size: 12px; font-weight: 400; color: var(--ink-soft); letter-spacing: 0; }
+.homepage .home-brand { display: flex; align-items: center; gap: 9px; font-family: var(--font-display); font-size: 24px; font-weight: 600; letter-spacing: -.025em; }
+.homepage .home-brand b { font-weight: 600; }
+.homepage .home-brand .home-brand-subtitle { margin-inline-start: 3px; font-family: var(--font-sans); font-size: 12px; font-weight: 400; color: var(--ink-soft); letter-spacing: 0; }
 .homepage .home-nav-links { display: flex; align-items: center; gap: 28px; font-size: 14px; }
 .homepage .home-nav-detail { color: var(--ink-soft); }
 .homepage .home-nav-detail:hover { color: var(--ink); }
@@ -89,12 +90,12 @@
 .homepage .home-final-action p { margin-top: 12px; font-size: 14px; color: var(--ink-soft); }
 .homepage .home-footer { border-top-width: 1px; font-size: 12px; color: var(--ink-soft); }
 .homepage .home-footer > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; padding-block: 28px; }
-.homepage .home-footer-brand { font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--ink); }
+.homepage .home-footer-brand { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--ink); vertical-align: middle; }
 .homepage .home-footer nav { display: flex; gap: 24px; }
 .homepage .home-noscript { border-bottom: 1px solid var(--hairline); padding: 12px 24px; text-align: center; font-size: 14px; line-height: 1.8; }
 @media (max-width: 1023px) {
   .homepage .home-hero { gap: 32px; }
-  .homepage .home-brand span { display: none; }
+  .homepage .home-brand .home-brand-subtitle { display: none; }
   .homepage .home-nav-links { gap: 20px; }
   .homepage .home-section-heading { gap: 32px; }
   .homepage .home-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
