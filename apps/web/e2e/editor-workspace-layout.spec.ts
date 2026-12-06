@@ -1135,6 +1135,46 @@ test("splitter clamps both pointer directions and clears cancel, blur and naviga
   await splitter.press("ArrowRight"); await expect(workspace).not.toHaveAttribute("data-resizing");
 });
 
+for (const width of [1440, 390]) {
+  test(`trial footer keyboard actions keep visible focus at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
+    await seed(page, 2);
+    const before = (await rows<Resume>(page, "resumes"))[0]!;
+    await openEditorDesign(page, "模板");
+    const inspector = page.getByRole("complementary", { name: "样式快捷栏" });
+    const template = inspector.getByRole("button", { name: "试穿作品集式简历（陶土配色）", exact: true });
+    const collapse = page.getByRole("button", { name: "收起纸面", exact: true });
+    const activeTab = inspector.getByRole("button", { name: "模板", exact: true });
+    await template.click();
+    await expect(inspector.getByRole("button", { name: "取消试穿", exact: true })).toBeEnabled();
+    if (width === 390) await page.getByRole("button", { name: "展开纸面", exact: true }).click();
+    const cancel = inspector.getByRole("button", { name: "取消试穿", exact: true });
+    await cancel.focus();
+    const scrollBefore = await page.evaluate(() => window.scrollY);
+    await cancel.press("Enter");
+    await expect(width === 390 ? collapse : activeTab).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore);
+    expect((await rows<Resume>(page, "resumes"))[0]).toEqual(before);
+    await page.keyboard.press("Tab");
+    await expect(page.locator(":focus")).toBeVisible();
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false);
+
+    if (width === 390) await collapse.click();
+    await template.click();
+    const apply = inspector.getByRole("button", { name: "应用样式", exact: true });
+    await expect(apply).toBeEnabled();
+    if (width === 390) await page.getByRole("button", { name: "展开纸面", exact: true }).click();
+    await apply.focus();
+    await apply.press("Enter");
+    await expect(width === 390 ? collapse : activeTab).toBeFocused();
+    await expect.poll(async () => (await rows<Resume>(page, "resumes"))[0]!.presentation.templateId).not.toBe(before.presentation.templateId);
+    expect((await rows<Resume>(page, "resumes"))[0]!.content).toEqual(before.content);
+    await page.keyboard.press("Escape");
+    await expect(inspector).toBeHidden();
+    await expect(page.getByRole("button", { name: "排版", exact: true })).toBeFocused();
+  });
+}
+
 test("all template candidates are zero-write; apply, undo, save and reload preserve facts", async ({ page }, info) => {
   await page.setViewportSize({ width: 1920, height: 1080 }); const master = await seed(page);
   const before = (await rows<Resume>(page, "resumes"))[0]!;

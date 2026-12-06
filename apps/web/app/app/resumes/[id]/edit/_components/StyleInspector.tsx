@@ -79,6 +79,7 @@ export function StyleInspector({
   const bodyRef = useRef<HTMLDivElement>(null);
   const tabScroll = useRef({ templates: 0, style: 0 });
   const originalFocus = useRef<HTMLElement | null>(null);
+  const expandedReturnFocus = useRef<HTMLElement | null>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useLayoutEffect(() => {
@@ -86,7 +87,7 @@ export function StyleInspector({
     const panel = panelRef.current;
     return () => {
       const active = document.activeElement;
-      if ((active === document.body || panel?.contains(active)) && originalFocus.current?.isConnected) {
+      if ((active === document.body || panel?.contains(active) || active === expandedReturnFocus.current) && originalFocus.current?.isConnected) {
         originalFocus.current.focus({ preventScroll: true });
       }
     };
@@ -120,6 +121,15 @@ export function StyleInspector({
     if (tab === initialTab) return;
     tabScroll.current[initialTab] = bodyRef.current?.scrollTop ?? 0;
     onTabChange(tab);
+  };
+  const finishTrial = (action: () => void) => {
+    action();
+    const panel = panelRef.current;
+    const expanded = panel?.closest(".rs2-shell")?.querySelector<HTMLButtonElement>(".rs2-mobile-design[aria-expanded='true']");
+    const tab = panel?.querySelector<HTMLButtonElement>(".rs2-design-tabs button[aria-pressed='true']");
+    const target = [expanded, tab].find(button => button && !button.disabled && button.getClientRects().length > 0);
+    expandedReturnFocus.current = target === expanded ? target ?? null : null;
+    target?.focus({ preventScroll: true });
   };
   return <aside ref={panelRef} className="rs2-style-inspector" aria-label="样式快捷栏">
     <header>
@@ -215,7 +225,7 @@ export function StyleInspector({
       {trying && pageDelta !== null ? <p className="rs2-page-delta">{pageDelta === 0 ? "试穿前后页数相同" : `比已应用${pageDelta > 0 ? "多" : "少"} ${Math.abs(pageDelta)} 页`}</p> : null}
       {observedTemplate ? <details className="rs2-design-details"><summary>版式说明</summary><p>{templateMetaLine(observedTemplate)}</p><p>{observedTemplate.fitNote}</p>{templateNotice ? <p>{templateNotice}</p> : null}</details> : null}
       {!canSaveStyle ? <p className="text-xs text-ink-soft" role="status">当前排版设置超出此简历可保存的范围，请减少自定义设置后再应用。</p> : null}
-      <div><button type="button" onClick={onCancel} disabled={!trying}>取消试穿</button><button type="button" className="jd-btn jd-btn--primary" onClick={onApply} disabled={!trying || !observedPageCount || !canSaveStyle}>应用样式</button></div>
+      <div><button type="button" onClick={() => finishTrial(onCancel)} disabled={!trying}>取消试穿</button><button type="button" className="jd-btn jd-btn--primary" onClick={() => finishTrial(onApply)} disabled={!trying || !observedPageCount || !canSaveStyle}>应用样式</button></div>
     </footer>
   </aside>;
 }
