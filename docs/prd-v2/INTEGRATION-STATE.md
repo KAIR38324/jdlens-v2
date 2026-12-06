@@ -242,6 +242,8 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 **只读分享已通过实际工作台到收件端的隔离复验。** 使用主线 `63ed1b0` 的实际编辑与独立预览组件接入本地候选服务。从已保存稿点击「分享此稿」继承已查看的纸型和模板，联系方式按邮箱、电话及单条网址勾选。对照的五页确认稿含隐藏经历并漏掉手工分页，接入统一纸面后为七页且省略隐藏内容。修复发送确认结束时意外关闭分享面板的问题。桌面打开确认窗后从另一标签修改原稿，确认文件与收件文件逐字节一致。Chromium 与 Windows Edge 的三组 A4、Letter 收件稿共 21 页通过独立核对。390 px 收件人可在首屏下载，口令开稿、撤回及长条目阻断均通过。确认前及阻断路径无稿件上传。6 组传输与整仓门禁通过，整仓复用缓存。正式服务的运营方和留存范围已提请产品裁决。 [编辑、确认与收件的完整复验](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-editor-sharing-handoff/2026-12-06/README.md>)
 
+**独立预览已复验跨窗口的稿件更新。** 原构建 `8cd3155` 在另一窗口隐藏个人总结后仍能下载含该总结的三页 Letter。主线 `fdda094` 在检测到已保存稿变化时收起旧校样和导出对话框，载入最新稿保留临时模板、纸型和密度。生成校样途中恢复到同一修订号也会作废旧结果。Chromium 桌面和 390 px 触控模拟、Edge 触控模拟均完成更新、校样和实际下载。四份 A4、Letter 下载共 12 页通过独立文本和几何核对。旧校样链接仍会提示内容变动，重新校验可指向正确字段。整仓 `pnpm run check` 通过，Web 806 项测试，最终生产 Chromium 回归 68 项通过。 [复现与最终证据](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-preview-cross-window-freshness/2026-12-06/README.md>) · [独立 PDF 核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-preview-cross-window-freshness/2026-12-06/verified-pdfs.json>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-preview-cross-window-freshness/2026-12-06/root-check-final.log>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
