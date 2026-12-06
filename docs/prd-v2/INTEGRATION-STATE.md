@@ -44,6 +44,12 @@
 
 **12 月 6 日执行分工。** 用户指定 GPT-6.2 Sol max 负责规划、设计方向、任务分配和验证标准；gpt-6.1-terra xhigh 子 agent 在明确分配下执行资产制作、代码、浏览器与测试及其他执行工作。主持人保持集成裁决和责任边界。
 
+**12 月 6 日简历建档入口本批已在本地主线验证。** 源码 `6850c47c3885654759ecdf209384fbfb4fc1cd15` 统一母版向导、文件导入与原文组装的操作层级。390×844 向导的下一步、模板和纸型选择与实时预览在同一可用首屏，选择产品案或陶土模板、A4 或 Letter 后实际纸面随之变化；滚到长表单末尾仍可使用下一步，表单键盘焦点不被粘性操作栏遮挡。320 首屏预览区域下部仍被底栏遮住，需要滚动。首候选构建 `BCWYuBGWh7ASDvmpR24SD` 中，已有工作经历只有确认后才清除；取消保留字段，关闭无工作经历选项后重填、刷新并恢复通过，独立完整向导创建 1 份母版并进入编辑器。精修布局与纸面交互使用构建 `a0IV52dd2pBzkPPW03ixn`；两轮之间未改工作经历确认和草稿持久化。 [三入口前后对照](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/resume-onboarding-layout/2026-12-06/compare.html>) · [向导独立验证](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/resume-onboarding-layout/2026-12-06/final-wizard-refined/README.md>)
+
+320×640 导入文件选择按钮由 y=550–589 移至 401–440 CSS px，底栏从 y=586 开始；界面显示选文件、校对、建档三阶段，并在校对附近保留原文证据和必填校验。独立浏览器用本地冻结回包和虚构 PDF 字节完成 1 份母版创建；取消路径各创建 0 份，损坏回包后重新选择、刷新恢复也通过。本项不代表真实 PDF/DOCX 后端解析。原文组装将首个工作经历组较首候选上移 80 px；离线按原文生成在各隔离库各创建 1 份，母版内容及修订号不变，注入事务故障后回滚并重试成功。320 预览及窄屏的部分经历组选项仍需滚动；390 首个全选按钮部分被底栏覆盖。 [导入与组装独立验证](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/resume-onboarding-layout/2026-12-06/final-import-assembly/refined/README.md>)
+
+正式 Web 构建通过，根 `pnpm run check` 退出码 0；Web 81 个测试文件共 814 项本轮实跑，契约检查使用缓存。最终 Edge 定向回归 20/20。 [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/product-entry-layout/2026-12-06/resume-entry-root-check.log>)。本批为三入口的范围内验收，全产品及原生体验目标仍在进行。
+
 **产品入口、设置和品牌本批已在本地主线验证。** 源码 `a3f00d67006cd1c37311a3a306117dcae1847402` 将 J 形标志接入产品欢迎页、工作台及帮助页，统一总览的下一步入口与 AI 设置页的配置卡、记录菜单和操作层级。390×844、两条虚构配置下，首条“编辑”按钮底部由 850.5 移至 291.3 CSS px，底栏顶部为 790；旧版总览的继续向导按钮本已完整可见。四种视口的七类入口页面无整页横向溢出。 [前后对照](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/product-entry-layout/2026-12-06/final/compare.html>) · [独立验收及范围](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/product-entry-layout/2026-12-06/final/independent-verification.md>)
 
 虚构资料的独立浏览器复验覆盖向导草稿菜单、取消和确认丢弃：取消保留两份草稿，确认只删除目标；模拟另一页面更新后，CAS 冲突提示出现且两份均保留。设置的两个配置分别完成默认切换、菜单和取消焦点、删除非默认项；留空 Key 单独保存及受控 API-01 失败测试后，原合成 Key 和已保存名称保留，请求正文及 DOM 不含完整 Key。320×670 与 390×844 的最终弹窗三个操作按钮初始均完整可见；320 用触控手势滚动字段并保存，两个视口的 Tab 限制、Escape 和触控取消焦点返回通过。健康检查的 live 成功、ready 失败没有误报全部可达；非环回请求被阻断。模拟无效桌面 bridge 仅验证保护未就绪提示和隐藏网页 API 覆盖，未验证实际 Windows 密钥库。
