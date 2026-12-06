@@ -152,11 +152,14 @@ test.describe("on a touch viewport", () => {
     await showPaper.tap();
     await preview.tap();
     await expect(page).toHaveURL(new RegExp(`${previewPath}$`));
-    await expect(page.locator(".pp-sheets")).toContainText(text);
+    const viewport = page.getByRole("region", { name: "预览滚动区", exact: true });
+    await expect(viewport.locator(".pp-sheets")).toContainText(text);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-    await expect.poll(() => paper(page).evaluate(sheet => {
+    await expect.poll(() => viewport.evaluate(region => {
+      const sheet = region.querySelector(".pp-sheets .resume-page");
+      if (!sheet) return false;
       const pageBounds = sheet.getBoundingClientRect();
-      const visibleArea = sheet.closest(".resume-preview-scroll")!.getBoundingClientRect();
+      const visibleArea = region.getBoundingClientRect();
       return pageBounds.top >= visibleArea.top && pageBounds.bottom <= visibleArea.bottom + 1 &&
         pageBounds.left >= 0 && pageBounds.right <= window.innerWidth &&
         pageBounds.bottom <= window.innerHeight;
