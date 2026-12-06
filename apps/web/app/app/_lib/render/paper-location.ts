@@ -80,6 +80,28 @@ export function findPaperPoint(stage: HTMLElement, location: ResumeLocation, anc
   return points[Math.min(index, points.length - 1)] ?? null;
 }
 
+/** Use the viewport center, within one page from the top when multiple sheets fit. */
+export function paperReadingPosition(pane: HTMLElement, pagePitch: number) {
+  const rect = pane.getBoundingClientRect();
+  return {
+    x: rect.left + pane.clientLeft + pane.clientWidth / 2,
+    y: rect.top + pane.clientTop + Math.min(pane.clientHeight / 2, Math.max(0, pagePitch - 1)),
+  };
+}
+
+export function paperPageInViewport(pane: HTMLElement, pagePitch: number, pageCount: number) {
+  const sheets = pane.querySelector<HTMLElement>(".pp-sheets");
+  if (!sheets || !pane.clientHeight) return null;
+  const offset = paperReadingPosition(pane, pagePitch).y - sheets.getBoundingClientRect().top;
+  return Math.min(pageCount, Math.max(1, Math.floor(offset / pagePitch) + 1));
+}
+
+export function scrollPaneInstantly(pane: HTMLElement, position: { top: number; left: number }) {
+  // Replace a running smooth scroll before setting the new position.
+  pane.scrollTo?.({ ...position, behavior: "smooth" });
+  pane.scrollTo?.({ ...position, behavior: "instant" });
+}
+
 /** Move only the owning pane, leaving the document and the other pane in place. */
 export function revealInPane(pane: HTMLElement, target: HTMLElement, alignTop = false) {
   const bounds = pane.getBoundingClientRect();
@@ -91,8 +113,5 @@ export function revealInPane(pane: HTMLElement, target: HTMLElement, alignTop = 
   const left = rect.left >= bounds.right - margin || rect.right <= bounds.left + margin
     ? pane.scrollLeft + rect.left - bounds.left - margin
     : pane.scrollLeft;
-  // Replace the running keyboard scroll before finishing the jump in the same
-  // task. A single instant scroll can leave the old motion running in Chromium.
-  pane.scrollTo?.({ top, left, behavior: "smooth" });
-  pane.scrollTo?.({ top, left, behavior: "instant" });
+  scrollPaneInstantly(pane, { top, left });
 }

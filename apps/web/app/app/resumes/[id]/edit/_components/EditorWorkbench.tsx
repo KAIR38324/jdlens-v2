@@ -18,7 +18,7 @@ import type { EditorActions } from "./EntryListEditor";
 import { OutlinePanel } from "./OutlinePanel";
 import { PreviewErrorBoundary } from "./PreviewErrorBoundary";
 import { SectionPanelsRS2, type SectionPanelsRS2Props } from "./SectionPanelsRS2";
-import { capturePaperPoint, entryLocationKey, findPaperPoint, paperTargets, readPaperLocation, revealInPane, type PaperPointAnchor, type ResumeLocation } from "../../../../_lib/render/paper-location";
+import { capturePaperPoint, entryLocationKey, findPaperPoint, paperPageInViewport, paperTargets, readPaperLocation, revealInPane, type PaperPointAnchor, type ResumeLocation } from "../../../../_lib/render/paper-location";
 import { resolveEditorSections, sectionIdForFieldPath, type EntryArrayKey } from "../_lib/section-meta";
 import { useWorkbenchPdf } from "../_lib/useWorkbenchPdf";
 import { useWorkspaceSplit, WorkspaceSeparator } from "./WorkspaceSeparator";
@@ -29,6 +29,7 @@ import { contentProofIssues, paginatedProofIssues, proofPaperTarget, proofRechec
 import { AssetIdentity } from "./AssetIdentity";
 import { normalizeAppearance } from "../../../../_lib/render/appearance";
 import { usePreviewPan } from "../../../../_components/usePreviewPan";
+import { usePaperZoomAnchor } from "../../../../_components/usePaperZoomAnchor";
 
 type SaveState = "saving" | "saved" | "failed";
 type Zoom = "fit" | "actual" | number;
@@ -256,6 +257,10 @@ export function EditorWorkbench({
   const observationZoom = dock ? designZoom : zoom;
   const setObservationZoom = dock ? setDesignZoom : setZoom;
   const scale = observationZoom === "fit" ? fitScale : observationZoom === "actual" ? 1 : observationZoom;
+  const sheetHeight = (PAPER_HEIGHT_MM[model.paper] * MM_TO_PX + SHEET_GAP_PX) * scale;
+  const rememberZoomPoint = usePaperZoomAnchor(previewScrollRef, scale, sheetHeight, paperReady && currentLayout
+    ? `${modelKey}|${currentLayout.resolvedDensity}|${currentLayout.pageCount}|${dock ?? "edit"}`
+    : null);
   const selectedSection = model.sections.find(section => section.sectionId === selection?.sectionId);
   const selectedLabel = selection?.sectionId === "basics" ? "基本信息"
     : selection?.sectionId === "summary" ? "个人总结"
@@ -509,7 +514,6 @@ export function EditorWorkbench({
   const issueForSection = useCallback((sectionId: string) => allIssues.find(issue => (issue.location?.sectionId ?? sectionIdForFieldPath(issue.fieldPath)) === sectionId), [allIssues]);
   const toggleCard = (sectionId: string) => setCollapsedCards(previous => toggleCollapsed(previous, sectionId));
   const toggleEntry = (sectionId: string, itemId: string) => setCollapsedEntries(previous => toggleCollapsed(previous, entryLocationKey(sectionId, itemId)));
-  const sheetHeight = (PAPER_HEIGHT_MM[model.paper] * MM_TO_PX + SHEET_GAP_PX) * scale;
   const goToPage = (page: number) => {
     const target = Math.min(Math.max(1, page), pageCount);
     setCurrentPage(target);
@@ -521,10 +525,18 @@ export function EditorWorkbench({
   const handlePreviewScroll = () => {
     const scroll = previewScrollRef.current;
     if (!scroll) return;
-    setCurrentPage(Math.min(pageCount, Math.max(1, Math.round(scroll.scrollTop / sheetHeight) + 1)));
+    const page = paperPageInViewport(scroll, sheetHeight, pageCount);
+    if (page !== null) setCurrentPage(page);
+  };
+  const changeZoom = (next: Zoom) => {
+    const stage = previewScrollRef.current;
+    const fittedScale = next === "fit" && stage ? fittedPaperScale(stage, model.paper, dock !== null) : fitScale;
+    rememberZoomPoint(next === "fit" ? fittedScale : next === "actual" ? 1 : next);
+    if (next === "fit") setFitScale(fittedScale);
+    setObservationZoom(next);
   };
   const adjustZoom = (delta: number) => {
-    setObservationZoom(Math.min(1.5, Math.max(0.1, Math.round((scale + delta) * 100) / 100)));
+    changeZoom(Math.min(1.5, Math.max(0.1, Math.round((scale + delta) * 100) / 100)));
   };
   const openDock = (next: "design" | "proof") => {
     setProofPaperExpanded(false);
@@ -755,9 +767,9 @@ export function EditorWorkbench({
               </details> : null}
             </div>
             <div className="rs2-preview-controls">
-              <button type="button" aria-pressed={observationZoom === "fit"} onClick={() => setObservationZoom("fit")}>{dock ? "适合整页" : "适应区域"}</button>
+              <button type="button" aria-pressed={observationZoom === "fit"} onClick={() => changeZoom("fit")}>{dock ? "适合整页" : "适应区域"}</button>
               {inspectorOpen ? <button type="button" className="rs2-mobile-design" aria-expanded={designPaperExpanded} onClick={() => { setDesignZoom("fit"); setDesignPaperExpanded(expanded => !expanded); }}>{designPaperExpanded ? "收起纸面" : "展开纸面"}</button> : null}
-              <button type="button" className="rs2-zoom-extra" aria-pressed={observationZoom === "actual"} onClick={() => setObservationZoom("actual")}>实际大小</button>
+              <button type="button" className="rs2-zoom-extra" aria-pressed={observationZoom === "actual"} onClick={() => changeZoom("actual")}>实际大小</button>
               <button type="button" aria-label="缩小预览" onClick={() => adjustZoom(-0.1)}>−</button><button type="button" aria-label="放大预览" onClick={() => adjustZoom(0.1)}>＋</button>
               <span aria-label="观察缩放">{Math.round(scale * 100)}%</span>
               <button type="button" className="rs2-zoom-extra" aria-pressed={pan.hand} onClick={() => pan.setHand(!pan.hand)} title="默认可选择正文；手形模式拖动纸张视口，Escape 返回文字选择">手形平移</button>

@@ -78,6 +78,71 @@ test("real wheel stays in preview and both paper edges stay reachable", async ({
   await expect(page.locator(".pp-sheets .resume-page")).toHaveCount(pageCount);
 });
 
+test("zoom keeps the reading point in the editor and standalone preview", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await seed(page, 12, draft => {
+    draft.presentation.appearance = { density: "relaxed" };
+    draft.content.work.forEach(item => { item.bullets.push(...item.bullets.slice(0, 3)); });
+  });
+
+  for (const surface of [
+    { region: "实时预览滚动区", enlarge: "实际大小", fit: "适应区域" },
+    { region: "预览滚动区", enlarge: "150%", fit: "适宽", href: `/app/resumes/${ID}/preview` },
+  ]) {
+    if (surface.href) {
+      await page.goto(surface.href);
+      await expect(page.getByRole("button", { name: "导出 PDF", exact: true })).toBeEnabled();
+    } else {
+      await expect(page.getByRole("status", { name: "纸面状态", exact: true })).toHaveText("纸面已更新");
+    }
+    const stage = page.getByRole("region", { name: surface.region, exact: true });
+    const selector = '.pp-sheets .resume-page[data-page="3"]';
+    await expect(stage.locator(selector)).toBeAttached();
+    const point = () => stage.evaluate((pane, selector) => {
+      const viewport = pane.getBoundingClientRect();
+      const paper = pane.querySelector(selector)?.getBoundingClientRect();
+      if (!paper) return null;
+      return {
+        width: paper.width,
+        height: paper.height,
+        x: (viewport.left + pane.clientLeft + pane.clientWidth / 2 - paper.left) / paper.width,
+        y: (viewport.top + pane.clientTop + pane.clientHeight / 2 - paper.top) / paper.height,
+      };
+    }, selector);
+    const expectPageThree = async () => {
+      if (surface.href) await expect(page.getByTestId("page-indicator")).toContainText("第 3 /");
+      else await expect(page.getByRole("spinbutton", { name: "跳转页码", exact: true })).toHaveValue("3");
+    };
+    const enlarge = page.getByRole("button", { name: surface.enlarge, exact: true });
+    const fit = page.getByRole("button", { name: surface.fit, exact: true });
+    for (const readingPoint of [.54, .88]) {
+      await expect.poll(() => stage.evaluate((pane, { selector, readingPoint }) => {
+        const paper = pane.querySelector(selector)?.getBoundingClientRect();
+        if (!paper) return false;
+        const center = pane.getBoundingClientRect().top + pane.clientTop + pane.clientHeight / 2;
+        pane.scrollTo({ top: pane.scrollTop + paper.top + paper.height * readingPoint - center, behavior: "instant" });
+        return true;
+      }, { selector, readingPoint })).toBe(true);
+      await expect.poll(async () => (await point())?.y).toBeCloseTo(readingPoint, 2);
+      await expectPageThree();
+      const before = (await point())!;
+      await enlarge.press("Enter");
+      await expect(enlarge).toBeFocused();
+      await expect.poll(async () => (await point())?.width ?? 0).toBeGreaterThan(before.width + 20);
+      const larger = (await point())!;
+      expect(Math.abs(larger.y - before.y) * larger.height).toBeLessThan(2);
+      expect(Math.abs(larger.x - before.x) * larger.width).toBeLessThan(2);
+      await expectPageThree();
+
+      await fit.press("Enter");
+      await expect.poll(async () => Math.abs(((await point())?.width ?? 0) - before.width)).toBeLessThan(1);
+      const fitted = (await point())!;
+      expect(Math.abs(fitted.y - before.y) * fitted.height).toBeLessThan(2);
+      await expectPageThree();
+    }
+  }
+});
+
 test("splitter supports real pointer, keyboard, reset, cancellation and UI-only persistence", async ({ page }, info) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await seed(page, 2);

@@ -27,8 +27,9 @@ import { paperSizeInPixels, ZoomedSheets } from "../../../../_components/ZoomedS
 import { PdfExportDialog } from "../../../../_components/PdfExportDialog";
 import { PdfProofText } from "../../../../_components/PdfProofText";
 import { normalizeAppearance } from "../../../../_lib/render/appearance";
-import { paperTargets, revealInPane, type ResumeLocation } from "../../../../_lib/render/paper-location";
+import { paperPageInViewport, paperTargets, revealInPane, type ResumeLocation } from "../../../../_lib/render/paper-location";
 import { usePreviewPan } from "../../../../_components/usePreviewPan";
+import { usePaperZoomAnchor } from "../../../../_components/usePaperZoomAnchor";
 
 const SHEET_GAP_PX = 24;
 
@@ -183,24 +184,34 @@ export function PreviewClient() {
     resume && presentation && (previewPaper ?? resume.presentation.paper) !== presentation.paper;
 
   const { width: paperWidth, height: paperHeight } = paperSizeInPixels(model?.paper ?? "A4");
+  const scale = zoom === "fit" ? fitScale : zoom === "actual" ? 1 : zoom;
+  const sheetHeightPx = (paperHeight + SHEET_GAP_PX) * scale;
+  const rememberZoomPoint = usePaperZoomAnchor(scrollRef, scale, sheetHeightPx, paperReady && currentLayout && pdfInputKey
+    ? `${pdfInputKey}|${currentLayout.resolvedDensity}|${currentLayout.pageCount}|${viewingTextPaper?.page ?? ""}`
+    : null);
+  const fitToStage = useCallback((stage: HTMLElement) => {
+    const widthScale = (stage.clientWidth - 40) / paperWidth;
+    const heightScale = viewingTextPaper && window.matchMedia("(max-width: 767px)").matches
+      ? (stage.clientHeight - 32) / paperHeight : 1;
+    return Math.min(1, Math.max(.1, Math.min(widthScale, heightScale)));
+  }, [paperWidth, paperHeight, viewingTextPaper]);
   useLayoutEffect(() => {
     if (zoom !== "fit") return;
     const stage = scrollRef.current;
     if (!stage) return;
-    const update = () => {
-      const widthScale = (stage.clientWidth - 40) / paperWidth;
-      const heightScale = viewingTextPaper && window.matchMedia("(max-width: 767px)").matches
-        ? (stage.clientHeight - 32) / paperHeight : 1;
-      setFitScale(Math.min(1, Math.max(.1, Math.min(widthScale, heightScale))));
-    };
+    const update = () => setFitScale(fitToStage(stage));
     update();
     const observer = new ResizeObserver(update);
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [loadState, zoom, paperWidth, paperHeight, viewingTextPaper]);
-
-  const scale = zoom === "fit" ? fitScale : zoom === "actual" ? 1 : zoom;
-  const sheetHeightPx = (paperHeight + SHEET_GAP_PX) * scale;
+  }, [loadState, zoom, fitToStage]);
+  const changeZoom = (next: Zoom) => {
+    const stage = scrollRef.current;
+    const fittedScale = next === "fit" && stage ? fitToStage(stage) : fitScale;
+    rememberZoomPoint(next === "fit" ? fittedScale : next === "actual" ? 1 : next);
+    if (next === "fit") setFitScale(fittedScale);
+    setZoom(next);
+  };
 
   useLayoutEffect(() => {
     if (!viewingTextPaper) return;
@@ -255,8 +266,8 @@ export function PreviewClient() {
   const handleScroll = useCallback(() => {
     const container = scrollRef.current;
     if (!container) return;
-    const page = Math.round(container.scrollTop / sheetHeightPx) + 1;
-    setCurrentPage(Math.min(Math.max(1, page), pageCount));
+    const page = paperPageInViewport(container, sheetHeightPx, pageCount);
+    if (page !== null) setCurrentPage(page);
   }, [sheetHeightPx, pageCount]);
 
   const goToPage = (page: number) => {
@@ -517,7 +528,7 @@ export function PreviewClient() {
                   className={`rounded-[var(--radius-sm)] border px-2 py-1 ${
                     zoom === value ? "border-accent font-semibold" : "border-hairline text-ink-soft"
                   }`}
-                  onClick={() => setZoom(value)}
+                  onClick={() => changeZoom(value)}
                 >
                   {label}
                 </button>
