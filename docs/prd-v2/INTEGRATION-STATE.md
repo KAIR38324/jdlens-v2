@@ -224,6 +224,8 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 **2.3 手工排版候选接入工作台的样式栏和页码导航。** 基线 `afb85e3` 上可按计划页分配主栏和侧栏，试排后取消或一次应用及撤销。桌面拖放把教育经历从实际第 7 页主栏移到第 8 页侧栏，键盘六次按键完成另一次移栏并保留栏目焦点。390 px 触控模拟恢复桌面整库，移动自定义小节后能在同一视口看整页并回到原定位按钮。Letter 和栏目位置可一次保存。独立工具核对 A4、Letter 两份实际下载的 16 页和 6 个链接区域。六款可调侧栏模板与墨线 ATS 共七款完成纸面位置复验。另一标签保存正文时，过期的排版写入被拒。对照期间存储再次更新会要求确认最新稿，随后可继续编辑。14 份候选工件哈希与既有清单一致，旧版读包器拒绝 2.3，整仓门禁通过并复用缓存。正式接入待 2.3 范围及精确 CCR 批准。 [工作台、跨窗口与实际文件](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-layout-inspector/2026-12-06/README.md>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-layout-inspector/2026-12-06/root-check.log>)
 
+**2.3 局部文字格式候选接入工作台的摘要和要点字段。** 基线 `33cc6e4` 的旧候选在整段替换带格式摘要后因空格式记录保存失败。隔离接入修复此路径，一次撤销恢复原摘要及格式。就地工具条在长字段上方，粗体、链接及编号在编辑框里可见。桌面通过 Ctrl+B、Ctrl+K、撤销重做、中文选词确认及要点拆合。390 px 触控模拟恢复独立资料库后完成链接修改、移除、撤销及 Letter 下载。独立工具核对两份实际 A4、Letter 的 14 页、6 个链接区域及 11 个要点标识。字库外的「𠮷」触发 PDF 校样拦截，撤销后可下载并保留「𠳐」及原格式。旧读包器拒绝新版归档，14 个候选契约工件哈希一致。既有工作台及历史流程五份实际下载共 32 页复跑通过，主线整仓门禁通过并复用缓存。正式接入待 2.3 范围和精确 CCR 批准。 [就地编辑与实际下载](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-inline-tools/2026-12-06/README.md>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-inline-tools/2026-12-06/root-check.log>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
