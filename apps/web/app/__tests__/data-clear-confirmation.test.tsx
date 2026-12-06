@@ -8,7 +8,7 @@ const gateways = vi.hoisted(() => ({
 }));
 
 vi.mock("../app/_lib/runtime", () => ({
-  getBusinessGateway: () => ({ clearAll: gateways.clearAll, historyLibraryStatus: async () => ({ enabled: false, canActivate: false, oldEntries: 0 }), subscribeBroadcast: () => () => {} }),
+  getBusinessGateway: () => ({ clearAll: gateways.clearAll, getMeta: async () => undefined, historyLibraryStatus: async () => ({ enabled: false, canActivate: false, oldEntries: 0 }), subscribeBroadcast: () => () => {} }),
   getSecretsGateway: gateways.secrets,
 }));
 

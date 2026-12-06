@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ReferenceHeader } from "../_components/ReferenceHeader";
 
 export const metadata: Metadata = {
   title: "隐私说明",
@@ -67,29 +68,9 @@ const matrix = [
 export default function PrivacyPage() {
   return (
     <div className="min-h-screen bg-paper text-ink">
-      <header className="border-b border-hairline">
-        <nav
-          aria-label="主导航"
-          className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4"
-        >
-          <Link
-            href="/"
-            className="font-display text-xl font-semibold tracking-tight"
-          >
-            JDLens
-          </Link>
-          <div className="flex items-center gap-6 text-sm">
-            <Link href="/docs" className="text-ink-soft hover:text-ink">
-              文档
-            </Link>
-            <Link href="/app" className="jd-btn jd-btn--primary">
-              立即开始
-            </Link>
-          </div>
-        </nav>
-      </header>
+      <ReferenceHeader otherHref="/docs" otherLabel="文档" />
 
-      <main id="main" className="mx-auto max-w-5xl px-6 py-16">
+      <main id="main" className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
         <p className="jd-eyebrow">隐私</p>
         <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight">
           数据存储与发送矩阵
@@ -100,7 +81,8 @@ export default function PrivacyPage() {
           用户的 AppData/JDLens，默认卸载保留；Web 与桌面通过主动导出/导入 ZIP 迁移，不读取浏览器私有 profile。
         </p>
 
-        <div className="mt-10 overflow-x-auto rounded-md border border-hairline">
+        <p className="mt-8 text-sm text-ink-soft">表格可横向滚动，查看完整的存储、发送和删除说明。</p>
+        <div role="region" aria-label="数据存储与发送矩阵，可横向滚动" tabIndex={0} className="mt-3 max-w-full overflow-x-auto rounded-md border border-hairline">
           <table className="w-full min-w-3xl border-collapse bg-surface text-sm">
             <caption className="sr-only">
               各类数据的存储位置、发送时机、第三方接收者、备份策略与删除方式

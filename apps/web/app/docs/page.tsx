@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ReferenceHeader } from "../_components/ReferenceHeader";
 
 export const metadata: Metadata = {
   title: "文档",
@@ -96,29 +97,9 @@ const sections = [
 export default function DocsPage() {
   return (
     <div className="min-h-screen bg-paper text-ink">
-      <header className="border-b border-hairline">
-        <nav
-          aria-label="主导航"
-          className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4"
-        >
-          <Link
-            href="/"
-            className="font-display text-xl font-semibold tracking-tight"
-          >
-            JDLens
-          </Link>
-          <div className="flex items-center gap-6 text-sm">
-            <Link href="/privacy" className="text-ink-soft hover:text-ink">
-              隐私
-            </Link>
-            <Link href="/app" className="jd-btn jd-btn--primary">
-              立即开始
-            </Link>
-          </div>
-        </nav>
-      </header>
+      <ReferenceHeader otherHref="/privacy" otherLabel="隐私" />
 
-      <main id="main" className="mx-auto max-w-5xl px-6 py-16">
+      <main id="main" className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
         <p className="jd-eyebrow">文档</p>
         <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight">
           使用与自托管

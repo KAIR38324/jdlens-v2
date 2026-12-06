@@ -95,6 +95,9 @@ export function BackupPanel() {
 
   const [exporting, setExporting] = useState(false);
   const [lastExport, setLastExport] = useState<{ at: string; counts: Record<string, number> } | null>(null);
+  const [lastBackup, setLastBackup] = useState<string | null | undefined>(undefined);
+  const [backupStatusFailed, setBackupStatusFailed] = useState(false);
+  const backupRecordRevision = useRef(0);
 
   const [selection, setSelection] = useState<BackupSelection | null>(null);
   const selectionGenerationRef = useRef(0);
@@ -113,6 +116,10 @@ export function BackupPanel() {
   useEffect(() => {
     let mounted = true;
     const gateway = getBusinessGateway();
+    const recordRevision = backupRecordRevision.current;
+    void gateway.getMeta("lastBackupAt").then(value => {
+      if (mounted && recordRevision === backupRecordRevision.current) setLastBackup(typeof value === "string" && Number.isFinite(Date.parse(value)) ? value : null);
+    }).catch(() => { if (mounted && recordRevision === backupRecordRevision.current) setBackupStatusFailed(true); });
     const refresh = () => void gateway.historyLibraryStatus().then(status => {
       if (mounted) setLibrary(status);
     }).catch(() => { if (mounted) setLibrary(undefined); });
@@ -143,6 +150,9 @@ export function BackupPanel() {
       const { bytes, manifest } = await packBackupInWorker(data.entities, productPackage.version, withHistory ? data.versions : undefined);
       const baseName = kind === "compatible" ? "compatible-2.1" : kind === "old" ? "old-library-2.1" : withHistory ? "backup-2.2" : "backup";
       await gateway.setMeta("lastBackupAt", manifest.exportedAt);
+      backupRecordRevision.current++;
+      setLastBackup(manifest.exportedAt);
+      setBackupStatusFailed(false);
       downloadBackup(bytes, `jdlens-${baseName}-${manifest.exportedAt.slice(0, 10)}.zip`);
       const counts: Record<string, number> = {};
       for (const key of ENTITY_COLLECTION_KEYS) {
@@ -345,9 +355,16 @@ export function BackupPanel() {
     setConfirmClear(false);
     setClearing(true);
     try {
-      await getBusinessGateway().clearAll();
+      const gateway = getBusinessGateway();
+      await gateway.clearAll();
       toast({ message: "本设备上的业务数据已清除", tone: "success" });
       setLastExport(null);
+      const recordRevision = ++backupRecordRevision.current;
+      setLastBackup(undefined);
+      setBackupStatusFailed(false);
+      void gateway.getMeta("lastBackupAt").then(value => {
+        if (recordRevision === backupRecordRevision.current) setLastBackup(typeof value === "string" && Number.isFinite(Date.parse(value)) ? value : null);
+      }).catch(() => { if (recordRevision === backupRecordRevision.current) setBackupStatusFailed(true); });
       setSelection(null);
       selectionGenerationRef.current += 1; // invalidate in-flight inspections
       setRestoreResult(null);
@@ -359,20 +376,18 @@ export function BackupPanel() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-10 px-6 py-10">
+    <div className="jd-workflow mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
       <header>
-        <p className="jd-eyebrow">Local Data</p>
-        <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight">本地数据与备份</h1>
-        <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-          备份为带 manifest 的 ZIP：包含版本、导出时间、实体计数、每个文件的 SHA-256
-          校验和与明确排除项。API Key、原始上传文件、缓存与 AI 临时响应永不进入备份。
-        </p>
+        <h1 className="font-display text-2xl font-semibold tracking-tight">本地数据与备份</h1>
+        <p className="mt-2 text-sm text-ink-soft">{backupStatusFailed ? "最近导出的本机记录暂不可读取。" : lastBackup === undefined ? "正在读取本机备份记录…" : lastBackup ? `最近导出（本机记录）：${new Date(lastBackup).toLocaleString("zh-CN")}` : "此设备没有最近导出的记录。"}</p>
       </header>
 
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2 lg:items-start">
       {/* 导出 */}
-      <section aria-label="导出备份" className="rounded-[var(--radius)] border border-hairline bg-surface p-6">
+      <section aria-label="导出备份" className="min-w-0 rounded-[var(--radius)] border border-hairline bg-surface p-4 sm:p-6">
         <h2 className="text-base font-semibold">导出备份</h2>
         <p className="mt-1 text-sm text-ink-soft">{library?.enabled ? "完整备份会保留当前稿件、命名版本与恢复前的版本。" : "导出当前设备上的全部业务实体为一个 ZIP 文件。"}</p>
+        <p className="mt-2 text-xs leading-relaxed text-ink-soft">ZIP 包含版本、计数及校验信息；API Key、原始上传文件、缓存与 AI 临时响应不包含在内。</p>
         <button
           type="button"
           className="jd-btn jd-btn--primary mt-4"
@@ -402,17 +417,16 @@ export function BackupPanel() {
       </section>
 
       {/* 检查 + 恢复 */}
-      <section aria-label="恢复备份" className="rounded-[var(--radius)] border border-hairline bg-surface p-6">
+      <section aria-label="恢复备份" className="min-w-0 rounded-[var(--radius)] border border-hairline bg-surface p-4 sm:p-6">
         <h2 className="text-base font-semibold">从备份恢复</h2>
         <p className="mt-1 text-sm text-ink-soft">
-          选择备份文件后先做<b>零写入检查</b>（ZIP 结构 → 文件哈希 → Schema → 依赖图 →
-          冲突计划），检查通过并确认后才会写入。
+          选择 ZIP 后先检查，核对结果和恢复方式，再确认恢复。检查不会写入数据。
         </p>
         <input
           ref={fileInputRef}
           type="file"
           accept=".zip,application/zip"
-          className="mt-4 block text-sm"
+          className="mt-4 block w-full min-w-0 max-w-full text-sm file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-hairline file:bg-surface file:px-3 file:py-2 file:font-medium file:text-ink"
           aria-label="选择备份 ZIP 文件"
           disabled={inspecting || restoring}
           onChange={(event) => {
@@ -448,7 +462,7 @@ export function BackupPanel() {
                     : `备份含 ${history.incoming} 条历史版本，其中 ${history.unchanged} 条已存在，${history.additions} 条可直接合并。`}
                 </p> : null}
                 {selection?.digest ? (
-                  <p className="mt-1 text-xs text-ink-soft">
+                  <p className="mt-1 break-all text-xs text-ink-soft">
                     文件 {selection.name} · SHA-256 <code>{selection.digest.slice(0, 16)}…</code>
                   </p>
                 ) : null}
@@ -581,6 +595,7 @@ export function BackupPanel() {
           </div>
         ) : null}
       </section>
+      </div>
 
       {/* 危险区 */}
       <section aria-label="清除数据" className="rounded-[var(--radius)] border border-[var(--danger)] bg-surface p-6">
@@ -602,7 +617,7 @@ export function BackupPanel() {
         open={confirming}
         title="确认恢复备份"
         body={
-          <p className="text-sm">
+          <p className="break-all text-sm">
             将以<b>{mode === "merge" ? "合并" : "替换"}</b>模式恢复 {selection?.name}
             {selection?.digest ? (
               <>
