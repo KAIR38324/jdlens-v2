@@ -12,6 +12,8 @@ import { preferredScrollBehavior } from "../../../../_lib/motion";
 import { isPaperLayoutReady, type DensityMode, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
 import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
 import { PdfExportDialog } from "../../../../_components/PdfExportDialog";
+import { WorkIcon } from "../../../../_components/WorkIcon";
+import { WorkMenu } from "../../../../_components/WorkMenu";
 import { BasicsEditor } from "./BasicsEditor";
 import { ResumeNameInput } from "./DraftField";
 import type { EditorActions } from "./EntryListEditor";
@@ -52,6 +54,7 @@ const MM_TO_PX = 96 / 25.4;
 const PAPER_WIDTH_MM = { A4: 210, Letter: 215.9 } as const;
 const PAPER_HEIGHT_MM = { A4: 297, Letter: 279.4 } as const;
 const SHEET_GAP_PX = 24;
+const OUTLINE_PREFERENCE = "jdlens:editor-outline:v2";
 
 function fittedPaperScale(stage: HTMLElement, paper: "A4" | "Letter", fullPage: boolean) {
   const widthScale = (stage.clientWidth - 40) / (PAPER_WIDTH_MM[paper] * MM_TO_PX);
@@ -135,7 +138,7 @@ export function EditorWorkbench({
   historyRestoreCount?: number;
   onWritingAssist: SectionPanelsRS2Props["onWritingAssist"];
 }) {
-  const [outlineCollapsed, setOutlineCollapsed] = useState(false);
+  const [outlineCollapsed, setOutlineCollapsed] = useState(true);
   const workspaceRef = useRef<HTMLElement>(null);
   const reloadSourceRef = useRef<HTMLButtonElement>(null);
   const proofButtonRef = useRef<HTMLButtonElement>(null);
@@ -143,6 +146,11 @@ export function EditorWorkbench({
   const { ratio, setRatio, resetSplit } = useWorkspaceSplit();
   const [appNavOpen, setAppNavOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const outlineLayer = useRef<HTMLDivElement>(null);
+  const outlineButton = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    if (drawerOpen) outlineLayer.current?.querySelector<HTMLElement>(".rs2-outline__header button")?.focus({ preventScroll: true });
+  }, [drawerOpen]);
   const [activePanel, setActivePanel] = useState<"edit" | "preview">("edit");
   const [collapsedCards, setCollapsedCards] = useState<Set<string>>(() => new Set());
   const [collapsedEntries, setCollapsedEntries] = useState<Set<string>>(() => new Set());
@@ -210,7 +218,7 @@ export function EditorWorkbench({
     try {
       const storage = window.localStorage as Partial<Storage>;
       if (typeof storage.getItem === "function") {
-        setOutlineCollapsed(storage.getItem("jdlens:rs2:outline-collapsed") === "true");
+        setOutlineCollapsed(storage.getItem(OUTLINE_PREFERENCE) !== "open");
       }
     } catch { /* UI storage is optional. */ } finally {
       preferenceLoaded.current = true;
@@ -221,7 +229,7 @@ export function EditorWorkbench({
     if (!preferenceLoaded.current) return;
     try {
       const storage = window.localStorage as Partial<Storage>;
-      if (typeof storage.setItem === "function") storage.setItem("jdlens:rs2:outline-collapsed", String(outlineCollapsed));
+      if (typeof storage.setItem === "function") storage.setItem(OUTLINE_PREFERENCE, outlineCollapsed ? "closed" : "open");
     } catch { /* Keep the layout usable when storage is denied. */ }
   }, [outlineCollapsed]);
 
@@ -581,6 +589,10 @@ export function EditorWorkbench({
     setInspectorTab(tab);
     openDock("design");
   };
+  const closeOutline = useCallback(() => {
+    setDrawerOpen(false);
+    outlineButton.current?.focus({ preventScroll: true });
+  }, []);
   const closeDock = (restoreScroll = true) => {
     setCandidate(null);
     setPaperJump(null);
@@ -681,44 +693,58 @@ export function EditorWorkbench({
       <header className="rs2-toolbar">
         <div className="rs2-toolbar__identity">
           {recheckHref ? (
-            <Link href={recheckHref} className="rs2-toolbar__return jd-btn jd-btn--secondary min-h-9 px-2 py-1 text-xs"
+            <Link href={recheckHref} className="rs2-toolbar__return jd-work-button" aria-label="返回校样" title="返回校样"
               data-saved-draft-preview={onPreviewNavigate ? "" : undefined}
               onNavigate={event => onPreviewNavigate?.(event, recheckHref)}>
-              返回校样
+              <WorkIcon name="back" /><span>返回校样</span>
             </Link>
-          ) : <Link href="/app/resumes" className="rs2-toolbar__return jd-btn jd-btn--secondary px-2 py-1 text-xs">← 返回资产库</Link>}
-          <button type="button" className="rs2-app-nav-toggle jd-btn jd-btn--secondary px-2 py-1 text-xs" aria-expanded={appNavOpen} onClick={() => setAppNavOpen(open => !open)}>工作台导航</button>
-          <div className="min-w-0"><AssetIdentity asset={asset} /><ResumeNameInput className="rs2-resume-name" value={draft.name} onEdit={actions.editField} onCommit={actions.commitField} /></div>
-          <div className="rs2-document-state" role="group" aria-label="简历状态">
-            <span role="status" aria-label="本地保存状态" className={`rs2-save-state rs2-save-state--${saveState}`}>
-              {previewAfterSave ? "保存后打开预览…" : saveState === "saving" ? "保存中" : saveState === "failed" ? "保存失败，草稿仍在" : "已保存"}
-            </span>
-            <span role="status" aria-label="纸面状态" className="rs2-paper-state" data-state={paperState}>{paperStatusLabel}</span>
+          ) : <Link href="/app/resumes" className="rs2-toolbar__return jd-work-button jd-work-icon-button" aria-label="返回资产库" title="返回资产库"><WorkIcon name="back" /></Link>}
+          <div className="rs2-document">
+            <ResumeNameInput className="rs2-resume-name" value={draft.name} onEdit={actions.editField} onCommit={actions.commitField} />
+            <div className="rs2-document-state" role="group" aria-label="简历状态">
+              <AssetIdentity asset={asset} />
+              <span role="status" aria-label="本地保存状态" className={`rs2-save-state rs2-save-state--${saveState}`}>
+                {previewAfterSave ? "保存后打开预览…" : saveState === "saving" ? "保存中" : saveState === "failed" ? "保存失败，草稿仍在" : "已保存"}
+              </span>
+              <span role="status" aria-label="纸面状态" className="rs2-paper-state" data-state={paperState}>{paperStatusLabel}</span>
+              {saveState === "failed" ? <button type="button" className="rs2-retry-save" onClick={onRetrySave}>重试保存</button> : null}
+            </div>
           </div>
-          {saveState === "failed" ? <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onRetrySave}>重试保存</button> : null}
-          {onOpenHistory ? <button type="button" className="rs2-toolbar__history jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onOpenHistory}>版本历史</button> : null}
+          <WorkMenu label="简历操作" className="rs2-document-menu">
+            {onOpenHistory ? <button type="button" onClick={onOpenHistory}><WorkIcon name="history" />版本历史</button> : null}
+            {onExportFile ? <button type="button" onClick={onExportFile}><WorkIcon name="archive" />导出可编辑文件</button> : null}
+            <div className="jd-work-menu__divider" />
+            <button type="button" className="rs2-compact-command" disabled={!canUndo} onClick={onUndo}><WorkIcon name="undo" />撤销{undoLabel ? `：${undoLabel}` : ""}</button>
+            <button type="button" className="rs2-compact-command" disabled={!canRedo} onClick={onRedo}><WorkIcon name="redo" />重做{redoLabel ? `：${redoLabel}` : ""}</button>
+            <button type="button" aria-expanded={appNavOpen} onClick={() => setAppNavOpen(open => !open)}><WorkIcon name="outline" />工作台导航</button>
+            <button type="button" className="rs2-desktop-control" onClick={resetSplit}><WorkIcon name="reset" />重置布局</button>
+          </WorkMenu>
         </div>
+        <nav className="rs2-toolbar__views" aria-label="简历工作区视图">
+          <button type="button" className="jd-work-button" aria-pressed={!dock && activePanel === "edit" && !focusPreview}
+            onClick={() => { if (dock) closeDock(); setFocusPreview(false); setActivePanel("edit"); }}><WorkIcon name="edit" /><span>编辑</span></button>
+          <button type="button" className="jd-work-button" aria-pressed={!dock && (focusPreview || activePanel === "preview")}
+            onClick={() => {
+              if (inspectorOpen && window.matchMedia("(max-width: 767px)").matches) {
+                setDesignZoom("fit");
+                setDesignPaperExpanded(true);
+                return;
+              }
+              if (dock) closeDock();
+              setFocusPreview(true);
+              setActivePanel("preview");
+            }}><WorkIcon name="paper" /><span>预览</span></button>
+          <button type="button" className="jd-work-button" aria-pressed={inspectorOpen} onClick={() => openInspector(inspectorTab)}><WorkIcon name="layout" /><span>排版</span></button>
+          <button ref={proofButtonRef} type="button" className="jd-work-button" aria-pressed={proofOpen} aria-expanded={proofOpen} aria-label="打开导出校样" onClick={() => openDock("proof")}>
+            <WorkIcon name="proof" /><span>校样</span>{issueSummary.blocking && !sourceChanged ? <span className="rs2-toolbar__issue-count">{issueSummary.blocking}</span> : null}
+          </button>
+        </nav>
         <div className="rs2-toolbar__actions">
           <div className="rs2-toolbar__tools" role="group" aria-label="编辑工具">
-            <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" disabled={!canUndo} aria-label={`撤销${undoLabel ? `：${undoLabel}` : ""}`} onClick={onUndo}>撤销</button>
-            <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" disabled={!canRedo} aria-label={`重做${redoLabel ? `：${redoLabel}` : ""}`} onClick={onRedo}>重做</button>
-            <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" aria-expanded={inspectorOpen && inspectorTab === "templates"} onClick={() => openInspector("templates")}>模板</button>
-            <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" aria-expanded={inspectorOpen && inspectorTab === "style"} onClick={() => openInspector("style")}>样式</button>
-            {onExportFile ? <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" aria-label="导出可编辑文件" onClick={onExportFile}>简历文件</button> : null}
-            {!dock ? <>
-              <button type="button" className="rs2-desktop-control jd-btn jd-btn--secondary px-2 py-1 text-xs" aria-pressed={focusPreview} onClick={() => { setFocusPreview(value => !value); setActivePanel("preview"); }}>专注预览</button>
-              <button type="button" className="rs2-desktop-control jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={resetSplit}>重置布局</button>
-            </> : null}
+            <button type="button" className="jd-work-button jd-work-icon-button" disabled={!canUndo} title={undoLabel || "撤销"} aria-label={`撤销${undoLabel ? `：${undoLabel}` : ""}`} onClick={onUndo}><WorkIcon name="undo" /></button>
+            <button type="button" className="jd-work-button jd-work-icon-button" disabled={!canRedo} title={redoLabel || "重做"} aria-label={`重做${redoLabel ? `：${redoLabel}` : ""}`} onClick={onRedo}><WorkIcon name="redo" /></button>
           </div>
-          <div className="rs2-toolbar__views" role="group" aria-label="简历工作区视图">
-            <button type="button" className="rs2-tablet-control" aria-pressed={!dock && activePanel === "edit"} onClick={() => { if (dock) closeDock(); setFocusPreview(false); setActivePanel("edit"); }}>编辑</button>
-            <button type="button" className="rs2-tablet-control" aria-pressed={dock !== null || activePanel === "preview"} onClick={() => setActivePanel("preview")}>预览</button>
-            <button type="button" className="rs2-tablet-control" aria-label="打开结构与校样台" aria-expanded={drawerOpen} onClick={() => { if (dock) closeDock(); setDrawerOpen(true); }}>结构</button>
-          </div>
-          <div className="rs2-toolbar__delivery">
-            <button ref={proofButtonRef} type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" aria-expanded={proofOpen} aria-label="打开导出校样" onClick={() => openDock("proof")}>检查{issueSummary.blocking && !sourceChanged ? ` ${issueSummary.blocking}` : ""}</button>
-            <button type="button" className="rs2-toolbar__export jd-btn jd-btn--primary px-3 py-1.5 text-xs" disabled={trying || sourceChanged || conflict} onClick={openExport}>导出 PDF</button>
-          </div>
+          <button type="button" className="rs2-toolbar__export jd-btn jd-btn--primary" aria-label="导出 PDF" disabled={trying || sourceChanged || conflict} onClick={openExport}><WorkIcon name="download" /><span>导出 PDF</span></button>
         </div>
       </header>
 
@@ -740,9 +766,9 @@ export function EditorWorkbench({
       <div className="rs2-workbench-body" data-inspecting={dock ? dock : undefined} data-paper-expanded={(inspectorOpen && designPaperExpanded) || undefined}
         data-proof-paper-expanded={expandedProofPaper || undefined} data-proof-text-view={readingProofText || undefined}>
       <main ref={workspaceRef} className="rs2-workspace" data-active-panel={dock || pdf.open ? "preview" : activePanel} style={{ "--rs2-edit-ratio": `${ratio}fr`, "--rs2-preview-ratio": `${100 - ratio}fr` } as CSSProperties}>
-        <div className={`rs2-outline-layer ${drawerOpen ? "rs2-outline-layer--open" : ""}`}>
-          <button type="button" className="rs2-drawer-scrim" aria-label="关闭结构抽屉" onClick={() => setDrawerOpen(false)} />
-          <OutlinePanel draft={draft} actions={actions} collapsed={outlineCollapsed} onToggleCollapsed={() => setOutlineCollapsed((value) => !value)} onLocate={locate} onIssue={locateIssue} issues={allIssues} selectedSectionId={selection?.sectionId ?? null} />
+        <div ref={outlineLayer} className={`rs2-outline-layer ${drawerOpen ? "rs2-outline-layer--open" : ""}`}>
+          <button type="button" className="rs2-drawer-scrim" aria-label="关闭结构抽屉" onClick={closeOutline} />
+          <OutlinePanel draft={draft} actions={actions} collapsed={outlineCollapsed && !drawerOpen} onDismiss={drawerOpen ? closeOutline : undefined} onToggleCollapsed={() => drawerOpen ? closeOutline() : setOutlineCollapsed((value) => !value)} onLocate={locate} onIssue={locateIssue} issues={allIssues} selectedSectionId={selection?.sectionId ?? null} />
         </div>
 
         <section ref={editorScrollRef} onFocusCapture={followFormFocus} className="rs2-editor-column" aria-label="内容编辑区" tabIndex={-1} onKeyDown={event => {
@@ -759,11 +785,14 @@ export function EditorWorkbench({
             <button type="button" className="jd-btn jd-btn--secondary rs2-entry-focus__back" onClick={event => {
               event.currentTarget.focus({ preventScroll: true });
               returnFromEntry();
-            }}><span aria-hidden="true">‹</span> {entryFocus?.returnToPaper ? "返回纸面" : "返回全部内容"}</button>
-          </header> : null}
+            }}><WorkIcon name="back" />{entryFocus?.returnToPaper ? "返回纸面" : "返回全部内容"}</button>
+          </header> : <header className="rs2-editor-heading">
+            <h2>简历内容</h2>
+            <button ref={outlineButton} type="button" className="rs2-editor-heading__outline jd-work-button" aria-label="打开结构与校样台" aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}><WorkIcon name="outline" /><span>目录</span></button>
+          </header>}
           <div className="rs2-editor-column__inner" role="group" aria-label="简历内容编辑">
             <section id="editor-section-basics" data-editor-section="basics" data-editor-current={(selection?.sectionId === "basics" || selection?.sectionId === "summary") || undefined} className={`rs2-editor-card ${collapsedCards.has("basics") ? "rs2-editor-card--collapsed" : ""}`} aria-label="基本信息" tabIndex={-1} hidden={!!focusedLocation}>
-              <header className="rs2-editor-card__header"><div><h2 className="text-base font-semibold">基本信息与个人总结</h2><p className="mt-1 text-xs text-ink-soft">联系人信息与开场表达会实时进入右侧纸张。</p></div><button type="button" className="rs2-icon-button rs2-icon-button--small" aria-label={`${collapsedCards.has("basics") ? "展开" : "折叠"}基本信息编辑卡片`} aria-expanded={!collapsedCards.has("basics")} onClick={() => toggleCard("basics")}>{collapsedCards.has("basics") ? "⌄" : "⌃"}</button></header>
+              <header className="rs2-editor-card__header"><h2 className="text-base font-semibold">基本信息与个人总结</h2><button type="button" className="rs2-icon-button rs2-icon-button--small" aria-label={`${collapsedCards.has("basics") ? "展开" : "折叠"}基本信息编辑卡片`} aria-expanded={!collapsedCards.has("basics")} onClick={() => toggleCard("basics")}><WorkIcon name={collapsedCards.has("basics") ? "down" : "up"} /></button></header>
               {!collapsedCards.has("basics") ? <div className="rs2-editor-card__body"><BasicsEditor draft={draft} actions={actions} /></div> : null}
             </section>
             <SectionPanelsRS2
@@ -791,7 +820,7 @@ export function EditorWorkbench({
         <section className="rs2-preview-column" aria-label="完整纸张预览">
           <div className="rs2-preview-toolbar">
             <div className="rs2-preview-identity">
-              <div><p className="jd-eyebrow">完整纸张预览</p><p className="text-xs text-ink-soft">{template?.name ?? draft.presentation.templateId} · {model.paper}</p></div>
+              <div className="rs2-paper-caption"><WorkIcon name="paper" /><span>{template?.name ?? draft.presentation.templateId} · {model.paper}</span></div>
               {!dock && template ? <details className="rs2-preview-template-info" data-ats-warning={!!templateNotice || undefined}>
                 <summary>{templateNotice ? "ATS 提示" : "版式说明"}</summary>
                 <div><p data-testid="template-meta">{templateMetaLine(template)}</p><p>{template.fitNote}</p>{templateNotice ? <p>{templateNotice}</p> : null}</div>
@@ -800,15 +829,17 @@ export function EditorWorkbench({
             <div className="rs2-preview-controls">
               <button type="button" aria-pressed={observationZoom === "fit"} onClick={() => changeZoom("fit")}>{dock ? "适合整页" : "适应区域"}</button>
               {inspectorOpen ? <button type="button" className="rs2-mobile-design" aria-expanded={designPaperExpanded} onClick={() => { setDesignZoom("fit"); setDesignPaperExpanded(expanded => !expanded); }}>{designPaperExpanded ? "收起纸面" : "展开纸面"}</button> : null}
-              <button type="button" className="rs2-zoom-extra" aria-pressed={observationZoom === "actual"} onClick={() => changeZoom("actual")}>实际大小</button>
-              <button type="button" aria-label="缩小预览" onClick={() => adjustZoom(-0.1)}>−</button><button type="button" aria-label="放大预览" onClick={() => adjustZoom(0.1)}>＋</button>
+              <button type="button" aria-label="缩小预览" title="缩小预览" onClick={() => adjustZoom(-0.1)}><WorkIcon name="minus" /></button><button type="button" aria-label="放大预览" title="放大预览" onClick={() => adjustZoom(0.1)}><WorkIcon name="plus" /></button>
               <span aria-label="观察缩放">{Math.round(scale * 100)}%</span>
-              <button type="button" className="rs2-zoom-extra" aria-pressed={pan.hand} onClick={() => pan.setHand(!pan.hand)} title="默认可选择正文；手形模式拖动纸张视口，Escape 返回文字选择">手形平移</button>
-              <button type="button" className="rs2-zoom-extra" onClick={() => { pan.setHand(false); setObservationZoom("fit"); previewScrollRef.current?.scrollTo({ left: 0, top: 0 }); }}>重置视图</button>
+              <WorkMenu label="纸面视图设置" icon="settings" className="rs2-canvas-menu">
+                <button type="button" aria-pressed={observationZoom === "actual"} onClick={() => changeZoom("actual")}><WorkIcon name="expand" />实际大小</button>
+                <button type="button" aria-pressed={pan.hand} onClick={() => pan.setHand(!pan.hand)} title="拖动纸张视口，按 Escape 返回文字选择"><WorkIcon name="paper" />手形平移</button>
+                <button type="button" onClick={() => { pan.setHand(false); setObservationZoom("fit"); previewScrollRef.current?.scrollTo({ left: 0, top: 0 }); }}><WorkIcon name="reset" />重置视图</button>
+              </WorkMenu>
               {!dock && !recheckHref ? (
                 <Link className="rs2-standalone-preview" href={`/app/resumes/${id}/preview`}
                   data-saved-draft-preview={onPreviewNavigate ? "" : undefined} onNavigate={onPreviewNavigate}>
-                  独立预览
+                  <span>独立预览</span><WorkIcon name="external" />
                 </Link>
               ) : null}
             </div>
@@ -854,15 +885,15 @@ export function EditorWorkbench({
             }} aria-label={`编辑纸面所选：${selectedLabel}`}>编辑所选</button> : null}
             <span data-testid="editor-preview-pages" className={issueSummary.hasBlocking ? "text-[var(--danger)]" : "text-ink-soft"}>{paperReady && pageCount > 1 ? `共 ${pageCount} 页${paperFooterLabel ? " · " : ""}` : ""}{paperFooterLabel}</span>
             <div className="flex items-center gap-1" aria-label="页面导航">
-              <button type="button" aria-label="上一页" disabled={!hasPageNavigation || currentPage <= 1} onClick={() => goToPage(currentPage - 1)}>‹</button>
+              <button type="button" aria-label="上一页" disabled={!hasPageNavigation || currentPage <= 1} onClick={() => goToPage(currentPage - 1)}><WorkIcon name="left" /></button>
               <input aria-label="跳转页码" type="number" min={1} max={pageCount} value={hasPageNavigation ? currentPage : ""} disabled={!hasPageNavigation} onChange={event => goToPage(Number(event.target.value))} />
               <span>/ {hasPageNavigation ? pageCount : "—"}</span>
-              <button type="button" aria-label="下一页" disabled={!hasPageNavigation || currentPage >= pageCount} onClick={() => goToPage(currentPage + 1)}>›</button>
+              <button type="button" aria-label="下一页" disabled={!hasPageNavigation || currentPage >= pageCount} onClick={() => goToPage(currentPage + 1)}><WorkIcon name="right" /></button>
             </div>
           </footer>
         </section>
       </main>
-      {inspectorOpen ? <StyleInspector content={draft.content} applied={draft.presentation} appliedPaper={appliedModel.paper} appliedLayout={appliedLayout} value={presentation} model={model} layout={currentLayout} activePageStart={activePageStart?.page} onLocatePageStart={locatePageStart} trying={trying} initialTab={inspectorTab} onChange={setCandidate} onCancel={() => setCandidate(null)} onApply={() => {
+      {inspectorOpen ? <StyleInspector content={draft.content} applied={draft.presentation} appliedPaper={appliedModel.paper} appliedLayout={appliedLayout} value={presentation} model={model} layout={currentLayout} activePageStart={activePageStart?.page} onLocatePageStart={locatePageStart} trying={trying} initialTab={inspectorTab} onTabChange={setInspectorTab} onChange={setCandidate} onCancel={() => setCandidate(null)} onApply={() => {
         if (trying && candidate && paperReady) actions.runCommand(createFieldUpdateCommand<ResumeAssetData>("/presentation", presentation, "应用样式"));
         setCandidate(null);
       }} onClose={closeDock} issues={allIssues} onIssue={editIssue} /> : null}

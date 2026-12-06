@@ -1,3 +1,4 @@
+import { openEditorMenuAction, openEditorDesign } from "./editor-chrome";
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { backupVersions, inspectBackupPackage } from "@jdlens/local-data";
@@ -42,8 +43,8 @@ test("stale history comparison reloads the same version and requires a new resto
   await page.setViewportSize({ width: 1440, height: 900 });
   await seedMaster(page, resume);
   await page.goto(path);
-  const open = page.getByRole("button", { name: "版本历史", exact: true });
-  await open.click();
+  const open = page.getByRole("button", { name: "简历操作", exact: true });
+  await openEditorMenuAction(page, "简历操作", "版本历史");
   const dialog = historyDialog(page);
   await (await prepareActivation(page, dialog, info)).click();
   await nameVersion(dialog, "原始投递版");
@@ -51,7 +52,7 @@ test("stale history comparison reloads the same version and requires a new resto
 
   await editorName(page).fill("周宜 HISTORY COMPARISON");
   await saved(page);
-  await open.click();
+  await openEditorMenuAction(page, "简历操作", "版本历史");
   await dialog.getByRole("button", { name: /^比较原始投递版/ }).click();
   const current = dialog.getByRole("region", { name: "当前稿", exact: true });
   const selected = dialog.getByRole("region", { name: "原始投递版", exact: true });
@@ -83,7 +84,7 @@ test("stale history comparison reloads the same version and requires a new resto
   await expect(dialog).toBeHidden();
   await expect(editorName(page)).toHaveValue("周宜 HISTORY ORIGINAL");
   await expect(open).toBeFocused();
-  await open.click();
+  await openEditorMenuAction(page, "简历操作", "版本历史");
   await expect(dialog.getByRole("button", { name: /^比较恢复前/ })).toHaveCount(1);
   await dialog.getByRole("button", { name: /^比较恢复前/ }).click();
   await expect(dialog.getByRole("region", { name: "恢复前", exact: true })).toContainText("HISTORY OTHER WINDOW");
@@ -105,7 +106,7 @@ test("touch history returns to the version list if another window removes the se
     await seedMaster(page, resume);
     const path = `/app/resumes/${resume.meta.id}/edit`;
     await page.goto(path);
-    await page.getByRole("button", { name: "版本历史", exact: true }).tap();
+    await openEditorMenuAction(page, "简历操作", "版本历史", true);
     const dialog = historyDialog(page);
     await (await prepareActivation(page, dialog, info)).tap();
     await nameVersion(dialog, "保留的版本");
@@ -116,7 +117,7 @@ test("touch history returns to the version list if another window removes the se
     const peer = await touch.newPage();
     try {
       await peer.goto(path);
-      await peer.getByRole("button", { name: "版本历史", exact: true }).tap();
+      await openEditorMenuAction(peer, "简历操作", "版本历史", true);
       const other = historyDialog(peer);
       await other.getByRole("button", { name: /^比较另一窗口删除的版本/ }).tap();
       await other.getByRole("button", { name: "删除此版本…", exact: true }).tap();
@@ -148,8 +149,8 @@ test("desktop protects cutover, compares real paper, saves prior revision and ex
   const path = `/app/resumes/${resume.meta.id}/edit`;
   await page.goto(path);
   await expect(editorName(page)).toHaveValue(resume.content.basics.fullName);
-  const button = page.getByRole("button", { name: "版本历史", exact: true });
-  await button.click();
+  const button = page.getByRole("button", { name: "简历操作", exact: true });
+  await openEditorMenuAction(page, "简历操作", "版本历史");
   const dialog = historyDialog(page);
   const stale = await prepareActivation(page, dialog, info, "before-stale-cutover.zip");
   const peer = await context.newPage();
@@ -177,11 +178,11 @@ test("desktop protects cutover, compares real paper, saves prior revision and ex
 
   await editorName(page).fill("周宜 VERSION AFTER");
   await saved(page);
-  await page.getByRole("button", { name: "样式", exact: true }).click();
+  await openEditorDesign(page, "样式");
   await page.getByRole("combobox", { name: "纸张", exact: true }).selectOption("Letter");
   await page.getByRole("button", { name: "应用样式", exact: true }).click();
   await saved(page);
-  await button.click();
+  await openEditorMenuAction(page, "简历操作", "版本历史");
   const choose = dialog.getByRole("button", { name: /^比较初次投递/ });
   await choose.click();
   await expect(dialog.getByRole("region", { name: "当前稿", exact: true }).locator(".pp-sheets [data-page]").first()).toHaveAttribute("data-paper", "Letter");
@@ -196,7 +197,7 @@ test("desktop protects cutover, compares real paper, saves prior revision and ex
   await expect(editorName(page)).toHaveValue("周宜 VERSION BEFORE");
   await page.reload();
   await expect(editorName(page)).toHaveValue("周宜 VERSION BEFORE");
-  await button.click();
+  await openEditorMenuAction(page, "简历操作", "版本历史");
   const before = dialog.getByRole("button", { name: /^比较恢复前/ });
   await expect(before).toHaveCount(1);
   await before.click();
@@ -229,7 +230,7 @@ test("desktop protects cutover, compares real paper, saves prior revision and ex
     await restore(touch, "replace");
     await expect(touch.getByText(/历史版本新增 2/)).toBeVisible();
     await touch.goto(path);
-    await touch.getByRole("button", { name: "版本历史", exact: true }).tap();
+    await openEditorMenuAction(touch, "简历操作", "版本历史", true);
     const mobileHistory = historyDialog(touch);
     await mobileHistory.getByRole("button", { name: /^比较恢复前/ }).tap();
     await mobileHistory.getByRole("button", { name: "恢复前", exact: true }).tap();
@@ -248,7 +249,7 @@ test("native cutoff and history restoration roll back after writing, then allow 
   await seedMaster(page, resume);
   const path = `/app/resumes/${resume.meta.id}/edit`;
   await page.goto(path);
-  await page.getByRole("button", { name: "版本历史", exact: true }).click();
+  await openEditorMenuAction(page, "简历操作", "版本历史");
   const dialog = historyDialog(page);
   const activation = await prepareActivation(page, dialog, info);
 
@@ -269,7 +270,7 @@ test("native cutoff and history restoration roll back after writing, then allow 
   expect(await rows(page, "resumes")).toHaveLength(1);
   await page.reload();
   await expect(editorName(page)).toHaveValue(resume.content.basics.fullName);
-  await page.getByRole("button", { name: "版本历史", exact: true }).click();
+  await openEditorMenuAction(page, "简历操作", "版本历史");
   await (await prepareActivation(page, dialog, info, "retry-cutover.zip")).click();
   await nameVersion(dialog, "可恢复的版本");
   await dialog.getByRole("button", { name: "返回编辑器" }).click();
@@ -285,7 +286,7 @@ test("native cutoff and history restoration roll back after writing, then allow 
     });
   });
   await expect.poll(() => peer.evaluate(() => typeof Reflect.get(window, "releaseSyntheticCutoverLock"))).toBe("function");
-  await page.getByRole("button", { name: "版本历史", exact: true }).click();
+  await openEditorMenuAction(page, "简历操作", "版本历史");
   await expect(dialog.getByText("正在读取版本历史…", { exact: true })).toBeVisible();
   await peer.close();  // A closed window releases the browser-managed exclusive lock.
   await dialog.getByRole("button", { name: /^比较可恢复的版本/ }).click();
@@ -306,7 +307,7 @@ test("native cutoff and history restoration roll back after writing, then allow 
   await page.keyboard.press("Escape");
   await page.reload();
   await expect(editorName(page)).toHaveValue("夏清 AFTER FAILURE");
-  await page.getByRole("button", { name: "版本历史", exact: true }).click();
+  await openEditorMenuAction(page, "简历操作", "版本历史");
   await expect(dialog.getByRole("button", { name: /^比较可恢复的版本/ })).toBeVisible();
   await expect(dialog.getByRole("button", { name: /^比较恢复前/ })).toHaveCount(0);
   await dialog.getByRole("button", { name: /^比较可恢复的版本/ }).click();

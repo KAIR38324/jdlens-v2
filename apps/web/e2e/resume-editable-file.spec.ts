@@ -11,7 +11,7 @@ import { artifact, cardInLibrary, enterAssembly, exportPdf, facts, pdfText, rows
 
 test.use({ serviceWorkers: "block" });
 
-async function downloadFile(page: Page, trigger: Locator, info: TestInfo, name: string) {
+async function downloadFile(page: Page, trigger: Locator, info: TestInfo, name: string, returnFocus = trigger) {
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "导出可编辑文件" });
   if (name === "variant") {
@@ -36,7 +36,7 @@ async function downloadFile(page: Page, trigger: Locator, info: TestInfo, name: 
     expect(JSON.parse(strFromU8(entityBytes))).toEqual(entities);
   }
   await expect(dialog).toBeHidden();
-  await expect(trigger).toBeFocused();
+  await expect(returnFocus).toBeFocused();
   return { bytes, manifest };
 }
 
@@ -66,7 +66,9 @@ test("unsaved desktop edits travel offline in one master file and produce an edi
   const editedName = "顾远 WEN GU";
   await page.getByRole("textbox", { name: "姓名", exact: true }).fill(editedName);
   await expect(page.getByRole("status", { name: "本地保存状态" })).toHaveText("保存失败，草稿仍在");
-  const { bytes, manifest } = await downloadFile(page, page.getByRole("button", { name: "导出可编辑文件" }), info, "master-draft");
+  const documentMenu = page.getByRole("button", { name: "简历操作", exact: true });
+  await documentMenu.click();
+  const { bytes, manifest } = await downloadFile(page, page.getByRole("button", { name: "导出可编辑文件" }), info, "master-draft", documentMenu);
   expect(manifest.entities).toMatchObject({
     ...emptyEntityCollection(),
     resumes: [{ content: { basics: { fullName: editedName, summary: master.content.basics.summary } }, presentation: master.presentation }],
@@ -216,7 +218,9 @@ test.describe("touch resume transfer", () => {
     const expected = structuredClone(original) as CustomResume & Partial<Record<(typeof META_MIRROR_KEYS)[number], unknown>>;
     for (const key of META_MIRROR_KEYS) delete expected[key];
     await page.goto(`/app/resumes/${original.meta.id}/edit`);
-    const { bytes, manifest } = await downloadFile(page, page.getByRole("button", { name: "导出可编辑文件" }), info, "custom");
+    const documentMenu = page.getByRole("button", { name: "简历操作", exact: true });
+    await documentMenu.tap();
+    const { bytes, manifest } = await downloadFile(page, page.getByRole("button", { name: "导出可编辑文件" }), info, "custom", documentMenu);
     expect(manifest.entities.customResumes).toEqual([expected]);
     await page.goto("/app/resumes");
     const dialog = await chooseFile(page, bytes);

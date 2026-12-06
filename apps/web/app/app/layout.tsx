@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { AiStatusBadge } from "./_components/AiStatusBadge";
 import { DesktopInboxNotice } from './_components/DesktopInboxNotice';
@@ -8,53 +9,55 @@ import { NetworkIndicator } from "./_components/NetworkIndicator";
 import { StorageGate } from "./_components/StorageGate";
 import { RouteSurface } from "./_components/RouteSurface";
 import { ToastProvider } from "./_components/Toast";
+import { WorkMenu } from "./_components/WorkMenu";
 import homeNavigation from "./home-navigation.module.css";
+import "./workbench-ui.css";
 
 export const metadata: Metadata = {
   title: "工作台",
 };
 
 const primaryNav = [
-  { href: "/app", label: "总览" },
-  { href: "/app/resumes", label: "简历" },
-  { href: "/app/jds", label: "JD" },
-  { href: "/app/match", label: "匹配" },
-  { href: "/app/applications", label: "投递" },
-  { href: "/app/interview", label: "面试" },
+  { href: "/app", label: "总览", icon: "overview" },
+  { href: "/app/resumes", label: "简历", icon: "document" },
+  { href: "/app/jds", label: "JD", icon: "job" },
+  { href: "/app/match", label: "匹配", icon: "match" },
+  { href: "/app/applications", label: "投递", icon: "applications" },
+  { href: "/app/interview", label: "面试", icon: "interview" },
 ] as const;
 
 const utilityNav = [
-  { href: "/app/settings", label: "AI 状态与设置" },
-  { href: "/app/data", label: "本地数据与备份" },
-  { href: "/app/help", label: "帮助 / 隐私 / 版本" },
+  { href: "/app/settings", label: "AI 状态与设置", icon: "settings" },
+  { href: "/app/data", label: "本地数据与备份", icon: "archive" },
+  { href: "/app/help", label: "帮助 / 隐私 / 版本", icon: "help" },
 ] as const;
+
+function AppWordmark() {
+  return <Link href="/" className="jd-app-wordmark" aria-label="JDLens · 首页">
+    <Image src="/icon.svg" width={26} height={26} alt="" unoptimized />
+    <span>JDLens</span>
+  </Link>;
+}
 
 export default function AppLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <div className="jd-app-shell min-h-screen bg-paper text-ink md:flex">
-      <div className="no-print flex h-10 items-center border-b border-hairline bg-surface px-4 md:hidden">
-        <Link href="/" className="flex items-baseline gap-2 font-display text-base font-semibold" aria-label="JDLens · 首页">
-          JDLens <span className="font-sans text-xs font-normal text-ink-soft">· 首页</span>
-        </Link>
+      <div className="jd-app-mobile-header no-print">
+        <AppWordmark />
+        <WorkMenu label="工作台设置" icon="settings" className="jd-app-mobile-menu">
+          <nav aria-label="工作台辅助导航">
+            {utilityNav.map(item => <NavLink key={item.href} {...item} />)}
+          </nav>
+        </WorkMenu>
       </div>
       {/* F14：SW 注册（仅生产）+ 三态网络监控绑定，渲染为空 */}
       <NetworkBootstrap />
       {/* 左侧导航壳（移动端收为底部栏） */}
       <aside className="jd-app-sidebar no-print fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-surface md:sticky md:top-0 md:flex md:h-dvh md:w-60 md:shrink-0 md:flex-col md:self-start md:border-t-0 md:border-r">
-        <div className="hidden items-baseline justify-between border-b border-hairline px-4 py-4 md:flex">
-          <Link
-            href="/"
-            className="flex items-baseline gap-2 font-display text-lg font-semibold tracking-tight"
-            aria-label="JDLens · 首页"
-          >
-            JDLens
-            <span className="font-sans text-xs font-normal tracking-normal text-accent-ink">首页</span>
-          </Link>
-          <span className="font-mono text-[10px] tracking-widest text-ink-soft">
-            校样台
-          </span>
+        <div className="jd-app-sidebar__brand hidden md:flex">
+          <AppWordmark />
         </div>
 
         <nav
@@ -64,7 +67,7 @@ export default function AppLayout({
           <ul className="flex w-full md:block md:space-y-0.5">
             {primaryNav.map((item) => (
               <li key={item.href} className="flex-1 md:flex-none">
-                <NavLink href={item.href} label={item.label} />
+                <NavLink {...item} />
               </li>
             ))}
           </ul>
@@ -78,7 +81,7 @@ export default function AppLayout({
           <ul className="space-y-0.5">
             {utilityNav.map((item) => (
               <li key={item.href}>
-                <NavLink href={item.href} label={item.label} />
+                <NavLink {...item} />
               </li>
             ))}
           </ul>

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState, type DragEvent } from "react"
 import { createPortal } from "react-dom";
 import type { LayoutIssue } from "@jdlens/contract-client/generated";
 import { createSetHiddenCommand, hiddenResumeSectionIds } from "@jdlens/domain";
+import { WorkIcon } from "../../../../_components/WorkIcon";
 import { createSectionReorderCommand } from "../_lib/commands-ext";
 import type { EditorActions } from "./EntryListEditor";
 import { resolveEditorSections } from "../_lib/section-meta";
@@ -13,6 +14,11 @@ import { resolveEditorSections } from "../_lib/section-meta";
 const SECTION_DND_TYPE = "application/x-jdlens-section";
 const REORDER_FEEDBACK_MS = 2_800;
 const SETTLE_FEEDBACK_MS = 220;
+
+function dismissSectionMenu(menu: HTMLDetailsElement) {
+  menu.open = false;
+  menu.querySelector("summary")?.focus({ preventScroll: true });
+}
 
 type OutlineDropTarget = {
   sectionId: string;
@@ -32,6 +38,7 @@ interface OutlinePanelProps {
   actions: EditorActions;
   collapsed: boolean;
   onToggleCollapsed: () => void;
+  onDismiss?: () => void;
   onLocate: (sectionId: string) => void;
   onIssue: (issue: LayoutIssue) => void;
   issues: LayoutIssue[];
@@ -48,6 +55,7 @@ export function OutlinePanel({
   actions,
   collapsed,
   onToggleCollapsed,
+  onDismiss,
   onLocate,
   onIssue,
   issues,
@@ -59,6 +67,7 @@ export function OutlinePanel({
   const [dropTarget, setDropTarget] = useState<OutlineDropTarget | null>(null);
   const [settledSectionId, setSettledSectionId] = useState<string | null>(null);
   const [reorderFeedback, setReorderFeedback] = useState<string | null>(null);
+  const panel = useRef<HTMLElement>(null);
   const dragSectionIdRef = useRef<string | null>(null);
   const didDropRef = useRef(false);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -82,13 +91,26 @@ export function OutlinePanel({
 
   useEffect(() => {
     const onEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || !dragSectionIdRef.current) return;
-      event.preventDefault();
-      clearDrag("已取消栏目排序");
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (dragSectionIdRef.current) {
+        event.preventDefault();
+        clearDrag("已取消栏目排序");
+        return;
+      }
+      const target = event.target;
+      if (!(target instanceof Element) || !panel.current?.contains(target)) return;
+      const menu = target.closest<HTMLDetailsElement>(".rs2-action-menu[open]");
+      if (menu) {
+        event.preventDefault();
+        dismissSectionMenu(menu);
+      } else if (onDismiss) {
+        event.preventDefault();
+        onDismiss();
+      }
     };
     document.addEventListener("keydown", onEscape);
     return () => document.removeEventListener("keydown", onEscape);
-  }, [clearDrag]);
+  }, [clearDrag, onDismiss]);
 
   useEffect(() => () => {
     if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
@@ -132,22 +154,23 @@ export function OutlinePanel({
 
   return (
     <aside
+      ref={panel}
       className={`rs2-outline ${collapsed ? "rs2-outline--collapsed" : ""}`}
       aria-label="结构与校样台"
     >
       <div className="rs2-outline__header">
         <div className="min-w-0">
-          <p className="jd-eyebrow">结构与校样台</p>
-          {!collapsed ? <p className="mt-1 text-xs text-ink-soft">栏目、显隐与版式问题</p> : null}
+          <p className="text-sm font-semibold">简历目录</p>
         </div>
         <button
           type="button"
           className="rs2-icon-button"
           aria-label={collapsed ? "展开结构与校样台" : "折叠结构与校样台"}
-          aria-pressed={collapsed}
+          aria-expanded={!collapsed}
+          title={collapsed ? "展开目录" : "收起目录"}
           onClick={onToggleCollapsed}
         >
-          {collapsed ? "»" : "«"}
+          <WorkIcon name={collapsed ? "outline" : "left"} />
         </button>
       </div>
 
@@ -259,7 +282,7 @@ export function OutlinePanel({
                   move(index, target);
                 }}
               >
-                ⠿
+                <WorkIcon name="grip" />
               </button>
               <button
                 type="button"
@@ -281,11 +304,15 @@ export function OutlinePanel({
                     title={isHidden ? "恢复到简历" : "在简历中隐藏"}
                     onClick={() => actions.runCommand(createSetHiddenCommand(section.id, !isHidden))}
                   >
-                    {isHidden ? "◉" : "◌"}
+                    <WorkIcon name={isHidden ? "eyeOff" : "eye"} />
                   </button>
                   <details className="rs2-action-menu">
-                    <summary aria-label={`更多「${section.title}」操作`}>⋯</summary>
-                    <div role="menu" className="rs2-action-menu__list">
+                    <summary aria-label={`更多「${section.title}」操作`}><WorkIcon name="more" /></summary>
+                    <div role="menu" className="rs2-action-menu__list" onClick={event => {
+                      if (!(event.target instanceof Element) || !event.target.closest("button:not(:disabled)")) return;
+                      const menu = event.currentTarget.closest("details");
+                      if (menu) dismissSectionMenu(menu);
+                    }}>
                       <button type="button" role="menuitem" disabled={index === 0} onClick={() => move(index, index - 1)}>上移</button>
                       <button type="button" role="menuitem" disabled={index === sections.length - 1} onClick={() => move(index, index + 1)}>下移</button>
                       <button type="button" role="menuitem" disabled={index === 0} onClick={() => move(index, 0)}>移至顶部</button>
@@ -329,7 +356,7 @@ export function OutlinePanel({
           ) : <p className="mt-2 text-xs text-ink-soft">纸张预览完成后会在这里显示可处理问题。</p>
         ) : null}
       </section>
-      {drag ? createPortal(<div className={`rs2-outline-drag-ghost ${drag.isHidden ? "rs2-outline-drag-ghost--hidden" : ""}`} data-testid="outline-drag-ghost" aria-hidden="true" style={{ left: drag.x, top: drag.y }}><span className="rs2-outline-drag-ghost__handle">⠿</span><span>{drag.title}</span><span className="rs2-outline-drag-ghost__hint">拖动栏目</span></div>, document.body) : null}
+      {drag ? createPortal(<div className={`rs2-outline-drag-ghost ${drag.isHidden ? "rs2-outline-drag-ghost--hidden" : ""}`} data-testid="outline-drag-ghost" aria-hidden="true" style={{ left: drag.x, top: drag.y }}><span className="rs2-outline-drag-ghost__handle"><WorkIcon name="grip" /></span><span>{drag.title}</span><span className="rs2-outline-drag-ghost__hint">拖动栏目</span></div>, document.body) : null}
     </aside>
   );
 }

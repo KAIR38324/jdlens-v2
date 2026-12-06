@@ -268,7 +268,7 @@ describe("编辑器（F05）", () => {
     stubs.resumes.set(resume.meta.id, resume);
     await renderReady();
     const before = JSON.stringify([...stubs.resumes.values()][0]!.content);
-    fireEvent.click(screen.getByRole("button", { name: "模板" }));
+    fireEvent.click(screen.getByRole("button", { name: "排版" }));
     fireEvent.click(screen.getByRole("button", { name: "试穿技档清单" }));
     // Browsing candidates is deliberately zero-write; an explicit apply is undoable.
     expect(stubs.resumes.get(resume.meta.id)!.presentation.templateId).toBe("template-ats");

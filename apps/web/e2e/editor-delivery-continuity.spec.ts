@@ -1,3 +1,4 @@
+import { openEditorDesign } from "./editor-chrome";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import type { Resume } from "@jdlens/contract-client/generated/current";
@@ -146,9 +147,9 @@ test("independent preview waits for the latest draft before downloading the chos
   await seedMaster(page, asset);
   await page.goto(editorPath);
 
-  await page.getByRole("button", { name: "模板", exact: true }).click();
+  await openEditorDesign(page, "模板");
   await page.getByRole("button", { name: "试穿技档清单", exact: true }).click();
-  await page.getByRole("button", { name: "样式", exact: true }).click();
+  await openEditorDesign(page, "样式");
   await page.getByRole("combobox", { name: "纸张", exact: true }).selectOption("Letter");
   await page.getByRole("button", { name: "应用样式", exact: true }).click();
   await page.getByRole("button", { name: "关闭样式快捷栏", exact: true }).click();
@@ -234,7 +235,7 @@ test.describe("on a touch viewport", () => {
       dialogs.push(dialog.message());
       await dialog.dismiss();
     });
-    const views = page.getByRole("group", { name: "简历工作区视图" });
+    const views = page.getByRole("navigation", { name: "简历工作区视图" });
     const showEditor = views.getByRole("button", { name: "编辑", exact: true });
     const showPaper = views.getByRole("button", { name: "预览", exact: true });
     const preview = page.getByRole("link", { name: "独立预览", exact: true });

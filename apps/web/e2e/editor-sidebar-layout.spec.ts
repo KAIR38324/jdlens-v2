@@ -1,3 +1,4 @@
+import { openEditorDesign } from "./editor-chrome";
 import { expect, test, type Page } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
 import type { CustomResume, Resume } from "@jdlens/contract-client/generated/current";
@@ -27,15 +28,15 @@ test("trials have the same column behavior on all six sidebar templates", async 
   const original = mixedMaster();
   await seedMaster(page, original);
   await page.goto(`/app/resumes/${original.meta.id}/edit`);
-  await page.getByRole("button", { name: "模板", exact: true }).click();
   const style = stylePanel(page);
-  await style.locator("summary").filter({ hasText: /^字体与排版$/ }).click();
   const side = style.getByRole("combobox", { name: "侧栏位置", exact: true });
   const width = style.getByRole("combobox", { name: "侧栏宽度", exact: true });
   const names = ["技档清单", "架构图谱", "产品案", "业绩罗盘", "作品集式简历（白底）", "作品集式简历（陶土配色）"];
   const tested = [];
   for (const [index, name] of names.entries()) {
+    await openEditorDesign(page, "模板");
     await style.getByRole("button", { name: `试穿${name}`, exact: true }).click();
+    await openEditorDesign(page, "样式");
     const placement = index === 0 ? "right" : "left";
     const share = index % 2 === 0 ? 48 : 22;
     await side.selectOption(placement);
@@ -46,12 +47,18 @@ test("trials have the same column behavior on all six sidebar templates", async 
     }).toBe(true);
     tested.push({ name, placement, share, layout: await layouts(page) });
   }
+  await openEditorDesign(page, "模板");
   await style.getByRole("button", { name: "试穿同衡", exact: true }).click();
+  await openEditorDesign(page, "样式");
   await expect(side).toHaveCount(0);
   await expect.poll(() => layouts(page)).toEqual([]);
+  await openEditorDesign(page, "模板");
   await style.getByRole("button", { name: "试穿墨线 ATS", exact: true }).click();
+  await openEditorDesign(page, "样式");
   await expect(side).toHaveCount(0);
+  await openEditorDesign(page, "模板");
   await style.getByRole("button", { name: "试穿技档清单", exact: true }).click();
+  await openEditorDesign(page, "样式");
   await expect(side).toHaveValue("left");
   await expect(width).toHaveValue("22");
   await style.getByRole("button", { name: "取消试穿", exact: true }).click();
@@ -68,7 +75,7 @@ test("mirrors and resizes the sidebar on every page, with cancel, undo and faith
   original.content.skills[0]!.title = "SIDEBRANCH";
   await seedMaster(page, original);
   await page.goto(`/app/resumes/${original.meta.id}/edit`);
-  await page.getByRole("button", { name: "样式", exact: true }).click();
+  await openEditorDesign(page, "样式");
   const style = stylePanel(page);
   const side = style.getByRole("combobox", { name: "侧栏位置", exact: true });
   const width = style.getByRole("combobox", { name: "侧栏宽度", exact: true });
@@ -134,7 +141,7 @@ test("narrow columns paginate long sidebar entries and expose their continuation
   await writeFile(info.outputPath("sidebar-entry-pagination.json"), JSON.stringify(positions, null, 2));
   expect(new Set(positions.map(entry => entry.page)).size).toBeGreaterThan(1);
   expect(positions.every(entry => entry.fits)).toBe(true);
-  await page.getByRole("button", { name: "样式", exact: true }).click();
+  await openEditorDesign(page, "样式");
   const style = stylePanel(page);
   await style.locator("summary").filter({ hasText: /^续页起点/ }).click();
   await expect(style.getByRole("list", { name: "续页起始内容" })).toContainText(/侧栏.*RailSkill/);
@@ -155,7 +162,7 @@ test.describe("touch sidebar controls", () => {
     await enterAssembly(page, source, "虚构作品集侧栏");
     const original = await facts(page);
     await page.goto(`/app/resumes/${original.meta.id}/edit`);
-    await page.getByRole("button", { name: "样式", exact: true }).tap();
+    await openEditorDesign(page, "样式", true);
     const style = stylePanel(page);
     const side = style.getByRole("combobox", { name: "侧栏位置", exact: true });
     await expect(side).toBeVisible();

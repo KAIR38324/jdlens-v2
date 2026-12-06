@@ -1,6 +1,7 @@
 "use client";
 
 import { PageSkeleton } from "../../../../_components/PageSkeleton";
+import { WorkIcon } from "../../../../_components/WorkIcon";
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -538,9 +539,8 @@ export function PreviewClient() {
 
       <header className="resume-preview-header no-print border-b border-hairline">
         <div className="resume-preview-heading">
-          <Link href={`/app/resumes/${id}/edit`} className="jd-btn jd-btn--secondary whitespace-nowrap px-2 py-1 text-xs" aria-label="返回编辑">
-            <span className="resume-preview-back-full">← 返回编辑</span>
-            <span className="resume-preview-back-compact">← 编辑</span>
+          <Link href={`/app/resumes/${id}/edit`} className="jd-work-button jd-work-icon-button" aria-label="返回编辑" title="返回编辑">
+            <WorkIcon name="back" />
           </Link>
           <div className="min-w-0 flex-1">
             <h1 className="truncate font-display text-base font-semibold tracking-tight sm:text-lg" title={resume.name}>
@@ -561,7 +561,7 @@ export function PreviewClient() {
                 : "导出可选中文字的 PDF"
             }
           >
-            导出 PDF
+            <WorkIcon name="download" /><span>导出 PDF</span>
           </button>
         </div>
         <div className="resume-preview-tools text-xs">
@@ -578,7 +578,7 @@ export function PreviewClient() {
               setOptionsOpen(!optionsOpen);
             }}
           >
-            设置
+            <WorkIcon name="settings" /><span>设置</span>
             {templateNotice ? <span className="resume-preview-ats-label" aria-hidden="true">ATS</span> : null}
           </button>
           <div className="resume-preview-options" id={optionsId}>
@@ -690,7 +690,7 @@ export function PreviewClient() {
                 onClick={() => goToPage(currentPage - 1)}
               >
                 <span className="resume-preview-page-word" aria-hidden="true">上一页</span>
-                <span className="resume-preview-page-arrow" aria-hidden="true">‹</span>
+                <span className="resume-preview-page-arrow"><WorkIcon name="left" /></span>
               </button>
               <span className="tabular-nums" data-testid="page-indicator">
                 <span className="resume-preview-page-unit">第 </span>{currentPage} / {pageCount}<span className="resume-preview-page-unit"> 页</span>
@@ -703,7 +703,7 @@ export function PreviewClient() {
                 onClick={() => goToPage(currentPage + 1)}
               >
                 <span className="resume-preview-page-word" aria-hidden="true">下一页</span>
-                <span className="resume-preview-page-arrow" aria-hidden="true">›</span>
+                <span className="resume-preview-page-arrow"><WorkIcon name="right" /></span>
               </button>
             </div>
             <button type="button" className="jd-btn jd-btn--secondary" aria-expanded={checksOpen} onClick={() => { setOptionsOpen(false); setChecksOpen(value => !value); }}>

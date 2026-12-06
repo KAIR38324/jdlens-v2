@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type DragEvent, type PointerEvent } from "react";
+import { WorkIcon } from "../../../../_components/WorkIcon";
 import { revealInPane } from "../../../../_lib/render/paper-location";
 
 const ENTRY_DND_TYPE = "application/x-jdlens-entry";
@@ -278,7 +279,7 @@ export function EntryOrderGrip({ ordering, index, items, label }: {
         event.preventDefault();
         ordering.apply(itemId, target, "grip");
       }}
-    >⠿</button>
+    ><WorkIcon name="grip" /></button>
   );
 }
 
@@ -319,7 +320,7 @@ export function EntryOrderMenu({ ordering, index, items, label, copyDisabled, on
       const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : event.key === "ArrowDown" ? (focused + 1) % buttons.length : (focused > 0 ? focused - 1 : buttons.length - 1);
       buttons[next]?.focus();
     }}>
-      <summary ref={summary} data-entry-order-control="menu" aria-label={label} aria-haspopup="menu">⋯</summary>
+      <summary ref={summary} data-entry-order-control="menu" aria-label={label} aria-haspopup="menu"><WorkIcon name="more" /></summary>
       <div role="menu" className="rs2-action-menu__list">
         <button type="button" role="menuitem" disabled={index === 0} onClick={() => move(index - 1)}>上移</button>
         <button type="button" role="menuitem" disabled={index === last} onClick={() => move(index + 1)}>下移</button>

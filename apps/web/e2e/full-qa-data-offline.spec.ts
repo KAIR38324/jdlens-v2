@@ -1,3 +1,4 @@
+import { openEditorMenuAction } from "./editor-chrome";
 import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
@@ -92,7 +93,7 @@ test("T29 offline saved edits and browser PDF survive reconnect without rollback
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
   const before = (await readResumes(page))[0]!;
   await context.setOffline(true);
-  await page.getByRole("button", { name: "工作台导航", exact: true }).click();
+  await openEditorMenuAction(page, "简历操作", "工作台导航");
   await expect(page.getByText("离线：本地功能可用，AI/抓取已暂停")).toBeVisible();
   const sentinel = "离线编辑成功后不可回滚的合成正文";
   await page.getByRole("textbox", { name: "个人总结", exact: true }).fill(sentinel);

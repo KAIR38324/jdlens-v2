@@ -1,3 +1,4 @@
+import { openEditorMenuAction, openEditorDesign } from "./editor-chrome";
 import { expect, test, type Page } from "@playwright/test";
 import { mixedMaster } from "./resume-assembly-fixtures";
 import { seedMaster } from "./resume-assembly-helper";
@@ -59,7 +60,7 @@ test("real wheel stays in preview and both paper edges stay reachable", async ({
   await page.waitForTimeout(150);
   expect((await coordinates(page)).window).toBe(before.window);
   const pageCount = await page.locator(".pp-sheets .resume-page").count();
-  await page.getByRole("button", { name: "实际大小", exact: true }).click();
+  await openEditorMenuAction(page, "纸面视图设置", "实际大小");
   const geometry = await preview.evaluate(el => {
     el.scrollLeft = 0;
     const paper = el.querySelector(".resume-page")!.getBoundingClientRect();
@@ -86,7 +87,7 @@ test("zoom keeps the reading point in the editor and standalone preview", async 
   });
 
   for (const surface of [
-    { region: "实时预览滚动区", enlarge: "实际大小", fit: "适应区域" },
+    { region: "实时预览滚动区", enlarge: "放大预览", fit: "适应区域" },
     { region: "预览滚动区", enlarge: "150%", fit: "适宽", href: `/app/resumes/${ID}/preview` },
   ]) {
     if (surface.href) {
@@ -160,7 +161,7 @@ test("splitter supports real pointer, keyboard, reset, cancellation and UI-only 
   await splitter.press("ArrowLeft");
   await splitter.press("Home");
   await page.screenshot({ path: info.outputPath("preview-wide.png") });
-  await page.getByRole("button", { name: "重置布局", exact: true }).click();
+  await openEditorMenuAction(page, "简历操作", "重置布局");
   await expect(splitter).toHaveAttribute("aria-valuenow", String(initial));
   const resetBox = (await splitter.boundingBox())!;
   await page.mouse.move(resetBox.x + 5, resetBox.y + 80); await page.mouse.down();
@@ -190,7 +191,7 @@ test("text selection and explicit hand or blank canvas dragging own only the pre
   await page.keyboard.press("Control+C");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
   const before = await coordinates(page);
-  await page.getByRole("button", { name: "手形平移", exact: true }).click();
+  await openEditorMenuAction(page, "纸面视图设置", "手形平移");
   const box = (await preview.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height * .7); await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height * .7 - 180, { steps: 10 }); await page.mouse.up();
@@ -222,13 +223,12 @@ test("paper and form locate same-named entries by identity across pages and redr
   const lastEntry = paper.locator(`[data-paper-entry="${last.itemId}"]`);
 
   const appNav = page.getByRole("navigation", { name: "工作台主导航" });
-  const appNavToggle = page.getByRole("button", { name: "工作台导航", exact: true });
   await expect(appNav).toBeHidden();
   const firstPage = paper.locator(".resume-page").first();
   await expect.poll(async () => (await firstPage.boundingBox())?.width ?? 0).toBeGreaterThan(600);
   const openPaperWidth = (await firstPage.boundingBox())!.width;
   await page.screenshot({ path: info.outputPath("desktop-editor.png") });
-  await appNavToggle.click();
+  await openEditorMenuAction(page, "简历操作", "工作台导航");
   await expect(appNav).toBeVisible();
   await expect.poll(async () => (await firstPage.boundingBox())?.width ?? 0).toBeLessThan(openPaperWidth - 100);
   await writeFile(info.outputPath("desktop-paper-width.json"), JSON.stringify({
@@ -236,7 +236,7 @@ test("paper and form locate same-named entries by identity across pages and redr
     paperWithNavigationClosed: openPaperWidth,
     paperWithNavigationOpen: (await firstPage.boundingBox())!.width,
   }, null, 2));
-  await appNavToggle.click();
+  await openEditorMenuAction(page, "简历操作", "工作台导航");
   await expect(appNav).toBeHidden();
 
   await paper.locator("h1").click();
@@ -252,6 +252,7 @@ test("paper and form locate same-named entries by identity across pages and redr
   await expect(page.locator(".rs2-entry-focus")).toContainText("工作经历 / 第 12 条");
   await expect(firstInput).toBeHidden();
   await expect(lastEntry).toHaveAttribute("data-paper-current", "");
+  await page.getByRole("button", { name: "展开结构与校样台" }).click();
   await expect(page.getByTestId("outline-section-work").getByRole("button", { name: /^工作经历/ })).toHaveAttribute("aria-current", "location");
   await expect(firstEntry).not.toHaveAttribute("data-paper-current", "");
   await page.screenshot({ path: info.outputPath("paper-to-form.png") });
@@ -335,6 +336,7 @@ test("native entry drag shows exact placement and keyboard sorting retains the m
   const status = work.getByRole("status", { name: "工作经历条目排序" });
   const order = () => work.locator("[data-editor-entry]").evaluateAll(nodes => nodes.map(node => node.getAttribute("data-editor-entry")));
   const paperOrder = () => page.locator(".pp-sheets [data-paper-section=work] [data-paper-entry]").evaluateAll(nodes => [...new Set(nodes.map(node => node.getAttribute("data-paper-entry")))]);
+  await page.getByRole("button", { name: "展开结构与校样台" }).click();
   await page.getByTestId("outline-section-work").getByRole("button", { name: /^工作经历/ }).click();
   const titleField = entry(first).getByRole("textbox", { name: "公司 / 组织", exact: true });
   await titleField.selectText();
@@ -411,7 +413,7 @@ test.describe("touch editor workbench", () => {
   test("mobile style controls reveal the real continuation sheet and return to the current trial", async ({ page }, info) => {
     await seed(page, 12, draft => { draft.presentation.appearance = { density: "standard" }; });
     const persisted = (await rows<Resume>(page, "resumes"))[0]!;
-    await page.getByRole("button", { name: "样式", exact: true }).tap();
+    await openEditorDesign(page, "样式", true);
     const style = page.getByRole("complementary", { name: "样式快捷栏" });
     const paper = style.getByRole("combobox", { name: "纸张", exact: true });
     await paper.selectOption("Letter");
@@ -518,7 +520,9 @@ test.describe("touch editor workbench", () => {
     await expect(entry).toHaveAttribute("data-paper-current", "");
     const editSelection = page.getByRole("button", { name: "编辑纸面所选：建筑现场公司" });
     await expect(editSelection).toBeInViewport({ ratio: 1 });
-    expect((await editSelection.boundingBox())!.y + (await editSelection.boundingBox())!.height).toBeLessThanOrEqual((await page.locator(".jd-app-sidebar").boundingBox())!.y);
+    const selectionBox = (await editSelection.boundingBox())!;
+    const modeBar = await page.getByRole("navigation", { name: "简历工作区视图" }).boundingBox();
+    expect(selectionBox.y + selectionBox.height).toBeLessThanOrEqual(modeBar!.y);
     await page.screenshot({ path: info.outputPath("phone-paper-selected.png") });
     const before = await coordinates(page);
     expect(before.preview).toBeGreaterThan(0);
@@ -681,6 +685,7 @@ test("Chinese composition preserves a buffered bullet's new line and the documen
 
   const entry = master.content.work[0]!;
   const editor = page.locator(`[data-editor-entry="${entry.itemId}"]`);
+  await page.getByRole("button", { name: "展开结构与校样台" }).click();
   await page.getByTestId("outline-section-work").getByRole("button", { name: /^工作经历/ }).click();
   const points = editor.getByRole("textbox", { name: "要点（每行一条）", exact: true });
   await points.focus();
@@ -717,7 +722,7 @@ test("style comparison measures Letter and A4 pages, locates page starts and res
   await expect(page.getByTestId("template-meta")).toBeVisible();
   await infoToggle.click();
   await expect(page.getByTestId("template-meta")).toBeHidden();
-  await page.getByRole("button", { name: "样式", exact: true }).click();
+  await openEditorDesign(page, "样式");
   const style = page.getByRole("complementary", { name: "样式快捷栏" });
   const applied = style.getByTestId("applied-page-count");
   const trial = style.getByTestId("trial-page-count");
@@ -1115,7 +1120,7 @@ test("splitter clamps both pointer directions and clears cancel, blur and naviga
   await expect(splitter).toHaveAttribute("aria-valuenow", (await splitter.getAttribute("aria-valuemax"))!);
   box = await begin(); await page.mouse.move(host.x + 2, box.y + 100, { steps: 8 }); await page.mouse.up();
   await expect(splitter).toHaveAttribute("aria-valuenow", (await splitter.getAttribute("aria-valuemin"))!);
-  await page.getByRole("button", { name: "重置布局", exact: true }).click();
+  await openEditorMenuAction(page, "简历操作", "重置布局");
   const initial = (await splitter.getAttribute("aria-valuenow"))!;
   box = await begin(); await page.mouse.move(box.x + 60, box.y + 100, { steps: 5 });
   await splitter.dispatchEvent("pointercancel", { pointerId: 1 }); await page.mouse.up();
@@ -1135,8 +1140,8 @@ test("all template candidates are zero-write; apply, undo, save and reload prese
   const before = (await rows<Resume>(page, "resumes"))[0]!;
   const pages = await page.locator(".pp-sheets .resume-page").count();
   await page.screenshot({ path: info.outputPath("default.png") });
-  await expect(page.getByTestId("asset-identity")).toContainText("正在编辑母版");
-  await page.getByRole("button", { name: "模板", exact: true }).click();
+  await expect(page.getByTestId("asset-identity")).toHaveText("母版");
+  await openEditorDesign(page, "模板");
   const cards = page.locator("[data-template-card]"); await expect(cards).toHaveCount(22);
   for (const card of await cards.all()) {
     await card.click();
@@ -1145,6 +1150,14 @@ test("all template candidates are zero-write; apply, undo, save and reload prese
     await expect(paper.locator('[data-paper-section="summary"]').first()).toBeAttached();
     await expect(paper.locator(`[data-paper-section="projects"] [data-paper-entry="${master.content.projects[0]!.itemId}"]`).first()).toBeAttached();
   }
+  const options = page.locator(".rs2-style-inspector__body");
+  const templateScroll = await options.evaluate(element => element.scrollTop);
+  expect(templateScroll).toBeGreaterThan(0);
+  await openEditorDesign(page, "样式");
+  await expect(page.getByRole("group", { name: "纸张与适页", exact: true })).toBeVisible();
+  await expect(cards).toHaveCount(0);
+  await openEditorDesign(page, "模板");
+  await expect.poll(() => options.evaluate(element => element.scrollTop)).toBe(templateScroll);
   expect((await rows<Resume>(page, "resumes"))[0]).toEqual(before);
   await expect(page.getByRole("button", { name: "导出 PDF", exact: true })).toBeDisabled();
   await page.screenshot({ path: info.outputPath("template-trying.png") });
@@ -1153,7 +1166,7 @@ test("all template candidates are zero-write; apply, undo, save and reload prese
   await page.screenshot({ path: info.outputPath("template-cancelled.png") });
   await page.getByRole("button", { name: "关闭样式快捷栏" }).click();
   await expect(page.locator(".pp-sheets .resume-page")).toHaveCount(pages);
-  await page.getByRole("button", { name: "模板", exact: true }).click();
+  await openEditorDesign(page, "模板");
   await page.getByRole("button", { name: /试穿技档清单/ }).click();
   await page.getByRole("button", { name: "应用样式", exact: true }).click();
   await expect(page.locator(".rs2-save-state")).toHaveText("已保存");
@@ -1171,7 +1184,7 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
     await seed(page, 2);
     const before = (await rows<Resume>(page, "resumes"))[0]!;
-    await page.getByRole("button", { name: "模板", exact: true }).click();
+    await openEditorDesign(page, "模板");
     const shelf = page.getByRole("complementary", { name: "样式快捷栏" });
     const stage = page.getByRole("region", { name: "实时预览滚动区" });
     const sheet = stage.locator(".pp-sheets .resume-page").first();
@@ -1232,14 +1245,16 @@ for (const width of [1440, 390]) {
       await page.screenshot({ path: info.outputPath("narrow-paper-expanded.png") });
       await page.setViewportSize({ width, height: 844 });
       await page.getByRole("button", { name: "收起纸面" }).click();
-      await expect(page.getByRole("navigation", { name: "工作台主导航", exact: true })).toBeVisible();
+      const tasks = page.getByRole("navigation", { name: "简历工作区视图", exact: true });
+      await expect(tasks).toBeInViewport({ ratio: 1 });
+      await expect(tasks.getByRole("button", { name: "排版", exact: true })).toHaveAttribute("aria-pressed", "true");
     }
     expect((await rows<Resume>(page, "resumes"))[0]).toEqual(before);
     await shelf.getByRole("button", { name: "取消试穿" }).click();
     await expect(sheet.locator("[data-designer-portfolio]")).toHaveCount(0);
     expect((await rows<Resume>(page, "resumes"))[0]).toEqual(before);
     await shelf.getByRole("button", { name: "关闭样式快捷栏" }).click();
-    await expect(page.getByRole("button", { name: "模板", exact: true })).toBeFocused();
+    await expect(page.getByRole("button", { name: "排版", exact: true })).toBeFocused();
   });
 }
 
@@ -1260,11 +1275,11 @@ test("作品集式简历试穿、保存并导出带宋体和对应色块的矢�
     ["designer-portfolio-clay", "作品集式简历（陶土配色）", "clay", "Letter"],
   ] as const) {
     await page.goto(`/app/resumes/${ID}/edit`);
-    await page.getByRole("button", { name: "模板", exact: true }).click();
+    await openEditorDesign(page, "模板");
     await page.getByRole("button", { name: `试穿${name}`, exact: true }).click();
     await expect(page.locator(`.pp-sheets [data-designer-portfolio="${variant}"]`).first()).toBeAttached();
     expect((await rows<Resume>(page, "resumes"))[0]!.presentation.templateId).not.toBe(template);
-    await page.getByRole("button", { name: "样式", exact: true }).click();
+    await openEditorDesign(page, "样式");
     await page.getByRole("combobox", { name: "纸张", exact: true }).selectOption(paper);
     await page.getByRole("button", { name: "应用样式", exact: true }).click();
     await expect(page.locator(".rs2-save-state")).toHaveText("已保存");
@@ -1293,8 +1308,8 @@ test("作品集式简历试穿、保存并导出带宋体和对应色块的矢�
 for (const [template, paper] of [["墨线 ATS", "A4"], ["技档清单", "Letter"]] as const) test(`formal style reaches real ${template} ${paper} PDF with all facts`, async ({ page }, info) => {
   await page.setViewportSize({ width: 1920, height: 1080 }); await seed(page);
   const before = (await rows<Resume>(page, "resumes"))[0]!;
-  await page.getByRole("button", { name: "模板", exact: true }).click(); await page.getByRole("button", { name: `试穿${template}`, exact: true }).click();
-  await page.getByRole("button", { name: "样式", exact: true }).click();
+  await openEditorDesign(page, "模板"); await page.getByRole("button", { name: `试穿${template}`, exact: true }).click();
+  await openEditorDesign(page, "样式");
   await page.getByRole("combobox", { name: "字体", exact: true }).selectOption("noto-sans-sc");
   await page.getByRole("combobox", { name: "字号", exact: true }).selectOption("13");
   await page.getByRole("combobox", { name: "行距", exact: true }).selectOption("1.7");
@@ -1343,7 +1358,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 800
   await page.setViewportSize(viewport); await page.emulateMedia({ reducedMotion: "reduce" }); await seed(page, 2);
   if (viewport.width < 1280) await page.getByRole("button", { name: "预览", exact: true }).click();
   await expect(page.getByRole("region", { name: "实时预览滚动区" })).toBeVisible();
-  const button = page.getByRole("button", { name: "样式", exact: true }); await button.focus(); await button.press("Enter");
+  const button = page.getByRole("button", { name: "排版", exact: true }); await button.focus(); await button.press("Enter");
   await expect(page.getByRole("complementary", { name: "样式快捷栏" })).toBeVisible(); await page.keyboard.press("Escape"); await expect(button).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   await page.screenshot({ path: info.outputPath(`workspace-${viewport.width}.png`) });

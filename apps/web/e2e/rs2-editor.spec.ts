@@ -98,6 +98,7 @@ test.describe("RS2 简历编辑工作台", () => {
     await expect(page.getByRole("complementary", { name: "结构与校样台" })).toBeVisible();
     await expect(page.getByRole("region", { name: "实时预览滚动区" })).toBeVisible();
 
+    await page.getByRole("button", { name: "展开结构与校样台" }).click();
     await page.getByRole("button", { name: "折叠结构与校样台" }).click();
     await expect(page.getByRole("button", { name: "展开结构与校样台" })).toBeVisible();
     await page.getByRole("button", { name: "展开结构与校样台" }).click();
@@ -234,6 +235,7 @@ test.describe("RS2 简历编辑工作台", () => {
   test("left outline drag supplies pickup, insertion, confirmation, and durable section order", async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await seedEditorResume(page);
+    await page.getByRole("button", { name: "展开结构与校样台" }).click();
 
     const projectCard = page.locator("#editor-section-projects");
     if (await projectCard.locator(".rs2-entry").count() === 0) {
@@ -347,10 +349,21 @@ test.describe("RS2 简历编辑工作台", () => {
     await expect(mobileProject).toHaveCSS("transform", "none");
     await expect(mobileWork.getByText("插入到此处")).toBeVisible();
     await page.keyboard.press("Escape");
-    await mobileProject.locator("details.rs2-action-menu summary").click();
+    await expect(page.getByTestId("outline-reorder-feedback")).toHaveText("已取消栏目排序");
+    const projectMenu = mobileProject.locator("details.rs2-action-menu summary");
+    await projectMenu.click();
+    await expect(page.getByRole("menuitem", { name: "上移" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menuitem", { name: "上移" })).toBeHidden();
+    await expect(projectMenu).toBeFocused();
+    await projectMenu.click();
     await expect(page.getByRole("menuitem", { name: "上移" })).toBeVisible();
     await page.getByRole("menuitem", { name: "上移" }).click();
     await expect(page.getByTestId("outline-reorder-feedback")).toHaveText("「项目经历」已移到第 1 项，可撤销");
     await expectNoHorizontalOverflow(page);
+    await projectMenu.focus();
+    await page.keyboard.press("Escape");
+    await expectClosedDrawerHasNoMask(page);
+    await expect(page.getByRole("button", { name: "打开结构与校样台" })).toBeFocused();
   });
 });

@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 
-export const DEFAULT_SPLIT = 42;
+export const DEFAULT_SPLIT = 36;
 export const SPLIT_STORAGE_KEY = "jdlens:editor-workspace:v1";
 const MIN_EDITOR = 320;
 const MIN_PREVIEW = 340;
@@ -10,7 +10,8 @@ const MIN_PREVIEW = 340;
 export function readSplitPreference(): number {
   try {
     const value: unknown = JSON.parse(window.localStorage.getItem(SPLIT_STORAGE_KEY) ?? "null");
-    if (value && typeof value === "object" && "version" in value && value.version === 1 && "ratio" in value && typeof value.ratio === "number" && Number.isFinite(value.ratio)) {
+    if (value && typeof value === "object" && "version" in value && (value.version === 1 || value.version === 2) && "ratio" in value && typeof value.ratio === "number" && Number.isFinite(value.ratio)) {
+      if (value.version === 1 && value.ratio === 42) return DEFAULT_SPLIT;
       return Math.min(70, Math.max(30, value.ratio));
     }
   } catch { /* Storage denial/corruption must never prevent editing. */ }
@@ -23,7 +24,7 @@ export function useWorkspaceSplit() {
   useLayoutEffect(() => { setRatio(readSplitPreference()); setLoaded(true); }, []);
   useEffect(() => {
     if (!loaded) return;
-    try { window.localStorage.setItem(SPLIT_STORAGE_KEY, JSON.stringify({ version: 1, ratio })); } catch { /* UI preference only. */ }
+    try { window.localStorage.setItem(SPLIT_STORAGE_KEY, JSON.stringify({ version: 2, ratio })); } catch { /* UI preference only. */ }
   }, [loaded, ratio]);
   return { ratio, setRatio, resetSplit: () => setRatio(DEFAULT_SPLIT) };
 }

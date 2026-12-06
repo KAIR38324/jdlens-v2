@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CustomResume } from "@jdlens/contract-client/generated/current";
 import { EditorWorkbench } from "../app/resumes/[id]/edit/_components/EditorWorkbench";
 import { buildRenderModel } from "../app/_lib/render/model";
-import { readSplitPreference, SPLIT_STORAGE_KEY } from "../app/resumes/[id]/edit/_components/WorkspaceSeparator";
+import { DEFAULT_SPLIT, readSplitPreference, SPLIT_STORAGE_KEY } from "../app/resumes/[id]/edit/_components/WorkspaceSeparator";
 
 afterEach(cleanup);
 function ready() {
@@ -20,12 +20,13 @@ describe("editor workspace preferences and style candidates", () => {
     const getItem = vi.fn();
     vi.stubGlobal("localStorage", { getItem, setItem: vi.fn() });
     try {
-      for (const value of ["{", "null", '{"version":2,"ratio":60}', '{"version":1,"ratio":"70"}']) {
-        getItem.mockReturnValue(value); expect(readSplitPreference()).toBe(42);
+      for (const value of ["{", "null", '{"version":3,"ratio":60}', '{"version":1,"ratio":"70"}', '{"version":1,"ratio":42}']) {
+        getItem.mockReturnValue(value); expect(readSplitPreference()).toBe(DEFAULT_SPLIT);
       }
+      getItem.mockReturnValue('{"version":2,"ratio":42}'); expect(readSplitPreference()).toBe(42);
       getItem.mockReturnValue('{"version":1,"ratio":999}'); expect(readSplitPreference()).toBe(70);
       getItem.mockReturnValue('{"version":1,"ratio":-99}'); expect(readSplitPreference()).toBe(30);
-      getItem.mockImplementation(() => { throw new Error("storage denied"); }); expect(readSplitPreference()).toBe(42);
+      getItem.mockImplementation(() => { throw new Error("storage denied"); }); expect(readSplitPreference()).toBe(DEFAULT_SPLIT);
       expect(getItem).toHaveBeenCalledWith(SPLIT_STORAGE_KEY);
     } finally { vi.unstubAllGlobals(); }
   });
@@ -35,6 +36,7 @@ describe("editor workspace preferences and style candidates", () => {
     const before = Number(separator.getAttribute("aria-valuenow"));
     fireEvent.keyDown(separator, { key: "ArrowRight" });
     expect(Number(separator.getAttribute("aria-valuenow"))).toBeGreaterThan(before);
+    fireEvent.click(screen.getByRole("button", { name: "简历操作" }));
     fireEvent.click(screen.getByRole("button", { name: "重置布局" }));
     expect(Number(separator.getAttribute("aria-valuenow"))).toBe(before);
     expect(runCommand).not.toHaveBeenCalled();
@@ -43,7 +45,7 @@ describe("editor workspace preferences and style candidates", () => {
   it("previews a template with no command, cancels, then applies one reversible presentation command", () => {
     const { draft, runCommand } = ready();
     expect(screen.queryByRole("complementary", { name: "样式快捷栏" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "模板" }));
+    fireEvent.click(screen.getByRole("button", { name: "排版" }));
     fireEvent.click(screen.getByRole("button", { name: /试穿技档清单/ }));
     expect(screen.getByText(/正在试穿/)).toBeTruthy();
     expect(runCommand).not.toHaveBeenCalled();

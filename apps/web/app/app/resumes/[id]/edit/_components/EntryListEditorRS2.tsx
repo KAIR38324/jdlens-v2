@@ -10,6 +10,7 @@ import type { WritingTarget } from "../_lib/writing";
 import { DraftField } from "./DraftField";
 import type { EditorActions } from "./EntryListEditor";
 import { EntryOrderGrip, EntryOrderMenu, EntryOrderStatus, useEntryOrdering } from "./EntryOrdering";
+import { WorkIcon } from "../../../../_components/WorkIcon";
 import type { EntryListControls } from "./useEntryChanges";
 
 type Entry = ResumeContent["work"][number];
@@ -90,7 +91,7 @@ export function EntryListEditorRS2({
                     onCopy={trigger => entryControls.copy(index, trigger)}
                     onDelete={() => entryControls.remove(index)}
                   />
-                  <button type="button" className="rs2-icon-button rs2-icon-button--small" aria-label={`${isCollapsed ? "展开" : "折叠"}${heading}第 ${index + 1} 条`} aria-expanded={!isCollapsed} onClick={() => onToggleEntry(sectionKey, entry.itemId)}>{isCollapsed ? "⌄" : "⌃"}</button>
+                  <button type="button" className="rs2-icon-button rs2-icon-button--small" aria-label={`${isCollapsed ? "展开" : "折叠"}${heading}第 ${index + 1} 条`} aria-expanded={!isCollapsed} onClick={() => onToggleEntry(sectionKey, entry.itemId)}><WorkIcon name={isCollapsed ? "down" : "up"} /></button>
                 </div>
               </div>
 

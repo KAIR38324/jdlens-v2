@@ -5,6 +5,7 @@ import { createSetHiddenCommand } from "@jdlens/domain";
 
 import { isDesktopMode } from "../../../../_lib/desktop-bridge";
 import { contactWebUrl } from "../../../../_lib/render/contact-url";
+import { WorkIcon } from "../../../../_components/WorkIcon";
 import { DraftField } from "./DraftField";
 import type { EditorActions } from "./EntryListEditor";
 
@@ -18,8 +19,7 @@ export function BasicsEditor({ draft, actions }: { draft: ResumeAssetData; actio
   const desktop = isDesktopMode();
 
   return (
-    <section aria-label="基本信息" className="space-y-4">
-      <h2 className="text-base font-semibold">基本信息</h2>
+    <div className="space-y-4">
       <div className="grid gap-4 md:grid-cols-2">
         <DraftField label="姓名" required path={path("fullName")} value={basics.fullName} onEdit={editField} onCommit={commitField} />
         <DraftField label="头衔 / 一句话定位" path={path("headline")} value={basics.headline ?? ""} onEdit={editField} onCommit={commitField} />
@@ -29,10 +29,10 @@ export function BasicsEditor({ draft, actions }: { draft: ResumeAssetData; actio
       </div>
       <div className="space-y-1">
         <DraftField label="个人总结" description={summaryHidden ? "已从纸面和 PDF 隐藏，可继续编辑。" : undefined} path={path("summary")} value={basics.summary} multiline onEdit={editField} onCommit={commitField} />
-        <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
+        <button type="button" className="jd-work-button"
           aria-label={`${summaryHidden ? "恢复显示" : "隐藏"}「个人总结」模块`}
           onClick={() => runCommand(createSetHiddenCommand("summary", !summaryHidden, summaryHidden ? "恢复个人总结" : "隐藏个人总结"))}>
-          {summaryHidden ? "在纸面显示" : "从纸面隐藏"}
+          <WorkIcon name={summaryHidden ? "eyeOff" : "eye"} />{summaryHidden ? "在纸面显示" : "从纸面隐藏"}
         </button>
       </div>
 
@@ -51,7 +51,7 @@ export function BasicsEditor({ draft, actions }: { draft: ResumeAssetData; actio
                   <a href={href} target="_blank" rel="noopener noreferrer"
                     className="jd-btn jd-btn--secondary min-h-11 px-3 text-xs"
                     aria-label={`打开链接 ${index + 1}（${desktop ? "系统浏览器" : "新标签页"}）`}>
-                    打开链接
+                    <WorkIcon name="external" />打开链接
                   </a>
                 ) : link.url ? (
                   <p className="mr-auto text-xs text-ink-soft">
@@ -83,9 +83,9 @@ export function BasicsEditor({ draft, actions }: { draft: ResumeAssetData; actio
             commitField(path("links"), links, next);
           }}
         >
-          添加链接
+          <WorkIcon name="plus" />添加链接
         </button>
       </fieldset>
-    </section>
+    </div>
   );
 }

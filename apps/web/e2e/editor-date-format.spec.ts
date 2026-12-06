@@ -1,3 +1,4 @@
+import { openEditorDesign } from "./editor-chrome";
 import { expect, test, type Page } from "@playwright/test";
 import type { CustomResume, Resume } from "@jdlens/contract-client/generated/current";
 import { mixedMaster } from "./resume-assembly-fixtures";
@@ -37,7 +38,7 @@ test("trials keep the original dates, and applied A4 dates persist through undo,
   await seedMaster(page, master);
   await page.goto(`/app/resumes/${master.meta.id}/edit`);
   await expect(entry).toContainText(samples.template);
-  await page.getByRole("button", { name: "样式", exact: true }).click();
+  await openEditorDesign(page, "样式");
   const inspector = styles(page);
   const date = inspector.getByRole("combobox", { name: "日期写法" });
   await expect(date).toHaveValue("");
@@ -83,7 +84,7 @@ test("trials keep the original dates, and applied A4 dates persist through undo,
   expect(text).toContain(samples.chinese);
   expect(text).toContain("2018年 – 2020年12月");
 
-  await page.getByRole("button", { name: "样式", exact: true }).click();
+  await openEditorDesign(page, "样式");
   await expect(date).toHaveValue("chinese");
   await inspector.getByRole("button", { name: "恢复模板样式" }).click();
   await expect(entry).toContainText(samples.template);
@@ -122,7 +123,7 @@ test.describe("touch date style", () => {
     await enterAssembly(page, master, "虚构日期定制稿");
     const derived = await facts(page);
     await page.goto(`/app/resumes/${derived.meta.id}/edit`);
-    await page.getByRole("button", { name: "样式", exact: true }).tap();
+    await openEditorDesign(page, "样式", true);
     const inspector = styles(page);
     const date = inspector.getByRole("combobox", { name: "日期写法" });
     await expect(date).toBeVisible();

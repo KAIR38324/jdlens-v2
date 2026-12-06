@@ -1,3 +1,4 @@
+import { openEditorDesign } from "./editor-chrome";
 import { expect, test, type Page } from "@playwright/test";
 import { mkdir, readFile } from "node:fs/promises";
 import {
@@ -543,7 +544,7 @@ test.describe("RS3 十五套模板：生产渲染证据矩阵", () => {
       summary: "纯中文内容，同衡应诚实降级为单栏渲染。",
     });
     await page.goto(`/app/resumes/${id}/edit`);
-    await page.getByRole("button", { name: "模板", exact: true }).click();
+    await openEditorDesign(page, "模板");
     const styles = page.getByRole("complementary", { name: "样式快捷栏" });
     await styles.getByRole("button", { name: "试穿同衡", exact: true }).click();
     await expect(styles.getByTestId("trial-page-count")).toBeVisible();

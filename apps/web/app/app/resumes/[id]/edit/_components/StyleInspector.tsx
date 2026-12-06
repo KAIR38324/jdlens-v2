@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { WorkIcon } from "../../../../_components/WorkIcon";
 import { validateSchema } from "@jdlens/contract-client";
 import type { LayoutIssue, ResumeContent, ResumePresentation } from "@jdlens/contract-client/generated";
 import { isPaperLayoutReady, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
@@ -43,7 +44,7 @@ function pageStartLabel(model: RenderModel, location: ResumeLocation) {
 
 export function StyleInspector({
   content, applied, appliedPaper, appliedLayout, value, model, layout, activePageStart, onLocatePageStart,
-  trying, initialTab, onChange, onApply, onCancel, onClose, issues, onIssue,
+  trying, initialTab, onTabChange, onChange, onApply, onCancel, onClose, issues, onIssue,
 }: {
   content: ResumeContent;
   applied: ResumePresentation;
@@ -56,6 +57,7 @@ export function StyleInspector({
   onLocatePageStart: (page: number) => void;
   trying: boolean;
   initialTab: "templates" | "style";
+  onTabChange: (tab: "templates" | "style") => void;
   onChange: (value: ResumePresentation) => void;
   onApply: () => void;
   onCancel: () => void;
@@ -66,7 +68,6 @@ export function StyleInspector({
   const [columnFilter, setColumnFilter] = useState("");
   const [scenarioFilter, setScenarioFilter] = useState("");
   const [atsFilter, setAtsFilter] = useState("");
-  const [templatePickerOpenedIn, setTemplatePickerOpenedIn] = useState<typeof initialTab | null>(null);
   const appliedTemplate = getTemplate(applied.templateId);
   const observedTemplate = getTemplate(value.templateId);
   const templateNotice = observedTemplate ? atsRiskNotice(observedTemplate) : null;
@@ -75,6 +76,8 @@ export function StyleInspector({
     (!scenarioFilter || template.scenarios.some(scenario => scenario === scenarioFilter)) &&
     (!atsFilter || template.atsRisk === atsFilter));
   const panelRef = useRef<HTMLElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const tabScroll = useRef({ templates: 0, style: 0 });
   const originalFocus = useRef<HTMLElement | null>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -89,7 +92,10 @@ export function StyleInspector({
     };
   }, []);
   useLayoutEffect(() => {
-    panelRef.current?.querySelector<HTMLElement>(initialTab === "templates" ? "[data-template-card], .rs2-template-filters select" : ".rs2-style-fields select")?.focus({ preventScroll: true });
+    const panel = panelRef.current;
+    if (bodyRef.current) bodyRef.current.scrollTop = tabScroll.current[initialTab];
+    if (panel?.contains(document.activeElement) && document.activeElement?.closest(".rs2-design-tabs")) return;
+    panel?.querySelector<HTMLElement>(initialTab === "templates" ? "[data-template-card], .rs2-template-filters select" : ".rs2-style-fields select")?.focus({ preventScroll: true });
   }, [initialTab]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => { if (event.key === "Escape" && !event.defaultPrevented) { event.preventDefault(); closeRef.current(); } };
@@ -110,12 +116,24 @@ export function StyleInspector({
     if (input === "") delete next[key]; else next[key] = input;
     onChange({ ...value, appearance: next });
   };
+  const showTab = (tab: typeof initialTab) => {
+    if (tab === initialTab) return;
+    tabScroll.current[initialTab] = bodyRef.current?.scrollTop ?? 0;
+    onTabChange(tab);
+  };
   return <aside ref={panelRef} className="rs2-style-inspector" aria-label="样式快捷栏">
-    <header><div><h2>{initialTab === "templates" ? "模板试穿" : "字体与排版"}</h2></div><button type="button" aria-label="关闭样式快捷栏" onClick={onClose}>关闭</button></header>
-    <div className="rs2-style-inspector__body">
-      <details open={initialTab === "templates"} key={`templates-${initialTab}`} onToggle={event => setTemplatePickerOpenedIn(event.currentTarget.open ? initialTab : null)}>
-        <summary>模板 <span className="rs2-template-count">{filtered.length} / {TEMPLATES.length}</span></summary>
-        {initialTab === "templates" || templatePickerOpenedIn === initialTab ? <>
+    <header>
+      <div><h2>排版</h2>
+        <div className="rs2-design-tabs" role="group" aria-label="排版选项">
+          <button type="button" aria-pressed={initialTab === "templates"} onClick={() => showTab("templates")}>模板</button>
+          <button type="button" aria-pressed={initialTab === "style"} onClick={() => showTab("style")}>样式</button>
+        </div>
+      </div>
+      <button type="button" aria-label="关闭样式快捷栏" title="关闭排版" onClick={onClose}><WorkIcon name="close" /></button>
+    </header>
+    <div ref={bodyRef} className="rs2-style-inspector__body">
+      {initialTab === "templates" ? <section aria-label="可试穿的模板" className="rs2-design-options">
+        <p className="rs2-template-count">{filtered.length} / {TEMPLATES.length} 款</p>
         <div className="rs2-template-filters">
           <label>栏数<select aria-label="按栏数筛选模板" value={columnFilter} onChange={event => setColumnFilter(event.target.value)}><option value="">全部</option><option value="1">单栏</option><option value="2">双栏</option></select></label>
           <label>用途<select aria-label="按用途筛选模板" value={scenarioFilter} onChange={event => setScenarioFilter(event.target.value)}><option value="">全部</option>{Object.entries(SCENARIO_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
@@ -129,10 +147,7 @@ export function StyleInspector({
             <span>{template.columns === 2 ? "双栏" : "单栏"} · {SCENARIO_LABELS[template.scenarios[0] ?? ""]}</span>
           </button>)}
         </div>
-        </> : null}
-      </details>
-      <details open={initialTab === "style"} key={`style-${initialTab}`}>
-        <summary>字体与排版</summary>
+      </section> : <section aria-label="样式选项" className="rs2-design-options">
         <div className="rs2-style-groups">
           <fieldset className="rs2-style-fields">
             <legend>纸张与适页</legend>
@@ -189,7 +204,7 @@ export function StyleInspector({
             onChange({ ...value, appearance: next });
           }}>恢复模板样式</button>
         </div>
-      </details>
+      </section>}
       <details><summary>版式检查 · {issues.length}</summary>{issues.length ? issues.map(issue => <button className="rs2-issue" type="button" key={issue.issueId} onClick={() => onIssue(issue)}>{issue.severity === "blocking" ? "阻断：" : "提示："}{issue.message}</button>) : <p>未发现版式问题。</p>}</details>
     </div>
     <footer>

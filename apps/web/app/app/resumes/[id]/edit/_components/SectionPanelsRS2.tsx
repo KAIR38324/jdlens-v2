@@ -7,6 +7,7 @@ import type { LayoutIssue } from "@jdlens/contract-client/generated";
 import { createSetHiddenCommand, hiddenResumeSectionIds } from "@jdlens/domain";
 import { createAddCustomSectionCommand, createRemoveCustomSectionCommand, createSectionReorderCommand } from "../_lib/commands-ext";
 import type { ResumeLocation } from "../../../../_lib/render/paper-location";
+import { WorkIcon } from "../../../../_components/WorkIcon";
 import { createSetValueCommand } from "../_lib/paths";
 import type { WritingTarget } from "../_lib/writing";
 import { SECTION_META, type CustomSection, type EntryArrayKey, resolveEditorSections } from "../_lib/section-meta";
@@ -129,7 +130,7 @@ export function SectionPanelsRS2({
                       if (target === null) return;
                       event.preventDefault(); move(orderIndex, target);
                     }}
-                  >⠿</button>
+                  ><WorkIcon name="grip" /></button>
                   <h2 className="truncate text-base font-semibold">{section.title}</h2>
                   <span className="rs2-count">{section.count} 条</span>
                   <span className={`rs2-completeness ${section.count ? "rs2-completeness--ready" : ""}`}>{section.count ? "已填写" : "待补充"}</span>
@@ -137,14 +138,14 @@ export function SectionPanelsRS2({
                 {issue ? <p className="mt-2 rounded-[var(--radius-sm)] bg-[var(--danger-soft)] px-2 py-1 text-xs text-[var(--danger)]" role="status">版式提示：{issue.message}</p> : null}
               </div>
               <div className="flex shrink-0 items-center gap-1">
-                <button type="button" className="rs2-icon-button rs2-icon-button--small" aria-label={`隐藏「${section.title}」模块`} title="在简历中隐藏（不删除数据）" onClick={() => actions.runCommand(createSetHiddenCommand(section.id, true))}>◌</button>
-                <details className="rs2-action-menu"><summary aria-label={`更多「${section.title}」操作`}>⋯</summary><div role="menu" className="rs2-action-menu__list">
+                <button type="button" className="rs2-icon-button rs2-icon-button--small" aria-label={`隐藏「${section.title}」模块`} title="在简历中隐藏该栏目" onClick={() => actions.runCommand(createSetHiddenCommand(section.id, true))}><WorkIcon name="eye" /></button>
+                <details className="rs2-action-menu"><summary aria-label={`更多「${section.title}」操作`}><WorkIcon name="more" /></summary><div role="menu" className="rs2-action-menu__list">
                   <button type="button" role="menuitem" disabled={orderIndex === 0} onClick={() => move(orderIndex, orderIndex - 1)}>上移</button>
                   <button type="button" role="menuitem" disabled={orderIndex === sections.length - 1} onClick={() => move(orderIndex, orderIndex + 1)}>下移</button>
                   <button type="button" role="menuitem" disabled={orderIndex === 0} onClick={() => move(orderIndex, 0)}>移至顶部</button>
                   <button type="button" role="menuitem" disabled={orderIndex === sections.length - 1} onClick={() => move(orderIndex, sections.length - 1)}>移至底部</button>
                 </div></details>
-                <button type="button" className="rs2-icon-button rs2-icon-button--small" aria-label={`${isCollapsed ? "展开" : "折叠"}「${section.title}」编辑卡片`} aria-expanded={!isCollapsed} onClick={() => onToggleCollapsed(section.id)}>{isCollapsed ? "⌄" : "⌃"}</button>
+                <button type="button" className="rs2-icon-button rs2-icon-button--small" aria-label={`${isCollapsed ? "展开" : "折叠"}「${section.title}」编辑卡片`} aria-expanded={!isCollapsed} onClick={() => onToggleCollapsed(section.id)}><WorkIcon name={isCollapsed ? "down" : "up"} /></button>
               </div>
             </header>
             {!isCollapsed ? <div className="rs2-editor-card__body">
