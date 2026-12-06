@@ -6,6 +6,73 @@ import { artifact, exportPdf, pdfText, rows, seedMaster } from "./resume-assembl
 
 test.use({ serviceWorkers: "block" });
 
+test("discards a PDF read when a same-revision restore changes the source during capture", async ({ page, context }, info) => {
+  const asset = mixedMaster(true);
+  asset.content.basics.summary = "RESTOREFORMER 原稿摘要";
+  await seedMaster(page, asset);
+  await page.goto("/app/resumes/" + asset.meta.id + "/preview");
+  await page.getByRole("combobox", { name: "纸张", exact: true }).selectOption("Letter");
+  await expect(page.getByRole("button", { name: "导出 PDF", exact: true })).toBeEnabled();
+  await page.getByRole("button", { name: "版式检查", exact: true }).click();
+  const panel = page.getByRole("complementary", { name: "布局检查", exact: true });
+  await panel.getByRole("button", { name: "PDF 文字", exact: true }).click();
+  const read = panel.getByRole("button", { name: "读取 PDF 文字", exact: true });
+  const reading = panel.getByRole("region", { name: "已生成的 PDF 文字" });
+  const other = await context.newPage();
+  await other.goto("/app/resumes");
+  await page.bringToFront();
+
+  let unblock!: () => void;
+  let requested!: () => void;
+  const held = new Promise<void>(resolve => { unblock = resolve; });
+  const fetching = new Promise<void>(resolve => { requested = resolve; });
+  await page.route("**/fonts/pdf/metrics.json", async route => {
+    requested();
+    await held;
+    await route.continue();
+  });
+  const restored = structuredClone(asset);
+  restored.content.basics.fullName = "RESUMERESTORED 合成名字";
+  restored.presentation.hiddenSections.push("summary");
+  const notice = page.getByRole("group", { name: "预览更新", exact: true });
+  try {
+    await read.click();
+    await fetching;
+    // A separate connection restores a changed row without advancing its revision or timestamps.
+    await other.evaluate(async (value) => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open("jdlens-business-v2");
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const tx = db.transaction("resumes", "readwrite");
+          tx.objectStore("resumes").put({ ...value, ...value.meta });
+          tx.oncomplete = () => resolve();
+          tx.onabort = () => reject(tx.error);
+        });
+      } finally { db.close(); }
+    }, restored);
+    await expect(notice).toHaveCount(0);
+  } finally {
+    unblock();
+  }
+  await expect(notice.getByRole("alert")).toContainText("本地稿件已更新", { timeout: 20_000 });
+  await expect(reading).toHaveCount(0);
+  await expect(read).toBeDisabled();
+  await expect(page.getByRole("button", { name: "导出 PDF", exact: true })).toBeDisabled();
+  await notice.getByRole("button", { name: "载入最新稿", exact: true }).click();
+  await expect(page.getByRole("region", { name: "预览滚动区", exact: true })).toBeFocused();
+  await expect(page.locator(".pp-sheets .resume-page").first()).toHaveAttribute("data-paper", "Letter");
+  await read.click();
+  await expect(reading).toContainText("RESUMERESTORED");
+  await expect(reading).not.toContainText("RESTOREFORMER");
+  const bytes = await exportPdf(page, info, "restored-preview-letter");
+  expect(pdfText(bytes)).toBe((await reading.locator("pre").allTextContents()).join("\n"));
+  expect((await rows<Resume>(page, "resumes"))[0]!.meta).toEqual(asset.meta);
+});
+
 for (const sample of [
   { paper: "A4", template: "arch-blueprint", density: "relaxed", viewport: { width: 1440, height: 900 }, touch: false },
   { paper: "Letter", template: "stack-ledger", density: "compact", viewport: { width: 390, height: 844 }, touch: true },

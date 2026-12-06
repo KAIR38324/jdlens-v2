@@ -1,6 +1,6 @@
 import { validateVersionedSchema } from "@jdlens/contract-client";
 import type { CustomResume, Resume, ResumeVariant } from "@jdlens/contract-client/generated/current";
-import { computeCompleteness } from "@jdlens/domain";
+import { canonicalStringify, computeCompleteness } from "@jdlens/domain";
 import type { BusinessGateway, CreateResult, UpdateResult } from "@jdlens/local-data";
 
 /** Asset identity comes from the collection read, never from a shared parent FK. */
@@ -80,18 +80,41 @@ export function appendResumeExportRecord<T extends ResumeAssetData>(entity: T, e
   return { ...entity, exportHistory: [...entity.exportHistory, { exportedAt, format: "pdf" as const }].slice(-100) };
 }
 
-/** Read fresh before appending history; CAS still detects a write during this operation. */
-export async function recordResumeAssetExport(gateway: Pick<AssetGateway, "get" | "update">, asset: ResumeAsset, exportedAt: string): Promise<UpdateResult<ResumeAssetData> | null> {
+function previewSource(asset: ResumeAsset) {
+  const { meta, name, content, presentation } = asset.entity;
+  const deliveryTarget = asset.kind === "master" ? asset.entity.targetRoles[0]
+    : asset.kind === "variant" ? asset.entity.targetJdId
+    : asset.entity.direction?.role;
+  return { kind: asset.kind, id: meta.id, schemaVersion: meta.schemaVersion, name, deliveryTarget, content, presentation };
+}
+
+/** Export bookkeeping can change the revision. A restore can keep it with different paper content. */
+export function sameResumePreviewSource(left: ResumeAsset, right: ResumeAsset): boolean {
+  return canonicalStringify(previewSource(left)) === canonicalStringify(previewSource(right));
+}
+
+/** Record the download only while the saved paper source still matches the exported snapshot. */
+export async function recordResumeAssetExport(gateway: Pick<AssetGateway, "get" | "update">, asset: ResumeAsset, exportedAt: string): Promise<AssetSaveResult | null> {
   if (asset.kind === "master") return null; // The master schema has no exportHistory.
   const id = asset.entity.meta.id;
-  if (asset.kind === "custom") {
-    const current = await gateway.get("customResumes", id);
-    if (!current) return { status: "not-found", entityId: id };
-    const entity = checked<CustomResume>("CustomResume", current);
-    return saveResumeAsset(gateway, { ...asset, entity }, appendResumeExportRecord(entity, exportedAt));
+  const row = await gateway.get(asset.collection, id);
+  if (!row) return { status: "not-found", entityId: id };
+  const current: ResumeAsset = asset.kind === "custom"
+    ? { ...asset, entity: checked<CustomResume>("CustomResume", row) }
+    : { ...asset, entity: checked<ResumeVariant>("ResumeVariant", row) };
+  if (!sameResumePreviewSource(asset, current)) {
+    return {
+      status: "conflict",
+      conflict: {
+        entityType: asset.collection,
+        entityId: id,
+        expectedRevision: asset.entity.meta.revision,
+        actualRevision: current.entity.meta.revision,
+        incomingUpdatedAt: asset.entity.meta.updatedAt,
+        localUpdatedAt: current.entity.meta.updatedAt,
+        resolution: "pending",
+      },
+    };
   }
-  const current = await gateway.get("resumeVariants", id);
-  if (!current) return { status: "not-found", entityId: id };
-  const entity = checked<ResumeVariant>("ResumeVariant", current);
-  return saveResumeAsset(gateway, { ...asset, entity }, appendResumeExportRecord(entity, exportedAt));
+  return saveResumeAsset(gateway, current, appendResumeExportRecord(current.entity, exportedAt));
 }

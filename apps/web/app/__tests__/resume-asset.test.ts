@@ -126,15 +126,15 @@ describe("public resume asset gateway adapter", () => {
     const result = await saveResumeAsset(db, opened, draft);
     expect({ status: result.status, stored: await db.get("customResumes", custom.meta.id) }).toEqual({ status: "conflict", stored: incoming });
 
-    expect((await recordResumeAssetExport(db, opened, "2026-10-11T00:00:00.000Z"))?.status).toBe("ok");
+    expect((await recordResumeAssetExport(db, opened, "2026-10-11T00:00:00.000Z"))?.status).toBe("conflict");
     const current = (await db.get("customResumes", custom.meta.id))!;
     expect(current.content).toEqual(incoming.content);
     expect(current.presentation).toEqual(incoming.presentation);
     expect(current.sourceContentSnapshot).toEqual(custom.sourceContentSnapshot);
-    expect(current.exportHistory).toHaveLength(1);
+    expect(current.exportHistory).toEqual(incoming.exportHistory);
   });
 
-  it("rejects stale CAS, handles missing assets and records exports in the derived collection without overwriting edits", async () => {
+  it("rejects an obsolete paper source but accepts another export after a history-only revision change", async () => {
     const db = gateway();
     const { master, custom } = fixtures();
     await db.create("resumes", master);
@@ -144,10 +144,17 @@ describe("public resume asset gateway adapter", () => {
     winner.name = "另一标签";
     expect((await saveResumeAsset(db, stale, winner)).status).toBe("ok");
     expect((await saveResumeAsset(db, stale, stale.entity)).status).toBe("conflict");
-    await recordResumeAssetExport(db, stale, "2026-10-11T00:00:00.000Z");
+    expect((await recordResumeAssetExport(db, stale, "2026-10-11T00:00:00.000Z"))?.status).toBe("conflict");
+    const latest = (await loadResumeAsset(db, custom.meta.id))!;
+    expect(latest.entity).toMatchObject({ exportHistory: [] });
+    expect((await recordResumeAssetExport(db, latest, "2026-10-11T00:00:00.000Z"))?.status).toBe("ok");
+    expect((await recordResumeAssetExport(db, latest, "2026-10-11T00:01:00.000Z"))?.status).toBe("ok");
     const saved = await db.get("customResumes", custom.meta.id);
     expect(saved?.name).toBe("另一标签");
-    expect(saved?.exportHistory).toEqual([{ exportedAt: "2026-10-11T00:00:00.000Z", format: "pdf" }]);
+    expect(saved?.exportHistory).toEqual([
+      { exportedAt: "2026-10-11T00:00:00.000Z", format: "pdf" },
+      { exportedAt: "2026-10-11T00:01:00.000Z", format: "pdf" },
+    ]);
     expect(await loadResumeAsset(db, crypto.randomUUID())).toBeNull();
     await db.remove("customResumes", custom.meta.id);
     expect((await saveResumeAsset(db, stale, stale.entity)).status).toBe("not-found");

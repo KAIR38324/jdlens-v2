@@ -6,7 +6,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { summarizeLayoutIssues } from "@jdlens/domain";
-import { loadResumeAsset, recordResumeAssetExport, type ResumeAsset, type ResumeAssetData } from "../../../_lib/resume-asset";
+import { loadResumeAsset, recordResumeAssetExport, sameResumePreviewSource, type ResumeAsset, type ResumeAssetData } from "../../../_lib/resume-asset";
 import { contentProofIssues, paginatedProofIssues, proofEditorHref, proofPaperTarget, proofRecheckInHistory, readProofRecheck, rememberProofRecheck, repairForIssue, type ProofIssue, type ProofPreviewOverrides } from "../../../_lib/proof-issues";
 import { getBusinessGateway } from "../../../../_lib/runtime";
 import {
@@ -38,6 +38,7 @@ type Zoom = "fit" | "actual" | number;
 type PdfOperation = "read" | "download";
 type PdfJob = { inputKey: string; operation: PdfOperation };
 type ProofPageReturn = { key: string; page: number; top: number; trigger: HTMLButtonElement };
+type SourceNotice = "changed" | "loading" | "error";
 
 /**
  * Preview & PDF export (F05). Same render model as the editor drives both
@@ -57,8 +58,9 @@ export function PreviewClient() {
   const [exportRecordError, setExportRecordError] = useState<string | null>(null);
   const [resume, setResume] = useState<ResumeAssetData | null>(null);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "not-found" | "error">("loading");
+  const [sourceNotice, setSourceNotice] = useState<SourceNotice | null>(null);
   const [zoom, setZoom] = useState<Zoom>("fit");
-  const [densityMode, setDensityMode] = useState<DensityMode>("auto");
+  const [previewDensity, setPreviewDensity] = useState<DensityMode | null>(null);
   const [previewTemplateId, setPreviewTemplateId] = useState<string | null>(null);
   const [previewPaper, setPreviewPaper] = useState<"A4" | "Letter" | null>(null);
   const [layout, setLayout] = useState<PaperLayoutInfo | null>(null);
@@ -102,8 +104,10 @@ export function PreviewClient() {
     setInspected(null);
     setResume(null);
     setLoadState("loading");
+    setSourceNotice(null);
     setPreviewTemplateId(recheck?.templateId ?? null);
     setPreviewPaper(recheck?.paper ?? null);
+    setPreviewDensity(recheck?.density ?? null);
     setExportRecordError(null);
     setOptionsOpen(false);
     setChecksOpen(!!recheck && !window.matchMedia?.(MOBILE_PREVIEW_QUERY).matches);
@@ -121,7 +125,6 @@ export function PreviewClient() {
         else {
           assetRef.current = entity;
           setResume(entity.entity);
-          setDensityMode(recheck?.density ?? normalizeAppearance(entity.entity.presentation.appearance).density);
           setLoadState("ready");
         }
       } catch {
@@ -135,6 +138,87 @@ export function PreviewClient() {
     };
   }, [id]);
 
+  const confirmPreviewSource = useCallback(async (asset: ResumeAsset) => {
+    const stored = await loadResumeAsset(gatewayRef.current, asset.entity.meta.id).catch(() => {
+      throw new Error("无法核对本地稿件，请重试。");
+    });
+    if (assetRef.current !== asset) return false;
+    if (stored && sameResumePreviewSource(asset, stored)) return true;
+
+    pdfJobRef.current = null;
+    setPdfJob(null);
+    setInspected(null);
+    setReadError(null);
+    setExportError(null);
+    setProofPageReturn(null);
+    setSelectedProof(null);
+    setRecheckLocation(null);
+    revealTarget.current = false;
+    setExportOpen(false);
+    if (stored) {
+      setSourceNotice(previous => previous ?? "changed");
+    } else {
+      assetRef.current = null;
+      setResume(null);
+      setLoadState("not-found");
+    }
+    return false;
+  }, []);
+
+  useEffect(() => {
+    const off = gatewayRef.current.subscribeBroadcast(message => {
+      const asset = assetRef.current;
+      if (!asset) return;
+      if ((message.kind === "data-cleared" && message.scope === "business") ||
+          ((message.kind === "entity-revision" || message.kind === "entity-removed") &&
+            message.entityId === asset.entity.meta.id && message.collection === asset.collection)) {
+        void confirmPreviewSource(asset).catch(() => {});
+      }
+    });
+    const checkOnReturn = () => {
+      const asset = assetRef.current;
+      if (asset && document.visibilityState === "visible") {
+        void confirmPreviewSource(asset).catch(() => {});
+      }
+    };
+    window.addEventListener("focus", checkOnReturn);
+    document.addEventListener("visibilitychange", checkOnReturn);
+    return () => {
+      off();
+      window.removeEventListener("focus", checkOnReturn);
+      document.removeEventListener("visibilitychange", checkOnReturn);
+    };
+  }, [confirmPreviewSource]);
+
+  const reloadPreviewSource = async () => {
+    const asset = assetRef.current;
+    if (!asset || sourceNotice === "loading") return;
+    setSourceNotice("loading");
+    try {
+      const stored = await loadResumeAsset(gatewayRef.current, asset.entity.meta.id);
+      if (assetRef.current !== asset) return;
+      if (!stored) {
+        assetRef.current = null;
+        setResume(null);
+        setLoadState("not-found");
+        return;
+      }
+      assetRef.current = stored;
+      setResume(stored.entity);
+      setExportRecordError(null);
+      setSourceNotice(null);
+      requestAnimationFrame(() => {
+        if (assetRef.current !== stored) return;
+        const overlay = window.matchMedia?.(MOBILE_PREVIEW_QUERY).matches ? checksRef.current : null;
+        const target = overlay && !overlay.hidden ? overlay : scrollRef.current;
+        target?.focus({ preventScroll: true });
+      });
+    } catch {
+      if (assetRef.current === asset) setSourceNotice("error");
+    }
+  };
+
+  const densityMode = previewDensity ?? normalizeAppearance(resume?.presentation.appearance).density;
   const presentation = useMemo<ResumeAssetData["presentation"] | null>(() => {
     if (!resume) return null;
     const templateId = previewTemplateId ?? resume.presentation.templateId;
@@ -169,7 +253,7 @@ export function PreviewClient() {
   );
   const issueSummary = useMemo(() => summarizeLayoutIssues(allIssues), [allIssues]);
   const pdfInputKey = modelKey === null ? null : `${id}|${densityMode}|${modelKey}`;
-  const pdfKey = paperReady && currentLayout && pdfInputKey && !issueSummary.hasBlocking
+  const pdfKey = paperReady && currentLayout && pdfInputKey && !issueSummary.hasBlocking && sourceNotice === null
     ? `${currentLayout.resolvedDensity}|${currentLayout.pageCount}|${pdfInputKey}`
     : null;
   const livePdf = useRef({ input: pdfInputKey, key: pdfKey });
@@ -359,6 +443,7 @@ export function PreviewClient() {
       setExportError(null);
     }
     try {
+      if (!(await confirmPreviewSource(asset)) || !isCurrent()) return;
       const { generateResumePdf, downloadPdf } = await import("../../../../_lib/pdf/export");
       const accent = presentation.appearance["accentColor"];
       const checked = proof?.key === livePdf.current.key ? proof : null;
@@ -366,13 +451,12 @@ export function PreviewClient() {
         accentColor: typeof accent === "string" ? accent : null,
         preview: { root: stage, isCurrent },
       });
+      const textReader = operation === "read" ? await import("../../../../_lib/pdf/read-generated-text") : null;
+      if (!(await confirmPreviewSource(asset))) return;
       const settledKey = livePdf.current.key;
       if (!isCurrent() || !settledKey) throw new Error("当前纸面已变化，请重新检查后再试。");
-      if (operation === "read") {
-        const { readGeneratedPdfText } = await import("../../../../_lib/pdf/read-generated-text");
-        if (isCurrent() && livePdf.current.key === settledKey) {
-          setInspected({ key: settledKey, bytes, pages: readGeneratedPdfText(bytes) });
-        }
+      if (textReader) {
+        setInspected({ key: settledKey, bytes, pages: textReader.readGeneratedPdfText(bytes) });
         return;
       }
       downloadPdf(bytes, snapshotFileName);
@@ -380,8 +464,10 @@ export function PreviewClient() {
       try {
         const recorded = await recordResumeAssetExport(gatewayRef.current, asset, new Date().toISOString());
         if (assetRef.current === asset && recorded && recorded.status !== "ok") {
-          setExportRecordError("PDF 已下载，但导出记录未保存。另一标签的内容不会被覆盖，请重新载入后重试导出。");
+          setExportRecordError("PDF 已下载，导出记录未保存。请重新核对本地稿件。");
+          await confirmPreviewSource(asset).catch(() => {});
         } else if (assetRef.current === asset && recorded?.status === "ok") {
+          assetRef.current = recorded.asset;
           setResume(recorded.entity);
         }
       } catch {
@@ -540,7 +626,7 @@ export function PreviewClient() {
                   aria-label="密度"
                   className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
                   value={densityMode}
-                  onChange={event => { setProofPageReturn(null); setDensityMode(event.target.value as DensityMode); }}
+                  onChange={event => { setProofPageReturn(null); setPreviewDensity(event.target.value as DensityMode); }}
                 >
                   <option value="auto">自动{currentLayout ? `（当前：${densityLabel(currentLayout.resolvedDensity)}）` : ""}</option>
                   <option value="relaxed">舒展</option>
@@ -628,13 +714,23 @@ export function PreviewClient() {
             </button>
           </div>
         </div>
-        {issueSummary.hasBlocking ? (
+        {!sourceNotice && issueSummary.hasBlocking ? (
           <p className="text-xs text-[var(--danger)]" role="status">
             {issueSummary.blocking} 项阻断问题待处理，暂不可导出
           </p>
         ) : null}
       </header>
 
+      {sourceNotice && (
+        <div className="resume-preview-proof-selection no-print" role="group" aria-label="预览更新">
+          <span role="alert">{sourceNotice === "error"
+            ? "无法载入最新稿，请重试。"
+            : "本地稿件已更新。载入最新稿后可继续校样或下载。"}</span>
+          <button type="button" className="jd-btn jd-btn--secondary" disabled={sourceNotice === "loading"} onClick={() => void reloadPreviewSource()}>
+            {sourceNotice === "loading" ? "正在载入…" : "载入最新稿"}
+          </button>
+        </div>
+      )}
       {requestedPaperUnsupported && template ? (
         <p className="no-print border-b border-hairline px-6 py-2 text-xs text-[var(--warning)]">
           {template.name} 仅支持 {template.supportedPaper.join("/")}，已按 {presentation.paper} 渲染。
@@ -667,7 +763,7 @@ export function PreviewClient() {
           </div>
         </div>
 
-        {checksOpen || proofPageReturn ? <aside ref={checksRef} hidden={!checksOpen} className="resume-preview-checks no-print border-t border-hairline px-4 py-4 lg:border-t-0 lg:border-l" aria-label="布局检查">
+        {checksOpen || proofPageReturn ? <aside ref={checksRef} hidden={!checksOpen} tabIndex={-1} className="resume-preview-checks no-print border-t border-hairline px-4 py-4 lg:border-t-0 lg:border-l" aria-label="布局检查">
           <div className="resume-preview-check-views" role="group" aria-label="校样视图">
             <button type="button" className="jd-btn jd-btn--secondary" aria-pressed={checksView === "issues"} onClick={() => switchChecksView("issues")}>版式问题</button>
             <button type="button" className="jd-btn jd-btn--secondary" aria-pressed={checksView === "text"} onClick={() => switchChecksView("text")}>PDF 文字</button>
@@ -675,7 +771,7 @@ export function PreviewClient() {
           {checksView === "text" ? (
             <PdfProofText pages={proof?.pages ?? null} ready={!!pdfKey && !exporting} pending={reading}
               error={readError?.inputKey === pdfInputKey ? readError.message : null} onRead={() => void runPdf("read")} onLocatePage={locateTextPage} />
-          ) : allIssues.length === 0 ? (
+          ) : sourceNotice ? null : allIssues.length === 0 ? (
             <p className="mt-2 text-xs text-ink-soft" role="status">{currentLayout?.error ?? (paperReady ? "未发现问题。" : "正在检查当前纸面…")}</p>
           ) : (
             <ul className="rs2-proof-list mt-2">

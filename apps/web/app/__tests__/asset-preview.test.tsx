@@ -39,13 +39,23 @@ async function exportFromDialog() {
 }
 
 describe("custom preview asset wiring (PDF generation/download are mocked)", () => {
-  it("passes current asset content to the unchanged render model and appends history after download without writing another collection", async () => {
+  it("requires loading a newer asset before generating its PDF and recording the export", async () => {
     const { db, asset } = await ready();
     const winner = (await db.get("customResumes", asset.meta.id))!;
+    winner.content.basics.summary = "另一标签保存的新正文";
     await db.update("customResumes", { ...winner, name: "另一标签的新名称" }, winner.meta.revision);
     await exportFromDialog();
+    const notice = await screen.findByRole("group", { name: "预览更新" });
+    expect(within(notice).getByRole("alert").textContent).toContain("本地稿件已更新");
+    expect(state.generate).not.toHaveBeenCalled();
+    expect(state.download).not.toHaveBeenCalled();
+    expect((await db.get("customResumes", asset.meta.id))?.exportHistory).toEqual([]);
+
+    fireEvent.click(within(notice).getByRole("button", { name: "载入最新稿" }));
+    await screen.findByRole("heading", { name: "另一标签的新名称 · 预览" });
+    await exportFromDialog();
     await waitFor(() => expect(state.download).toHaveBeenCalledOnce());
-    expect(state.generate.mock.calls[0]![0]).toEqual(buildRenderModel(asset.content, asset.presentation));
+    expect(state.generate.mock.calls[0]![0]).toEqual(buildRenderModel(winner.content, winner.presentation));
     await waitFor(async () => expect((await db.get("customResumes", asset.meta.id))?.exportHistory).toHaveLength(1));
     const saved = (await db.get("customResumes", asset.meta.id))!;
     expect(saved.name).toBe("另一标签的新名称");

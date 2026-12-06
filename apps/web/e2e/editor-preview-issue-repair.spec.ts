@@ -196,7 +196,7 @@ for (const sample of [
   });
 }
 
-test("points to a particular URL and detects a positional link made stale by another tab", async ({ page, context }) => {
+test("rechecks URL positions after another tab edits and rejects an older repair link", async ({ page, context }) => {
   const master = mixedMaster();
   const target = "https://portfolio.example.invalid/" + "case-study-".repeat(11) + "original";
   master.content.basics.links = [
@@ -211,7 +211,8 @@ test("points to a particular URL and detects a positional link made stale by ano
   const fix = warning.getByRole("link", { name: "到编辑器处理", exact: true });
   await page.getByRole("button", { name: "版式检查", exact: true }).click();
   await expect(fix).toHaveAttribute("href", /#proof=link&index=1&/);
-  expect(await fix.getAttribute("href")).not.toContain(target);
+  const oldHref = (await fix.getAttribute("href"))!;
+  expect(oldHref).not.toContain(target);
   await fix.click();
   await expect(page.locator('[data-editor-path="/content/basics/links/1/url"]')).toBeFocused();
   await page.getByRole("link", { name: "返回校样", exact: true }).click();
@@ -221,14 +222,25 @@ test("points to a particular URL and detects a positional link made stale by ano
     await other.goto(`${base}/edit`);
     await other.getByRole("button", { name: "删除链接 1", exact: true }).click();
     await expect.poll(async () => (await rows<Resume>(other, "resumes"))[0]?.meta.revision).toBe(master.meta.revision + 1);
+    const notice = page.getByRole("group", { name: "预览更新", exact: true });
+    await expect(notice.getByRole("alert")).toContainText("本地稿件已更新");
+    await expect(fix).toHaveCount(0);
+    await notice.getByRole("button", { name: "载入最新稿", exact: true }).click();
+    await expect(fix).toHaveAttribute("href", /#proof=link&index=0&/);
     await fix.click();
-    await expect(page.getByRole("status").filter({ hasText: "这处内容已变动" })).toBeVisible();
-    await expect(page.locator('[data-editor-path="/content/basics/links/1/url"]')).not.toBeFocused();
-    await page.getByRole("button", { name: "打开当前校样" }).click();
-    const currentWarning = page.getByRole("complementary", { name: "导出校样" }).getByRole("listitem").filter({ hasText: "链接「待修改作品」过长" });
+    const targetInput = page.locator('[data-editor-path="/content/basics/links/0/url"]');
+    await expect(targetInput).toBeFocused();
+    await expect(targetInput).toHaveValue(target);
+
+    await other.goto("/app/resumes");
+    await other.goto(oldHref);
+    await expect(other.getByRole("status").filter({ hasText: "这处内容已变动" })).toBeVisible();
+    await expect(other.locator('[data-editor-path="/content/basics/links/1/url"]')).not.toBeFocused();
+    await other.getByRole("button", { name: "打开当前校样" }).click();
+    const currentWarning = other.getByRole("complementary", { name: "导出校样" }).getByRole("listitem").filter({ hasText: "链接「待修改作品」过长" });
     await currentWarning.getByRole("button", { name: "去修正" }).click();
-    await expect(page.locator('[data-editor-path="/content/basics/links/0/url"]')).toBeFocused();
-    await expect(page.locator('[data-editor-path="/content/basics/links/0/url"]')).toHaveValue(target);
+    await expect(other.locator('[data-editor-path="/content/basics/links/0/url"]')).toBeFocused();
+    await expect(other.locator('[data-editor-path="/content/basics/links/0/url"]')).toHaveValue(target);
     expect((await rows<Resume>(page, "resumes"))[0]!.meta.revision).toBe(master.meta.revision + 1);
   } finally {
     await other.close();
