@@ -42,6 +42,16 @@
 
 ## 简历编辑器竞品对标
 
+**12 月 6 日执行分工。** 用户指定 GPT-6.2 Sol max 负责规划、设计方向、任务分配和验证标准；gpt-6.1-terra xhigh 子 agent 在明确分配下执行资产制作、代码、浏览器与测试及其他执行工作。主持人保持集成裁决和责任边界。
+
+**匹配与面试工作流本批已在本地主线验证。** 源码提交 `97e4ce17fd9e022c1aea37e5bef8d86db25d37e0` 统一匹配任务列表、报告与建议审核，以及面试资料栏、题库、自我介绍和模拟面试的布局与操作。正式 Web 构建通过，根 `pnpm run check` 退出码 0；Web 81 个测试文件共 810 项为本轮实跑，契约检查使用缓存。最终 Playwright 19/19 通过。 [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/match-interview-workspace/2026-12-06/root-check-final.log>)
+
+独立 Edge 验收以同一组合成简历、岗位和会话对照原构建及最终 E2E 候选。390×844 首屏未滚动时，匹配报告主按钮顶部由 1400 降至 431.7 CSS px，模拟面试回答框由 1094 降至 440.2 CSS px，均完整位于顶部为 790 px 的手机底栏上方。1440×900 分别由 1151 降至 309.3、由 939 降至 351.5；320×670 和 768×900 的报告及会话页面横向溢出均为 0。 [五页面前后对照](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/match-interview-workspace/2026-12-06/compare.html>) · [独立验证、范围和测量](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/match-interview-workspace/2026-12-06/independent-verification.md>)
+
+独立隔离浏览器中，打开会话 A 后改选不同岗位 B 和简历 B，拦截的面试请求仍引用岗位 A，且不含 B 的简历标记。另在隔离合成库移除会话 A 的源简历，重开时提示源实体缺失、无提交入口或面试请求，历史会话保留。关闭会话和返回匹配列表时焦点分别回到原按钮及任务链接；离开面试页后浏览器后退及刷新保留岗位、简历和模拟面试标签。上述缺失来源负例针对简历；独立复验阻断非环回请求。本批验证完成，全部业务页面体验对齐的整体目标仍在进行。
+
+**A 版 J 形标志为 SVG 候选。** 已在 Chrome 的 16/24/32 CSS px、DPR 1/2 查看，保留独立证明页和资产包。横向组合使用可编辑文字，字体外观取决于平台。本批未生成 ICO，产品内标志与 Windows 图标接入仍待完成。 [标志证明](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/brand-identity-study/selected-a-proof.html>) · [SVG 资产包](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/brand-identity-study/JDLens-A-refined-SVG-assets.zip>)
+
 **12 月 6 日按产品反馈调整对齐目标。** JDLens V2 产品内各页采用一致、精致、容易操作的界面。简历工作台以 Reactive Resume v6.1.2 的体验等级为参照，沿用 JDLens 自有的视觉语言、交互与代码。
 
 - 优先重做工作台布局和操作层级。纸面是首屏的视觉中心，内容、排版、校样、下载的入口清楚，低频操作归入有明确名称的菜单。图标按动作放在用户操作的位置，纸面、表单和校样之间切换后可回到原条目、阅读位置或焦点。
