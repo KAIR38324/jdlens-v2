@@ -234,6 +234,8 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 同一虚构长稿的五份实际 A4、Letter 下载共 41 页，独立核对文件、逐页文字、纸张边界、78 条要点和生僻姓名字，下载文件与旧构建逐字节一致。51 个不同的 Chromium 回归场景均有通过记录。整组先通过 50 项，翻页后立刻编辑的场景在最终构建的 Chromium 连续通过三次，Edge 连续通过两次。另一起手机校样往返用例同批重复通过。整仓 `pnpm run check` 通过，含 Web 806 项。 [实测、原版对照和下载](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-mobile-proof-reading/2026-12-06/README.md>) · [独立 PDF 复核](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-mobile-proof-reading/2026-12-06/verified-pdfs.json>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-mobile-proof-reading/2026-12-06/root-check.log>)
 
+**长简历放大后保留原阅读位置和页码。** 本地主线 `a1d3095` 在编辑器和独立预览中按当前纸面阅读位置缩放，并用同一位置计算页码。旧版 390 px 触控模拟从第 4 页放大到 150% 时，纸面会回到第 2 页。修复后，桌面和触控模拟的 A4、Letter 四组样稿，在页中和页尾放大均留在第 4 页，纵向偏差小于 0.5 CSS px。恢复适宽后回到放大前的纸面位置。四份实际下载共 36 页，与旧版对应文件逐字节一致，独立核对纸张尺寸、文字边界、78 条编号及姓名用字。最终 Chromium 67 项、Windows Edge 2 次定向复验和整仓 `pnpm run check` 通过，含 Web 806 项。 [缩放、页码与 PDF 实测](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-zoom-anchor/2026-12-06/README.md>) · [最终 Chromium](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-zoom-anchor/2026-12-06/browser-final.log>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-paper-zoom-anchor/2026-12-06/root-check.log>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
