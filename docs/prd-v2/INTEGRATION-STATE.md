@@ -230,6 +230,10 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 同一批字体也在隔离的 2.3 局部格式候选中复验。摘要中的「𠮷」和「𠀋」随整库迁移，A4、Letter 的 14 页保留原字、粗体和六个链接区域，14 份候选工件哈希一致。该候选仍待 2.3 范围和精确 CCR。生产 Chromium 回归覆盖 72 个不同场景，71 项在整组运行通过，触控独立预览量测断言修正于 `6f961f5` 后连续通过三次。整仓 `pnpm run check` 通过，Web 81 个测试文件共 806 项。 [隔离 PDF 核对](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-han-name-glyphs/2026-12-06/inline-candidate/inline-independent-files.json>) · [浏览器覆盖](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-han-name-glyphs/2026-12-06/browser-coverage.json>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-han-name-glyphs/2026-12-06/root-check-final.log>)
 
+**手机校样可读整页文字并原位往返。** 本地主线 `deb1664` 把已读出的校样文字铺满编辑器的窄屏工作区。320 px 触控模拟的阅读区域高度从 149 增至 534 px，整张 A4 纸面宽从 204 增至 280 px。390 px 的 Letter 文字区域从 197 增至 638 px，整页从 303 增至 350 px。独立预览新增「返回 PDF 文字」，第 3 页纸面及文字可单次点按来回切换。当次校样滚动位置与原按钮焦点均恢复，320 px 的独立预览纸面完整可见。桌面保持并排校样与键盘定位。手机翻页后可留在当前纸页编辑。
+
+同一虚构长稿的五份实际 A4、Letter 下载共 41 页，独立核对文件、逐页文字、纸张边界、78 条要点和生僻姓名字，下载文件与旧构建逐字节一致。51 个不同的 Chromium 回归场景均有通过记录。整组先通过 50 项，翻页后立刻编辑的场景在最终构建的 Chromium 连续通过三次，Edge 连续通过两次。另一起手机校样往返用例同批重复通过。整仓 `pnpm run check` 通过，含 Web 806 项。 [实测、原版对照和下载](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-mobile-proof-reading/2026-12-06/README.md>) · [独立 PDF 复核](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-mobile-proof-reading/2026-12-06/verified-pdfs.json>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-mobile-proof-reading/2026-12-06/root-check.log>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
