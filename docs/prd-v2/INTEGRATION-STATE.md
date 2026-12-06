@@ -238,6 +238,8 @@ Reactive Resume 通过托管公开浏览器入口核对模板切换和样例 PDF
 
 **手机独立预览首屏能看全第一张纸。** 本地主线 `ddc4a31` 在手机端将模板、纸型、密度、缩放和版式说明收进「设置」，翻页、版式检查及下载都在首屏。320×640 触控视口的墨线 ATS A4 可见高度由 270 增至 396 CSS px，纸面宽度为 280 CSS px，顶部从 307 移至 153.5 CSS px。390×844 的陶土 Letter 首张纸也完整可见。320 px 可读完整的临时纸型标识。Escape 收起设置后焦点回到入口，翻页和点按纸面也可收起设置。桌面纸面位置与基线一致。三份实际 A4、Letter PDF 共 11 页，校样文字、纸张尺寸、生僻姓名用字和逐页渲染均通过独立核对。Chromium 67 项流程及三视口无障碍走查、Windows Edge 4 项通过。补上测试环境缺少 `matchMedia` 时的适宽回退后，6 项定向单测与最终构建的 8 项预览流程通过。整仓 `pnpm run check` 通过，含 Web 806 项。 [首屏前后对照和 PDF](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-mobile-preview-first-sheet/2026-12-06/README.md>) · [最终预览流程](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-mobile-preview-first-sheet/2026-12-06/browser-focused-verified.log>) · [整仓门禁](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-mobile-preview-first-sheet/2026-12-06/root-check.log>)
 
+**2.3 的独立预览和编辑器已共用候选纸面。** 基于 `debefb8` 的隔离对照中，母版在编辑器隐藏的经历和小节仍出现在独立预览下载，分页点也未生效。接入后，母版、定向与自定义三类稿件在独立预览保持同页分组，临时 A4 或 Letter 下载排除隐藏内容，同 ID 的其他栏目保留。可见经历的分页点由对照的第 1 页移到第 2 页，项目在第 3 页。桌面在进入预览前编辑摘要，两种触控视口分别新增项目和摘要的粗体链接。四份候选 PDF 共 28 页，另有 5 页对照文件，经独立核对文字、纸型和准确链接范围。Windows Edge 的自定义稿与 Chromium 逐字节一致。派生稿各新增一条导出历史，三条命名历史及已应用纸型保留。14 份契约工件哈希一致，主线整仓门禁复用通过缓存。候选仍待 2.3 范围、回退及精确 CCR 批准。 [复现、浏览器和实际 PDF](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/workspace-local23-standalone-proof/2026-12-06/README.md>)
+
 22 项中 18 项通过、4 项部分通过。六项最高优先级流程均通过。逐条显隐、正文局部格式、手工分页和公开分享仍有待裁决的持久化或访问范围。 [逐项验收](<C:/Users/KAIR/.jdlens-local-test/reviews/2026-12-02-reactive-resume-editor/alignment-acceptance-2026-12-03.md>)
 
 ## 已验证来源与证据
