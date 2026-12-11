@@ -20,7 +20,7 @@ export function BasicsEditor({ draft, actions }: { draft: ResumeAssetData; actio
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-2 md:grid-cols-2 md:gap-4">
         <DraftField label="姓名" required path={path("fullName")} value={basics.fullName} onEdit={editField} onCommit={commitField} />
         <DraftField label="头衔 / 一句话定位" path={path("headline")} value={basics.headline ?? ""} onEdit={editField} onCommit={commitField} />
         <DraftField label="邮箱" path={path("email")} value={basics.email ?? ""} onEdit={editField} onCommit={commitField} />
