@@ -12,6 +12,7 @@ import { isPaperLayoutReady, type DensityMode, type PaperLayoutInfo } from "../.
 import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
 import { PdfExportDialog } from "../../../../_components/PdfExportDialog";
 import { WorkIcon } from "../../../../_components/WorkIcon";
+import { claimLibraryEdit, returnToLibrary, type ResumeLibraryView } from "../../../_lib/library-view";
 import { WorkMenu } from "../../../../_components/WorkMenu";
 import { BasicsEditor } from "./BasicsEditor";
 import { ResumeNameInput } from "./DraftField";
@@ -151,6 +152,12 @@ export function EditorWorkbench({
     if (drawerOpen) outlineLayer.current?.querySelector<HTMLElement>(".rs2-outline__header button")?.focus({ preventScroll: true });
   }, [drawerOpen]);
   const [activePanel, setActivePanel] = useState<"edit" | "preview">("edit");
+  const libraryReturnRef = useRef<{ id: string; view: ResumeLibraryView } | null>(null);
+  useLayoutEffect(() => {
+    const view = claimLibraryEdit(draft.meta.id);
+    if (view) libraryReturnRef.current = { id: draft.meta.id, view };
+    else if (libraryReturnRef.current?.id !== draft.meta.id) libraryReturnRef.current = null;
+  }, [draft.meta.id]);
   const [collapsedCards, setCollapsedCards] = useState<Set<string>>(() => new Set());
   const [collapsedEntries, setCollapsedEntries] = useState<Set<string>>(() => new Set());
   const [selection, setSelection] = useState<ResumeLocation | null>(null);
@@ -699,7 +706,10 @@ export function EditorWorkbench({
               onNavigate={event => onPreviewNavigate?.(event, recheckHref)}>
               <WorkIcon name="back" /><span>返回校样</span>
             </Link>
-          ) : <Link href="/app/resumes" className="rs2-toolbar__return jd-work-button jd-work-icon-button" aria-label="返回资产库" title="返回资产库"><WorkIcon name="back" /></Link>}
+          ) : <Link href="/app/resumes" className="rs2-toolbar__return jd-work-button jd-work-icon-button" aria-label="返回资产库" title="返回资产库" onNavigate={() => {
+            const origin = libraryReturnRef.current;
+            if (origin?.id === draft.meta.id) returnToLibrary(origin.view);
+          }}><WorkIcon name="back" /></Link>}
           <div className="rs2-document">
             <ResumeNameInput className="rs2-resume-name" value={draft.name} onEdit={actions.editField} onCommit={actions.commitField} />
             <div className="rs2-document-state" role="group" aria-label="简历状态">

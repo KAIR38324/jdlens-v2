@@ -34,7 +34,7 @@ import { CollectionEmpty, CollectionHeader, CollectionSearch } from "../../_comp
 import { WorkIcon } from "../../_components/WorkIcon";
 import { WorkMenu } from "../../_components/WorkMenu";
 import { useToast } from "../../_components/Toast";
-import { readLibraryView, rememberLibraryView, type ResumeLibraryView } from "../_lib/library-view";
+import { readLibraryView, rememberLibraryEdit, rememberLibraryView, takeLibraryReturn, type ResumeLibraryView } from "../_lib/library-view";
 import { checkedCustomResume } from "../_lib/custom-resume";
 import { ResumeFileExportDialog, ResumeFileImportDialog, type ResumeFileRequest } from "./ResumeFileDialogs";
 
@@ -82,12 +82,28 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
   const [typeFilter, setTypeFilter] = useState<ResumeLibraryView["typeFilter"]>(initialView.current?.typeFilter ?? "all");
   const [showArchived, setShowArchived] = useState(initialView.current?.showArchived ?? false);
   const restoreScrollRef = useRef(initialView.current?.scrollY);
+  const restoreFocusRef = useRef(initialView.current?.focusId);
   const restoreViewRef = useRef(initialView.current);
   const entryRef = useRef(navigationKey);
   const viewRef = useRef<ResumeLibraryView>({ query, typeFilter, showArchived, scrollY: initialView.current?.scrollY ?? 0 });
   viewRef.current = { ...viewRef.current, query, typeFilter, showArchived };
 
   useLayoutEffect(() => {
+    const returned = takeLibraryReturn();
+    if (returned) {
+      entryRef.current = navigationKey;
+      setQuery(returned.query);
+      setTypeFilter(returned.typeFilter);
+      setShowArchived(returned.showArchived);
+      setSearchHits(null);
+      setSearchPending(!!returned.query.trim());
+      restoreScrollRef.current = returned.scrollY;
+      restoreFocusRef.current = returned.focusId;
+      restoreViewRef.current = returned;
+      viewRef.current = returned;
+      if (navigationKey) rememberLibraryView(navigationKey, returned);
+      return;
+    }
     if (entryRef.current === navigationKey) return;
     entryRef.current = navigationKey;
     const view = navigationKey ? readLibraryView(navigationKey) : undefined;
@@ -97,6 +113,7 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
     setSearchHits(null);
     setSearchPending(!!view?.query.trim());
     restoreScrollRef.current = view?.scrollY;
+    restoreFocusRef.current = view?.focusId;
     restoreViewRef.current = view;
     viewRef.current.scrollY = view?.scrollY ?? 0;
   }, [navigationKey]);
@@ -124,6 +141,15 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
     const top = restoreScrollRef.current;
     restoreScrollRef.current = undefined;
     window.scrollTo({ top, behavior: "instant" });
+    const id = restoreFocusRef.current;
+    restoreFocusRef.current = undefined;
+    if (id) {
+      const links = document.querySelectorAll<HTMLAnchorElement>("[data-library-edit-id]");
+      const target = Array.from(links).find(link => link.dataset.libraryEditId === id);
+      (target ?? document.querySelector<HTMLElement>('input[aria-label="搜索"]'))?.focus({ preventScroll: true });
+      delete viewRef.current.focusId;
+      if (navigationKey) rememberLibraryView(navigationKey, viewRef.current);
+    }
   }, [loading, searchPending, navigationKey, query, typeFilter, showArchived]);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTargetState | null>(null);
   const [renameTarget, setRenameTarget] = useState<Item | null>(null);
@@ -547,6 +573,12 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
               item={item}
               parentName={item.kind === "master" ? null : parentName(item.kind === "variant" ? item.variant : item.custom)}
               jdName={item.kind === "variant" ? jdNames.get(item.variant.targetJdId) ?? "（JD已删除）" : null}
+              onEdit={() => {
+                const view = { ...viewRef.current, scrollY: window.scrollY, focusId: item.id };
+                viewRef.current = view;
+                if (navigationKey) rememberLibraryView(navigationKey, view);
+                rememberLibraryEdit(item.id, view);
+              }}
               onRename={() => setRenameTarget(item)}
               onDuplicate={() => { setOperationError(null); void duplicate(item).catch(error => setOperationError(String(error))); }}
               onArchive={() => { setOperationError(null); void setArchived(item, true).catch(error => setOperationError(String(error))); }}
@@ -711,6 +743,7 @@ function ResumeCard({
   item,
   parentName,
   jdName,
+  onEdit,
   onRename,
   onDuplicate,
   onArchive,
@@ -722,6 +755,7 @@ function ResumeCard({
   item: Item;
   parentName: string | null;
   jdName: string | null;
+  onEdit: () => void;
   onRename: () => void;
   onDuplicate: () => void;
   onArchive: () => void;
@@ -765,7 +799,7 @@ function ResumeCard({
         <Link href={`/app/resumes/${item.id}/preview`} className="jd-work-button" title="预览与导出 PDF">
           <WorkIcon name="eye" />预览
         </Link>
-        <Link href={`/app/resumes/${item.id}/edit`} className="jd-work-button">
+        <Link href={`/app/resumes/${item.id}/edit`} className="jd-work-button" data-library-edit-id={item.id} onNavigate={onEdit}>
           <WorkIcon name="edit" />编辑
         </Link>
         <WorkMenu label={`操作：${title}`}>
