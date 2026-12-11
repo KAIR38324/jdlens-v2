@@ -44,7 +44,7 @@ function pageStartLabel(model: RenderModel, location: ResumeLocation) {
 
 export function StyleInspector({
   content, applied, appliedPaper, appliedLayout, value, model, layout, activePageStart, onLocatePageStart,
-  trying, initialTab, onTabChange, onChange, onApply, onCancel, onClose, issues, onIssue,
+  trying, initialTab, onTabChange, onChange, onApply, onCancel, onClose, issues, onIssue, autoExpanded, onTemplateSelected,
 }: {
   content: ResumeContent;
   applied: ResumePresentation;
@@ -59,6 +59,8 @@ export function StyleInspector({
   initialTab: "templates" | "style";
   onTabChange: (tab: "templates" | "style") => void;
   onChange: (value: ResumePresentation) => void;
+  autoExpanded: boolean;
+  onTemplateSelected: () => void;
   onApply: () => void;
   onCancel: () => void;
   onClose: () => void;
@@ -80,6 +82,9 @@ export function StyleInspector({
   const tabScroll = useRef({ templates: 0, style: 0 });
   const originalFocus = useRef<HTMLElement | null>(null);
   const expandedReturnFocus = useRef<HTMLElement | null>(null);
+  const selectedTemplateCard = useRef<HTMLButtonElement | null>(null);
+  const selectedTemplateScroll = useRef(0);
+  const wasAutoExpanded = useRef(false);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useLayoutEffect(() => {
@@ -98,6 +103,17 @@ export function StyleInspector({
     if (panel?.contains(document.activeElement) && document.activeElement?.closest(".rs2-design-tabs")) return;
     panel?.querySelector<HTMLElement>(initialTab === "templates" ? "[data-template-card], .rs2-template-filters select" : ".rs2-style-fields select")?.focus({ preventScroll: true });
   }, [initialTab]);
+  useLayoutEffect(() => {
+    const wasExpanded = wasAutoExpanded.current;
+    wasAutoExpanded.current = autoExpanded;
+    if (autoExpanded) {
+      expandedReturnFocus.current = panelRef.current?.closest(".rs2-shell")?.querySelector<HTMLButtonElement>(".rs2-mobile-design[aria-expanded='true']") ?? null;
+    } else if (wasExpanded) {
+      if (bodyRef.current) bodyRef.current.scrollTop = selectedTemplateScroll.current;
+      if (selectedTemplateCard.current?.isConnected && selectedTemplateCard.current.getClientRects().length) selectedTemplateCard.current.focus({ preventScroll: true });
+      expandedReturnFocus.current = null;
+    }
+  }, [autoExpanded]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => { if (event.key === "Escape" && !event.defaultPrevented) { event.preventDefault(); closeRef.current(); } };
     document.addEventListener("keydown", key);
@@ -124,6 +140,7 @@ export function StyleInspector({
   };
   const finishTrial = (action: () => void) => {
     action();
+    if (autoExpanded) return;
     const panel = panelRef.current;
     const expanded = panel?.closest(".rs2-shell")?.querySelector<HTMLButtonElement>(".rs2-mobile-design[aria-expanded='true']");
     const tab = panel?.querySelector<HTMLButtonElement>(".rs2-design-tabs button[aria-pressed='true']");
@@ -151,7 +168,7 @@ export function StyleInspector({
         </div>
         {filtered.length === 0 ? <div className="rs2-template-empty"><p>没有符合条件的模板。</p><button type="button" onClick={() => { setColumnFilter(""); setScenarioFilter(""); setAtsFilter(""); }}>清除筛选</button></div> : null}
         <div className="rs2-template-grid">
-          {filtered.map(template => <button key={template.id} type="button" data-template-card className="rs2-template-card" aria-label={`试穿${template.name}`} aria-pressed={resolveTemplateId(value.templateId) === template.id} onClick={() => onChange({ ...value, templateId: template.id })}>
+          {filtered.map(template => <button key={template.id} type="button" data-template-card className="rs2-template-card" aria-label={`试穿${template.name}`} aria-pressed={resolveTemplateId(value.templateId) === template.id} onClick={event => { selectedTemplateCard.current = event.currentTarget; selectedTemplateScroll.current = bodyRef.current?.scrollTop ?? 0; onChange({ ...value, templateId: template.id }); onTemplateSelected(); }}>
             <span className="rs2-template-card__paper" aria-hidden="true"><ResumeThumbnail content={content} presentation={{ ...value, templateId: template.id }} /></span>
             <strong>{template.name}</strong>
             <span>{template.columns === 2 ? "双栏" : "单栏"} · {SCENARIO_LABELS[template.scenarios[0] ?? ""]}</span>

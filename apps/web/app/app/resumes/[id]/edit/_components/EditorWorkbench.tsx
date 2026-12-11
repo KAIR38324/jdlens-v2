@@ -176,6 +176,11 @@ export function EditorWorkbench({
   const [recheckFragment, setRecheckFragment] = useState("");
   const recheckHref = recheckFragment ? `/app/resumes/${id}/preview${recheckFragment}` : null;
   const [designPaperExpanded, setDesignPaperExpanded] = useState(false);
+  const [templateAutoExpanded, setTemplateAutoExpanded] = useState(false);
+  const designPaperToggle = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    if (templateAutoExpanded && designPaperExpanded) designPaperToggle.current?.focus({ preventScroll: true });
+  }, [templateAutoExpanded, designPaperExpanded]);
   const [proofPaperExpanded, setProofPaperExpanded] = useState(false);
   const [inspectorTab, setInspectorTab] = useState<"templates" | "style">("templates");
   const [candidate, setCandidate] = useState<ResumePresentation | null>(null);
@@ -588,6 +593,7 @@ export function EditorWorkbench({
     }
     setDesignZoom("fit");
     setDesignPaperExpanded(false);
+    setTemplateAutoExpanded(false);
     setPaperJump(null);
     setCandidate(null);
     setProofSelection(null);
@@ -839,7 +845,7 @@ export function EditorWorkbench({
             </div>
             <div className="rs2-preview-controls">
               <button type="button" aria-pressed={observationZoom === "fit"} onClick={() => changeZoom("fit")}>{dock ? "适合整页" : "适应区域"}</button>
-              {inspectorOpen ? <button type="button" className="rs2-mobile-design" aria-expanded={designPaperExpanded} onClick={() => { setDesignZoom("fit"); setDesignPaperExpanded(expanded => !expanded); }}>{designPaperExpanded ? "收起纸面" : "展开纸面"}</button> : null}
+              {inspectorOpen ? <button ref={designPaperToggle} type="button" className="rs2-mobile-design" aria-expanded={designPaperExpanded} onClick={() => { setDesignZoom("fit"); setTemplateAutoExpanded(false); setDesignPaperExpanded(expanded => !expanded); }}>{designPaperExpanded ? "收起纸面" : "展开纸面"}</button> : null}
               <button type="button" aria-label="缩小预览" title="缩小预览" onClick={() => adjustZoom(-0.1)}><WorkIcon name="minus" /></button><button type="button" aria-label="放大预览" title="放大预览" onClick={() => adjustZoom(0.1)}><WorkIcon name="plus" /></button>
               <span aria-label="观察缩放">{Math.round(scale * 100)}%</span>
               <WorkMenu label="纸面视图设置" icon="settings" className="rs2-canvas-menu">
@@ -904,9 +910,13 @@ export function EditorWorkbench({
           </footer>
         </section>
       </main>
-      {inspectorOpen ? <StyleInspector content={draft.content} applied={draft.presentation} appliedPaper={appliedModel.paper} appliedLayout={appliedLayout} value={presentation} model={model} layout={currentLayout} activePageStart={activePageStart?.page} onLocatePageStart={locatePageStart} trying={trying} initialTab={inspectorTab} onTabChange={setInspectorTab} onChange={setCandidate} onCancel={() => setCandidate(null)} onApply={() => {
+      {inspectorOpen ? <StyleInspector content={draft.content} applied={draft.presentation} appliedPaper={appliedModel.paper} appliedLayout={appliedLayout} value={presentation} model={model} layout={currentLayout} activePageStart={activePageStart?.page} onLocatePageStart={locatePageStart} trying={trying} initialTab={inspectorTab} onTabChange={setInspectorTab} onChange={setCandidate} autoExpanded={templateAutoExpanded} onTemplateSelected={() => {
+        if (!window.matchMedia?.("(max-width: 767px)").matches) return;
+        setDesignZoom("fit"); setTemplateAutoExpanded(true); setDesignPaperExpanded(true);
+      }} onCancel={() => { setCandidate(null); if (templateAutoExpanded) { setDesignPaperExpanded(false); setTemplateAutoExpanded(false); } }} onApply={() => {
         if (trying && candidate && paperReady) actions.runCommand(createFieldUpdateCommand<ResumeAssetData>("/presentation", presentation, "应用样式"));
         setCandidate(null);
+        if (templateAutoExpanded) { setDesignPaperExpanded(false); setTemplateAutoExpanded(false); }
       }} onClose={closeDock} issues={allIssues} onIssue={editIssue} /> : null}
       {proofOpen ? <ProofInspector
         issues={sourceChanged ? [] : allIssues}

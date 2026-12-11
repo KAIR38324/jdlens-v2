@@ -1147,26 +1147,25 @@ for (const width of [1440, 390]) {
     const activeTab = inspector.getByRole("button", { name: "模板", exact: true });
     await template.click();
     await expect(inspector.getByRole("button", { name: "取消试穿", exact: true })).toBeEnabled();
-    if (width === 390) await page.getByRole("button", { name: "展开纸面", exact: true }).click();
+    if (width === 390) await expect(collapse).toBeFocused();
     const cancel = inspector.getByRole("button", { name: "取消试穿", exact: true });
     await cancel.focus();
     const scrollBefore = await page.evaluate(() => window.scrollY);
     await cancel.press("Enter");
-    await expect(width === 390 ? collapse : activeTab).toBeFocused();
+    await expect(width === 390 ? template : activeTab).toBeFocused();
     expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore);
     expect((await rows<Resume>(page, "resumes"))[0]).toEqual(before);
     await page.keyboard.press("Tab");
     await expect(page.locator(":focus")).toBeVisible();
     expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false);
 
-    if (width === 390) await collapse.click();
     await template.click();
     const apply = inspector.getByRole("button", { name: "应用样式", exact: true });
     await expect(apply).toBeEnabled();
-    if (width === 390) await page.getByRole("button", { name: "展开纸面", exact: true }).click();
+    if (width === 390) await expect(collapse).toBeFocused();
     await apply.focus();
     await apply.press("Enter");
-    await expect(width === 390 ? collapse : activeTab).toBeFocused();
+    await expect(width === 390 ? template : activeTab).toBeFocused();
     await expect.poll(async () => (await rows<Resume>(page, "resumes"))[0]!.presentation.templateId).not.toBe(before.presentation.templateId);
     expect((await rows<Resume>(page, "resumes"))[0]!.content).toEqual(before.content);
     await page.keyboard.press("Escape");
@@ -1242,6 +1241,7 @@ for (const width of [1440, 390]) {
         pageBox.y >= visibleStage.y && pageBox.y + pageBox.height <= visibleStage.y + visibleStage.height + 1;
       return inside && (width === 1440 ? shelfBox.x >= visibleStage.x + visibleStage.width - 1 : shelfBox.y >= visibleStage.y + visibleStage.height - 1);
     };
+    const compactWidth = (await sheet.boundingBox())?.width ?? 0;
     for (const [title, result] of [
       ["试穿作品集式简历（白底）", "white"],
       ["试穿作品集式简历（陶土配色）", "clay"],
@@ -1263,15 +1263,12 @@ for (const width of [1440, 390]) {
         return 0;
       })).toBe(1);
       await page.screenshot({ path: info.outputPath(`full-paper-${result}.png`) });
+      if (width === 390 && result === "white") await page.getByRole("button", { name: "收起纸面" }).click();
     }
     await expect(shelf.getByRole("status")).toContainText("作品集式简历（陶土配色）");
     if (width === 390) {
-      let compactWidth = 0;
-      await expect.poll(async () => {
-        compactWidth = (await sheet.boundingBox())?.width ?? 0;
-        return compactWidth;
-      }).toBeGreaterThan(0);
-      await page.getByRole("button", { name: "展开纸面" }).click();
+      expect(compactWidth).toBeGreaterThan(0);
+      await expect(page.getByRole("button", { name: "收起纸面" })).toBeVisible();
       await expect.poll(async () => (await sheet.boundingBox())?.width ?? 0).toBeGreaterThan(Math.max(280, compactWidth * 1.5));
       await expect.poll(fitsInside).toBe(true);
       await expect(page.getByRole("status", { name: "纸面状态" })).toBeInViewport({ ratio: 1 });
