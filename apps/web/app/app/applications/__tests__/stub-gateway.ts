@@ -80,7 +80,7 @@ export function makeGatewayStub(seed: {
       }
     },
     get: async (collection: string, id: string) =>
-      collection === "applications" ? apps.get(id) : events.get(id),
+      collection === "applications" ? apps.get(id) : collection === "jds" ? jds.find(item => item.meta.id === id) : collection === "resumeVariants" ? variants.find(item => item.meta.id === id) : events.get(id),
     create: async (collection: string, entity: Application | ApplicationEvent | ViewConfig) => {
       if (collection === "viewConfigs") {
         configs.set(`${(entity as ViewConfig).viewType}:${(entity as ViewConfig).name}`, entity as ViewConfig);

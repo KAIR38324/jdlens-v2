@@ -21,7 +21,7 @@ function setup(search: string, archiveAtRead = false) {
   const gateway = {
     list: async (collection: string) => collection === "jds" ? [active, archived] : [{ meta: { id: "resume", archivedAt: null }, name: "示例简历" }],
     listTaskStates: async () => [],
-    get: async () => archiveAtRead ? archived : active,
+    get: async (collection: string) => collection === "resumes" ? { meta: { id: "resume", archivedAt: null }, name: "示例简历" } : archiveAtRead ? archived : active,
     saveTaskState: save,
   } as unknown as BusinessGateway;
   render(<ToastProvider><MatchHomeClient gateway={gateway} /></ToastProvider>);
@@ -61,7 +61,7 @@ describe("JD 上下文预选", () => {
     fireEvent.change(resumeSelect, { target: { value: "resume" } });
     const createButton = screen.getByRole("button", { name: "创建并进入工作区" }) as HTMLButtonElement;
     fireEvent.click(createButton); fireEvent.submit(createButton.closest("form")!);
-    expect(get).toHaveBeenCalledTimes(1);
+    expect(get).toHaveBeenCalledTimes(2);
     expect(jdSelect.disabled).toBe(true);
     expect(resumeSelect.disabled).toBe(true);
     expect(createButton.disabled).toBe(true);

@@ -803,6 +803,10 @@ function RelatedSection({ gateway, jd }: { gateway: BusinessGateway; jd: JD }) {
   }
   return (
     <section aria-label="关联" className="mt-6">
+      {jd.meta.archivedAt === null ? <div className="mb-4 flex flex-wrap gap-2">
+        <Link href={`/app/applications?fromJd=${encodeURIComponent(jd.meta.id)}`} className="jd-btn jd-btn--secondary jd-collection-action"><WorkIcon name="plus" />记录投递</Link>
+        <Link href={`/app/interview?jd=${encodeURIComponent(jd.meta.id)}`} className="jd-btn jd-btn--secondary jd-collection-action"><WorkIcon name="interview" />准备面试</Link>
+      </div> : null}
       {groups.length === 0 ? (
         <p className="text-sm text-ink-soft">
           暂无关联的投递、定向简历或面试记录。开始匹配或创建投递后，可在这里查看关联。

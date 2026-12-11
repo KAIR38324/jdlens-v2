@@ -20,6 +20,7 @@ import type {
   ApplicationEvent,
   JD,
   ResumeVariant,
+  Resume,
   ViewConfig,
 } from "@jdlens/contract-client/generated";
 import type { CustomResume } from "@jdlens/contract-client/generated/current";
@@ -112,6 +113,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   const [events, setEvents] = useState<ApplicationEvent[]>([]);
   const [jds, setJds] = useState<JD[]>([]);
   const [variants, setVariants] = useState<ResumeVariant[]>([]);
+  const [resumes, setResumes] = useState<Resume[]>([]);
   const [customs, setCustoms] = useState<CustomResume[]>([]);
   const [query, setQuery] = useState<ApplicationQuery>(EMPTY_APPLICATION_QUERY);
   const [defs, setDefs] = useState<CustomFieldDef[]>([]);
@@ -123,6 +125,8 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   const [remindersOpen, setRemindersOpen] = useState(false);
   const [nextStepDraft, setNextStepDraft] = useState<{ date: string } | null>(null);
   const [prefillJdId, setPrefillJdId] = useState<string | null>(null);
+  const [prefillVariantId, setPrefillVariantId] = useState<string | null>(null);
+  const [prefillError, setPrefillError] = useState<string | null>(null);
   const [deleteTargets, setDeleteTargets] = useState<Application[] | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -166,9 +170,12 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
     if (isApplicationViewType(viewParam)) setActiveView(viewParam);
     const idParam = searchParams.get("id");
     if (idParam) setDetailId(idParam);
-    const fromJd = searchParams.get("fromJd");
-    if (fromJd) {
-      setPrefillJdId(fromJd);
+    const fromJd = searchParams.getAll("fromJd");
+    const fromVariant = searchParams.getAll("fromVariant");
+    if (fromJd.length || fromVariant.length) {
+      setPrefillJdId(fromJd.length === 1 ? fromJd[0] || null : null);
+      setPrefillVariantId(fromVariant.length === 1 ? fromVariant[0] || null : null);
+      setPrefillError(fromJd.length > 1 || fromVariant.length > 1 ? "来源参数不明确，请重新选择关联资料。" : null);
       setCreateOpen(true);
     }
   }, []);
@@ -212,19 +219,21 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   const reload = useCallback(async () => {
     setLoadError(null);
     try {
-      const [appList, eventList, jdList, variantList, configList, customList] = await Promise.all([
+      const [appList, eventList, jdList, variantList, configList, customList, resumeList] = await Promise.all([
         gateway.list("applications"),
         gateway.list("applicationEvents"),
         gateway.list("jds"),
         gateway.list("resumeVariants"),
         gateway.list("viewConfigs"),
         gateway.list("customResumes"),
+        gateway.list("resumes"),
       ]);
       const now = new Date().toISOString();
       setApplications(appList as unknown as Application[]);
       setEvents(eventList as unknown as ApplicationEvent[]);
       setJds(jdList as unknown as JD[]);
       setVariants(variantList as unknown as ResumeVariant[]);
+      setResumes(resumeList as unknown as Resume[]);
       setCustoms(customList.map(checkedCustomResume));
       setNowTick(now);
 
@@ -710,6 +719,22 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
 
   const createApp = useCallback(
     async (input: CreateApplicationInput, customId?: string): Promise<string | null> => {
+      if (input.jdId) {
+        const expected = jds.find(item => item.meta.id === input.jdId);
+        const latest = await gateway.get("jds", input.jdId);
+        if (!expected || !latest || latest.meta.archivedAt !== null || latest.meta.revision !== expected.meta.revision) {
+          await reload();
+          throw new Error("关联 JD 已删除、归档或修改，请重新选择。");
+        }
+      }
+      if (input.resumeVariantId) {
+        const expected = variants.find(item => item.meta.id === input.resumeVariantId);
+        const latest = await gateway.get("resumeVariants", input.resumeVariantId);
+        if (!expected || !latest || latest.meta.archivedAt !== null || latest.meta.revision !== expected.meta.revision) {
+          await reload();
+          throw new Error("关联定向简历已删除、归档或修改，请重新选择。");
+        }
+      }
       const now = new Date().toISOString();
       const created = createApplication(input, now);
       const application = customId ? await selectApplicationResume(gateway, created.application, "custom", customId, now) : created.application;
@@ -729,7 +754,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
       });
       return application.meta.id;
     },
-    [gateway, toast, openDetail],
+    [gateway, toast, openDetail, jds, variants, reload],
   );
   const linkResume = useCallback<NonNullable<ApplicationCommandApi["linkResume"]>>(async (app, kind, id) => {
     const next = await selectApplicationResume(gateway, app, kind, id, new Date().toISOString());
@@ -895,6 +920,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
           jds={jds}
           variants={variants}
           customs={customs}
+          resumes={resumes}
           api={api}
           onClose={closeDetail}
         />
@@ -906,9 +932,19 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
         variants={variants}
         customs={customs}
         prefillJdId={prefillJdId}
-        onClose={() => {
+        prefillVariantId={prefillVariantId}
+        prefillError={prefillError}
+        onClose={(created) => {
+          const url = new URL(window.location.href);
+          const fromEntry = url.searchParams.has("fromJd") || url.searchParams.has("fromVariant");
           setCreateOpen(false);
           setPrefillJdId(null);
+          setPrefillVariantId(null);
+          setPrefillError(null);
+          url.searchParams.delete("fromJd");
+          url.searchParams.delete("fromVariant");
+          window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+          if (fromEntry && !created) requestAnimationFrame(() => createTrigger.current?.focus({ preventScroll: true }));
         }}
         onSubmit={createApp}
       />

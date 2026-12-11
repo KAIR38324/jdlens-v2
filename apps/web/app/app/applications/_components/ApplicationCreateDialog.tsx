@@ -5,7 +5,7 @@
  * 预选）与简历变体（关联时生成 linkedAssetSnapshots）；初始状态与投递时间
  * 可指定。提交走 createApplication + createApplicationWithEvent（单事务）。
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { JD, ResumeVariant } from "@jdlens/contract-client/generated";
 import type { CustomResume } from "@jdlens/contract-client/generated/current";
 import {
@@ -24,6 +24,8 @@ export function ApplicationCreateDialog({
   variants,
   customs = [],
   prefillJdId,
+  prefillVariantId = null,
+  prefillError = null,
   onClose,
   onSubmit,
 }: {
@@ -33,7 +35,9 @@ export function ApplicationCreateDialog({
   customs?: readonly CustomResume[];
   /** ?fromJd=<id> 入口带来的预选 JD。 */
   prefillJdId: string | null;
-  onClose: () => void;
+  prefillVariantId?: string | null;
+  prefillError?: string | null;
+  onClose: (created?: boolean) => void;
   /** 返回新建投递 id；失败返回 null（对话框保持打开）。 */
   onSubmit: (input: CreateApplicationInput, customId?: string) => Promise<string | null>;
 }) {
@@ -53,10 +57,13 @@ export function ApplicationCreateDialog({
   const [tags, setTags] = useState("");
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<{ company?: string; position?: string }>({});
+  const initialized = useRef(false);
 
   // 打开时重置；fromJd 预选在打开瞬间生效。
   useEffect(() => {
-    if (!open) return;
+    if (!open) { initialized.current = false; return; }
+    if (initialized.current) return;
+    initialized.current = true;
     setCompany("");
     setPosition("");
     setLocation("");
@@ -70,16 +77,20 @@ export function ApplicationCreateDialog({
     setNotes("");
     setTags("");
     setErrors({});
-    const jd = prefillJdId ? jds.find((item) => item.meta.id === prefillJdId) : undefined;
+    const jd = prefillJdId ? jds.find((item) => item.meta.id === prefillJdId && item.meta.archivedAt === null) : undefined;
+    const variant = jd && prefillVariantId ? variants.find(item => item.meta.id === prefillVariantId && item.meta.archivedAt === null && item.targetJdId === jd.meta.id) : undefined;
     setJdId(jd?.meta.id ?? "");
+    setVariantId(variant?.meta.id ?? "");
+    if (prefillError || (prefillJdId && !jd) || (prefillVariantId && !variant)) setSaveError(prefillError ?? "来源已删除、归档或不匹配，请重新选择关联资料。");
     if (jd) {
       setCompany(jd.company);
       setPosition(jd.title);
     }
-  }, [open, prefillJdId, jds]);
+  }, [open, prefillJdId, prefillVariantId, prefillError, jds, variants]);
 
   const pickJd = (id: string) => {
     setJdId(id);
+    if (variantId && variants.find(item => item.meta.id === variantId)?.targetJdId !== id) setVariantId("");
     const jd = jds.find((item) => item.meta.id === id);
     if (jd) {
       // 从 JD 创建：公司/职位随选择预填，仍可修改。
@@ -116,9 +127,13 @@ export function ApplicationCreateDialog({
         status,
         appliedAt: appliedAt ? `${appliedAt}T09:00:00.000Z` : null,
       }, customId || undefined);
-      if (id !== null) onClose();
+      if (id !== null) onClose(true);
       else setSaveError("投递保存未完成，请重试");
-    } catch (error) { setSaveError(error instanceof Error ? error.message : "投递保存失败，请重试");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "投递保存失败，请重试";
+      if (message.startsWith("关联 JD 已")) { setJdId(""); setVariantId(""); }
+      else if (message.startsWith("关联定向简历已")) setVariantId("");
+      setSaveError(message);
     } finally {
       setBusy(false);
     }
@@ -131,7 +146,7 @@ export function ApplicationCreateDialog({
       onClose={onClose}
       footer={
         <>
-          <button type="button" className="jd-btn jd-btn--secondary" onClick={onClose} disabled={busy}>
+          <button type="button" className="jd-btn jd-btn--secondary" onClick={() => onClose()} disabled={busy}>
             取消
           </button>
           <button
@@ -146,7 +161,7 @@ export function ApplicationCreateDialog({
         </>
       }
     >
-      <div className="space-y-3">
+      <div className="jd-application-create-dialog space-y-3">
         {saveError && <p role="alert" className="text-sm text-[var(--danger)]">{saveError}</p>}
         <div className="grid gap-3 md:grid-cols-2">
           <Field label="公司" required error={errors.company}>
@@ -163,7 +178,7 @@ export function ApplicationCreateDialog({
             {(props) => (
               <select {...props} className={inputClassName} value={jdId} onChange={(event) => pickJd(event.target.value)}>
                 <option value="">不关联</option>
-                {jds.map((jd) => (
+                {jds.filter(jd => jd.meta.archivedAt === null).map((jd) => (
                   <option key={jd.meta.id} value={jd.meta.id}>
                     {jd.title} @ {jd.company}
                   </option>

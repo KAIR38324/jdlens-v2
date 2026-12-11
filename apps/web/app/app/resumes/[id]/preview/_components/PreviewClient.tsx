@@ -58,6 +58,7 @@ export function PreviewClient() {
   const assetRef = useRef<ResumeAsset | null>(null);
   const [exportRecordError, setExportRecordError] = useState<string | null>(null);
   const [resume, setResume] = useState<ResumeAssetData | null>(null);
+  const [applicationJdId, setApplicationJdId] = useState<string | null>(null);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "not-found" | "error">("loading");
   const [sourceNotice, setSourceNotice] = useState<SourceNotice | null>(null);
   const [zoom, setZoom] = useState<Zoom>("fit");
@@ -104,6 +105,7 @@ export function PreviewClient() {
     setReadError(null);
     setInspected(null);
     setResume(null);
+    setApplicationJdId(null);
     setLoadState("loading");
     setSourceNotice(null);
     setPreviewTemplateId(recheck?.templateId ?? null);
@@ -127,6 +129,10 @@ export function PreviewClient() {
           assetRef.current = entity;
           setResume(entity.entity);
           setLoadState("ready");
+          if (entity.kind === "variant" && entity.entity.meta.archivedAt === null && entity.entity.targetJdId) {
+            const target = await gatewayRef.current.get("jds", entity.entity.targetJdId).catch(() => null);
+            if (!cancelled && assetRef.current === entity && target && target.meta.archivedAt === null) setApplicationJdId(target.meta.id);
+          }
         }
       } catch {
         if (!cancelled) setLoadState("error");
@@ -565,6 +571,7 @@ export function PreviewClient() {
           </button>
         </div>
         <div className="resume-preview-tools text-xs">
+          {applicationJdId ? <Link href={`/app/applications?fromJd=${encodeURIComponent(applicationJdId)}&fromVariant=${encodeURIComponent(id)}`} className="jd-btn jd-btn--secondary"><WorkIcon name="plus" />记录投递</Link> : null}
           <button
             ref={optionsButtonRef}
             type="button"

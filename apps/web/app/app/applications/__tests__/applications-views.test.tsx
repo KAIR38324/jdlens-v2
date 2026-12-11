@@ -177,3 +177,15 @@ describe("F10-AC02 三条入口同一状态命令路径", () => {
     expect(apps.get(a.application.meta.id)!.status).toBe("applied");
   });
 });
+
+
+it("URL 入口取消后焦点回到可见新增投递按钮", async () => {
+  navigation.search = "fromJd=missing";
+  window.history.replaceState(null, "", "/app/applications?fromJd=missing");
+  const { gateway } = makeGatewayStub({});
+  renderClient(gateway);
+  await screen.findByRole("dialog", { name: "新增投递" });
+  fireEvent.keyDown(document, { key: "Escape" });
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "新增投递" })));
+  expect(new URL(window.location.href).searchParams.has("fromJd")).toBe(false);
+});

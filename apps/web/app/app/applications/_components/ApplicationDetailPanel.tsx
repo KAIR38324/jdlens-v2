@@ -7,8 +7,9 @@
  * 标签/自定义字段编辑、归档/恢复、删除（图级原子流程）。状态编辑与看板
  * 拖拽、表格行内编辑走同一条 changeApplicationStatus 命令路径（AC02）。
  */
+import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { Application, ApplicationEvent, JD, ResumeVariant } from "@jdlens/contract-client/generated";
+import type { Application, ApplicationEvent, JD, Resume, ResumeVariant } from "@jdlens/contract-client/generated";
 import type { CustomResume } from "@jdlens/contract-client/generated/current";
 import { checkedApplication } from "../_lib/resume-reference";
 import {
@@ -95,6 +96,7 @@ export function ApplicationDetailPanel({
   jds,
   variants,
   customs = [],
+  resumes = [],
   api,
   onClose,
 }: {
@@ -105,6 +107,7 @@ export function ApplicationDetailPanel({
   jds: readonly JD[];
   variants: readonly ResumeVariant[];
   customs?: readonly CustomResume[];
+  resumes?: readonly Resume[];
   api: ApplicationCommandApi;
   onClose: () => void;
 }) {
@@ -210,6 +213,12 @@ export function ApplicationDetailPanel({
     ? variants.find((item) => item.meta.id === application.resumeVariantId)
     : undefined;
 
+  const custom = customApplication?.customResumeId ? customs.find(item => item.meta.id === customApplication.customResumeId && item.meta.archivedAt === null) : undefined;
+  const parentId = variant?.meta.archivedAt === null && variant.targetJdId === jd?.meta.id ? variant.parentResumeId : custom?.parentResumeId;
+  const parent = parentId ? resumes.find(item => item.meta.id === parentId && item.meta.archivedAt === null) : undefined;
+  const interviewParams = new URLSearchParams({ jd: application.jdId ?? "", application: application.meta.id });
+  if (parent) interviewParams.set("resume", parent.meta.id);
+
   return (
     <aside
       aria-label={`投递详情：${application.company}`}
@@ -232,6 +241,10 @@ export function ApplicationDetailPanel({
       </header>
 
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-4" ref={drawerContent}>
+        {jd?.meta.archivedAt === null ? <div>
+          <Link href={`/app/interview?${interviewParams}`} className="jd-btn jd-btn--secondary jd-collection-action"><WorkIcon name="interview" />准备面试</Link>
+          <p className="mt-1 text-xs text-ink-soft">{parent ? `来源母版：${parent.name}` : "请选择来源母版"}</p>
+        </div> : null}
         {application.meta.archivedAt !== null ? (
           <p className="jd-alert text-xs" data-tone="info">
             <span className="jd-alert__label">已归档</span> 归档于 {formatDateTime(application.meta.archivedAt)}；归档不是删除，可恢复。
@@ -407,6 +420,10 @@ export function ApplicationDetailPanel({
             snapshotTitle={variant?.name ?? variantSnapshot?.title}
             snapshotCompany={null}
           />
+          <div className="flex flex-wrap gap-2">
+            {jd ? <Link className="jd-work-button" href={`/app/jds/${encodeURIComponent(jd.meta.id)}`}>查看 JD</Link> : null}
+            {variant ? <Link className="jd-work-button" href={`/app/resumes/${encodeURIComponent(variant.meta.id)}/preview`}>查看定向稿</Link> : null}
+          </div>
           {customApplication && <CustomResumeReference application={customApplication} customs={customs} />}
         </section>
 

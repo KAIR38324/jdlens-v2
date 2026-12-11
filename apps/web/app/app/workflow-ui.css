@@ -217,3 +217,12 @@
 
 .jd-jd-entry__actions > .jd-btn--primary { margin-inline-start: auto; }
 .jd-jd-entry__title:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+/* Keep creation actions reachable while its fields scroll on small screens. */
+.jd-dialog-panel:has(.jd-application-create-dialog) { display: flex; flex-direction: column; overflow: hidden; }
+.jd-dialog-panel:has(.jd-application-create-dialog) > div:first-of-type { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.jd-dialog-panel:has(.jd-application-create-dialog) > div:last-child { flex: none; }
+@media (max-width: 640px) {
+  .jd-dialog-panel:has(.jd-application-create-dialog) { padding: 16px; }
+  .jd-dialog-panel:has(.jd-application-create-dialog) > div:last-child { margin-top: 12px; gap: 8px; }
+}

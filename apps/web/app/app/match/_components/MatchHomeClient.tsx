@@ -101,6 +101,7 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
     return (id: string) => map.get(id) ?? "（JD 已删除）";
   }, [jds]);
 
+  const activeResumes = useMemo(() => resumes.filter(resume => resume.meta.archivedAt === null), [resumes]);
   const activeJds = useMemo(() => jds.filter(jd => jd.meta.archivedAt === null), [jds]);
   useEffect(() => {
     if (!loading && !loadError) setJdId(activeJds.some(jd => jd.meta.id === requestedJdId) ? requestedJdId : "");
@@ -111,7 +112,7 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
     if (id) url.searchParams.set("jd", id); else url.searchParams.delete("jd");
     window.history.replaceState(null, "", url);
   };
-  const canCreate = resumeId !== "" && activeJds.some(jd => jd.meta.id === jdId) && !creating;
+  const canCreate = activeResumes.some(resume => resume.meta.id === resumeId) && activeJds.some(jd => jd.meta.id === jdId) && !creating;
 
   // payload 逐行校验：损坏行不静默强转，标注「数据损坏」且只允许删除。
   const parsedRows = useMemo(
@@ -155,13 +156,20 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
     if (!canCreate || creatingRef.current) return;
     const selectedResumeId = resumeId;
     const selectedJdId = jdId;
-    const resume = resumes.find((entry) => entry.meta.id === selectedResumeId);
+    const resume = activeResumes.find((entry) => entry.meta.id === selectedResumeId);
     const jd = activeJds.find((entry) => entry.meta.id === selectedJdId);
     if (!resume || !jd) return;
     creatingRef.current = true;
     setCreating(true);
     try {
-      const latestJd = await gateway.get("jds", selectedJdId);
+      const [latestJd, latestResume] = await Promise.all([gateway.get("jds", selectedJdId), gateway.get("resumes", selectedResumeId)]);
+      if (!latestResume || latestResume.meta.archivedAt !== null) {
+        setResumeId("");
+        creatingRef.current = false;
+        setCreating(false);
+        toast({ message: "该母版已删除或归档，请选择可用简历", tone: "info" });
+        return;
+      }
       if (!latestJd || latestJd.meta.archivedAt !== null) {
         setJdId("");
         creatingRef.current = false;
@@ -169,7 +177,7 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
         toast({ message: "该 JD 已删除或归档，请选择可用岗位", tone: "info" });
         return;
       }
-      const row = await createMatchTaskRow(gateway, resume, latestJd as JD);
+      const row = await createMatchTaskRow(gateway, latestResume as Resume, latestJd as JD);
       returnToMatch = row.id;
       router.push(`/app/match/${row.id}`);
     } catch (error) {
@@ -229,9 +237,9 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
             <p>选择母版和岗位，先查看匹配报告，再决定要采纳哪些改写。</p>
           </div>
         </div>
-        {resumes.length === 0 || activeJds.length === 0 ? (
+        {activeResumes.length === 0 || activeJds.length === 0 ? (
           <div className="jd-workflow-actions">
-            {resumes.length === 0 ? (
+            {activeResumes.length === 0 ? (
               <Link href="/app/resumes/new" className="jd-btn jd-btn--secondary jd-collection-action">
                 <WorkIcon name="document" />先创建简历
               </Link>
@@ -252,7 +260,7 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
                 <select {...props} className={inputClassName} value={resumeId} disabled={creating}
                   onChange={event => setResumeId(event.target.value)}>
                   <option value="">选择简历…</option>
-                  {resumes.map(resume => <option key={resume.meta.id} value={resume.meta.id}>{resume.name}</option>)}
+                  {activeResumes.map(resume => <option key={resume.meta.id} value={resume.meta.id}>{resume.name}</option>)}
                 </select>
               )}
             </Field>

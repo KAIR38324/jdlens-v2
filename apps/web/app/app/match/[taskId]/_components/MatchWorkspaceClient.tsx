@@ -147,6 +147,9 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
   const [compareOpen, setCompareOpen] = useState(false);
   const compareTrigger = useRef<HTMLButtonElement>(null);
   const [committing, setCommitting] = useState(false);
+  const [checkingSources, setCheckingSources] = useState(false);
+  const [sourceInvalid, setSourceInvalid] = useState(false);
+  const sourceCheckRef = useRef(false);
   const abortRef = useRef<{ signal: AbortSignal; cancel: () => void } | null>(null);
   const autoStartedRef = useRef(false);
 
@@ -221,6 +224,25 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
     };
   }, []);
 
+  // 每次生成或保存前从本地权威记录重新读取，不能把较新的来源当作旧任务的输入。
+  const validateSources = useCallback(async (currentRow: TaskStateRow) => {
+    const currentTask = taskFromRow(currentRow);
+    const [latestResume, latestJd] = await Promise.all([
+      gateway.get("resumes", currentTask.resumeId),
+      gateway.get("jds", currentTask.jdId),
+    ]);
+    if (!latestResume || !latestJd ||
+      latestResume.meta.id !== currentTask.resumeId || latestJd.meta.id !== currentTask.jdId ||
+      latestResume.meta.archivedAt !== null || latestJd.meta.archivedAt !== null ||
+      latestResume.meta.revision !== currentTask.inputRevisions.resumeRevision ||
+      latestJd.meta.revision !== currentTask.inputRevisions.jdRevision) {
+      setSourceInvalid(true);
+      if (latestJd) setJd(latestJd as unknown as JD);
+      return null;
+    }
+    return { resume: latestResume as unknown as Resume, jd: latestJd as unknown as JD };
+  }, [gateway]);
+
   // ------------------------------------------------------------------
   // 流运行
   // ------------------------------------------------------------------
@@ -230,55 +252,40 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
     setProgress(nextProgress);
   }, []);
 
-  const startReport = useCallback(async () => {
-    if (!row || !resume || !jd || !ai) return;
-    setActiveAiConfigId(ai.configId);
-    const abort = createMatchAbort();
-    abortRef.current = abort;
-    const outcome = await runMatchReport({
-      client: getContractClient(),
-      gateway,
-      provider: ai.invocation,
-      resume,
-      jd,
-      row,
-      signal: abort.signal,
-      onUpdate: handleUpdate,
-    });
-    abortRef.current = null;
-    if (outcome.completedMeta) setSessionMeta(outcome.completedMeta);
-    if (outcome.progress.phase === "error") {
-      toast({ message: outcome.progress.error?.message ?? "报告生成失败", tone: "danger" });
+  const runWithCurrentSources = useCallback(async (kind: "report" | "rewrite") => {
+    if (!row || !resume || !jd || !ai || sourceCheckRef.current || sourceInvalid) return;
+    sourceCheckRef.current = true;
+    setCheckingSources(true);
+    try {
+      const sources = await validateSources(row);
+      if (!sources) return;
+      setActiveAiConfigId(ai.configId);
+      const abort = createMatchAbort();
+      abortRef.current = abort;
+      const args = { client: getContractClient(), gateway, provider: ai.invocation,
+        ...sources, row, signal: abort.signal, onUpdate: handleUpdate };
+      if (kind === "report") {
+        const outcome = await runMatchReport(args);
+        if (outcome.completedMeta) setSessionMeta(outcome.completedMeta);
+        if (outcome.progress.phase === "error") toast({ message: outcome.progress.error?.message ?? "报告生成失败", tone: "danger" });
+      } else {
+        const outcome = await runMatchRewrite(args);
+        if (outcome.completedMeta) setSessionMeta(outcome.completedMeta);
+        if (outcome.missingScopes !== null || outcome.warnings !== null) {
+          setSessionInfo({ missingScopes: outcome.missingScopes ?? [], warnings: outcome.warnings ?? [] });
+        }
+        if (outcome.progress.phase === "error") toast({ message: outcome.progress.error?.message ?? "建议生成失败", tone: "danger" });
+      }
+    } catch (error) {
+      notifyWriteFailure(error, "无法核对来源或生成");
+    } finally {
+      abortRef.current = null;
+      sourceCheckRef.current = false;
+      setCheckingSources(false);
     }
-  }, [row, resume, jd, ai, gateway, handleUpdate, toast]);
-
-  const startRewrite = useCallback(async () => {
-    if (!row || !resume || !jd || !ai) return;
-    setActiveAiConfigId(ai.configId);
-    const abort = createMatchAbort();
-    abortRef.current = abort;
-    const outcome = await runMatchRewrite({
-      client: getContractClient(),
-      gateway,
-      provider: ai.invocation,
-      resume,
-      jd,
-      row,
-      signal: abort.signal,
-      onUpdate: handleUpdate,
-    });
-    abortRef.current = null;
-    if (outcome.completedMeta) setSessionMeta(outcome.completedMeta);
-    if (outcome.missingScopes !== null || outcome.warnings !== null) {
-      setSessionInfo({
-        missingScopes: outcome.missingScopes ?? [],
-        warnings: outcome.warnings ?? [],
-      });
-    }
-    if (outcome.progress.phase === "error") {
-      toast({ message: outcome.progress.error?.message ?? "建议生成失败", tone: "danger" });
-    }
-  }, [row, resume, jd, ai, gateway, handleUpdate, toast]);
+  }, [row, resume, jd, ai, sourceInvalid, validateSources, gateway, handleUpdate, toast, notifyWriteFailure]);
+  const startReport = useCallback(() => runWithCurrentSources("report"), [runWithCurrentSources]);
+  const startRewrite = useCallback(() => runWithCurrentSources("rewrite"), [runWithCurrentSources]);
 
   // 首次进入：report 阶段且无任何产出时自动开始生成报告。
   useEffect(() => {
@@ -321,7 +328,8 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
   };
 
   const commit = async () => {
-    if (!row || !resume || !jd || !task) return;
+    if (!row || !resume || !jd || !task || sourceCheckRef.current || sourceInvalid) return;
+    sourceCheckRef.current = true;
     setCommitting(true);
     try {
       const provider = sessionMeta?.provider ?? ai?.invocation;
@@ -329,14 +337,16 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
         toast({ message: "缺少生成来源信息，无法提交：请重新生成建议", tone: "danger" });
         return;
       }
+      const sources = await validateSources(row);
+      if (!sources) return;
       const result = await commitMatchVariant({
         gateway,
         row,
-        resume,
-        jd,
+        resume: sources.resume,
+        jd: sources.jd,
         provider,
         promptVersion: sessionMeta?.promptVersion ?? MATCH_PROMPT_VERSION,
-        strategySummary: `定向优化：${jd.title}@${jd.company}（默认事实保护已声明）`,
+        strategySummary: `定向优化：${sources.jd.title}@${sources.jd.company}（默认事实保护已声明）`,
       });
       setCommittedVariantId(result.entityId);
       const nextRow = await gateway.getTaskState(taskId);
@@ -362,6 +372,7 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
     } catch (error) {
       notifyWriteFailure(error, "提交失败，未写入任何数据");
     } finally {
+      sourceCheckRef.current = false;
       setCommitting(false);
     }
   };
@@ -430,6 +441,10 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
     );
   }
 
+  const staleSources = sourceInvalid || resume.meta.archivedAt !== null || jd.meta.archivedAt !== null ||
+    resume.meta.id !== task.resumeId || jd.meta.id !== task.jdId ||
+    resume.meta.revision !== task.inputRevisions.resumeRevision || jd.meta.revision !== task.inputRevisions.jdRevision;
+  const generationBlocked = staleSources || checkingSources || committing;
   const streaming = progress.phase === "streaming" || progress.phase === "partial";
   const comparison = compareOpen ? (
     <ComparePanel
@@ -455,6 +470,11 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
         ) : null}
       </CollectionHeader>
       <MatchSteps task={task} />
+      {staleSources ? <div className="jd-alert mb-3" data-tone="warning" role="alert">
+        <span className="jd-alert__label">来源已修改，请重新创建匹配任务</span>
+        <p>已有报告和审核结果仍保留；当前来源不能用于此任务的生成或保存。</p>
+        <Link href={jd.meta.archivedAt === null ? `/app/match?jd=${encodeURIComponent(jd.meta.id)}` : "/app/match"}>重新创建匹配任务</Link>
+      </div> : null}
 
       {/* AI 不可用（缺 Key）：诚实状态，绝不静默 */}
       {!ai ? (
@@ -469,7 +489,7 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
         <InterruptedBanner
           text="报告生成曾被中断（草稿快照已保留）。"
           actionLabel="重新生成报告"
-          disabled={!ai}
+          disabled={!ai || generationBlocked}
           onAction={() => void startReport()}
         />
       ) : null}
@@ -477,7 +497,7 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
         <InterruptedBanner
           text={`建议生成曾被中断${task.rewritePartial ? `（已保留 ${task.rewritePartial.proposals.length} 条草稿）` : ""}。`}
           actionLabel="重新生成建议"
-          disabled={!ai}
+          disabled={!ai || generationBlocked}
           onAction={() => void startRewrite()}
         />
       ) : null}
@@ -490,6 +510,7 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
           progress={progress}
           streaming={streaming}
           aiReady={ai !== null}
+          blocked={generationBlocked}
           onCancel={() => abortRef.current?.cancel()}
           onRewrite={() => void startRewrite()}
           onRetryReport={() => void startReport()}
@@ -519,7 +540,7 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
           task={task}
           resume={resume}
           sessionInfo={sessionInfo}
-          committing={committing}
+          committing={committing || generationBlocked}
           compareAction={
             <button type="button" className="jd-work-button" ref={compareTrigger}
               aria-expanded={compareOpen} onClick={() => setCompareOpen(open => !open)}>
@@ -558,7 +579,7 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
             <button
               type="button"
               className="jd-btn jd-btn--secondary"
-              disabled={!ai}
+              disabled={!ai || generationBlocked}
               onClick={() => void startReport()}
             >
               重新生成报告
@@ -567,7 +588,7 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
               <button
                 type="button"
                 className="jd-btn jd-btn--secondary"
-                disabled={!ai}
+                disabled={!ai || generationBlocked}
                 onClick={() => void startRewrite()}
               >
                 重新生成建议
@@ -579,7 +600,7 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
 
       {task.stage === "completed" ? (
         <>
-          <CompletedStage task={task} variantId={committedVariantId} compareAction={
+          <CompletedStage task={task} variantId={committedVariantId} jdAvailable={jd.meta.archivedAt === null} compareAction={
             <button type="button" className="jd-work-button" ref={compareTrigger}
               aria-expanded={compareOpen} onClick={() => setCompareOpen(open => !open)}>
               <WorkIcon name="layout" />{compareOpen ? "收起比较" : "与母版比较"}
@@ -660,6 +681,7 @@ function ReportStage({
   progress,
   streaming,
   aiReady,
+  blocked,
   onCancel,
   onRewrite,
   onRetryReport,
@@ -669,6 +691,7 @@ function ReportStage({
   progress: MatchRunProgress;
   streaming: boolean;
   aiReady: boolean;
+  blocked: boolean;
   onCancel: () => void;
   onRewrite: () => void;
   onRetryReport: () => void;
@@ -686,7 +709,7 @@ function ReportStage({
             取消
           </button>
         ) : aiReady ? (
-          <button type="button" className="jd-btn jd-btn--primary mt-4" onClick={onRetryReport}>
+          <button type="button" className="jd-btn jd-btn--primary mt-4" disabled={blocked} onClick={onRetryReport}>
             生成报告
           </button>
         ) : null}
@@ -697,7 +720,7 @@ function ReportStage({
     <section aria-label="匹配报告">
       <ReportView report={task.report} content={resume.content} resumeId={resume.meta.id} action={
         <div className="jd-match-result__action">
-          <button type="button" className="jd-btn jd-btn--primary jd-collection-action" disabled={!aiReady}
+          <button type="button" className="jd-btn jd-btn--primary jd-collection-action" disabled={!aiReady || blocked}
             onClick={onRewrite}>
             <WorkIcon name="edit" />生成定向改写建议
           </button>
@@ -1090,10 +1113,12 @@ function ProposalCard({
 function CompletedStage({
   task,
   variantId,
+  jdAvailable,
   compareAction,
 }: {
   task: MatchTask;
   variantId: string | null;
+  jdAvailable: boolean;
   compareAction: React.ReactNode;
 }) {
   const accepted = task.decisions.filter(
@@ -1115,8 +1140,10 @@ function CompletedStage({
             到资产库查看定向简历
           </Link>
         )}
+        {jdAvailable ? <Link href={`/app/applications?fromJd=${encodeURIComponent(task.jdId)}${variantId ? `&fromVariant=${encodeURIComponent(variantId)}` : ""}`} className="jd-btn jd-btn--secondary jd-collection-action"><WorkIcon name="plus" />记录投递</Link> : null}
         {compareAction}
       </div>
+      {!variantId ? <p className="mt-2 text-xs text-ink-soft">重新打开的任务无法确定已生成的版本，请在资产库核对后选择；记录投递仅预选岗位。</p> : null}
     </section>
   );
 }
