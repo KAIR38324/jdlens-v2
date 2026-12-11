@@ -882,7 +882,7 @@ export function EditorWorkbench({
                 const source = picked?.location.sectionId === selection.sectionId && picked.location.itemId === selection.itemId ? picked.source : {};
                 openEntry({ sectionId: selection.sectionId, itemId: selection.itemId }, event.currentTarget, source);
               } else locateForm(selection, false);
-            }} aria-label={`编辑纸面所选：${selectedLabel}`}>编辑所选</button> : null}
+            }} aria-label={`编辑纸面所选：${selectedLabel}`}><span className="rs2-paper-selection__short">编辑所选</span><span className="rs2-paper-selection__detail">编辑：{selectedLabel}</span></button> : null}
             <span data-testid="editor-preview-pages" className={issueSummary.hasBlocking ? "text-[var(--danger)]" : "text-ink-soft"}>{paperReady && pageCount > 1 ? `共 ${pageCount} 页${paperFooterLabel ? " · " : ""}` : ""}{paperFooterLabel}</span>
             <div className="flex items-center gap-1" aria-label="页面导航">
               <button type="button" aria-label="上一页" disabled={!hasPageNavigation || currentPage <= 1} onClick={() => goToPage(currentPage - 1)}><WorkIcon name="left" /></button>
