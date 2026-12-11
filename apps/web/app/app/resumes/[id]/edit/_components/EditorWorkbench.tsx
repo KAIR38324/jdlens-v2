@@ -8,7 +8,6 @@ import type { LayoutIssue, ResumePresentation } from "@jdlens/contract-client/ge
 import { createFieldUpdateCommand, hiddenResumeSectionIds, summarizeLayoutIssues } from "@jdlens/domain";
 import { atsRiskNotice, getTemplate, templateMetaLine } from "../../../../_lib/templates";
 import { buildRenderModel } from "../../../../_lib/render/model";
-import { preferredScrollBehavior } from "../../../../_lib/motion";
 import { isPaperLayoutReady, type DensityMode, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
 import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
 import { PdfExportDialog } from "../../../../_components/PdfExportDialog";
@@ -549,7 +548,9 @@ export function EditorWorkbench({
     setCurrentPage(target);
     previewScrollRef.current?.scrollTo({
       top: (target - 1) * sheetHeight,
-      behavior: expandedProofPaper ? "instant" : preferredScrollBehavior(),
+      // A page control is a discrete jump: intermediate smooth-scroll events
+      // can otherwise overwrite the requested page before the next tap.
+      behavior: "instant",
     });
   };
   const handlePreviewScroll = () => {
