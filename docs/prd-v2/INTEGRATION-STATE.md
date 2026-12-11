@@ -2,11 +2,19 @@
 
 更新：2026-12-11。本页保留当前可执行状态，完整经过与原失败见文末归档。主持/root持续担任集成、桌面收尾负责人。
 
+## 12 月 11 日平板中间页与连续翻页
+
+**本批 PASS / REVIEWED / MERGED。** `9546743e4d587091e5d3416fa879b9f357e13607` 修复分页控件快速连点漏跳：离散分页由平滑滚动改为即时跳转，避免中间滚动事件覆盖后一次请求；手动滚动处理不变。旧版 1024 连续两次下一页在独立临时库三次均停在第 2 页，修复后三次均到第 3 页；平板双向连点与手动滚动的新增回归及既有平板、手机、桌面回归共 6/6 通过。
+
+同一份 24 条虚构工作经历的长稿，768 × 1024 在 A4 第 2 / 4 页、1024 × 768 在 Letter 第 3 / 5 页选中经历、修改、返回；页码和焦点恢复到同一条目，纵向滚动位置分别保持 1052 和 2160 CSS px。两份实际下载的 PDF 经 PyMuPDF 独立检查纸型和文字：修改分别位于第 2 页和第 3 页。正式中页脚本在翻页之间等待 800 ms 稳定观察；快速连点另有专项回归。未验证真实用户资料或原生安装版。[截图、PDF 和可复跑脚本](<C:/Users/KAIR/.jdlens-local-test/tablet-multipage-20261211/report.html>) · [实测说明](<C:/Users/KAIR/.jdlens-local-test/tablet-multipage-20261211/README.md>)
+
+最终生产构建 `iQMvQrSJlngouOpGo9T_E` 的整仓 `pnpm run check` 通过，Web 85 个测试文件共 835 项实跑，其余任务部分复用缓存。[整仓门禁](<C:/Users/KAIR/.jdlens-local-test/tablet-multipage-20261211/root-check.log>)。本批不涉及公开发布。
+
 ## 12 月 11 日平板纸面编辑
 
 **本批 PASS / REVIEWED / MERGED。** `4045516c3b1039bb4c5463af81fb99f1a8b4bf03` 将 768–1279 px 纸面选中按钮由“编辑所选”改为显示“编辑：所选名称”，触控高度至少 44 CSS px；长名称视觉省略，完整名称保留在无障碍标签中。手机和桌面原有入口不变。
 
-同一虚构简历在 768 × 1024 和 1024 × 768 的生产浏览器均完成纸面选中工作经历、修改、返回原纸页及下载。选中前纸面宽分别约 728 和 794 CSS px，无整页横向溢出；样稿按钮由 58 × 32 增至 147 × 44 CSS px，返回焦点落在同一条目。两份实际下载 PDF 均经独立工具核对为单页 A4，修改文字位于第 1 页；本批未验证多页返回。[前后对照和 PDF](<C:/Users/KAIR/.jdlens-local-test/tablet-editor-20261211/compare.html>) · [操作实测](<C:/Users/KAIR/.jdlens-local-test/tablet-editor-20261211/after-workflow.json>)
+同一虚构简历在 768 × 1024 和 1024 × 768 的生产浏览器均完成纸面选中工作经历、修改、返回原纸页及下载。选中前纸面宽分别约 728 和 794 CSS px，无整页横向溢出；样稿按钮由 58 × 32 增至 147 × 44 CSS px，返回焦点落在同一条目。两份实际下载 PDF 均经独立工具核对为单页 A4，修改文字位于第 1 页；后续多页补证见上节。[前后对照和 PDF](<C:/Users/KAIR/.jdlens-local-test/tablet-editor-20261211/compare.html>) · [操作实测](<C:/Users/KAIR/.jdlens-local-test/tablet-editor-20261211/after-workflow.json>)
 
 长名称定向回归验证视觉省略、完整无障碍名称、邻近控件不重叠与返回焦点；平板、手机和桌面 Chromium 定向回归共 4/4。最终生产构建 `fG_-Gaok-Qtqg9TUxI8u9` 的整仓 `pnpm run check` 通过，Web 85 个测试文件共 835 项实跑，其余任务部分复用缓存。[整仓门禁](<C:/Users/KAIR/.jdlens-local-test/tablet-editor-20261211/root-check.log>)。本批不涉及公开发布。
 
