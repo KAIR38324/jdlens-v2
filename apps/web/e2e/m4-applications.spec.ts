@@ -190,6 +190,56 @@ function viewTab(page: Page, label: string) {
 const SEED_TODAY = new Date().toISOString().slice(0, 10);
 
 test.describe("F10 投递管理", () => {
+  test("长身份保留可见后缀、完整无障碍名称及表格操作", async ({ page }) => {
+    const prefix = "星舟全球智能科技股份有限公司华东事业部";
+    const position = "高级分布式平台研发工程师";
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/app");
+    await seedApplications(page, [
+      { id: APP_A, company: `${prefix}南京团队`, position: `${position}南京方向`, status: "applied" },
+      { id: APP_B, company: `${prefix}深圳团队`, position: `${position}深圳方向`, status: "applied" },
+      { id: APP_C, company: "短公司", position: "工程师", status: "saved" },
+    ]);
+    await openApplications(page);
+    const table = page.getByRole("table", { name: "投递表格" });
+    for (const width of [1440, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const city of ["南京", "深圳"]) {
+        const company = table.getByRole("button", { name: `${prefix}${city}团队`, exact: true });
+        const role = table.getByRole("button", { name: `${position}${city}方向`, exact: true });
+        await expect(company.locator("[data-identity-tail]")).toHaveText(`${city}团队`);
+        await expect(role.locator("[data-identity-tail]")).toHaveText(`${city}方向`);
+        for (const field of [company, role]) {
+          const bounds = await field.evaluate((button) => {
+            const tail = button.querySelector("[data-identity-tail]")!.getBoundingClientRect();
+            const box = button.getBoundingClientRect();
+            return { tailRight: tail.right, tailLeft: tail.left, left: box.left, right: box.right };
+          });
+          expect(bounds.tailRight).toBeLessThanOrEqual(bounds.right + 0.5);
+          expect(bounds.tailLeft).toBeGreaterThan(bounds.left);
+        }
+        await expect(table.getByLabel(`状态：${prefix}${city}团队`)).toBeVisible();
+      }
+      await expect(table.getByRole("button", { name: "短公司", exact: true }).locator("[data-identity-tail]")).toHaveCount(0);
+    }
+    const opener = table.getByRole("button", { name: `打开详情：${prefix}南京团队` });
+    await opener.focus();
+    await page.keyboard.press("Enter");
+    const detail = page.getByRole("complementary", { name: `投递详情：${prefix}南京团队` });
+    await expect(detail).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(opener).toBeFocused();
+    await page.getByLabel("搜索投递").fill("深圳");
+    await expect(table.getByRole("button", { name: `${prefix}深圳团队`, exact: true })).toBeVisible();
+    await expect(table.getByRole("button", { name: `${prefix}南京团队`, exact: true })).toHaveCount(0);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobile = page.getByRole("button", { name: `${prefix}深圳团队 · ${position}深圳方向` });
+    await expect(mobile).toBeVisible();
+    await mobile.click();
+    await expect(page.getByRole("complementary", { name: `投递详情：${prefix}深圳团队` })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(mobile).toBeFocused();
+  });
   test("1. 四视图共享查询：筛选后的记录集在 表格/看板/日历/统计 一致", async ({ page }) => {
     const { errors } = watchConsoleErrors(page);
     await page.goto("/app");

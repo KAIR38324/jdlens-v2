@@ -181,6 +181,7 @@
 .jd-application-view-controls { margin-block-end: 8px; }
 .jd-application-view-controls select[aria-label="分组方式"] { width: auto; min-width: 112px; }
 .jd-application-table > [role="rowgroup"]:first-child { background: var(--work-neutral); }
+.jd-identity-measure::before { content: attr(data-identity-measure); }
 .jd-application-table [role="row"]:focus-within { background: var(--work-neutral); }
 .jd-application-mobile-record { border: 1px solid var(--hairline); border-radius: 10px; background: var(--surface); padding: 5px 10px 9px; }
 .jd-application-mobile-record > p { color: var(--ink-soft); font-size: 12px; overflow-wrap: anywhere; }

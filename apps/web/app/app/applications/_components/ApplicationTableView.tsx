@@ -10,7 +10,7 @@
  * - 批量操作：状态变更（逐条带事件）、加标签、归档/恢复、删除（图级原子，报告 X/Y）。
  * 移动端（<768px）降级为字段摘要卡片列表（渲染上限 + 「显示更多」，无横向溢出）。
  */
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Application, ViewConfig } from "@jdlens/contract-client/generated";
 import {
   APPLICATION_STATUS_LABELS,
@@ -76,6 +76,40 @@ const CHECKBOX_WIDTH = 36;
 type FlatRow =
   | { kind: "group"; key: string; label: string; count: number }
   | { kind: "app"; app: Application };
+
+/** Preserve the end of a clipped identity without changing the stored value. */
+function IdentityCell({ value, label, onEdit }: { value: string; label: string; onEdit: () => void }) {
+  const button = useRef<HTMLButtonElement>(null);
+  const measureText = useRef<HTMLSpanElement>(null);
+  const [overflow, setOverflow] = useState(false);
+  useLayoutEffect(() => {
+    let active = true;
+    const measure = () => {
+      if (!active || !button.current || !measureText.current) return;
+      const width = button.current.clientWidth;
+      setOverflow(width > 0 && measureText.current.getBoundingClientRect().width > width);
+    };
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    if (button.current) observer?.observe(button.current);
+    void document.fonts?.ready.then(measure);
+    return () => { active = false; observer?.disconnect(); };
+  }, [value]);
+
+  // Segmenter avoids splitting a combining sequence or emoji where supported.
+  const Segmenter = (Intl as typeof Intl & { Segmenter?: new (locale?: string, options?: { granularity: "grapheme" }) => { segment: (input: string) => Iterable<{ segment: string }> } }).Segmenter;
+  const characters = overflow ? (Segmenter ? Array.from(new Segmenter(undefined, { granularity: "grapheme" }).segment(value), (item) => item.segment) : Array.from(value)) : [];
+  const split = overflow && characters.length > 4;
+  return (
+    <button ref={button} type="button" className="relative flex w-full min-w-0 text-left" aria-label={value} title={`点击编辑${label}`} onClick={onEdit}>
+      <span ref={measureText} aria-hidden="true" data-identity-measure={value} className="jd-identity-measure pointer-events-none invisible absolute w-max whitespace-nowrap" />
+      {split ? <>
+        <span aria-hidden="true" className="min-w-0 flex-1 truncate">{characters.slice(0, -4).join("")}</span>
+        <span aria-hidden="true" data-identity-tail className="max-w-[65%] shrink-0 overflow-hidden whitespace-nowrap">{characters.slice(-4).join("")}</span>
+      </> : <span aria-hidden="true" className="truncate">{value}</span>}
+    </button>
+  );
+}
 
 function readCollapsed(row: ViewConfig): Set<string> {
   const raw = row.filters["table.collapsed"];
@@ -337,9 +371,7 @@ export function ApplicationTableView({
             onBlur={() => void commitEdit(app, columnId, editing.draft)}
           />
         ) : (
-          <button type="button" className="w-full truncate text-left" title="点击编辑公司" onClick={() => startEdit(app, columnId, app.company)}>
-            {app.company}
-          </button>
+          <IdentityCell value={app.company} label="公司" onEdit={() => startEdit(app, columnId, app.company)} />
         );
       case "position":
         return isEditing ? (
@@ -354,9 +386,7 @@ export function ApplicationTableView({
             onBlur={() => void commitEdit(app, columnId, editing.draft)}
           />
         ) : (
-          <button type="button" className="w-full truncate text-left" title="点击编辑职位" onClick={() => startEdit(app, columnId, app.position)}>
-            {app.position}
-          </button>
+          <IdentityCell value={app.position} label="职位" onEdit={() => startEdit(app, columnId, app.position)} />
         );
       case "status":
         // 与看板拖拽、详情页同一条 changeApplicationStatus 命令路径（AC02）。
