@@ -476,6 +476,7 @@ export function ApplicationTableView({
               <button
                 type="button"
                 aria-label={`打开详情：${app.company}`}
+                data-application-open-id={app.meta.id}
                 className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 onClick={event => onOpenDetail(app.meta.id, event.currentTarget)}
               >
@@ -673,6 +674,7 @@ export function ApplicationTableView({
             <li key={app.meta.id} className="jd-application-mobile-record">
             <div className="flex items-center justify-between gap-2">
               <button type="button" className="jd-application-mobile-record__open"
+                data-application-open-id={app.meta.id}
                 aria-label={`${app.company} · ${app.position}`}
                 onClick={event => onOpenDetail(app.meta.id, event.currentTarget)}>
                 <div><b>{app.position}</b><span>{app.company}</span></div>

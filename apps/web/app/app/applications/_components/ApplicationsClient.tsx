@@ -72,6 +72,7 @@ import { RemindersDialog } from "./RemindersDialog";
 import { NextStepDialog } from "./NextStepDialog";
 import { checkedCustomResume } from "../../resumes/_lib/custom-resume";
 import { selectApplicationResume } from "../_lib/resume-reference";
+import { rememberApplicationPreview, takeApplicationPreviewReturn } from "../_lib/preview-return";
 
 /** 四个视图共用的投递命令路径；所有写操作都经 CAS，冲突如实提示。 */
 export interface ApplicationCommandApi {
@@ -136,6 +137,10 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   const urlInitialized = useRef(false);
   const detailTrigger = useRef<HTMLElement | null>(null);
   const detailWasOpen = useRef(false);
+  const previewReturn = useRef<ReturnType<typeof takeApplicationPreviewReturn>>(undefined);
+  useLayoutEffect(() => {
+    previewReturn.current ??= takeApplicationPreviewReturn(searchParams.get("id"));
+  }, []);
   const remindersTrigger = useRef<HTMLButtonElement>(null);
   const createTrigger = useRef<HTMLButtonElement>(null);
 
@@ -258,10 +263,13 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
       }
       rowsRef.current = merged;
       setRows(merged);
-      if (isInitial && sharedFound) {
-        const parsed = parseSharedQuery(sharedFound.filters);
-        setQuery(parsed.query);
-        setDefs(parsed.defs);
+      if (isInitial && (sharedFound || previewReturn.current)) {
+        const origin = previewReturn.current;
+        const saved = sharedFound ? parseSharedQuery(sharedFound.filters) : null;
+        const sameConfig = origin && (origin.config === null ? !sharedFound :
+          sharedFound?.meta.id === origin.config.id && sharedFound.meta.revision === origin.config.revision);
+        setQuery(origin?.query ?? saved!.query);
+        setDefs(sameConfig ? origin.defs : (saved?.defs ?? []));
       }
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "读取本地数据失败");
@@ -384,6 +392,13 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   useLayoutEffect(() => {
     if (detailApp) {
       detailWasOpen.current = true;
+      if (previewReturn.current?.applicationId === detailApp.meta.id) {
+        const origin = Array.from(document.querySelectorAll<HTMLElement>("[data-application-open-id]"))
+          .find(element => element.dataset.applicationOpenId === detailApp.meta.id && element.getClientRects().length > 0);
+        detailTrigger.current = origin ?? null;
+        window.scrollTo({ top: previewReturn.current.scrollY, behavior: "instant" });
+        previewReturn.current = undefined;
+      }
       return;
     }
     if (!detailWasOpen.current) return;
@@ -936,6 +951,12 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
           resumes={resumes}
           api={api}
           onClose={closeDetail}
+          activeView={activeView}
+          onPreviewVariant={variantId => {
+            const row = rowsRef.current[sharedKey];
+            const config = knownRowsRef.current.has(sharedKey) && row ? { id: row.meta.id, revision: row.meta.revision } : null;
+            rememberApplicationPreview({ applicationId: detailApp.meta.id, variantId, query, defs, config, scrollY: window.scrollY });
+          }}
         />
       ) : null}
 

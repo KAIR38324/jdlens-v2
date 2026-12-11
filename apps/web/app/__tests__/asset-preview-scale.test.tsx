@@ -7,7 +7,7 @@ import type { CustomResume } from "@jdlens/contract-client/generated/current";
 import { createBusinessGateway, type BusinessGateway } from "@jdlens/local-data";
 
 const state = vi.hoisted(() => ({ id: "", gateway: null as BusinessGateway | null }));
-vi.mock("next/navigation", () => ({ useParams: () => ({ id: state.id }) }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ id: state.id }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("../app/_lib/runtime", () => ({ getBusinessGateway: () => state.gateway }));
 import { PreviewClient } from "../app/resumes/[id]/preview/_components/PreviewClient";
 

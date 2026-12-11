@@ -34,6 +34,7 @@ import { WorkIcon } from "../../_components/WorkIcon";
 import type { ApplicationCommandApi } from "./ApplicationsClient";
 import { EVENT_TYPE_COLOR, formatDateTime, PRIORITY_LABELS } from "../_lib/view-config";
 import { CustomResumeReference } from "./CustomResumeReference";
+import type { ApplicationViewType } from "../_lib/view-config";
 
 const EVENT_TYPE_OPTIONS: readonly ApplicationTimelineEventType[] = [
   "note",
@@ -99,6 +100,8 @@ export function ApplicationDetailPanel({
   resumes = [],
   api,
   onClose,
+  activeView = "table",
+  onPreviewVariant,
 }: {
   application: Application;
   events: readonly ApplicationEvent[];
@@ -110,6 +113,8 @@ export function ApplicationDetailPanel({
   resumes?: readonly Resume[];
   api: ApplicationCommandApi;
   onClose: () => void;
+  activeView?: ApplicationViewType;
+  onPreviewVariant?: (variantId: string) => void;
 }) {
   const [resumeError, setResumeError] = useState<string | null>(null);
   const customApplication = "customResumeId" in application || "customResumeSnapshot" in application ? checkedApplication(application) : undefined;
@@ -262,6 +267,14 @@ export function ApplicationDetailPanel({
             </ul>
           </section>
         ) : null}
+
+        {customApplication?.customResumeSnapshot && (
+          <section aria-label="投递稿" className="space-y-2">
+            <h3 className="text-sm font-semibold">投递稿</h3>
+            <p className="text-xs text-ink-soft">投递时留存的只读快照，不随原稿更新。</p>
+            <CustomResumeReference application={customApplication} customs={customs} />
+          </section>
+        )}
 
         {/* 概要编辑 */}
         <section aria-label="概要" className="space-y-3">
@@ -422,9 +435,10 @@ export function ApplicationDetailPanel({
           />
           <div className="flex flex-wrap gap-2">
             {jd ? <Link className="jd-work-button" href={`/app/jds/${encodeURIComponent(jd.meta.id)}`}>查看 JD</Link> : null}
-            {variant ? <Link className="jd-work-button" href={`/app/resumes/${encodeURIComponent(variant.meta.id)}/preview`}>查看定向稿</Link> : null}
+            {variant ? <Link className="jd-work-button" href={`/app/resumes/${encodeURIComponent(variant.meta.id)}/preview?fromApplication=${encodeURIComponent(application.meta.id)}&fromView=${activeView}`} onNavigate={() => onPreviewVariant?.(variant.meta.id)}>查看定向稿</Link> : null}
           </div>
-          {customApplication && <CustomResumeReference application={customApplication} customs={customs} />}
+          {variant && <p className="text-xs text-ink-soft">定向稿显示当前内容，可能与投递时不同。</p>}
+          {customApplication && !customApplication.customResumeSnapshot && <CustomResumeReference application={customApplication} customs={customs} />}
         </section>
 
         {/* 下一步 */}

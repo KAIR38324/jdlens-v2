@@ -5,7 +5,9 @@ import { WorkIcon } from "../../../../_components/WorkIcon";
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
+import { isApplicationViewType } from "../../../../applications/_lib/view-config";
+import { returnFromApplicationPreview } from "../../../../applications/_lib/preview-return";
 import { summarizeLayoutIssues } from "@jdlens/domain";
 import { affectsResumeAsset, loadResumeAsset, recordResumeAssetExport, sameResumePreviewSource, type ResumeAsset, type ResumeAssetData } from "../../../_lib/resume-asset";
 import { contentProofIssues, paginatedProofIssues, proofEditorHref, proofPaperTarget, proofRecheckInHistory, readProofRecheck, rememberProofRecheck, repairForIssue, type ProofIssue, type ProofPreviewOverrides } from "../../../_lib/proof-issues";
@@ -53,6 +55,10 @@ type SourceNotice = "changed" | "loading" | "error";
 export function PreviewClient() {
   const params = useParams<{ id: string }>();
   const id = params.id;
+  const searchParams = useSearchParams();
+  const applicationIds = searchParams.getAll("fromApplication");
+  const views = searchParams.getAll("fromView");
+  const fromApplication = applicationIds.length === 1 && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(applicationIds[0]!) && views.length === 1 && isApplicationViewType(views[0] ?? null) ? { id: applicationIds[0]!, view: views[0]! } : null;
   const gatewayRef = useRef(getBusinessGateway());
 
   const assetRef = useRef<ResumeAsset | null>(null);
@@ -545,8 +551,9 @@ export function PreviewClient() {
 
       <header className="resume-preview-header no-print border-b border-hairline">
         <div className="resume-preview-heading">
-          <Link href={`/app/resumes/${id}/edit`} className="jd-work-button jd-work-icon-button" aria-label="返回编辑" title="返回编辑">
+          <Link href={fromApplication ? `/app/applications?view=${fromApplication.view}&id=${encodeURIComponent(fromApplication.id)}` : `/app/resumes/${id}/edit`} onNavigate={() => { if (fromApplication) returnFromApplicationPreview(fromApplication.id, id); }} className={fromApplication ? "jd-work-button whitespace-nowrap" : "jd-work-button jd-work-icon-button"} aria-label={fromApplication ? "返回投递详情" : "返回编辑"} title={fromApplication ? "返回投递详情" : "返回编辑"}>
             <WorkIcon name="back" />
+            {fromApplication && <span>投递详情</span>}
           </Link>
           <div className="min-w-0 flex-1">
             <h1 className="truncate font-display text-base font-semibold tracking-tight sm:text-lg" title={resume.name}>
@@ -556,6 +563,7 @@ export function PreviewClient() {
               {presentation.paper} · {temporarySettings.length ? "临时预览" : (template?.name ?? "当前版式")}
             </p>
           </div>
+          {fromApplication && <Link href={`/app/resumes/${id}/edit`} className="jd-work-button jd-work-icon-button" aria-label="编辑此稿" title="编辑此稿"><WorkIcon name="edit" /></Link>}
           <button
             type="button"
             className="jd-btn jd-btn--primary whitespace-nowrap px-3 py-1.5"

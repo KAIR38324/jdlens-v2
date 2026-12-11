@@ -7,7 +7,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { CustomResume } from "@jdlens/contract-client/generated/current";
 import { createBusinessGateway, type BusinessGateway } from "@jdlens/local-data";
 const state = vi.hoisted(() => ({ id: "", gateway: null as BusinessGateway | null, generate: vi.fn(), download: vi.fn() }));
-vi.mock("next/navigation", () => ({ useParams: () => ({ id: state.id }) }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ id: state.id }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("../app/_lib/runtime", () => ({ getBusinessGateway: () => state.gateway }));
 vi.mock("../app/_lib/pdf/export", () => ({ generateResumePdf: state.generate, downloadPdf: state.download }));
 import { PreviewClient } from "../app/resumes/[id]/preview/_components/PreviewClient";

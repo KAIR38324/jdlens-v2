@@ -371,6 +371,7 @@ export function ApplicationBoardView({
                             <button
                               type="button"
                               className="min-w-0 flex-1 truncate text-left font-medium"
+                              data-application-open-id={app.meta.id}
                               onClick={event => onOpenDetail(app.meta.id, event.currentTarget)}
                             >
                               {app.company}
