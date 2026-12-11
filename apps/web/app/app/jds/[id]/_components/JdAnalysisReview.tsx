@@ -90,6 +90,7 @@ export function JdAnalysisReview({
       open
       title="分析结果差异审核"
       onClose={onDiscard}
+      scrollBodyLabel="岗位差异字段"
       footer={
         <>
           <button type="button" className="jd-btn jd-btn--secondary" onClick={onDiscard} disabled={busy}>
@@ -126,7 +127,7 @@ export function JdAnalysisReview({
         />
         显示未变化的字段
       </label>
-      <ul className="mt-3 max-h-80 space-y-3 overflow-y-auto pr-1">
+      <ul className="mt-3 space-y-3 pr-1">
         {visible.map((diff) => (
           <DiffRow key={diff.fieldPath} diff={diff} adopted={adopted.has(diff.fieldPath)} onToggle={onToggle} />
         ))}
