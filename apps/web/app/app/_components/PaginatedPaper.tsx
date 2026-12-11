@@ -225,9 +225,9 @@ function toMeasuredUnit(unit: MeasuredElUnit): MeasuredUnit {
   };
 }
 
-function paginateMeasuredPaper(article: HTMLElement, units: MeasuredElUnit[], capacity: number) {
+function paginateMeasuredPaper(article: HTMLElement, units: MeasuredElUnit[], capacity: number, strictFit: boolean) {
   if (!overlongEntries(units, capacity).size) {
-    return { article, units, result: paginate(units.map(toMeasuredUnit), capacity) };
+    return { article, units, result: paginate(units.map(toMeasuredUnit), capacity, undefined, { strictFit }) };
   }
   // The allocator supplies the actual space left after preceding content.
   // Measure cuts on a disposable tree while React keeps the original template.
@@ -266,7 +266,7 @@ function paginateMeasuredPaper(article: HTMLElement, units: MeasuredElUnit[], ca
       row.replaceWith(...fragments.map(fragment => fragment.el));
       candidates.delete(id);
       return fragments.map(({ id: fragmentId, height }) => ({ id: fragmentId, height }));
-    });
+    }, { strictFit });
     return { article: copy, units: measured, result };
   } finally {
     copy.remove();
@@ -379,6 +379,9 @@ export function PaginatedPaper({
   const printingRef = useRef(false);
   const pendingFontsRef = useRef(false);
   const fontTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // One stricter re-pagination per model/density/font measurement if the
+  // rendered DOM disproves the allocator's normal fractional fit allowance.
+  const strictFitKeyRef = useRef<string | null>(null);
   const autoRef = useRef(auto);
   autoRef.current = auto;
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -394,6 +397,7 @@ export function PaginatedPaper({
 
   const modelKey = JSON.stringify(model);
   const sig = `${modelKey}|${resolvedDensity}|${retryTick}|${fontsTick}|${screenTick}|${localFonts.ready}|${localFonts.error}`;
+  const strictFitKey = `${modelKey}|${resolvedDensity}|${fontsTick}|${localFonts.ready}|${localFonts.error}`;
 
   const isPrinting = useCallback(() => {
     // Remember a synchronous media observation even before its change event.
@@ -531,7 +535,8 @@ export function PaginatedPaper({
         return;
       }
       if (capacity <= 0) throw new Error("纸张版心高度为 0");
-      const layout = paginateMeasuredPaper(article, units, capacity);
+      const strictFit = strictFitKeyRef.current === strictFitKey;
+      const layout = paginateMeasuredPaper(article, units, capacity, strictFit);
       article = layout.article;
       units = layout.units;
       const { result } = layout;
@@ -671,6 +676,8 @@ export function PaginatedPaper({
         return { ...issue, page, ...(location ? { location } : {}) };
       });
       locatedIssues.push(...entryContinuationIssues(sheets));
+      let retryStrictFit = false;
+      const irreducibleOverflow = result.issues.some(issue => issue.type === "overflow" && issue.severity === "blocking");
       sheets.forEach((sheet, index) => {
         const inner = sheet.querySelector("article") ?? sheet;
         const innerTop = inner.getBoundingClientRect().top;
@@ -693,6 +700,7 @@ export function PaginatedPaper({
           }
         });
         if (maxBottom > contentBottom + 1) {
+          if (!strictFit && !irreducibleOverflow) retryStrictFit = true;
           const location = readPaperLocation(bottomElement);
           locatedIssues.push({
             type: "overflow",
@@ -715,6 +723,12 @@ export function PaginatedPaper({
           });
         }
       });
+
+      if (retryStrictFit) {
+        strictFitKeyRef.current = strictFitKey;
+        setScreenTick(t => t + 1);
+        return;
+      }
 
       setError(null);
       setMeasuredSig(sig);

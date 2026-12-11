@@ -109,11 +109,16 @@ export interface PaginationResult {
   lastPageFill: number;
 }
 
-const EPS = 2;
 const STALLED_LAYOUT = "条目高度异常，无法完成分页。";
+const DEFAULT_FIT_SLACK_PX = 2;
 
-/** 入口：units=模板根 article 的顶层单元；capacityPx=版心高度（页高 − 上下页边距）。 */
-export function paginate(rootUnits: MeasuredUnit[], capacityPx: number, splitEntry?: SplitEntry): PaginationResult {
+/**
+ * 入口：units=模板根 article 的顶层单元；capacityPx=版心高度（页高 − 上下页边距）。
+ * 正常分配保留既有的亚像素容差；最终 DOM 检查发现可重排的溢出时，调用方可用
+ * strictFit 在同一实测容量下重排。真实不可容纳内容仍阻断，不放宽最终边界检查。
+ */
+export function paginate(rootUnits: MeasuredUnit[], capacityPx: number, splitEntry?: SplitEntry, options?: { strictFit?: boolean }): PaginationResult {
+  const slack = options?.strictFit ? 0 : DEFAULT_FIT_SLACK_PX;
   const issues: PaginationIssue[] = [];
   const cells: CellRef[][] = [[]];
   const columns: Array<CellRef[][] | undefined> = [undefined];
@@ -150,7 +155,7 @@ export function paginate(rootUnits: MeasuredUnit[], capacityPx: number, splitEnt
       const firstCap = Math.max(0, columnCapacity - (used[cur] ?? 0));
       const capacities = [firstCap, columnCapacity];
       const colPages = (unit.columns ?? []).map((col) =>
-        distributeSequence(col, capacities, issues, unit.id, cur + 1, splitEntry),
+        distributeSequence(col, capacities, issues, unit.id, cur + 1, splitEntry, slack),
       );
       const span = Math.max(1, ...colPages.map((p) => p.length));
       if (unit.synchronizeColumns && span > 1) {
@@ -169,7 +174,7 @@ export function paginate(rootUnits: MeasuredUnit[], capacityPx: number, splitEnt
             const previous = pages[span - 2]!;
             while (sumCells(last) < capacityPx * 0.25 && previous.length > 1) {
               const candidate = previous[previous.length - 1]!;
-              if (candidate.partial || sumCells(last) + candidate.placedHeight > capacityPx + EPS) break;
+              if (candidate.partial || sumCells(last) + candidate.placedHeight > capacityPx + slack) break;
               last.unshift(previous.pop()!);
             }
           }
@@ -189,14 +194,14 @@ export function paginate(rootUnits: MeasuredUnit[], capacityPx: number, splitEnt
     /* —— section：整块 → 标题+尽量多条目 → 翻页/超大条目兜底 —— */
     if (unit.kind === "section" && unit.entries && unit.entries.length > 0) {
       const remaining = capacityPx - (used[cur] ?? 0);
-      if (unit.height <= remaining + EPS) {
+      if (unit.height <= remaining + slack) {
         place(cur, { unit, partial: false, entryIds: unit.entries.map((e) => e.id), placedHeight: unit.height, continued: unit.continued });
         queue.shift();
         continue;
       }
       const header = unit.headerHeight ?? 0;
-      if (header <= remaining + EPS) {
-        const { entryIds, placedHeight, remainingEntries } = fitSectionEntries(unit.entries, header, remaining, splitEntry);
+      if (header <= remaining + slack) {
+        const { entryIds, placedHeight, remainingEntries } = fitSectionEntries(unit.entries, header, remaining, splitEntry, slack);
         if (entryIds.length > 0) {
           place(cur, { unit, partial: true, entryIds, placedHeight, continued: unit.continued });
           unit.entries = remainingEntries;
@@ -211,7 +216,7 @@ export function paginate(rootUnits: MeasuredUnit[], capacityPx: number, splitEnt
       }
       // 空页仍放不下第一条目 → 超页条目单独成页（不裁切，上报阻断）
       const first = unit.entries[0];
-      if (first && first.height > capacityPx + EPS) {
+      if (first && first.height > capacityPx + slack) {
         issues.push({
           type: "overflow",
           severity: "blocking",
@@ -229,7 +234,7 @@ export function paginate(rootUnits: MeasuredUnit[], capacityPx: number, splitEnt
       // 首条单独可容、但标题+首条超过单页容量：无法同页安全放置（继续翻页只会
       // 造空页死循环）。完整保留策略：标题单独留在本页，首条在下一页无标题
       // 独立成页；内容全部可见、零丢失，blocking 禁止错误导出。
-      if (first && (unit.headerHeight ?? 0) + first.height > capacityPx + EPS) {
+      if (first && (unit.headerHeight ?? 0) + first.height > capacityPx + slack) {
         issues.push({
           type: "overflow",
           severity: "blocking",
@@ -253,7 +258,7 @@ export function paginate(rootUnits: MeasuredUnit[], capacityPx: number, splitEnt
 
     /* —— 纯块 / 空 section —— */
     const remaining = capacityPx - (used[cur] ?? 0);
-    if (unit.height <= remaining + EPS) {
+    if (unit.height <= remaining + slack) {
       place(cur, { unit, partial: false, entryIds: [], placedHeight: unit.height });
       queue.shift();
       continue;
@@ -291,12 +296,12 @@ function sumCells(list: CellRef[]): number {
   return list.reduce((sum, c) => sum + c.placedHeight, 0);
 }
 
-function fitSectionEntries(entries: MeasuredEntry[], header: number, room: number, splitEntry?: SplitEntry) {
+function fitSectionEntries(entries: MeasuredEntry[], header: number, room: number, splitEntry: SplitEntry | undefined, slack: number) {
   const entryIds: string[] = [];
   let placedHeight = header;
   for (const [index, entry] of entries.entries()) {
     const available = room - placedHeight;
-    if (entry.height <= available + EPS) {
+    if (entry.height <= available + slack) {
       entryIds.push(entry.id);
       placedHeight += entry.height;
       continue;
@@ -322,7 +327,8 @@ function distributeSequence(
   issues: PaginationIssue[],
   pathPrefix: string,
   startPage: number,
-  splitEntry?: SplitEntry,
+  splitEntry: SplitEntry | undefined,
+  slack: number,
 ): CellRef[][] {
   const pages: CellRef[][] = [[]];
   const used: number[] = [0];
@@ -339,15 +345,15 @@ function distributeSequence(
 
     if (unit.kind === "section" && unit.entries && unit.entries.length > 0) {
       const remaining = capacity - (used[cur] ?? 0);
-      if (unit.height <= remaining + EPS) {
+      if (unit.height <= remaining + slack) {
         pages[cur]!.push({ unit, partial: false, entryIds: unit.entries.map((e) => e.id), placedHeight: unit.height, continued: unit.continued });
         used[cur] = (used[cur] ?? 0) + unit.height;
         queue.shift();
         continue;
       }
       const header = unit.headerHeight ?? 0;
-      if (header <= remaining + EPS) {
-        const { entryIds, placedHeight, remainingEntries } = fitSectionEntries(unit.entries, header, remaining, splitEntry);
+      if (header <= remaining + slack) {
+        const { entryIds, placedHeight, remainingEntries } = fitSectionEntries(unit.entries, header, remaining, splitEntry, slack);
         if (entryIds.length > 0) {
           pages[cur]!.push({ unit, partial: true, entryIds, placedHeight, continued: unit.continued });
           used[cur] = (used[cur] ?? 0) + placedHeight;
@@ -364,7 +370,7 @@ function distributeSequence(
         continue;
       }
       const first = unit.entries[0];
-      if (first && first.height > capacity + EPS) {
+      if (first && first.height > capacity + slack) {
         issues.push({
           type: "overflow",
           severity: "blocking",
@@ -382,7 +388,7 @@ function distributeSequence(
       }
       // 与根流一致：首条单独可容、但标题+首条超过本页容量 → 标题单独留本页、
       // 首条下一页无标题独立成页，blocking 阻断导出（不造空页、不丢条目）。
-      if (first && (unit.headerHeight ?? 0) + first.height > capacity + EPS) {
+      if (first && (unit.headerHeight ?? 0) + first.height > capacity + slack) {
         issues.push({
           type: "overflow",
           severity: "blocking",
@@ -407,7 +413,7 @@ function distributeSequence(
     }
 
     const remaining = capacity - (used[cur] ?? 0);
-    if (unit.height <= remaining + EPS) {
+    if (unit.height <= remaining + slack) {
       pages[cur]!.push({ unit, partial: false, entryIds: [], placedHeight: unit.height });
       used[cur]! += unit.height;
       queue.shift();

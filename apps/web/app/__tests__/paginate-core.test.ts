@@ -27,6 +27,18 @@ function allUnitIds(result: ReturnType<typeof paginate>): string[] {
 }
 
 describe("paginate 单栏分配", () => {
+  it("不把超出剩余空间 1.125px 的整节留在当前页", () => {
+    expect(paginate([block("preceding", 75), section("projects", 5, [21.125])], 100).pageCount).toBe(1);
+    const r = paginate([block("preceding", 75), section("projects", 5, [21.125])], 100, undefined, { strictFit: true });
+    expect(r.pages.map((page) => page.cells.map((cell) => cell.unit.id))).toEqual([["preceding"], ["projects"]]);
+    expect(r.issues).toEqual([]);
+  });
+
+  it("真正超过整页容量 1.125px 的不可拆块仍然阻断", () => {
+    const r = paginate([block("oversized", 101.125)], 100, undefined, { strictFit: true });
+    expect(r.issues).toEqual([expect.objectContaining({ type: "overflow", severity: "blocking", fieldPath: "/oversized" })]);
+  });
+
   it("空内容 → 恰好一页且填充率为 0", () => {
     const r = paginate([], 800);
     expect(r.pageCount).toBe(1);
@@ -143,6 +155,13 @@ describe("paginate 单栏分配", () => {
 });
 
 describe("paginate 双栏（列嵌套流）", () => {
+  it("列内剩余空间不足 1.125px 时将整节移至续页", () => {
+    const grid: MeasuredUnit = { id: "grid", kind: "columns", height: 0, columns: [[block("preceding", 75), section("projects", 5, [21.125])], []] };
+    const r = paginate([grid], 100, undefined, { strictFit: true });
+    expect(r.pages[0]?.columns?.[0]?.map((cell) => cell.unit.id)).toEqual(["preceding"]);
+    expect(r.pages[1]?.columns?.[0]?.map((cell) => cell.unit.id)).toEqual(["projects"]);
+    expect(r.issues).toEqual([]);
+  });
   it("满页的全宽内容之后，两列首项随标题移到有完整空间的下一页", () => {
     const work = section("work", 20, [40, 10]);
     const school: MeasuredUnit = { id: "school", kind: "block", height: 25 };
