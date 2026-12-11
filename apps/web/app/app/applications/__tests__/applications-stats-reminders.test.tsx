@@ -77,6 +77,19 @@ describe("F10-AC05 统计口径与样本量", () => {
 });
 
 describe("F10 提醒", () => {
+  it("opens the existing populated reminder panel from the overview handoff", async () => {
+    navigation.search = "reminders=1";
+    const overdue = makeApp({ company: "甲公司", position: "前端", status: "applied" });
+    overdue.application.nextStepAt = "2000-01-01T09:00:00.000Z";
+    overdue.application.nextStepType = "interview";
+    const { gateway } = makeGatewayStub({ applications: [overdue] });
+    renderClient(gateway);
+    const dialog = await screen.findByRole("dialog", { name: "投递提醒" });
+    expect(dialog.textContent).toContain("已逾期：甲公司 · 前端");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "投递提醒" })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: /提醒 2/ }));
+  });
   it("逾期的下一步在加载后补算为提醒，点击可打开详情", async () => {
     const overdue = makeApp({
       company: "甲公司",

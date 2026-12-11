@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import type { Resume } from "@jdlens/contract-client/generated";
+import type { Application, Resume } from "@jdlens/contract-client/generated";
+import { computeApplicationReminders } from "@jdlens/domain";
 import { getBusinessGateway } from "../_lib/runtime";
 import { ContinuePanel } from "../../_components/ContinuePanel";
 import { PageSkeleton } from "./PageSkeleton";
@@ -19,6 +20,7 @@ export function OverviewPanel() {
     variants: number;
     archived: number;
     lastBackupAt: string | null;
+    reminderCount: number;
   } | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [continueReady, setContinueReady] = useState(false);
@@ -35,8 +37,9 @@ export function OverviewPanel() {
       gateway.list("resumes"),
       gateway.list("resumeVariants"),
       gateway.getMeta("lastBackupAt"),
+      gateway.list("applications"),
     ])
-      .then(([resumes, variants, lastBackupAt]) => {
+      .then(([resumes, variants, lastBackupAt, applications]) => {
         if (cancelled) return;
         const list = resumes as unknown as Resume[];
         const variantList = variants as unknown as { meta: { archivedAt: string | null } }[];
@@ -47,6 +50,7 @@ export function OverviewPanel() {
             list.filter((r) => r.meta.archivedAt).length +
             variantList.filter((v) => v.meta.archivedAt).length,
           lastBackupAt: typeof lastBackupAt === "string" ? lastBackupAt : null,
+          reminderCount: computeApplicationReminders(applications as unknown as Application[], new Date().toISOString()).length,
         });
       })
       .catch(() => {
@@ -66,7 +70,7 @@ export function OverviewPanel() {
     <div className="jd-collection jd-entry" hidden={loading || !!loadError}>
       <CollectionHeader title="总览" detail="你的求职工作，从这里继续。" />
       <div className="jd-overview-layout">
-      <ContinuePanel variant="overview" onSettled={handleContinueSettled} retryToken={retryToken} />
+      <ContinuePanel variant="overview" onSettled={handleContinueSettled} retryToken={retryToken} reminderCount={stats?.reminderCount ?? 0} />
       <section className="jd-overview-summary" aria-label="简历概况">
         <div className="jd-entry-heading"><div><h2>简历概况</h2><p>保存在这台设备上的资料</p></div></div>
       <dl className="jd-overview-stats">

@@ -143,6 +143,18 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   }, []);
   const remindersTrigger = useRef<HTMLButtonElement>(null);
   const createTrigger = useRef<HTMLButtonElement>(null);
+  // Consume the overview handoff only after local data loads, so the existing
+  // dialog opens with its real list and can restore focus to its page trigger.
+  const reminderHandoff = useRef(searchParams.getAll("reminders").length === 1 && searchParams.get("reminders") === "1" && !searchParams.has("id") && !searchParams.has("fromJd") && !searchParams.has("fromVariant"));
+  useEffect(() => {
+    if (!reminderHandoff.current || loading || loadError) return;
+    reminderHandoff.current = false;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("reminders");
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    remindersTrigger.current?.focus({ preventScroll: true });
+    setRemindersOpen(true);
+  }, [loading, loadError]);
 
   const rowsRef = useRef<Record<string, ViewConfig>>({});
   const knownRowsRef = useRef<Set<string>>(new Set());
@@ -1000,7 +1012,12 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
           setRemindersOpen(false);
           openDetail(id, remindersTrigger.current);
         }}
-        onClose={() => setRemindersOpen(false)}
+        onClose={() => {
+          setRemindersOpen(false);
+          // A touch dismissal may finish its pointer focus after the dialog's
+          // cleanup; restore the page trigger once that gesture completes.
+          requestAnimationFrame(() => remindersTrigger.current?.focus({ preventScroll: true }));
+        }}
       />
 
       {nextStepDraft ? (

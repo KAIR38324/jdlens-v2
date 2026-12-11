@@ -20,7 +20,7 @@ import {
  * ever happens after an explicit click. Renders nothing for first-time
  * visitors (no drafts, no resumes).
  */
-export function ContinuePanel({ onSettled, retryToken = 0, variant = "landing" }: { onSettled?: (successful: boolean) => void; retryToken?: number; variant?: "landing" | "overview" }) {
+export function ContinuePanel({ onSettled, retryToken = 0, variant = "landing", reminderCount = 0 }: { onSettled?: (successful: boolean) => void; retryToken?: number; variant?: "landing" | "overview"; reminderCount?: number }) {
   const [state, setState] = useState<{
     drafts: ResumableDraft[];
     recent: Resume | null;
@@ -121,6 +121,9 @@ export function ContinuePanel({ onSettled, retryToken = 0, variant = "landing" }
               <div className="jd-entry-actions"><Link href="/app/resumes/new" className="jd-btn jd-btn--primary jd-collection-action">新建母版简历 <WorkIcon name="right" /></Link></div>
             </div>
           </article>
+        ) : null}
+        {reminderCount > 0 ? (
+          <Link href="/app/applications?reminders=1" className="jd-work-button mt-3"><WorkIcon name="bell" />查看 {reminderCount} 条投递提醒 <WorkIcon name="right" /></Link>
         ) : null}
         {discardError ? <p className="jd-alert mt-3" data-tone="danger" role="alert">{discardError}</p> : null}
         {confirmation}

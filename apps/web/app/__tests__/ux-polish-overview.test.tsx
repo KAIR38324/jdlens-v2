@@ -7,11 +7,13 @@ const stubs = vi.hoisted(() => ({
   empty: false,
   backup: Promise.resolve<unknown>(null),
   drafts: Promise.resolve({ items: [] }),
+  applications: [] as unknown[],
 }));
 
 vi.mock("../app/_lib/runtime", () => ({ getBusinessGateway: () => ({
   list: async (collection: string) => {
     if (stubs.fail) throw new Error("unavailable");
+    if (collection === "applications") return stubs.applications;
     return collection === "resumes" && !stubs.empty ? [{ name: "Synthetic resume", status: "active", meta: { id: "synthetic", archivedAt: null, updatedAt: "2026-10-01T00:00:00Z" } }] : [];
   },
   getMeta: () => stubs.backup,
@@ -20,10 +22,24 @@ vi.mock("../app/resumes/new/_lib/draft-storage", () => ({ loadResumableDrafts: (
 
 import { OverviewPanel } from "../app/_components/OverviewPanel";
 
-beforeEach(() => { stubs.fail = false; stubs.empty = false; stubs.backup = Promise.resolve(null); stubs.drafts = Promise.resolve({ items: [] }); });
+beforeEach(() => { stubs.fail = false; stubs.empty = false; stubs.applications = []; stubs.backup = Promise.resolve(null); stubs.drafts = Promise.resolve({ items: [] }); });
 afterEach(cleanup);
 
 describe("overview loading truthfulness", () => {
+  it("offers the existing reminder panel only for actual reminders, counting mixed kinds", async () => {
+    const base = { company: "虚构公司", position: "工程师", status: "applied", events: [], nextStepType: "interview", nextStepAt: null, meta: { id: "one", archivedAt: null, updatedAt: "2000-01-01T00:00:00Z" } };
+    stubs.applications = [
+      { ...base, nextStepAt: "2000-01-02T00:00:00Z" },
+      { ...base, meta: { ...base.meta, id: "two" } },
+      { ...base, meta: { ...base.meta, id: "archived", archivedAt: "2000-01-01T00:00:00Z" } },
+    ];
+    render(<OverviewPanel />);
+    const reminder = await screen.findByRole("link", { name: "查看 3 条投递提醒" });
+    expect(reminder.getAttribute("href")).toBe("/app/applications?reminders=1");
+    const recent = screen.getByRole("link", { name: "继续编辑" });
+    expect(recent.className).toContain("jd-btn--primary");
+    expect(recent.compareDocumentPosition(reminder) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
   it("offers one primary first-resume action for an empty library", async () => {
     stubs.empty = true;
     render(<OverviewPanel />);
@@ -31,6 +47,7 @@ describe("overview loading truthfulness", () => {
     expect(action.getAttribute("href")).toBe("/app/resumes/new");
     expect(screen.getAllByRole("link", { name: "新建母版简历" })).toHaveLength(1);
     expect(screen.getByRole("link", { name: "JD 库" }).getAttribute("href")).toBe("/app/jds");
+    expect(screen.queryByRole("link", { name: /投递提醒/ })).toBeNull();
   });
 
   it("puts the unfinished wizard before the recent resume and preserves its edit route", async () => {
