@@ -36,6 +36,7 @@ import {
 } from "./backup-archive.js";
 import { RestorePlanExpiredError, type BusinessGateway } from "./gateways/business.js";
 import { sha256Hex } from "./sha256.js";
+import { applicationSnapshotIdentityValid } from "./validation.js";
 import { historyOwnerKey, verifyHistoryOwners } from "./resume-versions.js";
 import type { ApprovedConflict, RestoreWriteReport } from "./types.js";
 
@@ -334,6 +335,13 @@ export async function inspectBackupPackage(
     validator: (title, data, entityVersion) => entityVersion === "2.0.0" ? validateSchema(title, data) : validateCurrentSchema(title, data),
   });
   issues.push(...verify.issues);
+  // Only dereference after the frozen schemas have accepted every entity.
+  // This is the same identity check used by the gateway before writing.
+  if (verify.valid) {
+    for (const app of business.entities.applications ?? []) {
+      if (!applicationSnapshotIdentityValid(app)) issues.push(`投递快照身份不一致：applications/${app.meta.id}/customResumeSnapshot`);
+    }
+  }
 
   // Only now, AFTER original checksum, hashes, closed sets, schemas and graph
   // pass, normalize the restore view. Never recompute a damaged old signature.

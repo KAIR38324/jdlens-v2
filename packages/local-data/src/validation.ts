@@ -12,7 +12,7 @@
  */
 
 import { COLLECTION_SCHEMA_TITLES } from "@jdlens/domain";
-import type { EntityCollectionKey } from "@jdlens/domain";
+import type { Application, EntityCollectionKey } from "@jdlens/domain";
 import { validateSchema, validateCurrentSchema } from "@jdlens/contract-client";
 
 export interface EntityValidationIssue {
@@ -30,6 +30,12 @@ export type EntityValidator = (
   collection: EntityCollectionKey,
   entity: unknown,
 ) => EntityValidationIssue[];
+
+/** Shared by archive inspection and gateway writes; no live source is required. */
+export function applicationSnapshotIdentityValid(app: Application): boolean {
+  const snapshot = app.customResumeSnapshot;
+  return !snapshot || (snapshot.assetId === snapshot.resume.meta.id && snapshot.assetId === snapshot.resume.resultId);
+}
 
 /** Default validator backed by the frozen contract's Ajv runtime. */
 export const contractValidator: EntityValidator = (collection, entity) => {

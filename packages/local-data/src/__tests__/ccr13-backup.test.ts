@@ -5,7 +5,7 @@ import { validateCurrentSchema } from "@jdlens/contract-client";
 import { canonicalStringify, linkApplicationCustomResume, ENTITY_COLLECTION_KEYS, findDanglingReferences } from "@jdlens/domain";
 import { BusinessGateway } from "../gateways/business.js";
 import { BusinessDatabase } from "../db/business.js";
-import { exportBackupZip, inspectBackupPackage, inspectBackupZip, restoreBackupZip, sha256Hex } from "../backup.js";
+import { exportBackupZip, inspectBackupPackage, inspectBackupZip, packBackupPackage, packHistoryBackupPackage, restoreBackupZip, sha256Hex } from "../backup.js";
 import { original20 } from "./ccr13-fixtures.js";
 import { FIXED_NOW, uniqueDbName } from "./helpers.js";
 
@@ -30,6 +30,35 @@ async function optional21() {
 }
 
 describe("CCR13 backup closed sets and restoration", () => {
+  it.each(["2.1.0", "2.2.0"] as const)("checks detached application snapshot identity before offering %s restore", async version => {
+    const source = gateway(); const entities = structuredClone(await world(source));
+    const app = entities.applications[0]!;
+    app.customResumeId = null; app.customResumeSnapshot!.deleted = true; entities.customResumes = [];
+    const pack = async () => version === "2.1.0"
+      ? packBackupPackage(entities, { appVersion: "snapshot-check", now: FIXED_NOW })
+      : packHistoryBackupPackage(entities, [], { appVersion: "snapshot-check", now: FIXED_NOW });
+    const good = await pack(); const target = gateway();
+    const initial = await inspectBackupZip(good.bytes, { gateway: target });
+    expect(initial.valid, initial.issues.join(";")).toBe(true);
+    await restoreBackupZip(target, good.bytes, { mode: "replace" });
+    expect((await target.get("applications", app.meta.id))?.customResumeSnapshot).toEqual(app.customResumeSnapshot);
+    expect(await target.list("customResumes")).toEqual([]);
+    for (const field of ["assetId", "resultId"] as const) {
+      const snapshot = app.customResumeSnapshot!;
+      const oldValue = field === "assetId" ? snapshot.assetId : snapshot.resume.resultId;
+      if (field === "assetId") snapshot.assetId = crypto.randomUUID(); else snapshot.resume.resultId = crypto.randomUUID();
+      const bad = await pack(); // Regenerates both entity-file SHA-256 and package checksum.
+      const before = await target.exportEntities(); const tasks = await target.listTaskStates();
+      const inspection = await inspectBackupZip(bad.bytes, { gateway: target });
+      expect(inspection.valid).toBe(false);
+      expect(inspection.issues.join(";")).toContain(`applications/${app.meta.id}/customResumeSnapshot`);
+      expect(inspection.conflicts).toEqual([]);
+      await expect(restoreBackupZip(target, bad.bytes, { mode: "replace" })).rejects.toThrow("Backup package failed inspection");
+      expect(await target.exportEntities()).toEqual(before); expect(await target.listTaskStates()).toEqual(tasks);
+      if (field === "assetId") snapshot.assetId = oldValue; else snapshot.resume.resultId = oldValue;
+    }
+  });
+
   it.each(["merge", "replace"] as const)("export → inspect → %s preserves complete Custom direction, originals and application references", async mode => {
     const g = gateway(); const entities = await world(g); const packed = await exportBackupZip(g, { appVersion: "ccr13-test", now: FIXED_NOW });
     expect(packed.manifest.schemaVersion).toBe("2.1.0"); expect(packed.manifest.entities.resumes[0]!.meta.schemaVersion).toBe("2.0.0"); expect(packed.manifest.entities.applications[0]!.meta.schemaVersion).toBe("2.1.0");

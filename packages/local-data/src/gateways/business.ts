@@ -48,6 +48,7 @@ import {
 } from "../broadcast.js";
 import {
   EntityValidationError,
+  applicationSnapshotIdentityValid,
   resolveValidator,
   type EntityValidator,
 } from "../validation.js";
@@ -433,7 +434,7 @@ export class BusinessGateway {
       const app = entity as CollectionEntityMap["applications"];
       if (app.customResumeId && app.resumeVariantId) throw new AssemblyTaskError("Live custom and variant references are mutually exclusive");
       if ((Object.hasOwn(app, "customResumeId") || Object.hasOwn(app, "customResumeSnapshot")) && app.meta.schemaVersion !== "2.1.0") throw new AssemblyTaskError("Custom application fields require schema 2.1.0");
-      if (app.customResumeSnapshot && (app.customResumeSnapshot.assetId !== app.customResumeSnapshot.resume.meta.id || app.customResumeSnapshot.assetId !== app.customResumeSnapshot.resume.resultId)) throw new AssemblyTaskError("Custom application snapshot identity differs");
+      if (!applicationSnapshotIdentityValid(app)) throw new AssemblyTaskError("Custom application snapshot identity differs");
     }
     if (!this.validator) return;
     const issues = this.validator(collection, entity);
