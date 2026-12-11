@@ -1,6 +1,15 @@
 # JDLens V2 集成状态（当前运营快照）
 
-更新：2026-12-06。本页保留当前可执行状态，完整经过与原失败见文末归档。主持/root持续担任集成、桌面收尾负责人。
+更新：2026-12-11。本页保留当前可执行状态，完整经过与原失败见文末归档。主持/root持续担任集成、桌面收尾负责人。
+
+## 12 月 11 日跨页交接与工作区恢复
+
+**本批 PASS / REVIEWED / MERGED。** 主持人审查后批准集成。`6d3b0c6441266118147cc72c06e730ab4569bea9` 收录原有 13 项交接候选；`ea6ccd48d7b86254dbaf65402e54c612f7a42e0b` 补上匹配定向版本与投递创建事务内的来源 ID、活跃状态及修订校验。来源冲突时不写入变体、完成任务、投递或首事件；已读旧来源的生成请求仍使用旧快照，不保证请求发出后来源不会再变更。冻结合同未改。
+
+- 隔离工作树的真实本地网关测试先复现预检后变更来源仍写入，再验证修复；来源变更、归档、删除和正常写入的定向回归通过。`pnpm run check` 退出 0，Web 85 个测试文件、835 项通过；契约客户端 74 项单独通过后由根门禁复用缓存。首轮整仓检查曾因并发下契约客户端一项超时失败。最终生产构建 ID 为 `s82hNao2Kza97xHda8nCA`。[最终门禁日志](<C:/Users/KAIR/.jdlens-local-test/crossflow-recovery-20261211/root-check-final.log>)
+- 1440 和 390 px 的独立 Chromium 临时库使用同一组合虚构母版、JD 和定向稿，从实际定向稿预览点击记录投递。确认前投递与事件均为零，保存后各一条，JD、定向稿和事件关联正确。详情进入面试页面后实际 URL 与三个上下文选择对应同一 JD、母版和投递，浏览器后退恢复同一详情。模拟资料由测试写入本地库；未通过 AI 生成定向稿或发起面试。[独立脚本](<C:/Users/KAIR/.jdlens-local-test/crossflow-recovery-20261211/variant-application-interview.cjs>) · [实测结果](<C:/Users/KAIR/.jdlens-local-test/crossflow-recovery-20261211/variant-application-interview.json>)
+- 用户确认工作区缺失源于手工清理并授权恢复。主线原有 330 个缺失文件均从本地 Git 对象精确恢复，涉及 contract-client 289 个、domain 41 个；原有 11 个修改及 2 个未跟踪文件逐项与候选 Git blob 字节一致。完整暂存树核等于 `6d3b0c6` 后安全接续，快进至 `ea6ccd4`，合并后的代码树与已测候选相同。合并前远端 `origin/main` 为 `0afcff8d85de306b910817623735bae7401f109d`，本地主线在其上超前 146 个提交；仓库唯一 Actions 工作流只接受手动触发，仓库外自动化不在此核查范围内。
+- 隔离工作树位于 `C:/Users/KAIR/.codex/worktrees/crossflow-recovery/JDLENS-V2`。清理其约 558 MiB 的 `.next/cache` 命令被自动审批策略拒绝，缓存保留，未尝试绕过。公开官网与安装包不在本批发布范围内。
 
 ## 公开官网与投递演示（本地已验收，待发布决定）
 
