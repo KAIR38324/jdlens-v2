@@ -7,6 +7,7 @@ import type { Application, JD, Resume, ResumeVariant } from "@jdlens/contract-cl
 import type { Application as CurrentApplication } from "@jdlens/contract-client/generated/current";
 import { ApplicationDetailPanel } from "../_components/ApplicationDetailPanel";
 import { CustomResumeReference } from "../_components/CustomResumeReference";
+import { lockDocumentScroll } from "../../_lib/scroll-lock";
 import type { ApplicationCommandApi } from "../_components/ApplicationsClient";
 import { makeApp, TEST_NOW } from "./stub-gateway";
 
@@ -50,6 +51,22 @@ function assetText() {
 }
 
 describe("QA1-A04 / F10-AC07 投递关联资产历史", () => {
+  it("详情打开时锁定背景，嵌套弹窗关闭后仍锁定，详情关闭后恢复", () => {
+    document.documentElement.style.overflow = "auto";
+    document.body.style.overflow = "scroll";
+    const view = render(panel(application()));
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    expect(document.body.style.overflow).toBe("hidden");
+    expect(screen.getByRole("region", { name: "投递详情内容" }).getAttribute("tabindex")).toBe("0");
+    const releaseModal = lockDocumentScroll();
+    releaseModal();
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    view.unmount();
+    expect(document.documentElement.style.overflow).toBe("auto");
+    expect(document.body.style.overflow).toBe("scroll");
+    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
+  });
   it("从未关联资产时显示未关联，不制造历史或链接", () => {
     render(panel(application()));
     expect(screen.getByText("JD：未关联")).toBeTruthy();

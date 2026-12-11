@@ -31,6 +31,7 @@ import {
 } from "@jdlens/domain";
 import { inputClassName } from "../../_components/Field";
 import { WorkIcon } from "../../_components/WorkIcon";
+import { lockDocumentScroll } from "../../_lib/scroll-lock";
 import type { ApplicationCommandApi } from "./ApplicationsClient";
 import { EVENT_TYPE_COLOR, formatDateTime, PRIORITY_LABELS } from "../_lib/view-config";
 import { CustomResumeReference } from "./CustomResumeReference";
@@ -170,6 +171,7 @@ export function ApplicationDetailPanel({
 
   const drawerTitle = useRef<HTMLHeadingElement>(null);
   const drawerContent = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => lockDocumentScroll(), []);
   useLayoutEffect(() => {
     if (drawerContent.current) drawerContent.current.scrollTop = 0;
     drawerTitle.current?.focus({ preventScroll: true });
@@ -245,7 +247,7 @@ export function ApplicationDetailPanel({
         </button>
       </header>
 
-      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-4" ref={drawerContent}>
+      <div role="region" aria-label="投递详情内容" tabIndex={0} className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-4" ref={drawerContent}>
         {jd?.meta.archivedAt === null ? <div>
           <Link href={`/app/interview?${interviewParams}`} className="jd-btn jd-btn--secondary jd-collection-action"><WorkIcon name="interview" />准备面试</Link>
           <p className="mt-1 text-xs text-ink-soft">{parent ? `来源母版：${parent.name}` : "请选择来源母版"}</p>
