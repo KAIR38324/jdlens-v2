@@ -20,7 +20,7 @@ export default function HelpPage() {
           <li><Link href="/privacy" className="flex justify-between gap-4 py-4 text-ink-soft hover:text-ink"><span>隐私说明（数据存储与发送矩阵）</span><span aria-hidden="true">›</span></Link></li>
         </ul>
       </section>
-      <p className="jd-help-brand mt-6 text-sm text-ink-soft"><BrandMark />JDLens · 2.0.0-alpha.2 · MIT 开源</p>
+      <p className="jd-help-brand mt-6 text-sm text-ink-soft"><BrandMark />JDLens · 2.0.0 · MIT 开源</p>
     </div>
   );
 }
