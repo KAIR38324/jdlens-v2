@@ -85,9 +85,28 @@ function fieldEvidence(evidence: readonly JdFieldEvidence[], field: string): JdF
   );
 }
 
-function meanConfidence(entries: readonly JdFieldEvidence[]): number | null {
-  if (entries.length === 0) return null;
-  return entries.reduce((sum, entry) => sum + entry.confidence, 0) / entries.length;
+/** Only translate known fields and canonical list indexes; retain unknown pointers. */
+function evidenceFieldLabel(path: string): string {
+  const match = /^\/([^/]+)(?:\/(0|[1-9]\d*))?$/.exec(path);
+  const field = match?.[1];
+  const index = match?.[2];
+  if (field && Object.hasOwn(JD_FIELD_LABEL, field)) {
+    if (index === undefined) return JD_FIELD_LABEL[field]!;
+    const number = Number(index);
+    if ((LIST_FIELDS as readonly string[]).includes(field) && Number.isSafeInteger(number) && number < Number.MAX_SAFE_INTEGER) {
+      return `${JD_FIELD_LABEL[field]} · 第 ${number + 1} 项`;
+    }
+  }
+  return `未知字段（原路径：${path || "根路径"}）`;
+}
+
+function EvidenceSource({ entry }: { entry: JdFieldEvidence }) {
+  const label = entry.source === "user" ? "我的输入" : (SOURCE_LABEL[entry.source] ?? "未知来源");
+  return <>
+    <span className="jd-m1-badge">{label}</span>{" "}
+    {entry.source !== "user" ? <span>置信度 {Math.round(entry.confidence * 100)}%</span> : null}
+    {entry.unavailable && entry.source !== "unavailable" ? <span className="jd-m1-badge ml-1">未识别</span> : null}
+  </>;
 }
 
 export function JdDetailClient({
@@ -683,10 +702,8 @@ function EvidenceList({
       <ul className="mt-2 space-y-2">
         {evidence.map((entry, index) => (
           <li key={`${entry.fieldPath}-${index}`} className="jd-evidence text-xs">
-            <span className="jd-evidence__path">{entry.fieldPath}</span>{" "}
-            <span className="jd-m1-badge">{SOURCE_LABEL[entry.source]}</span>{" "}
-            <span>置信度 {Math.round(entry.confidence * 100)}%</span>
-            {entry.unavailable ? <span className="jd-m1-badge ml-1">未识别</span> : null}
+            <span className="break-all text-sm font-medium text-ink">{evidenceFieldLabel(entry.fieldPath)}</span>{" "}
+            <EvidenceSource entry={entry} />
             {entry.evidenceText || entry.evidenceRange ? (
               <button
                 type="button"
@@ -717,7 +734,7 @@ function ProfileField({
   const value = (jd as unknown as Record<string, unknown>)[field];
   const entries = fieldEvidence(jd.evidence, field);
   const source = fieldSource(jd.evidence, field);
-  const confidence = meanConfidence(entries);
+  const mixedSources = new Set(entries.map((entry) => entry.source)).size > 1;
   const isEmpty =
     value === null || value === undefined || (Array.isArray(value) && value.length === 0);
 
@@ -727,10 +744,7 @@ function ProfileField({
         <span className="text-sm font-medium">{JD_FIELD_LABEL[field] ?? field}</span>
         <span className="flex items-center gap-2">
           {/* 非颜色唯一标识：文字徽标 + 语义类名 */}
-          <span className="jd-m1-badge">{SOURCE_LABEL[source]}</span>
-          {confidence !== null ? (
-            <span className="text-xs text-ink-soft">置信度 {Math.round(confidence * 100)}%</span>
-          ) : null}
+          <span className="jd-m1-badge">{mixedSources ? "多种来源" : (SOURCE_LABEL[source] ?? "未知来源")}</span>
           <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onEdit}>
             编辑
           </button>
@@ -743,16 +757,15 @@ function ProfileField({
         <ul className="mt-2 space-y-1">
           {entries.map((entry, index) => (
             <li key={index} className="jd-evidence text-xs">
-              <span className="jd-evidence__path">{entry.fieldPath}</span>
+              <span className="break-all text-sm font-medium text-ink">{evidenceFieldLabel(entry.fieldPath)}</span>{" "}
+              <EvidenceSource entry={entry} />
               {entry.evidenceText || entry.evidenceRange ? (
                 <button type="button" className="ml-2 underline" onClick={() => onLocate(entry)}>
                   回看原文
                 </button>
-              ) : (
-                <span className="ml-2 text-ink-soft">
-                  {entry.source === "user" ? "我的输入" : "无原文定位"}
-                </span>
-              )}
+              ) : entry.source !== "user" ? (
+                <span className="ml-2 text-ink-soft">无原文定位</span>
+              ) : null}
             </li>
           ))}
         </ul>

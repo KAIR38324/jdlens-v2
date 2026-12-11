@@ -92,7 +92,57 @@ function makeGatewayStub(jd: JD) {
   return { gateway: gateway as unknown as BusinessGateway, calls };
 }
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); navigation.search = "tab=profile"; });
+
+describe("岗位证据的可读来源", () => {
+  const evidence: JdFieldEvidence[] = [
+    { fieldPath: "/title", source: "user", confidence: 1, unavailable: false, evidenceText: null, evidenceRange: null },
+    { fieldPath: "/hardSkills/0", source: "extracted", confidence: 0.75, unavailable: false, evidenceText: "TypeScript", evidenceRange: null },
+    { fieldPath: "/hardSkills/1", source: "user", confidence: 1, unavailable: false, evidenceText: null, evidenceRange: null },
+    { fieldPath: "/requirements/0", source: "inferred", confidence: 0.4, unavailable: false, evidenceText: null, evidenceRange: null },
+    { fieldPath: "/future~1field/0", source: "unknown", confidence: 0.2, unavailable: false, evidenceText: null, evidenceRange: null },
+    { fieldPath: "/experienceYears", source: "unavailable", confidence: 0, unavailable: true, evidenceText: null, evidenceRange: null },
+    { fieldPath: "/hardSkills/01", source: "unknown", confidence: 0, unavailable: false, evidenceText: null, evidenceRange: null },
+  ];
+
+  it("原文逐条显示字段名称、来源和可定位引文，保留未知路径", async () => {
+    navigation.search = "";
+    const { gateway } = makeGatewayStub(makeJd({ evidence }));
+    render(<ToastProvider><JdDetailClient gateway={gateway} checkAiProvider={async () => null} /></ToastProvider>);
+    const section = (await screen.findByText("字段证据")).parentElement!;
+    const rows = within(section).getAllByRole("listitem");
+    expect(rows[0]!.textContent).toContain("岗位标题");
+    expect(rows[0]!.textContent).toContain("我的输入");
+    expect(rows[0]!.textContent).not.toContain("置信度");
+    expect(rows[1]!.textContent).toContain("硬技能 · 第 1 项");
+    expect(rows[1]!.textContent).toContain("原文提取");
+    expect(rows[1]!.textContent).toContain("75%");
+    expect(rows[2]!.textContent).toContain("硬技能 · 第 2 项");
+    expect(rows[2]!.textContent).not.toContain("置信度");
+    expect(rows[3]!.textContent).toContain("推断");
+    expect(rows[4]!.textContent).toContain("未知来源");
+    expect(rows[4]!.textContent).toContain("/future~1field/0");
+    expect(rows[5]!.textContent).toContain("经验要求");
+    expect(rows[5]!.textContent).toContain("未识别");
+    expect(rows[6]!.textContent).toContain("/hardSkills/01");
+    fireEvent.click(within(rows[1]!).getByRole("button", { name: /回看原文.*TypeScript/ }));
+    expect(document.querySelector("mark")?.textContent).toBe("TypeScript");
+  });
+
+  it("画像的混合来源逐条标明，不将手工项与模型分数平均", async () => {
+    const { gateway } = makeGatewayStub(makeJd({ evidence, hardSkills: ["TypeScript", "SQL"] }));
+    render(<ToastProvider><JdDetailClient gateway={gateway} checkAiProvider={async () => null} /></ToastProvider>);
+    const title = await screen.findByText("后端工程师", { selector: "p" });
+    expect(title.parentElement!.textContent).not.toContain("置信度");
+    const skills = screen.getByText("TypeScript；SQL").parentElement!;
+    const rows = within(skills).getAllByRole("listitem");
+    expect(rows[0]!.textContent).toContain("原文提取");
+    expect(rows[0]!.textContent).toContain("75%");
+    expect(rows[1]!.textContent).toContain("我的输入");
+    expect(rows[1]!.textContent).not.toContain("置信度");
+    expect(skills.textContent).not.toContain("88%");
+  });
+});
 
 describe("详情页画像与编辑", () => {
   it("画像字段展示 source 徽标；编辑后 evidence 标记 source=user", async () => {
