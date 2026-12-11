@@ -299,6 +299,17 @@ export type AssemblyCommitInput = Pick<AssemblyDraft, "taskId" | "resultId" | "s
 export class AssemblyTaskError extends Error {
   constructor(message: string) { super(message); this.name = "AssemblyTaskError"; }
 }
+export type SourceRevisionExpectation = {
+  collection: "resumes" | "jds" | "resumeVariants";
+  id: string;
+  revision: number;
+};
+export class SourceRevisionConflictError extends Error {
+  constructor(readonly collection: SourceRevisionExpectation["collection"], readonly id: string) {
+    super("来源已删除、归档或修改，请重新选择。");
+    this.name = "SourceRevisionConflictError";
+  }
+}
 const assemblySchema = (title: string, value: unknown) => validateCurrentSchema(title, value);
 function checkAssemblySchema(title: string, value: unknown): void {
   if (!assemblySchema(title, value).valid) throw new AssemblyTaskError(`Invalid ${title}`);
@@ -406,6 +417,15 @@ export class BusinessGateway {
 
   private table(collection: EntityCollectionKey): Table<AnyRow, string> {
     return this.#db.table(collection) as Table<AnyRow, string>;
+  }
+
+  private async checkSourceRevisions(sources: readonly SourceRevisionExpectation[]): Promise<void> {
+    for (const source of sources) {
+      const row = await this.table(source.collection).get(source.id);
+      if (!row || row.id !== source.id || row.archivedAt !== null || row.revision !== source.revision) {
+        throw new SourceRevisionConflictError(source.collection, source.id);
+      }
+    }
   }
 
   private validate(collection: EntityCollectionKey, entity: BaseEntity): void {
@@ -1200,6 +1220,7 @@ export class BusinessGateway {
      * "completed"; wizard/AI drafts keep the historical "committed").
      */
     taskStatus: string = "committed",
+    sources: readonly SourceRevisionExpectation[] = [],
   ): Promise<EntityCommitResult> {
     if (task.kind === "assemblyTask" || collection === "customResumes") throw new AssemblyTaskError("Use commitAssemblyTask");
     const stamped: AnyEntity = {
@@ -1214,8 +1235,9 @@ export class BusinessGateway {
     const table = this.table(collection);
     const result = await this.#db.transaction(
       "rw",
-      [table, this.#db.taskStates, this.#db.searchDocuments],
+      [table, this.#db.taskStates, this.#db.searchDocuments, ...sources.map(source => this.table(source.collection))],
       async () => {
+        await this.checkSourceRevisions(sources);
         const existingTask = await this.#db.taskStates.get(task.id);
         if (existingTask?.kind === "assemblyTask") throw new AssemblyTaskError("Use commitAssemblyTask");
         const currentStamp = existingTask?.updatedAt ?? null;
@@ -1351,6 +1373,7 @@ export class BusinessGateway {
   async createApplicationWithEvent(
     application: CollectionEntityMap["applications"],
     event: CollectionEntityMap["applicationEvents"],
+    sources: readonly SourceRevisionExpectation[] = [],
   ): Promise<EntityCommitResult> {
     const nowStamp = this.now();
     const stampedApp = {
@@ -1365,8 +1388,9 @@ export class BusinessGateway {
     const eventsTable = this.table("applicationEvents");
     const result = await this.#db.transaction(
       "rw",
-      [appsTable, eventsTable, this.#db.searchDocuments, this.#db.customResumes],
+      [appsTable, eventsTable, this.#db.searchDocuments, this.#db.customResumes, ...sources.map(source => this.table(source.collection))],
       async () => {
+        await this.checkSourceRevisions(sources);
         const existing = await appsTable.get(stampedApp.meta.id);
         if (existing) {
           return { status: "exists", entityId: stampedApp.meta.id } as const;

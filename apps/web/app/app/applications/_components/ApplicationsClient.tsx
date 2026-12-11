@@ -24,7 +24,7 @@ import type {
   ViewConfig,
 } from "@jdlens/contract-client/generated";
 import type { CustomResume } from "@jdlens/contract-client/generated/current";
-import type { BusinessGateway } from "@jdlens/local-data";
+import type { BusinessGateway, SourceRevisionExpectation } from "@jdlens/local-data";
 import {
   APPLICATION_STATUS_LABELS,
   appendApplicationEvent,
@@ -719,6 +719,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
 
   const createApp = useCallback(
     async (input: CreateApplicationInput, customId?: string): Promise<string | null> => {
+      const sources: SourceRevisionExpectation[] = [];
       if (input.jdId) {
         const expected = jds.find(item => item.meta.id === input.jdId);
         const latest = await gateway.get("jds", input.jdId);
@@ -726,6 +727,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
           await reload();
           throw new Error("关联 JD 已删除、归档或修改，请重新选择。");
         }
+        sources.push({ collection: "jds", id: input.jdId, revision: expected.meta.revision });
       }
       if (input.resumeVariantId) {
         const expected = variants.find(item => item.meta.id === input.resumeVariantId);
@@ -734,12 +736,23 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
           await reload();
           throw new Error("关联定向简历已删除、归档或修改，请重新选择。");
         }
+        sources.push({ collection: "resumeVariants", id: input.resumeVariantId, revision: expected.meta.revision });
       }
       const now = new Date().toISOString();
       const created = createApplication(input, now);
       const application = customId ? await selectApplicationResume(gateway, created.application, "custom", customId, now) : created.application;
       const event = created.event;
-      const result = await gateway.createApplicationWithEvent(application as never, event as never);
+      let result;
+      try {
+        result = await gateway.createApplicationWithEvent(application as never, event as never, sources);
+      } catch (error) {
+        if (error instanceof Error && error.name === "SourceRevisionConflictError") {
+          await reload();
+          const collection = (error as Error & { collection?: string }).collection;
+          throw new Error(collection === "jds" ? "关联 JD 已删除、归档或修改，请重新选择。" : "关联定向简历已删除、归档或修改，请重新选择。");
+        }
+        throw error;
+      }
       if (result.status === "exists") {
         toast({ message: "创建失败：记录已存在，请重试", tone: "danger" });
         return null;

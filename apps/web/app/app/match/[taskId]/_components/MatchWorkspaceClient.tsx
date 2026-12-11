@@ -370,7 +370,8 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
         });
       }
     } catch (error) {
-      notifyWriteFailure(error, "提交失败，未写入任何数据");
+      if (error instanceof Error && error.name === "SourceRevisionConflictError") setSourceInvalid(true);
+      else notifyWriteFailure(error, "提交失败，未写入任何数据");
     } finally {
       sourceCheckRef.current = false;
       setCommitting(false);

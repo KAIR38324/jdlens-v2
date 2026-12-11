@@ -629,6 +629,10 @@ export async function commitMatchVariant(options: {
     },
     row.updatedAt,
     "completed",
+    [
+      { collection: "resumes", id: task.resumeId, revision: task.inputRevisions.resumeRevision },
+      { collection: "jds", id: task.jdId, revision: task.inputRevisions.jdRevision },
+    ],
   );
   return { ...result, variant, skippedIds, skipped };
 }

@@ -30,8 +30,9 @@ export {
   BusinessGateway,
   createBusinessGateway,
   AssemblyTaskError,
+  SourceRevisionConflictError,
 } from "./gateways/business.js";
-export type { BusinessGatewayOptions } from "./gateways/business.js";
+export type { BusinessGatewayOptions, SourceRevisionExpectation } from "./gateways/business.js";
 export type { AssemblyTaskPayload, AssemblyTaskPatch, AssemblyCommitInput } from "./gateways/business.js";
 export {
   SecretsGateway,
