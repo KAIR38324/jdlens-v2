@@ -263,7 +263,7 @@ export function PreviewClient() {
   );
   const issueSummary = useMemo(() => summarizeLayoutIssues(allIssues), [allIssues]);
   const pdfInputKey = modelKey === null ? null : `${id}|${densityMode}|${modelKey}`;
-  const pdfKey = paperReady && currentLayout && pdfInputKey && !issueSummary.hasBlocking && sourceNotice === null
+  const pdfKey = paperReady && currentLayout && !currentLayout.settlingDensity && pdfInputKey && !issueSummary.hasBlocking && sourceNotice === null
     ? `${currentLayout.resolvedDensity}|${currentLayout.pageCount}|${pdfInputKey}`
     : null;
   const livePdf = useRef({ input: pdfInputKey, key: pdfKey });
@@ -441,10 +441,8 @@ export function PreviewClient() {
     const job = { inputKey: pdfInputKey, operation };
     pdfJobRef.current = job;
     setPdfJob(job);
-    // Capture verifies the settled paper geometry. Automatic density may settle
-    // during capture, while the asset and the user's choices must stay the same.
     const isCurrent = () => pdfJobRef.current === job && assetRef.current === asset &&
-      livePdf.current.input === job.inputKey && stage.isConnected;
+      livePdf.current.input === job.inputKey && livePdf.current.key === pdfKey && stage.isConnected;
     const snapshotModel = structuredClone(model);
     const snapshotFileName = finalizeExportFileName(fileName, resume.name || "resume");
     if (operation === "read") setReadError(null);
@@ -568,6 +566,7 @@ export function PreviewClient() {
             type="button"
             className="jd-btn jd-btn--primary whitespace-nowrap px-3 py-1.5"
             onClick={openExport}
+            aria-label="导出 PDF"
             disabled={!pdfKey || reading}
             title={
               issueSummary.hasBlocking
@@ -575,7 +574,7 @@ export function PreviewClient() {
                 : "导出可选中文字的 PDF"
             }
           >
-            <WorkIcon name="download" /><span>导出 PDF</span>
+            <WorkIcon name="download" /><span>{currentLayout?.settlingDensity ? "正在调整自动密度" : "导出 PDF"}</span>
           </button>
         </div>
         <div className="resume-preview-tools text-xs">
@@ -816,7 +815,7 @@ export function PreviewClient() {
         pending={exporting}
         error={exportError ?? currentLayout?.error ?? null}
         fileName={fileName}
-        paper={paperReady && currentLayout ? { template: template?.name ?? model.templateId, size: model.paper, pages: currentLayout.pageCount } : undefined}
+        paper={pdfKey && currentLayout ? { template: template?.name ?? model.templateId, size: model.paper, pages: currentLayout.pageCount } : undefined}
         warnings={allIssues.filter(issue => issue.severity !== "blocking")}
         onFileName={setFileName}
         onConfirm={() => void runPdf("download")}
