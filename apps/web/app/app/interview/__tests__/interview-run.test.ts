@@ -409,13 +409,30 @@ describe("commitQuestionCandidates（勾选入库）", () => {
     return outcome.row;
   }
 
+  it("分批入库后可从持久任务恢复余题，最后一题才提交任务", async () => {
+    const { gateway, created } = makeGatewayStub();
+    const row = await reviewableRow(gateway);
+    await commitQuestionCandidates(gateway, row, ["cand-0"]);
+    const restored = (await gateway.getTaskState(row.id))!;
+    expect(restored.status).toBe("reviewable");
+    expect(taskPayloadFromRow(restored).task.status).toBe("reviewable");
+    expect(taskPayloadFromRow(restored).draft?.questions?.candidates.map(c => c.candidateId))
+      .toEqual(["cand-1", "cand-2"]);
+    const second = await commitQuestionCandidates(gateway, restored, ["cand-1"]);
+    expect(second.row.status).toBe("reviewable");
+    const last = await commitQuestionCandidates(gateway, second.row, ["cand-2"]);
+    expect(last.row.status).toBe("committed");
+    expect(taskPayloadFromRow(last.row).task.status).toBe("committed");
+    expect(created).toHaveLength(3);
+  });
+
   it("全部成功：任务 committed，候选全部入库", async () => {
     const { gateway, created } = makeGatewayStub();
     const row = await reviewableRow(gateway);
-    const result = await commitQuestionCandidates(gateway, row, ["cand-0", "cand-1"]);
-    expect(result.createdIds).toEqual(["cand-0", "cand-1"]);
+    const result = await commitQuestionCandidates(gateway, row, ["cand-0", "cand-1", "cand-2"]);
+    expect(result.createdIds).toEqual(["cand-0", "cand-1", "cand-2"]);
     expect(result.failedCandidates).toHaveLength(0);
-    expect(created).toHaveLength(2);
+    expect(created).toHaveLength(3);
     expect(taskPayloadFromRow(result.row).task.status).toBe("committed");
   });
 
