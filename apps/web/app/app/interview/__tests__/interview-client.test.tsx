@@ -638,7 +638,8 @@ describe("模拟面试", () => {
   it("六维评分按独立轨道显示 0 到 100 分，信息不足时不绘制分数", async () => {
     const session = makeSessionWithTurn();
     const report = makeReport();
-    const values = [0, 9, 85, 90, 100];
+    const values = [0, 90, 99.95, 88.123456789, 100];
+    const displayed = ["0", "90", "99.95", "88.12", "100"];
     for (const [index, score] of values.entries()) {
       report.overallScores[index] = { ...report.overallScores[index]!, score, insufficientInformation: false };
     }
@@ -656,7 +657,8 @@ describe("模拟面试", () => {
       const meter = meters[index]!;
       expect(meter.getAttribute("aria-valuenow")).toBe(String(score));
       expect((meter.firstElementChild as HTMLElement).style.width).toBe(`${score}%`);
-      expect(meter.nextElementSibling?.textContent).toBe(String(score));
+      expect(meter.nextElementSibling?.textContent).toBe(displayed[index]);
+      expect(meter.nextElementSibling?.getAttribute("title")).toBe(String(score));
       expect(meter.nextElementSibling?.classList.contains("whitespace-nowrap")).toBe(true);
     }
     expect(screen.getAllByText("信息不足，不足以判断").length).toBeGreaterThan(0);

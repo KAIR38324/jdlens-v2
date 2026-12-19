@@ -637,7 +637,7 @@ function ReportView({
         <ul className="mt-3 space-y-3">
           {report.overallScores.map((dimension, index) => (
             <li key={`${dimension.dimension}-${index}`}>
-              <div className="grid grid-cols-[5em_minmax(0,1fr)_3ch] items-center gap-2 text-sm">
+              <div className="grid grid-cols-[5em_minmax(0,1fr)_5ch] items-center gap-2 text-sm tabular-nums">
                 <span>{DIMENSION_LABEL[dimension.dimension] ?? dimension.dimension}</span>
                 {dimension.score !== null ? (
                   <>
@@ -651,7 +651,9 @@ function ReportView({
                     >
                       <span className="block h-full rounded-full bg-accent" style={{ width: `${dimension.score}%` }} />
                     </span>
-                    <span className="text-right whitespace-nowrap tabular-nums">{dimension.score}</span>
+                    <span className="text-right whitespace-nowrap" title={String(dimension.score)}>
+                      {dimension.score.toLocaleString("zh-CN", { maximumFractionDigits: 2 })}
+                    </span>
                   </>
                 ) : (
                   <span className="col-span-2 text-xs text-ink-soft">信息不足，不足以判断</span>
