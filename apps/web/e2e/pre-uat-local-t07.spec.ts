@@ -53,7 +53,7 @@ test("T07: cancelling the editor's asset-library Link navigation keeps the draft
   });
 
   // Next Link navigation is a separate path from the full-document beforeunload case above.
-  await page.getByRole("link", { name: "← 返回资产库", exact: true }).click();
+  await page.getByRole("link", { name: "返回资产库", exact: true }).click();
   const appDialog = page.getByRole("dialog");
   await expect
     .poll(async () => browserPromptCount > 0 || (await appDialog.count()) > 0)
@@ -64,6 +64,11 @@ test("T07: cancelling the editor's asset-library Link navigation keeps the draft
   }
   await expect(page).toHaveURL(new RegExp(`/app/resumes/${resumeId}/edit$`));
   await expect(page.getByRole("textbox", { name: "个人总结" })).toHaveValue(finalInput);
+  const continued = `${finalInput}，取消离开后继续编辑`;
+  await summary.fill(continued);
+  await expect(page.locator(".rs2-save-state")).toHaveText("已保存");
+  await page.reload();
+  await expect(summary).toHaveValue(continued);
 });
 
 test("T08: a stale editor tab cannot overwrite the other tab's saved resume revision", async ({ context, page }) => {

@@ -119,17 +119,15 @@ test.describe("M4 F10：性能预算测量与视图证据", () => {
     chromiumVersion = page.context().browser()?.version() ?? "unknown";
     await seedThousandApplications(page);
     await page.goto("/app/applications");
-    await expect(page.getByText("共 1000 条", { exact: true })).toBeVisible({ timeout: 30000 });
+    const count = page.getByRole("status").filter({ hasText: /^共 1000 条$/ });
+    await expect(count).toBeVisible({ timeout: 30000 });
 
-    samples = await page.evaluate(async (iterations) => {
+    samples = await count.evaluate(async (countEl, iterations) => {
       const input = document.querySelector<HTMLInputElement>('input[aria-label="搜索投递"]');
       const table = document.querySelector('[role="table"][aria-label="投递表格"]');
-      if (!input || !table || !table.parentElement) {
+      if (!input || !table) {
         throw new Error("search input or table missing");
       }
-      const viewRoot = table.parentElement;
-      const findCountEl = () =>
-        [...viewRoot.querySelectorAll("span")].find((el) => /^共 \d+ 条$/.test(el.textContent?.trim() ?? ""));
       const results: number[] = [];
       // 交替："" (1000 条) ↔ "E2E-公司-5" (100 条)。
       const terms = ["E2E-公司-5", ""];
@@ -140,8 +138,7 @@ test.describe("M4 F10：性能预算测量与视图证据", () => {
         const start = performance.now();
         const elapsed = await new Promise<number>((resolve, reject) => {
           const observer = new MutationObserver(() => {
-            const countEl = findCountEl();
-            if (countEl && countEl.textContent?.trim() === expected) {
+            if (countEl.textContent?.trim() === expected) {
               observer.disconnect();
               // 计数已提交；再等两帧，让虚拟行渲染完成后计时停止。
               requestAnimationFrame(() =>
@@ -149,7 +146,7 @@ test.describe("M4 F10：性能预算测量与视图证据", () => {
               );
             }
           });
-          observer.observe(viewRoot, { childList: true, subtree: true, characterData: true });
+          observer.observe(countEl, { childList: true, subtree: true, characterData: true });
           setTimeout(() => {
             observer.disconnect();
             reject(new Error(`filter render did not settle within 10s (iteration ${i})`));

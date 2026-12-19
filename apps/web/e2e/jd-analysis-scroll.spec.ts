@@ -11,7 +11,17 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await page.route("**/api/v2/ai/jds:analyze", async route => {
       const requestId = route.request().headers()["x-request-id"]!;
       const body = events.map(event => `data: ${JSON.stringify({ ...event, requestId })}\n\n`).join("");
-      await route.fulfill({ status: 200, headers: { "content-type": "text/event-stream; charset=utf-8", "x-contract-version": "2.0.0", "x-request-id": requestId }, body });
+      await route.fulfill({
+        status: 200,
+        headers: {
+          "content-type": "text/event-stream; charset=utf-8",
+          "x-contract-version": "2.0.0",
+          "x-request-id": requestId,
+          "access-control-allow-origin": new URL(page.url()).origin,
+          "access-control-expose-headers": "x-contract-version, x-request-id",
+        },
+        body,
+      });
     });
     await page.goto("/app/jds/new?tab=paste");
     await page.getByLabel("岗位正文").fill("后端工程师 合成招聘公司 负责 Node.js 服务开发，要求 TypeScript 与 API 设计经验。".repeat(25));

@@ -10,7 +10,7 @@ test("QA1-A01: saved editor leaves without a prompt", async ({ page }) => {
     prompts += 1;
     await dialog.dismiss();
   });
-  await page.getByRole("link", { name: "← 返回资产库", exact: true }).click();
+  await page.getByRole("link", { name: "返回资产库", exact: true }).click();
   await expect(page).toHaveURL(/\/app\/resumes$/);
   expect(prompts).toBe(0);
 
@@ -32,7 +32,7 @@ test("QA1-A01: confirming a dirty editor Link leaves the editor", async ({ page 
     if (dialog.type() === "confirm") confirmations += 1;
     await dialog.accept();
   });
-  await page.getByRole("link", { name: "← 返回资产库", exact: true }).click();
+  await page.getByRole("link", { name: "返回资产库", exact: true }).click();
   await expect(page).toHaveURL(/\/app\/resumes$/);
   expect(confirmations).toBe(1);
 });

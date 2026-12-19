@@ -84,7 +84,7 @@ test.describe("M2 视觉与无障碍走查", () => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.goto("/app/resumes/import");
       await expect(
-        page.getByRole("heading", { name: "从 PDF / DOCX 导入并校对" }),
+        page.getByRole("heading", { name: "导入简历", level: 1, exact: true }),
       ).toBeVisible();
       await expect(page.getByRole("button", { name: "选择文件" })).toBeVisible();
       await expectNoHorizontalOverflow(page);

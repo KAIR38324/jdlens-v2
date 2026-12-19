@@ -142,7 +142,7 @@ test.describe("M3 F05：性能预算测量", () => {
   test("DOM 预览更新 P95（输入 → 预览提交）", async ({ page }) => {
     await seedComplexResume(page);
     await page.goto(`/app/resumes/${RESUME_ID}/edit`);
-    const summary = page.getByRole("group", { name: "简历内容编辑" }).getByLabel("个人总结");
+    const summary = page.getByRole("group", { name: "简历内容编辑" }).getByRole("textbox", { name: "个人总结", exact: true });
     await expect(summary).toBeVisible({ timeout: 20000 });
     const previewRegion = page.getByRole("region", { name: "实时预览滚动区" });
     await expect(previewRegion).toContainText("性能测试用户", { timeout: 20000 });

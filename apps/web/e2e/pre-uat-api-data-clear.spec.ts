@@ -231,7 +231,7 @@ async function createSyntheticKeyThroughSettings(page: Page) {
   await editor.getByLabel(/Base URL/).fill("https://provider.example.test/v1");
   await editor.getByLabel(/模型 ID/).fill(MODEL_ID);
   await editor.getByLabel(/API Key/).fill(FAKE_KEY);
-  await editor.getByRole("button", { name: "保存" }).click();
+  await editor.getByRole("button", { name: "保存", exact: true }).click();
   const card = page.getByRole("listitem").filter({ hasText: CONFIG_NAME });
   await expect(card).toBeVisible();
   await expect(card.getByText(/••••/)).toBeVisible();
