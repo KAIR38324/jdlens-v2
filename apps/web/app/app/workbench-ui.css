@@ -52,7 +52,6 @@
 }
 .jd-work-menu__panel[hidden] { display: none; }
 .jd-app-shell .jd-work-menu__panel[data-placement="above"] { inset-block: auto calc(100% + 7px); }
-.jd-work-menu__panel:not([hidden]) { animation: jd-panel-arrive var(--dur-fast) var(--ease) both; }
 .jd-app-shell .jd-work-menu__panel :is(button, a[href]) {
   display: flex;
   align-items: center;
@@ -103,22 +102,18 @@
 @media (hover: hover) {
   .jd-app-shell .jd-nav-link:hover { background: var(--work-neutral); color: var(--ink); }
 }
-.jd-app-shell .jd-nav-link[aria-current="page"] { background: var(--work-selected); color: var(--accent-ink); font-weight: 620; }
+.jd-app-shell .jd-nav-link[aria-current="page"] { color: var(--accent-ink); font-weight: 620; }
 .jd-app-shell .jd-app-mobile-menu .jd-nav-link { margin: 0; }
-.jd-app-sidebar .jd-nav-link::before {
+.jd-app-sidebar .jd-nav-link[aria-current="page"] { background: transparent; }
+.jd-app-sidebar .jd-selection-mark::before {
   content: "";
   position: absolute;
   inset-inline-start: 0;
+  inset-block-start: calc(50% - 10px);
   inline-size: 3px;
   block-size: 20px;
   border-radius: 4px;
   background: var(--accent);
-  transform: scaleY(0);
-  transition: transform var(--dur-fast) var(--work-settle);
-}
-.jd-app-sidebar .jd-nav-link[aria-current="page"]::before {
-  transform: scale(1);
-  transition-duration: 180ms;
 }
 .jd-app-sidebar .jd-nav-link .jd-work-icon { inline-size: 20px; block-size: 20px; }
 .jd-nav-link .jd-work-icon, .jd-collection :is(.jd-btn, .jd-work-button) .jd-work-icon {
@@ -177,8 +172,10 @@ html:has(.rs2-shell) { scrollbar-gutter: auto; }
 .rs2-document-menu .jd-work-menu__panel { inset-inline: 0 auto; }
 .rs2-shell .jd-work-menu__panel .rs2-compact-command { display: none; }
 .rs2-shell .rs2-toolbar__views { display: flex; align-items: center; justify-content: center; gap: 2px; padding: 3px; border: 1px solid var(--hairline); border-radius: 10px; background: var(--paper); white-space: nowrap; }
-.rs2-toolbar__views .jd-work-button { min-block-size: 34px; padding-inline: 10px; }
-.rs2-toolbar__views .jd-work-button[aria-pressed="true"] { border-color: var(--hairline); background: var(--surface); color: var(--ink); font-weight: 650; box-shadow: 0 1px 2px rgb(25 28 31 / .07); }
+.rs2-toolbar__views { isolation: isolate; }
+.rs2-toolbar__views .jd-work-button { position: relative; min-block-size: 34px; padding-inline: 10px; }
+.rs2-toolbar__views .jd-work-button[aria-pressed="true"] { border-color: transparent; background: transparent; color: var(--ink); font-weight: 650; }
+.rs2-toolbar__views .jd-selection-mark { inset: -1px; background: var(--surface); border: 1px solid var(--hairline); box-shadow: 0 1px 2px rgb(25 28 31 / .07); }
 .rs2-toolbar__views .jd-work-button[aria-pressed="true"] .jd-work-icon { color: var(--accent-ink); }
 .rs2-toolbar__issue-count { padding-inline: 4px; border: 1px solid currentColor; border-radius: 4px; color: var(--danger); font-size: 10px; }
 .rs2-shell .rs2-toolbar__actions { flex-wrap: nowrap; justify-content: flex-end; gap: 12px; }
@@ -249,8 +246,8 @@ html:has(.rs2-shell) { scrollbar-gutter: auto; }
 .rs2-design-tabs { display: flex; gap: 4px; margin-block-start: 8px; }
 .rs2-design-options { display: grid; gap: 8px; min-inline-size: 0; padding: 2px 0 10px; }
 .rs2-design-options > .rs2-template-count { justify-self: end; color: var(--ink-soft); }
-.rs2-shell .rs2-style-inspector .rs2-design-tabs button { min-block-size: 34px; padding-inline: 13px; border-color: var(--hairline); border-radius: var(--work-button-radius); }
-.rs2-shell .rs2-style-inspector .rs2-design-tabs button[aria-pressed="true"] { color: var(--accent-ink); background: var(--work-selected); border-color: var(--work-outline); font-weight: 600; }
+.rs2-shell .rs2-style-inspector .rs2-design-tabs button { position: relative; isolation: isolate; min-block-size: 34px; padding-inline: 13px; border-color: var(--hairline); border-radius: var(--work-button-radius); }
+.rs2-shell .rs2-style-inspector .rs2-design-tabs button[aria-pressed="true"] { color: var(--accent-ink); background: transparent; border-color: var(--work-outline); font-weight: 600; }
 .rs2-shell .rs2-style-inspector > header > button > .jd-work-icon { inline-size: 16px; block-size: 16px; }
 
 @media (hover: hover) and (pointer: fine) {
@@ -276,7 +273,7 @@ html:has(.rs2-shell) { scrollbar-gutter: auto; }
 }
 @media (max-width: 767px) {
   .jd-app-shell .jd-app-sidebar .jd-nav-link { flex-direction: column; justify-content: center; gap: 3px; min-block-size: 53px; margin: 0; padding: 3px 2px; border-radius: 0; font-size: 11px; }
-  .jd-app-sidebar .jd-nav-link::before { inset: 0 auto auto; inline-size: 24px; block-size: 3px; transform: scaleX(0); }
+  .jd-app-sidebar .jd-selection-mark::before { inset: 0 auto auto calc(50% - 12px); inline-size: 24px; block-size: 3px; }
   .jd-app-shell .jd-work-menu__panel :is(button, a[href]) { min-block-size: 44px; }
   .jd-app-shell:has(.rs2-shell) > .jd-app-mobile-header { display: none; }
   .jd-app-shell:has(.rs2-shell[data-app-nav="closed"]) { --mobile-nav-height: env(safe-area-inset-bottom, 0px); }
@@ -291,7 +288,8 @@ html:has(.rs2-shell) { scrollbar-gutter: auto; }
   .rs2-shell .rs2-toolbar__export > span { font-size: 12px; }
   .rs2-shell .rs2-toolbar__views { position: fixed; z-index: 98; inset: auto 0 var(--mobile-nav-height) 0; display: grid; min-block-size: 49px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 2px 6px; border-width: 1px 0 0; border-radius: 0; background: var(--surface); }
   .rs2-shell .rs2-toolbar__views .jd-work-button { flex-direction: column; gap: 1px; min-block-size: 44px; padding: 2px; font-size: 11px; }
-  .rs2-shell .rs2-toolbar__views .jd-work-button[aria-pressed="true"] { border-color: transparent; box-shadow: none; background: var(--work-selected); color: var(--accent-ink); }
+  .rs2-shell .rs2-toolbar__views .jd-work-button[aria-pressed="true"] { color: var(--accent-ink); }
+  .rs2-toolbar__views .jd-selection-mark { border-color: transparent; box-shadow: none; background: var(--work-selected); }
   .rs2-shell .rs2-toolbar__issue-count { position: absolute; margin: -20px 0 0 28px; background: var(--surface); }
   .rs2-shell .rs2-preview-toolbar { flex-direction: row; align-items: center; gap: 4px 8px; padding-inline: 8px; }
   .rs2-shell .rs2-preview-identity { gap: 5px; }

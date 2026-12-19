@@ -3,6 +3,7 @@
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { WorkIcon, type WorkIconName } from "./WorkIcon";
+import { SelectionMark } from "./SelectionMark";
 
 /**
  * 工作台导航项：用 usePathname 标注当前页。
@@ -28,6 +29,7 @@ export function NavLink({
       aria-current={isActive ? "page" : undefined}
       className="jd-nav-link"
     >
+      <SelectionMark active={isActive} />
       <WorkIcon name={icon} />
       <span>{label}</span>
       <PendingHint />

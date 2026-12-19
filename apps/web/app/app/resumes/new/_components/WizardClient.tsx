@@ -72,6 +72,7 @@ export function WizardClient() {
   const [resumable, setResumable] = useState<ResumableDraft[]>([]);
   const [corrupt, setCorrupt] = useState<CorruptDraftRow[]>([]);
   const [draft, setDraft] = useState<WizardDraft | null>(null);
+  const [stepDirection, setStepDirection] = useState<"forward" | "back" | undefined>();
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [creating, setCreating] = useState(false);
   const [assistRequest, setAssistRequest] = useState<AssistRequest | null>(null);
@@ -270,6 +271,9 @@ export function WizardClient() {
   );
 
   const goToStep = (index: number) => {
+    if (draft && index !== draft.currentStep) {
+      setStepDirection(index > draft.currentStep ? "forward" : "back");
+    }
     patchDraft((d) => ({ ...d, currentStep: index }));
   };
 
@@ -556,7 +560,7 @@ export function WizardClient() {
         )}
       </div>
 
-      <div className="jd-resume-entry__content">
+      <div className="jd-resume-entry__content" data-direction={stepDirection}>
         {stepIndex === 0 ? <StepBasics {...stepProps} /> : null}
         {stepIndex === 1 ? <StepWork {...stepProps} /> : null}
         {stepIndex === 2 ? <StepProjects {...stepProps} /> : null}

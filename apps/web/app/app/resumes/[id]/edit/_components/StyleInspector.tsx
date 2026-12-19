@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { WorkIcon } from "../../../../_components/WorkIcon";
+import { SelectionMark } from "../../../../_components/SelectionMark";
 import { validateSchema } from "@jdlens/contract-client";
 import type { LayoutIssue, ResumeContent, ResumePresentation } from "@jdlens/contract-client/generated";
 import { isPaperLayoutReady, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
@@ -79,6 +80,7 @@ export function StyleInspector({
     (!atsFilter || template.atsRisk === atsFilter));
   const panelRef = useRef<HTMLElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const bodyId = useId();
   const tabScroll = useRef({ templates: 0, style: 0 });
   const originalFocus = useRef<HTMLElement | null>(null);
   const expandedReturnFocus = useRef<HTMLElement | null>(null);
@@ -152,13 +154,17 @@ export function StyleInspector({
     <header>
       <div><h2>排版</h2>
         <div className="rs2-design-tabs" role="group" aria-label="排版选项">
-          <button type="button" aria-pressed={initialTab === "templates"} onClick={() => showTab("templates")}>模板</button>
-          <button type="button" aria-pressed={initialTab === "style"} onClick={() => showTab("style")}>样式</button>
+          <button type="button" aria-pressed={initialTab === "templates"} aria-controls={bodyId} onClick={() => showTab("templates")}>
+            <SelectionMark active={initialTab === "templates"} panelId={bodyId} />模板
+          </button>
+          <button type="button" aria-pressed={initialTab === "style"} aria-controls={bodyId} onClick={() => showTab("style")}>
+            <SelectionMark active={initialTab === "style"} panelId={bodyId} />样式
+          </button>
         </div>
       </div>
       <button type="button" aria-label="关闭样式快捷栏" title="关闭排版" onClick={onClose}><WorkIcon name="close" /></button>
     </header>
-    <div ref={bodyRef} className="rs2-style-inspector__body">
+    <div id={bodyId} ref={bodyRef} className="rs2-style-inspector__body">
       {initialTab === "templates" ? <section aria-label="可试穿的模板" className="rs2-design-options">
         <p className="rs2-template-count">{filtered.length} / {TEMPLATES.length} 款</p>
         <div className="rs2-template-filters">

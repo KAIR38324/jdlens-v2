@@ -62,7 +62,7 @@ export function WorkMenu({ label, icon = "more", caption, className, children }:
         <WorkIcon name={icon} />
         {caption ? <span>{caption}</span> : null}
       </button>
-      <div id={panelId} className="jd-work-menu__panel" ref={panel} hidden={!open} onClick={event => {
+      <div id={panelId} className="jd-work-menu__panel" ref={panel} hidden={!open} inert={!open} onClick={event => {
         if (!(event.target instanceof Element) || !event.target.closest("button, a[href]")) return;
         setOpen(false);
         trigger.current?.focus({ preventScroll: true });

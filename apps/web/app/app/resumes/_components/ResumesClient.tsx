@@ -33,6 +33,7 @@ import { Field, inputClassName } from "../../_components/Field";
 import { ResumeThumbnail } from "../../_components/ResumeThumbnail";
 import { CollectionEmpty, CollectionHeader, CollectionSearch } from "../../_components/CollectionChrome";
 import { WorkIcon } from "../../_components/WorkIcon";
+import { SelectionMark } from "../../_components/SelectionMark";
 import { WorkMenu } from "../../_components/WorkMenu";
 import { useToast } from "../../_components/Toast";
 import { readLibraryView, rememberLibraryEdit, rememberLibraryView, takeLibraryReturn, type ResumeLibraryView } from "../_lib/library-view";
@@ -520,6 +521,7 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
           {assetTypes.map(({ key, label, count }) => (
             <button key={key} type="button" className="jd-collection-segment"
               aria-pressed={typeFilter === key} onClick={() => setTypeFilter(key)}>
+              <SelectionMark active={typeFilter === key} />
               {label}{count !== null ? <span className="jd-asset-count">{count}</span> : null}
             </button>
           ))}
