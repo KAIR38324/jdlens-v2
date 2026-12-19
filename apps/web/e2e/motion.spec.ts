@@ -152,6 +152,38 @@ test("editor tools move independently of the measured document", async ({ page }
   expect(await paper.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
 });
 
+test("landing, docs, privacy and extension handoff animate without the collection header", async ({ page }) => {
+  for (const route of ["/", "/docs", "/privacy", "/app/jds/handoff?handoffId=not-a-uuid"]) {
+    await page.goto(route);
+    const heading = page.getByRole("heading", { level: 1 }).first();
+    await expect(heading).toHaveCSS("animation-name", "jd-reveal");
+    await expect(heading).toBeVisible();
+  }
+});
+
+test("a narrow scrollable dialog keeps the initial focus outline visible during entry", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/app/applications");
+  const open = page.getByRole("button", { name: "新增投递", exact: true }).first();
+  await open.click();
+  const company = page.getByRole("dialog").getByRole("textbox").first();
+  await expect(company).toBeFocused();
+  const space = await company.evaluate(el => {
+    const body = el.closest(".jd-application-create-dialog")!.parentElement!;
+    const { left, right } = el.getBoundingClientRect();
+    const start = body.getBoundingClientRect().left;
+    const style = getComputedStyle(el);
+    const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+    return { ring, left: left - start, right: start + body.clientWidth - right, overflow: body.scrollWidth - body.clientWidth };
+  });
+  expect(space.ring).toBeGreaterThan(0);
+  expect(space.left).toBeGreaterThanOrEqual(space.ring);
+  expect(space.right).toBeGreaterThanOrEqual(space.ring);
+  expect(space.overflow).toBe(0);
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
+});
+
 test("reduced motion keeps all selections and status available without starting effects", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/app");

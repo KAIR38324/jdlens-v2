@@ -42,6 +42,7 @@
   .homepage .home-hero-copy > .home-actions { animation-delay: 90ms; }
   .homepage .home-showcase { animation-delay: 60ms; animation-duration: 460ms; --jd-offset: 14px; }
   .jd-collection:not(.jd-page-loading) > .jd-collection-header h1,
+  .jd-jd-entry > .jd-jd-entry__title,
   main#main.mx-auto > :is(h1, .jd-eyebrow),
   .jd-route-surface > .mx-auto > h1,
   .jd-route-surface > .mx-auto > header h1,
@@ -67,6 +68,7 @@
   }
   .jd-resume-entry__content[data-direction="back"] > :first-child { --jd-offset-x: -10px; }
   .jd-collection :is(.jd-application-view, .jd-assets-grid, .jd-settings-list, .jd-record-list),
+  .jd-jd-entry > section[aria-label],
   .jd-interview-layout, .jd-workflow-card, .jd-help > .max-w-3xl, .jd-backup > .grid,
   .jd-entry-panel,
   .jd-assembly__fields,
