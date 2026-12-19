@@ -77,18 +77,39 @@ export function useAnswerDraft(gateway: BusinessGateway, session: MockInterviewS
     pending.set(id, settled);
   }, [gateway, id]);
 
-  const unsaved = state.status === "正在保存草稿…" || state.status.startsWith("草稿未保存");
+  const failed = state.id === id && state.status.startsWith("草稿未保存");
+  const unsaved = failed || (state.id === id && state.status === "正在保存草稿…");
   useEffect(() => {
     if (!unsaved) return;
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = true; };
+    // Next links can unmount this editor without issuing beforeunload.
+    const blockLink = (event: MouseEvent) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (!link || link.getAttribute("target") === "_blank" || link.hasAttribute("download")) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    const navigation = (window as Window & { navigation?: EventTarget }).navigation;
+    const blockNavigation = (event: Event) => {
+      if (event.cancelable) event.preventDefault();
+    };
     window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
+    document.addEventListener("click", blockLink, true);
+    navigation?.addEventListener("navigate", blockNavigation);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      document.removeEventListener("click", blockLink, true);
+      navigation?.removeEventListener("navigate", blockNavigation);
+    };
   }, [unsaved]);
 
   return {
     answer: state.id === id ? state.answer : "",
     status: state.id === id ? state.status : "正在读取本地草稿…",
     disabled: state.id !== id || state.status.startsWith("无法读取"),
+    unsaved,
+    failed,
     change,
   };
 }

@@ -61,6 +61,7 @@ export function MockSessionRunner({
   session: initialSession,
   jd,
   resume,
+  onAnswerUnsaved,
   onClose,
   onChanged,
 }: {
@@ -70,6 +71,7 @@ export function MockSessionRunner({
   session: MockInterviewSession;
   jd: JD | null;
   resume: Resume | null;
+  onAnswerUnsaved?: (unsaved: boolean) => void;
   onClose: () => void;
   onChanged: () => Promise<void>;
 }) {
@@ -77,6 +79,11 @@ export function MockSessionRunner({
   const [session, setSession] = useState<MockInterviewSession>(initialSession);
   const draft = useAnswerDraft(gateway, session);
   const { answer } = draft;
+  useEffect(() => {
+    if (!draft.unsaved || !onAnswerUnsaved) return;
+    onAnswerUnsaved(true);
+    return () => onAnswerUnsaved(false);
+  }, [draft.unsaved, onAnswerUnsaved]);
   const [clarifyOpen, setClarifyOpen] = useState(false);
   const [clarifyText, setClarifyText] = useState("");
   const [progress, setProgress] = useState<InterviewRunProgress | null>(null);
@@ -270,7 +277,7 @@ export function MockSessionRunner({
             该会话引用的{!jd || jd.meta.id !== session.jdId ? "JD" : "简历"}未选中或已删除，请返回会话列表重新打开。历史记录仍保留在本地。
           </p>
         </div>
-        <button type="button" className="jd-btn jd-btn--secondary mt-4" onClick={onClose}>
+        <button type="button" className="jd-btn jd-btn--secondary mt-4" disabled={draft.unsaved} onClick={onClose}>
           返回会话列表
         </button>
       </div>
@@ -296,7 +303,7 @@ export function MockSessionRunner({
               : ""}
           </p>
         </div>
-        <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onClose}>
+        <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" disabled={draft.unsaved} onClick={onClose}>
           返回会话列表
         </button>
       </div>
@@ -383,7 +390,21 @@ export function MockSessionRunner({
                 disabled={running || reporting || draft.disabled}
                 onChange={(event) => draft.change(event.target.value)}
               />
-              <p role="status" className="text-xs text-ink-soft">{draft.status}</p>
+              {draft.failed ? (
+                <div role="alert" className="jd-alert" data-tone="danger">
+                  <p>草稿未保存。请重试，或复制回答后放弃本次修改。</p>
+                  <button type="button" className="jd-btn jd-btn--secondary" disabled={running}
+                    onClick={() => draft.change(answer)}>重试保存</button>
+                  <button type="button" className="jd-btn jd-btn--secondary" disabled={running}
+                    onClick={() => {
+                      if (window.confirm("放弃未保存的回答修改并返回会话列表？")) onClose();
+                    }}>放弃修改并返回</button>
+                </div>
+              ) : (
+                <p role="status" className="text-xs text-ink-soft">
+                  {draft.status}{draft.unsaved ? "请等待保存完成后再离开。" : ""}
+                </p>
+              )}
               {clarifyOpen ? (
                 <input
                   aria-label="澄清说明（可选）"

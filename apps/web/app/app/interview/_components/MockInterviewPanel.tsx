@@ -41,9 +41,14 @@ export function MockInterviewPanel({
   sessions,
   taskRows,
   reload,
+  onAnswerUnsaved,
   onOpenSession,
   contextResumes,
-}: InterviewPanelProps & { onOpenSession?: (session: MockInterviewSession) => void; contextResumes: Resume[] }) {
+}: InterviewPanelProps & {
+  onAnswerUnsaved?: (unsaved: boolean) => void;
+  onOpenSession?: (session: MockInterviewSession) => void;
+  contextResumes: Resume[];
+}) {
   const toast = useToast();
   const returnFocusRef = useRef<string | null>(null);
   const listHeadingRef = useRef<HTMLHeadingElement | null>(null);
@@ -167,6 +172,7 @@ export function MockInterviewPanel({
         client={client}
         ai={ai}
         session={activeSession}
+        onAnswerUnsaved={onAnswerUnsaved}
         key={activeSession.meta.id}
         jd={jd}
         resume={resume}

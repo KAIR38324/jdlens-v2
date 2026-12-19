@@ -512,6 +512,52 @@ describe("模拟面试", () => {
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("heading", { name: "模拟面试" })));
   });
 
+  it("延迟写入失败时保护回答，重试成功后允许离开并可恢复", async () => {
+    const session = makeSessionWithTurn();
+    stubs.put("mockInterviewSessions", session);
+    navigation.search = "jd=jd-1&resume=resume-1&tab=mock";
+    window.history.replaceState(null, "", "/app/interview?" + navigation.search);
+    const gateway = makeGateway();
+    let rejectWrite!: (reason: Error) => void;
+    const save = vi.spyOn(gateway, "saveTaskStateCAS").mockImplementationOnce(
+      () => new Promise((_, reject) => { rejectWrite = reject; }),
+    );
+    const navigate = vi.fn((event: React.MouseEvent) => event.preventDefault());
+    render(
+      <ToastProvider>
+        <a href="/app/resumes" onClick={navigate}>其他页面</a>
+        <InterviewClient gateway={gateway as never} client={{} as never} checkAiProvider={aiAvailable} />
+      </ToastProvider>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "继续" }));
+    const input = () => screen.getByLabelText("你的回答") as HTMLTextAreaElement;
+    await waitFor(() => expect(input().disabled).toBe(false));
+    fireEvent.change(input(), { target: { value: "不能丢失的回答" } });
+    await waitFor(() => expect(save).toHaveBeenCalledOnce());
+    const checkGuards = () => {
+      fireEvent.click(screen.getByRole("button", { name: "返回会话列表" }));
+      fireEvent.click(screen.getByRole("tab", { name: "题库" }));
+      fireEvent.change(screen.getByLabelText(/简历（自我介绍/), { target: { value: "" } });
+      fireEvent.click(screen.getByRole("link", { name: "其他页面" }));
+      expect(navigate).not.toHaveBeenCalled();
+      expect(window.location.search).toBe("?" + navigation.search);
+      expect(input().value).toBe("不能丢失的回答");
+      expect(window.dispatchEvent(new Event("beforeunload", { cancelable: true }))).toBe(false);
+    };
+    checkGuards();
+    rejectWrite(new Error("quota"));
+    const retry = await screen.findByRole("button", { name: "重试保存" });
+    checkGuards();
+    fireEvent.click(retry);
+    await screen.findByText("草稿已保存到本地");
+    expect(window.dispatchEvent(new Event("beforeunload", { cancelable: true }))).toBe(true);
+    fireEvent.click(screen.getByRole("link", { name: "其他页面" }));
+    expect(navigate).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: "返回会话列表" }));
+    fireEvent.click(await screen.findByRole("button", { name: "继续" }));
+    await waitFor(() => expect(input().value).toBe("不能丢失的回答"));
+  });
+
   it.each(["提交回答", "跳过本题"])("本地回答按会话隔离、重开恢复，并在%s后清理", async (action) => {
     const session = makeSessionWithTurn();
     const other = { ...session, meta: { ...session.meta, id: "session-2" } };
