@@ -598,6 +598,72 @@ describe("模拟面试", () => {
     expect((screen.getByRole("button", { name: "提交回答" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it("六维评分按本次回答定位短引用及 Unicode 范围，逐条提示无效证据", async () => {
+    const session = makeSessionWithTurn();
+    session.turns[0]!.answer = "🚀主导上线";
+    session.turns.push({ ...session.turns[0]!, turnId: "turn-2", answer: null });
+    const ref = {
+      entityType: "interviewTurn", entityId: "turn-1", itemId: null,
+      fieldPath: "/answer", quote: "主导", range: null,
+    } as const;
+    const range = { start: 1, end: 3, unit: "unicodeCodePoint" } as const;
+    const report = makeReport();
+    const dimensions = ["relevance", "structure", "factualCredibility", "evidenceSufficiency", "jobFit", "clarity"] as const;
+    for (const [index, dimension] of dimensions.entries()) {
+      report.overallScores[index] = {
+        dimension, score: 4, insufficientInformation: false, evidenceRefs: [ref], action: "补充信息",
+      };
+    }
+    report.overallScores[0]!.evidenceRefs.push(
+      { ...ref, range }, { ...ref, quote: null, range },
+      { ...ref, entityId: "missing" }, { ...ref, entityId: "turn-2" },
+      { ...ref, entityType: "resume" }, { ...ref, itemId: "item" },
+      { ...ref, fieldPath: "/question" }, { ...ref, quote: "虚构证据" },
+      { ...ref, quote: null }, { ...ref, range: { ...range, start: 0 } },
+      { ...ref, quote: null, range: { ...range, end: 99 } },
+    );
+    session.status = "completed";
+    session.report = report;
+    stubs.put("mockInterviewSessions", session);
+    render(
+      <ToastProvider>
+        <MockSessionRunner {...baseProps()} session={session} />
+      </ToastProvider>,
+    );
+    expect(await screen.findAllByText("第 1 轮回答")).toHaveLength(8);
+    expect(screen.getAllByText(/无法定位/)).toHaveLength(9);
+    expect(screen.queryByText(/虚构证据/)).toBeNull();
+  });
+
+  it("六维评分按独立轨道显示 0 到 100 分，信息不足时不绘制分数", async () => {
+    const session = makeSessionWithTurn();
+    const report = makeReport();
+    const values = [0, 90, 99.95, 88.123456789, 100];
+    const displayed = ["0", "90", "99.95", "88.12", "100"];
+    for (const [index, score] of values.entries()) {
+      report.overallScores[index] = { ...report.overallScores[index]!, score, insufficientInformation: false };
+    }
+    session.status = "completed";
+    session.report = report;
+    stubs.put("mockInterviewSessions", session);
+    render(
+      <ToastProvider>
+        <MockSessionRunner {...baseProps()} session={session} />
+      </ToastProvider>,
+    );
+    const meters = await screen.findAllByRole("meter");
+    expect(meters).toHaveLength(values.length);
+    for (const [index, score] of values.entries()) {
+      const meter = meters[index]!;
+      expect(meter.getAttribute("aria-valuenow")).toBe(String(score));
+      expect((meter.firstElementChild as HTMLElement).style.width).toBe(`${score}%`);
+      expect(meter.nextElementSibling?.textContent).toBe(displayed[index]);
+      expect(meter.nextElementSibling?.getAttribute("title")).toBe(String(score));
+      expect(meter.nextElementSibling?.classList.contains("whitespace-nowrap")).toBe(true);
+    }
+    expect(screen.getAllByText("信息不足，不足以判断").length).toBeGreaterThan(0);
+  });
+
   it("部分报告徽标 + 信息不足展示", async () => {
     const session: MockInterviewSession = {
       ...makeSessionWithTurn(),
