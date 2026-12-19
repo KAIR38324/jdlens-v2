@@ -22,13 +22,29 @@ async function openPdfDialog(page: Page, expectedPaper: string) {
 async function downloadPaper(page: Page, info: TestInfo, name: string, expectedPaper: string) {
   const dialog = await openPdfDialog(page, expectedPaper);
   const download = page.waitForEvent("download", { timeout: 15000 });
-  await dialog.getByRole("button", { name: /^(开始导出|已知晓，继续导出)$/ }).click();
+  const confirm = dialog.getByRole("button", { name: /^(开始导出|已知晓，继续导出)$/ });
+  // Capture in the click event itself, before React starts the PDF job.
+  const [confirmed] = await Promise.all([
+    dialog.evaluate(element => new Promise<{ label: string; pages: number; density: string | null }>(resolve => {
+      element.addEventListener("click", () => resolve({
+        label: element.textContent ?? "",
+        pages: document.querySelectorAll(".pp-sheets .resume-page").length,
+        density: document.querySelector(".pp-root")!.getAttribute("data-density"),
+      }), { once: true, capture: true });
+    })),
+    confirm.click(),
+  ]);
   const file = await download;
   const path = info.outputPath(`${name}.pdf`);
   await file.saveAs(path);
   await info.attach(name, { path, contentType: "application/pdf" });
   await expect(dialog).toBeHidden();
-  return readFile(path);
+  const bytes = await readFile(path);
+  expect(confirmed.label).toContain(expectedPaper + " · " + confirmed.pages + " 页");
+  expect([...bytes.toString("latin1").matchAll(/\/Type\s*\/Page\b/g)]).toHaveLength(confirmed.pages);
+  expect(await page.locator(".pp-sheets .resume-page").count()).toBe(confirmed.pages);
+  expect(await page.locator(".pp-root").getAttribute("data-density")).toBe(confirmed.density);
+  return bytes;
 }
 
 const proofPanel = (page: Page) => page.getByRole("complementary", { name: "导出校样", exact: true });
@@ -204,7 +220,10 @@ test("independent preview waits for the latest draft before downloading the chos
   expect(stored.presentation.paper).toBe("Letter");
   expect(stored.presentation.templateId).toBe("stack-ledger");
   expect(stored.presentation.appearance["density"]).not.toBe("compact");
-  await openPdfDialog(page, "技档清单 · Letter");
+  const restored = await downloadPaper(page, info, "workbench-return-letter", "技档清单 · Letter");
+  expect(pdfText(restored).replace(/\n/g, "")).toContain("Delivery Latest");
+  expect(pdfText(restored)).not.toContain("Delivery First");
+  expect(restored.toString("latin1")).toMatch(/\/MediaBox \[0 0 612 792\]/u);
 });
 
 test.describe("on a touch viewport", () => {

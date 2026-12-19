@@ -30,7 +30,7 @@ export function useWorkbenchPdf({
   onCheckSource?: () => Promise<boolean>;
   onDownloaded: ((at: string) => void) | undefined;
 }) {
-  const ready = allowed && !blocked && layout?.modelKey === modelKey && isPaperLayoutReady(layout);
+  const ready = allowed && !blocked && layout?.modelKey === modelKey && isPaperLayoutReady(layout) && !layout?.settlingDensity;
   const identity = `${draft.meta.id}|${modelKey}`;
   const key = ready ? `${layout?.resolvedDensity}|${layout?.pageCount}|${identity}` : null;
   const live = useRef({ identity, key, blocked });
@@ -84,9 +84,7 @@ export function useWorkbenchPdf({
     const root = previewRef.current;
     if (!root || !key || pendingRef.current) return;
     const generation = sourceGeneration.current;
-    // Automatic density can settle during capture. The capture itself verifies
-    // the final paper, while this guard holds the document and its choices fixed.
-    const isCurrent = () => sourceGeneration.current === generation && live.current.identity === identity && live.current.key !== null &&
+    const isCurrent = () => sourceGeneration.current === generation && live.current.identity === identity && live.current.key === key &&
       root.isConnected;
     const canCapture = () => isCurrent() && !root.closest('[aria-hidden="true"]') && getComputedStyle(root).visibility !== "hidden";
     pendingRef.current = true;

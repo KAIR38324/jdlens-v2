@@ -103,6 +103,27 @@ it("preserves valid pages when fonts settle and the 60ms remeasure falls inside 
   expect(onLayout.mock.lastCall?.[0].pageCount).toBe(sheets(container).length);
 });
 
+it("keeps automatic density provisional through reflow and cancels stale reports on manual selection", async () => {
+  const onLayout = vi.fn<(info: PaperLayoutInfo) => void>();
+  const view = render(<PaginatedPaper model={model()} onLayout={onLayout} />);
+  await act(async () => { resolveFonts(); await Promise.resolve(); });
+  await advance(60);
+  expect(onLayout.mock.lastCall?.[0]).toMatchObject({ resolvedDensity: "standard", settlingDensity: true });
+  await advance(400);
+  expect(onLayout.mock.lastCall?.[0]).toMatchObject({ resolvedDensity: "relaxed", settlingDensity: true });
+  await advance(400);
+  expect(onLayout.mock.lastCall?.[0].settlingDensity).toBeUndefined();
+  expect(onLayout.mock.lastCall?.[0].pageCount).toBe(sheets(view.container).length);
+
+  view.rerender(<PaginatedPaper model={model("最新", 13)} onLayout={onLayout} />);
+  expect(onLayout.mock.lastCall?.[0].settlingDensity).toBe(true);
+  view.rerender(<PaginatedPaper model={model("最新", 13)} densityMode="relaxed" onLayout={onLayout} />);
+  expect(onLayout.mock.lastCall?.[0].settlingDensity).toBeUndefined();
+  const calls = onLayout.mock.calls.length;
+  await advance(400);
+  expect(onLayout).toHaveBeenCalledTimes(calls);
+});
+
 it("defers an already queued 400ms automatic-density flush until screen measurement can resume", async () => {
   const { container } = render(<PaginatedPaper model={model()} />);
   await act(async () => { resolveFonts(); await Promise.resolve(); });

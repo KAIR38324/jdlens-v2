@@ -61,6 +61,7 @@ export interface PaperLayoutInfo {
   /** 自动模式实际生效的密度（手动模式即所选值）。 */
   resolvedDensity: Density;
   waitingForFonts?: true;
+  settlingDensity?: true;
   /** 布局失败（可重试）。 */
   error: string | null;
 }
@@ -396,7 +397,7 @@ export function PaginatedPaper({
   const padHMm = model.appearance?.margin ?? BASE_PADDING_MM.horizontal * spec.paddingScale;
 
   const modelKey = JSON.stringify(model);
-  const sig = `${modelKey}|${resolvedDensity}|${retryTick}|${fontsTick}|${screenTick}|${localFonts.ready}|${localFonts.error}`;
+  const sig = `${modelKey}|${densityMode}|${resolvedDensity}|${retryTick}|${fontsTick}|${screenTick}|${localFonts.ready}|${localFonts.error}`;
   const strictFitKey = `${modelKey}|${resolvedDensity}|${fontsTick}|${localFonts.ready}|${localFonts.error}`;
 
   const isPrinting = useCallback(() => {
@@ -464,8 +465,7 @@ export function PaginatedPaper({
   // 布局会被合并，streak 永远达不到 2（A02 根因）。
   const pendingFillsRef = useRef<number[]>([]);
   const reportFill = useCallback(
-    (fill: number) => {
-      if (densityMode !== "auto") return;
+    (fill: number, onSettled: () => void) => {
       pendingFillsRef.current.push(fill);
       if (debounceRef.current) clearTimeout(debounceRef.current);
       debounceRef.current = setTimeout(() => {
@@ -474,12 +474,21 @@ export function PaginatedPaper({
         if (isPrinting()) return;
         const fills = pendingFillsRef.current;
         pendingFillsRef.current = [];
-        setAuto((prev) => fills.reduce((state, f) => evaluateDensity(state, f), prev));
+        const next = fills.reduce((state, f) => evaluateDensity(state, f), auto);
+        setAuto(next);
+        // A density change needs a fresh measurement before PDF confirmation.
+        if (next.density === auto.density) onSettled();
       }, 400);
     },
-    [densityMode, isPrinting],
+    [auto, isPrinting],
   );
-  useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current); }, []);
+  useLayoutEffect(() => {
+    if (densityMode !== "auto") pendingFillsRef.current = [];
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+    };
+  }, [sig, densityMode]);
 
   useLayoutEffect(() => {
     if (isPrinting()) return;
@@ -732,7 +741,7 @@ export function PaginatedPaper({
 
       setError(null);
       setMeasuredSig(sig);
-      onLayout?.({
+      const info: PaperLayoutInfo = {
         modelKey,
         pageCount: result.pageCount,
         issues: locatedIssues,
@@ -740,8 +749,13 @@ export function PaginatedPaper({
         lastPageFill: result.lastPageFill,
         resolvedDensity,
         error: null,
-      });
-      if (fontsReady) reportFill(result.lastPageFill);
+      };
+      if (densityMode === "auto") {
+        onLayout?.({ ...info, settlingDensity: true });
+        if (fontsReady) reportFill(result.lastPageFill, () => onLayout?.(info));
+      } else {
+        onLayout?.(info);
+      }
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "纸张布局失败";
       setError(message);

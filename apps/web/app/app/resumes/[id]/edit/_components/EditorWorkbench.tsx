@@ -263,6 +263,7 @@ export function EditorWorkbench({
   const hasPageNavigation = paperSnapshot.pageCount > 0 && !paperError;
   const paperState = sourceChanged ? "updating" : paperError ? "failed" : paperReady ? "ready" : "updating";
   const paperStatusLabel = sourceChanged ? "纸面待更新" : paperError ? "纸面渲染失败"
+    : currentLayout?.settlingDensity ? "正在调整自动密度"
     : paperReady ? trying ? "试穿纸面就绪" : "纸面已更新"
       : currentLayout?.waitingForFonts ? "正在准备字体" : "纸面更新中";
   const activePageStart = inspectorOpen && paperJump?.from === "design" && paperJump.modelKey === modelKey
