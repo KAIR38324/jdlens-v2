@@ -45,6 +45,7 @@ describe("overview loading truthfulness", () => {
     render(<OverviewPanel />);
     const action = await screen.findByRole("link", { name: "新建母版简历" });
     expect(action.getAttribute("href")).toBe("/app/resumes/new");
+    expect(screen.getByRole("link", { name: "导入文件" }).getAttribute("href")).toBe("/app/resumes/import");
     expect(screen.getAllByRole("link", { name: "新建母版简历" })).toHaveLength(1);
     expect(screen.getByRole("link", { name: "JD 库" }).getAttribute("href")).toBe("/app/jds");
     expect(screen.queryByRole("link", { name: /投递提醒/ })).toBeNull();

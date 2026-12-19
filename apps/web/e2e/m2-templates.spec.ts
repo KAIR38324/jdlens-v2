@@ -1,3 +1,5 @@
+import { getTemplate } from "../app/app/_lib/templates";
+import { openEditorDesign } from "./editor-chrome";
 import { expect, test, type Page } from "@playwright/test";
 import {
   createMasterViaWizard,
@@ -179,6 +181,25 @@ async function seedLegacyResume(page: Page, id: string, legacyTemplateId: string
   );
 }
 
+function templateCard(page: Page, templateId: string) {
+  return page.getByRole("button", { name: "试穿" + getTemplate(templateId)!.name, exact: true });
+}
+
+async function expectSavedTemplate(page: Page, id: string, templateId: string) {
+  await expect.poll(async () => (await readResumeRow(page, id))?.["presentation"]).toMatchObject({ templateId });
+  await expect(page.locator(".rs2-save-state")).toHaveText("已保存");
+}
+
+async function applyTemplate(page: Page, id: string, templateId: string) {
+  await openEditorDesign(page, "模板");
+  const card = templateCard(page, templateId);
+  await card.click();
+  await expect(card).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "应用样式", exact: true }).click();
+  await expectSavedTemplate(page, id, templateId);
+  await page.getByRole("button", { name: "关闭样式快捷栏" }).click();
+}
+
 test.describe("F06 模板体系：切换与选择器", () => {
   test("正式模板逐一切换：正文不变、可预览、可撤销", async ({ page }) => {
     test.setTimeout(240_000);
@@ -194,27 +215,26 @@ test.describe("F06 模板体系：切换与选择器", () => {
     const rowBefore = await readResumeRow(page, id);
     const contentBefore = JSON.stringify(rowBefore?.["content"]);
 
-    const templateSelect = page.getByRole("combobox", { name: "模板", exact: true });
     const preview = page.getByRole("region", { name: "实时预览滚动区" });
     // 初始模板即列表首项 inkline-ats：先切到另一模板，保证循环第一步的
     // 「撤销后不等于当前值」断言有可回退的不同值
-    await templateSelect.selectOption("classic-balance");
-    await expect(templateSelect).toHaveValue("classic-balance");
+    let previous = "classic-balance";
+    await applyTemplate(page, id, previous);
     // 关键正文字段：任何模板下都必须完整呈现（正文不变的可观察证据）
     const fragments = ["模板测试用户", "示例大学", "TypeScript"];
 
     for (const templateId of ALL_TEMPLATE_IDS) {
-      await templateSelect.selectOption(templateId);
-      await expect(templateSelect).toHaveValue(templateId);
+      await applyTemplate(page, id, templateId);
       for (const fragment of fragments) {
         await expect(preview, `${templateId} 下应呈现「${fragment}」`).toContainText(fragment);
       }
       // 撤销一步：模板选择回退，正文仍不变（命令模型 createTemplateCommand）
       await page.getByRole("button", { name: /^撤销/ }).click();
-      await expect(templateSelect).not.toHaveValue(templateId);
-      // 再次切换到目标模板，进入下一个循环
-      await templateSelect.selectOption(templateId);
-      await expect(templateSelect).toHaveValue(templateId);
+      await expectSavedTemplate(page, id, previous);
+      expect(JSON.stringify((await readResumeRow(page, id))?.["content"])).toBe(contentBefore);
+      await page.getByRole("button", { name: /^重做/ }).click();
+      await expectSavedTemplate(page, id, templateId);
+      previous = templateId;
     }
 
     // 全部切换后，IndexedDB 中的正文与初始快照逐字节一致
@@ -228,29 +248,38 @@ test.describe("F06 模板体系：切换与选择器", () => {
     const id = await createMasterViaWizard(page, { name: "F06 选择器母版" });
     await page.goto(`/app/resumes/${id}/edit`);
 
+    await page.getByText("版式说明", { exact: true }).click();
     const meta = page.getByTestId("template-meta");
+    await expect(meta).toBeVisible();
     await expect(meta).toContainText("ATS 极简");
     await expect(meta).toContainText("单栏");
-    await expect(meta).toContainText("推荐");
+    await expect(meta).toContainText("中英混合");
+    await expect(meta).toContainText("推荐中密度");
     await expect(meta).toContainText("A4/Letter");
     await expect(meta).toContainText("ATS 低风险");
 
-    const templateSelect = page.getByRole("combobox", { name: "模板", exact: true });
     // bilingual-twin：atsRisk=medium，选择器与提示条必须如实警示
-    await templateSelect.selectOption("bilingual-twin");
+    await applyTemplate(page, id, "bilingual-twin");
+    await page.getByText("ATS 提示", { exact: true }).click();
+    await expect(meta).toBeVisible();
     await expect(meta).toContainText("国际双语");
     await expect(meta).toContainText("双栏");
     await expect(meta).toContainText("ATS 风险中等");
     await expect(page.getByText("ATS 提示")).toBeVisible();
 
     // portfolio-folio：同为中风险
-    await templateSelect.selectOption("portfolio-folio");
+    await applyTemplate(page, id, "portfolio-folio");
+    await page.getByText("ATS 提示", { exact: true }).click();
+    await expect(meta).toBeVisible();
     await expect(meta).toContainText("产品创意");
     await expect(meta).toContainText("ATS 风险中等");
 
     // 低风险模板无警示条
-    await templateSelect.selectOption("stack-ledger");
+    await applyTemplate(page, id, "stack-ledger");
+    await page.getByText("版式说明", { exact: true }).click();
+    await expect(meta).toBeVisible();
     await expect(meta).toContainText("技术研发");
+    await expect(page.getByText("ATS 提示", { exact: true })).toHaveCount(0);
     expect(consoleWatch.errors).toEqual([]);
   });
 
@@ -265,7 +294,7 @@ test.describe("F06 模板体系：切换与选择器", () => {
       page.getByText("该模板版式较自由（双栏或视觉化）", { exact: false }).first(),
     ).toBeVisible();
     for (const [name, variant] of [["作品集式简历（白底）", "white"], ["作品集式简历（陶土配色）", "clay"]] as const) {
-      await page.getByText(name, { exact: true }).click();
+      await page.getByRole("radio", { name: new RegExp(name) }).check();
       const paper = page.getByRole("region", { name: "简历纸张" }).locator(`.pp-sheets [data-designer-portfolio="${variant}"]`).first();
       await expect(paper.getByRole("heading", { name: "林晓" })).toHaveCSS("font-family", /JDLens Noto Serif SC/);
       await expect(paper.locator("[data-portfolio-result]").first()).toContainText("14 → 8");
@@ -274,15 +303,19 @@ test.describe("F06 模板体系：切换与选择器", () => {
 
   test("正式模板 A4/Letter 全部可用（纸张选择器无禁用项）", async ({ page }) => {
     const consoleWatch = watchConsoleErrors(page);
+    test.setTimeout(180_000);
     const id = await createMasterViaWizard(page, { name: "F06 纸张母版" });
     await page.goto(`/app/resumes/${id}/edit`);
 
-    const templateSelect = page.getByRole("combobox", { name: "模板", exact: true });
     const paperA4 = page.locator('select[aria-label="纸张"] option[value="A4"]');
     const paperLetter = page.locator('select[aria-label="纸张"] option[value="Letter"]');
 
     for (const templateId of ALL_TEMPLATE_IDS) {
-      await templateSelect.selectOption(templateId);
+      await openEditorDesign(page, "模板");
+      const card = templateCard(page, templateId);
+      await card.click();
+      await expect(card).toHaveAttribute("aria-pressed", "true");
+      await openEditorDesign(page, "样式");
       await expect(paperA4, `${templateId} 不应禁用 A4`).toBeEnabled();
       await expect(paperLetter, `${templateId} 不应禁用 Letter`).toBeEnabled();
     }
@@ -308,8 +341,8 @@ test.describe("F06 模板体系：切换与选择器", () => {
 
       // 编辑器：选择器显示映射后的正式模板名；存储仍是旧 ID（保守、可撤销）
       await page.goto(`/app/resumes/${id}/edit`);
-      const templateSelect = page.getByRole("combobox", { name: "模板", exact: true });
-      await expect(templateSelect).toHaveValue(officialId);
+      await openEditorDesign(page, "模板");
+      await expect(templateCard(page, officialId)).toHaveAttribute("aria-pressed", "true");
       const row = await readResumeRow(page, id);
       expect(row?.["presentation"] && (row["presentation"] as Record<string, unknown>)["templateId"]).toBe(legacyId);
     }

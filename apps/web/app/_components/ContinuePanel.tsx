@@ -121,7 +121,10 @@ export function ContinuePanel({ initial, reminderCount = 0 }: { initial?: Contin
             <div className="jd-overview-action__body">
               <h3>创建第一份母版简历</h3>
               <p>把真实经历整理成母版，后续可针对岗位创建版本。</p>
-              <div className="jd-entry-actions"><Link href="/app/resumes/new" className="jd-btn jd-btn--primary jd-collection-action">新建母版简历 <WorkIcon name="right" /></Link></div>
+              <div className="jd-entry-actions">
+                <Link href="/app/resumes/new" className="jd-btn jd-btn--primary jd-collection-action">新建母版简历 <WorkIcon name="right" /></Link>
+                <Link href="/app/resumes/import" className="jd-work-button"><WorkIcon name="upload" />导入文件</Link>
+              </div>
             </div>
           </article>
         ) : null}

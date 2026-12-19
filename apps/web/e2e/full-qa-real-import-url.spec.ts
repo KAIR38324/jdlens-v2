@@ -200,7 +200,10 @@ test("T14 real URL fetch creates raw JD; private redirect is 403 and paste fallb
 
 test("T24 deleting the last AI config keeps saved local editing, PDF and backup available without AI calls", async ({ page }) => {
   await prepare(page); await seedProvider(page); const id = await createMasterViaWizard(page, { name: "无 AI 本地能力", summary: "删除配置前的摘要" });
-  await page.goto("/app/settings"); await page.getByRole("listitem").filter({ hasText: "真实导入合成 Provider" }).getByRole("button", { name: "删除", exact: true }).click();
+  await page.goto("/app/settings");
+  const provider = page.getByRole("listitem").filter({ hasText: "真实导入合成 Provider" });
+  await provider.getByRole("button", { name: "配置操作：真实导入合成 Provider" }).click();
+  await provider.getByRole("button", { name: "删除", exact: true }).click();
   const dialog = page.getByRole("dialog"); await expect(dialog).toContainText("删除后 AI 将进入未配置状态"); await dialog.getByRole("button", { name: "确认删除" }).click();
   await expect(page.getByText("未配置 AI", { exact: true })).toBeVisible(); expect(await rows(page, "providerConfigs", "jdlens-secrets-v2")).toEqual([]);
   const aiRequests: string[] = []; page.on("request", (request) => { if (request.url().includes("/api/v2/ai/")) aiRequests.push(request.url()); });
