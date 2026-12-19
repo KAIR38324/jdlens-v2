@@ -1,7 +1,7 @@
 {
   "enabled": true,
   "httpsBase": "https://jdlens-updates-hk-20261019.oss-cn-hongkong.aliyuncs.com/updates/",
-  "channel": "alpha",
+  "channel": "stable",
   "trustedKeys": [
     {
       "id": "jdlens-production-20261020",

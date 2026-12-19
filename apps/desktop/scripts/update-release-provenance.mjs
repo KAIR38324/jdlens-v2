@@ -4,7 +4,7 @@ import { lstat, readFile, readdir, realpath } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { homedir } from 'node:os';
-import { parseConfig, versionParts, object } from '../dist/update-protocol.mjs';
+import { parseConfig, assertUpdateChannel, object } from '../dist/update-protocol.mjs';
 import { verifyFuses } from './verify-fuses.mjs';
 
 export function fail(code) { throw Error(`UPDATE_RELEASE_${code}`); }
@@ -99,7 +99,7 @@ export async function verifyProvenance(root, receipt) {
     if (!config.enabled) fail('DISABLED');
     const p = exact(await jsonFile(fixed), ['format', 'sourceHead', 'sourceClean', 'buildMode', 'productVersion', 'lockSha256', 'updateConfigSha256', 'setup', 'asar', 'runtimeManifestSha256', 'runtimeComponentsSha256', 'updaterComponentsSha256', 'fuses', 'smoke', 'builtAtUtc']);
     const pkg = await jsonFile(join(root, 'package.json'));
-    if (typeof pkg.version !== 'string') fail('VERSION'); versionParts(pkg.version);
+    if (typeof pkg.version !== 'string') fail('VERSION'); assertUpdateChannel(pkg.version, config.channel);
     if (p.format !== 'jdlens-desktop-provenance/v1' || p.sourceClean !== true || p.buildMode !== 'fresh-default' || p.productVersion !== pkg.version || typeof p.sourceHead !== 'string' || !/^[a-f0-9]{40}$/u.test(p.sourceHead)) fail('RECEIPT');
     if (git(root, ['rev-parse', 'HEAD']) !== p.sourceHead || git(root, ['status', '--porcelain', '--untracked-files=all']) !== '') fail('SOURCE');
     exact(p.smoke, ['native']); if (p.smoke.native !== 0) fail('RECEIPT');

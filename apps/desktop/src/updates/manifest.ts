@@ -5,8 +5,12 @@ export type UpdateConfig = Readonly<{ enabled: false }> | EnabledConfig;
 export type Manifest = Readonly<{ format: 'jdlens-update/v1'; appId: 'io.jdlens.desktop'; platform: 'win32'; arch: 'x64'; channel: string; version: string; sequence: number; publishedAt: string; expiresAt: string; artifact: Readonly<{ name: string; bytes: number; sha512: string }> }>;
 export type Candidate = Readonly<{ manifest: Manifest; digest: string; envelope: string; url: string }>;
 export type Watermark = Readonly<{ format: 'jdlens-update-state/v1'; channel: string; sequence: number; manifestSha256: string; version: string; artifactSha512: string }>;
+// Preserve the original alpha watermark and pending files across manual upgrades.
+export function cacheDirectoryName(config: UpdateConfig): string {
+    return !config.enabled || config.channel === 'alpha' ? 'JDLens-update-cache' : `JDLens-update-cache-${config.channel}`;
+}
 export function localUpdateConfig(config: UpdateConfig): string {
-    return `updaterCacheDirName: JDLens-update-cache\n${config.enabled && config.publisherNames.length ? `publisherName: ${JSON.stringify(config.publisherNames)}\n` : ''}`;
+    return `updaterCacheDirName: ${cacheDirectoryName(config)}\n${config.enabled && config.publisherNames.length ? `publisherName: ${JSON.stringify(config.publisherNames)}\n` : ''}`;
 }
 export function reject(code: string): never { throw Error(code); }
 export function object(value: unknown, keys: readonly string[], code: string): Record<string, unknown> {
@@ -34,6 +38,10 @@ export function versionParts(value: string): readonly (string | number)[] {
         return part;
     });
     return [...main, ...suffix];
+}
+export function assertUpdateChannel(version: string, channel: string): void {
+    const prerelease = versionParts(version)[3];
+    if (channel === 'stable' ? prerelease !== undefined : prerelease !== channel) reject('UPDATE_CHANNEL');
 }
 export function compareVersions(a: string, b: string): number {
     const aa = versionParts(a), bb = versionParts(b);
@@ -96,9 +104,7 @@ export function authenticate(bytes: Uint8Array, config: UpdateConfig, currentVer
     let v: Record<string, unknown>;
     try { v = object(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw)), ['format', 'appId', 'platform', 'arch', 'channel', 'version', 'sequence', 'publishedAt', 'expiresAt', 'artifact'], 'UPDATE_MANIFEST'); } catch { return reject('UPDATE_MANIFEST'); }
     if (v.format !== 'jdlens-update/v1' || v.appId !== 'io.jdlens.desktop' || v.platform !== 'win32' || v.arch !== 'x64' || v.channel !== config.channel || typeof v.version !== 'string' || !integer(v.sequence)) reject('UPDATE_MANIFEST');
-    versionParts(v.version);
-    const pre = v.version.split('-').slice(1).join('-');
-    if (config.channel === 'stable' ? !!pre : pre.split('.')[0] !== config.channel) reject('UPDATE_CHANNEL');
+    assertUpdateChannel(v.version, config.channel);
     if (compareVersions(v.version, currentVersion) <= 0) reject('UPDATE_VERSION');
     const published = timestamp(v.publishedAt), expires = timestamp(v.expiresAt);
     if (!Number.isFinite(now) || published > now + 300000 || expires <= now || expires <= published || expires - published > 31 * 86400000) reject('UPDATE_TIME');

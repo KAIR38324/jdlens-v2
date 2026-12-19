@@ -11,7 +11,7 @@ export async function createDesktopUpdates(version: string): Promise<UpdateContr
     const config = parseConfig(JDLENS_UPDATE_CONFIG);
     let cache: UpdateCache | undefined;
     if (config.enabled && process.platform === 'win32' && process.arch === 'x64') {
-        try { cache = new UpdateCache(await defaultCacheRoot(app.getPath('home'), process.env.LOCALAPPDATA), config, version); } catch { /* Updates fail closed; the workbench remains usable. */ }
+        try { cache = new UpdateCache(await defaultCacheRoot(app.getPath('home'), process.env.LOCALAPPDATA, config), config, version); } catch { /* Updates fail closed; the workbench remains usable. */ }
     }
     const render = () => Menu.setApplicationMenu(Menu.buildFromTemplate([
         { label: '文件', submenu: [{ role: 'quit', label: '退出' }] },
