@@ -149,6 +149,8 @@ export function InterviewClient({
   // 上下文（URL 即真相；选择只改 URL，不发网络请求）
   // ------------------------------------------------------------------
 
+  const [answerUnsaved, setAnswerUnsaved] = useState(false);
+  const [mockContextRevision, setMockContextRevision] = useState(0);
   const replaceContext = useCallback(
     (patch: { jd?: string; resume?: string; application?: string; tab?: InterviewTab }) => {
       // Use the latest address so rapid selections compose before React re-renders.
@@ -162,6 +164,13 @@ export function InterviewClient({
     },
     [],
   );
+
+  // Close the active runner immediately on manual changes, before URL state catches up.
+  const selectContext = (patch: { jd?: string; resume?: string; application?: string }) => {
+    if (answerUnsaved) return;
+    if (tab === "mock") setMockContextRevision(value => value + 1);
+    replaceContext(patch);
+  };
 
   const jd = useMemo(() => jds.find((entry) => entry.meta.id === jdId) ?? null, [jds, jdId]);
   const resume = useMemo(
@@ -272,8 +281,8 @@ export function InterviewClient({
           <div className="jd-workflow-fields">
             <label className="block text-sm">
               <span className="mb-1 block font-medium">目标 JD</span>
-              <select className={inputClassName} value={jdId} aria-label="目标 JD（必选）"
-                onChange={event => replaceContext({ jd: event.target.value, application: "" })}>
+              <select className={inputClassName} disabled={answerUnsaved} value={jdId} aria-label="目标 JD（必选）"
+                onChange={event => selectContext({ jd: event.target.value, application: "" })}>
                 <option value="">选择 JD…</option>
                 {jds.map(entry => (
                   <option key={entry.meta.id} value={entry.meta.id}>
@@ -284,8 +293,8 @@ export function InterviewClient({
             </label>
             <label className="block text-sm">
               <span className="mb-1 block font-medium">简历</span>
-              <select className={inputClassName} value={resumeId} aria-label="简历（自我介绍/模拟面试必选）"
-                onChange={event => replaceContext({ resume: event.target.value })}>
+              <select className={inputClassName} disabled={answerUnsaved} value={resumeId} aria-label="简历（自我介绍/模拟面试必选）"
+                onChange={event => selectContext({ resume: event.target.value })}>
                 <option value="">选择简历…</option>
                 {resumes.map(entry => (
                   <option key={entry.meta.id} value={entry.meta.id}>
@@ -296,8 +305,8 @@ export function InterviewClient({
             </label>
             <label className="block text-sm">
               <span className="mb-1 block font-medium">关联投递（可选）</span>
-              <select className={inputClassName} value={applicationId} disabled={!jd}
-                onChange={event => replaceContext({ application: event.target.value })}>
+              <select className={inputClassName} value={applicationId} disabled={!jd || answerUnsaved}
+                onChange={event => selectContext({ application: event.target.value })}>
                 <option value="">不关联</option>
                 {jdApplications.map(entry => (
                   <option key={entry.meta.id} value={entry.meta.id}>
@@ -324,14 +333,18 @@ export function InterviewClient({
 
       <div className="jd-interview-tabs">
         <CollectionTabs label="面试准备" options={INTERVIEW_TABS} active={tab}
-          onChange={nextTab => replaceContext({ tab: nextTab })} panelId={INTERVIEW_PANEL} />
+          onChange={nextTab => { if (!answerUnsaved) replaceContext({ tab: nextTab }); }} panelId={INTERVIEW_PANEL} />
       </div>
 
       <div className="jd-interview-layout">
         <div role="tabpanel" id={INTERVIEW_PANEL} aria-labelledby={`${INTERVIEW_PANEL}-${tab}`}>
           {tab === "questions" ? <QuestionBankPanel {...panelProps} /> : null}
           {tab === "intro" ? <SelfIntroPanel {...panelProps} /> : null}
-          {tab === "mock" ? <MockInterviewPanel {...panelProps} contextJds={jds} contextResumes={resumes} /> : null}
+          {tab === "mock" ? <MockInterviewPanel key={mockContextRevision} {...panelProps} contextResumes={resumes}
+            onAnswerUnsaved={setAnswerUnsaved}
+            onOpenSession={session => replaceContext({
+              jd: session.jdId, resume: session.resumeId, application: session.applicationId ?? "",
+            })} /> : null}
         </div>
         {jd ? (
           <aside className="jd-workflow-card jd-interview-overview" aria-label="准备概况">

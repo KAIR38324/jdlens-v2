@@ -510,7 +510,7 @@ export async function commitQuestionCandidates(
     ...payload,
     // reviewable 全量入库 → 状态机流转 committed；failed 打捞保持 failed（终态不可逆）。
     task:
-      payload.task.status === "reviewable"
+      remaining.length === 0 && payload.task.status === "reviewable"
         ? transitionAiTask(payload.task, "committed", { now: now() })
         : payload.task,
     draft: {
@@ -523,7 +523,7 @@ export async function commitQuestionCandidates(
     entities,
     { id: row.id, kind: row.kind, payload: nextPayload, expiresAt: row.expiresAt },
     row.updatedAt,
-    payload.task.status === "reviewable" ? "committed" : payload.task.status,
+    nextPayload.task.status,
   );
   if (result.status === "exists") {
     throw new Error("候选题目与题库已有条目冲突（疑似重复入库），本次未写入任何内容");

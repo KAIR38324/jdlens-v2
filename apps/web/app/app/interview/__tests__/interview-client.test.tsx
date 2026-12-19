@@ -465,10 +465,17 @@ describe("模拟面试", () => {
     stubs.put("mockInterviewSessions", session);
     const nextInterviewTurn = vi.fn(async (_request: unknown) => null);
     const props = { gateway: makeGateway() as never, client: { nextInterviewTurn } as never, ai: await aiAvailable(), jd: jdA, resume: resumeA, application: null, questions: [], drafts: [], sessions: [session], taskRows: [], reload: async () => undefined, contextJds: [jdA, jdB], contextResumes: [resumeA, resumeB] };
-    const view = render(<ToastProvider><MockInterviewPanel {...props} /></ToastProvider>);
+    const onOpenSession = vi.fn();
+    const view = render(<ToastProvider><MockInterviewPanel {...props} resume={resumeB} onOpenSession={onOpenSession} /></ToastProvider>);
     fireEvent.click(screen.getByRole("button", { name: "开始" }));
+    expect(onOpenSession).toHaveBeenCalledWith(session);
+    expect(screen.queryByRole("button", { name: "开始面试" })).toBeNull();
+    view.rerender(<ToastProvider><MockInterviewPanel {...props} /></ToastProvider>);
     expect(await screen.findByRole("heading", { name: /后端工程师/ })).toBeTruthy();
     view.rerender(<ToastProvider><MockInterviewPanel {...props} jd={jdB} resume={resumeB} /></ToastProvider>);
+    expect(screen.queryByRole("button", { name: "开始面试" })).toBeNull();
+    expect(nextInterviewTurn).not.toHaveBeenCalled();
+    view.rerender(<ToastProvider><MockInterviewPanel {...props} /></ToastProvider>);
     fireEvent.click(screen.getByRole("button", { name: "开始面试" }));
     await waitFor(() => expect(nextInterviewTurn).toHaveBeenCalledOnce());
     const request = nextInterviewTurn.mock.calls[0]![0] as unknown as { input: { jd: { title: string }; resumeFacts: string } };
@@ -483,7 +490,7 @@ describe("模拟面试", () => {
     const client = { nextInterviewTurn: vi.fn() };
     const otherJd = { ...makeJd(), meta: { ...makeJd().meta, id: "jd-2" } };
     render(<ToastProvider><MockSessionRunner {...baseProps()} client={client as never} jd={otherJd} session={session} /></ToastProvider>);
-    expect(await screen.findByText("源实体缺失")).toBeTruthy();
+    expect(await screen.findByText("准备资料与会话不匹配")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "提交回答" })).toBeNull();
     expect(client.nextInterviewTurn).not.toHaveBeenCalled();
   });
@@ -503,6 +510,77 @@ describe("模拟面试", () => {
     view.rerender(<ToastProvider><MockInterviewPanel {...props} jd={other} /></ToastProvider>);
     fireEvent.click(screen.getByRole("button", { name: "返回会话列表" }));
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("heading", { name: "模拟面试" })));
+  });
+
+  it("延迟写入失败时保护回答，重试成功后允许离开并可恢复", async () => {
+    const session = makeSessionWithTurn();
+    stubs.put("mockInterviewSessions", session);
+    navigation.search = "jd=jd-1&resume=resume-1&tab=mock";
+    window.history.replaceState(null, "", "/app/interview?" + navigation.search);
+    const gateway = makeGateway();
+    let rejectWrite!: (reason: Error) => void;
+    const save = vi.spyOn(gateway, "saveTaskStateCAS").mockImplementationOnce(
+      () => new Promise((_, reject) => { rejectWrite = reject; }),
+    );
+    const navigate = vi.fn((event: React.MouseEvent) => event.preventDefault());
+    render(
+      <ToastProvider>
+        <a href="/app/resumes" onClick={navigate}>其他页面</a>
+        <InterviewClient gateway={gateway as never} client={{} as never} checkAiProvider={aiAvailable} />
+      </ToastProvider>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "继续" }));
+    const input = () => screen.getByLabelText("你的回答") as HTMLTextAreaElement;
+    await waitFor(() => expect(input().disabled).toBe(false));
+    fireEvent.change(input(), { target: { value: "不能丢失的回答" } });
+    await waitFor(() => expect(save).toHaveBeenCalledOnce());
+    const checkGuards = () => {
+      fireEvent.click(screen.getByRole("button", { name: "返回会话列表" }));
+      fireEvent.click(screen.getByRole("tab", { name: "题库" }));
+      fireEvent.change(screen.getByLabelText(/简历（自我介绍/), { target: { value: "" } });
+      fireEvent.click(screen.getByRole("link", { name: "其他页面" }));
+      expect(navigate).not.toHaveBeenCalled();
+      expect(window.location.search).toBe("?" + navigation.search);
+      expect(input().value).toBe("不能丢失的回答");
+      expect(window.dispatchEvent(new Event("beforeunload", { cancelable: true }))).toBe(false);
+    };
+    checkGuards();
+    rejectWrite(new Error("quota"));
+    const retry = await screen.findByRole("button", { name: "重试保存" });
+    checkGuards();
+    fireEvent.click(retry);
+    await screen.findByText("草稿已保存到本地");
+    expect(window.dispatchEvent(new Event("beforeunload", { cancelable: true }))).toBe(true);
+    fireEvent.click(screen.getByRole("link", { name: "其他页面" }));
+    expect(navigate).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: "返回会话列表" }));
+    fireEvent.click(await screen.findByRole("button", { name: "继续" }));
+    await waitFor(() => expect(input().value).toBe("不能丢失的回答"));
+  });
+
+  it.each(["提交回答", "跳过本题"])("本地回答按会话隔离、重开恢复，并在%s后清理", async (action) => {
+    const session = makeSessionWithTurn();
+    const other = { ...session, meta: { ...session.meta, id: "session-2" } };
+    stubs.put("mockInterviewSessions", session);
+    stubs.put("mockInterviewSessions", other);
+    const props = { ...baseProps(), ai: await aiAvailable(), client: { nextInterviewTurn: vi.fn(async () => null) } as never };
+    const open = (entry: MockInterviewSession) =>
+      render(<ToastProvider><MockSessionRunner {...props} session={entry} /></ToastProvider>);
+    const input = () => screen.getByLabelText("你的回答") as HTMLTextAreaElement;
+    const view = open(session);
+    await waitFor(() => expect(input().disabled).toBe(false));
+    fireEvent.change(input(), { target: { value: "第一版" } });
+    fireEvent.change(input(), { target: { value: "仅第一场的回答" } });
+    view.unmount();
+    const another = open(other);
+    await waitFor(() => expect(input().disabled).toBe(false));
+    expect(input().value).toBe("");
+    another.unmount();
+    open(session);
+    await waitFor(() => expect(input().value).toBe("仅第一场的回答"));
+    fireEvent.click(screen.getByRole("button", { name: action }));
+    await waitFor(() => expect([...stubs.tasks.values()].some(row => row.payload.answer)).toBe(false));
+    expect(screen.queryByLabelText("你的回答")).toBeNull();
   });
 
   it("刷新恢复：进行中的会话从 IndexedDB 重读并停在前一轮", async () => {

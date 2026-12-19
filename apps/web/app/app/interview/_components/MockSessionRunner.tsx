@@ -12,6 +12,7 @@
  * - 报告守卫：hiringProbabilityIncluded !== false 时拒绝渲染报告，
  *   展示错误提示（契约漂移防线；本应用绝不展示通过率预测）。
  */
+import { deleteAnswerDraft, useAnswerDraft } from "./useAnswerDraft";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   InterviewNextTurnResult,
@@ -60,6 +61,7 @@ export function MockSessionRunner({
   session: initialSession,
   jd,
   resume,
+  onAnswerUnsaved,
   onClose,
   onChanged,
 }: {
@@ -69,12 +71,19 @@ export function MockSessionRunner({
   session: MockInterviewSession;
   jd: JD | null;
   resume: Resume | null;
+  onAnswerUnsaved?: (unsaved: boolean) => void;
   onClose: () => void;
   onChanged: () => Promise<void>;
 }) {
   const toast = useToast();
   const [session, setSession] = useState<MockInterviewSession>(initialSession);
-  const [answer, setAnswer] = useState("");
+  const draft = useAnswerDraft(gateway, session);
+  const { answer } = draft;
+  useEffect(() => {
+    if (!draft.unsaved || !onAnswerUnsaved) return;
+    onAnswerUnsaved(true);
+    return () => onAnswerUnsaved(false);
+  }, [draft.unsaved, onAnswerUnsaved]);
   const [clarifyOpen, setClarifyOpen] = useState(false);
   const [clarifyText, setClarifyText] = useState("");
   const [progress, setProgress] = useState<InterviewRunProgress | null>(null);
@@ -106,7 +115,7 @@ export function MockSessionRunner({
 
   const openTurn = openTurnOf(session);
   const answeredCount = session.turns.filter((turn) => turn.answer !== null).length;
-  const running = progress !== null && (progress.phase === "streaming" || progress.phase === "partial");
+  const running = progress !== null;
 
   /** CAS 落库；冲突 -> 只读 + toast（绝不静默覆盖他人修改）。 */
   const persistSession = useCallback(
@@ -122,11 +131,16 @@ export function MockSessionRunner({
       }
       if (result.status === "ok") {
         setSession(result.entity as unknown as MockInterviewSession);
+        if (next.status === "completed" || openTurnOf(next)?.turnId !== openTurnOf(session)?.turnId) {
+          await deleteAnswerDraft(gateway, session).catch(() => {
+            toast({ message: "进度已保存，但本地回答草稿清理失败", tone: "danger" });
+          });
+        }
       }
       await onChanged();
       return result.status === "ok";
     },
-    [gateway, session.meta.revision, toast, onChanged],
+    [gateway, session, toast, onChanged],
   );
 
   const runTurn = useCallback(
@@ -153,7 +167,6 @@ export function MockSessionRunner({
         onUpdate: (next) => setProgress(next),
       });
       abortRef.current = null;
-      setProgress(null);
       if (outcome.result) {
         setLastResult(outcome.result);
         let nextSession = outcome.session;
@@ -168,7 +181,6 @@ export function MockSessionRunner({
         if (nextSession) {
           const ok = await persistSession(nextSession);
           if (ok) {
-            setAnswer("");
             setClarifyOpen(false);
             setClarifyText("");
           }
@@ -177,6 +189,7 @@ export function MockSessionRunner({
         // AI 失败但作答/跳过已纯计算应用：把进度落库，AI 错误单独提示。
         await persistSession(outcome.session);
       }
+      setProgress(null);
       if (outcome.progress.phase === "error") {
         toast({ message: outcome.progress.error?.message ?? "下一轮提问失败", tone: "danger" });
       }
@@ -202,8 +215,6 @@ export function MockSessionRunner({
       onUpdate: (next) => setProgress(next),
     });
     abortRef.current = null;
-    setProgress(null);
-    setReporting(false);
     if (outcome.report) {
       const nextSession: MockInterviewSession = {
         ...session,
@@ -216,6 +227,8 @@ export function MockSessionRunner({
       };
       await persistSession(nextSession);
     }
+    setProgress(null);
+    setReporting(false);
     if (outcome.progress.phase === "error") {
       toast({ message: outcome.progress.error?.message ?? "报告生成失败", tone: "danger" });
     }
@@ -259,12 +272,12 @@ export function MockSessionRunner({
     return (
       <div className="rounded-[var(--radius)] border border-hairline bg-surface p-6">
         <div className="jd-alert" data-tone="danger" role="alert">
-          <span className="jd-alert__label">源实体缺失</span>
+          <span className="jd-alert__label">准备资料与会话不匹配</span>
           <p className="mt-1 text-sm">
-            该会话引用的{!jd || jd.meta.id !== session.jdId ? "JD" : "简历"}不可用，会话无法继续。历史记录仍保留在本地。
+            该会话引用的{!jd || jd.meta.id !== session.jdId ? "JD" : "简历"}未选中或已删除，请返回会话列表重新打开。历史记录仍保留在本地。
           </p>
         </div>
-        <button type="button" className="jd-btn jd-btn--secondary mt-4" onClick={onClose}>
+        <button type="button" className="jd-btn jd-btn--secondary mt-4" disabled={draft.unsaved} onClick={onClose}>
           返回会话列表
         </button>
       </div>
@@ -284,13 +297,13 @@ export function MockSessionRunner({
             {session.interviewType}面试 · {jd.title} @ {jd.company}
           </h2>
           <p className="mt-1 text-xs text-ink-soft">
-            已作答 {answeredCount}/{session.plannedQuestionCount} 题 · 共 {session.turns.length} 轮
+            简历：{resume.name} · 已作答 {answeredCount}/{session.plannedQuestionCount} 题 · 共 {session.turns.length} 轮
             {isPartialReport(session) && session.status !== "completed"
               ? " · 未达计划题量（结束将生成部分报告）"
               : ""}
           </p>
         </div>
-        <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onClose}>
+        <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" disabled={draft.unsaved} onClick={onClose}>
           返回会话列表
         </button>
       </div>
@@ -374,9 +387,24 @@ export function MockSessionRunner({
                 rows={4}
                 placeholder="亲自输入你的回答；也可以跳过或请求澄清。"
                 value={answer}
-                disabled={running}
-                onChange={(event) => setAnswer(event.target.value)}
+                disabled={running || reporting || draft.disabled}
+                onChange={(event) => draft.change(event.target.value)}
               />
+              {draft.failed ? (
+                <div role="alert" className="jd-alert" data-tone="danger">
+                  <p>草稿未保存。请重试，或复制回答后放弃本次修改。</p>
+                  <button type="button" className="jd-btn jd-btn--secondary" disabled={running}
+                    onClick={() => draft.change(answer)}>重试保存</button>
+                  <button type="button" className="jd-btn jd-btn--secondary" disabled={running}
+                    onClick={() => {
+                      if (window.confirm("放弃未保存的回答修改并返回会话列表？")) onClose();
+                    }}>放弃修改并返回</button>
+                </div>
+              ) : (
+                <p role="status" className="text-xs text-ink-soft">
+                  {draft.status}{draft.unsaved ? "请等待保存完成后再离开。" : ""}
+                </p>
+              )}
               {clarifyOpen ? (
                 <input
                   aria-label="澄清说明（可选）"

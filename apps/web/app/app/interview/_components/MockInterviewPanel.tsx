@@ -7,7 +7,7 @@
  * 全部会话（不限当前上下文），文案中显式说明（F11-AC07）。
  */
 import { useMemo, useRef, useState } from "react";
-import type { JD, MockInterviewSession, Resume } from "@jdlens/contract-client/generated";
+import type { MockInterviewSession, Resume } from "@jdlens/contract-client/generated";
 import type { TaskStateRow } from "@jdlens/local-data";
 import { createMockInterviewSession, isSessionResumable } from "@jdlens/domain";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
@@ -17,6 +17,7 @@ import { useToast } from "../../_components/Toast";
 import { WorkIcon } from "../../_components/WorkIcon";
 import { WorkMenu } from "../../_components/WorkMenu";
 import { ResumableTaskBanner, type InterviewPanelProps } from "./InterviewClient";
+import { deleteAnswerDraft } from "./useAnswerDraft";
 import { MockSessionRunner } from "./MockSessionRunner";
 import { taskPayloadFromRow } from "../_lib/interview-run";
 
@@ -40,9 +41,14 @@ export function MockInterviewPanel({
   sessions,
   taskRows,
   reload,
-  contextJds,
+  onAnswerUnsaved,
+  onOpenSession,
   contextResumes,
-}: InterviewPanelProps & { contextJds: JD[]; contextResumes: Resume[] }) {
+}: InterviewPanelProps & {
+  onAnswerUnsaved?: (unsaved: boolean) => void;
+  onOpenSession?: (session: MockInterviewSession) => void;
+  contextResumes: Resume[];
+}) {
   const toast = useToast();
   const returnFocusRef = useRef<string | null>(null);
   const listHeadingRef = useRef<HTMLHeadingElement | null>(null);
@@ -74,6 +80,12 @@ export function MockInterviewPanel({
     () => sessions.find((session) => session.meta.id === activeSessionId) ?? null,
     [sessions, activeSessionId],
   );
+
+  const openSession = (session: MockInterviewSession, trigger: string) => {
+    returnFocusRef.current = trigger;
+    onOpenSession?.(session);
+    setActiveSessionId(session.meta.id);
+  };
 
   const createSession = async () => {
     if (!jd || !resume) return;
@@ -109,6 +121,7 @@ export function MockInterviewPanel({
     if (!deleteTarget) return;
     setBusy(true);
     try {
+      await deleteAnswerDraft(gateway, deleteTarget);
       await gateway.remove("mockInterviewSessions", deleteTarget.meta.id);
       toast({ message: "已删除面试会话", tone: "success" });
       if (activeSessionId === deleteTarget.meta.id) setActiveSessionId(null);
@@ -128,7 +141,12 @@ export function MockInterviewPanel({
     setBusy(true);
     let ok = 0;
     for (const session of sessions) {
-      if (await gateway.remove("mockInterviewSessions", session.meta.id)) ok += 1;
+      try {
+        await deleteAnswerDraft(gateway, session);
+        if (await gateway.remove("mockInterviewSessions", session.meta.id)) ok += 1;
+      } catch {
+        // Keep counting successful deletions and report partial failure below.
+      }
     }
     setBusy(false);
     setConfirmClearAll(false);
@@ -154,8 +172,10 @@ export function MockInterviewPanel({
         client={client}
         ai={ai}
         session={activeSession}
-        jd={contextJds.find((source) => source.meta.id === activeSession.jdId) ?? null}
-        resume={contextResumes.find((source) => source.meta.id === activeSession.resumeId) ?? null}
+        onAnswerUnsaved={onAnswerUnsaved}
+        key={activeSession.meta.id}
+        jd={jd}
+        resume={resume}
         onClose={() => {
           setActiveSessionId(null);
           requestAnimationFrame(() => {
@@ -243,7 +263,7 @@ export function MockInterviewPanel({
                       type="button"
                       className="truncate font-medium hover:underline"
                       id={`interview-session-${session.meta.id}-title`}
-                      onClick={(event) => { returnFocusRef.current = event.currentTarget.id; setActiveSessionId(session.meta.id); }}
+                      onClick={event => openSession(session, event.currentTarget.id)}
                     >
                       {session.interviewType}面试 · 计划 {session.plannedQuestionCount} 题
                     </button>
@@ -255,7 +275,7 @@ export function MockInterviewPanel({
                     ) : null}
                   </div>
                   <p className="mt-1 text-xs text-ink-soft">
-                    已进行 {session.turns.length} 轮 · 更新于{" "}
+                    简历：{contextResumes.find(source => source.meta.id === session.resumeId)?.name ?? "已删除"} · 已进行 {session.turns.length} 轮 · 更新于{" "}
                     {new Date(session.meta.updatedAt).toLocaleString("zh-CN")}
                     {session.providerId ? ` · ${session.providerId}/${session.model ?? ""}` : ""}
                   </p>
@@ -265,7 +285,7 @@ export function MockInterviewPanel({
                     type="button"
                     className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
                     id={`interview-session-${session.meta.id}-action`}
-                    onClick={(event) => { returnFocusRef.current = event.currentTarget.id; setActiveSessionId(session.meta.id); }}
+                    onClick={event => openSession(session, event.currentTarget.id)}
                   >
                     {isSessionResumable(session)
                       ? session.status === "draft"
