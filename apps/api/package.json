@@ -29,7 +29,7 @@
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "5.4.149",
     "saxes": "6.0.0",
-    "undici": "6.28.1",
+    "undici": "6.29.1",
     "yauzl": "3.2.1"
   },
   "devDependencies": {
