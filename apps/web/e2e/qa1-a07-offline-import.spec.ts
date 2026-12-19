@@ -1,7 +1,14 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { MOCK_SCENARIO_KEY, seedAiProvider } from "./helpers";
 
 const PDF = { name: "offline-synthetic.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\nsynthetic fixture-only content\n%%EOF") };
+
+async function checkParsedSource(page: Page) {
+  await page.locator("summary").getByText("查看原文", { exact: true }).click();
+  const source = page.getByRole("region", { name: "解析原文" });
+  await expect(source).toBeVisible();
+  await expect(source).toContainText("林示例 后端工程师 TypeScript");
+}
 
 test("QA1-A07 selected file survives offline gating; reconnect requires explicit parse", async ({ page, context }) => {
   await page.addInitScript((key) => localStorage.setItem(key, "api-03-success"), MOCK_SCENARIO_KEY);
@@ -20,7 +27,7 @@ test("QA1-A07 selected file survives offline gating; reconnect requires explicit
   await expect(start).toBeEnabled();
   expect(parseRequests).toEqual([]);
   await start.click();
-  await expect(page.getByRole("region", { name: "解析原文" })).toContainText("林示例 后端工程师 TypeScript");
+  await checkParsedSource(page);
   expect(parseRequests).toHaveLength(1);
 });
 
@@ -38,8 +45,7 @@ test("QA1-A07 offline AI retry stays disabled while manual review keeps edits; r
   expect(structureRequests).toHaveLength(1);
   await context.setOffline(true); await expect(retry).toBeDisabled();
   await page.getByRole("button", { name: "进入人工归类（保留原文）" }).click();
-  const source = page.getByRole("region", { name: "解析原文" });
-  await expect(source).toContainText("林示例 后端工程师 TypeScript");
+  await checkParsedSource(page);
   const name = page.getByLabel(/姓名/);
   await name.fill("离线合成姓名");
   await expect(page.getByText("进度已保存", { exact: true })).toBeVisible();
