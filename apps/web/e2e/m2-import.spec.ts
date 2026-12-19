@@ -71,7 +71,10 @@ test.describe("F03 文件导入", () => {
       ([key]) => window.localStorage.setItem(key as string, "api-03-success"),
       [MOCK_SCENARIO_KEY],
     );
-    await page.goto("/app/resumes/import");
+    await page.goto("/app");
+    await expect(page.getByRole("link", { name: "新建母版简历" })).toBeVisible();
+    await page.getByRole("link", { name: "导入文件", exact: true }).click();
+    await page.waitForURL("**/app/resumes/import");
     await seedAiProvider(page);
     await page.reload();
 
@@ -90,8 +93,13 @@ test.describe("F03 文件导入", () => {
     await expect(page.getByLabel("解析原文", { exact: true })).toHaveCount(0);
     await page.getByText("查看原文", { exact: true }).click();
     await expect(page.getByText("林示例 后端工程师 TypeScript")).toBeVisible();
-    await page.getByText("查看原文", { exact: true }).click();
     const template = page.getByRole("region", { name: "母版内容" });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(source).toBeInViewport();
+    const sourceBox = (await source.boundingBox())!;
+    expect(sourceBox.x + sourceBox.width).toBeLessThan((await template.boundingBox())!.x);
+    await page.getByText("查看原文", { exact: true }).click();
+    await expect(source).not.toHaveAttribute("open", "");
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 900 });
       const layout = await template.evaluate(element => ({ width: element.getBoundingClientRect().width, parentWidth: element.parentElement!.getBoundingClientRect().width, overflow: document.documentElement.scrollWidth > window.innerWidth + 1 }));

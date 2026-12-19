@@ -173,13 +173,13 @@
 .jd-resume-entry__navigation span { color: var(--ink-soft); font-size: 12px; }
 .jd-resume-entry__content { margin-block-start: 16px; }
 .jd-resume-entry__stages { margin-block-start: 12px; }
-.jd-import-review__columns { display: grid; gap: 16px; align-items: start; margin-block-start: 16px; }
+.jd-import-review__columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; margin-block-start: 16px; }
 .jd-assembly__selection { margin-block: 8px; color: var(--ink-soft); font-size: 13px; }
 .jd-assembly__fields { margin-block-start: 16px; }
 .jd-wizard-preview__toggle { display: none; }
 @media (min-width: 1024px) {
-  .jd-import-review__columns { grid-template-columns: minmax(230px, .8fr) minmax(0, 1.2fr); }
-  .jd-import-review__columns > details { position: sticky; top: 16px; }
+  .jd-import-review__columns:has(> details[open]) { grid-template-columns: minmax(230px, .8fr) minmax(0, 1.2fr); }
+  .jd-import-review__columns > details[open] { position: sticky; top: 16px; }
 }
 @media (max-width: 767px) {
   .jd-wizard-preview__toggle { display: inline-flex; }
