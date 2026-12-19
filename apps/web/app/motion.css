@@ -1,0 +1,210 @@
+/* Interaction timing belongs to the UI. It never delays reads or navigation. */
+:root {
+  --jd-time-press: 80ms;
+  --jd-time-fast: 140ms;
+  --jd-time-control: 180ms;
+  --jd-time-content: 220ms;
+  --jd-time-travel: 260ms;
+  --jd-ease-out: cubic-bezier(.2, .78, .18, 1);
+  --jd-ease-travel: cubic-bezier(.21, .86, .24, 1);
+  --jd-ease-release: cubic-bezier(.2, .94, .32, 1.09);
+}
+
+/* The marker, never the touch target, moves between selections. Keep hidden
+   markers laid out so a quick reversal can sample the previous live position. */
+.jd-app-sidebar .jd-nav-link,
+.jd-collection-segment { isolation: isolate; }
+.jd-selection-mark {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  visibility: hidden;
+  transform-origin: 0 0;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+:is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"]) > .jd-selection-mark {
+  visibility: visible;
+}
+.jd-app-mobile-menu .jd-selection-mark { display: none; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Entry points. Only a small number of landmarks move. The shared surface,
+     document paper, data rows and scroll containers keep stable coordinates. */
+  .homepage .home-hero-copy > :is(.jd-eyebrow, h1, .home-lead, .home-actions),
+  .homepage .home-showcase {
+    animation: jd-reveal 380ms var(--jd-ease-out) backwards;
+    --jd-offset: 10px;
+  }
+  .homepage .home-hero-copy > h1 { animation-delay: 32ms; }
+  .homepage .home-hero-copy > .home-lead { animation-delay: 64ms; }
+  .homepage .home-hero-copy > .home-actions { animation-delay: 90ms; }
+  .homepage .home-showcase { animation-delay: 60ms; animation-duration: 460ms; --jd-offset: 14px; }
+  .jd-collection:not(.jd-page-loading) > .jd-collection-header h1,
+  .jd-jd-entry > .jd-jd-entry__title,
+  main#main.mx-auto > :is(h1, .jd-eyebrow),
+  .jd-route-surface > .mx-auto > h1,
+  .jd-route-surface > .mx-auto > header h1,
+  .jd-route-surface > article > h1,
+  .resume-preview-header h1 {
+    animation: jd-reveal var(--jd-time-content) var(--jd-ease-out) backwards;
+  }
+  /* A title can fade on its own. Controls retain full contrast as they settle. */
+  .home-hero-copy > h1, .jd-collection-header h1, .resume-preview-header h1,
+  .jd-dialog-panel > h2, .jd-jd-entry__title, main#main.mx-auto > h1 {
+    --jd-title-opacity: .73;
+  }
+  .jd-collection:not(.jd-page-loading) > .jd-collection-header :is(.jd-collection-header__detail, .jd-collection-header__actions),
+  .jd-collection > :is(.jd-collection-toolbar, .jd-asset-filters, .jd-collection-tabrow, .jd-interview-tabs),
+  .jd-overview-layout > section,
+  .jd-overview-links,
+  .jd-backup > .grid > section > h2,
+  .jd-help > .max-w-3xl > section > h2,
+  .jd-collection-empty,
+  .jd-resume-entry__content > :first-child {
+    animation: jd-reveal var(--jd-time-content) var(--jd-ease-out) 28ms backwards;
+    --jd-offset: 4px;
+  }
+  .jd-overview-layout > section:nth-child(2),
+  .jd-backup > .grid > section:nth-child(2) > h2 { animation-delay: 48ms; }
+  .jd-overview-links { animation-delay: 64ms; }
+  .jd-resume-entry__content[data-direction] > :first-child {
+    --jd-offset: 0px;
+    --jd-offset-x: 10px;
+    animation-delay: 0ms;
+  }
+  .jd-resume-entry__content[data-direction="back"] > :first-child { --jd-offset-x: -10px; }
+  .jd-collection > .jd-collection-segments,
+  .jd-jd-entry > section[aria-label],
+  .jd-interview-context, .jd-workflow-card,
+  .jd-entry-panel,
+  .jd-assembly__fields,
+  .rs2-shell:not(.jd-page-loading) .rs2-toolbar__identity {
+    animation: jd-appear var(--jd-time-content) var(--jd-ease-out) 32ms backwards;
+  }
+
+  /* Response to direct input. No transition: all, no animated dimensions. */
+  :is(.jd-btn, .jd-work-button, .jd-collection-action),
+  .jd-app-shell :is(.jd-work-button, .jd-collection-segment, .jd-collection-action, .jd-nav-link),
+  .jd-resume-entry nav button,
+  .jd-work-menu__panel :is(a, button),
+  .rs2-toolbar button, .rs2-preview-toolbar button, .rs2-design-tabs button {
+    transition-property: color, background-color, border-color, box-shadow, scale;
+    transition-duration: var(--jd-time-fast), var(--jd-time-fast), var(--jd-time-fast), var(--jd-time-fast), var(--jd-time-control);
+    transition-timing-function: var(--jd-ease-out), var(--jd-ease-out), var(--jd-ease-out), var(--jd-ease-out), var(--jd-ease-release);
+  }
+  :is(.jd-btn, .jd-work-button, .jd-collection-action):not(:disabled, [aria-disabled="true"]):active,
+  .rs2-preview-toolbar button:enabled:active,
+  .jd-work-menu__panel :is(a, button:enabled):active {
+    scale: .965;
+    transition-duration: var(--jd-time-press);
+  }
+  .jd-work-button.jd-work-icon-button:enabled:active { scale: .92; }
+  .jd-app-sidebar .jd-nav-link[aria-current="page"] .jd-work-icon {
+    animation: jd-select var(--jd-time-travel) var(--jd-ease-release);
+  }
+  .jd-app-main :is(input, select, textarea):not([type="range"], [type="checkbox"], [type="radio"]) {
+    transition: border-color var(--jd-time-fast) var(--jd-ease-out), background-color var(--jd-time-fast) var(--jd-ease-out);
+  }
+  .jd-asset-card, .rs2-template-card {
+    transition: border-color var(--jd-time-fast) var(--jd-ease-out), box-shadow var(--jd-time-control) var(--jd-ease-out);
+  }
+  .jd-resume-entry nav [aria-current="step"] {
+    animation: jd-select var(--jd-time-control) var(--jd-ease-release);
+  }
+
+  /* Menus expand away from their actual trigger. A closed menu is inert
+     immediately, including during the optional discrete display transition. */
+  .jd-app-shell .jd-work-menu__panel {
+    --jd-popup-offset: -5px;
+    transform-origin: top right;
+    transition: opacity var(--jd-time-fast) var(--jd-ease-out),
+      transform var(--jd-time-control) var(--jd-ease-out), display var(--jd-time-control) allow-discrete;
+  }
+  .jd-app-shell .jd-work-menu__panel[data-placement="above"] {
+    transform-origin: bottom right;
+    --jd-popup-offset: 5px;
+  }
+  .jd-collection-menu--start .jd-work-menu__panel { transform-origin: top left; }
+  .jd-collection-menu--start .jd-work-menu__panel[data-placement="above"] { transform-origin: bottom left; }
+  @media (min-width: 768px) {
+    .rs2-document-menu .jd-work-menu__panel { transform-origin: top left; }
+    .rs2-document-menu .jd-work-menu__panel[data-placement="above"] { transform-origin: bottom left; }
+  }
+  .jd-app-shell .jd-work-menu__panel[hidden] {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(var(--jd-popup-offset)) scale(.974);
+    transition-duration: 100ms;
+  }
+  @starting-style {
+    .jd-app-shell .jd-work-menu__panel:not([hidden]) {
+      opacity: 0;
+      transform: translateY(var(--jd-popup-offset)) scale(.965);
+    }
+  }
+  .jd-dialog-overlay, .rs2-drawer-scrim { animation: jd-veil var(--jd-time-fast) ease-out backwards; }
+  /* Keep confirmation targets fixed from the first frame, even on fast repeat exports. */
+  .jd-dialog-panel { animation: jd-dialog var(--jd-time-control) var(--jd-ease-out) backwards; }
+  .jd-dialog-panel > h2 {
+    animation: jd-reveal var(--jd-time-content) var(--jd-ease-out) backwards;
+    --jd-offset: 5px;
+  }
+  .jd-application-drawer { animation: jd-drawer var(--jd-time-travel) var(--jd-ease-travel) backwards; }
+  .rs2-style-inspector, .rs2-proof-desk, .rs2-paper-picker__panel {
+    animation: jd-appear var(--jd-time-control) var(--jd-ease-out) backwards;
+  }
+  .jd-toast {
+    animation: jd-reveal var(--jd-time-travel) var(--jd-ease-release) backwards;
+    --jd-offset: 10px;
+  }
+  .jd-app-main details[open] > :not(summary), .homepage details[open] > :not(summary) {
+    animation: jd-reveal var(--jd-time-control) var(--jd-ease-out) backwards;
+    --jd-offset: -4px;
+  }
+
+  /* Indeterminate states convey activity without inventing a percentage. */
+  .jd-nav-hint[data-pending="true"] { animation: jd-wait 880ms ease-in-out 120ms infinite; }
+  .jd-page-loading .jd-skeleton {
+    position: relative;
+    overflow: hidden;
+    animation: none;
+  }
+  .jd-page-loading .jd-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 22%, rgb(255 255 255 / .55) 50%, transparent 78%);
+    animation: jd-scan 1550ms ease-in-out 120ms infinite backwards;
+  }
+  .jd-btn[data-loading="true"]::before { animation: jd-busy 1150ms ease-in-out infinite; }
+  .rs2-save-state--saving::before { animation: jd-wait 850ms ease-in-out infinite; }
+  .rs2-save-state--saved::before { animation: jd-saved var(--jd-time-travel) var(--jd-ease-out) backwards; }
+}
+@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .jd-app-shell .jd-asset-card:hover,
+  .rs2-shell .rs2-template-card:not([aria-pressed="true"]):hover {
+    box-shadow: 0 3px 12px rgb(47 37 26 / .08);
+  }
+  .home-actions .jd-btn > span { transition: translate var(--jd-time-control) var(--jd-ease-out); }
+  .home-actions .jd-btn:hover > span { translate: 3px 0; }
+}
+@keyframes jd-reveal {
+  from { opacity: var(--jd-title-opacity, 1); translate: var(--jd-offset-x, 0px) var(--jd-offset, 7px); }
+}
+@keyframes jd-appear { from { translate: 0 4px; } }
+@keyframes jd-veil { from { background-color: transparent; } }
+@keyframes jd-select { from { scale: .9; } }
+@keyframes jd-saved { from { scale: .75; } 52% { scale: 1.32; } }
+@keyframes jd-dialog { from { opacity: .96; } }
+@keyframes jd-drawer { from { opacity: .96; translate: 24px 0; } }
+@keyframes jd-wait {
+  0%, 100% { opacity: .3; scale: .72; }
+  50% { opacity: .95; scale: 1; }
+}
+@keyframes jd-scan { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes jd-busy {
+  0%, 100% { transform: translateX(-32%) scaleX(.3); opacity: .4; }
+  50% { transform: translateX(32%) scaleX(.3); opacity: .9; }
+}

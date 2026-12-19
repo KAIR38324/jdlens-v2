@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { WorkIcon, type WorkIconName } from "./WorkIcon";
+import { SelectionMark } from "./SelectionMark";
 
 export function CollectionHeader({ title, detail, children }: {
   title: string;
@@ -76,6 +77,7 @@ export function CollectionTabs<Value extends string>({ label, options, active, o
             onChange(options[target]!.value);
             event.currentTarget.parentElement?.querySelectorAll("button").item(target)?.focus();
           }}>
+          <SelectionMark active={option.value === active} panelId={panelId} />
           <WorkIcon name={option.icon} />
           {option.label}
         </button>

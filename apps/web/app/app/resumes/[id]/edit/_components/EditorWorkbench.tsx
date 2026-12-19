@@ -12,6 +12,7 @@ import { isPaperLayoutReady, type DensityMode, type PaperLayoutInfo } from "../.
 import { ZoomedSheets } from "../../../../_components/ZoomedSheets";
 import { PdfExportDialog } from "../../../../_components/PdfExportDialog";
 import { WorkIcon } from "../../../../_components/WorkIcon";
+import { SelectionMark } from "../../../../_components/SelectionMark";
 import { claimLibraryEdit, returnToLibrary, type ResumeLibraryView } from "../../../_lib/library-view";
 import { WorkMenu } from "../../../../_components/WorkMenu";
 import { BasicsEditor } from "./BasicsEditor";
@@ -185,6 +186,8 @@ export function EditorWorkbench({
   const [inspectorTab, setInspectorTab] = useState<"templates" | "style">("templates");
   const [candidate, setCandidate] = useState<ResumePresentation | null>(null);
   const [focusPreview, setFocusPreview] = useState(false);
+  const editing = !dock && activePanel === "edit" && !focusPreview;
+  const previewing = !dock && (focusPreview || activePanel === "preview");
   const presentation = useMemo(() => candidate ? { ...draft.presentation, templateId: candidate.templateId, paper: candidate.paper, appearance: candidate.appearance } : draft.presentation, [candidate, draft.presentation]);
   const trying = candidate !== null && JSON.stringify(presentation) !== JSON.stringify(draft.presentation);
   const densityMode: DensityMode = normalizeAppearance(presentation.appearance).density;
@@ -739,9 +742,11 @@ export function EditorWorkbench({
           </WorkMenu>
         </div>
         <nav className="rs2-toolbar__views" aria-label="简历工作区视图">
-          <button type="button" className="jd-work-button" aria-pressed={!dock && activePanel === "edit" && !focusPreview}
-            onClick={() => { if (dock) closeDock(); setFocusPreview(false); setActivePanel("edit"); }}><WorkIcon name="edit" /><span>编辑</span></button>
-          <button type="button" className="jd-work-button" aria-pressed={!dock && (focusPreview || activePanel === "preview")}
+          <button type="button" className="jd-work-button" aria-pressed={editing}
+            onClick={() => { if (dock) closeDock(); setFocusPreview(false); setActivePanel("edit"); }}>
+            <SelectionMark active={editing} /><WorkIcon name="edit" /><span>编辑</span>
+          </button>
+          <button type="button" className="jd-work-button" aria-pressed={previewing}
             onClick={() => {
               if (inspectorOpen && window.matchMedia("(max-width: 767px)").matches) {
                 setDesignZoom("fit");
@@ -751,10 +756,14 @@ export function EditorWorkbench({
               if (dock) closeDock();
               setFocusPreview(true);
               setActivePanel("preview");
-            }}><WorkIcon name="paper" /><span>预览</span></button>
-          <button type="button" className="jd-work-button" aria-pressed={inspectorOpen} onClick={() => openInspector(inspectorTab)}><WorkIcon name="layout" /><span>排版</span></button>
+            }}>
+            <SelectionMark active={previewing} /><WorkIcon name="paper" /><span>预览</span>
+          </button>
+          <button type="button" className="jd-work-button" aria-pressed={inspectorOpen} onClick={() => openInspector(inspectorTab)}>
+            <SelectionMark active={inspectorOpen} /><WorkIcon name="layout" /><span>排版</span>
+          </button>
           <button ref={proofButtonRef} type="button" className="jd-work-button" aria-pressed={proofOpen} aria-expanded={proofOpen} aria-label="打开导出校样" onClick={() => openDock("proof")}>
-            <WorkIcon name="proof" /><span>校样</span>{issueSummary.blocking && !sourceChanged ? <span className="rs2-toolbar__issue-count">{issueSummary.blocking}</span> : null}
+            <SelectionMark active={proofOpen} /><WorkIcon name="proof" /><span>校样</span>{issueSummary.blocking && !sourceChanged ? <span className="rs2-toolbar__issue-count">{issueSummary.blocking}</span> : null}
           </button>
         </nav>
         <div className="rs2-toolbar__actions">

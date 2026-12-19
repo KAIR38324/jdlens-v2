@@ -894,7 +894,10 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
           <WorkIcon name="bell" />提醒
           {reminders.length > 0 ? <span className="jd-application-reminder-count">{reminders.length}</span> : null}
         </button>
-        <button type="button" ref={createTrigger} className="jd-btn jd-btn--primary jd-collection-action" onClick={() => setCreateOpen(true)}>
+        <button type="button" ref={createTrigger} className="jd-btn jd-btn--primary jd-collection-action" onClick={event => {
+          event.currentTarget.focus({ preventScroll: true });
+          setCreateOpen(true);
+        }}>
           <WorkIcon name="plus" />新增投递
         </button>
       </CollectionHeader>

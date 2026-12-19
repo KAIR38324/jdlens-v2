@@ -87,7 +87,7 @@
   transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 .jd-collection-segment:hover { background: var(--work-neutral); color: var(--ink); }
-.jd-collection-segment:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--work-selected); color: var(--accent-ink); font-weight: 650; }
+.jd-collection-segment:is([aria-selected="true"], [aria-pressed="true"]) { background: transparent; color: var(--accent-ink); font-weight: 650; }
 .jd-collection-segment .jd-work-icon { width: 16px; height: 16px; }
 .jd-collection-tabrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-block-end: 8px; }
 
