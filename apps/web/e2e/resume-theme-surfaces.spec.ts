@@ -57,8 +57,12 @@ for (const surface of surfaces) test(`accent remains readable on ${surface.templ
   await page.screenshot({ path: info.outputPath("readable-surface.png") });
   if (surface.pdf) {
     const bytes = await exportPdf(page, info, `readable-${surface.template}`);
-    expect(pdfText(bytes)).toContain(master.content.basics.fullName);
-    expect(pdfText(bytes)).toContain("技能");
+    const text = pdfText(bytes);
+    // pdfText inserts a newline between Tj runs. Only join the name's
+    // Han/Latin boundary, keeping the actual space encoded before Alex.
+    const [name] = text.replace(/^(\p{Script=Han}+)\n(?= [A-Za-z])/u, "$1").split("\n", 1);
+    expect(name).toBe(master.content.basics.fullName);
+    expect(text).toContain("技能");
   }
   expect(errors).toEqual([]);
 });
