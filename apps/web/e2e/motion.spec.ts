@@ -215,3 +215,32 @@ test("reduced motion keeps all selections and status available without starting 
   await expect(page.getByText("导入可编辑文件", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });
+
+test("import menu keeps pointer and keyboard actions available after dismissal", async ({ page }) => {
+  await page.goto("/app/resumes");
+  const trigger = page.getByRole("button", { name: "导入简历", exact: true });
+  const link = page.getByRole("link", { name: "导入文件", exact: true });
+  await trigger.click();
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(link).toBeHidden();
+  await trigger.press("Enter");
+  await page.keyboard.press("Tab");
+  // WebKit may skip links during Tab navigation depending on keyboard preferences.
+  await expect(page.locator(".jd-work-menu__panel :focus")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(link).toBeHidden();
+
+  await trigger.click();
+  await page.getByRole("heading", { name: "简历资产库" }).click();
+  await expect(link).toBeHidden();
+  await trigger.click();
+  await page.getByRole("button", { name: "导入可编辑文件" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await link.click();
+  await expect(page).toHaveURL(/\/app\/resumes\/import$/);
+});

@@ -123,7 +123,10 @@ export function SettingsClient() {
         <button
           type="button"
           className="jd-btn jd-btn--primary jd-collection-action"
-          onClick={() => setPickerOpen(true)}
+          onClick={event => {
+            event.currentTarget.focus({ preventScroll: true });
+            setPickerOpen(true);
+          }}
         >
           <WorkIcon name="plus" />新增配置
         </button>

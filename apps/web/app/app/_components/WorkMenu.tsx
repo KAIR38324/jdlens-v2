@@ -47,6 +47,12 @@ export function WorkMenu({ label, icon = "more", caption, className, children }:
 
   return (
     <div className={`jd-work-menu${className ? ` ${className}` : ""}`} ref={root}
+      onMouseDown={event => {
+        // WebKit blurs the trigger before a button or link click, hiding the item before it can run.
+        if (event.button === 0 && event.target instanceof Element && event.target.closest("button, a[href]")) {
+          event.preventDefault();
+        }
+      }}
       onBlur={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
@@ -58,7 +64,10 @@ export function WorkMenu({ label, icon = "more", caption, className, children }:
         trigger.current?.focus({ preventScroll: true });
       }}>
       <button className={caption ? "jd-work-button jd-work-menu__caption" : "jd-work-button jd-work-icon-button"} type="button" ref={trigger}
-        title={label} aria-label={label} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(value => !value)}>
+        title={label} aria-label={label} aria-expanded={open} aria-controls={panelId} onClick={event => {
+          event.currentTarget.focus({ preventScroll: true });
+          setOpen(value => !value);
+        }}>
         <WorkIcon name={icon} />
         {caption ? <span>{caption}</span> : null}
       </button>
