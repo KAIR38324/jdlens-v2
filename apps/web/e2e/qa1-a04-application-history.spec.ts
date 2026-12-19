@@ -64,13 +64,22 @@ test("QA1-A04: persisted JD/resume history, active links and missing references 
     const detail = page.getByRole("complementary", { name: `投递详情：${item.application.company}` });
     const assets = detail.getByRole("region", { name: "关联资产" });
     for (const text of expected) await expect(assets.getByText(text, { exact: true })).toBeVisible();
-    await expect(assets.getByRole("link")).toHaveCount(0);
+    if (item === active) {
+      await expect(assets.getByRole("link")).toHaveCount(2);
+      await expect(assets.getByRole("link", { name: "查看 JD", exact: true })).toHaveAttribute("href", `/app/jds/${jd.meta.id}`);
+      await expect(assets.getByRole("link", { name: "查看定向稿", exact: true })).toHaveAttribute(
+        "href", `/app/resumes/${variant.meta.id}/preview?fromApplication=${active.application.meta.id}&fromView=table`,
+      );
+    } else {
+      await expect(assets.getByRole("link")).toHaveCount(0);
+    }
     await detail.getByRole("button", { name: "关闭详情" }).click();
   }
   await page.getByRole("button", { name: "打开详情：合成删除历史" }).click();
   await expect(page).toHaveURL(new RegExp(`id=${history.application.meta.id}`));
   await page.reload();
   const restored = page.getByRole("complementary", { name: "投递详情：合成删除历史" });
+  await expect(restored.getByRole("region", { name: "关联资产" }).getByRole("link")).toHaveCount(0);
   await expect(restored.getByText("JD：已删除（快照：已删岗位 @ 已删公司）", { exact: true })).toBeVisible();
   await expect(restored.getByText("简历变体：已删除（快照：已删定向简历）", { exact: true })).toBeVisible();
   expect(pageErrors).toEqual([]);

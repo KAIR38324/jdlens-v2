@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Resume } from "@jdlens/contract-client/generated/current";
+import { openEditorMenuAction } from "./editor-chrome";
 import { card, mixedMaster } from "./resume-assembly-fixtures";
 import { exportPdf, pdfText, rows, seedMaster } from "./resume-assembly-helper";
 
@@ -76,9 +77,9 @@ test.describe("touch section visibility", () => {
     const saved = async () => (await rows<Resume>(page, "resumes"))[0]!;
     await expect.poll(async () => (await saved()).presentation.hiddenSections).toEqual(["summary", otherId]);
     await expect(editor.getByRole("button", { name: `恢复显示「${otherTitle}」模块`, exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "撤销：恢复模块", exact: true }).tap();
+    await openEditorMenuAction(page, "简历操作", "撤销：恢复模块", true);
     await expect(customRestore).toBeVisible();
-    await page.getByRole("button", { name: "重做：恢复模块", exact: true }).tap();
+    await openEditorMenuAction(page, "简历操作", "重做：恢复模块", true);
     await expect.poll(async () => (await saved()).presentation.hiddenSections).toEqual(["summary", otherId]);
     await expect.poll(async () => (await saved()).content.basics.summary).toBe(changedSummary);
     await page.reload();
