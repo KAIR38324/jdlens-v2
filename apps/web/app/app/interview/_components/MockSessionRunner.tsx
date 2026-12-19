@@ -637,19 +637,24 @@ function ReportView({
         <ul className="mt-3 space-y-3">
           {report.overallScores.map((dimension, index) => (
             <li key={`${dimension.dimension}-${index}`}>
-              <div className="flex items-center gap-2 text-sm">
-                <span className="w-24">{DIMENSION_LABEL[dimension.dimension] ?? dimension.dimension}</span>
+              <div className="grid grid-cols-[5em_minmax(0,1fr)_3ch] items-center gap-2 text-sm">
+                <span>{DIMENSION_LABEL[dimension.dimension] ?? dimension.dimension}</span>
                 {dimension.score !== null ? (
                   <>
                     <span
-                      className="h-2 rounded-full bg-accent"
-                      style={{ width: `${Math.max(2, dimension.score)}%` }}
-                      aria-hidden="true"
-                    />
-                    <span className="tabular-nums">{dimension.score}</span>
+                      role="meter"
+                      aria-label={DIMENSION_LABEL[dimension.dimension] ?? dimension.dimension}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={dimension.score}
+                      className="h-2 rounded-full bg-hairline"
+                    >
+                      <span className="block h-full rounded-full bg-accent" style={{ width: `${dimension.score}%` }} />
+                    </span>
+                    <span className="text-right whitespace-nowrap tabular-nums">{dimension.score}</span>
                   </>
                 ) : (
-                  <span className="text-xs text-ink-soft">信息不足，不足以判断</span>
+                  <span className="col-span-2 text-xs text-ink-soft">信息不足，不足以判断</span>
                 )}
               </div>
               <p className="mt-1 text-xs text-ink-soft">建议：{dimension.action}</p>

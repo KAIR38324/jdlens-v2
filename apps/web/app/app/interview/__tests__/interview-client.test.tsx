@@ -635,6 +635,33 @@ describe("模拟面试", () => {
     expect(screen.queryByText(/虚构证据/)).toBeNull();
   });
 
+  it("六维评分按独立轨道显示 0 到 100 分，信息不足时不绘制分数", async () => {
+    const session = makeSessionWithTurn();
+    const report = makeReport();
+    const values = [0, 9, 85, 90, 100];
+    for (const [index, score] of values.entries()) {
+      report.overallScores[index] = { ...report.overallScores[index]!, score, insufficientInformation: false };
+    }
+    session.status = "completed";
+    session.report = report;
+    stubs.put("mockInterviewSessions", session);
+    render(
+      <ToastProvider>
+        <MockSessionRunner {...baseProps()} session={session} />
+      </ToastProvider>,
+    );
+    const meters = await screen.findAllByRole("meter");
+    expect(meters).toHaveLength(values.length);
+    for (const [index, score] of values.entries()) {
+      const meter = meters[index]!;
+      expect(meter.getAttribute("aria-valuenow")).toBe(String(score));
+      expect((meter.firstElementChild as HTMLElement).style.width).toBe(`${score}%`);
+      expect(meter.nextElementSibling?.textContent).toBe(String(score));
+      expect(meter.nextElementSibling?.classList.contains("whitespace-nowrap")).toBe(true);
+    }
+    expect(screen.getAllByText("信息不足，不足以判断").length).toBeGreaterThan(0);
+  });
+
   it("部分报告徽标 + 信息不足展示", async () => {
     const session: MockInterviewSession = {
       ...makeSessionWithTurn(),
