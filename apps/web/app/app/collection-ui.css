@@ -8,13 +8,16 @@
 .jd-collection-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px 20px;
   margin-block-end: 22px;
 }
 .jd-collection-header > div:first-child { min-width: 0; }
-.jd-collection-header h1 {
+.jd-collection-header :is(h1, .jd-loading-title) {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
   color: var(--ink);
   font: 650 clamp(26px, 2.7vw, 36px)/1.18 var(--font-display);
   letter-spacing: -.038em;
@@ -234,6 +237,7 @@
 }
 
 @media (max-width: 767px) {
+  .jd-collection-header :is(h1, .jd-loading-title) { min-height: 44px; }
   .jd-collection :is(.jd-work-button, .jd-collection-action, .jd-collection-segment, .jd-collection-check, .jd-collection-search) { min-height: 44px; }
   .jd-collection .jd-work-icon-button { width: 44px; }
   .jd-application-drawer__header .jd-work-icon-button { min-width: 44px; min-height: 44px; }

@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import type { Application, Resume } from "@jdlens/contract-client/generated";
 import { computeApplicationReminders } from "@jdlens/domain";
 import { getBusinessGateway } from "../_lib/runtime";
-import { ContinuePanel } from "../../_components/ContinuePanel";
+import { pageReads, useInitialRead, type InitialRead } from "./NavigationReads";
+import { ContinuePanel, continuationFor, type Continuation } from "../../_components/ContinuePanel";
 import { PageSkeleton } from "./PageSkeleton";
 import { CollectionHeader } from "./CollectionChrome";
 import { WorkIcon } from "./WorkIcon";
@@ -21,56 +22,43 @@ export function OverviewPanel() {
     archived: number;
     lastBackupAt: string | null;
     reminderCount: number;
+    continuation: Continuation;
   } | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [continueReady, setContinueReady] = useState(false);
-  const [retryToken, setRetryToken] = useState(0);
-  const handleContinueSettled = useCallback((successful: boolean) => {
-    setContinueReady(true);
-    if (!successful) setLoadError("上次任务读取失败");
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    const gateway = getBusinessGateway();
-    void Promise.all([
-      gateway.list("resumes"),
-      gateway.list("resumeVariants"),
-      gateway.getMeta("lastBackupAt"),
-      gateway.list("applications"),
-    ])
-      .then(([resumes, variants, lastBackupAt, applications]) => {
-        if (cancelled) return;
-        const list = resumes as unknown as Resume[];
-        const variantList = variants as unknown as { meta: { archivedAt: string | null } }[];
-        setStats({
-          masters: list.filter((r) => r.status === "active" && !r.meta.archivedAt).length,
-          variants: variantList.filter((v) => !v.meta.archivedAt).length,
-          archived:
-            list.filter((r) => r.meta.archivedAt).length +
-            variantList.filter((v) => v.meta.archivedAt).length,
-          lastBackupAt: typeof lastBackupAt === "string" ? lastBackupAt : null,
-          reminderCount: computeApplicationReminders(applications as unknown as Application[], new Date().toISOString()).length,
-        });
-      })
-      .catch(() => {
-        if (!cancelled) setLoadError("本地统计读取失败");
+  const reload = useCallback(async (initial?: InitialRead<"/app">) => {
+    setLoadError(null);
+    try {
+      if (initial && "error" in initial) throw initial.error;
+      const [resumes, variants, lastBackupAt, applications, drafts] =
+        initial && "value" in initial ? initial.value : await (initial?.pending ?? pageReads["/app"](getBusinessGateway()));
+      const list = resumes as unknown as Resume[];
+      const variantList = variants as unknown as { meta: { archivedAt: string | null } }[];
+      setStats({
+        continuation: continuationFor(drafts.items, list),
+        masters: list.filter((r) => r.status === "active" && !r.meta.archivedAt).length,
+        variants: variantList.filter((v) => !v.meta.archivedAt).length,
+        archived:
+          list.filter((r) => r.meta.archivedAt).length +
+          variantList.filter((v) => v.meta.archivedAt).length,
+        lastBackupAt: typeof lastBackupAt === "string" ? lastBackupAt : null,
+        reminderCount: computeApplicationReminders(applications as unknown as Application[], new Date().toISOString()).length,
       });
-    return () => {
-      cancelled = true;
-    };
-  }, [retryToken]);
+    } catch {
+      setLoadError("本地统计或上次任务读取失败");
+    }
+  }, []);
+  useInitialRead("/app", reload);
 
-  const loading = !loadError && (!stats || !continueReady);
+  const loading = !loadError && !stats;
 
   return (
     <>
       {loading ? <PageSkeleton kind="overview" /> : null}
-      {loadError ? <div className="mx-auto max-w-5xl px-6 py-10"><p className="jd-eyebrow">Overview</p><h1 className="mt-2 font-display text-2xl font-semibold tracking-tight">总览</h1><div className="jd-alert mt-6" data-tone="danger" role="alert"><span className="jd-alert__label">{loadError}</span><p>数据仍在本设备上，未被修改。请重新读取。</p></div><button type="button" className="jd-btn jd-btn--secondary mt-4" onClick={() => { setStats(null); setContinueReady(false); setLoadError(null); setRetryToken((value) => value + 1); }}>重试</button></div> : null}
+      {loadError ? <div className="mx-auto max-w-5xl px-6 py-10"><p className="jd-eyebrow">Overview</p><h1 className="mt-2 font-display text-2xl font-semibold tracking-tight">总览</h1><div className="jd-alert mt-6" data-tone="danger" role="alert"><span className="jd-alert__label">{loadError}</span><p>数据仍在本设备上，未被修改。请重新读取。</p></div><button type="button" className="jd-btn jd-btn--secondary mt-4" onClick={() => void reload()}>重试</button></div> : null}
     <div className="jd-collection jd-entry" hidden={loading || !!loadError}>
       <CollectionHeader title="总览" detail="你的求职工作，从这里继续。" />
       <div className="jd-overview-layout">
-      <ContinuePanel variant="overview" onSettled={handleContinueSettled} retryToken={retryToken} reminderCount={stats?.reminderCount ?? 0} />
+      {stats ? <ContinuePanel initial={stats.continuation} reminderCount={stats.reminderCount} /> : null}
       <section className="jd-overview-summary" aria-label="简历概况">
         <div className="jd-entry-heading"><div><h2>简历概况</h2><p>保存在这台设备上的资料</p></div></div>
       <dl className="jd-overview-stats">

@@ -20,35 +20,38 @@ import {
  * ever happens after an explicit click. Renders nothing for first-time
  * visitors (no drafts, no resumes).
  */
-export function ContinuePanel({ onSettled, retryToken = 0, variant = "landing", reminderCount = 0 }: { onSettled?: (successful: boolean) => void; retryToken?: number; variant?: "landing" | "overview"; reminderCount?: number }) {
-  const [state, setState] = useState<{
-    drafts: ResumableDraft[];
-    recent: Resume | null;
-  } | null>(null);
+export type Continuation = { drafts: ResumableDraft[]; recent: Resume | null };
+
+export function continuationFor(drafts: ResumableDraft[], resumes: Resume[]): Continuation {
+  const active = resumes.filter(r => r.status === "active" && !r.meta.archivedAt)
+    .sort((a, b) => b.meta.updatedAt.localeCompare(a.meta.updatedAt));
+  return { drafts, recent: active[0] ?? null };
+}
+
+export function ContinuePanel({ initial, reminderCount = 0 }: { initial?: Continuation; reminderCount?: number }) {
+  const variant = initial ? "overview" : "landing";
+  const [state, setState] = useState<Continuation | null>(initial ?? null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [discardBusy, setDiscardBusy] = useState(false);
   const [discardError, setDiscardError] = useState<string | null>(null);
   const overviewHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
+    if (initial) return;
     let cancelled = false;
     const gateway = getBusinessGateway();
     void Promise.all([loadResumableDrafts(gateway), gateway.list("resumes")])
       .then(([{ items }, resumes]) => {
         if (cancelled) return;
-        const active = (resumes as unknown as Resume[])
-          .filter((r) => r.status === "active" && !r.meta.archivedAt)
-          .sort((a, b) => b.meta.updatedAt.localeCompare(a.meta.updatedAt));
-        setState({ drafts: items, recent: active[0] ?? null });
-        onSettled?.(true);
+        setState(continuationFor(items, resumes as unknown as Resume[]));
       })
       .catch(() => {
-        if (!cancelled) { setState({ drafts: [], recent: null }); onSettled?.(false); }
+        if (!cancelled) setState({ drafts: [], recent: null });
       });
     return () => {
       cancelled = true;
     };
-  }, [onSettled, retryToken]);
+  }, [initial]);
 
   if (!state) return null;
 

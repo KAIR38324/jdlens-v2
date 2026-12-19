@@ -1,5 +1,6 @@
 "use client";
 
+import { pageReads, useInitialRead, type InitialRead } from "../../_components/NavigationReads";
 import { PageSkeleton } from "../../_components/PageSkeleton";
 
 /**
@@ -58,14 +59,12 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
   const [purgeConfirm, setPurgeConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (initial?: InitialRead<"/app/match">) => {
     setLoadError(null);
     try {
-      const [resumeList, jdList, taskRows] = await Promise.all([
-        gateway.list("resumes"),
-        gateway.list("jds"),
-        gateway.listTaskStates("matchTask"),
-      ]);
+      if (initial && "error" in initial) throw initial.error;
+      const [resumeList, jdList, taskRows] =
+        initial && "value" in initial ? initial.value : await (initial?.pending ?? pageReads["/app/match"](gateway));
       setResumes(resumeList as unknown as Resume[]);
       setJds(jdList as unknown as JD[]);
       setRows(
@@ -78,9 +77,7 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
     }
   }, [gateway]);
 
-  useEffect(() => {
-    void reload();
-  }, [reload]);
+  useInitialRead("/app/match", reload);
 
   useLayoutEffect(() => {
     if (loading || loadError) return;

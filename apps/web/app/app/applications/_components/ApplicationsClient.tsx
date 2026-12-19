@@ -1,5 +1,6 @@
 "use client";
 
+import { pageReads, useInitialRead, type InitialRead } from "../../_components/NavigationReads";
 import { PageSkeleton } from "../../_components/PageSkeleton";
 
 /**
@@ -233,18 +234,12 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   // 加载
   // ------------------------------------------------------------------
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (initial?: InitialRead<"/app/applications">) => {
     setLoadError(null);
     try {
-      const [appList, eventList, jdList, variantList, configList, customList, resumeList] = await Promise.all([
-        gateway.list("applications"),
-        gateway.list("applicationEvents"),
-        gateway.list("jds"),
-        gateway.list("resumeVariants"),
-        gateway.list("viewConfigs"),
-        gateway.list("customResumes"),
-        gateway.list("resumes"),
-      ]);
+      if (initial && "error" in initial) throw initial.error;
+      const [appList, eventList, jdList, variantList, configList, customList, resumeList] =
+        initial && "value" in initial ? initial.value : await (initial?.pending ?? pageReads["/app/applications"](gateway));
       const now = new Date().toISOString();
       setApplications(appList as unknown as Application[]);
       setEvents(eventList as unknown as ApplicationEvent[]);
@@ -290,9 +285,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
     }
   }, [gateway]);
 
-  useEffect(() => {
-    void reload();
-  }, [reload]);
+  useInitialRead("/app/applications", reload);
 
   /** CAS 冲突后用户选择「重新载入」：丢弃本地未保存配置，以服务端为准。 */
   const reloadConfigs = useCallback(async () => {

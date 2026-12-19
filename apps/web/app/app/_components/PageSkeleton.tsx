@@ -5,7 +5,7 @@ const headings: Record<PageSkeletonKind, [string, string]> = {
   overview: ["Overview", "总览"], resumes: ["Resumes", "简历资产库"], jds: ["Job Descriptions", "JD 库"],
   "jd-detail": ["JD", "岗位详情"], match: ["Match", "匹配工作区"], "match-task": ["Match", "定向改写"],
   applications: ["Applications", "投递管理"], interview: ["Interview", "面试准备"],
-  settings: ["AI Settings", "AI 状态与设置"], data: ["Local Data", "本地数据与备份"], help: ["Help", "帮助"],
+  settings: ["AI Settings", "AI 状态与设置"], data: ["Local Data", "本地数据与备份"], help: ["Help", "帮助 / 隐私 / 版本"],
   wizard: ["Resume", "创建母版简历"], import: ["Import", "导入简历"],
   editor: ["Resume Studio", "简历编辑工作台"], preview: ["Preview", "简历预览"],
 };
@@ -50,16 +50,29 @@ export function PageSkeleton({ kind, message = "正在读取本地数据…" }: 
   if (kind === "preview") {
     return <div className="jd-page-loading jd-preview-loading" aria-busy="true" aria-label={heading}><div className="border-b border-hairline px-6 py-3"><span className="jd-skeleton h-7 w-48" /><p className="sr-only" role="status">{message}</p></div><div className="jd-loading-paper" aria-hidden="true" /></div>;
   }
-  const wide = kind === "applications" || kind === "interview";
-  const cards = kind === "resumes" || kind === "overview";
-  const compact = kind === "wizard" || kind === "settings" || kind === "data";
+  if (["overview", "resumes", "jds", "match", "applications", "interview", "settings", "data", "help"].includes(kind)) {
+    const columns = kind === "overview" || kind === "resumes" || kind === "data";
+    return (
+      <div className="jd-page-loading jd-collection" aria-busy="true">
+        <header className="jd-collection-header">
+          <div>
+            <div className="jd-loading-title" aria-hidden="true">{heading}</div>
+            <p className="jd-collection-header__detail" role="status">{message}</p>
+          </div>
+        </header>
+        <div className={`grid gap-4 ${columns ? "md:grid-cols-2" : ""}`} aria-hidden="true">
+          <Blocks count={kind === "applications" ? 5 : 2} />
+        </div>
+      </div>
+    );
+  }
   return (
-    <div className={`jd-page-loading mx-auto ${kind === "applications" ? "max-w-7xl px-4 md:px-6" : kind === "interview" || kind === "match-task" ? "max-w-6xl px-6" : kind === "jd-detail" ? "max-w-4xl px-6" : compact ? "max-w-3xl px-6" : "max-w-5xl px-6"} ${wide ? "py-8" : "py-10"}`} aria-busy="true">
+    <div className={`jd-page-loading mx-auto px-6 py-10 ${kind === "match-task" ? "max-w-6xl" : kind === "jd-detail" ? "max-w-4xl" : kind === "wizard" ? "max-w-3xl" : "max-w-5xl"}`} aria-busy="true">
       <p className="jd-eyebrow">{eyebrow}</p>
-      <p aria-hidden="true" className={`mt-2 font-display ${kind === "overview" || kind === "data" ? "text-2xl" : "text-3xl"} font-semibold tracking-tight`}>{heading}</p>
+      <p aria-hidden="true" className="mt-2 font-display text-3xl font-semibold tracking-tight">{heading}</p>
       <p className="mt-2 text-sm text-ink-soft" role="status">{message}</p>
       <div className="mt-6 flex flex-wrap gap-3" aria-hidden="true"><span className="jd-skeleton h-10 w-56 max-w-full" /><span className="jd-skeleton h-10 w-24" /></div>
-      <div className={`mt-8 grid gap-4 ${cards ? "md:grid-cols-2" : ""}`} aria-hidden="true"><Blocks count={kind === "applications" ? 5 : 2} /></div>
+      <div className="mt-8 grid gap-4" aria-hidden="true"><Blocks count={2} /></div>
     </div>
   );
 }

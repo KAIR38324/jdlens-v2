@@ -1,5 +1,6 @@
 "use client";
 
+import { pageReads, useInitialRead, type InitialRead } from "../../_components/NavigationReads";
 import { PageSkeleton } from "../../_components/PageSkeleton";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -88,10 +89,12 @@ export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } =
   const [busy, setBusy] = useState(false);
   const undoRef = useRef<DeleteUndoEntry[]>([]);
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (initial?: InitialRead<"/app/jds">) => {
     setLoadError(null);
     try {
-      const list = await gateway.list("jds");
+      if (initial && "error" in initial) throw initial.error;
+      const list =
+        initial && "value" in initial ? initial.value : await (initial?.pending ?? pageReads["/app/jds"](gateway));
       setJds(list as unknown as JD[]);
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "读取本地数据失败");
@@ -100,9 +103,7 @@ export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } =
     }
   }, [gateway]);
 
-  useEffect(() => {
-    void reload();
-  }, [reload]);
+  useInitialRead("/app/jds", reload);
 
   // Debounced local full-text search (title/company/location/rawText, TRD §6.4).
   useEffect(() => {

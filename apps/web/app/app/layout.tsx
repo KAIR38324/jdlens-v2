@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { BrandMark } from "../_components/BrandMark";
 import { AiStatusBadge } from "./_components/AiStatusBadge";
@@ -8,6 +9,8 @@ import { NetworkBootstrap } from "./_components/NetworkBootstrap";
 import { NetworkIndicator } from "./_components/NetworkIndicator";
 import { StorageGate } from "./_components/StorageGate";
 import { RouteSurface } from "./_components/RouteSurface";
+import { NavigationReads } from "./_components/NavigationReads";
+import { RouteLoading } from "./_components/RouteLoading";
 import { ToastProvider } from "./_components/Toast";
 import { WorkMenu } from "./_components/WorkMenu";
 import homeNavigation from "./home-navigation.module.css";
@@ -108,7 +111,14 @@ export default function AppLayout({
         <ToastProvider>
           <DesktopInboxNotice />
           <RouteSurface>
-            <StorageGate>{children}</StorageGate>
+            <StorageGate>
+              {/* Keep one revealed boundary across routes, including cold chunk loads. */}
+              <NavigationReads>
+                <Suspense fallback={<RouteLoading message="正在打开页面…" />}>
+                  {children}
+                </Suspense>
+              </NavigationReads>
+            </StorageGate>
           </RouteSurface>
         </ToastProvider>
       </main>
