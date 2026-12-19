@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { lstat, realpath, mkdir, open, readdir, rename, unlink } from 'node:fs/promises';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
-import { authenticate, compareVersions, object, parseWatermark, reject, watermark, type Candidate, type EnabledConfig, type Watermark } from './manifest.js';
+import { authenticate, cacheDirectoryName, compareVersions, object, parseWatermark, reject, watermark, type Candidate, type EnabledConfig, type Watermark } from './manifest.js';
 
 function missing(error: unknown): boolean { return !!error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT'; }
 function samePath(a: string, b: string): boolean { return process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b; }
@@ -30,12 +30,12 @@ async function smallFile(path: string, parent: string, max: number): Promise<Buf
         return bytes.subarray(0, total);
     } finally { await file.close(); }
 }
-export async function defaultCacheRoot(home: string, local: string | undefined): Promise<string> {
+export async function defaultCacheRoot(home: string, local: string | undefined, config: EnabledConfig): Promise<string> {
     if (!local || !isAbsolute(home) || !isAbsolute(local) || resolve(local) !== local) reject('UPDATE_CACHE');
     const expected = join(home, 'AppData', 'Local');
     await directory(expected); await directory(local);
     if (!samePath(await realpath(expected), await realpath(local))) reject('UPDATE_CACHE');
-    return join(local, 'JDLens-update-cache');
+    return join(local, cacheDirectoryName(config));
 }
 export class UpdateCache {
     constructor(readonly root: string, readonly config: EnabledConfig, readonly currentVersion: string, private readonly now: () => number = Date.now) {

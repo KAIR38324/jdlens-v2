@@ -3,9 +3,9 @@ import test from 'node:test';
 import { mkdtemp, mkdir, writeFile, readFile, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { UpdateCache } from '../updates/cache.js';
-import { authenticate, parseConfig } from '../updates/manifest.js';
-import { envelope, testConfig, testNow } from './updates-fixture.js';
+import { defaultCacheRoot, UpdateCache } from '../updates/cache.js';
+import { assertUpdateChannel, authenticate, localUpdateConfig, parseConfig } from '../updates/manifest.js';
+import { envelope, manifest, testConfig, testNow } from './updates-fixture.js';
 test('complete signed cache survives restart, binds raw digest and rejects path injection before SDK access', async () => {
     const root = join(await mkdtemp(join(tmpdir(), 'JDLens-update-cache-')), 'owned');
     const config = parseConfig(testConfig); assert.ok(config.enabled);
@@ -52,4 +52,48 @@ test('signed download intent can clear only exact ordinary partial files and nev
     const unexpected = join(root, 'pending', 'external.exe'); await writeFile(unexpected, 'canary');
     await assert.rejects(cache.prepareDownload(candidate), /UPDATE_CACHE/u);
     assert.equal(await readFile(unexpected, 'utf8'), 'canary');
+});
+
+test('stable updates ignore legacy alpha state and pending files while retaining their own replay protection', async () => {
+    const home = await mkdtemp(join(tmpdir(), 'JDLens-channel-')), local = join(home, 'AppData', 'Local');
+    await mkdir(local, { recursive: true });
+    const alpha = parseConfig(testConfig), stable = parseConfig({ ...testConfig, channel: 'stable' });
+    assert.ok(alpha.enabled && stable.enabled);
+    const legacy = await defaultCacheRoot(home, local, alpha);
+    assert.equal(legacy, join(local, 'JDLens-update-cache'));
+    const old = new UpdateCache(legacy, alpha, '2.0.0-alpha.0', () => testNow);
+    await old.initialize();
+    const previous = authenticate(envelope(manifest({ sequence: 99 })), alpha, old.currentVersion, testNow);
+    await old.accept(previous); await old.prepareDownload(previous);
+    const pending = join(legacy, 'pending', previous.manifest.artifact.name);
+    await writeFile(pending, 'fixture');
+    const root = await defaultCacheRoot(home, local, stable);
+    assert.equal(root, join(local, 'JDLens-update-cache-stable'));
+    assert.equal(localUpdateConfig(stable), 'updaterCacheDirName: JDLens-update-cache-stable\n');
+    const cache = new UpdateCache(root, stable, '2.0.0', () => testNow);
+    await cache.initialize();
+    assert.equal(await cache.startup(), undefined);
+    assert.equal(await cache.state(), undefined);
+    const update = (sequence: number) => envelope(manifest({ channel: 'stable', version: '2.0.1', sequence,
+        artifact: { ...manifest().artifact, name: 'JDLens-2.0.1-x64-Setup.exe' } }));
+    await cache.accept(authenticate(update(2), stable, cache.currentVersion, testNow));
+    const restarted = new UpdateCache(root, stable, cache.currentVersion, () => testNow);
+    const state = await restarted.state();
+    assert.equal(state?.sequence, 2);
+    assert.throws(() => authenticate(update(1), stable, cache.currentVersion, testNow, state), /UPDATE_REPLAY/u);
+    assert.equal((await old.state())?.sequence, 99);
+    assert.equal(await readFile(pending, 'utf8'), 'fixture');
+});
+
+test('the checked-in enabled update channel matches both product versions and excludes prereleases on stable', async () => {
+    const read = async (path: string) => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
+    const config = parseConfig(await read('../../update-config.json'));
+    assert.ok(config.enabled);
+    const { version } = await read('../../../../package.json');
+    assert.equal(version, (await read('../../package.json')).version);
+    assertUpdateChannel(version, config.channel);
+    assertUpdateChannel('2.0.0-update-test.1', 'update-test');
+    assert.throws(() => assertUpdateChannel('2.0.0', 'alpha'), /UPDATE_CHANNEL/u);
+    assert.throws(() => assertUpdateChannel('2.0.0-alpha.2', 'stable'), /UPDATE_CHANNEL/u);
+    assert.throws(() => assertUpdateChannel('2.0.0-stable.1', 'stable'), /UPDATE_CHANNEL/u);
 });
