@@ -51,7 +51,7 @@ export function SelectionMark({ active, panelId }: { active: boolean; panelId?: 
     // Keep the actual panel and its form/focus state intact on tab changes.
     const panel = panelId ? document.getElementById(panelId) : null;
     if (panel) {
-      const reveal = animate(panel, [{ opacity: 0.55 }, { opacity: 1 }], {
+      const reveal = animate(panel, [{ translate: "0 4px" }, { translate: "none" }], {
         duration: parseFloat(style.getPropertyValue("--jd-time-content")) || 220,
         easing: style.getPropertyValue("--jd-ease-out").trim() || "ease-out",
       }, media);

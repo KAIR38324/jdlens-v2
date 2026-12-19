@@ -161,6 +161,27 @@ test("landing, docs, privacy and extension handoff animate without the collectio
   }
 });
 
+test("backup headings enter without fading the primary action or any of its ancestors", async ({ page }) => {
+  await page.goto("/app");
+  await page.addStyleTag({ content: ":root { --jd-time-content: 8000ms; }" });
+  await page.locator('.jd-app-sidebar .jd-nav-link[href="/app/data"]').click();
+  const action = page.getByRole("button", { name: "导出备份 ZIP" });
+  await expect(action).toBeVisible();
+  const opacity = await action.evaluate(el => {
+    const values = [1];
+    for (let node: Element | null = el; node; node = node.parentElement) {
+      values.push(Number(getComputedStyle(node).opacity));
+      for (const animation of node.getAnimations()) {
+        if (!(animation.effect instanceof KeyframeEffect)) continue;
+        for (const frame of animation.effect.getKeyframes()) values.push(Number(frame.opacity ?? 1));
+      }
+    }
+    return Math.min(...values);
+  });
+  expect(opacity).toBe(1);
+  await expect(page.locator(".jd-backup .grid h2").first()).toHaveCSS("animation-name", "jd-reveal");
+});
+
 test("a narrow scrollable dialog keeps the initial focus outline visible during entry", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/app/applications");

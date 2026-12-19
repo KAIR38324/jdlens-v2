@@ -50,16 +50,24 @@
   .resume-preview-header h1 {
     animation: jd-reveal var(--jd-time-content) var(--jd-ease-out) backwards;
   }
+  /* A title can fade on its own. Controls retain full contrast as they settle. */
+  .home-hero-copy > h1, .jd-collection-header h1, .resume-preview-header h1,
+  .jd-dialog-panel > h2, .jd-jd-entry__title, main#main.mx-auto > h1 {
+    --jd-title-opacity: .73;
+  }
   .jd-collection:not(.jd-page-loading) > .jd-collection-header :is(.jd-collection-header__detail, .jd-collection-header__actions),
   .jd-collection > :is(.jd-collection-toolbar, .jd-asset-filters, .jd-collection-tabrow, .jd-interview-tabs),
   .jd-overview-layout > section,
   .jd-overview-links,
+  .jd-backup > .grid > section > h2,
+  .jd-help > .max-w-3xl > section > h2,
   .jd-collection-empty,
   .jd-resume-entry__content > :first-child {
     animation: jd-reveal var(--jd-time-content) var(--jd-ease-out) 28ms backwards;
     --jd-offset: 4px;
   }
-  .jd-overview-layout > section:nth-child(2) { animation-delay: 48ms; }
+  .jd-overview-layout > section:nth-child(2),
+  .jd-backup > .grid > section:nth-child(2) > h2 { animation-delay: 48ms; }
   .jd-overview-links { animation-delay: 64ms; }
   .jd-resume-entry__content[data-direction] > :first-child {
     --jd-offset: 0px;
@@ -67,9 +75,9 @@
     animation-delay: 0ms;
   }
   .jd-resume-entry__content[data-direction="back"] > :first-child { --jd-offset-x: -10px; }
-  .jd-collection :is(.jd-application-view, .jd-assets-grid, .jd-settings-list, .jd-record-list),
+  .jd-collection > .jd-collection-segments,
   .jd-jd-entry > section[aria-label],
-  .jd-interview-layout, .jd-workflow-card, .jd-help > .max-w-3xl, .jd-backup > .grid,
+  .jd-interview-context, .jd-workflow-card,
   .jd-entry-panel,
   .jd-assembly__fields,
   .rs2-shell:not(.jd-page-loading) .rs2-toolbar__identity {
@@ -183,14 +191,14 @@
   .home-actions .jd-btn:hover > span { translate: 3px 0; }
 }
 @keyframes jd-reveal {
-  from { opacity: .34; translate: var(--jd-offset-x, 0px) var(--jd-offset, 7px); }
+  from { opacity: var(--jd-title-opacity, 1); translate: var(--jd-offset-x, 0px) var(--jd-offset, 7px); }
 }
-@keyframes jd-appear { from { opacity: .58; } }
-@keyframes jd-veil { from { opacity: 0; } }
+@keyframes jd-appear { from { translate: 0 4px; } }
+@keyframes jd-veil { from { background-color: transparent; } }
 @keyframes jd-select { from { scale: .9; } }
 @keyframes jd-saved { from { scale: .75; } 52% { scale: 1.32; } }
-@keyframes jd-dialog { from { opacity: .48; } }
-@keyframes jd-drawer { from { opacity: .5; translate: 24px 0; } }
+@keyframes jd-dialog { from { opacity: .96; } }
+@keyframes jd-drawer { from { opacity: .96; translate: 24px 0; } }
 @keyframes jd-wait {
   0%, 100% { opacity: .3; scale: .72; }
   50% { opacity: .95; scale: 1; }
