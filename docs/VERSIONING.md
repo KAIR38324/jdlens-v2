@@ -6,13 +6,13 @@ JDLens V2 separates product, contract, and private package versions:
 
 | Stream | Development value | Release/tag rule |
 |---|---|---|
-| Product | Current `2.0.0-alpha.2`; development stream `2.0.0-alpha.N` | `app-v2.0.0-alpha.N`; stable `app-v2.0.0` requires final acceptance and explicit release authorization |
+| Product | Local candidate `2.0.0`, published preview `2.0.0-alpha.2` | `app-v2.0.0-alpha.N` for previews. The stable `app-v2.0.0` tag requires final acceptance and explicit release authorization. |
 | Shared contract | Frozen `2.0.0`; separately approved `2.1.0` increment | Contract tags and acceptance are independent; retain 2.0 sources, baselines and fixtures |
 | Private workspace packages | Internal packages generally `0.0.0`; Web/API/desktop app manifests use the product version | No public package publication or tags; do not rewrite internal versions to match a product tag |
 
 The app must not claim stable `2.0.0` before M5 and release acceptance. Contract stability does not imply product completion.
 
-The current release-preparation scope is an **unsigned Windows 11 x64 preview**, not a stable cross-platform Web release. Root/app manifests, window title, installer filename, page footers and CHANGELOG must agree on `2.0.0-alpha.2`. The desktop bridge protocol's `version: 1` is a separate IPC format, not the product or contract version. A public prerelease name or version increment is a maintainer decision; preparing an installer does not authorize changing tags or publishing it.
+The current release candidate targets **Windows 11 x64**. Root and app manifests, window title, installer filename, page footers and CHANGELOG must agree on `2.0.0`. The desktop bridge uses its own IPC version. Keep the candidate marked as pending until acceptance and publication. The stable update channel requires a release version. Existing alpha users need one manual upgrade after the new installer is available. See [desktop updates](desktop/UPDATES.md).
 
 The current publicly distributed preview is alpha.2, published with explicit user authorization on 2026-10-22. The exact setup, companion extension/guide ZIP, signed channel and limited acceptance are recorded in [desktop/RELEASE-ALPHA2.md](desktop/RELEASE-ALPHA2.md). This does not mark the remaining stable-release gates passed.
 
