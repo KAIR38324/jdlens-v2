@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { serviceEnvironment } from './environment.js';
 import { ORIGIN, PARTITION, PRODUCT_NAME, profileDirectory, APP_ID } from './paths.js';
 import { stopChildren, waitForReady } from './lifecycle.js';
+import { desktopPage, startupBackground } from './startup-page.js';
 import { SESSION_HEADER } from './gateway.js';
 import { secretOperation } from './secret-ipc.js';
 import { externalLinkRequest } from './external-link.js';
@@ -24,7 +25,7 @@ function ownedOrigin(url: string): boolean { try {
 catch {
     return false;
 } }
-const page = (code: string, version: string) => `data:text/html;charset=utf-8,${encodeURIComponent(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;"><title>JDLens</title><style>body{font:16px system-ui;margin:12vh auto;max-width:620px;background:#f7f8fa;color:#182339;line-height:1.8}h1{font-size:28px}code{background:#e8edf5;padding:4px 8px}p{margin:20px 0}</style><h1>JDLens ${version}</h1>${code === 'STARTING' ? '<p>正在启动本机工作台，请稍候…</p>' : `<p>工作台暂时无法启动。已保存的资料仍保留在本机。</p><p>错误代码：<code>${code}</code></p><p>${code === 'DESKTOP_PORT_IN_USE' ? '本机端口 31873 正被占用。请关闭占用该端口的应用后，重新打开 JDLens；不要删除本地资料。' : '请关闭应用后重新打开。如果持续失败，请保留资料并按安装说明重新安装。'}</p>`}</html>`)}`;
+
 export async function runDesktop(options: Options): Promise<void> {
     app.setName(PRODUCT_NAME);
     app.setAppUserModelId(APP_ID);
@@ -70,7 +71,7 @@ export async function runDesktop(options: Options): Promise<void> {
             headers[SESSION_HEADER] = token;
         callback({ requestHeaders: headers });
     });
-    window = new BrowserWindow({ width: 1440, height: 960, minWidth: 800, minHeight: 600, title: `JDLens ${options.version}`, show: false, backgroundColor: '#f7f8fa', webPreferences: { session: ses, preload: join(options.codeRoot, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true, webviewTag: false, devTools: !app.isPackaged, spellcheck: false } });
+    window = new BrowserWindow({ width: 1440, height: 960, minWidth: 800, minHeight: 600, title: `JDLens ${options.version}`, show: false, backgroundColor: startupBackground, webPreferences: { session: ses, preload: join(options.codeRoot, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true, webviewTag: false, devTools: !app.isPackaged, spellcheck: false } });
     const owner = window.webContents;
     owner.on('page-title-updated', (event, title) => { event.preventDefault(); window?.setTitle(`${title.slice(0, 120)} · ${options.version}`); });
     owner.on('will-attach-webview', event => event.preventDefault());
@@ -99,7 +100,7 @@ export async function runDesktop(options: Options): Promise<void> {
     let preloadFailed = false, enteringWorkbench = false;
     const fail = async (code: string) => { if (failureShown || quitting)
         return; failureShown = true; await stop(); if (window && !window.isDestroyed())
-        { await window.loadURL(page(code, options.version)); window.show(); } };
+        { await window.loadURL(desktopPage(code, options.version)); window.show(); } };
     owner.on('preload-error', () => {
         preloadFailed = true;
         if (enteringWorkbench) { owner.stop(); void fail('DESKTOP_PRELOAD_FAILED'); }
@@ -116,7 +117,7 @@ export async function runDesktop(options: Options): Promise<void> {
     try {
         if (!existsSync(join(options.codeRoot, 'preload.cjs')))
             throw Error('DESKTOP_PRELOAD_FAILED');
-        await window.loadURL(page('STARTING', options.version));
+        await window.loadURL(desktopPage('STARTING', options.version));
         window.show();
         const bridgeReady = await owner.executeJavaScript(`(() => { const b = globalThis.jdlensDesktop; return !!b && typeof b === 'object' && Object.keys(b).sort().join(',') === 'protect,unprotect,version' && b.version === 1 && typeof b.protect === 'function' && typeof b.unprotect === 'function'; })()`);
         if (preloadFailed || bridgeReady !== true)
