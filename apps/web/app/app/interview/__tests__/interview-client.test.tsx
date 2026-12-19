@@ -598,6 +598,43 @@ describe("模拟面试", () => {
     expect((screen.getByRole("button", { name: "提交回答" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it("六维评分按本次回答定位短引用及 Unicode 范围，逐条提示无效证据", async () => {
+    const session = makeSessionWithTurn();
+    session.turns[0]!.answer = "🚀主导上线";
+    session.turns.push({ ...session.turns[0]!, turnId: "turn-2", answer: null });
+    const ref = {
+      entityType: "interviewTurn", entityId: "turn-1", itemId: null,
+      fieldPath: "/answer", quote: "主导", range: null,
+    } as const;
+    const range = { start: 1, end: 3, unit: "unicodeCodePoint" } as const;
+    const report = makeReport();
+    const dimensions = ["relevance", "structure", "factualCredibility", "evidenceSufficiency", "jobFit", "clarity"] as const;
+    for (const [index, dimension] of dimensions.entries()) {
+      report.overallScores[index] = {
+        dimension, score: 4, insufficientInformation: false, evidenceRefs: [ref], action: "补充信息",
+      };
+    }
+    report.overallScores[0]!.evidenceRefs.push(
+      { ...ref, range }, { ...ref, quote: null, range },
+      { ...ref, entityId: "missing" }, { ...ref, entityId: "turn-2" },
+      { ...ref, entityType: "resume" }, { ...ref, itemId: "item" },
+      { ...ref, fieldPath: "/question" }, { ...ref, quote: "虚构证据" },
+      { ...ref, quote: null }, { ...ref, range: { ...range, start: 0 } },
+      { ...ref, quote: null, range: { ...range, end: 99 } },
+    );
+    session.status = "completed";
+    session.report = report;
+    stubs.put("mockInterviewSessions", session);
+    render(
+      <ToastProvider>
+        <MockSessionRunner {...baseProps()} session={session} />
+      </ToastProvider>,
+    );
+    expect(await screen.findAllByText("第 1 轮回答")).toHaveLength(8);
+    expect(screen.getAllByText(/无法定位/)).toHaveLength(9);
+    expect(screen.queryByText(/虚构证据/)).toBeNull();
+  });
+
   it("部分报告徽标 + 信息不足展示", async () => {
     const session: MockInterviewSession = {
       ...makeSessionWithTurn(),

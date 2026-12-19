@@ -15,6 +15,7 @@
 import { deleteAnswerDraft, useAnswerDraft } from "./useAnswerDraft";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
+  EvidenceRef,
   InterviewNextTurnResult,
   InterviewReportResult,
   JD,
@@ -25,7 +26,6 @@ import type { BusinessGateway } from "@jdlens/local-data";
 import type { ContractClient } from "@jdlens/contract-client";
 import {
   canFinishSession,
-  evidenceRefResolvesInResume,
   recommendedQuestionsToBank,
 } from "@jdlens/domain";
 import { setActiveAiConfigId } from "../../_lib/runtime";
@@ -538,7 +538,7 @@ export function MockSessionRunner({
       {session.report ? (
         <ReportView
           report={session.report}
-          resume={resume}
+          turns={session.turns}
           bankSelected={bankSelected}
           bankBusy={bankBusy}
           onToggleBank={(index) =>
@@ -560,16 +560,37 @@ export function MockSessionRunner({
 // 报告视图
 // ---------------------------------------------------------------------------
 
+// API-12 references point into the session's answers. Check each reference
+// separately, since a score may have both supported and stale evidence.
+function answerNumber(ref: EvidenceRef, turns: MockInterviewSession["turns"]): number | null {
+  if (ref.entityType !== "interviewTurn" || ref.fieldPath !== "/answer" || ref.itemId !== null) return null;
+  const index = turns.findIndex((turn) => turn.turnId === ref.entityId);
+  const answer = turns[index]?.answer;
+  if (typeof answer !== "string") return null;
+  const { quote, range } = ref;
+  if (quote != null && (typeof quote !== "string" || !quote.length || !answer.includes(quote))) return null;
+  if (range == null) return quote == null ? null : index + 1;
+
+  const { start, end, unit } = range;
+  const points = Array.from(answer);
+  if (
+    unit !== "unicodeCodePoint" || !Number.isInteger(start) || !Number.isInteger(end) ||
+    start < 0 || end <= start || end > points.length
+  ) return null;
+  if (quote != null && points.slice(start, end).join("") !== quote) return null;
+  return index + 1;
+}
+
 function ReportView({
   report,
-  resume,
+  turns,
   bankSelected,
   bankBusy,
   onToggleBank,
   onBankCommit,
 }: {
   report: InterviewReportResult;
-  resume: Resume;
+  turns: MockInterviewSession["turns"];
   bankSelected: ReadonlySet<number>;
   bankBusy: boolean;
   onToggleBank: (index: number) => void;
@@ -635,11 +656,14 @@ function ReportView({
               {dimension.evidenceRefs.length > 0 ? (
                 <ul className="mt-1 flex flex-wrap gap-1.5">
                   {dimension.evidenceRefs.map((ref, index) => {
-                    const resolved = evidenceRefResolvesInResume(ref, resume.content, resume.meta.id);
+                    const number = answerNumber(ref, turns);
                     return (
                       <li key={index} className="jd-evidence text-xs">
-                        <span className="jd-evidence__path">{ref.fieldPath}</span>
-                        {resolved ? " ✓" : " ⚠ 无法定位"}
+                        {number === null ? (
+                          "⚠ 无法定位"
+                        ) : (
+                          <span className="jd-evidence__path">第 {number} 轮回答</span>
+                        )}
                       </li>
                     );
                   })}
