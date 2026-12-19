@@ -1,5 +1,6 @@
 "use client";
 
+import { pageReads, useInitialRead, type InitialRead } from "../../_components/NavigationReads";
 import { PageSkeleton } from "../../_components/PageSkeleton";
 
 /**
@@ -109,21 +110,14 @@ export function InterviewClient({
   const [drafts, setDrafts] = useState<SelfIntroDraft[]>([]);
   const [sessions, setSessions] = useState<MockInterviewSession[]>([]);
   const [taskRows, setTaskRows] = useState<TaskStateRow[]>([]);
-  const [ai, setAi] = useState<InterviewAiAvailability | null>(null);
+  const [ai, setAi] = useState<InterviewAiAvailability | null>();
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (initial?: InitialRead<"/app/interview">) => {
     setLoadError(null);
     try {
+      if (initial && "error" in initial) throw initial.error;
       const [jdList, resumeList, applicationList, questionList, draftList, sessionList, aiTasks] =
-        await Promise.all([
-          gateway.list("jds"),
-          gateway.list("resumes"),
-          gateway.list("applications"),
-          gateway.list("questions"),
-          gateway.list("selfIntroDrafts"),
-          gateway.list("mockInterviewSessions"),
-          gateway.listTaskStates("aiTask"),
-        ]);
+        initial && "value" in initial ? initial.value : await (initial?.pending ?? pageReads["/app/interview"](gateway));
       setJds(jdList as unknown as JD[]);
       setResumes(resumeList as unknown as Resume[]);
       setApplications(applicationList as unknown as Application[]);
@@ -138,9 +132,7 @@ export function InterviewClient({
     }
   }, [gateway]);
 
-  useEffect(() => {
-    void reload();
-  }, [reload]);
+  useInitialRead("/app/interview", reload);
 
   useEffect(() => {
     let cancelled = false;
@@ -251,12 +243,12 @@ export function InterviewClient({
   }
 
   const contextOpen = showContext ?? (!jd || jdMissing || resumeMissing || applicationMissing || (tab !== "questions" && !resume));
-  const panelProps: InterviewPanelProps = { gateway, client, ai, jd, resume, application, questions, drafts, sessions, taskRows: tabTaskRows, reload };
+  const panelProps: InterviewPanelProps = { gateway, client, ai: ai ?? null, jd, resume, application, questions, drafts, sessions, taskRows: tabTaskRows, reload };
 
   return (
     <div className="jd-collection jd-workflow">
       <CollectionHeader title="面试准备">
-        {!ai ? (
+        {ai === null ? (
           <div className="jd-workflow-notice" role="status">
             <span>AI 未配置</span><Link href="/app/settings">到设置页配置</Link>
           </div>

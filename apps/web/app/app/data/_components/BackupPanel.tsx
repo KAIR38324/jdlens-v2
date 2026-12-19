@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import productPackage from "../../../../../../package.json";
 import {
   DEFAULT_BACKUP_BUDGETS,
@@ -29,6 +29,8 @@ import {
   packBackupInWorker,
   readBackupFileBytes,
 } from "../_lib/backup-worker-client";
+import { pageReads, useInitialRead, type InitialRead } from "../../_components/NavigationReads";
+import { CollectionHeader } from "../../_components/CollectionChrome";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
 import { useToast } from "../../_components/Toast";
 import { ClearBusinessDataDialog } from "./ClearBusinessDataDialog";
@@ -113,13 +115,21 @@ export function BackupPanel() {
   const [activating, setActivating] = useState(false);
   const [activationBusy, setActivationBusy] = useState(false);
 
+  const readLastBackup = useCallback(async (initial?: InitialRead<"/app/data">) => {
+    const recordRevision = backupRecordRevision.current;
+    try {
+      if (initial && "error" in initial) throw initial.error;
+      const value = initial && "value" in initial ? initial.value : await (initial?.pending ?? pageReads["/app/data"](getBusinessGateway()));
+      if (recordRevision === backupRecordRevision.current) setLastBackup(typeof value === "string" && Number.isFinite(Date.parse(value)) ? value : null);
+    } catch {
+      if (recordRevision === backupRecordRevision.current) setBackupStatusFailed(true);
+    }
+  }, []);
+  useInitialRead("/app/data", readLastBackup);
+
   useEffect(() => {
     let mounted = true;
     const gateway = getBusinessGateway();
-    const recordRevision = backupRecordRevision.current;
-    void gateway.getMeta("lastBackupAt").then(value => {
-      if (mounted && recordRevision === backupRecordRevision.current) setLastBackup(typeof value === "string" && Number.isFinite(Date.parse(value)) ? value : null);
-    }).catch(() => { if (mounted && recordRevision === backupRecordRevision.current) setBackupStatusFailed(true); });
     const refresh = () => void gateway.historyLibraryStatus().then(status => {
       if (mounted) setLibrary(status);
     }).catch(() => { if (mounted) setLibrary(undefined); });
@@ -376,11 +386,8 @@ export function BackupPanel() {
   };
 
   return (
-    <div className="jd-workflow mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
-      <header>
-        <h1 className="font-display text-2xl font-semibold tracking-tight">本地数据与备份</h1>
-        <p className="mt-2 text-sm text-ink-soft">{backupStatusFailed ? "最近导出的本机记录暂不可读取。" : lastBackup === undefined ? "正在读取本机备份记录…" : lastBackup ? `最近导出（本机记录）：${new Date(lastBackup).toLocaleString("zh-CN")}` : "此设备没有最近导出的记录。"}</p>
-      </header>
+    <div className="jd-collection jd-workflow jd-backup space-y-5">
+      <CollectionHeader title="本地数据与备份" detail={backupStatusFailed ? "最近导出的本机记录暂不可读取。" : lastBackup === undefined ? "正在读取本机备份记录…" : lastBackup ? `最近导出（本机记录）：${new Date(lastBackup).toLocaleString("zh-CN")}` : "此设备没有最近导出的记录。"} />
 
       <div className="grid min-w-0 gap-4 lg:grid-cols-2 lg:items-start">
       {/* 导出 */}

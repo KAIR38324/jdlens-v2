@@ -1,4 +1,4 @@
-.jd-entry { max-width: 1120px; }
+.jd-overview-layout, .jd-settings > section, .jd-settings-service, .jd-backup > .grid { max-width: 1050px; }
 .jd-entry-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .jd-entry-heading h2, .jd-entry-panel h2, .jd-overview-links h2 { color: var(--ink); font: 650 18px/1.3 var(--font-display); }
 .jd-entry-heading p, .jd-entry-panel > p { margin-top: 4px; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }

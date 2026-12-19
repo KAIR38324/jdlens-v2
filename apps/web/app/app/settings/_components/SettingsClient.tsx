@@ -21,6 +21,7 @@ import { PROVIDER_PRESETS, getPreset, type ProviderPreset } from "../_lib/provid
 import { ApiServiceSection } from "./ApiServiceSection";
 import { isDesktopMode, desktopBridgeIsReady } from "../../_lib/desktop-bridge";
 import { ProviderConfigDialog, TestOutcomeView } from "./ProviderConfigDialog";
+import { pageReads, useInitialRead, type InitialRead } from "../../_components/NavigationReads";
 import { CollectionHeader } from "../../_components/CollectionChrome";
 import { WorkIcon } from "../../_components/WorkIcon";
 import { WorkMenu } from "../../_components/WorkMenu";
@@ -54,8 +55,16 @@ export function SettingsClient() {
   const abortRef = useRef<AbortController | null>(null);
   const listHeading = useRef<HTMLHeadingElement>(null);
 
-  const reload = useCallback(async () => {
-    setConfigs(await getSecretsGateway().listMasked());
+  const [readFailed, setReadFailed] = useState(false);
+  const reload = useCallback(async (initial?: InitialRead<"/app/settings">) => {
+    setReadFailed(false);
+    try {
+      if (initial && "error" in initial) throw initial.error;
+      setConfigs(initial && "value" in initial ? initial.value : await (initial?.pending ?? pageReads["/app/settings"]()));
+    } catch {
+      setReadFailed(true);
+      return;
+    }
     // Sidebar AiStatusBadge lives in the persistent layout — tell it to re-read.
     emitAiConfigChanged();
   }, []);
@@ -63,8 +72,8 @@ export function SettingsClient() {
   useEffect(() => {
     setDesktop(isDesktopMode());
     setBridgeReady(desktopBridgeIsReady());
-    void reload();
-  }, [reload]);
+  }, []);
+  useInitialRead("/app/settings", reload);
 
   const setDefault = useCallback(
     async (config: ProviderConfigMasked) => {
@@ -122,7 +131,12 @@ export function SettingsClient() {
       <section aria-labelledby="jd-settings-config-heading">
       <div className="jd-entry-heading"><div><h2 id="jd-settings-config-heading" ref={listHeading} tabIndex={-1}>AI 配置</h2></div></div>
 
-      {configs === null ? (
+      {readFailed ? (
+        <div className="jd-alert mt-4" role="alert" data-tone="danger">
+          本机配置读取失败。已保存的配置仍在本机。
+          <button type="button" className="jd-work-button" onClick={() => void reload()}>重试</button>
+        </div>
+      ) : configs === null ? (
         <p className="mt-4 text-sm text-ink-soft" role="status">
           正在读取本机配置…
         </p>

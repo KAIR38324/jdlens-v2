@@ -1,5 +1,6 @@
 "use client";
 
+import { pageReads, useInitialRead, type InitialRead } from "../../_components/NavigationReads";
 import { PageSkeleton } from "../../_components/PageSkeleton";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -157,21 +158,14 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
   const [importFileOpen, setImportFileOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (initial?: InitialRead<"/app/resumes">) => {
     setLoadError(null);
     try {
-      const [resumeList, variantList, customList, tasks] = await Promise.all([
-        gateway.list("resumes"),
-        gateway.list("resumeVariants"),
-        gateway.list("customResumes"),
-        gateway.listTaskStates?.("assemblyTask") ?? Promise.resolve([]),
-      ]);
+      if (initial && "error" in initial) throw initial.error;
+      const { resumes: resumeList, variants: variantList, customs: customList, tasks, titles } =
+        initial && "value" in initial ? initial.value : await (initial?.pending ?? pageReads["/app/resumes"](gateway));
       setResumes(resumeList as unknown as Resume[]);
       setVariants(variantList as unknown as ResumeVariant[]);
-      const titles = await Promise.all((variantList as unknown as ResumeVariant[]).map(async variant => {
-        const jd = await gateway.get("jds", variant.targetJdId);
-        return [variant.targetJdId, typeof jd?.title === "string" ? jd.title : "（JD已删除）"] as const;
-      }));
       setJdNames(new Map(titles));
       setCustoms(customList.map(checkedCustomResume));
       setDrafts(tasks.filter(task => !["completed", "cancelled"].includes(task.status) && (!task.expiresAt || task.expiresAt > new Date().toISOString())));
@@ -183,9 +177,7 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
     }
   }, [gateway]);
 
-  useEffect(() => {
-    void reload();
-  }, [reload]);
+  useInitialRead("/app/resumes", reload);
 
   // Debounced local search through the gateway index (F04-AC03).
   useEffect(() => {
