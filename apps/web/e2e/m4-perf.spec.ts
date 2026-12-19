@@ -183,6 +183,26 @@ test.describe("M4 F10：性能预算测量与视图证据", () => {
     await page.getByRole("tab", { name: "统计" }).click();
     await expect(page.getByRole("region", { name: "投递漏斗" })).toBeVisible();
     await page.screenshot({ path: `${EVIDENCE_DIR}/view-statistics.png`, fullPage: false });
+    const trend = page.getByRole("img", { name: /^近 12 周趋势/ });
+    for (const width of [320, 390, 414, 768, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect(trend).toBeVisible();
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `statistics at ${width}px`).toBeLessThanOrEqual(0);
+      const weeks = trend.locator(":scope > div");
+      await expect(weeks).toHaveCount(12);
+      const bars = await weeks.locator(":scope > div").evaluateAll(nodes =>
+        nodes.map(node => {
+          const { left, right, height } = node.getBoundingClientRect();
+          return { left, right, height };
+        }),
+      );
+      expect(bars).toHaveLength(36);
+      expect(bars.every(({ left, right }, i) => right > left && (i === 0 || left >= bars[i - 1]!.right)),
+        `weekly bars at ${width}px`).toBe(true);
+      // The seed puts all applications in the current week, in the first of its three bars.
+      expect(bars.at(-3)!.height).toBeGreaterThan(0);
+    }
   });
 
   test.afterAll(async () => {

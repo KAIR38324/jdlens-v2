@@ -58,7 +58,7 @@ export function ApplicationStatsView({ apps, now }: { apps: readonly Application
   );
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <SectionShell
         title="投递漏斗"
         methodology={stats.funnel.methodology}
@@ -102,10 +102,10 @@ export function ApplicationStatsView({ apps, now }: { apps: readonly Application
         <div
           role="img"
           aria-label={`近 12 周趋势：${stats.weeklyTrend.weeks.map((week) => `${week.weekStart} 投递 ${week.applied}、面试 ${week.interviews}、Offer ${week.offers}`).join("；")}`}
-          className="flex h-32 items-end gap-1"
+          className="flex h-32 gap-1"
         >
           {stats.weeklyTrend.weeks.map((week) => (
-            <div key={week.weekStart} className="flex flex-1 items-end justify-center gap-px" title={week.weekStart}>
+            <div key={week.weekStart} className="flex min-w-0 flex-1 items-end justify-center gap-px" title={week.weekStart}>
               <div className="w-2 rounded-t" style={{ height: `${(week.applied / trendMax) * 100}%`, backgroundColor: "var(--info)" }} />
               <div className="w-2 rounded-t" style={{ height: `${(week.interviews / trendMax) * 100}%`, backgroundColor: "var(--ai)" }} />
               <div className="w-2 rounded-t" style={{ height: `${(week.offers / trendMax) * 100}%`, backgroundColor: "var(--success)" }} />
