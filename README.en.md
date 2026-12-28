@@ -1,8 +1,10 @@
 <h1 align="center">
-  <picture>
-    <source media="(max-width: 600px)" srcset="docs/assets/readme/cover-en-small.png">
-    <img src="docs/assets/readme/cover-en.png" width="100%" alt="JDLens · One résumé. Many roles. A local-first job search workspace.">
-  </picture>
+  <a href="https://kair38324.github.io/jdlens-v2/?lang=en">
+    <picture>
+      <source media="(max-width: 600px)" srcset="docs/assets/readme/cover-en-small.png">
+      <img src="docs/assets/readme/cover-en.png" width="100%" alt="JDLens · Make your work count. Play the two-minute product film with Chinese captions.">
+    </picture>
+  </a>
 </h1>
 
 <p align="center">
@@ -17,7 +19,7 @@ No account is required. You can write a résumé, export a PDF, track applicatio
 
 ## Get started
 
-- **Explore the interface** in the [ten-screenshot walkthrough](docs/product-tour.md) with sample data and Chinese captions.
+- **Explore JDLens** with the [two-minute product film](https://kair38324.github.io/jdlens-v2/?lang=en) or the [screenshot walkthrough](docs/product-tour.md). Both use sample data and Chinese captions.
 - **Install on Windows 11 x64** with the [unsigned preview installer][setup]. The browser extension and offline guide come in a [separate ZIP][bundle].
 - **Try the current code** with [Docker Compose](#docker-compose) or [run the development servers](#run-from-source).
 - **Move existing data** by exporting a business backup from your original profile and importing it in the destination workspace. Re-enter your provider key separately. [Migration guide](docs/desktop/MIGRATION.md)

@@ -1,8 +1,10 @@
 <h1 align="center">
-  <picture>
-    <source media="(max-width: 600px)" srcset="docs/assets/readme/cover-small.png">
-    <img src="docs/assets/readme/cover.png" width="100%" alt="JDLens · 本地优先的 AI 求职工作台。从一份简历到下一场面试。">
-  </picture>
+  <a href="https://kair38324.github.io/jdlens-v2/">
+    <picture>
+      <source media="(max-width: 600px)" srcset="docs/assets/readme/cover-small.png">
+      <img src="docs/assets/readme/cover.png" width="100%" alt="JDLens · 本地优先的 AI 求职工作台。点击播放 2 分钟宣传片《把做过的事，讲出分量。》">
+    </picture>
+  </a>
 </h1>
 
 <p align="center">
@@ -20,7 +22,7 @@
 
 ## 快速开始
 
-- **先看效果**　[跟着林悦走完一次求职](#产品导览)，从核对简历改写到复盘面试追问。
+- **先看效果**　[播放 2 分钟宣传片](https://kair38324.github.io/jdlens-v2/)，或[跟着林悦走完一次求职](#产品导览)。
 - **Windows 11 x64**　[下载安装包与扩展](#windows-预览版使用)。公开版本为未签名预览版 `2.0.0-alpha.2`。
 - **体验当前界面**　[用 Docker 启动](#docker-部署)，或按[开发指南](#本地开发)运行 Web 和 API。
 - **从另一台设备迁移**　先看[备份与恢复](docs/desktop/MIGRATION.md)，模型密钥需要在新设备重新配置。
