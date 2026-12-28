@@ -13,12 +13,30 @@ export function relocateStandaloneConfiguration(source:string):string{
   configuration.turbopack={...configuration.turbopack,root:'.'};
   return source.replace(match[0],`const nextConfig = ${JSON.stringify(configuration)}\nnextConfig.outputFileTracingRoot = path.resolve(__dirname, '../..')\nnextConfig.repoRoot = nextConfig.outputFileTracingRoot\nnextConfig.turbopack.root = nextConfig.outputFileTracingRoot`);
 }
-const developmentDirectories=new Set(['node_modules','__tests__','test','tests','fixtures','test-fixtures','examples','docs','.git','.github','.gitlab','.bin','src','benchmark','benchmarks','eval','evals','seed','seeds']);
+/** Keep Next's server chunks and client reference manifests on the same
+ * project-relative identifiers. Only rewrite complete path prefixes. */
+function buildPathForms(root:string):string[]{
+  if(!root||root==='/'||/^[a-z]:[\\/]?$/iu.test(root))throw Error('DESKTOP_BUILD_ROOT_UNSAFE');
+  return [...new Set([JSON.stringify(root).slice(1,-1),root.replaceAll('\\','/'),root])];
+}
+export function includesLocalBuildPath(source:string|Buffer,root:string):boolean{
+  return buildPathForms(root).some(prefix=>source.includes(prefix));
+}
+export function relocateNextBuildPaths(source:string,root:string):string{
+  for(const prefix of buildPathForms(root)){
+    source=source.replaceAll(prefix,(match:string,at:number)=>{
+      const next=source[at+match.length];
+      return next===undefined||/[\\/"'?#]/u.test(next)?'.':match;
+    });
+  }
+  return source;
+}
+const developmentDirectories=new Set(['node_modules','__tests__','test','tests','fixtures','test-fixtures','examples','docs','.git','.github','.gitlab','.turbo','.bin','src','benchmark','benchmarks','eval','evals','seed','seeds']);
 export function isLicenseFile(name:string):boolean{return /^(?:licen[cs]es?|copying|ofl|notices?|third[-_. ]?party[-_. ]?notices?)(?:[._-]|$)/iu.test(name);}
 /** Tracing omits legal text; retain licenses from the exact installed package. */
 async function copyPackageNotices(source:string,target:string):Promise<void>{
   for(const name of await readdir(source)){
-    if(name==='node_modules'||name==='.git'||name==='.github'||name==='.gitlab')continue;
+    if(name==='node_modules'||name==='.git'||name==='.github'||name==='.gitlab'||name==='.turbo')continue;
     const from=join(source,name),to=join(target,name),info=await lstat(from);
     if(info.isSymbolicLink())throw Error('DESKTOP_RESOURCE_LINK');
     if(info.isDirectory())await copyPackageNotices(from,to);
@@ -44,7 +62,7 @@ export async function copyRuntimeTree(source:string,target:string,relative=''):P
     for(const entry of await readdir(source))await copyRuntimeTree(join(source,entry),join(target,entry),relative?`${relative}/${entry}`:entry);
   }else{
     const name=basename(source);
-    if(name.startsWith('.env')||name.startsWith('.git')||name.endsWith('.map')||name.endsWith('.ts')||/\.(?:test|spec)\.[cm]?js$/u.test(name))return;
+    if(name.startsWith('.env')||name.startsWith('.git')||name.endsWith('.map')||name.toLowerCase().endsWith('.log')||name.endsWith('.ts')||/\.(?:test|spec)\.[cm]?js$/u.test(name))return;
     await mkdir(dirname(target),{recursive:true});await cp(source,target);
   }
 }

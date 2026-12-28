@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, readFile, readdir, lstat, rename, access } f
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
-import { materializePackages, relocateStandaloneConfiguration } from '../package-copy.js';
+import { materializePackages, relocateStandaloneConfiguration, relocateNextBuildPaths, includesLocalBuildPath } from '../package-copy.js';
 import { runInNewContext } from 'node:vm';
 import path from 'node:path';
 test('materialized packages survive a move, resolve conflicting versions, and contain no source junctions',async()=>{
@@ -26,6 +26,9 @@ test('pruned payload retains canonical root and embedded licenses while developm
   for(const directory of [canonical,pruned])await writeFile(join(directory,'package.json'),manifest);
   await writeFile(join(pruned,'index.js'),'module.exports=true');
   await writeFile(join(pruned,'.gitkeep'),'');
+  await mkdir(join(pruned,'.turbo'));
+  await writeFile(join(pruned,'.turbo','turbo-test.log'),'private worktree');
+  await writeFile(join(pruned,'debug.LOG'),'private workspace');
   for(const name of ['.github','.gitlab']){
     await mkdir(join(pruned,name),{recursive:true});await writeFile(join(pruned,name,'ci.yml'),'development-only');
     await mkdir(join(canonical,name),{recursive:true});await writeFile(join(canonical,name,'LICENSE'),'unused-ci-license');
@@ -39,7 +42,7 @@ test('pruned payload retains canonical root and embedded licenses while developm
   assert.equal(await readFile(join(output,'pruned-package/dist/compiled/vendor/LICENSE_FOXIT'),'utf8'),'embedded-license');
   await assert.rejects(access(join(output,'pruned-package/benchmarks')));
   await assert.rejects(access(join(output,'pruned-package/.gitkeep')));
-  for(const name of ['.github','.gitlab'])await assert.rejects(access(join(output,'pruned-package',name)));
+  for(const name of ['.github','.gitlab','.turbo','debug.LOG'])await assert.rejects(access(join(output,'pruned-package',name)));
   assert.equal(await readFile(join(output,'pruned-package/.next/runtime.json'),'utf8'),'required-runtime');
 });
 test('all nonconflicting transitive packages are hoisted to bound installer path depth',async()=>{
@@ -66,6 +69,22 @@ test('planned sibling overrides cannot change a nested package canonical depende
   const x=join(source,'a/node_modules/b/node_modules/x');
   await materializePackages([{name:'a',source:join(source,'a')},{name:'b',source:join(source,'b')},{name:'x',source:x}],join(target,'node_modules'));
   assert.deepEqual(createRequire(join(target,'package.json'))('a'),{child:'two',own:'one'});
+});
+test('desktop relocates both halves of Next module references without touching similarly named directories',()=>{
+  for(const project of ['C:\\build\\project','/work/project']){
+    const sep=project.includes('\\')?'\\':'/';
+    const id=project+sep+'apps'+sep+'web'+sep+'Card.tsx';
+    const manifest=JSON.stringify({repoRoot:project,modules:{[id]:1},sibling:project+'-two'});
+    const result=JSON.parse(relocateNextBuildPaths(manifest,project));
+    const chunk=relocateNextBuildPaths('register('+JSON.stringify(id)+')',project);
+    assert.equal(result.repoRoot,'.');
+    assert.equal(result.sibling,project+'-two');
+    assert.equal(result.modules[JSON.parse(chunk.slice(9,-1))],1);
+    assert.equal(includesLocalBuildPath(chunk,project),false);
+    assert.equal(includesLocalBuildPath(manifest,project),true);
+    assert.equal(includesLocalBuildPath(project.replaceAll('\\','/')+'/check.txt',project),true);
+    assert.equal(includesLocalBuildPath('https://example.org/assets',project),false);
+  }
 });
 test('standalone configuration keeps public settings but resolves build roots within the deployed layout',()=>{
   const configuration={outputFileTracingRoot:'C:/private/source',repoRoot:'C:/private/source',turbopack:{root:'C:/private/source'},env:{},output:'standalone',images:{remotePatterns:[]}};

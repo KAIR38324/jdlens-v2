@@ -6,7 +6,8 @@ import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { materializePackages, copyRuntimeTree, isLicenseFile, relocateStandaloneConfiguration } from '../dist/package-copy.mjs';
+import { homedir } from 'node:os';
+import { materializePackages, copyRuntimeTree, isLicenseFile, relocateStandaloneConfiguration, relocateNextBuildPaths, includesLocalBuildPath } from '../dist/package-copy.mjs';
 import { DOMAIN_RUNTIME_FILES, verifyDomainRuntime } from './verify-domain-runtime.mjs';
 import { configureDesktopNextRuntime } from './desktop-next-config.mjs';
 import { copyCompiledNextAppRoutes } from './next-app-routes.mjs';
@@ -88,8 +89,18 @@ async function inspect(directory){
     assert.ok(!isAbsolute(rel)&&!rel.startsWith('..'),'resource escapes runtime');assert.equal(info.isSymbolicLink(),false,'runtime contains a link');
     if(info.isDirectory()){await inspect(path);continue;}
     const portable=relative(stage,path).replaceAll('\\','/');
-    assert.ok(!/(^|\/)(\.env[^/]*|test-fixtures|fixtures|__tests__|demo-video|\.github|\.gitlab|\.bin|benchmarks?|evals?|seeds?)(\/|$)/u.test(portable),'forbidden runtime payload');
-    const bytes=await readFile(path);files.push({path:portable,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});
+    assert.ok(!/(^|\/)(\.env[^/]*|test-fixtures|fixtures|__tests__|demo-video|\.github|\.gitlab|\.turbo|\.bin|benchmarks?|evals?|seeds?)(\/|$)/u.test(portable),'forbidden runtime payload');
+    assert.ok(!name.toLowerCase().endsWith('.log'),'unexpected build log in runtime');
+    let bytes=await readFile(path);
+    if(includesLocalBuildPath(bytes,repo)&&
+       (portable==='web/apps/web/.next/required-server-files.json'||
+        (portable.startsWith('web/apps/web/.next/server/')&&portable.endsWith('.js')))){
+      bytes=Buffer.from(relocateNextBuildPaths(bytes.toString('utf8'),repo));
+      await writeFile(path,bytes);
+    }
+    assert.ok(!includesLocalBuildPath(bytes,repo)&&!includesLocalBuildPath(bytes,homedir()),
+      'local build path in runtime: '+portable);
+    files.push({path:portable,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});
     if(name==='package.json'){try{const pkg=JSON.parse(bytes);if(pkg.name&&pkg.version)components.set(`${pkg.name}@${pkg.version}`,{name:pkg.name,version:pkg.version,license:pkg.license??'SEE LICENSE IN PACKAGE',...(pkg.name==='pdfjs-dist'?{modified:true,patch:{path:'api/apps/api/node_modules/pdfjs-dist/JDLENS-ELECTRON-UTILITY.patch',sha256:pdfJsPatchHash}}:{})});}catch{/* non-manifest payload */}}
     if(isLicenseFile(name))notices.push(`\n===== ${portable} =====\n${bytes.toString('utf8')}`);
   }
