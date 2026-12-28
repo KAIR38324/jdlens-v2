@@ -1,0 +1,103 @@
+:root {
+  color-scheme: dark;
+  --ink: #0c1c1b;
+  --card: #1c3432;
+  --hot: #ff875b;
+  --mint: #9be6cd;
+  --muted: #adc3be;
+  color: #fffaf1;
+  background: var(--ink);
+  font: 16px/1.45 system-ui, "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, p { margin: 0 }
+button, a { color: inherit; font: inherit; font-weight: 600; text-decoration: none; -webkit-tap-highlight-color: transparent }
+button { cursor: pointer; border: 0; padding: 0; background: transparent }
+button, .repo { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 44px; border-radius: 25px }
+button, a { transition: background-color .17s ease, color .17s ease, transform .16s ease }
+button:active, .repo:active { transform: scale(.97) }
+:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px }
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.15; stroke-linecap: round; stroke-linejoin: round }
+.solid { fill: currentColor; stroke: none }
+main { width: min(94vw, 1240px, max(640px, calc((100svh - 255px) * 16 / 9))); margin: 0 auto; padding-bottom: max(16px, env(safe-area-inset-bottom)) }
+header, .meta, footer { display: flex; justify-content: space-between; align-items: center; gap: 14px }
+header { height: clamp(64px, 9svh, 92px) }
+h1 { display: flex; align-items: center; font-size: 26px; letter-spacing: -1.3px; line-height: 1; font-weight: 780; gap: 3px }
+h1 img { display: block; margin-left: -4px }
+.repo, #chapters { background: var(--card); font-size: 14px; padding: 0 18px; flex-shrink: 0 }
+.repo svg, #chapters svg { width: 18px }
+.cinema { background: var(--card); border-radius: 22px; overflow: hidden }
+.frame { position: relative; display: grid; background: #071211; width: 100%; aspect-ratio: 16/9 }
+video { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; cursor: pointer }
+.links { display: flex; align-items: center; gap: 8px }
+.enable { padding: 0 16px; background: var(--mint); color: var(--ink); font-size: 14px }
+.tap { position: absolute; inset: 0; margin: auto; color: var(--ink); background: var(--mint); width: 80px; height: 80px; border-radius: 50% }
+.tap svg { width: 38px; height: 38px }
+.controls { display: flex; align-items: center; gap: 13px; padding: 9px 14px; font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600 }
+.controls button { width: 44px; flex: none; border-radius: 50% }
+#play { background: var(--mint); color: var(--ink) }
+.total { color: var(--muted) }
+.timeline { position: relative; flex: 1; height: 44px; display: flex; align-items: center; min-width: 22px }
+.rail { height: 6px; width: 100%; background: #43605c; border-radius: 6px }
+#progress { background: var(--hot); border-radius: inherit; height: 100%; width: 0 }
+#seek { appearance: none; -webkit-appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; background: transparent; border: none; padding: 0; border-radius: 12px }
+#seek::-webkit-slider-runnable-track { background: transparent }
+#seek::-moz-range-track { background: transparent }
+#seek::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 15px; height: 15px; background: #fffaf1; border-radius: 50% }
+#seek::-moz-range-thumb { width: 15px; height: 15px; border: none; background: #fffaf1; border-radius: 50% }
+.cinema:fullscreen { width: 100%; height: 100%; display: flex; flex-direction: column; border-radius: 0; background: #071211 }
+.cinema:fullscreen .frame { min-height: 0; flex: 1; aspect-ratio: auto }
+.cinema:fullscreen .controls { width: min(100%,1300px); margin: 0 auto; padding-bottom: max(10px, env(safe-area-inset-bottom)) }
+.meta { margin-top: 22px }
+h2 { font-size: clamp(21px,2.3vw,30px); line-height: 1.23; letter-spacing: -.03em; text-wrap: balance }
+#subline, footer { color: var(--muted); margin-top: 8px; font-size: 14px }
+#chapters[aria-expanded=true], #list button[aria-current=true] { color: #063b32; background: var(--mint) }
+#list { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-top: 20px }
+#list button { justify-content: flex-start; text-align: left; padding: 12px 15px; border-radius: 14px; font-size: 14px; gap: 12px; background: var(--card) }
+#list time { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--mint) }
+#list button[aria-current=true] time { color: inherit }
+footer { margin-top: 25px; justify-content: flex-start; gap: 22px; font-size: 13px }
+footer a { padding-block: 8px }
+#error { color: #ffba95; margin-top: 15px }
+@media(hover:hover) {
+  .controls button:hover, .repo:hover, #chapters:hover, #list button:hover { background: #32524d; color: white }
+  #list button[aria-current=true]:hover { background: #c9faec; color: var(--ink) }
+  #play:hover, .tap:hover { background: #c9faec }
+  footer a:hover { color: #fff }
+}
+@media(max-width: 900px) {
+  #list { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@media(max-width: 615px) {
+  main { width: calc(100% - 24px) }
+  .cinema { border-radius: 15px }
+  .meta { margin-top: 18px; gap: 10px; align-items: start }
+  h1 { font-size: 22px }
+  h1 img { width: 27px; height: 27px }
+  h2 { font-size: 19px }
+  .controls { padding: 5px 6px; gap: 5px; font-size: 12px }
+  .controls button { width: 39px }
+  #play { width: 36px; min-height: 36px; margin-inline: 3px }
+  .controls svg { width: 19px }
+  .enable { min-height: 40px; font-size: 13px; padding: 0 12px }
+  #subline { font-size: 12px }
+  #chapters, .repo { font-size: 13px; min-height: 40px; padding: 0 13px }
+  #list { grid-template-columns: 1fr }
+  #list button { padding-block: 14px }
+  .tap { width: 60px; height: 60px }
+  footer { margin-top: 15px }
+}
+@media(max-width: 380px) {
+  .enable:not([hidden]) + .repo #repo-label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+}
+@media(orientation:landscape) and (max-height:540px) {
+  main { width: min(100%, calc((100svh - 54px) * 16 / 9)) }
+  header { display: none }
+  .controls #sound:has(#on-icon[hidden]) { color: var(--ink); background: var(--mint) }
+  .controls { padding: 5px 10px }
+}
+@media(prefers-reduced-motion:reduce) {
+  button, a { transition: none }
+  button:active, .repo:active { transform: none }
+}
