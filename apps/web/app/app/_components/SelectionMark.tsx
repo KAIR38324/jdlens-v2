@@ -22,7 +22,7 @@ export function SelectionMark({ active, panelId }: { active: boolean; panelId?: 
   useLayoutEffect(() => {
     const mark = ref.current;
     const group = mark?.closest<HTMLElement>(".jd-app-sidebar")
-      ?? mark?.closest<HTMLElement>("nav, [role='tablist'], .rs2-design-tabs");
+      ?? mark?.closest<HTMLElement>("nav, [role='tablist'], .jd-collection-segments, .rs2-design-tabs");
     if (!mark || !group || !active) return;
     const previous = selected.get(group);
     selected.set(group, mark);
@@ -46,12 +46,19 @@ export function SelectionMark({ active, panelId }: { active: boolean; panelId?: 
     const start = acrossGroups
       ? { opacity: 0.2, transform: `translateY(${Math.sign(dy) * 8}px)` }
       : { transform: `translate(${dx}px, ${dy}px) scale(${from.width / to.width}, ${from.height / to.height})` };
-    animate(mark, [start, { transform: "none", opacity: 1 }], { duration, easing }, media);
+    const wide = Math.abs(dx) > Math.abs(dy);
+    const settle = wide ? "translateX(" + -Math.sign(dx) * 2.5 + "px) scaleX(1.028)"
+      : "translateY(" + -Math.sign(dy) * 2.5 + "px) scaleY(1.055)";
+    animate(mark, [start, { transform: settle, offset: .78 }, { transform: "none", opacity: 1 }],
+      { duration, easing: acrossGroups ? easing : "cubic-bezier(.28,.68,.28,1)" }, media);
 
     // Keep the actual panel and its form/focus state intact on tab changes.
     const panel = panelId ? document.getElementById(panelId) : null;
-    if (panel) {
-      const reveal = animate(panel, [{ translate: "0 4px" }, { translate: "none" }], {
+    if (panel && !panel.hasAttribute("data-shared-items")) {
+      const bounds = panel.getBoundingClientRect();
+      const margin = dx > 0 ? bounds.left : document.documentElement.clientWidth - bounds.right;
+      const shift = Math.sign(-dx) * Math.min(19, Math.max(0, Math.floor(margin) - 1));
+      const reveal = animate(panel, [{ translate: shift + "px 9px" }, { translate: "none" }], {
         duration: parseFloat(style.getPropertyValue("--jd-time-content")) || 220,
         easing: style.getPropertyValue("--jd-ease-out").trim() || "ease-out",
       }, media);

@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField } from "../../_components/fields/SelectField";
 import { pageReads, useInitialRead, type InitialRead } from "../../_components/NavigationReads";
 import { PageSkeleton } from "../../_components/PageSkeleton";
 
@@ -117,7 +118,7 @@ export function InterviewClient({
     try {
       if (initial && "error" in initial) throw initial.error;
       const [jdList, resumeList, applicationList, questionList, draftList, sessionList, aiTasks] =
-        initial && "value" in initial ? initial.value : await (initial?.pending ?? pageReads["/app/interview"](gateway));
+        initial && "value" in initial ? initial.value : await pageReads["/app/interview"](gateway);
       setJds(jdList as unknown as JD[]);
       setResumes(resumeList as unknown as Resume[]);
       setApplications(applicationList as unknown as Application[]);
@@ -281,7 +282,7 @@ export function InterviewClient({
           <div className="jd-workflow-fields">
             <label className="block text-sm">
               <span className="mb-1 block font-medium">目标 JD</span>
-              <select className={inputClassName} disabled={answerUnsaved} value={jdId} aria-label="目标 JD（必选）"
+              <SelectField className={inputClassName} disabled={answerUnsaved} value={jdId} aria-label="目标 JD（必选）"
                 onChange={event => selectContext({ jd: event.target.value, application: "" })}>
                 <option value="">选择 JD…</option>
                 {jds.map(entry => (
@@ -289,11 +290,11 @@ export function InterviewClient({
                     {entry.title} @ {entry.company}{entry.meta.archivedAt ? "（已归档）" : ""}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </label>
             <label className="block text-sm">
               <span className="mb-1 block font-medium">简历</span>
-              <select className={inputClassName} disabled={answerUnsaved} value={resumeId} aria-label="简历（自我介绍/模拟面试必选）"
+              <SelectField className={inputClassName} disabled={answerUnsaved} value={resumeId} aria-label="简历（自我介绍/模拟面试必选）"
                 onChange={event => selectContext({ resume: event.target.value })}>
                 <option value="">选择简历…</option>
                 {resumes.map(entry => (
@@ -301,11 +302,11 @@ export function InterviewClient({
                     {entry.name}{entry.meta.archivedAt ? "（已归档）" : ""}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </label>
             <label className="block text-sm">
               <span className="mb-1 block font-medium">关联投递（可选）</span>
-              <select className={inputClassName} value={applicationId} disabled={!jd || answerUnsaved}
+              <SelectField className={inputClassName} value={applicationId} disabled={!jd || answerUnsaved}
                 onChange={event => selectContext({ application: event.target.value })}>
                 <option value="">不关联</option>
                 {jdApplications.map(entry => (
@@ -313,7 +314,7 @@ export function InterviewClient({
                     {entry.position} @ {entry.company}{entry.meta.archivedAt ? "（已归档）" : ""}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </label>
           </div>
         </div>

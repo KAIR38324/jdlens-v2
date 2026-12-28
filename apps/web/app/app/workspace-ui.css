@@ -1,0 +1,321 @@
+/* JDLens workspace. Document and print palettes remain local to their templates. */
+@media screen {
+  .jd-workspace {
+    --desk-pad: 24px;
+    --desk-inset: 12px;
+    --jd-time-fast: var(--desk-hover-time);
+    --jd-time-press: var(--desk-press);
+    --jd-time-control: var(--desk-control-time);
+    --jd-time-content: var(--desk-switch);
+    --jd-time-travel: var(--desk-marker);
+    --jd-ease-travel: var(--desk-ease);
+    --jd-ease-release: var(--desk-release);
+    --jd-ease-out: var(--desk-ease);
+    --work-neutral: var(--desk-hover);
+    --work-selected: var(--desk-selected);
+    --work-outline: var(--desk-outline);
+    --work-button-radius: var(--desk-r-control);
+    background: var(--desk-canvas);
+    font: 14px/1.5 var(--desk-font);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    accent-color: var(--accent);
+  }
+
+  .jd-workspace:not([data-document]) > .jd-app-main {
+    margin: var(--desk-inset) var(--desk-inset) var(--desk-inset) 0;
+    background: var(--surface);
+    border-radius: var(--desk-r-panel);
+    --radius: var(--desk-r-control);
+    --radius-sm: var(--desk-r-tag);
+    --radius-lg: var(--desk-r-group);
+    --shadow-popover: var(--desk-shadow);
+  }
+  .jd-workspace:not([data-document]) .jd-route-surface {
+    min-block-size: calc(100dvh - var(--desk-inset) * 2);
+  }
+  .jd-workspace .jd-route-surface[aria-busy="true"] { cursor: progress; }
+  .jd-workspace .desk-inbox {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px;
+    margin: 12px var(--desk-pad) 0; padding: 8px 12px; border-radius: var(--desk-r-group);
+    color: var(--desk-body); background: var(--desk-mint); font-size: 13px;
+  }
+  .desk-inbox :is(p, ul, a) { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .desk-inbox p { font-weight: 600; }
+  .desk-inbox ul { flex-wrap: wrap; margin-inline-start: auto; }
+  .desk-inbox li { min-width: 0; max-width: 100%; }
+  .desk-inbox a {
+    min-height: var(--desk-hit); padding: 5px 10px; border-radius: var(--desk-r-control);
+    color: var(--ink); background: var(--surface); font-weight: 550;
+  }
+  .desk-inbox a span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 30ch; }
+  .desk-inbox a:hover { background: var(--desk-soft); }
+  .jd-workspace .desk-route-progress {
+    position: fixed; top: 14px; left: 50%; translate: -50% 0; z-index: 42;
+    padding: 6px 12px; border-radius: var(--desk-r-control); pointer-events: none;
+    color: var(--accent-ink); background: var(--desk-blush); font: 500 12px/1.5 var(--desk-font);
+    box-shadow: var(--desk-shadow);
+  }
+  .jd-workspace .jd-app-wordmark { gap: 7px; font-size: 21px; font-weight: 750; letter-spacing: -.035em; }
+  .jd-workspace .jd-brand-mark { color: var(--accent); inline-size: 30px; block-size: 30px; }
+
+  .jd-workspace .jd-app-sidebar { background: var(--desk-canvas); border: 0; }
+  .jd-workspace .jd-app-sidebar__brand { flex: none; justify-content: space-between; padding: 0 12px 0 17px; }
+  .jd-workspace .desk-primary { flex: 1 0 auto; }
+  .jd-workspace .desk-nav-heading {
+    align-items: center; justify-content: space-between; height: 39px; margin: 12px 12px 3px 23px;
+    font-size: 12px; color: var(--desk-muted); font-weight: 550;
+  }
+  .jd-workspace .desk-nav-heading .jd-work-icon { width: 16px; height: 16px; }
+  .jd-workspace .desk-secondary { padding-block: 10px; }
+  .jd-workspace .desk-secondary .jd-nav-link { font-size: 13px; }
+  .jd-workspace .desk-device {
+    position: relative; margin: 0 12px 12px; padding: 12px; border-radius: var(--desk-r-group); background: var(--surface);
+    color: var(--desk-muted); font-size: 11px; overflow-wrap: anywhere;
+  }
+  .jd-workspace .desk-device > p:has(a) { padding-right: 46px; }
+  .jd-workspace .desk-device > p:has(svg) { display: flex; align-items: center; gap: 4px; }
+  .jd-workspace .desk-device .jd-work-icon { width: 14px; height: 14px; }
+  .jd-workspace .desk-device > p:last-child { position: absolute; top: 13px; right: 12px; }
+
+  .desk-search-trigger {
+    display: flex; gap: 8px; align-items: center; min-height: var(--desk-hit);
+    width: 100%; padding: 0 9px; background: var(--surface); color: var(--desk-muted);
+    border: 0; border-radius: var(--desk-r-control);
+    font-size: 13px; cursor: pointer; white-space: nowrap;
+    transition: background var(--desk-hover-time) var(--desk-ease), border-color var(--desk-hover-time) var(--desk-ease);
+  }
+  .desk-search-trigger:hover { color: var(--accent-ink); background: var(--desk-blush); }
+  .desk-search-trigger kbd, .desk-palette kbd {
+    display: inline-block; margin-left: auto; padding: 1px 5px; font: 11px/16px var(--desk-font);
+    color: var(--desk-muted); background: var(--desk-well); border-radius: 5px;
+  }
+  .desk-shortcuts { margin-inline: 13px; }
+  .desk-resize { display: none; }
+  .jd-workspace .jd-app-sidebar .jd-nav-link { color: var(--desk-body); font-weight: 530; }
+  .jd-workspace .jd-app-sidebar .jd-nav-link .jd-work-icon { width: 20px; height: 20px; color: var(--desk-muted); }
+  .jd-workspace .jd-app-sidebar .jd-nav-link[data-selected] .jd-work-icon { color: var(--accent); }
+  .jd-workspace .jd-app-sidebar .jd-nav-link .jd-selection-mark { visibility: hidden; background: var(--desk-selected); }
+  .jd-workspace .jd-app-sidebar .jd-selection-mark::before { display: none; }
+  .jd-workspace .jd-app-sidebar .jd-nav-link[data-selected] {
+    color: var(--accent-ink); background: transparent; font-weight: 650;
+  }
+  .jd-workspace .jd-app-sidebar .jd-nav-link[data-selected] .jd-selection-mark { visibility: visible; }
+  .jd-workspace .jd-nav-hint { color: var(--accent); }
+  .jd-workspace .jd-app-sidebar .jd-nav-link:not([data-selected]):hover { background: var(--desk-hover); }
+
+  .jd-workspace .desk-palette { display: grid; gap: 10px; min-width: 0; }
+  .jd-workspace .desk-palette .jd-collection-search {
+    min-height: max(40px, var(--desk-hit)); width: 100%; max-width: none; background: var(--desk-soft);
+  }
+  .jd-workspace .desk-palette .jd-collection-search:focus-within { background: var(--surface); }
+  .jd-workspace .desk-palette [role="listbox"] { max-height: min(376px, 48dvh); overflow-y: auto; overscroll-behavior: contain; }
+  .jd-workspace .desk-palette [role="option"] {
+    display: flex; align-items: center; gap: 10px; padding: 0 12px; width: 100%;
+    min-height: max(var(--desk-row), var(--desk-hit)); border-radius: 9px; color: var(--desk-body);
+    font-size: 13px; cursor: pointer;
+  }
+  .jd-workspace .desk-palette [aria-selected="true"] { background: var(--desk-blush); color: var(--accent-ink); }
+  .desk-palette .jd-work-icon + .jd-work-icon { margin-inline-start: auto; }
+  .desk-palette footer { display: flex; align-items: center; justify-content: space-between; padding-top: 8px;
+    border-top: 1px solid var(--desk-line); color: var(--desk-muted); font-size: 12px; }
+}
+
+@media screen and (min-width: 768px) {
+  .jd-workspace .jd-app-sidebar {
+    width: var(--desk-nav-drag, var(--desk-nav-width));
+    padding-block-start: 3px;
+  }
+  .jd-workspace .jd-app-sidebar .jd-nav-link {
+    min-block-size: max(var(--desk-nav), var(--desk-hit)); padding-inline: 12px; margin-inline: 10px;
+    gap: 11px; border-radius: 10px;
+  }
+  .jd-workspace .jd-app-sidebar li + li { margin-top: 2px; }
+  .jd-workspace .desk-density .jd-work-menu__panel { inset-inline: auto 0; width: 150px; }
+  .jd-workspace[data-collapsed] .jd-app-sidebar { width: 68px; }
+  .jd-workspace[data-collapsed] .jd-app-sidebar__brand { flex-direction: column; gap: 8px; padding: 10px 0; }
+  .jd-workspace[data-collapsed] .jd-app-sidebar :is(.jd-app-wordmark span, .jd-nav-label, .desk-device,
+    .desk-search-trigger span, .desk-search-trigger kbd, .desk-nav-heading > span) { display: none; }
+  .jd-workspace[data-collapsed] .jd-app-sidebar :is(.desk-search-trigger, .jd-nav-link) { justify-content: center; padding: 0; }
+  .jd-workspace[data-collapsed] .desk-nav-heading { margin: 6px 0; justify-content: center; }
+  .jd-workspace[data-collapsed] .desk-density .jd-work-menu__panel { inset-inline: 0 auto; }
+  .jd-workspace[data-collapsed] .jd-nav-link::after {
+    position: absolute; pointer-events: none; left: calc(100% + 12px); z-index: 1;
+    content: attr(aria-label); color: var(--surface); background: var(--ink);
+    font-size: 12px; padding: 6px 10px; border-radius: 7px;
+    visibility: hidden; opacity: 0;
+  }
+  .jd-workspace[data-collapsed] .jd-nav-link:is(:hover, :focus-visible)::after {
+    visibility: visible; opacity: 1; transition: opacity var(--desk-hover-time) var(--desk-ease) var(--desk-tooltip-delay);
+  }
+  .jd-workspace .desk-resize {
+    display: block; position: absolute; inset: 0 -3px 0 auto; width: 9px;
+    cursor: col-resize; touch-action: none;
+  }
+  .desk-resize::after {
+    content: ""; position: absolute; inset: 8px 3px; border-radius: 3px;
+    background: var(--accent); opacity: 0; transition: opacity var(--desk-hover-time) var(--desk-ease);
+  }
+  .desk-resize:hover::after, .desk-resize:focus-visible::after, .desk-resize:active::after { opacity: .6; }
+}
+@media screen and (min-width: 768px) and (max-height: 690px) {
+  .jd-workspace .jd-app-sidebar { overflow-y: auto; overscroll-behavior: contain; }
+  .jd-workspace .desk-resize { right: 0; }
+}
+@media screen and (max-width: 767px) {
+  .jd-workspace { --desk-pad: 16px; --desk-inset: 0px; }
+  .jd-workspace .jd-app-mobile-header .jd-app-wordmark { min-block-size: var(--desk-hit); }
+  .jd-workspace .jd-app-mobile-header { padding: 0 10px 0 13px; background: var(--surface); border: 0; }
+  .jd-workspace .jd-app-mobile-header .desk-search-trigger {
+    width: 44px; padding: 0; border: none; justify-content: center; margin-inline-start: auto;
+  }
+  .jd-app-mobile-header .desk-search-trigger :is(span, kbd) { display: none; }
+  .jd-workspace .jd-app-sidebar { background: var(--desk-soft); border: 0; }
+  .jd-workspace .jd-app-sidebar ul { padding-inline: 4px; }
+  .jd-workspace.jd-app-shell .jd-app-sidebar .jd-nav-link {
+    border-radius: 10px; min-block-size: 46px; padding: 0; margin: 3px 1px 4px; gap: 1px;
+  }
+  .jd-workspace .jd-app-sidebar .jd-nav-hint { top: 8px; right: 6px; }
+  .jd-workspace:not([data-document]) > .jd-app-main { margin: 0; border: none; border-radius: 0; }
+  .jd-workspace:not([data-document]) .jd-route-surface {
+    min-block-size: calc(100dvh - var(--work-mobile-header) - var(--mobile-nav-height));
+  }
+}
+@media screen and (pointer: coarse), screen and (max-width: 767px) {
+  .jd-workspace { --desk-hit: 44px; }
+}
+
+@media screen {
+  .jd-workspace :is(.jd-work-button, .jd-work-menu__panel :is(button, a[href])) {
+    min-block-size: var(--desk-hit);
+    color: var(--desk-body);
+  }
+  .jd-workspace .jd-work-icon-button { inline-size: var(--desk-hit); padding-inline: 0; }
+  .jd-workspace .jd-app-sidebar__brand .jd-work-button { background: transparent; color: var(--desk-muted); }
+  .jd-workspace .jd-app-sidebar__brand .jd-work-button:hover { background: var(--desk-hover); color: var(--ink); }
+  .jd-workspace .jd-collection-segment .jd-selection-mark { background: var(--surface); }
+  .jd-workspace .jd-collection :is(.jd-collection-action, .jd-work-button) .jd-work-icon { width: 17px; height: 17px; }
+  .jd-workspace :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--accent); cursor: pointer; }
+  .jd-workspace .jd-collection-header:has(+ :is(.jd-collection-tabrow, .jd-asset-filters, .jd-interview-tabs)) { margin-bottom: 10px; }
+  .jd-workspace .jd-collection-header + .jd-collection-toolbar { margin-top: 0; }
+  .jd-workspace .jd-collection-header__detail:empty { display: none; }
+  .jd-workspace .jd-collection-header__actions { flex-shrink: 1; }
+  .jd-workspace .jd-collection-toolbar .jd-collection-search { max-width: 320px; }
+  .jd-workspace .jd-collection-toolbar .jd-collection-check { border-radius: var(--desk-r-control); }
+  .jd-workspace .jd-collection-tag { border-radius: var(--desk-r-tag); }
+
+  .jd-workspace .jd-dialog-overlay { background-color: var(--desk-veil); }
+  .jd-workspace .jd-dialog-panel {
+    border-radius: var(--desk-r-panel);
+    border: 0;
+    box-shadow: var(--desk-shadow);
+    font-size: 13px;
+  }
+  .jd-workspace .jd-dialog-panel.max-w-lg { max-width: 496px; }
+  .jd-dialog-panel[data-title-close] { position: relative; }
+  .jd-dialog-panel[data-title-close] > h2 { padding-inline-end: calc(var(--desk-hit) + 10px); }
+  .jd-workspace .jd-dialog-panel .desk-dialog-close {
+    position: absolute; inset: 12px 12px auto auto; min-width: var(--desk-hit); height: var(--desk-hit);
+    border-radius: 50%; background-color: var(--desk-soft);
+  }
+  .jd-workspace .jd-dialog-panel .desk-dialog-close:hover { background-color: var(--desk-hover); }
+  .desk-column-options > li, .desk-card-options label {
+    background-color: var(--desk-soft); border-radius: var(--desk-r-control); padding: 4px 8px;
+  }
+  .desk-column-options .desk-checkzone {
+    cursor: pointer; display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;
+    min-height: var(--desk-hit); overflow-wrap: anywhere;
+  }
+  .jd-workspace .desk-column-options .jd-btn { min-width: var(--desk-hit); background-color: var(--surface); }
+  .jd-workspace .desk-column-options .jd-btn:enabled:hover { background-color: var(--desk-apricot); }
+  .desk-card-options { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit,minmax(min(155px,100%),1fr)); }
+  .desk-card-options label { min-height: var(--desk-hit); cursor: pointer; overflow-wrap: anywhere; }
+  .desk-dialog-group { background: var(--desk-soft); border-radius: var(--desk-r-group); }
+  .jd-workspace .desk-dialog-group :is(.jd-input, .jd-btn--secondary, select, input[type="text"]) {
+    background-color: var(--surface); max-width: 100%;
+  }
+  .desk-dialog-group .jd-btn--secondary:enabled:hover, button.desk-dialog-group:enabled:hover {
+    background-color: var(--desk-hover);
+  }
+  button.desk-dialog-group:focus-visible { outline-offset: -3px; }
+  button.desk-dialog-group:enabled:active { background-color: var(--desk-pressed); }
+  .jd-workspace .jd-dialog-panel > h2 { font: 650 18px/1.5 var(--desk-font); letter-spacing: 0; }
+  .jd-workspace .jd-dialog-panel > div:first-of-type { line-height: 1.6; }
+  .jd-workspace .jd-dialog-panel :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+    border-radius: var(--desk-r-control); font-size: 14px;
+  }
+  .jd-workspace .jd-work-menu__panel {
+    min-inline-size: min(226px, calc(100vw - 24px));
+    padding: 6px; border: 0;
+    border-radius: var(--desk-r-group);
+    box-shadow: var(--desk-shadow);
+    translate: var(--jd-menu-correction, 0) 0;
+  }
+  .jd-workspace .desk-density .jd-work-menu__panel { min-inline-size: 150px; }
+  .jd-workspace .jd-work-menu__panel :is(button, a[href]) { min-height: var(--desk-hit); font-size: 13px; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .desk-route-progress { animation: desk-progress-in var(--desk-hover-time) var(--desk-ease) backwards; }
+  @keyframes desk-progress-in { from { opacity: 0; } }
+  .jd-workspace .jd-collection-header h1 {
+    --jd-offset: 5px;
+    --jd-title-opacity: 1;
+  }
+  .jd-workspace .jd-dialog-overlay { animation-duration: var(--desk-veil-time); }
+  .jd-workspace .jd-dialog-panel { animation-duration: var(--desk-modal); }
+  .jd-workspace .jd-work-menu__panel:not([hidden]) { transition-duration: var(--desk-menu-in); }
+  .jd-workspace .jd-work-menu__panel[hidden] {
+    transform: translateY(var(--jd-popup-offset)) scale(.984);
+    transition-duration: var(--desk-menu-out);
+  }
+  .jd-workspace .jd-work-menu__panel :is(button:enabled, a):active { scale: 1; }
+  .jd-toast { animation: desk-toast-in var(--desk-modal) var(--desk-ease) backwards; }
+  .jd-toast[style*="--desk-toast-exit"] {
+    animation: desk-toast-in var(--desk-modal) var(--desk-ease) backwards,
+      desk-toast-out 150ms var(--desk-out) var(--desk-toast-exit) forwards;
+  }
+  .jd-toast[style*="--desk-toast-exit"]:is(:hover, :focus-within) {
+    animation-play-state: running, paused;
+  }
+  @keyframes desk-toast-in { from { translate: 0 10px; opacity: 0; } }
+  @keyframes desk-toast-out { to { translate: 0 6px; opacity: 0; } }
+}
+@media screen and (max-width: 767px) {
+  .jd-workspace .jd-collection-header { padding-block: 6px; min-height: 57px; gap: 4px; }
+  .jd-workspace .jd-collection-header__actions { gap: 2px; }
+  .jd-workspace .jd-dialog-panel.max-w-lg { padding: 16px; }
+  .jd-workspace .jd-collection-header .jd-btn { padding-inline: 10px; }
+  .jd-workspace .jd-collection-toolbar .jd-collection-search { max-width: none; }
+}
+@media (forced-colors: active) {
+  .jd-workspace :is([data-selected], [aria-selected="true"], [aria-pressed="true"]) { outline: 1px solid Highlight; outline-offset: -2px; }
+}
+
+@media screen {
+  .jd-workspace .jd-collection-header:has(+ .desk-asset-tools) { margin-block-end: 0; }
+  .jd-workspace .desk-asset-tools .jd-asset-filters { margin-block: 0; padding-block: 9px; }
+  .jd-workspace .desk-asset-tools { margin-bottom: 12px; }
+  .jd-workspace :is(.jd-help, .jd-backup, .jd-settings) p { font-size: 13px; line-height: 1.65; }
+  .jd-workspace :is(.jd-alert, .jd-workflow-card) { border-radius: var(--desk-r-group); }
+  .jd-workspace .jd-collection .jd-workflow-section { margin-top: 20px; }
+  .jd-workspace .jd-application-create-dialog :is(label, p) { font-size: 12px; }
+  .jd-workspace .jd-application-create-dialog label { color: var(--desk-body); }
+  .jd-workspace .jd-application-create-dialog :is(select, input, textarea) {
+    min-width: 0; min-height: var(--desk-hit); padding: 6px 9px;
+  }
+  .jd-workspace .jd-dialog-panel :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--danger); }
+  .jd-workspace .jd-dialog-panel :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"]):focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px var(--desk-blush);
+  }
+  .jd-workspace .jd-dialog-panel:has(.jd-application-create-dialog) > .jd-dialog-footer {
+    padding-top: 6px;
+  }
+}
+@container jd-collection (min-width: 980px) {
+  .desk-asset-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .desk-asset-tools .jd-collection-toolbar { flex: 1; justify-content: flex-end; border: none; }
+  .desk-asset-tools .jd-collection-toolbar .jd-collection-result { margin-left: 0; }
+}
+@media screen and (max-width: 540px) {
+  .jd-workspace .jd-dialog-panel .jd-application-create-dialog .grid { grid-template-columns: minmax(0, 1fr); }
+}

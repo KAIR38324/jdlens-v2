@@ -245,7 +245,7 @@ html:has(.rs2-shell) { scrollbar-gutter: auto; }
 .rs2-shell .rs2-style-inspector > header > div { flex: 1; }
 .rs2-design-tabs { display: flex; gap: 4px; margin-block-start: 8px; }
 .rs2-design-options { display: grid; gap: 8px; min-inline-size: 0; padding: 2px 0 10px; }
-.rs2-design-options > .rs2-template-count { justify-self: end; color: var(--ink-soft); }
+.rs2-style-inspector > header .rs2-template-count { align-self: center; margin: 0; white-space: nowrap; color: var(--ink-soft); }
 .rs2-shell .rs2-style-inspector .rs2-design-tabs button { position: relative; isolation: isolate; min-block-size: 34px; padding-inline: 13px; border-color: var(--hairline); border-radius: var(--work-button-radius); }
 .rs2-shell .rs2-style-inspector .rs2-design-tabs button[aria-pressed="true"] { color: var(--accent-ink); background: transparent; border-color: var(--work-outline); font-weight: 600; }
 .rs2-shell .rs2-style-inspector > header > button > .jd-work-icon { inline-size: 16px; block-size: 16px; }

@@ -20,7 +20,7 @@ export function StepExtra(props: WizardStepProps) {
     patchContent((content) => ({ ...content, customSections: next }));
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       <EntrySectionEditor
         section="certifications"
         heading="证书"
@@ -50,7 +50,7 @@ export function StepExtra(props: WizardStepProps) {
       />
 
       <section aria-label="自定义小节" className="space-y-4">
-        <div className="flex items-baseline justify-between gap-4">
+        <div className="jd-material-heading">
           <h3 className="text-base font-semibold">自定义小节</h3>
           <button
             type="button"
@@ -66,14 +66,14 @@ export function StepExtra(props: WizardStepProps) {
           </button>
         </div>
         {customSections.length === 0 ? (
-          <p className="rounded-[var(--radius)] border border-dashed border-hairline px-4 py-6 text-sm text-ink-soft">
+          <p className="jd-material-empty">
             没有自定义小节。志愿服务、出版物等都可以放在这里。
           </p>
         ) : null}
         {customSections.map((section, sectionIndex) => (
           <fieldset
             key={section.sectionId}
-            className="space-y-3 rounded-[var(--radius)] border border-hairline bg-surface p-4"
+            className="jd-material-panel space-y-3"
           >
             <legend className="sr-only">自定义小节 {sectionIndex + 1}</legend>
             <div className="flex items-center gap-3">

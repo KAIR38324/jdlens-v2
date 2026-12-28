@@ -1,15 +1,17 @@
 "use client";
 
 import Link, { useLinkStatus } from "next/link";
-import { usePathname } from "next/navigation";
+import { createContext, useContext } from "react";
 import { WorkIcon, type WorkIconName } from "./WorkIcon";
 import { SelectionMark } from "./SelectionMark";
 
-/**
- * 工作台导航项：用 usePathname 标注当前页。
- * 当前项的底色、字重和位置标记在桌面和手机上沿用同一套规则。
- * 无 JS 时退化为普通链接，导航依然可用。
- */
+export const WorkspaceNavigation = createContext<{
+  pathname: string;
+  target: string;
+  select: (path: string) => void;
+} | null>(null);
+
+/** The marker responds to intent. aria-current always describes the committed page. */
 export function NavLink({
   href,
   label,
@@ -19,19 +21,22 @@ export function NavLink({
   label: string;
   icon: WorkIconName;
 }) {
-  const pathname = usePathname();
-  const isActive =
-    pathname === href || (href !== "/app" && pathname.startsWith(`${href}/`));
+  const navigation = useContext(WorkspaceNavigation);
+  const matches = (path?: string) => path === href || (href !== "/app" && path?.startsWith(`${href}/`));
+  const isActive = !!matches(navigation?.target);
 
   return (
     <Link
       href={href}
-      aria-current={isActive ? "page" : undefined}
+      aria-current={matches(navigation?.pathname) ? "page" : undefined}
+      aria-label={label}
+      data-selected={isActive || undefined}
+      onNavigate={() => navigation?.select(href)}
       className="jd-nav-link"
     >
       <SelectionMark active={isActive} />
       <WorkIcon name={icon} />
-      <span>{label}</span>
+      <span className="jd-nav-label">{label}</span>
       <PendingHint />
     </Link>
   );

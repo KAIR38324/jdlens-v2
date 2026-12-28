@@ -19,6 +19,8 @@ function readSource(rel: string): string {
 
 const landing = readSource("app/page.tsx");
 const appLayout = readSource("app/app/layout.tsx");
+const workspace = readSource("app/app/_components/WorkspaceFrame.tsx");
+const workspaceStyles = readSource("app/app/workspace-ui.css");
 const rootLayout = readSource("app/layout.tsx");
 
 describe("Landing（PRD F01）", () => {
@@ -85,20 +87,22 @@ describe("根 layout（a11y）", () => {
 
 describe("工作台壳", () => {
   it("一级导航固定六项：总览 / 简历 / JD / 匹配 / 投递 / 面试", () => {
+    expect(appLayout).toContain("<WorkspaceFrame");
     for (const label of ["总览", "简历", "JD", "匹配", "投递", "面试"]) {
-      expect(appLayout).toContain(`label: "${label}"`);
+      expect(workspace).toContain(`label: "${label}"`);
     }
   });
 
   it("底部三项：AI 状态与设置 / 本地数据与备份 / 帮助·隐私·版本", () => {
-    expect(appLayout).toContain("AI 状态与设置");
-    expect(appLayout).toContain("本地数据与备份");
-    expect(appLayout).toContain("帮助 / 隐私 / 版本");
+    expect(workspace).toContain("AI 状态与设置");
+    expect(workspace).toContain("本地数据与备份");
+    expect(workspace).toContain("帮助 / 隐私 / 版本");
   });
 
   it("移动端响应式：底部栏收束规则存在", () => {
-    expect(appLayout).toContain("bottom-0");
-    expect(appLayout).toContain("md:w-60");
+    expect(workspace).toContain("bottom-0");
+    expect(workspace).toContain("md:sticky");
+    expect(workspaceStyles).toMatch(/min-width: 768px\)\s*\{\s*\.jd-workspace \.jd-app-sidebar\s*\{\s*width:.*--desk-nav-width/);
   });
 });
 

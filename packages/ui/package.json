@@ -6,7 +6,9 @@
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts",
-    "./tokens.css": "./src/tokens.css"
+    "./tokens.css": "./src/tokens.css",
+    "./interface.css": "./src/interface.css",
+    "./icons": "./src/icons.ts"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

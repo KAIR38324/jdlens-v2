@@ -18,6 +18,7 @@ import {
 } from "../_lib/connection-test";
 import { CAPABILITY_LABELS, localDiagnosis } from "../_lib/connection-diagnostics";
 import { PROVIDER_PRESETS, getPreset, type ProviderPreset } from "../_lib/provider-presets";
+import { ObjectMark, StatusTag } from "../../../_ui/Elements";
 import { ApiServiceSection } from "./ApiServiceSection";
 import { isDesktopMode, desktopBridgeIsReady } from "../../_lib/desktop-bridge";
 import { ProviderConfigDialog, TestOutcomeView } from "./ProviderConfigDialog";
@@ -60,7 +61,7 @@ export function SettingsClient() {
     setReadFailed(false);
     try {
       if (initial && "error" in initial) throw initial.error;
-      setConfigs(initial && "value" in initial ? initial.value : await (initial?.pending ?? pageReads["/app/settings"]()));
+      setConfigs(initial && "value" in initial ? initial.value : await pageReads["/app/settings"]());
     } catch {
       setReadFailed(true);
       return;
@@ -131,8 +132,9 @@ export function SettingsClient() {
           <WorkIcon name="plus" />新增配置
         </button>
       </CollectionHeader>
-      <section aria-labelledby="jd-settings-config-heading">
-      <div className="jd-entry-heading"><div><h2 id="jd-settings-config-heading" ref={listHeading} tabIndex={-1}>AI 配置</h2></div></div>
+      <div className="desk-settings-columns">
+      <section className="jd-entry-panel" aria-labelledby="jd-settings-config-heading">
+      <h2 id="jd-settings-config-heading" ref={listHeading} tabIndex={-1}><ObjectMark icon="ai" tone="ai" />AI 配置</h2>
 
       {readFailed ? (
         <div className="jd-alert mt-4" role="alert" data-tone="danger">
@@ -144,8 +146,8 @@ export function SettingsClient() {
           正在读取本机配置…
         </p>
       ) : configs.length === 0 ? (
-        <div className="jd-alert mt-4" data-tone="info" role="status">
-          <span className="jd-alert__label">未配置 AI</span>
+        <div className="desk-settings-empty" role="status">
+          <StatusTag icon="device">未配置 AI</StatusTag>
           <p className="mt-1 text-sm">
             本设备还没有任何 AI 配置。点击「新增配置」选择厂商并输入 Key 即可启用 AI
             辅助；不配置也不影响任何手工流程。
@@ -157,7 +159,7 @@ export function SettingsClient() {
             <li key={config.id} className="jd-settings-card">
               <div className="jd-settings-card__header">
                 <div className="jd-settings-card__title">
-                  <p>{config.displayName}{config.isDefault ? <span className="jd-m1-badge ml-2" data-tone="success">默认</span> : null}</p>
+                  <p>{config.displayName}{config.isDefault ? <StatusTag className="ml-2" tone="success" data-tone="success">默认</StatusTag> : null}</p>
                   <p className="jd-settings-card__kind">{getPreset(config.providerId)?.label ?? config.providerId}</p>
                 </div>
                 <div className="jd-entry-actions">
@@ -233,17 +235,18 @@ export function SettingsClient() {
       <div className="jd-settings-service">
         {desktop ? (
           <section aria-label="API 服务" className="jd-entry-panel">
-            <h2>内置 API 服务</h2>
+            <h2><ObjectMark icon="device" tone="info" />内置 API 服务</h2>
             <p>桌面版使用随应用启动的本机服务，API 地址固定为当前应用来源。原有网页覆盖地址不会生效。
               {bridgeReady ? " 新保存的 Key 经 Windows 系统保护后存入独立秘密库；业务简历数据未加密。" : " 本机 Key 保护未就绪，无法保存新 Key；请重启应用。本地手工功能仍可使用。"}
             </p>
           </section>
         ) : <ApiServiceSection />}
-        <p className="jd-settings-privacy">Key 只保存在本机密钥库，以掩码显示，不进入备份、日志、错误详情或剪贴板；后端每次请求临时取用，用完即释放。</p>
+        <p className="jd-settings-privacy"><WorkIcon name="lock" />Key 只保存在本机密钥库，以掩码显示，不进入备份、日志、错误详情或剪贴板；后端每次请求临时取用，用完即释放。</p>
+      </div>
       </div>
 
       {pickerOpen ? (
-        <Dialog open title="选择厂商" onClose={() => setPickerOpen(false)}>
+        <Dialog open title="选择厂商" scrollBodyLabel="支持的厂商" onClose={() => setPickerOpen(false)}>
           <p className="text-sm text-ink-soft">
             预设只提供默认 Base URL、获取 Key 的官方入口和推荐模型提示；模型 ID 始终可手输。
           </p>

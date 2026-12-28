@@ -32,7 +32,7 @@ export function RemindersDialog({
   onClose: () => void;
 }) {
   return (
-    <Dialog open={open} title="投递提醒" onClose={onClose}>
+    <Dialog open={open} title="投递提醒" scrollBodyLabel="提醒列表" onClose={onClose}>
       {reminders.length === 0 ? (
         <p className="text-sm text-ink-soft">当前没有需要处理的提醒。</p>
       ) : (

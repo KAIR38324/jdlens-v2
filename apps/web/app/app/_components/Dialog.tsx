@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useId, useRef } from "react";
-import { lockDocumentScroll } from "../_lib/scroll-lock";
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import { WorkIcon } from "./WorkIcon";
+import { useModalLayer } from "./useModalLayer";
 
 /**
  * Accessible modal dialog (WCAG 2.2 APG pattern):
@@ -14,6 +15,7 @@ import { lockDocumentScroll } from "../_lib/scroll-lock";
 export function Dialog({
   open,
   title,
+  mark,
   onClose,
   dismissible = true,
   wide = false,
@@ -23,6 +25,7 @@ export function Dialog({
 }: {
   open: boolean;
   title: string;
+  mark?: React.ReactNode;
   onClose: () => void;
   /** When false, Escape and the backdrop do not close the dialog. */
   dismissible?: boolean;
@@ -34,94 +37,71 @@ export function Dialog({
 }) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
-  const restoreFocusRef = useRef<HTMLElement | null>(null);
-  const onCloseRef = useRef(onClose);
-  const dismissibleRef = useRef(dismissible);
-  onCloseRef.current = onClose;
-  dismissibleRef.current = dismissible;
   const workspace = wide === "workspace";
   const scrollBody = workspace || !!scrollBodyLabel;
+  const showClose = dismissible && !!scrollBodyLabel && (!footer || !!mark);
+  const backdrop = useModalLayer({ open, panel: panelRef, onClose, dismissible });
 
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent) => {
-      if (!open) return;
-      if (event.key === "Escape" && dismissibleRef.current) {
-        event.preventDefault();
-        event.stopPropagation();
-        onCloseRef.current();
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const panel = panelRef.current;
-      if (!panel) return;
-      const focusables = [...panel.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      )].filter(element => {
-        const disclosure = element.closest("details:not([open])");
-        return !element.closest("[hidden], [inert]") && (!disclosure || disclosure.querySelector(":scope > summary")?.contains(element));
-      });
-      if (focusables.length === 0) {
-        event.preventDefault();
-        panel.focus();
-        return;
-      }
-      const first = focusables[0]!;
-      const last = focusables[focusables.length - 1]!;
-      const active = document.activeElement;
-      if (event.shiftKey && (active === first || !panel.contains(active))) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && (active === last || !panel.contains(active))) {
-        event.preventDefault();
-        first.focus();
-      }
-    },
-    [open],
-  );
-
+  // Focus and the scroll lock always follow "open". On exit keep the actual
+  // surface inert just long enough to settle. Never clone controls or IDs.
+  const [mounted, setMounted] = useState(open);
+  if (open && !mounted) setMounted(true);
   useLayoutEffect(() => {
-    if (!open) return;
-    const unlock = lockDocumentScroll();
-    restoreFocusRef.current = document.activeElement as HTMLElement | null;
-    document.addEventListener("keydown", handleKeyDown, true);
-    // Move focus into the dialog: first focusable, else the panel itself.
-    const panel = panelRef.current;
-    const target =
-      panel?.querySelector<HTMLElement>(
-        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      ) ?? panel;
-    target?.focus({ preventScroll: true });
+    const node = panelRef.current;
+    const overlay = node?.parentElement;
+    if (open || !mounted || !node || !overlay) return;
+    const hide = () => setMounted(false);
+    if (!node.animate || document.hidden || typeof matchMedia !== "function" ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      hide();
+      return;
+    }
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const styles = getComputedStyle(node);
+    const timing = { duration: parseFloat(styles.getPropertyValue("--desk-modal-out")) || 210,
+      easing: "cubic-bezier(.36,0,.50,1)", fill: "forwards" } as const;
+    const sheet = node.animate([
+      { transform: styles.transform, opacity: styles.opacity },
+      { transform: "translateY(18px) scale(.955)", opacity: 0 },
+    ], timing);
+    const veil = overlay.animate([{ backgroundColor: getComputedStyle(overlay).backgroundColor },
+      { backgroundColor: "transparent" }], timing);
+    sheet.onfinish = sheet.oncancel = hide;
+    media.addEventListener("change", hide);
     return () => {
-      document.removeEventListener("keydown", handleKeyDown, true);
-      unlock();
-      if (restoreFocusRef.current?.isConnected) restoreFocusRef.current.focus({ preventScroll: true });
-      restoreFocusRef.current = null;
+      sheet.onfinish = sheet.oncancel = null;
+      sheet.cancel();
+      veil.cancel();
+      media.removeEventListener("change", hide);
     };
-  }, [open, handleKeyDown]);
-
-  if (!open) return null;
+  }, [open, mounted]);
+  if (!open && !mounted) return null;
 
   return (
     <div
       className="jd-dialog-overlay fixed inset-0 z-[500] flex items-center justify-center p-4"
-      style={{ backgroundColor: "rgb(25 28 31 / 0.32)" }}
-      onMouseDown={(event) => {
-        if (dismissible && event.target === event.currentTarget) onClose();
-      }}
+      style={{ backgroundColor: "var(--desk-veil, rgb(25 28 31 / 0.32))" }}
+      inert={!open}
+      aria-hidden={!open || undefined}
+      {...backdrop}
     >
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
+        data-title-close={showClose || undefined}
+        data-marked={!!mark || undefined}
         aria-labelledby={titleId}
         tabIndex={-1}
         className={`jd-dialog-panel w-full rounded-md border border-hairline bg-surface shadow-[var(--shadow-popover)] outline-none ${workspace ? "flex h-[calc(100dvh-32px)] max-w-6xl flex-col overflow-hidden! p-3 sm:p-5" : wide ? "max-w-3xl p-4 sm:p-6" : "max-w-lg p-6"} ${scrollBodyLabel ? "flex flex-col overflow-hidden!" : ""}`}
       >
         <h2 id={titleId} className="shrink-0 font-display text-xl font-semibold tracking-tight">
-          {title}
+          {mark}{title}
         </h2>
         <div role={scrollBodyLabel ? "region" : undefined} aria-label={scrollBodyLabel} tabIndex={scrollBodyLabel ? 0 : undefined} className={`mt-3 text-sm leading-relaxed ${scrollBody ? "flex min-h-0 flex-1 flex-col overflow-auto overscroll-contain" : ""}`}>{children}</div>
-        {footer ? <div className={`${scrollBody ? "mt-3 shrink-0" : "mt-6"} flex flex-wrap justify-end gap-3`}>{footer}</div> : null}
+        {footer ? <div className={`jd-dialog-footer ${scrollBody ? "mt-3 shrink-0" : "mt-6"} flex flex-wrap justify-end gap-3`}>{footer}</div> : null}
+        {showClose && <button type="button" className="jd-work-button jd-work-icon-button desk-dialog-close"
+          aria-label={`关闭${title}`} onClick={onClose}><WorkIcon name="close" /></button>}
       </div>
     </div>
   );

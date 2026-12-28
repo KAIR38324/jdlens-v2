@@ -21,6 +21,7 @@ import { getBusinessGateway } from "../../_lib/runtime";
 import { Dialog } from "../../_components/Dialog";
 import { CollectionEmpty, CollectionHeader, CollectionSearch } from "../../_components/CollectionChrome";
 import { useToast } from "../../_components/Toast";
+import { ObjectMark, StatusTag } from "../../../_ui/Elements";
 import { WorkIcon } from "../../_components/WorkIcon";
 import { WorkMenu } from "../../_components/WorkMenu";
 
@@ -94,7 +95,7 @@ export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } =
     try {
       if (initial && "error" in initial) throw initial.error;
       const list =
-        initial && "value" in initial ? initial.value : await (initial?.pending ?? pageReads["/app/jds"](gateway));
+        initial && "value" in initial ? initial.value : await pageReads["/app/jds"](gateway);
       setJds(list as unknown as JD[]);
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "读取本地数据失败");
@@ -328,7 +329,7 @@ export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } =
               <Link href={`/app/jds/${jd.meta.id}`} className="jd-record-link" id={`jd-record-${jd.meta.id}`}
                 aria-labelledby={`jd-record-title-${jd.meta.id}`} aria-describedby={`jd-record-meta-${jd.meta.id}`}
                 onNavigate={() => { returnToList = { id: jd.meta.id, query, scrollY: window.scrollY }; }}>
-                <span className="jd-record-icon"><WorkIcon name="job" /></span>
+                <span className="jd-record-icon">{jd.company?.trim() ? <ObjectMark label={jd.company} /> : <ObjectMark icon="job" tone="info" />}</span>
                 <span>
                   <span className="jd-record-title" id={`jd-record-title-${jd.meta.id}`}>{jd.title}</span>
                   <span className="jd-record-subtitle" id={`jd-record-meta-${jd.meta.id}`}>
@@ -337,7 +338,9 @@ export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } =
                 </span>
                 <span className="jd-record-tags">
                   <span className="jd-collection-tag">{SOURCE_TYPE_LABEL[jd.sourceType]}</span>
-                  <span className="jd-collection-tag">{PARSE_STATUS_LABEL[jd.parseStatus]}</span>
+                  <StatusTag tone={jd.parseStatus === "analyzed" ? "ai" : jd.parseStatus === "failed" ? "danger" : jd.parseStatus === "partial" ? "warning" : "quiet"}>
+                    {PARSE_STATUS_LABEL[jd.parseStatus]}
+                  </StatusTag>
                 </span>
                 <time dateTime={jd.meta.updatedAt} title={`更新于 ${new Date(jd.meta.updatedAt).toLocaleString("zh-CN")}`}>
                   {new Date(jd.meta.updatedAt).toLocaleDateString("zh-CN")}
@@ -345,9 +348,9 @@ export function JdsClient({ gateway: injected }: { gateway?: BusinessGateway } =
                 <span className="jd-record-arrow"><WorkIcon name="right" /></span>
               </Link>
               <WorkMenu label={`操作：${jd.title}`}>
-                <button type="button" className="jd-collection-menu-danger" onClick={() => void requestDelete(jd)}>
+                {() => <button type="button" className="jd-collection-menu-danger" onClick={() => void requestDelete(jd)}>
                   <WorkIcon name="trash" />删除
-                </button>
+                </button>}
               </WorkMenu>
             </li>
           ))}

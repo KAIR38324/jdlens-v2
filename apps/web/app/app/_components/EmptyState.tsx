@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StatusTag } from "../../_ui/Elements";
 
 /**
  * 占位空态：标题 + 一句说明 + 阶段标注 + 下一步行动引导。
@@ -29,7 +30,7 @@ export function EmptyState({
         <h1 className="font-display text-4xl font-semibold tracking-tight">
           {title}
         </h1>
-        <span className="jd-m1-badge">{badge}</span>
+        <StatusTag>{badge}</StatusTag>
       </div>
       <p className="mt-4 max-w-xl leading-relaxed text-ink-soft">
         {description}

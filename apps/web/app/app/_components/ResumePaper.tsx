@@ -41,7 +41,7 @@ export function TemplateBody({ model }: { model: RenderModel }) {
 }
 
 /** A4 / Letter dimensions in mm (CSS-native units, exact for print). */
-const PAPER_MM = {
+export const PAPER_MM = {
   A4: { width: 210, height: 297 },
   Letter: { width: 215.9, height: 279.4 },
 } as const;

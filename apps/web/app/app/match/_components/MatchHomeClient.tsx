@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField } from "../../_components/fields/SelectField";
 import { pageReads, useInitialRead, type InitialRead } from "../../_components/NavigationReads";
 import { PageSkeleton } from "../../_components/PageSkeleton";
 
@@ -19,6 +20,7 @@ import { Dialog } from "../../_components/Dialog";
 import { CollectionEmpty, CollectionHeader } from "../../_components/CollectionChrome";
 import { Field, inputClassName } from "../../_components/Field";
 import { useToast } from "../../_components/Toast";
+import { ObjectMark } from "../../../_ui/Elements";
 import { WorkIcon } from "../../_components/WorkIcon";
 import { WorkMenu } from "../../_components/WorkMenu";
 import { createMatchTaskRow, isMatchTaskRowExpired, taskFromRow } from "../_lib/match-run";
@@ -64,7 +66,7 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
     try {
       if (initial && "error" in initial) throw initial.error;
       const [resumeList, jdList, taskRows] =
-        initial && "value" in initial ? initial.value : await (initial?.pending ?? pageReads["/app/match"](gateway));
+        initial && "value" in initial ? initial.value : await pageReads["/app/match"](gateway);
       setResumes(resumeList as unknown as Resume[]);
       setJds(jdList as unknown as JD[]);
       setRows(
@@ -227,8 +229,9 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
     <div className="jd-collection jd-workflow">
       <CollectionHeader title="匹配工作区" />
 
-      <section aria-label="新建匹配任务" className="jd-workflow-card">
+      <section aria-label="新建匹配任务" className="jd-workflow-card desk-match-start">
         <div className="jd-workflow-panel-heading">
+          <ObjectMark icon="match" tone="ai" />
           <div>
             <h2>新建匹配任务</h2>
             <p>选择母版和岗位，先查看匹配报告，再决定要采纳哪些改写。</p>
@@ -237,12 +240,12 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
         {activeResumes.length === 0 || activeJds.length === 0 ? (
           <div className="jd-workflow-actions">
             {activeResumes.length === 0 ? (
-              <Link href="/app/resumes/new" className="jd-btn jd-btn--secondary jd-collection-action">
+              <Link href="/app/resumes/new" className="jd-btn jd-btn--primary jd-collection-action">
                 <WorkIcon name="document" />先创建简历
               </Link>
             ) : null}
             {activeJds.length === 0 ? (
-              <Link href="/app/jds/new" className="jd-btn jd-btn--secondary jd-collection-action">
+              <Link href="/app/jds/new" className={`jd-btn jd-btn--${activeResumes.length ? "primary" : "secondary"} jd-collection-action`}>
                 <WorkIcon name="job" />先导入 JD
               </Link>
             ) : null}
@@ -254,20 +257,20 @@ export function MatchHomeClient({ gateway: injected }: { gateway?: BusinessGatew
           }}>
             <Field label="母版简历">
               {props => (
-                <select {...props} className={inputClassName} value={resumeId} disabled={creating}
+                <SelectField {...props} className={inputClassName} value={resumeId} disabled={creating}
                   onChange={event => setResumeId(event.target.value)}>
                   <option value="">选择简历…</option>
                   {activeResumes.map(resume => <option key={resume.meta.id} value={resume.meta.id}>{resume.name}</option>)}
-                </select>
+                </SelectField>
               )}
             </Field>
             <Field label="目标 JD">
               {props => (
-                <select {...props} className={inputClassName} value={jdId} disabled={creating}
+                <SelectField {...props} className={inputClassName} value={jdId} disabled={creating}
                   onChange={event => chooseJd(event.target.value)}>
                   <option value="">选择 JD…</option>
                   {activeJds.map(jd => <option key={jd.meta.id} value={jd.meta.id}>{jd.title} @ {jd.company}</option>)}
-                </select>
+                </SelectField>
               )}
             </Field>
             <button type="submit" className="jd-btn jd-btn--primary jd-collection-action" disabled={!canCreate}

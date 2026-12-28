@@ -31,7 +31,7 @@ export function Field({
   const describedBy = [descriptionId, errorId].filter(Boolean).join(" ") || undefined;
 
   return (
-    <div className="space-y-1.5">
+    <div className="jd-field space-y-1.5">
       <label htmlFor={id} className="block text-sm font-medium">
         {label}
         {required ? (
@@ -62,4 +62,4 @@ export function Field({
 
 /** Shared input styling hook (className string), kept in one place. */
 export const inputClassName =
-  "w-full rounded-[var(--radius)] border border-hairline bg-surface px-3 py-2 text-sm outline-none focus-visible:border-accent";
+  "jd-input";

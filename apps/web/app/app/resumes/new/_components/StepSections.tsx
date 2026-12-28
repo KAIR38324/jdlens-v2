@@ -23,7 +23,7 @@ export function StepWork(props: WizardStepProps) {
   };
   return (
     <div className="space-y-4">
-      <label className="flex items-start gap-3 rounded-[var(--radius)] border border-hairline bg-surface p-4">
+      <label className="jd-material-panel jd-material-option">
         <input
           type="checkbox"
           className="mt-1"
@@ -52,7 +52,7 @@ export function StepWork(props: WizardStepProps) {
         onConfirm={() => { setNoWork(true); setConfirmClear(false); }}
       />
       {campusFirst ? (
-        <p className="rounded-[var(--radius)] border border-dashed border-hairline px-4 py-6 text-sm text-ink-soft">
+        <p className="jd-material-empty">
           已声明暂无工作经历。下一步请重点填写项目经历。
         </p>
       ) : (

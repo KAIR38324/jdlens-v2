@@ -3,7 +3,7 @@
 import { Component, type ReactNode } from "react";
 import type { ResumeContent, ResumePresentation } from "@jdlens/contract-client/generated";
 import { buildRenderModel } from "../_lib/render/model";
-import { ResumePaper } from "./ResumePaper";
+import { PAPER_MM, ResumePaper } from "./ResumePaper";
 import { usePaperFonts } from "../_lib/render/paper-fonts";
 
 /**
@@ -21,7 +21,13 @@ export function ResumeThumbnail({
 }) {
   const model = buildRenderModel(content, presentation);
   const fonts = usePaperFonts(model);
-  if (!fonts.ready) return <StructuredSummary content={content} />;
+  if (fonts.error) return <StructuredSummary content={content} />;
+  if (!fonts.ready) {
+    const paper = PAPER_MM[model.paper];
+    return <div aria-hidden="true" className="bg-surface" style={{
+      width: `${paper.width * scale}mm`, height: `${paper.height * scale}mm`,
+    }} />;
+  }
   return (
     <ThumbnailBoundary fallback={<StructuredSummary content={content} />}>
       <ResumePaper model={model} scale={scale} />

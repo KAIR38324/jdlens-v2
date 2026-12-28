@@ -8,13 +8,17 @@
  * 「⚠ 无法定位」，绝不补写。草稿列表支持编辑（CAS）/复制/下载/删除，
  * 复制与下载一律使用编辑后的内容。
  */
+import { SelectField } from "../../_components/fields/SelectField";
 import { useMemo, useRef, useState } from "react";
 import type { SelfIntroDraft, SelfIntroGenerateResult } from "@jdlens/contract-client/generated";
 import type { TaskStateRow } from "@jdlens/local-data";
 import { evidenceRefResolvesInResume, SELF_INTRO_DURATIONS } from "@jdlens/domain";
 import { setActiveAiConfigId } from "../../_lib/runtime";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
+import { SelectionMark } from "../../_components/SelectionMark";
+import { CollectionEmpty } from "../../_components/CollectionChrome";
 import { Field, inputClassName } from "../../_components/Field";
+import { StatusTag } from "../../../_ui/Elements";
 import { useToast } from "../../_components/Toast";
 import {
   commitSelfIntroDraft,
@@ -268,7 +272,7 @@ export function SelfIntroPanel({
         <div className="jd-intro-params">
           <Field label="语言">
             {(props) => (
-              <select
+              <SelectField
                 {...props}
                 className={`${inputClassName} w-32`}
                 value={params.language}
@@ -281,26 +285,23 @@ export function SelfIntroPanel({
               >
                 <option value="zh-CN">中文</option>
                 <option value="en-US">English</option>
-              </select>
+              </SelectField>
             )}
           </Field>
           <Field label="目标时长">
             {() => (
-              <div className="flex gap-1" role="group" aria-label="目标时长">
+              <div className="jd-collection-segments" role="group" aria-label="目标时长">
                 {SELF_INTRO_DURATIONS.map((seconds) => (
                   <button
                     key={seconds}
                     type="button"
                     aria-pressed={params.targetDurationSec === seconds}
-                    className={`rounded-[var(--radius-sm)] border px-2 py-1 text-xs ${
-                      params.targetDurationSec === seconds
-                        ? "border-accent text-ink"
-                        : "border-hairline text-ink-soft"
-                    }`}
+                    className="jd-collection-segment"
                     onClick={() =>
                       setParams((current) => ({ ...current, targetDurationSec: seconds }))
                     }
                   >
+                    <SelectionMark active={params.targetDurationSec === seconds} />
                     {seconds} 秒
                   </button>
                 ))}
@@ -323,7 +324,7 @@ export function SelfIntroPanel({
                     <button
                       key={tone}
                       type="button"
-                      className="rounded-[var(--radius-sm)] border border-hairline px-1.5 py-0.5 text-[10px] text-ink-soft"
+                      className="jd-collection-tag"
                       onClick={() => setParams((current) => ({ ...current, tone }))}
                     >
                       {tone}
@@ -357,7 +358,7 @@ export function SelfIntroPanel({
                       <button
                         key={index}
                         type="button"
-                        className="rounded-[var(--radius-sm)] border border-hairline px-1.5 py-0.5 text-[10px]"
+                        className="jd-collection-tag"
                         title="点击移除"
                         onClick={() =>
                           setParams((current) => ({
@@ -494,9 +495,7 @@ export function SelfIntroPanel({
       <section aria-label="自我介绍草稿" className="mt-6">
         <h3 className="text-sm font-semibold">草稿（{contextDrafts.length}）</h3>
         {contextDrafts.length === 0 ? (
-          <div className="mt-3 rounded-[var(--radius)] border border-dashed border-hairline px-6 py-8 text-center">
-            <p className="text-sm text-ink-soft">还没有草稿。生成或等待 AI 候选确认后保存。</p>
-          </div>
+          <CollectionEmpty icon="document" title="还没有草稿" detail="生成自我介绍后，确认 AI 候选内容即可保存草稿。" />
         ) : (
           <ul className="mt-3 space-y-3">
             {contextDrafts.map((draft) => {
@@ -507,9 +506,9 @@ export function SelfIntroPanel({
                   className="rounded-[var(--radius)] border border-hairline bg-surface p-4"
                 >
                   <div className="flex flex-wrap items-center gap-2 text-xs text-ink-soft">
-                    <span className="jd-m1-badge">{draft.targetDurationSec} 秒</span>
-                    <span className="jd-m1-badge">{draft.language}</span>
-                    <span className="jd-m1-badge">{draft.tone}</span>
+                    <StatusTag tone="info">{draft.targetDurationSec} 秒</StatusTag>
+                    <StatusTag>{draft.language}</StatusTag>
+                    <StatusTag>{draft.tone}</StatusTag>
                     <span className="ml-auto">
                       更新于 {new Date(draft.meta.updatedAt).toLocaleString("zh-CN")}
                     </span>

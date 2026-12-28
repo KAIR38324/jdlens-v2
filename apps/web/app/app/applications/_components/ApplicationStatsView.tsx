@@ -9,9 +9,42 @@
 import { useMemo } from "react";
 import type { Application } from "@jdlens/contract-client/generated";
 import { computeApplicationStats } from "@jdlens/domain";
+import { ObjectMark, type Tone } from "../../../_ui/Elements";
+import type { WorkIconName } from "../../_components/WorkIcon";
+
+/** One set of figures and column labels at every width. On a narrow screen
+ * the same row reads vertically, with the source or stage as its heading. */
+function Breakdown({ title, columns, rows }: {
+  title: string;
+  columns: readonly string[];
+  rows: { id: string; cells: React.ReactNode[] }[];
+}) {
+  return (
+    <div className="desk-stat-breakdown">
+      <table className="w-full text-left" aria-label={title}>
+        <thead><tr>{columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
+        <tbody>
+          {rows.map(({ id, cells }) => (
+            <tr key={id}>
+              <th scope="row">{cells[0]}</th>
+              {cells.slice(1).map((value, index) => (
+                <td key={columns[index + 1]}>
+                  <span className="desk-stat-key" aria-hidden="true" data-label={columns[index + 1]} />
+                  <span>{value}</span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 function SectionShell({
   title,
+  icon,
+  tone,
   methodology,
   sampleSize,
   lowSample,
@@ -20,6 +53,8 @@ function SectionShell({
   isEmpty,
 }: {
   title: string;
+  icon: WorkIconName;
+  tone: Tone;
   methodology: string;
   sampleSize: number;
   lowSample: boolean;
@@ -28,9 +63,9 @@ function SectionShell({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-label={title} className="rounded-[var(--radius)] border border-hairline bg-surface p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-sm font-semibold">{title}</h2>
+    <section aria-label={title} className="desk-stat">
+      <div className="desk-stat-title">
+        <h2><ObjectMark icon={icon} tone={tone} />{title}</h2>
         <span className="text-xs text-ink-soft">样本量 {sampleSize}</span>
       </div>
       <p className="mt-1 text-xs text-ink-soft">{methodology}</p>
@@ -40,7 +75,7 @@ function SectionShell({
         </p>
       ) : null}
       {isEmpty ? (
-        <p className="mt-3 rounded-[var(--radius)] border border-dashed border-hairline px-4 py-3 text-sm text-ink-soft">{emptyText}</p>
+        <p className="desk-stat-empty">{emptyText}</p>
       ) : (
         <div className="mt-3">{children}</div>
       )}
@@ -58,9 +93,9 @@ export function ApplicationStatsView({ apps, now }: { apps: readonly Application
   );
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div className="desk-stats">
       <SectionShell
-        title="投递漏斗"
+        title="投递漏斗" icon="filter" tone="brand"
         methodology={stats.funnel.methodology}
         sampleSize={stats.funnel.sampleSize}
         lowSample={stats.funnel.lowSample}
@@ -79,9 +114,9 @@ export function ApplicationStatsView({ apps, now }: { apps: readonly Application
                     {stage.count} 条{conversion !== null ? ` · 转化 ${conversion}%` : ""}
                   </span>
                 </div>
-                <div className="mt-0.5 h-3 rounded bg-[var(--paper)]" role="img" aria-label={`${stage.label} ${stage.count} 条`}>
+                <div className="desk-stat-progress" role="img" aria-label={`${stage.label} ${stage.count} 条`}>
                   <div
-                    className="h-3 rounded"
+                    className="h-3 rounded-full"
                     style={{ width: `${(stage.count / funnelMax) * 100}%`, backgroundColor: "var(--accent)" }}
                   />
                 </div>
@@ -92,7 +127,7 @@ export function ApplicationStatsView({ apps, now }: { apps: readonly Application
       </SectionShell>
 
       <SectionShell
-        title="12 周趋势"
+        title="12 周趋势" icon="chart" tone="info"
         methodology={stats.weeklyTrend.methodology}
         sampleSize={stats.weeklyTrend.sampleSize}
         lowSample={stats.weeklyTrend.lowSample}
@@ -102,7 +137,7 @@ export function ApplicationStatsView({ apps, now }: { apps: readonly Application
         <div
           role="img"
           aria-label={`近 12 周趋势：${stats.weeklyTrend.weeks.map((week) => `${week.weekStart} 投递 ${week.applied}、面试 ${week.interviews}、Offer ${week.offers}`).join("；")}`}
-          className="flex h-32 gap-1"
+          className="desk-stat-bars"
         >
           {stats.weeklyTrend.weeks.map((week) => (
             <div key={week.weekStart} className="flex min-w-0 flex-1 items-end justify-center gap-px" title={week.weekStart}>
@@ -113,9 +148,9 @@ export function ApplicationStatsView({ apps, now }: { apps: readonly Application
           ))}
         </div>
         <p className="mt-2 flex gap-4 text-xs text-ink-soft">
-          <span><span className="mr-1 inline-block h-2 w-2" style={{ backgroundColor: "var(--info)" }} />投递</span>
-          <span><span className="mr-1 inline-block h-2 w-2" style={{ backgroundColor: "var(--ai)" }} />面试</span>
-          <span><span className="mr-1 inline-block h-2 w-2" style={{ backgroundColor: "var(--success)" }} />Offer</span>
+          <span><span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ backgroundColor: "var(--info)" }} />投递</span>
+          <span><span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ backgroundColor: "var(--ai)" }} />面试</span>
+          <span><span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ backgroundColor: "var(--success)" }} />Offer</span>
         </p>
         <table className="sr-only">
           <caption>近 12 周投递/面试/Offer 数据表</caption>
@@ -133,75 +168,48 @@ export function ApplicationStatsView({ apps, now }: { apps: readonly Application
       </SectionShell>
 
       <SectionShell
-        title="渠道转化"
+        title="渠道转化" icon="target" tone="ai"
         methodology={stats.channelRates.methodology}
         sampleSize={stats.channelRates.sampleSize}
         lowSample={stats.channelRates.lowSample}
         isEmpty={stats.channelRates.rows.length === 0}
         emptyText="当前筛选下没有投递，渠道转化为空。"
       >
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-hairline text-left text-xs text-ink-soft">
-                <th className="py-1 pr-2">来源</th>
-                <th className="py-1 pr-2">总数</th>
-                <th className="py-1 pr-2">回复率</th>
-                <th className="py-1 pr-2">面试率</th>
-                <th className="py-1">Offer率</th>
-              </tr>
-            </thead>
-            <tbody>
-              {stats.channelRates.rows.map((row) => (
-                <tr key={row.source || "(unset)"} className="border-b border-hairline">
-                  <td className="py-1 pr-2">{row.label}</td>
-                  <td className="py-1 pr-2">{row.total}</td>
-                  <td className="py-1 pr-2">
-                    {row.replied}/{row.total}（{row.repliedRate}%）
-                  </td>
-                  <td className="py-1 pr-2">
-                    {row.interviewed}/{row.total}（{row.interviewRate}%）
-                  </td>
-                  <td className="py-1">
-                    {row.offered}/{row.total}（{row.offerRate}%）{row.lowSample ? <span className="ml-1 text-xs text-[var(--warning)]">小样本</span> : null}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Breakdown
+          title="渠道转化明细"
+          columns={["来源", "总数", "回复率", "面试率", "Offer率"]}
+          rows={stats.channelRates.rows.map(row => ({
+            id: row.source || "(unset)",
+            cells: [
+              row.label, row.total,
+              `${row.replied}/${row.total}（${row.repliedRate}%）`,
+              `${row.interviewed}/${row.total}（${row.interviewRate}%）`,
+              <span key="offer">{row.offered}/{row.total}（{row.offerRate}%）{row.lowSample ? <span className="ml-1 text-xs text-[var(--warning)]">小样本</span> : null}</span>,
+            ],
+          }))}
+        />
       </SectionShell>
 
       <SectionShell
-        title="阶段停留"
+        title="阶段停留" icon="clock" tone="warning"
         methodology={stats.stageDwell.methodology}
         sampleSize={stats.stageDwell.sampleSize}
         lowSample={stats.stageDwell.lowSample}
         isEmpty={stats.stageDwell.rows.length === 0}
         emptyText="当前筛选下没有可计算的阶段停留样本。"
       >
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-hairline text-left text-xs text-ink-soft">
-                <th className="py-1 pr-2">阶段</th>
-                <th className="py-1 pr-2">中位停留（天）</th>
-                <th className="py-1">样本</th>
-              </tr>
-            </thead>
-            <tbody>
-              {stats.stageDwell.rows.map((row) => (
-                <tr key={row.status} className="border-b border-hairline">
-                  <td className="py-1 pr-2">{row.label}{row.ongoing ? <span className="ml-1 text-xs text-ink-soft">（含在途）</span> : null}</td>
-                  <td className="py-1 pr-2">{row.medianDays ?? "—"}</td>
-                  <td className="py-1">
-                    {row.sampleSize}{row.lowSample ? <span className="ml-1 text-xs text-[var(--warning)]">小样本</span> : null}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Breakdown
+          title="阶段停留明细"
+          columns={["阶段", "中位停留（天）", "样本"]}
+          rows={stats.stageDwell.rows.map(row => ({
+            id: row.status,
+            cells: [
+              <span key="stage">{row.label}{row.ongoing ? <span className="ml-1 text-xs text-ink-soft">（含在途）</span> : null}</span>,
+              row.medianDays ?? "—",
+              <span key="sample">{row.sampleSize}{row.lowSample ? <span className="ml-1 text-xs text-[var(--warning)]">小样本</span> : null}</span>,
+            ],
+          }))}
+        />
       </SectionShell>
     </div>
   );

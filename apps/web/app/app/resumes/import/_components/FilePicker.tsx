@@ -1,5 +1,7 @@
 "use client";
 
+import { DeskIllustration } from "../../../../_ui/DeskIllustration";
+import { WorkIcon } from "../../../_components/WorkIcon";
 import { useCallback, useRef, useState } from "react";
 import { preflightImportFileMeta } from "@jdlens/domain";
 import type { ImportErrorView } from "../_lib/import-errors";
@@ -71,12 +73,12 @@ export function FilePicker({
         setDragOver(false);
         handleFile(event.dataTransfer.files?.[0]);
       }}
-      className={`rounded-[var(--radius)] border border-dashed px-5 py-5 text-center transition-colors ${
-        dragOver ? "border-accent bg-surface" : "border-hairline bg-surface"
-      }`}
+      className="jd-material-drop"
+      data-dragover={dragOver || undefined}
     >
-      <p className="font-display text-lg font-semibold">拖入简历文件</p>
-      <p className="mt-2 text-sm text-ink-soft">
+      <DeskIllustration name="resume" />
+      <h2>拖入简历文件</h2>
+      <p className="jd-material-formats">
         支持 .pdf、.docx、.md 与 .markdown，单文件不超过 10MB。Markdown 使用 UTF-8，整篇不超过 20000 字符；加密、损坏或纯扫描文件无法保证解析。
       </p>
       <input
@@ -97,11 +99,12 @@ export function FilePicker({
         disabled={disabled}
         onClick={() => inputRef.current?.click()}
       >
-        选择文件
+        <WorkIcon name="upload" />选择文件
       </button>
-      <p className="mt-3 text-xs leading-relaxed text-ink-soft">
-        Markdown 在本机读取；PDF/DOCX 由无状态解析接口提取文本。使用 AI 时，提取原文会发送给你配置的 AI 提供方。
-        JDLens 不保存原始文件；已提取原文和草稿仅在本地保留用于恢复导入，导入任务不进入备份。
+      <p className="jd-material-privacy">
+        <WorkIcon name="shield" />
+        <span>Markdown 在本机读取；PDF/DOCX 由无状态解析接口提取文本。使用 AI 时，提取原文会发送给你配置的 AI 提供方。
+        JDLens 不保存原始文件；已提取原文和草稿仅在本地保留用于恢复导入，导入任务不进入备份。</span>
       </p>
     </div>
   );

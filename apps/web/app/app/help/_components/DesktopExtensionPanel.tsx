@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ObjectMark } from "../../../_ui/Elements";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
 import { isDesktopMode } from "../../_lib/desktop-bridge";
 
@@ -93,12 +94,12 @@ export function DesktopExtensionPanel() {
     } catch { setMessage("配对码已选中，请按 Ctrl+C 复制。"); }
   };
 
-  return <section className="mt-8 rounded-xl border border-hairline bg-surface p-5" aria-labelledby="desktop-extension-heading">
-    <h2 id="desktop-extension-heading" className="font-display text-lg font-semibold">连接浏览器扩展</h2>
+  return <section className="jd-entry-panel desk-extension" aria-labelledby="desktop-extension-heading">
+    <h2 id="desktop-extension-heading"><ObjectMark icon="link" tone="info" />连接浏览器扩展</h2>
     <p className="mt-2 text-sm text-ink-soft">扩展发送职位草稿，在桌面确认后才保存到 JD 库。</p>
     <p className="mt-3 text-sm" role="status">{available === null ? "正在检查扩展连接…" : available ? `已配对扩展：${paired} 个` : "扩展连接状态不可用"}</p>
     <div className="mt-3 flex flex-wrap gap-3"><button type="button" className="jd-btn jd-btn--primary" disabled={busy} onClick={() => void run("pair")}>生成配对码</button><button type="button" className="jd-btn jd-btn--secondary" disabled={busy} onClick={() => setConfirming(true)}>断开所有扩展</button></div>
-    {code ? <div className="mt-4"><label className="text-sm" htmlFor="desktop-pair-code">配对码（一次有效，截止 {new Date(until).toLocaleTimeString()}）</label><input ref={input} id="desktop-pair-code" className="mt-1 w-full rounded border border-hairline p-2 font-mono text-sm" readOnly value={code} onFocus={event => event.currentTarget.select()} /><button type="button" className="mt-2 text-sm underline" onClick={() => void copy()}>复制配对码</button></div> : null}
+    {code ? <div className="mt-4"><label className="text-sm" htmlFor="desktop-pair-code">配对码（一次有效，截止 {new Date(until).toLocaleTimeString()}）</label><input ref={input} id="desktop-pair-code" className="jd-input mt-1 font-mono" readOnly value={code} onFocus={event => event.currentTarget.select()} /><button type="button" className="jd-btn jd-btn--secondary mt-2" onClick={() => void copy()}>复制配对码</button></div> : null}
     <p role="status" className="mt-3 text-sm text-ink-soft">{message}</p>
     <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm"><li>安装扩展并打开扩展设置。 <a className="underline" href="/guide/index.html#extension">查看安装指南</a></li><li>生成配对码，复制到扩展设置并点击“配对桌面版”。</li><li>保持 JDLens 打开，在招聘页面采集并核对内容后发送。</li></ol>
     <p className="mt-2 text-xs text-ink-soft">未确认草稿 10 分钟后清除；退出桌面也会清除。配对可跨重启保留，不需要域名。配对码请勿发送给他人。</p>

@@ -103,6 +103,22 @@ it("preserves valid pages when fonts settle and the 60ms remeasure falls inside 
   expect(onLayout.mock.lastCall?.[0].pageCount).toBe(sheets(container).length);
 });
 
+it("keeps a comparison target mounted across font measurement but refreshes changed content", async () => {
+  const view = render(<PaginatedPaper model={model()} densityMode="standard" />);
+  const page = sheets(view.container)[1]!;
+  const entry = page.querySelector<HTMLElement>("[data-paper-entry]")!;
+  entry.dataset.comparisonTarget = "true";
+  await act(async () => { resolveFonts(); await Promise.resolve(); });
+  await advance(80);
+  expect(sheets(view.container)[1]).toBe(page);
+  expect(page.querySelector("[data-comparison-target]")).toBe(entry);
+
+  view.rerender(<PaginatedPaper model={model("更新")} densityMode="standard" />);
+  await advance(80);
+  expect(sheets(view.container)[1]?.textContent).toContain("更新经历");
+  expect(entry.isConnected).toBe(false);
+});
+
 it("keeps automatic density provisional through reflow and cancels stale reports on manual selection", async () => {
   const onLayout = vi.fn<(info: PaperLayoutInfo) => void>();
   const view = render(<PaginatedPaper model={model()} onLayout={onLayout} />);

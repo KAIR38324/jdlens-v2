@@ -1,54 +1,242 @@
-.jd-overview-layout, .jd-settings > section, .jd-settings-service, .jd-backup > .grid { max-width: 1050px; }
+/* The same icon, heading and surface treatment throughout the utilities. */
+:is(.desk-settings-columns, .desk-help-content, .desk-backup-actions, .desk-clear) { max-width: 1200px; }
+.desk-backup-actions, .desk-settings-columns, .desk-help-content {
+  display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr);
+}
+.desk-settings-columns { align-items: start; }
+.jd-entry-panel {
+  min-width: 0; border-radius: var(--desk-r-panel); padding: clamp(16px, 2cqi, 24px);
+  color: var(--ink); background: var(--desk-soft); overflow-wrap: anywhere;
+}
+.jd-entry-panel > h2 {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+  font: 680 17px/1.42 var(--desk-title);
+}
+.jd-entry-panel :is(.jd-input, .jd-btn--secondary) { background-color: var(--surface); }
+.jd-entry-panel .jd-btn--secondary:enabled:hover { background-color: var(--desk-hover); }
+.jd-entry-panel .jd-input:enabled:hover { background-color: var(--surface); }
+.desk-backup-actions > section { display: flex; flex-direction: column; align-items: start; }
+.desk-backup-actions > section > * { max-width: 100%; }
+.desk-backup-actions:has([aria-live]) { align-items: start; }
+.desk-backup-actions [aria-live] > .jd-alert, .desk-backup-actions .jd-alert { background: var(--surface); }
+.desk-backup-actions fieldset { min-width: 0; }
+.desk-backup-actions fieldset label { min-height: var(--desk-hit); padding: 8px; border-radius: var(--desk-r-control); cursor: pointer; }
+.desk-backup-actions fieldset label:has(:checked) { background: var(--desk-apricot); }
+.desk-backup-actions fieldset input[type="radio"] { margin-top: 3px; }
+.desk-backup-actions > section:first-child > p { margin-top: 4px; }
+.desk-backup-file {
+  display: block; cursor: pointer; margin-top: 16px; width: 100%; min-width: 0;
+  border-radius: var(--desk-r-control); color: var(--ink-soft); font-size: 13px;
+}
+.desk-backup-file::file-selector-button {
+  margin-right: 12px; padding: 6px 15px; border: none; border-radius: var(--desk-r-control);
+  min-height: var(--desk-hit); font: 600 14px/1.45 var(--desk-font); cursor: pointer;
+  color: var(--ink); background: var(--surface); transition: background-color var(--desk-hover-time);
+}
+.desk-backup-file:enabled:hover::file-selector-button { background: var(--desk-hover); }
+.desk-backup-file:disabled { cursor: wait; opacity: .65; }
+.desk-compatibility { margin-top: 14px; font-size: 13px; }
+.desk-compatibility summary { padding-block: 7px; cursor: pointer; font-weight: 600; color: var(--ink-soft); }
+.desk-clear {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 24px;
+  margin-top: 16px; align-items: center;
+}
+.desk-clear > h2 { margin: 0; color: var(--danger); }
+.desk-clear > p { margin: 0; grid-column: 1; }
+.desk-clear > .jd-btn { grid-area: 1 / 2 / 3; color: var(--danger); }
+.desk-clear > .jd-btn:enabled:hover { background: var(--desk-rose); color: var(--danger); }
+@container jd-collection (min-width: 780px) {
+  .desk-backup-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .desk-settings-columns { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+}
+@container jd-collection (max-width: 600px) {
+  .desk-clear { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .desk-clear > .jd-btn { grid-area: auto; justify-self: start; }
+}
 .jd-entry-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.jd-entry-heading h2, .jd-entry-panel h2, .jd-overview-links h2 { color: var(--ink); font: 650 18px/1.3 var(--font-display); }
+.jd-entry-heading h2 { color: var(--ink); font: 650 16px/1.4 var(--desk-title); }
 .jd-entry-heading p, .jd-entry-panel > p { margin-top: 4px; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
 .jd-entry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .jd-entry-actions .jd-work-button { display: inline-flex; align-items: center; gap: 6px; }
 .jd-entry-actions .jd-work-icon, .jd-overview-data .jd-work-icon { width: 16px; height: 16px; }
 .jd-entry-icon { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 9px; background: var(--work-selected); color: var(--accent-ink); }
 .jd-entry-icon .jd-work-icon { width: 19px; height: 19px; }
-.jd-overview-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(220px, 1fr); gap: 16px; align-items: start; }
-.jd-overview-next, .jd-overview-summary, .jd-entry-panel { min-width: 0; border: 1px solid var(--hairline); border-radius: 12px; padding: clamp(14px, 2cqi, 20px); background: var(--surface); }
-.jd-overview-action { display: flex; align-items: start; gap: 11px; margin-top: 14px; padding: 14px; border: 1px solid var(--hairline); border-radius: 9px; background: var(--paper); }
-.jd-overview-action__body { flex: 1; min-width: 0; }
-.jd-overview-action h3 { color: var(--ink); font-size: 15px; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
-.jd-overview-action p { margin-top: 4px; color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
-.jd-overview-action .jd-entry-actions { margin-top: 11px; }
-.jd-overview-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
-.jd-overview-stats > div { min-width: 0; border-radius: 7px; padding: 9px 8px; background: var(--work-neutral); }
-.jd-overview-stats dt { color: var(--ink-soft); font-size: 12px; line-height: 1.3; }
-.jd-overview-stats dd { margin-top: 4px; color: var(--ink); font: 650 23px/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
-.jd-overview-backup { margin-top: 14px; color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
-.jd-overview-data { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; }
-.jd-overview-links { margin-top: 20px; }
-.jd-overview-links .jd-entry-actions { margin-top: 8px; }
+.desk-today, .jd-overview-next h2, .desk-section-title, .jd-overview-stats dt, .desk-asset-link {
+  display: flex; align-items: center; gap: 8px;
+}
+.desk-today { color: var(--desk-muted); font-size: 13px; }
+.desk-today .jd-work-icon { width: 17px; height: 17px; }
+.jd-overview-layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(266px, 27%, 324px);
+  gap: clamp(16px, 2cqi, 28px); margin-inline: auto; max-width: 1440px;
+}
+.jd-overview-layout h2 { font: 670 17px/1.45 var(--desk-title); }
+.desk-tasks { min-width: 0; }
+.jd-overview-next {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start;
+  justify-content: center; padding: clamp(20px, 3cqi, 32px); min-height: 216px;
+  border-radius: var(--desk-r-panel); background: var(--desk-blush);
+}
+.jd-overview-next h2 { font-size: 13px; color: var(--accent-ink); }
+.jd-overview-next h2 .jd-work-icon { width: 17px; height: 17px; }
+.desk-next-art {
+  position: absolute; top: 50%; right: 1%; width: 43%; transform: translateY(-50%);
+  pointer-events: none; user-select: none;
+}
+.desk-next-art .jd-illustration { width: 100%; max-height: 207px; }
+.jd-overview-action { max-width: 59%; margin-top: 10px; overflow-wrap: anywhere; }
+.jd-overview-action + .jd-overview-action { margin-top: 20px; }
+.jd-overview-action h3 { font: 730 clamp(21px, 2.3cqi, 29px)/1.32 var(--desk-title); letter-spacing: -.02em; text-wrap: pretty; }
+.jd-overview-action p { margin-top: 6px; color: var(--ink-soft); font-size: 14px; line-height: 1.6; text-wrap: pretty; }
+.jd-overview-action .jd-entry-actions { margin-top: 18px; gap: 10px; }
+.jd-overview-action .jd-entry-actions .jd-btn { min-block-size: max(40px, var(--desk-hit)); padding-inline: 16px; }
+.jd-overview-action .jd-entry-actions .jd-btn--secondary { background: var(--surface); }
+.jd-overview-action .jd-entry-actions .jd-btn--secondary:hover { background: var(--desk-selected); }
+.jd-overview-next > .jd-work-button { background: var(--surface); border-radius: var(--desk-r-control); color: var(--accent-ink); }
+.jd-overview-links, .desk-recent { margin-top: 24px; }
+.jd-overview-links > div { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; }
+.jd-overview-links a {
+  display: flex; min-width: 0; padding: 16px; gap: 11px; justify-content: flex-start;
+  color: var(--ink); background: var(--desk-soft); font-size: 14px; font-weight: 600; border-radius: var(--desk-r-group);
+}
+.jd-overview-links a > svg:first-child { color: var(--label); width: 21px; height: 21px; }
+.jd-overview-links a > svg:last-child { margin-left: auto; width: 16px; height: 16px; color: var(--desk-muted); }
+.desk-section-title { justify-content: space-between; }
+.desk-recent ul { margin-top: 8px; }
+.desk-recent-row {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1.25fr) 70px 52px 16px;
+  align-items: center; gap: 12px; padding: 8px 10px; margin-inline: -6px; min-height: calc(var(--desk-row) + 8px);
+  border-radius: var(--desk-r-group); color: var(--ink); font-size: 14px;
+}
+.desk-recent-row .desk-status { justify-self: start; }
+.desk-recent-row time { text-align: right; font-size: 13px; }
+.desk-recent-row > svg, .desk-recent-row time, .desk-recent-role { color: var(--desk-muted); }
+.desk-recent-name { font-weight: 600; }
+.desk-recent-name, .desk-recent-role { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.desk-recent-empty {
+  margin-top: 12px; padding: 20px; display: flex; align-items: center; flex-wrap: wrap;
+  gap: 16px; background: var(--desk-soft); border-radius: var(--desk-r-panel);
+}
+.desk-recent-empty > .jd-illustration { width: 105px; }
+.desk-recent-empty > div { flex: 1 1 200px; min-width: 0; }
+.desk-recent-empty h3 { font-size: 15px; font-weight: 600; }
+.desk-recent-empty p { color: var(--ink-soft); font-size: 13px; margin-top: 5px; }
+.desk-recent-empty .jd-btn { background: var(--surface); }
+.desk-overview-side { display: flex; flex-direction: column; min-width: 0; gap: 16px; }
+.desk-overview-side > section { background: var(--desk-soft); padding: 20px; border-radius: var(--desk-r-panel); }
+.jd-overview-stats { display: grid; gap: 8px; margin: 16px 0; }
+.jd-overview-stats > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.jd-overview-stats dt { color: var(--desk-body); font-size: 14px; gap: 10px; }
+.jd-overview-stats dd { color: var(--ink); font: 650 18px/1.3 var(--desk-font); overflow-wrap: anywhere; }
+.jd-overview-stats .jd-object-mark { width: 32px; height: 32px; background: var(--surface); border-radius: 10px; }
+.jd-overview-stats .jd-work-icon { width: 17px; height: 17px; }
+.desk-asset-links { display: flex; gap: 8px; }
+.desk-asset-link {
+  flex: 1; justify-content: center; min-height: max(38px, var(--desk-hit)); gap: 5px; white-space: nowrap;
+  border-radius: var(--desk-r-control); background: var(--surface); font-weight: 550; font-size: 13px;
+}
+.desk-asset-link:first-child { flex: 1.4; }
+.desk-asset-link svg { width: 15px; height: 15px; }
+.desk-backup-note .jd-illustration { width: 72px; margin-block: -9px; }
+.jd-overview-backup { margin-top: 12px; font-size: 13px; color: var(--ink-soft); line-height: 1.65; text-wrap: pretty; }
+.jd-overview-data { margin-top: 14px; margin-left: -6px; }
+.jd-overview-layout a:not(.jd-btn, .jd-work-button) { transition: background-color var(--desk-hover-time) var(--desk-ease); }
+@media (hover: hover) {
+  .desk-recent-row:hover { background: var(--desk-soft); }
+  .jd-overview-links a:hover { background: var(--fill); }
+  .desk-asset-link:hover, .desk-recent-empty .jd-btn:hover { background: var(--desk-hover); }
+}
+@container jd-collection (max-width: 940px) {
+  .jd-overview-links a { padding: 14px 10px; gap: 6px; }
+  .jd-overview-links a > svg:last-child { display: none; }
+  .desk-recent-row { gap: 8px; }
+}
+@container jd-collection (max-width: 850px) {
+  .jd-overview-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .desk-overview-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container jd-collection (max-width: 570px) {
+  .desk-overview-side { display: flex; }
+  .desk-today { font-size: 12px; }
+  .desk-today .jd-work-icon { display: none; }
+  .jd-overview-next { padding: 18px 16px; min-height: 0; }
+  .desk-next-art { width: 29%; top: 5px; right: 2%; transform: none; }
+  .jd-overview-action { max-width: none; width: 100%; }
+  .jd-overview-action h3 { max-width: 76%; font-size: 19px; }
+  .jd-overview-action p { font-size: 13px; margin-top: 10px; }
+  .jd-overview-action .jd-entry-actions { gap: 7px; margin-top: 14px; }
+  .jd-overview-action .jd-entry-actions .jd-btn { padding-inline: 10px; font-size: 13px; }
+  .jd-overview-links, .desk-recent { margin-top: 18px; }
+  .jd-overview-links > div { gap: 8px; }
+  .jd-overview-links a { flex-direction: column; justify-content: center; font-size: 13px; padding: 13px 0; }
+  .desk-recent-row { grid-template-columns: 36px minmax(0, 1fr) auto 40px; row-gap: 0; min-height: 58px; }
+  .desk-recent-row > .jd-object-mark { grid-row: 1 / 3; }
+  .desk-recent-role { grid-column: 2; grid-row: 2; font-size: 12px; }
+  .desk-recent-row > :is(.desk-status, time) { grid-row: 1 / 3; }
+  .desk-recent-row > svg { display: none; }
+  .desk-recent-row time { font-size: 12px; }
+  .desk-recent-empty { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; padding: 14px; }
+  .desk-recent-empty .jd-btn { grid-column: 2; width: fit-content; }
+  .jd-overview-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .jd-overview-stats > div { flex-direction: column; gap: 4px; }
+  .jd-overview-stats dt { font-size: 12px; gap: 5px; }
+  .jd-overview-stats dt .jd-object-mark { display: none; }
+}
 .jd-settings-list { display: grid; gap: 10px; margin-top: 12px; }
-.jd-settings-card { min-width: 0; border: 1px solid var(--hairline); border-radius: 12px; padding: 14px; background: var(--surface); }
+.jd-settings-card { min-width: 0; border-radius: var(--desk-r-group); padding: 14px; background: var(--surface); }
 .jd-settings-card__header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px 10px; }
 .jd-settings-card__title { min-width: 0; flex: 1 1 160px; font-weight: 650; overflow-wrap: anywhere; }
 .jd-settings-card__title > span { overflow-wrap: anywhere; }
 .jd-settings-card__kind { margin-top: 3px; color: var(--ink-soft); font-size: 12px; font-weight: 400; }
-.jd-settings-card__header .jd-entry-actions { flex: none; }
+.jd-settings-card__header .jd-entry-actions { min-width: 0; flex-wrap: wrap; }
 .jd-settings-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; margin-top: 10px; font-size: 13px; line-height: 1.45; }
 .jd-settings-facts > div { min-width: 0; overflow-wrap: anywhere; }
-.jd-settings-service { margin-top: 24px; }
+.jd-settings-service { min-width: 0; }
 .jd-settings-service .jd-entry-panel { max-width: 100%; }
-.jd-settings-privacy { margin-top: 10px; color: var(--ink-soft); font-size: 12px; line-height: 1.6; }
-.jd-help-brand { display: inline-flex; align-items: center; gap: 7px; }
+.jd-settings-privacy { display: flex; align-items: flex-start; gap: 9px; margin: 14px 6px; color: var(--ink-soft); }
+.jd-settings-privacy .jd-work-icon { flex: none; margin-top: 2px; width: 16px; height: 16px; }
+.desk-endpoint { display: grid; gap: 6px; font-size: 13px; }
+.desk-endpoint > div { display: grid; grid-template-columns: 5.5em 1fr; }
+.desk-endpoint dd { font-weight: 550; }
+.desk-settings-empty { margin-top: 16px; }
+.desk-settings-empty p { margin-top: 9px; color: var(--ink-soft); }
+.desk-settings-empty .jd-tag { background-color: var(--surface); }
+.desk-guide {
+  display: flex; gap: 10px; align-items: center; justify-content: space-between;
+  background: var(--desk-blush); border-radius: var(--desk-r-panel);
+  padding: clamp(18px, 3cqi, 32px);
+}
+.desk-guide-copy h2 { font: 720 clamp(21px, 2.25cqi, 27px)/1.38 var(--desk-title); }
+.jd-workspace .desk-guide-copy p { margin-top: 8px; font-size: 14px; color: var(--ink-soft); }
+.desk-guide-copy .jd-btn { margin-top: 18px; }
+.desk-guide .jd-illustration { width: min(42%, 270px); margin: -12px 3% -12px 0; }
+.desk-help-resources h2 { margin-block: 4px 12px; font: 670 17px/1.45 var(--desk-title); }
+.desk-help-resources ul { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.desk-help-resources a {
+  display: flex; gap: 12px; padding: 16px; align-items: center; min-height: 100%;
+  color: var(--ink); background: var(--desk-soft); border-radius: var(--desk-r-group);
+  font-weight: 600; transition: background-color var(--desk-hover-time) var(--desk-ease);
+}
+.desk-help-resources a:is(:hover, :focus-visible) { background: var(--desk-well); }
+.desk-help-resources a > .jd-work-icon { margin-left: auto; flex: none; width: 17px; color: var(--desk-muted); }
+.jd-help-brand { display: flex; align-items: center; gap: 7px; margin-top: 6px; color: var(--desk-muted); }
+@container jd-collection (max-width: 650px) {
+  .desk-help-resources ul { grid-template-columns: 1fr; gap: 8px; }
+  .desk-guide .jd-illustration { width: 36%; margin-inline: 0; }
+  .desk-guide .jd-btn { padding-inline: 10px; }
+}
+@container jd-collection (max-width: 340px) {
+  .desk-guide .jd-illustration { width: 28%; }
+  .jd-settings-facts { grid-template-columns: 1fr; }
+}
 /* Keep provider actions available while its fields scroll on short screens. */
 .jd-dialog-panel:has(.jd-provider-dialog) { display: flex; flex-direction: column; overflow: hidden; }
 .jd-dialog-panel:has(.jd-provider-dialog) > div:first-of-type { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-.jd-dialog-panel:has(.jd-provider-dialog) > div:last-child { flex: none; }
+.jd-dialog-panel:has(.jd-provider-dialog) > .jd-dialog-footer { flex: none; }
 @media (max-width: 480px) {
   .jd-dialog-panel:has(.jd-provider-dialog) { padding: 16px; }
-  .jd-dialog-panel:has(.jd-provider-dialog) > div:last-child { margin-top: 12px; gap: 8px; }
-}
-@container jd-collection (max-width: 700px) {
-  .jd-overview-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .jd-dialog-panel:has(.jd-provider-dialog) > .jd-dialog-footer { margin-top: 12px; gap: 8px; }
 }
 @container jd-collection (max-width: 390px) {
-  .jd-overview-action { padding: 11px; }
-  .jd-overview-stats > div { padding: 8px 6px; }
-  .jd-overview-stats dt { font-size: 11px; }
   .jd-settings-facts { gap: 5px 10px; font-size: 12px; }
 }

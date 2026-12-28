@@ -3,17 +3,22 @@
 import type { ReactNode } from "react";
 import { WorkIcon, type WorkIconName } from "./WorkIcon";
 import { SelectionMark } from "./SelectionMark";
+import { DeskIllustration, type IllustrationName } from "../../_ui/DeskIllustration";
 
-export function CollectionHeader({ title, detail, children }: {
+export function CollectionHeader({ title, detail, back, children }: {
   title: string;
   detail?: ReactNode;
+  back?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <header className="jd-collection-header">
-      <div>
-        <h1>{title}</h1>
-        {detail ? <div className="jd-collection-header__detail">{detail}</div> : null}
+      <div className="jd-collection-heading">
+        {back}
+        <div>
+          <h1>{title}</h1>
+          {detail ? <div className="jd-collection-header__detail">{detail}</div> : null}
+        </div>
       </div>
       {children ? <div className="jd-collection-header__actions">{children}</div> : null}
     </header>
@@ -35,18 +40,27 @@ export function CollectionSearch({ label, placeholder, value, onChange }: {
   );
 }
 
+const scenes: Partial<Record<WorkIconName, IllustrationName>> = {
+  document: "resume", job: "job", applications: "applications", interview: "interview", match: "match",
+  search: "search", filter: "search", archive: "backup", folder: "backup",
+};
+
 export function CollectionEmpty({ icon, title, detail, children }: {
   icon: WorkIconName;
   title: string;
   detail?: string;
   children?: ReactNode;
 }) {
+  const illustration = scenes[icon];
   return (
-    <div className="jd-collection-empty">
-      <span className="jd-collection-empty__icon"><WorkIcon name={icon} /></span>
-      <h2>{title}</h2>
-      {detail ? <p>{detail}</p> : null}
-      {children ? <div className="jd-collection-empty__actions">{children}</div> : null}
+    <div className="jd-collection-empty" data-scene={illustration}>
+      {illustration ? <DeskIllustration name={illustration} /> :
+        <span className="jd-collection-empty__icon"><WorkIcon name={icon} /></span>}
+      <div className="jd-collection-empty__copy">
+        <h2>{title}</h2>
+        {detail ? <p>{detail}</p> : null}
+        {children ? <div className="jd-collection-empty__actions">{children}</div> : null}
+      </div>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField } from "../../../../_components/fields/SelectField";
 import { PageSkeleton } from "../../../../_components/PageSkeleton";
 import { WorkIcon } from "../../../../_components/WorkIcon";
 
@@ -599,7 +600,7 @@ export function PreviewClient() {
             <div className="resume-preview-settings" role="group" aria-label="纸面设置">
               <label>
                 模板预览
-                <select
+                <SelectField
                   aria-label="模板预览"
                   className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
                   value={resolveTemplateId(presentation.templateId)}
@@ -610,11 +611,11 @@ export function PreviewClient() {
                       {t.name}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               </label>
               <label>
                 纸张
-                <select
+                <SelectField
                   className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
                   value={previewPaper ?? resume.presentation.paper}
                   onChange={event => { setProofPageReturn(null); setPreviewPaper(event.target.value as "A4" | "Letter"); }}
@@ -629,11 +630,11 @@ export function PreviewClient() {
                       {template && !template.supportedPaper.includes(paper) ? "（不支持）" : ""}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               </label>
               <label title="密度只在模板安全范围内调整字号与页边距">
                 密度
-                <select
+                <SelectField
                   aria-label="密度"
                   className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
                   value={densityMode}
@@ -643,7 +644,7 @@ export function PreviewClient() {
                   <option value="relaxed">舒展</option>
                   <option value="standard">标准</option>
                   <option value="compact">紧凑</option>
-                </select>
+                </SelectField>
               </label>
             </div>
             <div className="resume-preview-observation" role="group" aria-label="观察纸面">

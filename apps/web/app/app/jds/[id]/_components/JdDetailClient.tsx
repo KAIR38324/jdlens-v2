@@ -29,6 +29,7 @@ import { Dialog } from "../../../_components/Dialog";
 import { Field, inputClassName } from "../../../_components/Field";
 import { CollectionHeader, CollectionTabs } from "../../../_components/CollectionChrome";
 import { WorkIcon } from "../../../_components/WorkIcon";
+import { ObjectMark, StatusTag } from "../../../../_ui/Elements";
 import { useToast } from "../../../_components/Toast";
 import { getNetworkStatus } from "../../../_lib/network-status";
 import { useNetworkStatus } from "../../../_lib/use-network-status";
@@ -103,9 +104,9 @@ function evidenceFieldLabel(path: string): string {
 function EvidenceSource({ entry }: { entry: JdFieldEvidence }) {
   const label = entry.source === "user" ? "我的输入" : (SOURCE_LABEL[entry.source] ?? "未知来源");
   return <>
-    <span className="jd-m1-badge">{label}</span>{" "}
+    <StatusTag tone={entry.source === "user" ? "brand" : entry.source === "extracted" ? "info" : "quiet"}>{label}</StatusTag>{" "}
     {entry.source !== "user" ? <span>置信度 {Math.round(entry.confidence * 100)}%</span> : null}
-    {entry.unavailable && entry.source !== "unavailable" ? <span className="jd-m1-badge ml-1">未识别</span> : null}
+    {entry.unavailable && entry.source !== "unavailable" ? <StatusTag tone="warning">未识别</StatusTag> : null}
   </>;
 }
 
@@ -387,12 +388,15 @@ export function JdDetailClient({
 
   if (notFound || !jd) {
     return (
-      <div className="mx-auto max-w-4xl px-6 py-10">
-        <h1 className="font-display text-2xl font-semibold">JD 不存在</h1>
-        <p className="mt-2 text-sm text-ink-soft">它可能已被删除，或链接有误。</p>
-        <Link href="/app/jds" className="jd-btn jd-btn--secondary mt-6 inline-block">
-          返回 JD 库
-        </Link>
+      <div className="jd-collection jd-collection--detail jd-pathway">
+        <CollectionHeader title="JD 不存在" />
+        <div className="jd-entry-summary">
+          <ObjectMark icon="job" tone="quiet" />
+          <p>它可能已被删除，或链接有误。</p>
+          <Link href="/app/jds" className="jd-btn jd-btn--secondary">
+            <WorkIcon name="back" />返回 JD 库
+          </Link>
+        </div>
       </div>
     );
   }
@@ -400,14 +404,15 @@ export function JdDetailClient({
   const analyzing = analysis.phase === "streaming" || analysis.phase === "partial";
 
   return (
-    <div className="jd-collection jd-collection--detail">
-      <Link href="/app/jds" className="jd-work-button jd-collection-back">
-        <WorkIcon name="back" />返回 JD 库
-      </Link>
-      <CollectionHeader title={jd.title} detail={
-        <p>
+    <div className="jd-collection jd-collection--detail jd-pathway">
+      <CollectionHeader title={jd.title} back={
+        <Link href="/app/jds" className="jd-collection-back">
+          <WorkIcon name="back" />返回 JD 库
+        </Link>
+      } detail={
+        <p className="jd-profile-meta">
           {jd.company}{jd.location ? ` · ${jd.location}` : ""}
-          {jd.sourceUrl ? <> · <a href={jd.sourceUrl} target="_blank" rel="noreferrer" className="underline">来源链接</a></> : null}
+          {jd.sourceUrl ? <a href={jd.sourceUrl} target="_blank" rel="noreferrer"><WorkIcon name="external" />来源链接</a> : null}
         </p>
       }>
         {jd.meta.archivedAt === null ? <Link href={`/app/match?jd=${encodeURIComponent(id)}`} className="jd-btn jd-btn--primary jd-collection-action"><WorkIcon name="match" />用此 JD 开始匹配</Link> : null}
@@ -426,17 +431,19 @@ export function JdDetailClient({
           </button>
         )}
       </CollectionHeader>
-      {jd.meta.archivedAt !== null ? <p className="mb-3 text-xs text-ink-soft" role="status">此岗位已归档，请先在 JD 库恢复后再匹配。</p> : null}
-      {ai === null ? <p className="mb-3 text-xs text-ink-soft" role="status">分析需要 AI 配置。可继续查看和编辑本地岗位。</p> : null}
+      {jd.meta.archivedAt !== null ? <p className="jd-source-note" role="status"><WorkIcon name="archive" />此岗位已归档，请先在 JD 库恢复后再匹配。</p> : null}
+      {ai === null ? <p className="jd-source-note" role="status"><WorkIcon name="ai" />分析需要 AI 配置。可继续查看和编辑本地岗位。</p> : null}
       {!networkAllowed ? (
-        <p className="mb-3 text-xs text-ink-soft" role="status">
+        <p className="jd-source-note" role="status">
+          <WorkIcon name="offline" />
           分析需要联网；{networkStatus === "offline" ? "当前离线" : "API 暂不可达"}。
           本地编辑和已有结果仍可使用，联网后请手动重试。
         </p>
       ) : null}
 
       {userEditedCount > 0 ? (
-        <p className="mt-3 text-xs text-ink-soft" role="note">
+        <p className="jd-source-note" role="note">
+          <WorkIcon name="edit" />
           你已手动修改 {userEditedCount} 处字段；重新分析会先展示差异对比，这些字段永远不会被自动覆盖。
         </p>
       ) : null}
@@ -492,20 +499,20 @@ export function JdDetailClient({
         </div>
       ) : null}
 
-      <div className="jd-collection-toolbar mt-4">
+      <div className="jd-entry-tabs">
         <CollectionTabs label="JD 详情" options={JD_TABS} active={tab} onChange={setTab} panelId={JD_CONTENT} />
       </div>
 
       <div role="tabpanel" id={JD_CONTENT} aria-labelledby={`${JD_CONTENT}-${tab}`}>
       {tab === "original" ? (
-        <section aria-label="原文" className="mt-6">
+        <section aria-label="原文" className="jd-source-layout">
           <OriginalText rawText={jd.rawText} highlight={highlight} onClearHighlight={() => setHighlight(null)} />
           <EvidenceList evidence={jd.evidence} onLocate={showEvidenceInOriginal} />
         </section>
       ) : null}
 
       {tab === "profile" ? (
-        <section aria-label="画像" className="mt-6 space-y-3">
+        <section aria-label="画像" className="jd-profile-fields">
           {jd.warnings.length > 0 ? (
             <ul className="jd-alert" data-tone="info" aria-label="解析警告">
               {jd.warnings.map((warning, index) => (
@@ -694,11 +701,11 @@ function EvidenceList({
   onLocate: (entry: JdFieldEvidence) => void;
 }) {
   if (evidence.length === 0) {
-    return <p className="mt-4 text-xs text-ink-soft">暂无字段证据。运行分析或编辑字段后会在这里出现。</p>;
+    return <p className="jd-source-note"><WorkIcon name="proof" />暂无字段证据。运行分析或编辑字段后会在这里出现。</p>;
   }
   return (
-    <div className="mt-6">
-      <h2 className="text-sm font-medium">字段证据</h2>
+    <div className="jd-source-evidence">
+      <h2 className="jd-workflow-section-title"><WorkIcon name="proof" />字段证据</h2>
       <ul className="mt-2 space-y-2">
         {evidence.map((entry, index) => (
           <li key={`${entry.fieldPath}-${index}`} className="jd-evidence text-xs">
@@ -707,7 +714,7 @@ function EvidenceList({
             {entry.evidenceText || entry.evidenceRange ? (
               <button
                 type="button"
-                className="ml-2 underline"
+                className="jd-evidence-link"
                 onClick={() => onLocate(entry)}
               >
                 回看原文{entry.evidenceText ? `：「${entry.evidenceText.slice(0, 40)}」` : ""}
@@ -739,14 +746,15 @@ function ProfileField({
     value === null || value === undefined || (Array.isArray(value) && value.length === 0);
 
   return (
-    <div className="rounded-[var(--radius)] border border-hairline bg-surface p-4">
+    <div className="jd-profile-field">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-medium">{JD_FIELD_LABEL[field] ?? field}</span>
-        <span className="flex items-center gap-2">
-          {/* 非颜色唯一标识：文字徽标 + 语义类名 */}
-          <span className="jd-m1-badge">{mixedSources ? "多种来源" : (SOURCE_LABEL[source] ?? "未知来源")}</span>
-          <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={onEdit}>
-            编辑
+        <span className="jd-profile-field__name">{JD_FIELD_LABEL[field] ?? field}</span>
+        <span className="jd-workflow-actions">
+          <StatusTag tone={mixedSources ? "quiet" : source === "user" ? "brand" : source === "extracted" ? "info" : "quiet"}>
+            {mixedSources ? "多种来源" : (SOURCE_LABEL[source] ?? "未知来源")}
+          </StatusTag>
+          <button type="button" className="jd-btn jd-btn--secondary" onClick={onEdit}>
+            <WorkIcon name="edit" />编辑
           </button>
         </span>
       </div>
@@ -760,7 +768,7 @@ function ProfileField({
               <span className="break-all text-sm font-medium text-ink">{evidenceFieldLabel(entry.fieldPath)}</span>{" "}
               <EvidenceSource entry={entry} />
               {entry.evidenceText || entry.evidenceRange ? (
-                <button type="button" className="ml-2 underline" onClick={() => onLocate(entry)}>
+                <button type="button" className="jd-evidence-link" onClick={() => onLocate(entry)}>
                   回看原文
                 </button>
               ) : entry.source !== "user" ? (
@@ -815,7 +823,7 @@ function RelatedSection({ gateway, jd }: { gateway: BusinessGateway; jd: JD }) {
     return <p className="mt-6 text-sm text-ink-soft">正在读取关联实体…</p>;
   }
   return (
-    <section aria-label="关联" className="mt-6">
+    <section aria-label="关联" className="jd-source-related">
       {jd.meta.archivedAt === null ? <div className="mb-4 flex flex-wrap gap-2">
         <Link href={`/app/applications?fromJd=${encodeURIComponent(jd.meta.id)}`} className="jd-btn jd-btn--secondary jd-collection-action"><WorkIcon name="plus" />记录投递</Link>
         <Link href={`/app/interview?jd=${encodeURIComponent(jd.meta.id)}`} className="jd-btn jd-btn--secondary jd-collection-action"><WorkIcon name="interview" />准备面试</Link>
@@ -825,9 +833,9 @@ function RelatedSection({ gateway, jd }: { gateway: BusinessGateway; jd: JD }) {
           暂无关联的投递、定向简历或面试记录。开始匹配或创建投递后，可在这里查看关联。
         </p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="jd-profile-fields">
           {groups.map((group) => (
-            <li key={group.type} className="rounded-[var(--radius)] border border-hairline bg-surface p-4">
+            <li key={group.type} className="jd-profile-field">
               <h2 className="text-sm font-medium">{labels[group.type] ?? group.type}</h2>
               <ul className="mt-2 list-disc pl-5 text-xs text-ink-soft">
                 {group.ids.map((entityId) => (

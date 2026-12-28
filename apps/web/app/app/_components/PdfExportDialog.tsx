@@ -41,7 +41,7 @@ export function PdfExportDialog({
     >
       <label className="block text-xs">
         文件名（可编辑）
-        <input aria-label="导出文件名" className="mt-1 w-full rounded-[var(--radius-sm)] border border-hairline bg-surface px-2 py-1.5 text-sm" value={fileName} onChange={event => onFileName(event.target.value)} disabled={pending} />
+        <input aria-label="导出文件名" className="jd-input mt-1 w-full" value={fileName} onChange={event => onFileName(event.target.value)} disabled={pending} />
       </label>
       {paper ? <p className="mt-3 text-xs text-ink-soft">{paper.template} · {paper.size} · {paper.pages} 页</p> : null}
       {warnings.length ? (

@@ -5,6 +5,8 @@
  * 包含已归档开关、活动筛选 chips、视图切换 tabs、新增投递、自定义字段管理、
  * 提醒入口。查询对象只有一份，由父组件持有 —— 切换视图不触碰筛选（AC01）。
  */
+import { DateField } from "../../_components/fields/DateField";
+import { SelectField } from "../../_components/fields/SelectField";
 import { useId, useMemo, useRef, useState } from "react";
 import type { Application } from "@jdlens/contract-client/generated";
 import {
@@ -17,6 +19,7 @@ import {
   type CustomFieldDef,
 } from "@jdlens/domain";
 import { inputClassName } from "../../_components/Field";
+import { FilterToggle } from "../../../_ui/Elements";
 import { CollectionSearch, CollectionTabs } from "../../_components/CollectionChrome";
 import { WorkIcon, type WorkIconName } from "../../_components/WorkIcon";
 import { APPLICATION_VIEW_LABELS, APPLICATION_VIEW_TYPES, PRIORITY_LABELS, type ApplicationViewType } from "../_lib/view-config";
@@ -160,9 +163,7 @@ export function ApplicationsToolbar({
           options.map((option) => (
             <label
               key={option}
-              className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs ${
-                selected.includes(option) ? "border-accent bg-[var(--accent-wash)]" : "border-hairline"
-              }`}
+              className="desk-filter-chip"
             >
               <input
                 type="checkbox"
@@ -180,6 +181,7 @@ export function ApplicationsToolbar({
 
   return (
     <div>
+      <div className="desk-application-tools">
       <div className="jd-collection-tabrow">
         <CollectionTabs label="视图切换" options={VIEW_TABS} active={activeView} onChange={onViewChange} panelId={panelId} />
       </div>
@@ -196,6 +198,7 @@ export function ApplicationsToolbar({
           <WorkIcon name="filter" />筛选{chips.length > 0 ? `（${chips.length}）` : ""}
         </button>
         <span className="jd-collection-result" role="status">共 {resultCount} 条</span>
+      </div>
       </div>
 
       {filtersOpen ? <div id={filtersId}
@@ -234,7 +237,7 @@ export function ApplicationsToolbar({
             <fieldset>
               <legend className="text-xs font-medium text-ink-soft">日期范围</legend>
               <div className="mt-1 flex flex-wrap items-center gap-2">
-                <select
+                <SelectField
                   aria-label="日期字段"
                   className={`${inputClassName} w-32`}
                   value={query.dateField}
@@ -247,17 +250,15 @@ export function ApplicationsToolbar({
                       {DATE_FIELD_LABELS[field]}
                     </option>
                   ))}
-                </select>
-                <input
-                  type="date"
+                </SelectField>
+                <DateField
                   aria-label="开始日期"
                   className={`${inputClassName} w-40`}
                   value={query.dateFrom ?? ""}
                   onChange={(event) => onQueryChange({ ...query, dateFrom: event.target.value || null })}
                 />
                 <span className="text-xs text-ink-soft">至</span>
-                <input
-                  type="date"
+                <DateField
                   aria-label="结束日期"
                   className={`${inputClassName} w-40`}
                   value={query.dateTo ?? ""}
@@ -282,7 +283,7 @@ export function ApplicationsToolbar({
                           <span className="ml-1 text-ink-soft">（{CUSTOM_FIELD_TYPE_LABELS[def.type]}）</span>
                         </span>
                         {def.type === "select" ? (
-                          <select
+                          <SelectField
                             aria-label={`${def.label}筛选`}
                             className={`${inputClassName} w-40`}
                             value={active?.op === "eq" ? String(active.value ?? "") : ""}
@@ -302,9 +303,9 @@ export function ApplicationsToolbar({
                                 {option}
                               </option>
                             ))}
-                          </select>
+                          </SelectField>
                         ) : def.type === "checkbox" ? (
-                          <select
+                          <SelectField
                             aria-label={`${def.label}筛选`}
                             className={`${inputClassName} w-40`}
                             value={active?.op === "eq" ? String(active.value ?? "") : ""}
@@ -324,7 +325,7 @@ export function ApplicationsToolbar({
                             <option value="">不限</option>
                             <option value="true">已勾选</option>
                             <option value="false">未勾选</option>
-                          </select>
+                          </SelectField>
                         ) : (
                           <input
                             type="text"
@@ -353,20 +354,16 @@ export function ApplicationsToolbar({
             </fieldset>
           ) : null}
 
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={query.includeArchived}
-              onChange={(event) => onQueryChange({ ...query, includeArchived: event.target.checked })}
-            />
+          <FilterToggle checked={query.includeArchived}
+            onChange={event => onQueryChange({ ...query, includeArchived: event.target.checked })}>
             包含已归档
-          </label>
+          </FilterToggle>
       </div> : null}
 
       {chips.length > 0 ? (
         <ul aria-label="活动筛选" className="mt-2 flex flex-wrap gap-1.5">
           {chips.map((chip) => (
-            <li key={chip.key} className="flex items-center gap-1 rounded-full border border-hairline px-2.5 py-1 text-xs">
+            <li key={chip.key} className="desk-filter-chip">
               {chip.label}
               <button type="button" aria-label={`清除筛选：${chip.label}`} className="text-ink-soft" onClick={chip.clear}>
                 <WorkIcon name="close" />

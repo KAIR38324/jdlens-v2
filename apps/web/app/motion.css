@@ -2,9 +2,9 @@
 :root {
   --jd-time-press: 80ms;
   --jd-time-fast: 140ms;
-  --jd-time-control: 180ms;
-  --jd-time-content: 220ms;
-  --jd-time-travel: 260ms;
+  --jd-time-control: 200ms;
+  --jd-time-content: 320ms;
+  --jd-time-travel: 360ms;
   --jd-ease-out: cubic-bezier(.2, .78, .18, 1);
   --jd-ease-travel: cubic-bezier(.21, .86, .24, 1);
   --jd-ease-release: cubic-bezier(.2, .94, .32, 1.09);
@@ -57,24 +57,21 @@
   }
   .jd-collection:not(.jd-page-loading) > .jd-collection-header :is(.jd-collection-header__detail, .jd-collection-header__actions),
   .jd-collection > :is(.jd-collection-toolbar, .jd-asset-filters, .jd-collection-tabrow, .jd-interview-tabs),
-  .jd-overview-layout > section,
-  .jd-overview-links,
+  .jd-overview-next h3,
   .jd-backup > .grid > section > h2,
-  .jd-help > .max-w-3xl > section > h2,
+  .jd-help .desk-guide-copy > h2,
   .jd-collection-empty,
   .jd-resume-entry__content > :first-child {
     animation: jd-reveal var(--jd-time-content) var(--jd-ease-out) 28ms backwards;
     --jd-offset: 4px;
   }
-  .jd-overview-layout > section:nth-child(2),
   .jd-backup > .grid > section:nth-child(2) > h2 { animation-delay: 48ms; }
-  .jd-overview-links { animation-delay: 64ms; }
   .jd-resume-entry__content[data-direction] > :first-child {
     --jd-offset: 0px;
-    --jd-offset-x: 10px;
+    --jd-offset-x: 30px;
     animation-delay: 0ms;
   }
-  .jd-resume-entry__content[data-direction="back"] > :first-child { --jd-offset-x: -10px; }
+  .jd-resume-entry__content[data-direction="back"] > :first-child { --jd-offset-x: -30px; }
   .jd-collection > .jd-collection-segments,
   .jd-jd-entry > section[aria-label],
   .jd-interview-context, .jd-workflow-card,
@@ -117,14 +114,15 @@
   /* Menus expand away from their actual trigger. A closed menu is inert
      immediately, including during the optional discrete display transition. */
   .jd-app-shell .jd-work-menu__panel {
-    --jd-popup-offset: -5px;
+    --jd-popup-offset: -10px;
     transform-origin: top right;
-    transition: opacity var(--jd-time-fast) var(--jd-ease-out),
-      transform var(--jd-time-control) var(--jd-ease-out), display var(--jd-time-control) allow-discrete;
+    transition: opacity var(--jd-time-control) var(--jd-ease-out),
+      transform var(--desk-menu-in) var(--jd-ease-release), display var(--desk-menu-in) allow-discrete,
+      overlay var(--desk-menu-in) allow-discrete;
   }
   .jd-app-shell .jd-work-menu__panel[data-placement="above"] {
     transform-origin: bottom right;
-    --jd-popup-offset: 5px;
+    --jd-popup-offset: 10px;
   }
   .jd-collection-menu--start .jd-work-menu__panel { transform-origin: top left; }
   .jd-collection-menu--start .jd-work-menu__panel[data-placement="above"] { transform-origin: bottom left; }
@@ -135,29 +133,24 @@
   .jd-app-shell .jd-work-menu__panel[hidden] {
     opacity: 0;
     pointer-events: none;
-    transform: translateY(var(--jd-popup-offset)) scale(.974);
-    transition-duration: 100ms;
+    transform: translateY(var(--jd-popup-offset)) scale(.94, .88);
+    transition-duration: var(--desk-menu-out);
   }
   @starting-style {
     .jd-app-shell .jd-work-menu__panel:not([hidden]) {
       opacity: 0;
-      transform: translateY(var(--jd-popup-offset)) scale(.965);
+      transform: translateY(var(--jd-popup-offset)) scale(.94,.82);
     }
   }
   .jd-dialog-overlay, .rs2-drawer-scrim { animation: jd-veil var(--jd-time-fast) ease-out backwards; }
-  /* Keep confirmation targets fixed from the first frame, even on fast repeat exports. */
-  .jd-dialog-panel { animation: jd-dialog var(--jd-time-control) var(--jd-ease-out) backwards; }
+  .jd-dialog-panel { animation: jd-dialog var(--desk-modal, 340ms) var(--jd-ease-out) backwards; }
   .jd-dialog-panel > h2 {
     animation: jd-reveal var(--jd-time-content) var(--jd-ease-out) backwards;
-    --jd-offset: 5px;
+    --jd-offset: 18px;
   }
-  .jd-application-drawer { animation: jd-drawer var(--jd-time-travel) var(--jd-ease-travel) backwards; }
+  .jd-dialog-panel[data-marked] > h2 .jd-object-mark { animation: jd-nav-press 410ms var(--desk-ease); }
   .rs2-style-inspector, .rs2-proof-desk, .rs2-paper-picker__panel {
     animation: jd-appear var(--jd-time-control) var(--jd-ease-out) backwards;
-  }
-  .jd-toast {
-    animation: jd-reveal var(--jd-time-travel) var(--jd-ease-release) backwards;
-    --jd-offset: 10px;
   }
   .jd-app-main details[open] > :not(summary), .homepage details[open] > :not(summary) {
     animation: jd-reveal var(--jd-time-control) var(--jd-ease-out) backwards;
@@ -166,27 +159,14 @@
 
   /* Indeterminate states convey activity without inventing a percentage. */
   .jd-nav-hint[data-pending="true"] { animation: jd-wait 880ms ease-in-out 120ms infinite; }
-  .jd-page-loading .jd-skeleton {
-    position: relative;
-    overflow: hidden;
-    animation: none;
-  }
-  .jd-page-loading .jd-skeleton::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(105deg, transparent 22%, rgb(255 255 255 / .55) 50%, transparent 78%);
-    animation: jd-scan 1550ms ease-in-out 120ms infinite backwards;
-  }
+  .jd-page-loading .jd-skeleton { animation: jd-wait 1500ms ease-in-out 200ms infinite; }
   .jd-btn[data-loading="true"]::before { animation: jd-busy 1150ms ease-in-out infinite; }
   .rs2-save-state--saving::before { animation: jd-wait 850ms ease-in-out infinite; }
   .rs2-save-state--saved::before { animation: jd-saved var(--jd-time-travel) var(--jd-ease-out) backwards; }
 }
 @media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .jd-app-shell .jd-asset-card:hover,
-  .rs2-shell .rs2-template-card:not([aria-pressed="true"]):hover {
-    box-shadow: 0 3px 12px rgb(47 37 26 / .08);
-  }
+  .jd-app-shell .jd-asset-card:hover { background: var(--desk-well); }
+  .rs2-shell .rs2-template-card:not([aria-pressed="true"]):hover { background: var(--desk-hover); }
   .home-actions .jd-btn > span { transition: translate var(--jd-time-control) var(--jd-ease-out); }
   .home-actions .jd-btn:hover > span { translate: 3px 0; }
 }
@@ -197,14 +177,131 @@
 @keyframes jd-veil { from { background-color: transparent; } }
 @keyframes jd-select { from { scale: .9; } }
 @keyframes jd-saved { from { scale: .75; } 52% { scale: 1.32; } }
-@keyframes jd-dialog { from { opacity: .96; } }
-@keyframes jd-drawer { from { opacity: .96; translate: 24px 0; } }
+/* Open the plane around the controls without shifting a click target. */
+@keyframes jd-dialog {
+  0% { clip-path: inset(26px 14px 18px 14px round 40px); background-color: var(--desk-blush); }
+  62% { clip-path: inset(-12px round 26px); background-color: var(--surface); }
+  100% { clip-path: inset(-80px round 18px); background-color: var(--surface); }
+}
 @keyframes jd-wait {
   0%, 100% { opacity: .3; scale: .72; }
   50% { opacity: .95; scale: 1; }
 }
-@keyframes jd-scan { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 @keyframes jd-busy {
   0%, 100% { transform: translateX(-32%) scaleX(.3); opacity: .4; }
   50% { transform: translateX(32%) scaleX(.3); opacity: .9; }
+}
+
+/* A stable application frame surrounds two opaque surfaces. Capture the page
+   only after local reads finish, then let the new surface cover the previous
+   one. No globally faded route or animated resizing of the scrolling root. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root[data-jd-scene] { view-transition-name: none; }
+  :root[data-jd-scene] .jd-route-surface { view-transition-name: jd-page; }
+  :root[data-jd-scene]::view-transition { pointer-events: none; }
+  :root[data-jd-scene]::view-transition-group(jd-page) {
+    animation: none;
+    overflow: clip;
+    border-radius: var(--desk-r-panel);
+    pointer-events: none;
+  }
+  :root[data-jd-scene]::view-transition-image-pair(jd-page) {
+    isolation: isolate;
+    background: var(--surface);
+  }
+  :root[data-jd-scene]::view-transition-old(jd-page),
+  :root[data-jd-scene]::view-transition-new(jd-page) {
+    height: 100%; width: 100%;
+    object-fit: none; object-position: left top;
+    mix-blend-mode: normal;
+    animation: jd-page-enter 440ms cubic-bezier(.24,.72,.2,1) both;
+    background: var(--surface);
+  }
+  :root[data-jd-scene]::view-transition-old(jd-page) {
+    animation-name: jd-page-recede;
+  }
+  :root[data-jd-scene="back"]::view-transition-new(jd-page) { animation-name: jd-page-return; }
+  :root[data-jd-scene="back"]::view-transition-old(jd-page) { animation-name: jd-page-release; }
+  /* These controls are already entering with the page. Avoid a second move. */
+  :root[data-jd-scene] .jd-route-surface :is(.jd-collection-header h1, .jd-collection-header__actions,
+    .jd-collection-header__detail, .jd-collection-toolbar, .jd-workflow-card, .jd-collection-empty,
+    .jd-asset-filters, .jd-overview-next h3, .jd-collection-segments, .jd-interview-context) { animation: none; }
+
+  @media (max-width: 767px) {
+    :root[data-jd-scene]::view-transition {
+      clip-path: inset(48px 0 calc(54px + env(safe-area-inset-bottom, 0px)));
+    }
+    :root[data-jd-scene]::view-transition-group(jd-page) { border-radius: 0; }
+  }
+
+  .jd-app-sidebar .jd-nav-link[data-selected] .jd-work-icon { animation: jd-nav-press var(--desk-marker) var(--desk-ease); }
+  .jd-app-main .jd-collection-segment[aria-selected="true"] .jd-work-icon { animation: jd-nav-press var(--desk-switch) var(--desk-ease); }
+  /* Absolute menus need immediately focusable items when opened with
+     ArrowDown/Home/End. Only in-flow disclosures interpolate their height. */
+  .jd-app-main details:not(.rs2-action-menu, :has(> [role="menu"]))::details-content,
+  .homepage details::details-content {
+    interpolate-size: allow-keywords;
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 320ms var(--jd-ease-out), content-visibility 320ms allow-discrete;
+  }
+  .jd-app-main details[open]:not(.rs2-action-menu, :has(> [role="menu"]))::details-content,
+  .homepage details[open]::details-content {
+    block-size: auto;
+    overflow: visible;
+    transition: block-size 320ms var(--jd-ease-out), content-visibility 320ms allow-discrete, overflow 0s 320ms allow-discrete;
+  }
+}
+@keyframes jd-page-enter {
+  from { transform: translateX(14%); clip-path: inset(0 0 0 86% round 28px); }
+  to { transform: none; clip-path: inset(0 round 0); }
+}
+@keyframes jd-page-return {
+  from { transform: translateX(-14%); clip-path: inset(0 86% 0 0 round 28px); }
+  to { transform: none; clip-path: inset(0 round 0); }
+}
+@keyframes jd-page-recede { to { transform: translateX(-7%) scale(.977); } }
+@keyframes jd-page-release { to { transform: translateX(7%) scale(.977); } }
+@keyframes jd-nav-press {
+  from { transform: scale(.8) rotate(-8deg); }
+  64% { transform: scale(1.18) rotate(3deg); }
+  to { transform: none; }
+}
+
+/* Independent SVG layers keep the next action readable while the lens and
+   paper respond to a pointer. Touch and keyboard get a single short scan. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .desk-next-art [data-art] {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: translate 360ms var(--desk-ease), scale 350ms var(--desk-release), rotate 440ms var(--desk-ease);
+  }
+  .desk-next-art [data-art="back"] {
+    translate: calc(var(--lens-x, 0px) * -.28) calc(var(--lens-y, 0px) * -.28);
+  }
+  .desk-next-art [data-art="sheet"] {
+    translate: calc(var(--lens-x, 0px) * .24) calc(var(--lens-y, 0px) * .24);
+  }
+  .desk-next-art [data-art="lens"] {
+    translate: var(--lens-x, 0px) var(--lens-y, 0px);
+    animation: jd-lens-scan 580ms var(--desk-ease) backwards;
+  }
+  .jd-overview-next:is(:hover, :focus-within) [data-art="sheet"] { rotate: 5deg; }
+  .jd-overview-next:is(:hover, :focus-within) [data-art="lens"] { scale: 1.09; rotate: -8deg; }
+  .jd-overview-next:has(a:active) [data-art="lens"] { scale: .88; transition-duration: 130ms; }
+  .jd-overview-links a .jd-work-icon, .jd-record-link .jd-object-mark,
+  .jd-asset-card .jd-object-mark, .jd-overview-summary .jd-work-icon {
+    transition: scale 270ms var(--desk-release), rotate 270ms var(--desk-release), translate 270ms var(--desk-ease);
+  }
+  .jd-overview-links a:is(:focus-visible,:hover) .jd-work-icon:first-child,
+  .jd-record-link:is(:focus-visible,:hover) .jd-object-mark,
+  .jd-asset-card:is(:focus-within,:hover) .jd-object-mark { scale: 1.12; rotate: -6deg; }
+  .jd-overview-links a:is(:focus-visible,:hover) .jd-work-icon:last-child { translate: 4px 0; }
+  .jd-overview-data:is(:focus-visible,:hover) .jd-work-icon:first-child { translate: 0 3px; }
+}
+@keyframes jd-lens-scan {
+  0% { transform: translate(-54px, -25px) rotate(-22deg) scale(.84); }
+  48% { transform: translate(-17px, 8px) rotate(-8deg) scale(1.12); }
+  82% { transform: translate(3px, -1px) rotate(2deg); }
+  100% { transform: none; }
 }

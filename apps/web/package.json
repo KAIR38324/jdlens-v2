@@ -8,6 +8,7 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "build:e2e": "node scripts/build-e2e.mjs",
+    "ui:catalog": "node design/build.mjs",
     "smoke:real-api": "pnpm --filter @jdlens/api exec tsx ../../apps/web/scripts/real-api-smoke.mts",
     "start": "next start",
     "typecheck": "tsc -p tsconfig.json --noEmit",

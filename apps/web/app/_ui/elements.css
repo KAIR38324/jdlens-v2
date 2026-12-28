@@ -1,0 +1,136 @@
+/* A single foreground / solid fill pair for glyphs, status and service hints. */
+:is(.jd-tag, .jd-object-mark, .jd-tint, .jd-status) { --fill: var(--desk-well); --label: var(--ink-soft); }
+[data-kind="brand"] { --fill: var(--desk-apricot); --label: var(--accent-ink); }
+[data-kind="info"] { --fill: var(--desk-sky); --label: var(--info); }
+[data-kind="ai"] { --fill: var(--desk-mint); --label: var(--desk-ai-ink); }
+[data-kind="success"] { --fill: var(--desk-leaf); --label: var(--success); }
+[data-kind="warning"] { --fill: var(--desk-honey); --label: var(--desk-ochre); }
+[data-kind="danger"] { --fill: var(--desk-rose); --label: var(--danger); }
+.jd-tag, .jd-object-mark, .jd-tint {
+  display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 5px;
+  background: var(--fill); color: var(--label);
+}
+.jd-tag {
+  font: 600 12px/18px var(--desk-font); border-radius: var(--desk-r-tag); padding: 3px 8px;
+  vertical-align: middle; width: fit-content; max-width: 100%; overflow-wrap: anywhere;
+}
+.jd-tag .jd-work-icon { inline-size: 15px; block-size: 15px; }
+.jd-object-mark {
+  inline-size: 36px; block-size: 36px; border-radius: 12px;
+  font: 650 15px/1 var(--desk-font);
+}
+.jd-object-mark .jd-work-icon { inline-size: 20px; block-size: 20px; }
+.jd-illustration { display: block; flex: none; max-width: 100%; pointer-events: none; user-select: none; }
+
+/* Allow a field to opt into an intrinsic or fixed utility width. */
+@layer components { .jd-input { width: 100%; } }
+
+@media screen {
+  .jd-btn {
+    min-block-size: var(--desk-hit); padding: 6px 15px; gap: 7px;
+    border-radius: var(--desk-r-control); border: 0;
+    font: 600 14px/1.45 var(--desk-font); white-space: normal;
+    touch-action: manipulation;
+  }
+  .jd-btn--primary { color: var(--surface); }
+  .jd-btn--secondary { background: var(--desk-well); color: var(--desk-body); }
+  .jd-btn--secondary:enabled:hover, a.jd-btn--secondary:hover { background: var(--desk-hover); color: var(--ink); }
+  .jd-btn--secondary:active { background: var(--desk-pressed); }
+  .jd-btn--quiet { background: transparent; color: var(--ink-soft); }
+  .jd-btn--quiet:hover { background: var(--desk-hover); color: var(--ink); }
+  .jd-btn--danger { color: var(--surface); background: var(--danger); }
+  .jd-btn--danger:enabled:hover { background: color-mix(in srgb, var(--danger) 84%, var(--ink)); }
+  .jd-btn:is(:disabled, [aria-disabled="true"]) { opacity: .56; }
+  .jd-btn[aria-busy="true"] { cursor: progress; }
+  .jd-btn .jd-work-icon { inline-size: 18px; block-size: 18px; }
+  .jd-alert {
+    border: none; border-radius: var(--desk-r-group); padding: 12px 16px;
+    background: var(--desk-soft); color: var(--ink);
+  }
+  .jd-alert[data-tone="warning"] > .jd-work-icon { color: var(--desk-ochre); }
+  .jd-alert[data-tone="success"] > .jd-work-icon { color: var(--success); }
+  .jd-alert[data-tone="danger"] > .jd-work-icon { color: var(--danger); }
+  .jd-alert[data-tone] { border-width: 0; }
+  .jd-alert__label { display: inline-flex; align-items: center; gap: 6px; }
+  .jd-alert__label .jd-work-icon { inline-size: 16px; block-size: 16px; }
+
+  .jd-toast {
+    display: flex; align-items: center; gap: 10px; max-width: min(480px, 100%); min-height: 48px;
+    padding: 6px 8px 6px 16px; background: var(--desk-toast); color: var(--desk-on-toast);
+    font: 500 14px/1.45 var(--desk-font); border: 0; border-radius: var(--desk-r-group);
+  }
+  .jd-toast > span { min-width: 0; overflow-wrap: anywhere; }
+  .jd-toast > .jd-work-icon { inline-size: 19px; block-size: 19px; flex: none; }
+  .jd-toast[data-tone="success"] > .jd-work-icon { color: var(--desk-toast-ok); }
+  .jd-toast[data-tone="danger"] > .jd-work-icon { color: var(--desk-toast-alert); }
+  .jd-toast button {
+    flex: none; border-radius: var(--desk-r-control); cursor: pointer; min-block-size: var(--desk-hit);
+    font-weight: 600; padding-inline: 10px; color: var(--desk-on-toast);
+  }
+  .jd-toast button:focus-visible { outline-color: var(--desk-on-toast); outline-offset: -2px; }
+  .jd-toast button:hover, .jd-toast .jd-toast-action { background: var(--desk-toast-hover); }
+  .jd-toast .jd-toast-action:hover { background: var(--desk-on-toast); color: var(--desk-toast); }
+  .jd-toast .jd-toast-close { display: grid; place-items: center; inline-size: var(--desk-hit); padding: 0; margin-left: auto; }
+  .jd-toast-close svg { width: 16px; height: 16px; opacity: .85; }
+
+  /* Draw on the native checkbox so keyboard, forms and high contrast remain native. */
+  .jd-toggle, .desk-checkzone input[type="checkbox"] {
+    flex: none; display: inline-grid; place-items: center; position: relative;
+    cursor: pointer; vertical-align: middle; appearance: none; padding: 0; margin: 0;
+    transition: background-color var(--desk-hover-time) var(--desk-ease);
+  }
+  .jd-toggle {
+    width: 34px; height: 20px; border: none; border-radius: 99px;
+    background: var(--desk-outline); padding: 3px; justify-content: start;
+  }
+  .jd-toggle::after {
+    content: ""; display: block; width: 14px; height: 14px; background: white; border-radius: 50%;
+    transition: translate var(--desk-control-time) var(--desk-release);
+  }
+  .jd-toggle:checked, .desk-checkzone input[type="checkbox"]:checked {
+    border-color: transparent; background: var(--accent);
+  }
+  .jd-toggle:checked::after { translate: 14px; }
+  .desk-checkzone input[type="checkbox"] {
+    width: 17px; height: 17px; border: 1.5px solid var(--desk-outline);
+    border-radius: 5px; background-color: var(--surface);
+  }
+  .desk-checkzone input::after {
+    content: ""; width: 10px; height: 6px; border: solid white; border-width: 0 0 2px 2px;
+    rotate: -45deg; translate: 0 -1px; scale: 0;
+    transition: scale var(--desk-control-time) var(--desk-release);
+  }
+  .desk-checkzone input:checked::after { scale: 1; }
+  .jd-toggle:disabled { opacity: .56; cursor: not-allowed; }
+  .jd-field { min-width: 0; }
+  .jd-field > label { display: block; color: var(--desk-body); font: 600 14px/1.5 var(--desk-font); }
+  .jd-field > :is(p, label) { overflow-wrap: anywhere; }
+  .jd-field > p[role="alert"] { color: var(--danger); }
+  .jd-input {
+    display: block; min-height: var(--desk-hit); min-width: 0;
+    border: 1px solid transparent; border-radius: var(--desk-r-control); padding: 8px 12px;
+    font: 14px/1.5 var(--desk-font); color: var(--ink); background-color: var(--desk-soft);
+    accent-color: var(--accent);
+    transition: background-color var(--desk-hover-time) var(--desk-ease), box-shadow var(--desk-hover-time) var(--desk-ease);
+  }
+  .jd-input:enabled:hover { background-color: var(--desk-well); }
+  .jd-input:focus, .jd-input:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; background-color: var(--surface);
+  }
+  .jd-input[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--danger); }
+  .jd-input:disabled { opacity: .65; cursor: not-allowed; }
+  .jd-input::placeholder { color: var(--desk-muted); }
+  select.jd-input:enabled { cursor: pointer; }
+  .jd-input option { color: var(--ink); background: var(--surface); }
+  .jd-field :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--accent); }
+}
+@media (pointer: coarse), (max-width: 767px) {
+  .jd-input, .jd-collection-search input[type="search"] { font-size: 16px; }
+  .jd-workspace :is(input, textarea, select) { scroll-margin-block: 72px; }
+}
+@media (forced-colors: active) {
+  .jd-toggle, .desk-checkzone input[type="checkbox"] { appearance: auto; }
+  .jd-toggle::after, .desk-checkzone input::after { content: none; }
+  .jd-btn, .jd-input, .jd-tag, .jd-selection-mark { border: 1px solid ButtonText; }
+  [aria-selected="true"], [aria-current="page"], [aria-pressed="true"] { outline: 2px solid Highlight; }
+}

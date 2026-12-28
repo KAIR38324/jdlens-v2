@@ -1,0 +1,297 @@
+/* The input and its floating surface share a colour family and one focus ring. */
+@media screen {
+  .jd-workspace :is(select[data-jd-select], input[data-jd-date]) {
+    appearance: none;
+    cursor: pointer;
+    min-width: 0;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    text-overflow: ellipsis;
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 16px;
+    padding-inline-end: 32px;
+    border-radius: var(--desk-r-control);
+  }
+  .jd-workspace select[data-jd-select] {
+    --jd-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' fill='none' stroke='%23565b65' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  .jd-workspace select[data-jd-select][aria-expanded="true"] {
+    --jd-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 12 5-5 5 5' fill='none' stroke='%23a0371b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  .jd-workspace input[data-jd-date] {
+    --jd-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='%23565b65' stroke-width='1.8' stroke-linecap='round' d='M7 4h6m-7-2v4m8-4v4M5 4H4q-2 0-2 3v8q0 3 3 3h10q3 0 3-3V7q0-3-2-3h-1M2 9h16M6 13h2'/%3E%3C/svg%3E");
+    font-variant-numeric: tabular-nums;
+    position: relative;
+  }
+  .jd-workspace input[data-jd-date]::-webkit-calendar-picker-indicator { display: none; }
+  .jd-workspace input[data-jd-date][data-empty="true"]:is(:not(:focus), [aria-controls])::-webkit-datetime-edit { opacity: 0; }
+  .jd-workspace input[data-jd-date][data-empty="true"]:is(:not(:focus), [aria-controls])::before {
+    content: "选择日期"; color: var(--desk-muted); pointer-events: none; position: absolute;
+  }
+  /* Status fills in dense cells and plain editor controls use different backgrounds. */
+  .jd-workspace .library-pickers :is(select[data-jd-select], input[data-jd-date]),
+  .jd-workspace .jd-app-main :is(select[data-jd-select], input[data-jd-date]),
+  .jd-workspace .jd-dialog-panel :is(select[data-jd-select], input[data-jd-date]) {
+    background-image: var(--jd-arrow);
+    background-size: 16px;
+    background-repeat: no-repeat;
+    background-position: right 9px center;
+    padding-inline-end: 30px;
+  }
+  .jd-workspace .jd-app-main :is(td, .jd-application-table) select[data-jd-select] {
+    padding-inline: 6px 18px; background-position: right 3px center; background-size: 13px;
+  }
+  .jd-workspace :is(select[data-jd-select], input[data-jd-date]):disabled { cursor: not-allowed; }
+  .jd-workspace .jd-app-main :is(input, textarea, select):not([type="checkbox"], [type="radio"], [type="range"], [type="file"]):focus,
+  .jd-workspace .jd-dialog-panel :is(input, textarea, select):not([type="checkbox"], [type="radio"], [type="range"], [type="file"]):focus,
+  .jd-workspace .jd-app-main select[data-jd-select][aria-expanded="true"] {
+    border-color: transparent;
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .jd-workspace .jd-app-main .jd-application-create-dialog input[type="text"]:focus,
+  .jd-workspace .jd-app-main .jd-application-create-dialog input:not([type]):focus {
+    outline: 2px solid var(--accent); outline-offset: 0; box-shadow: none;
+  }
+  .jd-workspace .jd-app-main :is(select[data-jd-select][aria-expanded="true"],input[data-jd-date][aria-controls]) {
+    background-color: var(--desk-blush); color: var(--accent-ink);
+  }
+  .jd-workspace .jd-app-main :is(input, textarea, select)[aria-invalid="true"]:not(:focus) {
+    border-color: transparent; background-color: var(--desk-rose); box-shadow: inset 0 0 0 1.5px var(--danger);
+  }
+  .jd-workspace .jd-app-main .jd-dialog-panel .jd-picker input[type="search"] {
+    border: 0; background: transparent; box-shadow: none; outline: none; padding: 0; min-height: 30px;
+  }
+
+  .jd-picker {
+    position: fixed; inset: auto; z-index: 2000;
+    display: flex; flex-direction: column; align-items: stretch;
+    margin: 0; padding: 6px; gap: 5px;
+    min-width: 0; max-width: calc(100vw - 16px); max-height: min(366px, calc(100dvh - 16px));
+    overflow: hidden; overscroll-behavior: contain;
+    box-sizing: border-box; border: 0; border-radius: 17px;
+    color: var(--ink); background: var(--surface);
+    box-shadow: 0 12px 38px rgb(28 30 35 / 16%), 0 2px 6px rgb(28 30 35 / 8%);
+    font: 500 14px/1.45 var(--desk-font);
+    text-align: left; white-space: normal; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .jd-picker[data-state="closing"] { pointer-events: none; }
+  .jd-choices, .jd-date-panel {
+    flex: 1 1 auto; position: relative; min-height: 0; overflow: auto;
+    overscroll-behavior: contain; scrollbar-width: thin;
+  }
+  .jd-choices { display: flex; flex-direction: column; gap: 3px; }
+  .jd-choice-highlight {
+    position: absolute; top: 0; inset-inline: 0; pointer-events: none;
+    background-color: var(--desk-well);
+    border-radius: 11px;
+  }
+  .jd-choice {
+    position: relative; display: flex; align-items: center; gap: 8px; flex: none;
+    min-height: 38px; padding: 8px 10px 8px 12px; cursor: pointer;
+    border-radius: 11px; color: var(--ink);
+  }
+  .jd-choice > span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+  .jd-choice > b {
+    flex: none; display: grid; place-items: center;
+    width: 19px; height: 19px; border-radius: 50%;
+    color: var(--desk-on-toast); background: var(--accent);
+  }
+  .jd-choice[aria-selected="true"] {
+    font-weight: 650; background: var(--desk-apricot); color: var(--accent-ink);
+  }
+  .jd-choice[aria-selected="true"][data-cursor="true"] { background: var(--desk-selected); }
+  .jd-choice[aria-disabled="true"] { color: var(--ink-soft); cursor: not-allowed; opacity: .65; }
+  .jd-choice-dot {
+    display: block; flex: none; width: 9px; height: 9px;
+    border-radius: 50%; background-color: var(--status-ink, var(--desk-muted));
+  }
+  .jd-choice-dot[data-status="applied"] { background-color: var(--accent); }
+  .jd-choice-dot[data-status="assessment"] { background-color: var(--desk-ochre); }
+  .jd-choice-dot[data-status="interview"] { background-color: var(--info); }
+  .jd-choice-dot[data-status="offer"] { background-color: var(--success); }
+  .jd-choice-dot[data-status="rejected"] { background-color: var(--danger); }
+  .jd-choice-note, .jd-choice-group {
+    padding: 6px 11px; font-size: 12px; line-height: 18px; color: var(--desk-muted);
+    overflow-wrap: anywhere; flex-shrink: 0;
+  }
+  .jd-choice-group { padding-block: 9px 3px; font-weight: 650; }
+  .jd-choice-search {
+    flex: none; display: flex; align-items: center; gap: 8px;
+    color: var(--desk-muted); padding: 5px 11px;
+    border-radius: 11px; background: var(--desk-soft);
+  }
+  .jd-choice-search:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
+  .jd-choice-search input[type="search"] {
+    padding: 0; min-height: 30px; border: 0; outline: 0;
+    background: transparent; color: var(--ink); flex: 1; min-width: 0;
+    width: 100%; font: inherit; box-shadow: none; margin: 0;
+  }
+  .jd-date-panel { padding: 3px; }
+  .jd-date-grid, .jd-date-months {
+    display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 3px;
+    font-variant-numeric: tabular-nums; text-align: center;
+  }
+  .jd-date-months { grid-template-columns: repeat(3, minmax(0,1fr)); min-height: 240px; }
+  .jd-date-grid > span { font-size: 12px; color: var(--desk-muted); line-height: 26px; }
+  .jd-date-actions, .jd-date-nav { display: flex; justify-content: space-between; gap: 6px; }
+  .jd-date-actions { padding-top: 7px; }
+  .jd-date-nav { padding-bottom: 5px; }
+  .jd-picker .jd-date-panel button {
+    min-height: 34px; display: inline-flex; justify-content: center; align-items: center;
+    gap: 6px; border: 0; min-width: 0; padding: 0;
+    line-height: 1.2; font-size: 14px; font-weight: 550; color: var(--ink);
+    background: var(--desk-soft); border-radius: 10px;
+  }
+  .jd-picker .jd-date-nav button { min-width: 36px; }
+  .jd-picker .jd-date-nav button:nth-child(2) { padding: 0 12px; background: transparent; font-weight: 700; }
+  .jd-picker .jd-date-actions button { flex: 1; }
+  .jd-picker .jd-date-panel button[data-other="true"] { color: var(--desk-muted); background: transparent; }
+  .jd-picker .jd-date-panel button:disabled { opacity: .46; cursor: not-allowed; }
+  .jd-picker .jd-date-panel button:enabled { cursor: pointer; }
+  .jd-picker .jd-date-panel button[aria-current="date"],
+  .jd-picker .jd-date-panel button[data-cursor="true"],
+  .jd-picker .jd-date-actions button:last-child {
+    background: var(--desk-apricot); color: var(--accent-ink); font-weight: 700;
+  }
+  .jd-picker .jd-date-panel button:enabled:hover { background: var(--desk-selected); color: var(--accent-ink); }
+  .jd-picker .jd-date-grid button[aria-pressed="true"] { background: var(--accent); color: white; }
+
+  .jd-workspace :is(input[type="checkbox"],input[type="radio"]):not([role="switch"],.sr-only,.jd-toggle) {
+    appearance: none; position: relative;
+    width: 18px; height: 18px; flex: none; vertical-align: -.2em; padding: 0;
+    border: 0; border-radius: 6px; cursor: pointer; margin-block: 0;
+    background: var(--desk-hover); box-shadow: inset 0 0 0 1.5px var(--desk-outline);
+  }
+  .jd-workspace input[type="radio"]:not([role="switch"],.sr-only,.jd-toggle) { border-radius: 50%; }
+  .jd-workspace :is(input[type="checkbox"],input[type="radio"]):not([role="switch"],.sr-only,.jd-toggle):is(:checked,:indeterminate) {
+    background: var(--accent); box-shadow: none;
+  }
+  .jd-workspace :is(input[type="checkbox"],input[type="radio"]):not([role="switch"],.sr-only,.jd-toggle)::after {
+    content:""; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%;
+    width: 10px; height: 6px; border: solid white; border-width: 0 0 2px 2px;
+    rotate: -45deg; scale: 0; transform-origin: 40% 40%; pointer-events: none;
+  }
+  .jd-workspace input[type="radio"]:not([role="switch"],.sr-only,.jd-toggle)::after {
+    width: 8px; height: 8px; border-radius: 50%; background: white; border: 0;
+  }
+  .jd-workspace input[type="checkbox"]:not([role="switch"],.sr-only,.jd-toggle):indeterminate::after {
+    width: 10px; height: 2px; background: white; rotate: 0deg; border: 0;
+  }
+  .jd-workspace :is(input[type="checkbox"],input[type="radio"]):not([role="switch"],.sr-only,.jd-toggle):is(:checked,:indeterminate)::after {
+    scale: 1;
+  }
+  .jd-workspace :is(input[type="checkbox"],input[type="radio"]):disabled { cursor: not-allowed; opacity: .6; }
+  .jd-workspace input[type="file"]::file-selector-button {
+    border: 0; font: inherit; font-weight: 600;
+    border-radius: 10px; padding: 8px 12px; margin-right: 8px;
+    background: var(--desk-apricot); color: var(--accent-ink); cursor: pointer;
+  }
+}
+@media screen and (pointer: coarse) {
+  .jd-choice { min-height: 45px; font-size: 15px; }
+  .jd-picker .jd-date-panel button { min-height: 36px; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .jd-choice-highlight { transition: transform 230ms var(--desk-ease), height 200ms var(--desk-ease); }
+  .jd-choice, .jd-picker .jd-date-panel button {
+    transition: color 140ms var(--desk-ease), background-color 160ms var(--desk-ease), scale 200ms var(--desk-release);
+  }
+  .jd-choices .jd-choice:active, .jd-picker .jd-date-panel button:active { scale: .955; }
+  .jd-date-grid, .jd-date-months { animation: jd-picker-month 290ms var(--desk-ease); }
+  .jd-choice b { animation: jd-choice-check 340ms var(--desk-release) both; }
+  .jd-workspace :is(input[type="checkbox"],input[type="radio"]):not([role="switch"],.sr-only,.jd-toggle) {
+    transition: background-color 160ms var(--desk-ease), box-shadow 160ms var(--desk-ease);
+  }
+  .jd-workspace :is(input[type="checkbox"],input[type="radio"])::after {
+    transition: scale 240ms cubic-bezier(.21,1.48,.36,1);
+  }
+}
+@keyframes jd-picker-month { from { translate: 0 9px; opacity: .6; } }
+@keyframes jd-choice-check { from { transform: scale(.5) rotate(-16deg); } 68% { transform: scale(1.12); } }
+@media (forced-colors: active) {
+  .jd-picker, .jd-choice[data-cursor="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .jd-workspace :is(input,select,textarea):focus { outline: 2px solid Highlight !important; }
+  .jd-workspace :is(input[type="checkbox"],input[type="radio"]):not([role="switch"],.sr-only,.jd-toggle) { appearance: auto; }
+  .jd-workspace :is(input[type="checkbox"],input[type="radio"])::after { content: none; }
+}
+
+@media screen {
+  .jd-workspace .jd-dialog-panel[data-marked] > h2 {
+    display: flex; align-items: center; gap: 10px; font: 700 21px/1.35 var(--desk-title);
+  }
+  .jd-workspace .jd-dialog-panel[data-marked] .desk-dialog-close {
+    inset: 19px 22px auto auto;
+  }
+  .jd-workspace .jd-dialog-panel[data-marked] > h2 .jd-object-mark { width: 38px; height: 38px; font-size: 17px; }
+  .jd-workspace .jd-dialog-panel:has(.jd-application-create-dialog) {
+    width: min(648px,100%); max-width: 100%; padding: 20px 22px; border-radius: 23px;
+  }
+  .jd-workspace .jd-dialog-panel:has(.jd-application-create-dialog) > [role="region"] {
+    margin-top: 16px; min-inline-size: 0; scrollbar-width: thin;
+  }
+  .jd-workspace .jd-dialog-panel:has(.jd-application-create-dialog) > .jd-dialog-footer {
+    align-items: center; margin-top: 14px; gap: 8px;
+  }
+  .jd-workspace .jd-application-create-dialog {
+    display: grid; gap: 12px; align-content: start;
+  }
+  .jd-create-block, .jd-create-track {
+    display: grid; min-width: 0; gap: 10px 12px; align-items: start;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .jd-create-track { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .jd-create-block { padding: 14px; border-radius: 17px; background-color: var(--desk-soft); }
+  .jd-create-job { background-color: var(--desk-blush); }
+  .jd-create-job .jd-field:last-child,
+  .jd-create-assets p, .jd-create-track > .jd-field:nth-last-child(-n+2) { grid-column: 1/-1; }
+  .jd-create-job .jd-field:last-child {
+    display: grid; align-items: baseline; grid-template-columns: max-content minmax(0,1fr);
+    gap: 5px 10px;
+  }
+  .jd-create-job .jd-field:last-child :is(label,p) { margin: 0; }
+  .jd-create-job .jd-field:last-child select { grid-column: 1/-1; }
+  .jd-workspace .jd-application-create-dialog .jd-field { min-width: 0; }
+  .jd-workspace .jd-application-create-dialog .jd-field label { font-size: 13px; font-weight: 600; }
+  .jd-workspace .jd-application-create-dialog .jd-field :is(select, input, textarea) {
+    width: 100%; max-width: 100%; min-height: max(38px, var(--desk-hit));
+    padding-inline-start: 11px;
+    font-size: 14px; line-height: 1.45; border: 0;
+  }
+  .jd-workspace .jd-application-create-dialog .jd-create-block .jd-input:not([aria-expanded="true"], [aria-invalid="true"]) {
+    background-color: var(--surface);
+  }
+  .jd-workspace .jd-application-create-dialog .jd-create-track select[data-status]:not([aria-expanded="true"]) {
+    background-color: var(--status-fill, var(--desk-soft)); color: var(--status-ink, var(--ink));
+    font-weight: 600;
+  }
+  .jd-create-assets p, .jd-create-command { display: flex; align-items: center; gap: 6px; color: var(--desk-muted); }
+  .jd-create-assets p svg { flex: none; }
+  .jd-create-command { font-size: 12px; margin-right: auto; }
+  .jd-create-command kbd { background: var(--desk-soft); font: 600 12px/1.5 var(--desk-font); padding: 3px 7px; border-radius: 7px; }
+}
+@media screen and (max-width: 620px) {
+  .jd-workspace .jd-dialog-overlay:has(.jd-application-create-dialog) { padding: 8px; }
+  .jd-workspace .jd-dialog-panel:has(.jd-application-create-dialog) {
+    max-height: calc(100dvh - 16px); padding: 14px; border-radius: 20px;
+  }
+  .jd-workspace .jd-dialog-panel[data-marked] .desk-dialog-close { inset: 10px 12px auto auto; }
+  .jd-workspace .jd-dialog-panel[data-marked] > h2 { font-size: 19px; }
+  .jd-create-block, .jd-create-track { gap: 10px 8px; }
+  .jd-create-track { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .jd-create-track > .jd-field:nth-child(3), .jd-create-track > .jd-field:nth-child(6) { grid-column: 1/-1; }
+  .jd-create-block { padding: 11px; }
+  .jd-create-assets p { align-items: start; line-height: 1.6; }
+  .jd-create-assets p svg { margin-top: 2px; }
+  .jd-create-command { display: none; }
+  .jd-workspace .jd-dialog-panel:has(.jd-application-create-dialog) > .jd-dialog-footer > button { flex: 1; }
+}
+@media screen and (max-width: 350px) {
+  .jd-workspace .jd-application-create-dialog .jd-field label { font-size: 12px; }
+  .jd-create-job .jd-field:last-child { column-gap: 6px; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .jd-dialog-panel[data-marked] > h2 .jd-object-mark { animation: jd-choice-check 340ms var(--desk-release); }
+}

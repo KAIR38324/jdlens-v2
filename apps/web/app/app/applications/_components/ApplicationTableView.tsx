@@ -1,5 +1,9 @@
 "use client";
 
+import { DateField } from "../../_components/fields/DateField";
+import { SelectField } from "../../_components/fields/SelectField";
+import { ObjectMark } from "../../../_ui/Elements";
+
 /**
  * F10 表格视图：
  * - 手写虚拟滚动（按密度固定行高，overscan 10，绝对定位窗口；1000 行保持流畅）；
@@ -26,7 +30,6 @@ import {
 } from "@jdlens/domain";
 import { Dialog } from "../../_components/Dialog";
 import { inputClassName } from "../../_components/Field";
-import { CollectionEmpty } from "../../_components/CollectionChrome";
 import { WorkIcon } from "../../_components/WorkIcon";
 import type { ApplicationCommandApi } from "./ApplicationsClient";
 import {
@@ -34,7 +37,6 @@ import {
   formatDate,
   formatDateTime,
   PRIORITY_LABELS,
-  statusColorVar,
 } from "../_lib/view-config";
 
 interface BuiltinColumn {
@@ -44,32 +46,25 @@ interface BuiltinColumn {
 }
 
 const BUILTIN_COLUMNS: readonly BuiltinColumn[] = [
-  { id: "company", label: "公司", width: 140 },
-  { id: "position", label: "职位", width: 160 },
+  { id: "company", label: "公司", width: 152 },
+  { id: "position", label: "职位", width: 142 },
   { id: "status", label: "状态", width: 110 },
-  { id: "priority", label: "优先级", width: 80 },
-  { id: "source", label: "来源", width: 110 },
-  { id: "appliedAt", label: "投递时间", width: 110 },
-  { id: "nextStepAt", label: "下一步", width: 150 },
-  { id: "tags", label: "标签", width: 140 },
+  { id: "priority", label: "优先级", width: 86 },
+  { id: "source", label: "来源", width: 76 },
+  { id: "appliedAt", label: "投递时间", width: 98 },
+  { id: "nextStepAt", label: "下一步", width: 148 },
+  { id: "tags", label: "标签", width: 82 },
   { id: "updatedAt", label: "更新于", width: 150 },
 ];
 
 const SORTABLE = new Set(["company", "position", "status", "priority", "source", "appliedAt", "nextStepAt", "updatedAt", "createdAt"]);
 
-const DENSITY_HEIGHT: Readonly<Record<ViewConfig["density"], number>> = {
-  compact: 36,
-  comfortable: 48,
-  spacious: 64,
-};
-
 const DENSITY_LABELS: Readonly<Record<ViewConfig["density"], string>> = {
   compact: "紧凑",
-  comfortable: "舒适",
+  comfortable: "跟随工作台",
   spacious: "宽松",
 };
 
-const GROUP_HEADER_HEIGHT = 32;
 const OVERSCAN = 10;
 const CHECKBOX_WIDTH = 36;
 
@@ -124,25 +119,33 @@ function readCollapsed(row: ViewConfig): Set<string> {
 
 export function ApplicationTableView({
   apps,
+  initialDetailId,
   row,
   defs,
   onRowChange,
   api,
   onOpenDetail,
+  empty,
 }: {
   apps: readonly Application[];
+  initialDetailId?: string | null;
   row: ViewConfig;
   defs: readonly CustomFieldDef[];
   onRowChange: (updater: (row: ViewConfig) => ViewConfig) => void;
   api: ApplicationCommandApi;
   onOpenDetail: (id: string, trigger: HTMLElement) => void;
+  empty: React.ReactNode;
 }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [editing, setEditing] = useState<{ appId: string; columnId: string; draft: string } | null>(null);
   const [columnsOpen, setColumnsOpen] = useState(false);
   const [batchStatus, setBatchStatus] = useState<ApplicationStatus | "">("");
   const [batchTag, setBatchTag] = useState("");
-  const [mobileCap, setMobileCap] = useState(100);
+  const [summaryVisible, setSummaryVisible] = useState<boolean | null>(null);
+  const initialRow = useRef(initialDetailId);
+  const moreRecords = useRef<HTMLButtonElement>(null);
+  const summaryList = useRef<HTMLUListElement>(null);
+  const focusNextRecord = useRef<number | null>(null);
 
   // ------------------------------------------------------------------
   // 列定义（内建 + 自定义字段可选列），按持久化顺序排列
@@ -172,7 +175,12 @@ export function ApplicationTableView({
     return ordered;
   }, [row.columns, defs]);
 
-  const visibleColumns = useMemo(() => allColumns.filter((entry) => entry.visible), [allColumns]);
+  const visibleColumns = useMemo(() => {
+    const columns = allColumns.filter(entry => entry.visible);
+    // Even older configurations that hid every column must retain a path to details.
+    return columns.length ? columns : allColumns.slice(0, 1);
+  }, [allColumns]);
+  const detailColumn = visibleColumns.find(entry => entry.column.id === "company") ?? visibleColumns[0];
   const frozenFirst = row.columns.find((column) => column.id === "company")?.frozen === "left";
 
   const sort = useMemo<ApplicationSort[]>(
@@ -183,6 +191,10 @@ export function ApplicationTableView({
   const collapsed = useMemo(() => readCollapsed(row), [row]);
 
   const sorted = useMemo(() => sortApplications(apps, sort), [apps, sort]);
+  const [mobileCap, setMobileCap] = useState(() => {
+    const index = initialDetailId ? sorted.findIndex(app => app.meta.id === initialDetailId) : -1;
+    return index < 24 ? 24 : Math.ceil((index + 1) / 100) * 100;
+  });
 
   const flatRows = useMemo<FlatRow[]>(() => {
     if (groupBy === null) return sorted.map((app) => ({ kind: "app", app }));
@@ -201,43 +213,106 @@ export function ApplicationTableView({
   // 虚拟滚动窗口（桌面表格）
   // ------------------------------------------------------------------
 
-  const rowHeight = DENSITY_HEIGHT[row.density];
+  const [{ rowHeight, groupHeight }, setMetrics] = useState({ rowHeight: 44, groupHeight: 40 });
+  const metricsRef = useRef<HTMLSpanElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
   const [viewport, setViewport] = useState(600);
 
-  useEffect(() => {
+  const hasRows = apps.length > 0;
+  useLayoutEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
-    setViewport(el.clientHeight || 600);
+    const metrics = metricsRef.current;
+    if (!el || !metrics) return;
+    // Read the resolved CSS lengths, including the touch minimum. A change in
+    // workspace density must update the offsets before virtualized rows paint.
+    const measure = () => {
+      // CSS owns both the window and the container breakpoints. Avoid building
+      // a second set of controls for the layout that is currently hidden.
+      setSummaryVisible(getComputedStyle(el).display === "none");
+      const height = metrics.offsetHeight;
+      const group = metrics.offsetWidth;
+      if (height && group) setMetrics(previous => previous.rowHeight === height && previous.groupHeight === group
+        ? previous : { rowHeight: height, groupHeight: group });
+      setViewport(el.clientHeight || 600);
+      setScrollTop(el.scrollTop);
+    };
+    measure();
     if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => setViewport(el.clientHeight || 600));
+    const observer = new ResizeObserver(measure);
     observer.observe(el);
+    observer.observe(metrics);
     return () => observer.disconnect();
-  }, []);
+  }, [hasRows, row.density]);
 
-  // 行高不固定（组头 32px）时，用前缀高度近似：组头与数据行分别计高。
+  // Keep the existing 100-record first page. Mount the rest of that page
+  // when scrolling approaches the end of the first three to four screens.
+  useEffect(() => {
+    const button = moreRecords.current;
+    if (!summaryVisible || !button || mobileCap >= 100) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setMobileCap(100);
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (document.activeElement !== button && entries.some(entry => entry.isIntersecting)) {
+        setMobileCap(cap => Math.max(cap, 100));
+      }
+    }, { rootMargin: "600px 0px" });
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, [summaryVisible, mobileCap, sorted.length]);
+
+  // A keyboard user activating “more” should continue at the first new
+  // entry, even when the button itself disappears on the last page.
+  useLayoutEffect(() => {
+    const index = focusNextRecord.current;
+    if (index === null) return;
+    focusNextRecord.current = null;
+    const entry = summaryList.current?.children[index];
+    entry?.querySelector<HTMLElement>("[data-application-open-id]")?.focus();
+  }, [mobileCap]);
+
+  // 分组标题与数据行使用各自的实际高度。
   const offsets = useMemo(() => {
     const tops: number[] = [];
     let top = 0;
     for (const item of flatRows) {
       tops.push(top);
-      top += item.kind === "group" ? GROUP_HEADER_HEIGHT : rowHeight;
+      top += item.kind === "group" ? groupHeight : rowHeight;
     }
     return { tops, total: top };
-  }, [flatRows, rowHeight]);
+  }, [flatRows, rowHeight, groupHeight]);
+
+  // Returning from a separate preview may target a row outside the first
+  // window. Materialize it before the drawer hands focus back to its list.
+  useLayoutEffect(() => {
+    const id = initialRow.current;
+    if (!id || summaryVisible === null || !containerRef.current) return;
+    initialRow.current = null;
+    if (summaryVisible) return;
+    const index = flatRows.findIndex(item => item.kind === "app" && item.app.meta.id === id);
+    const top = offsets.tops[index];
+    if (top === undefined || top + rowHeight + 36 <= viewport) return;
+    const element = containerRef.current;
+    element.scrollTop = Math.max(0, top - (viewport - 36 - rowHeight) / 2);
+    setScrollTop(element.scrollTop);
+  }, [flatRows, offsets, rowHeight, summaryVisible, viewport]);
 
   const windowRange = useMemo(() => {
     const { tops } = offsets;
-    let start = 0;
-    let end = flatRows.length;
-    for (let index = 0; index < flatRows.length; index += 1) {
-      const height = flatRows[index]!.kind === "group" ? GROUP_HEADER_HEIGHT : rowHeight;
-      if (tops[index]! + height < scrollTop) start = index;
-      if (tops[index]! <= scrollTop + viewport) end = index;
+    function at(y: number) {
+      let lo = 0;
+      let hi = tops.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        if (tops[mid]! <= y) lo = mid + 1;
+        else hi = mid;
+      }
+      return Math.max(0, lo - 1);
     }
-    return { start: Math.max(0, start - OVERSCAN), end: Math.min(flatRows.length - 1, end + OVERSCAN) };
-  }, [offsets, flatRows, scrollTop, viewport, rowHeight]);
+    return { start: Math.max(0, at(scrollTop) - OVERSCAN), end: Math.min(tops.length - 1, at(scrollTop + viewport) + OVERSCAN) };
+  }, [offsets, scrollTop, viewport]);
 
   // ------------------------------------------------------------------
   // 行内编辑
@@ -266,6 +341,7 @@ export function ApplicationTableView({
   const startEdit = (app: Application, columnId: string, draft: string) => setEditing({ appId: app.meta.id, columnId, draft });
 
   const editKeyDown = (event: React.KeyboardEvent, app: Application, columnId: string) => {
+    if (event.nativeEvent.isComposing) return;
     if (event.key === "Enter") {
       event.preventDefault();
       void commitEdit(app, columnId, editing?.draft ?? "");
@@ -391,10 +467,10 @@ export function ApplicationTableView({
       case "status":
         // 与看板拖拽、详情页同一条 changeApplicationStatus 命令路径（AC02）。
         return (
-          <select
+          <SelectField
             aria-label={`状态：${app.company}`}
-            className="rounded border border-hairline bg-surface px-1 py-0.5 text-xs"
-            style={{ color: statusColorVar(app.status) }}
+            className="jd-input w-auto"
+            data-status={app.status}
             value={app.status}
             onChange={(event) => void api.changeStatus(app, event.target.value as ApplicationStatus)}
           >
@@ -403,13 +479,13 @@ export function ApplicationTableView({
                 {APPLICATION_STATUS_LABELS[status]}
               </option>
             ))}
-          </select>
+          </SelectField>
         );
       case "priority":
         return (
-          <select
+          <SelectField
             aria-label={`优先级：${app.company}`}
-            className="rounded border border-hairline bg-surface px-1 py-0.5 text-xs"
+            className="jd-input w-auto"
             value={app.priority}
             onChange={(event) => void api.updateFields(app, { priority: event.target.value as Application["priority"] })}
           >
@@ -418,7 +494,7 @@ export function ApplicationTableView({
                 {PRIORITY_LABELS[priority]}
               </option>
             ))}
-          </select>
+          </SelectField>
         );
       case "source":
         return <span className="truncate">{app.source ?? "—"}</span>;
@@ -426,8 +502,7 @@ export function ApplicationTableView({
         return <span>{formatDate(app.appliedAt)}</span>;
       case "nextStepAt":
         return isEditing ? (
-          <input
-            type="date"
+          <DateField
             aria-label="编辑下一步时间"
             className={`${inputClassName} px-1 py-0.5`}
             autoFocus
@@ -464,18 +539,27 @@ export function ApplicationTableView({
     }
   };
 
-  const gridTemplate = `${CHECKBOX_WIDTH}px ${visibleColumns.map((entry) => `${entry.width}px`).join(" ")}`;
+  const gridTemplate = `${CHECKBOX_WIDTH}px ${visibleColumns.map(({ width, column }) =>
+    row.columns.some(item => item.id === column.id && item.width != null)
+      ? `${width}px` : `minmax(${width}px, ${width}fr)`).join(" ")}`;
   const totalWidth = CHECKBOX_WIDTH + visibleColumns.reduce((sum, entry) => sum + entry.width, 0);
 
   const renderRow = (app: Application, style: React.CSSProperties, key?: React.Key) => (
     <div
       key={key ?? app.meta.id}
       role="row"
-      className="grid items-center border-b border-hairline text-sm"
-      style={{ ...style, gridTemplateColumns: gridTemplate, width: totalWidth, height: rowHeight }}
+      className="grid items-center text-sm"
+      aria-selected={selected.has(app.meta.id)}
+      style={{ ...style, gridTemplateColumns: gridTemplate, width: "100%", height: rowHeight }}
+      onClick={event => {
+        if (!(event.target instanceof Element) || event.target.closest("button, input, select, label, a") ||
+          window.getSelection()?.toString()) return;
+        const trigger = event.currentTarget.querySelector<HTMLElement>("[data-application-open-id]");
+        if (trigger) onOpenDetail(app.meta.id, trigger);
+      }}
     >
-      <div role="cell" className="px-2">
-        <input
+      <div role="cell">
+        <label className="desk-checkzone"><input
           type="checkbox"
           aria-label={`选择 ${app.company}`}
           checked={selected.has(app.meta.id)}
@@ -487,12 +571,13 @@ export function ApplicationTableView({
               return next;
             });
           }}
-        />
+        /></label>
       </div>
       {visibleColumns.map((entry, index) => (
         <div
           key={entry.column.id}
           role="cell"
+          data-field={entry.column.id}
           className="truncate px-2"
           style={
             index === 0 && frozenFirst
@@ -500,18 +585,19 @@ export function ApplicationTableView({
               : undefined
           }
         >
-          {entry.column.id === "company" ? (
+          {entry === detailColumn ? (
             <span className="flex items-center gap-1">
-              <span className="min-w-0 flex-1">{renderCell(app, entry.column.id)}</span>
               <button
                 type="button"
                 aria-label={`打开详情：${app.company}`}
                 data-application-open-id={app.meta.id}
-                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="desk-open-detail inline-flex shrink-0 items-center justify-center text-ink-soft"
                 onClick={event => onOpenDetail(app.meta.id, event.currentTarget)}
               >
+                <ObjectMark label={app.company} />
                 <WorkIcon name="right" />
               </button>
+              <span className="min-w-0 flex-1">{renderCell(app, entry.column.id)}</span>
             </span>
           ) : (
             renderCell(app, entry.column.id)
@@ -525,17 +611,14 @@ export function ApplicationTableView({
   // 渲染
   // ------------------------------------------------------------------
 
-  if (apps.length === 0) {
-    return (
-      <CollectionEmpty icon="applications" title="没有符合条件的投递" detail="调整筛选条件，或点击「新增投递」记录一次投递。" />
-    );
-  }
+  if (!hasRows) return empty;
 
   return (
-    <div>
+    <div className="desk-grid-view" data-table-density={row.density}>
+      <span aria-hidden="true" className="desk-row-metrics" ref={metricsRef} />
       {/* 表格工具行：分组 / 列配置 / 批量操作 */}
       <div className="jd-application-view-controls hidden flex-wrap items-center gap-2 text-sm md:flex">
-        <select
+        <SelectField
           aria-label="分组方式"
           className={`${inputClassName} w-32`}
           value={groupBy ?? ""}
@@ -548,16 +631,16 @@ export function ApplicationTableView({
           <option value="source">按来源</option>
           <option value="company">按公司</option>
           <option value="month">按月份</option>
-        </select>
+        </SelectField>
         <button type="button" className="jd-work-button" onClick={() => setColumnsOpen(true)}>
           <WorkIcon name="settings" />列设置
         </button>
         {selected.size > 0 ? (
-          <div className="flex flex-wrap items-center gap-2 rounded-[var(--radius)] border border-hairline bg-surface px-2 py-1">
+          <div className="desk-batch-actions">
             <span className="text-xs">已选 {selected.size} 条</span>
-            <select
+            <SelectField
               aria-label="批量状态"
-              className="rounded border border-hairline bg-surface px-1 py-0.5 text-xs"
+              className="jd-input w-auto"
               value={batchStatus}
               onChange={(event) => setBatchStatus(event.target.value as ApplicationStatus | "")}
             >
@@ -567,7 +650,7 @@ export function ApplicationTableView({
                   {APPLICATION_STATUS_LABELS[status]}
                 </option>
               ))}
-            </select>
+            </SelectField>
             <button
               type="button"
               className="jd-btn jd-btn--secondary px-2 py-0.5 text-xs"
@@ -583,7 +666,7 @@ export function ApplicationTableView({
               type="text"
               aria-label="批量标签"
               placeholder="标签…"
-              className="w-20 rounded border border-hairline bg-surface px-1 py-0.5 text-xs"
+              className="jd-input w-20"
               value={batchTag}
               onChange={(event) => setBatchTag(event.target.value)}
             />
@@ -625,19 +708,18 @@ export function ApplicationTableView({
         role="table"
         aria-label="投递表格"
         aria-rowcount={flatRows.length}
-        className="jd-application-table hidden overflow-auto rounded-[var(--radius)] border border-hairline bg-surface md:block"
-        style={{ maxHeight: "65vh" }}
+        className="jd-application-table hidden overflow-auto bg-surface md:block"
         onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
       >
-        <div role="rowgroup" className="sticky top-0 z-10 border-b border-hairline bg-surface">
-          <div role="row" className="grid items-center text-xs font-medium text-ink-soft" style={{ gridTemplateColumns: gridTemplate, width: totalWidth, height: 36 }}>
-            <div role="columnheader" className="px-2">
-              <input
+        <div role="rowgroup" className="sticky top-0 z-10 bg-surface">
+          <div role="row" className="grid items-center text-xs font-medium text-ink-soft" style={{ gridTemplateColumns: gridTemplate, minWidth: totalWidth, height: 36 }}>
+            <div role="columnheader">
+              <label className="desk-checkzone"><input
                 type="checkbox"
                 aria-label="全选"
                 checked={selected.size > 0 && selectedApps.length === apps.length}
                 onChange={(event) => setSelected(event.target.checked ? new Set(apps.map((app) => app.meta.id)) : new Set())}
-              />
+              /></label>
             </div>
             {visibleColumns.map((entry, index) => (
               <div
@@ -656,7 +738,7 @@ export function ApplicationTableView({
                 {SORTABLE.has(entry.column.id) ? (
                   <button type="button" className="hover:text-ink" onClick={() => setSortFor(entry.column.id)}>
                     {entry.column.label}
-                    {sort[0]?.field === entry.column.id ? (sort[0].direction === "asc" ? " ↑" : " ↓") : ""}
+                    {sort[0]?.field === entry.column.id && <WorkIcon name={sort[0].direction === "asc" ? "up" : "down"} size={15} />}
                   </button>
                 ) : (
                   entry.column.label
@@ -665,16 +747,16 @@ export function ApplicationTableView({
             ))}
           </div>
         </div>
-        <div role="rowgroup" style={{ position: "relative", height: offsets.total, width: totalWidth }}>
-          {flatRows.slice(windowRange.start, windowRange.end + 1).map((item, offset) => {
+        <div role="rowgroup" style={{ position: "relative", height: offsets.total, minWidth: totalWidth }}>
+          {summaryVisible === false && flatRows.slice(windowRange.start, windowRange.end + 1).map((item, offset) => {
             const index = windowRange.start + offset;
             const top = offsets.tops[index]!;
             if (item.kind === "group") {
               return (
                 <div
                   key={`group:${item.key}`}
-                  className="flex items-center border-b border-hairline bg-[var(--paper)] px-2 text-xs font-medium"
-                  style={{ position: "absolute", top, height: GROUP_HEADER_HEIGHT, width: totalWidth }}
+                  className="desk-table-group"
+                  style={{ position: "absolute", top, height: groupHeight, width: "100%" }}
                 >
                   <button
                     type="button"
@@ -682,7 +764,7 @@ export function ApplicationTableView({
                     className="flex items-center gap-1"
                     onClick={() => toggleGroup(item.key)}
                   >
-                    <span aria-hidden="true">{collapsed.has(item.key) ? "▸" : "▾"}</span>
+                    <WorkIcon name={collapsed.has(item.key) ? "right" : "down"} size={16} />
                     {item.label}
                     <span className="text-ink-soft">（{item.count}）</span>
                   </button>
@@ -699,7 +781,7 @@ export function ApplicationTableView({
       </div>
 
       {/* 移动端：字段摘要卡片列表（渲染上限保护，无横向溢出） */}
-      <ul className="jd-application-summary space-y-2 md:hidden" aria-label="投递摘要">
+      {summaryVisible && <ul ref={summaryList} className="jd-application-summary space-y-2 md:hidden" aria-label="投递摘要">
         {sorted.slice(0, mobileCap).map((app) => (
             <li key={app.meta.id} className="jd-application-mobile-record">
             <div className="flex items-center justify-between gap-2">
@@ -707,13 +789,14 @@ export function ApplicationTableView({
                 data-application-open-id={app.meta.id}
                 aria-label={`${app.company} · ${app.position}`}
                 onClick={event => onOpenDetail(app.meta.id, event.currentTarget)}>
+                <ObjectMark label={app.company} />
                 <div><b>{app.position}</b><span>{app.company}</span></div>
                 <WorkIcon name="right" />
               </button>
-              <select
+              <SelectField
                 aria-label={`状态：${app.company}`}
-                className="shrink-0 rounded border border-hairline bg-surface px-1.5 text-xs"
-                style={{ color: statusColorVar(app.status) }}
+                className="shrink-0 rounded-lg bg-surface px-1.5 text-xs"
+                data-status={app.status}
                 value={app.status}
                 onChange={(event) => void api.changeStatus(app, event.target.value as ApplicationStatus)}
               >
@@ -722,7 +805,7 @@ export function ApplicationTableView({
                     {APPLICATION_STATUS_LABELS[status]}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </div>
               <p className="mt-1">
                 {[
@@ -736,25 +819,31 @@ export function ApplicationTableView({
         ))}
         {sorted.length > mobileCap ? (
           <li>
-            <button type="button" className="jd-btn jd-btn--secondary w-full" onClick={() => setMobileCap((cap) => cap + 100)}>
+            <button ref={moreRecords} type="button" className="jd-btn jd-btn--secondary w-full" onClick={() => {
+              focusNextRecord.current = mobileCap;
+              setMobileCap(cap => cap < 100 ? 100 : cap + 100);
+            }}>
               显示更多（剩余 {sorted.length - mobileCap} 条）
             </button>
           </li>
         ) : null}
-      </ul>
+      </ul>}
 
       {/* 列设置对话框 */}
-      <Dialog open={columnsOpen} title="列设置" onClose={() => setColumnsOpen(false)}>
-        <ul className="space-y-1.5">
+      <Dialog open={columnsOpen} title="列设置" scrollBodyLabel="调整表格列" onClose={() => setColumnsOpen(false)}>
+        <ul className="desk-column-options space-y-1.5">
           {allColumns.map((entry, index) => (
             <li key={entry.column.id} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                aria-label={`显示列：${entry.column.label}`}
-                checked={entry.visible}
-                onChange={(event) => setColumnVisible(entry.column.id, event.target.checked)}
-              />
-              <span className="w-20 truncate">{entry.column.label}</span>
+              <label className="desk-checkzone">
+                <input
+                  type="checkbox"
+                  aria-label={`显示列：${entry.column.label}`}
+                  checked={visibleColumns.includes(entry)}
+                  disabled={visibleColumns.length === 1 && visibleColumns[0] === entry}
+                  onChange={(event) => setColumnVisible(entry.column.id, event.target.checked)}
+                />
+                <span>{entry.column.label}</span>
+              </label>
               <button
                 type="button"
                 aria-label={`上移列：${entry.column.label}`}
@@ -762,7 +851,7 @@ export function ApplicationTableView({
                 disabled={index === 0}
                 onClick={() => moveColumn(entry.column.id, -1)}
               >
-                ↑
+                <WorkIcon name="up" />
               </button>
               <button
                 type="button"
@@ -771,12 +860,12 @@ export function ApplicationTableView({
                 disabled={index === allColumns.length - 1}
                 onClick={() => moveColumn(entry.column.id, 1)}
               >
-                ↓
+                <WorkIcon name="down" />
               </button>
             </li>
           ))}
         </ul>
-        <div className="mt-4 space-y-3 border-t border-hairline pt-3">
+        <div className="mt-4 space-y-3 rounded-xl bg-[var(--desk-soft)] p-3">
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={frozenFirst} onChange={toggleFrozenFirst} />
             冻结核心列（公司列固定在最左）

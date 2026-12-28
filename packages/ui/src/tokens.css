@@ -23,7 +23,7 @@
   /* ---- 语义色（亮域） ---- */
   --success: #3e6b48;
   /* 亮纸面/白底正文对比度 ≥ 4.5（F06 ATS 风险提示等小字号文本直接使用） */
-  --warning: #96620f;
+  --warning: #875609;
   --danger: #a63232;
   --info: #34586e;
 
@@ -208,13 +208,10 @@
   color: var(--ink);
 }
 
-/* 系统分析：细点阵底纹卡片 + 全大写小标题 */
+/* 系统分析使用纯色底与明确的标题，独立于事实原文。 */
 .jd-system-analysis {
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  background-color: var(--surface);
-  background-image: radial-gradient(var(--hairline) 1px, transparent 1px);
-  background-size: 8px 8px;
+  border-radius: var(--desk-r-group, var(--radius));
+  background: var(--desk-soft, var(--paper));
   padding: var(--space-4);
 }
 

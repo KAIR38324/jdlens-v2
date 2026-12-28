@@ -5,6 +5,7 @@
  * 影响面报告（受影响条数 + 样例值），确认后逐条剥离各投递上的取值并移除
  * 定义。定义持久化在 shared-query ViewConfig 行的 cf.* 键（随备份走）。
  */
+import { SelectField } from "../../_components/fields/SelectField";
 import { useState } from "react";
 import type { Application } from "@jdlens/contract-client/generated";
 import {
@@ -88,19 +89,19 @@ export function CustomFieldsDialog({
 
   return (
     <>
-      <Dialog open={open} title="自定义字段" onClose={onClose}>
+      <Dialog open={open} title="自定义字段" scrollBodyLabel="管理字段" onClose={onClose}>
         <p className="text-xs text-ink-soft">
           字段会出现在表格可选列、筛选、看板卡片与详情编辑中；定义随视图配置保存在本地并随备份导出。
         </p>
 
         {defs.length === 0 ? (
-          <p className="mt-3 rounded-[var(--radius)] border border-dashed border-hairline px-4 py-3 text-sm text-ink-soft">
+          <p className="desk-dialog-group mt-3 px-4 py-3 text-sm text-ink-soft">
             还没有自定义字段。
           </p>
         ) : (
           <ul className="mt-3 space-y-2">
             {defs.map((def) => (
-              <li key={def.key} className="rounded-[var(--radius)] border border-hairline p-3">
+              <li key={def.key} className="desk-dialog-group p-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <input
                     type="text"
@@ -109,7 +110,7 @@ export function CustomFieldsDialog({
                     value={def.label}
                     onChange={(event) => updateDef(def.key, { label: event.target.value })}
                   />
-                  <select
+                  <SelectField
                     aria-label={`字段类型：${def.label}`}
                     className={`${inputClassName} w-28`}
                     value={def.type}
@@ -120,7 +121,7 @@ export function CustomFieldsDialog({
                         {CUSTOM_FIELD_TYPE_LABELS[item]}
                       </option>
                     ))}
-                  </select>
+                  </SelectField>
                   <button
                     type="button"
                     className="jd-btn jd-btn--secondary px-2 py-1 text-xs text-[var(--danger)]"
@@ -148,7 +149,7 @@ export function CustomFieldsDialog({
           </ul>
         )}
 
-        <div className="mt-4 border-t border-hairline pt-4">
+        <div className="desk-dialog-group mt-4 p-3">
           <h3 className="text-sm font-semibold">新增字段</h3>
           <div className="mt-2 flex flex-wrap items-end gap-2">
             <Field label="名称" error={addError ?? undefined}>
@@ -158,7 +159,7 @@ export function CustomFieldsDialog({
             </Field>
             <Field label="类型">
               {(props) => (
-                <select
+                <SelectField
                   {...props}
                   className={`${inputClassName} w-28`}
                   value={type}
@@ -169,7 +170,7 @@ export function CustomFieldsDialog({
                       {CUSTOM_FIELD_TYPE_LABELS[item]}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               )}
             </Field>
             {needsOptions ? (

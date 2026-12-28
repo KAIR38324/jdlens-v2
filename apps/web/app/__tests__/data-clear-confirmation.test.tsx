@@ -60,7 +60,13 @@ describe("F13 irreversible business data clear confirmation", () => {
     fireEvent.change(dialog.getByRole("textbox"), { target: { value: "永久清除" } });
     if (dismissal === "cancel") fireEvent.click(dialog.getByRole("button", { name: "取消" }));
     else if (dismissal === "escape") fireEvent.keyDown(document, { key: "Escape" });
-    else fireEvent.mouseDown(screen.getByRole("dialog").parentElement!);
+    else {
+      const backdrop = screen.getByRole("dialog").parentElement!;
+      for (const type of ["pointerdown", "pointerup"]) {
+        fireEvent(backdrop, Object.assign(new MouseEvent(type, { bubbles: true }), { pointerId: 1, isPrimary: true }));
+      }
+      fireEvent.click(backdrop);
+    }
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(gateways.clearAll).not.toHaveBeenCalled();
     const reopened = openClearDialog();

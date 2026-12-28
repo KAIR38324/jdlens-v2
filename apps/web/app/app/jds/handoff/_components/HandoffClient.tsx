@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ObjectMark } from "../../../../_ui/Elements";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { BusinessGateway } from "@jdlens/local-data";
 import { getBusinessGateway } from "../../../_lib/runtime";
@@ -374,36 +375,41 @@ export function HandoffClient({
   const saving = view.kind === "saving";
 
   return (
-    <div className="jd-collection jd-workflow jd-jd-entry">
-      {view.kind === "connecting" || view.kind === "waiting" ? <Link href="/app/jds" className="jd-work-button jd-collection-back"><WorkIcon name="back" />返回 JD 库</Link> : null}
-      <h1
-        ref={headingRef}
-        tabIndex={-1}
-        className="jd-jd-entry__title outline-none"
-      >
-        {view.kind === "success"
-          ? "交接完成"
-          : view.kind === "cancelled"
-            ? "交接已取消"
-            : view.kind === "expired-local"
-              ? "交接已过期"
-              : view.kind === "unavailable"
-                ? UNAVAILABLE_VIEW[view.reason].title
-                : view.kind === "error"
-                  ? view.error.title
-                  : view.kind === "waiting" && view.timedOut
-                    ? "未收到扩展交接"
-                    : "接收扩展交接"}
-      </h1>
+    <div className="jd-collection jd-workflow jd-jd-entry jd-pathway">
+      <header className="jd-collection-header jd-handoff-head">
+        {view.kind === "connecting" || view.kind === "waiting" ? (
+          <Link href="/app/jds" className="jd-collection-back"><WorkIcon name="back" />返回 JD 库</Link>
+        ) : null}
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="jd-jd-entry__title outline-none"
+        >
+          {view.kind === "success"
+            ? "交接完成"
+            : view.kind === "cancelled"
+              ? "交接已取消"
+              : view.kind === "expired-local"
+                ? "交接已过期"
+                : view.kind === "unavailable"
+                  ? UNAVAILABLE_VIEW[view.reason].title
+                  : view.kind === "error"
+                    ? view.error.title
+                    : view.kind === "waiting" && view.timedOut
+                      ? "未收到扩展交接"
+                      : "接收扩展交接"}
+        </h1>
+      </header>
 
       {view.kind === "connecting" ? (
-        <p role="status" className="mt-6 text-sm text-ink-soft">
+        <p role="status" className="jd-entry-summary">
+          <ObjectMark icon="link" tone="info" />
           正在准备交接通道…
         </p>
       ) : null}
 
       {view.kind === "waiting" ? (
-        <section aria-label="等待扩展交接" className="mt-6 space-y-4">
+        <section aria-label="等待扩展交接" className="jd-entry-sheet">
           {view.timedOut ? (
             <div className="jd-alert" data-tone="danger" role="alert">
               <span className="jd-alert__label">超过 20 秒未收到扩展交接</span>
@@ -427,7 +433,8 @@ export function HandoffClient({
               </div>
             </div>
           ) : (
-            <p role="status" className="text-sm text-ink-soft">
+            <p role="status" className="jd-entry-summary">
+                <ObjectMark icon="clock" tone="info" />
               已向浏览器扩展发送就绪信号，等待交接内容送达。本页面由扩展在抓取岗位后自动打开，通常只需几秒。
             </p>
           )}
@@ -438,11 +445,12 @@ export function HandoffClient({
       ) : null}
 
       {readyDelivery ? (
-        <section aria-label="确认交接内容" className="mt-6 space-y-4">
-          <p className="text-sm text-ink-soft">
-            核对后保存到本地；取消会请求清除，并显示确认结果。
-          </p>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <section aria-label="确认交接内容" className="jd-entry-sheet">
+          <div className="jd-entry-summary">
+            <ObjectMark icon="job" tone="brand" />
+            <p>核对后保存到本地；取消会请求清除，并显示确认结果。</p>
+          </div>
+          <div className="jd-entry-fields">
             <Field label="岗位标题" required description="来自扩展抓取，可修改">
               {(props) => (
                 <input
@@ -467,9 +475,9 @@ export function HandoffClient({
           <div className="jd-jd-entry__actions">
             <button type="button" className="jd-work-button" onClick={() => originalRef.current?.focus()}><WorkIcon name="eye" />查看原文</button>
             <button type="button" className="jd-btn jd-btn--secondary" disabled={saving || cancelling} onClick={() => void cancelHandoff()}>取消</button>
-            <button type="button" className="jd-btn jd-btn--primary" disabled={title.trim().length === 0 || saving} data-loading={saving || undefined} onClick={() => void saveWithDedup(readyDelivery)}>保存到 JD 库</button>
+            <button type="button" className="jd-btn jd-btn--primary" disabled={title.trim().length === 0 || saving} data-loading={saving || undefined} onClick={() => void saveWithDedup(readyDelivery)}><WorkIcon name="check" />保存到 JD 库</button>
           </div>
-          <dl className="space-y-1 text-xs text-ink-soft">
+          <dl className="jd-entry-facts">
             <div className="flex gap-2">
               <dt>来源 URL</dt>
               <dd className="break-all">{readyDelivery.payload.sourceUrl}</dd>
@@ -491,13 +499,13 @@ export function HandoffClient({
             </div>
           </dl>
           <div>
-            <h2 className="text-sm font-medium">岗位正文（全文）</h2>
+            <h2 className="jd-workflow-section-title">岗位正文（全文）</h2>
             <div
               ref={originalRef}
               role="region"
               aria-label="岗位正文全文"
               tabIndex={0}
-              className="jd-jd-entry__original jd-user-original mt-2 max-h-96 overflow-y-auto whitespace-pre-wrap rounded-[var(--radius)] border border-hairline bg-surface p-3"
+              className="jd-jd-entry__original jd-user-original mt-2 max-h-96 overflow-y-auto whitespace-pre-wrap"
             >
               {readyDelivery.payload.rawText}
             </div>
@@ -507,8 +515,9 @@ export function HandoffClient({
       ) : null}
 
       {view.kind === "success" ? (
-        <section aria-label="交接完成" className="mt-6 space-y-4">
-          <p role="status" className="text-sm text-ink-soft">
+        <section aria-label="交接完成" className="jd-entry-sheet">
+          <p role="status" className="jd-entry-summary">
+            <ObjectMark icon="success" tone="success" />
             {transport === 'desktop' ? (view.ackConfirmed
               ? (view.merged ? 'JD 库中已有相同岗位，已保留现有记录并清除待接收草稿。' : '岗位已保存到本地 JD 库，待接收草稿已清除。本次交接已完成，不能重复使用。')
               : '岗位已保存到本地 JD 库，但桌面接收通道的清理确认尚未收到。可安全重试确认；未清理草稿将在有效期后清除。') : view.ackConfirmed
@@ -536,7 +545,7 @@ export function HandoffClient({
               </div>
             </div>
           ) : null}
-          <div className="flex gap-3">
+          <div className="jd-workflow-actions">
             <Link href={`/app/jds/${view.jdId}`} className="jd-btn jd-btn--primary">
               查看 JD
             </Link>
@@ -548,8 +557,9 @@ export function HandoffClient({
       ) : null}
 
       {view.kind === "cancelled" ? (
-        <section aria-label="交接已取消" className="mt-6 space-y-4">
-          <p role="status" className="text-sm text-ink-soft">
+        <section aria-label="交接已取消" className="jd-entry-sheet">
+          <p role="status" className="jd-entry-summary">
+            <ObjectMark icon="undo" tone="quiet" />
             {transport === 'desktop' ? (view.ackConfirmed
               ? '已取消本次交接，待接收草稿已清除，本地没有创建任何 JD。'
               : '已请求取消，但桌面接收通道的清理确认尚未收到。请重试确认或等待草稿过期；本地没有创建任何 JD。') : view.ackConfirmed
@@ -574,7 +584,7 @@ export function HandoffClient({
       ) : null}
 
       {view.kind === "expired-local" ? (
-        <section aria-label="交接已过期" className="mt-6 space-y-4">
+        <section aria-label="交接已过期" className="jd-entry-sheet">
           <div className="jd-alert" data-tone="danger" role="alert">
             <span className="jd-alert__label">交接已超过 10 分钟有效期</span>
             <p className="mt-1 text-sm">
@@ -591,7 +601,7 @@ export function HandoffClient({
       ) : null}
 
       {view.kind === "unavailable" ? (
-        <section aria-label="交接不可用" className="mt-6 space-y-4">
+        <section aria-label="交接不可用" className="jd-entry-sheet">
           <div className="jd-alert" data-tone="danger" role="alert">
             <span className="jd-alert__label">{UNAVAILABLE_VIEW[view.reason].title}</span>
             <p className="mt-1 text-sm">{UNAVAILABLE_VIEW[view.reason].happened}</p>
@@ -607,14 +617,14 @@ export function HandoffClient({
       ) : null}
 
       {view.kind === "error" ? (
-        <section aria-label="交接错误" className="mt-6 space-y-4">
+        <section aria-label="交接错误" className="jd-entry-sheet">
           <div className="jd-alert" data-tone="danger" role="alert">
             <span className="jd-alert__label">{view.error.title}</span>
             <p className="mt-1 text-sm">{view.error.happened}</p>
             <p className="mt-1 text-sm">{view.error.safety}</p>
             <p className="mt-1 text-sm">{view.error.next}</p>
           </div>
-          <div className="flex gap-3">
+          <div className="jd-workflow-actions">
             {view.error.canRetrySave ? (
               <button
                 type="button"

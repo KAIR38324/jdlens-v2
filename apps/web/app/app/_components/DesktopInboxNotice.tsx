@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { isDesktopMode } from '../_lib/desktop-bridge';
+import { WorkIcon } from './WorkIcon';
 
 export function DesktopInboxNotice() {
   const [items, setItems] = useState<{ handoffId: string; title: string }[]>([]);
@@ -23,5 +24,18 @@ export function DesktopInboxNotice() {
     return () => { stopped = true; clearInterval(timer); };
   }, []);
   if (!items.length) return null;
-  return <aside className="no-print mx-6 mt-4 rounded-lg border border-hairline bg-surface px-4 py-3 text-sm" aria-label="扩展待确认职位"><p role="status">收到扩展职位 · {items.length} 条待确认（10 分钟内有效）</p><ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2">{items.map(item => <li key={item.handoffId}><Link className="text-accent-ink underline" href={`/app/jds/handoff?transport=desktop&handoffId=${item.handoffId}`}>查看：{item.title}</Link></li>)}</ul></aside>;
+  return (
+    <aside className="desk-inbox no-print" aria-label="扩展待确认职位">
+      <p role="status"><WorkIcon name="job" />收到扩展职位 · {items.length} 条待确认（10 分钟内有效）</p>
+      <ul>
+        {items.map(item => (
+          <li key={item.handoffId}>
+            <Link href={`/app/jds/handoff?transport=desktop&handoffId=${item.handoffId}`}>
+              <span>查看：{item.title}</span><WorkIcon name="right" size={16} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  );
 }

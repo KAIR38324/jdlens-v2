@@ -61,7 +61,7 @@ export function EntrySectionEditor({
 
   return (
     <section aria-label={heading} className="space-y-4">
-      <div className="flex items-baseline justify-between gap-4">
+      <div className="jd-material-heading">
         <h3 className="text-base font-semibold">{heading}</h3>
         <button
           type="button"
@@ -72,7 +72,7 @@ export function EntrySectionEditor({
         </button>
       </div>
       {entries.length === 0 ? (
-        <p className="rounded-[var(--radius)] border border-dashed border-hairline px-4 py-6 text-sm text-ink-soft">
+        <p className="jd-material-empty">
           {emptyNote ?? `还没有${heading}。点击「${addLabel}」添加第一条。`}
         </p>
       ) : null}
@@ -87,12 +87,12 @@ export function EntrySectionEditor({
         return (
           <fieldset
             key={entry.itemId}
-            className="space-y-3 rounded-[var(--radius)] border border-hairline bg-surface p-4"
+            className="jd-material-panel space-y-3"
           >
             <legend className="sr-only">
               {heading} 第 {index + 1} 条
             </legend>
-            <div className="flex items-center justify-between gap-2">
+            <div className="jd-material-heading">
               <span className="jd-eyebrow">
                 {heading} · {index + 1}
               </span>
@@ -126,7 +126,7 @@ export function EntrySectionEditor({
               </div>
             </div>
 
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="jd-material-inputs">
               <Field label={titleLabel} required error={issueAt(issues, `${prefix}/title`)}>
                 {(props) => (
                   <input
@@ -156,7 +156,7 @@ export function EntrySectionEditor({
             </div>
 
             {showDates ? (
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="jd-material-inputs">
                 <PartialDateInput
                   label="开始时间"
                   value={entry.startDate}

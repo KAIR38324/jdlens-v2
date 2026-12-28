@@ -1,5 +1,7 @@
 "use client";
 
+import { SelectField } from "../../../_components/fields/SelectField";
+import { ObjectMark } from "../../../../_ui/Elements";
 import { Field, inputClassName } from "../../../_components/Field";
 import { TEMPLATES, atsRiskNotice, isLegacyTemplateId, resolveTemplateId, templateMetaLine } from "../../../_lib/templates";
 import { issueAt, type WizardStepProps } from "./step-props";
@@ -19,9 +21,9 @@ export function StepBasics({ draft, issues, patchContent, patchDraft, requestAss
 
   return (
     <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
-      <section aria-label="母版与目标" className="order-2 min-w-0 space-y-4 xl:order-none">
-        <h3 className="text-base font-semibold">母版与目标</h3>
-        <div className="grid gap-4 md:grid-cols-2">
+      <section aria-label="母版与目标" className="jd-material-panel order-2 min-w-0 space-y-4 xl:order-none">
+        <h3 className="jd-material-title"><ObjectMark icon="target" />母版与目标</h3>
+        <div className="jd-material-inputs">
           <Field
             label="母版名称"
             required
@@ -40,7 +42,7 @@ export function StepBasics({ draft, issues, patchContent, patchDraft, requestAss
           </Field>
           <Field label="简历语言">
             {(props) => (
-              <select
+              <SelectField
                 {...props}
                 className={inputClassName}
                 value={draft.language}
@@ -51,7 +53,7 @@ export function StepBasics({ draft, issues, patchContent, patchDraft, requestAss
                 <option value="zh-CN">中文（zh-CN）</option>
                 <option value="en-US">English (en-US)</option>
                 <option value="mixed">中英混合</option>
-              </select>
+              </SelectField>
             )}
           </Field>
           <Field label="目标岗位" description="多个岗位用逗号分隔，可留空。">
@@ -80,7 +82,7 @@ export function StepBasics({ draft, issues, patchContent, patchDraft, requestAss
             {TEMPLATES.map((template) => (
               <label
                 key={template.id}
-                className="flex cursor-pointer items-start gap-3 rounded-[var(--radius)] border border-hairline bg-surface p-3 has-checked:border-accent has-checked:bg-accent/5 focus-within:ring-2 focus-within:ring-accent"
+                className="jd-material-template"
               >
                 <input
                   type="radio"
@@ -95,11 +97,11 @@ export function StepBasics({ draft, issues, patchContent, patchDraft, requestAss
                   <span className="mt-1 block text-xs leading-relaxed text-ink-soft">
                     {template.fitNote}
                   </span>
-                  <span className="mt-1 block font-mono text-[10px] tracking-wider text-ink-soft">
+                  <span className="mt-1 block text-xs leading-relaxed text-ink-soft">
                     {templateMetaLine(template)}
                   </span>
                   {atsRiskNotice(template) ? (
-                    <span className="mt-1 block text-[11px] leading-relaxed text-[var(--warning)]">
+                    <span className="mt-1 block text-xs leading-relaxed text-[var(--desk-ochre)]">
                       {atsRiskNotice(template)}
                     </span>
                   ) : null}
@@ -110,11 +112,11 @@ export function StepBasics({ draft, issues, patchContent, patchDraft, requestAss
         </fieldset>
       </section>
 
-      <WizardResumePreview draft={draft} patchDraft={patchDraft} className="order-1 xl:order-none xl:sticky xl:top-6 xl:col-start-2 xl:row-span-2 xl:row-start-1" />
+      <WizardResumePreview draft={draft} patchDraft={patchDraft} className="order-1 xl:order-none xl:sticky xl:top-20 xl:col-start-2 xl:row-span-2 xl:row-start-1" />
 
-      <section aria-label="基本信息" className="order-3 min-w-0 space-y-4 xl:order-none xl:col-start-1">
-        <h3 className="text-base font-semibold">基本信息</h3>
-        <div className="grid gap-4 md:grid-cols-2">
+      <section aria-label="基本信息" className="jd-material-panel order-3 min-w-0 space-y-4 xl:order-none xl:col-start-1">
+        <h3 className="jd-material-title"><ObjectMark icon="person" tone="info" />基本信息</h3>
+        <div className="jd-material-inputs">
           <Field label="姓名" required error={issueAt(issues, "/basics/fullName")}>
             {(props) => (
               <input

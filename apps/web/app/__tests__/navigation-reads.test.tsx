@@ -75,18 +75,40 @@ it("discards an interrupted read even when the user reselects the current path",
   expect(local.getMeta).toHaveBeenCalledTimes(2);
 });
 
-it("shows genuine slow reads without issuing them twice and ignores late results after leaving", async () => {
-  let finish!: (value: unknown) => void;
-  local.getMeta.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
-  const go = mountHelp();
-  await go("/app");
-  expect(await screen.findByText("正在读取本地数据…")).toBeTruthy();
-  expect(local.getMeta).toHaveBeenCalledTimes(1);
-  await go("/app/help");
-  await act(async () => finish(null));
-  expect(screen.getByRole("heading", { name: "帮助" })).toBeTruthy();
-  expect(screen.queryByRole("heading", { name: "总览" })).toBeNull();
-});
+for (const leave of [false, true]) {
+  it(`keeps the same screen through a slow read and ${leave ? "ignores a late result after leaving" : "commits the ready page once"}`, async () => {
+    vi.useFakeTimers();
+    try {
+      let finish!: (value: unknown) => void;
+      local.getMeta.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+      const go = mountHelp();
+      const original = screen.getByRole("heading", { name: "帮助" });
+      await go("/app");
+      // Cross both the former skeleton deadline and the shell's progress delay.
+      // The shell can show progress without replacing the committed content.
+      for (const delta of [121, 100, 1000]) {
+        await act(async () => { await vi.advanceTimersByTimeAsync(delta); });
+        expect(screen.getByRole("heading", { name: "帮助" })).toBe(original);
+        expect(screen.queryByText("路由加载中")).toBeNull();
+        expect(screen.queryByText("正在读取本地数据…")).toBeNull();
+        expect(local.getMeta).toHaveBeenCalledTimes(1);
+      }
+      if (leave) await go("/app/help");
+      await act(async () => finish(null));
+      expect(local.getMeta).toHaveBeenCalledTimes(1);
+      expect(local.list.mock.calls.filter(([name]) => name === "resumes")).toHaveLength(1);
+      if (leave) {
+        expect(screen.getByRole("heading", { name: "帮助" })).toBe(original);
+        expect(screen.queryByRole("heading", { name: "总览" })).toBeNull();
+      } else {
+        expect(screen.getByRole("heading", { name: "总览" })).toBeTruthy();
+        expect(original.isConnected).toBe(false);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+}
 
 it("keeps a failed navigation read visible until an explicit fresh retry", async () => {
   local.getMeta.mockRejectedValueOnce(new Error("unavailable"));

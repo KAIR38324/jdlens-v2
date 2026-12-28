@@ -203,9 +203,10 @@ export function KeywordChips({
   if (entry.keywords.length === 0) return null;
   return (
     <p className="mt-[0.45em] flex flex-wrap gap-[0.4em]">
-      {entry.keywords.map((keyword) => (
+      {/* Preserve repeated words from the source without colliding React keys. */}
+      {entry.keywords.map((keyword, index) => (
         <span
-          key={keyword}
+          key={`${index}:${keyword}`}
           className="rounded-[0.35em] border px-[0.55em] py-[0.12em]"
           style={{ fontSize: size, color: SOFT, borderColor }}
         >

@@ -1,5 +1,9 @@
 "use client";
 
+import { DateField } from "../../_components/fields/DateField";
+import { SelectField } from "../../_components/fields/SelectField";
+import { ObjectMark } from "../../../_ui/Elements";
+
 /**
  * F10 投递详情侧栏（路由保持，?id= 恢复）：概要编辑、关联资产（JD/简历变体
  * 实时解析；目标已删除时显示「已删除」并以 linkedAssetSnapshots 快照兜底，
@@ -8,7 +12,7 @@
  * 拖拽、表格行内编辑走同一条 changeApplicationStatus 命令路径（AC02）。
  */
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Application, ApplicationEvent, JD, Resume, ResumeVariant } from "@jdlens/contract-client/generated";
 import type { CustomResume } from "@jdlens/contract-client/generated/current";
 import { checkedApplication } from "../_lib/resume-reference";
@@ -31,7 +35,10 @@ import {
 } from "@jdlens/domain";
 import { inputClassName } from "../../_components/Field";
 import { WorkIcon } from "../../_components/WorkIcon";
-import { lockDocumentScroll } from "../../_lib/scroll-lock";
+import { ConfirmDialog } from "../../_components/ConfirmDialog";
+import { useModalLayer } from "../../_components/useModalLayer";
+import { useApplicationDraft } from "./useApplicationDraft";
+import { useDrawerMotion } from "./useDrawerMotion";
 import type { ApplicationCommandApi } from "./ApplicationsClient";
 import { EVENT_TYPE_COLOR, formatDateTime, PRIORITY_LABELS } from "../_lib/view-config";
 import { CustomResumeReference } from "./CustomResumeReference";
@@ -101,6 +108,8 @@ export function ApplicationDetailPanel({
   resumes = [],
   api,
   onClose,
+  onExitStart,
+  originRef,
   activeView = "table",
   onPreviewVariant,
 }: {
@@ -114,6 +123,8 @@ export function ApplicationDetailPanel({
   resumes?: readonly Resume[];
   api: ApplicationCommandApi;
   onClose: () => void;
+  onExitStart?: () => void;
+  originRef?: RefObject<HTMLElement | null>;
   activeView?: ApplicationViewType;
   onPreviewVariant?: (variantId: string) => void;
 }) {
@@ -127,19 +138,9 @@ export function ApplicationDetailPanel({
     catch (error) { setResumeError(error instanceof Error ? error.message : "简历关联失败"); }
     finally { setResumeBusy(false); }
   };
-  const [draft, setDraft] = useState({
-    company: application.company,
-    position: application.position,
-    location: application.location ?? "",
-    source: application.source ?? "",
-    url: application.url ?? "",
-    appliedAt: application.appliedAt?.slice(0, 10) ?? "",
-    contactName: application.contactName ?? "",
-    contactRole: application.contactRole ?? "",
-    contactInfo: application.contactInfo ?? "",
-    notes: application.notes,
-    tags: application.tags.join(","),
-  });
+  const summary = useApplicationDraft(application, api);
+  const { draft, edit } = summary;
+  const [confirmClose, setConfirmClose] = useState(false);
   const [eventType, setEventType] = useState<ApplicationTimelineEventType>("note");
   const [eventTitle, setEventTitle] = useState("");
   const [eventNote, setEventNote] = useState("");
@@ -151,52 +152,40 @@ export function ApplicationDetailPanel({
       : "follow_up",
   );
 
-  // 切换投递时同步草稿。
+  // This panel is keyed by the application ID. Other field saves must not
+  // reset an unpublished event or a follow-up that is still being composed.
+  const storedDate = application.nextStepAt?.slice(0, 10) ?? "";
+  const storedType = NEXT_STEP_TYPES.includes(application.nextStepType as NextStepType)
+    ? application.nextStepType as NextStepType : "follow_up";
   useEffect(() => {
-    setDraft({
-      company: application.company,
-      position: application.position,
-      location: application.location ?? "",
-      source: application.source ?? "",
-      url: application.url ?? "",
-      appliedAt: application.appliedAt?.slice(0, 10) ?? "",
-      contactName: application.contactName ?? "",
-      contactRole: application.contactRole ?? "",
-      contactInfo: application.contactInfo ?? "",
-      notes: application.notes,
-      tags: application.tags.join(","),
-    });
-    setNextStepDate(application.nextStepAt?.slice(0, 10) ?? "");
-  }, [application]);
+    setNextStepDate(storedDate);
+    setNextStepType(storedType);
+  }, [storedDate, storedType]);
 
+  const panel = useRef<HTMLElement>(null);
   const drawerTitle = useRef<HTMLHeadingElement>(null);
   const drawerContent = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => lockDocumentScroll(), []);
-  useLayoutEffect(() => {
-    if (drawerContent.current) drawerContent.current.scrollTop = 0;
-    drawerTitle.current?.focus({ preventScroll: true });
-  }, [application.meta.id]);
-
-  const commitText = (field: "company" | "position" | "location" | "source" | "url" | "contactName" | "contactRole" | "contactInfo" | "notes") => {
-    const value = draft[field];
-    const current = application[field] ?? (field === "notes" ? "" : null);
-    const next = field === "company" || field === "position" || field === "notes" ? value : value || null;
-    if (next === current) return;
-    if ((field === "company" || field === "position") && value.trim() === "") return;
-    void api.updateFields(application, { [field]: field === "company" || field === "position" ? value.trim() : next });
+  const exit = useDrawerMotion(panel, onClose, onExitStart, originRef);
+  const hasEvent = !!(eventTitle || eventNote || eventDate || eventType !== "note");
+  const hasNextStep = nextStepDate !== storedDate || nextStepType !== storedType;
+  const unfinished = hasEvent || hasNextStep;
+  // Typing while a slow save finishes supersedes the previous close request.
+  const inputVersion = useRef(0);
+  const requestClose = async () => {
+    if (resumeBusy || confirmClose) return;
+    if (summary.saving) {
+      const version = inputVersion.current;
+      if (!await summary.save() || version !== inputVersion.current) return;
+    } else if (summary.dirty) {
+      setConfirmClose(true);
+      return;
+    }
+    if (unfinished) setConfirmClose(true);
+    else exit();
   };
-
-  const commitTags = () => {
-    const tags = draft.tags.split(/[,，]/).map((tag) => tag.trim()).filter(Boolean).slice(0, 100);
-    if (JSON.stringify(tags) === JSON.stringify(application.tags)) return;
-    void api.updateFields(application, { tags });
-  };
-
-  const commitAppliedAt = () => {
-    const next = draft.appliedAt ? `${draft.appliedAt}T09:00:00.000Z` : null;
-    if (next === application.appliedAt) return;
-    void api.updateFields(application, { appliedAt: next });
-  };
+  const backdrop = useModalLayer({
+    open: true, panel, onClose: requestClose, initialFocus: drawerTitle, restoreFocus: false,
+  });
 
   const commitCustomField = (def: CustomFieldDef, value: unknown) => {
     const encoded = encodeCustomFieldValue(def, value);
@@ -227,27 +216,34 @@ export function ApplicationDetailPanel({
   if (parent) interviewParams.set("resume", parent.meta.id);
 
   return (
-    <aside
+    <>
+    <div className="desk-drawer-layer" role="dialog" aria-label="投递详情" aria-modal="true" {...backdrop}>
+    <aside ref={panel} tabIndex={-1}
       aria-label={`投递详情：${application.company}`}
-      className="jd-application-drawer fixed inset-y-0 right-0 flex flex-col border-l border-hairline bg-surface shadow-[var(--shadow-popover)]"
+      className="jd-application-drawer"
+      onChangeCapture={() => { inputVersion.current += 1; }}
       onKeyDown={event => {
-        if (event.key !== "Escape" || event.defaultPrevented) return;
+        if (event.key !== "Enter" || event.nativeEvent.isComposing || !(event.ctrlKey || event.metaKey) ||
+          !(event.target instanceof HTMLElement)) return;
+        const section = event.target.closest("section");
+        if (!section) return;
         event.preventDefault();
-        event.stopPropagation();
-        onClose();
+        if (section.getAttribute("aria-label") === "概要") void summary.save();
+        else section.querySelector<HTMLButtonElement>("button[data-submit]")?.click();
       }}
     >
       <header className="jd-application-drawer__header">
+        <ObjectMark label={application.company} />
         <div>
           <h2 tabIndex={-1} ref={drawerTitle} aria-label={`${application.company} · ${application.position}`}>{application.position}</h2>
           <p>{application.company}</p>
         </div>
-        <button type="button" aria-label="关闭详情" className="jd-work-button jd-work-icon-button" onClick={onClose}>
+        <button type="button" aria-label="关闭详情" className="jd-work-button jd-work-icon-button" disabled={resumeBusy} onClick={requestClose}>
           <WorkIcon name="close" />
         </button>
       </header>
 
-      <div role="region" aria-label="投递详情内容" tabIndex={0} className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-4" ref={drawerContent}>
+      <div role="region" aria-label="投递详情内容" tabIndex={0} className="desk-drawer-content" ref={drawerContent}>
         {jd?.meta.archivedAt === null ? <div>
           <Link href={`/app/interview?${interviewParams}`} className="jd-btn jd-btn--secondary jd-collection-action"><WorkIcon name="interview" />准备面试</Link>
           <p className="mt-1 text-xs text-ink-soft">{parent ? `来源母版：${parent.name}` : "请选择来源母版"}</p>
@@ -279,7 +275,11 @@ export function ApplicationDetailPanel({
         )}
 
         {/* 概要编辑 */}
-        <section aria-label="概要" className="space-y-3">
+        <section aria-label="概要" className="space-y-3" onBlur={event => {
+          if (!summary.dirty || summary.failure || confirmClose ||
+            event.relatedTarget?.closest(".jd-dialog-overlay, .jd-application-drawer__header, .desk-drawer-footer")) return;
+          void summary.save();
+        }}>
           <h3 className="text-sm font-semibold">概要</h3>
           <div className="grid grid-cols-2 gap-3">
             <label className="block text-xs font-medium">
@@ -287,9 +287,8 @@ export function ApplicationDetailPanel({
               <input
                 type="text"
                 className={`${inputClassName} mt-1`}
-                value={draft.company}
-                onChange={(event) => setDraft({ ...draft, company: event.target.value })}
-                onBlur={() => commitText("company")}
+                value={draft.company} aria-invalid={summary.invalid === "company" || undefined}
+                onChange={event => edit("company", event.target.value)}
               />
             </label>
             <label className="block text-xs font-medium">
@@ -297,15 +296,18 @@ export function ApplicationDetailPanel({
               <input
                 type="text"
                 className={`${inputClassName} mt-1`}
-                value={draft.position}
-                onChange={(event) => setDraft({ ...draft, position: event.target.value })}
-                onBlur={() => commitText("position")}
+                value={draft.position} aria-invalid={summary.invalid === "position" || undefined}
+                onChange={event => edit("position", event.target.value)}
               />
             </label>
             <label className="block text-xs font-medium">
-              状态（变更会记录事件）
-              <select
+              状态
+              <span className="desk-status-field">
+              <SelectField
                 aria-label="详情状态"
+                aria-describedby="application-status-hint"
+                data-status={application.status}
+                disabled={summary.saving}
                 className={`${inputClassName} mt-1`}
                 value={application.status}
                 onChange={(event) => void api.changeStatus(application, event.target.value as ApplicationStatus)}
@@ -315,11 +317,13 @@ export function ApplicationDetailPanel({
                     {APPLICATION_STATUS_LABELS[status]}
                   </option>
                 ))}
-              </select>
+              </SelectField>
+              <span id="application-status-hint">变更会记入时间线</span>
+              </span>
             </label>
             <label className="block text-xs font-medium">
               优先级
-              <select
+              <SelectField
                 className={`${inputClassName} mt-1`}
                 value={application.priority}
                 onChange={(event) => void api.updateFields(application, { priority: event.target.value as Application["priority"] })}
@@ -329,7 +333,7 @@ export function ApplicationDetailPanel({
                     {PRIORITY_LABELS[priority]}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </label>
             <label className="block text-xs font-medium">
               来源
@@ -337,8 +341,7 @@ export function ApplicationDetailPanel({
                 type="text"
                 className={`${inputClassName} mt-1`}
                 value={draft.source}
-                onChange={(event) => setDraft({ ...draft, source: event.target.value })}
-                onBlur={() => commitText("source")}
+                onChange={event => edit("source", event.target.value)}
               />
             </label>
             <label className="block text-xs font-medium">
@@ -347,18 +350,15 @@ export function ApplicationDetailPanel({
                 type="text"
                 className={`${inputClassName} mt-1`}
                 value={draft.location}
-                onChange={(event) => setDraft({ ...draft, location: event.target.value })}
-                onBlur={() => commitText("location")}
+                onChange={event => edit("location", event.target.value)}
               />
             </label>
             <label className="block text-xs font-medium">
               投递日期
-              <input
-                type="date"
+              <DateField
                 className={`${inputClassName} mt-1`}
                 value={draft.appliedAt}
-                onChange={(event) => setDraft({ ...draft, appliedAt: event.target.value })}
-                onBlur={commitAppliedAt}
+                onChange={event => edit("appliedAt", event.target.value)}
               />
             </label>
             <label className="block text-xs font-medium">
@@ -367,8 +367,7 @@ export function ApplicationDetailPanel({
                 type="url"
                 className={`${inputClassName} mt-1`}
                 value={draft.url}
-                onChange={(event) => setDraft({ ...draft, url: event.target.value })}
-                onBlur={() => commitText("url")}
+                onChange={event => edit("url", event.target.value)}
               />
             </label>
             <label className="block text-xs font-medium">
@@ -377,8 +376,7 @@ export function ApplicationDetailPanel({
                 type="text"
                 className={`${inputClassName} mt-1`}
                 value={draft.contactName}
-                onChange={(event) => setDraft({ ...draft, contactName: event.target.value })}
-                onBlur={() => commitText("contactName")}
+                onChange={event => edit("contactName", event.target.value)}
               />
             </label>
             <label className="block text-xs font-medium">
@@ -387,9 +385,13 @@ export function ApplicationDetailPanel({
                 type="text"
                 className={`${inputClassName} mt-1`}
                 value={draft.contactRole}
-                onChange={(event) => setDraft({ ...draft, contactRole: event.target.value })}
-                onBlur={() => commitText("contactRole")}
+                onChange={event => edit("contactRole", event.target.value)}
               />
+            </label>
+            <label className="block text-xs font-medium">
+              联系方式
+              <input type="text" className={`${inputClassName} mt-1`} value={draft.contactInfo}
+                onChange={event => edit("contactInfo", event.target.value)} />
             </label>
           </div>
           <label className="block text-xs font-medium">
@@ -397,9 +399,8 @@ export function ApplicationDetailPanel({
             <input
               type="text"
               className={`${inputClassName} mt-1`}
-              value={draft.tags}
-              onChange={(event) => setDraft({ ...draft, tags: event.target.value })}
-              onBlur={commitTags}
+              value={draft.tags} aria-invalid={summary.invalid === "tags" || undefined}
+              onChange={event => edit("tags", event.target.value)}
             />
           </label>
           <label className="block text-xs font-medium">
@@ -408,8 +409,7 @@ export function ApplicationDetailPanel({
               rows={3}
               className={`${inputClassName} mt-1`}
               value={draft.notes}
-              onChange={(event) => setDraft({ ...draft, notes: event.target.value })}
-              onBlur={() => commitText("notes")}
+              onChange={event => edit("notes", event.target.value)}
             />
           </label>
         </section>
@@ -417,7 +417,7 @@ export function ApplicationDetailPanel({
         {/* 关联资产 */}
         <section aria-label="关联资产" className="space-y-1">
           <h3 className="text-sm font-semibold">关联资产</h3>
-          {api.linkResume && <label className="block text-sm">使用的简历<select aria-label="使用的简历" className={inputClassName} disabled={resumeBusy} value={customApplication?.customResumeId ? `custom:${customApplication.customResumeId}` : application.resumeVariantId ? `variant:${application.resumeVariantId}` : "none"} onChange={event => { void chooseResume(event.target.value); }}><option value="none">不关联简历</option><optgroup label="定向简历">{variants.filter(resume => resume.meta.archivedAt === null || resume.meta.id === application.resumeVariantId).map(resume => <option key={resume.meta.id} value={`variant:${resume.meta.id}`}>{resume.name}</option>)}</optgroup><optgroup label="自定义简历">{customs.filter(resume => resume.meta.archivedAt === null || resume.meta.id === customApplication?.customResumeId).map(resume => <option key={resume.meta.id} value={`custom:${resume.meta.id}`}>{resume.name}</option>)}</optgroup></select></label>}
+          {api.linkResume && <label className="block text-sm">使用的简历<SelectField aria-label="使用的简历" className={inputClassName} disabled={resumeBusy} value={customApplication?.customResumeId ? `custom:${customApplication.customResumeId}` : application.resumeVariantId ? `variant:${application.resumeVariantId}` : "none"} onChange={event => { void chooseResume(event.target.value); }}><option value="none">不关联简历</option><optgroup label="定向简历">{variants.filter(resume => resume.meta.archivedAt === null || resume.meta.id === application.resumeVariantId).map(resume => <option key={resume.meta.id} value={`variant:${resume.meta.id}`}>{resume.name}</option>)}</optgroup><optgroup label="自定义简历">{customs.filter(resume => resume.meta.archivedAt === null || resume.meta.id === customApplication?.customResumeId).map(resume => <option key={resume.meta.id} value={`custom:${resume.meta.id}`}>{resume.name}</option>)}</optgroup></SelectField></label>}
           {resumeError && <p role="alert">{resumeError}</p>}
           <LinkedAsset
             label="JD"
@@ -452,8 +452,7 @@ export function ApplicationDetailPanel({
           <div className="flex flex-wrap items-end gap-2">
             <label className="block text-xs font-medium">
               日期
-              <input
-                type="date"
+              <DateField
                 className={`${inputClassName} mt-1 w-40`}
                 value={nextStepDate}
                 onChange={(event) => setNextStepDate(event.target.value)}
@@ -461,7 +460,7 @@ export function ApplicationDetailPanel({
             </label>
             <label className="block text-xs font-medium">
               类型
-              <select
+              <SelectField
                 className={`${inputClassName} mt-1 w-28`}
                 value={nextStepType}
                 onChange={(event) => setNextStepType(event.target.value as NextStepType)}
@@ -471,12 +470,13 @@ export function ApplicationDetailPanel({
                     {NEXT_STEP_TYPE_LABELS[type]}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </label>
             <button
               type="button"
               className="jd-btn jd-btn--secondary px-2 py-1 text-xs"
               disabled={!nextStepDate}
+              data-submit
               onClick={() => void api.setNextStep(application, `${nextStepDate}T09:00:00.000Z`, nextStepType, false)}
             >
               设定
@@ -511,7 +511,7 @@ export function ApplicationDetailPanel({
                       onChange={(event) => commitCustomField(def, event.target.checked)}
                     />
                   ) : def.type === "select" ? (
-                    <select
+                    <SelectField
                       aria-label={def.label}
                       className={`${inputClassName} mt-1`}
                       value={typeof raw === "string" ? raw : ""}
@@ -523,7 +523,7 @@ export function ApplicationDetailPanel({
                           {option}
                         </option>
                       ))}
-                    </select>
+                    </SelectField>
                   ) : def.type === "multiselect" ? (
                     <span className="mt-1 flex flex-wrap gap-2">
                       {def.options.map((option) => {
@@ -598,7 +598,7 @@ export function ApplicationDetailPanel({
           <div className="rounded-[var(--radius)] border border-dashed border-hairline p-3">
             <h4 className="text-xs font-semibold">记录事件</h4>
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <select
+              <SelectField
                 aria-label="事件类型"
                 className={inputClassName}
                 value={eventType}
@@ -609,9 +609,8 @@ export function ApplicationDetailPanel({
                     {APPLICATION_EVENT_TYPE_LABELS[type]}
                   </option>
                 ))}
-              </select>
-              <input
-                type="date"
+              </SelectField>
+              <DateField
                 aria-label="事件日期"
                 className={inputClassName}
                 value={eventDate}
@@ -638,6 +637,7 @@ export function ApplicationDetailPanel({
               type="button"
               className="jd-btn jd-btn--secondary mt-2 px-2 py-1 text-xs"
               disabled={!eventTitle.trim()}
+              data-submit
               onClick={() => {
                 void api
                   .addEvent(application, {
@@ -648,6 +648,7 @@ export function ApplicationDetailPanel({
                   })
                   .then((done) => {
                     if (done) {
+                      setEventType("note");
                       setEventTitle("");
                       setEventNote("");
                       setEventDate("");
@@ -684,6 +685,23 @@ export function ApplicationDetailPanel({
           </button>
         </section>
       </div>
+      <footer className="desk-drawer-footer">
+        {summary.failure ? <p role="alert">{summary.failure}</p> :
+          <p role="status">{summary.saving ? "正在保存概要…" : summary.dirty ? "概要已修改，离开字段时自动保存"
+            : summary.saved ? "概要已保存" : "概要在离开字段时自动保存"}</p>}
+        {summary.dirty || summary.failure ? <button type="button" className="jd-btn jd-btn--primary"
+          onClick={() => void summary.save()} disabled={summary.saving}>
+          {summary.failure ? "重试" : "保存概要"}
+        </button> : <button type="button" className="jd-btn jd-btn--secondary" disabled={resumeBusy}
+          onClick={requestClose}>完成</button>}
+      </footer>
     </aside>
+    </div>
+    <ConfirmDialog open={confirmClose} title="放弃未保存的内容？"
+      body="尚未保存的输入将丢失，已经保存的投递信息不受影响。"
+      confirmLabel="放弃并关闭" cancelLabel="继续编辑" destructive
+      onCancel={() => setConfirmClose(false)}
+      onConfirm={() => { setConfirmClose(false); exit(); }} />
+    </>
   );
 }

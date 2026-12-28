@@ -1,10 +1,13 @@
 "use client";
 
+import { SelectField } from "../../../_components/fields/SelectField";
+import { SuggestionField } from "../../../_components/fields/SuggestionField";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { CollectionHeader, CollectionTabs } from "../../../_components/CollectionChrome";
 import { WorkIcon } from "../../../_components/WorkIcon";
+import { ObjectMark } from "../../../../_ui/Elements";
 import type { JD, JdFetchResult, SalaryRange } from "@jdlens/contract-client/generated";
 import {
   buildExperienceYearsRange,
@@ -339,37 +342,45 @@ export function JdNewClient({
   const reviewValid = review !== null && review.title.trim().length > 0;
 
   return (
-    <div className="jd-collection jd-workflow jd-jd-entry">
-      <Link href="/app/jds" className="jd-work-button jd-collection-back" onClick={event => { if (hasInput) { event.preventDefault(); setLeaveOpen(true); } }}><WorkIcon name="back" />返回 JD 库</Link>
-      <CollectionHeader title="新建 JD" />
-      <div className="jd-collection-toolbar"><CollectionTabs label="创建方式" options={CREATE_TABS} active={tab} panelId="jd-new-content" onChange={key => { setTab(key); setUrlError(null); }} /></div>
+    <div className="jd-collection jd-workflow jd-jd-entry jd-pathway">
+      <CollectionHeader title="新建 JD" back={
+        <Link href="/app/jds" className="jd-collection-back"
+          onClick={event => { if (hasInput) { event.preventDefault(); setLeaveOpen(true); } }}>
+          <WorkIcon name="back" />返回 JD 库
+        </Link>
+      } />
+      <div className="jd-entry-tabs">
+        <CollectionTabs label="创建方式" options={CREATE_TABS} active={tab} panelId="jd-new-content"
+          onChange={key => { setTab(key); setUrlError(null); }} />
+      </div>
       <div role="tabpanel" id="jd-new-content" aria-labelledby={`jd-new-content-${tab}`}>
       {tab === "paste" ? (
-        <section aria-label="粘贴正文" className="mt-6 space-y-4">
-          <div className="jd-jd-entry__actions"><button
-            type="button"
-            className="jd-btn jd-btn--primary"
-            disabled={!pasteValid || busy}
-            data-loading={busy || undefined}
-            onClick={() => void savePaste()}
-          >
-            保存 JD
-          </button></div>
-          <p className="text-sm text-ink-soft">
-            直接粘贴岗位正文即可保存，不需要 AI。保存后可在详情页随时发起结构化分析。
-          </p>
+        <section aria-label="粘贴正文" className="jd-entry-sheet">
+          <div className="jd-jd-entry__actions jd-entry-summary">
+            <ObjectMark icon="paper" tone="brand" />
+            <p>直接粘贴岗位正文即可保存，不需要 AI。保存后可在详情页随时发起结构化分析。</p>
+            <button
+              type="button"
+              className="jd-btn jd-btn--primary"
+              disabled={!pasteValid || busy}
+              data-loading={busy || undefined}
+              onClick={() => void savePaste()}
+            >
+              <WorkIcon name="check" />保存 JD
+            </button>
+          </div>
           <Field label="岗位正文" required>
             {(props) => (
               <textarea
                 {...props}
-                className={`${inputClassName} min-h-48`}
+                className={`${inputClassName} jd-entry-description`}
                 value={pasteText}
                 onChange={(event) => setPasteText(event.target.value)}
                 placeholder="粘贴完整的职位描述正文…"
               />
             )}
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="jd-entry-fields">
             <Field label="岗位标题">
               {(props) => (
                 <input
@@ -396,12 +407,15 @@ export function JdNewClient({
       ) : null}
 
       {tab === "url" ? (
-        <section aria-label="从 URL 抓取" className="mt-6 space-y-4">
+        <section aria-label="从 URL 抓取" className="jd-entry-sheet">
           {!review ? <>
-          <p className="text-sm text-ink-soft">
-            输入公开招聘页面地址（仅 http/https）。抓取成功后你会先确认标题、公司与正文，确认后才写入 JD
-            库；失败时可直接改为粘贴正文。
-          </p>
+          <div className="jd-entry-summary">
+            <ObjectMark icon="link" tone="info" />
+            <p>
+              输入公开招聘页面地址（仅 http/https）。抓取成功后你会先确认标题、公司与正文，确认后才写入 JD
+              库；失败时可直接改为粘贴正文。
+            </p>
+          </div>
           <Field label="招聘页面 URL" required>
             {(props) => (
               <input
@@ -426,7 +440,7 @@ export function JdNewClient({
               data-loading={fetching || undefined}
               onClick={() => void startFetch()}
             >
-              抓取
+              <WorkIcon name="download" />抓取
             </button>
             {fetching ? (
               <button
@@ -446,7 +460,7 @@ export function JdNewClient({
                 {urlError.title}（{urlError.code}）
               </span>
               <p className="mt-1 text-sm">{urlError.suggestion}</p>
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 jd-workflow-actions">
                 {urlError.retryable ? (
                   <button
                     type="button"
@@ -472,14 +486,14 @@ export function JdNewClient({
           ) : null}
 
           {review ? (
-            <div className="rounded-[var(--radius)] border border-hairline bg-surface p-4">
-              <h2 className="font-medium">确认抓取结果</h2>
+          <div className="jd-entry-review">
+            <h2 className="jd-workflow-section-title">确认抓取结果</h2>
               <div className="jd-jd-entry__actions mt-3">
                 <button type="button" className="jd-work-button" onClick={() => fetchedOriginalRef.current?.focus()}><WorkIcon name="eye" />查看原文</button>
                 <button type="button" className="jd-btn jd-btn--secondary" onClick={() => { returnToUrlRef.current = true; setReview(null); }}>返回修改 URL</button>
                 <button type="button" className="jd-btn jd-btn--primary" disabled={!reviewValid || busy} data-loading={busy || undefined} onClick={() => void confirmFetchCreate()}>确认并保存</button>
               </div>
-              <dl className="mt-2 space-y-1 text-xs text-ink-soft">
+              <dl className="jd-entry-facts">
                 <div className="flex gap-2">
                   <dt>最终地址</dt>
                   <dd className="break-all">{review.result.finalUrl}</dd>
@@ -502,15 +516,15 @@ export function JdNewClient({
                   ))}
                 </ul>
               ) : null}
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div className="jd-entry-fields">
                 <Field label="岗位标题" required description="可保留抓取候选或自行修改">
                   {(props) => (
-                    <input
+                    <SuggestionField
                       {...props}
                       className={inputClassName}
                       value={review.title}
                       onChange={(event) => setReview({ ...review, title: event.target.value })}
-                      list="jd-title-candidates"
+                      suggestions={review.result.titleCandidates}
                     />
                   )}
                 </Field>
@@ -525,11 +539,6 @@ export function JdNewClient({
                   )}
                 </Field>
               </div>
-              <datalist id="jd-title-candidates">
-                {review.result.titleCandidates.map((candidate) => (
-                  <option key={candidate} value={candidate} />
-                ))}
-              </datalist>
               <div ref={fetchedOriginalRef} role="region" aria-label="抓取的岗位正文全文" tabIndex={0} className="jd-jd-entry__original jd-user-original mt-4 max-h-64 overflow-y-auto whitespace-pre-wrap">{review.result.text}</div>
 
             </div>
@@ -538,20 +547,21 @@ export function JdNewClient({
       ) : null}
 
       {tab === "manual" ? (
-        <section aria-label="手工创建" className="mt-6 space-y-4">
-          <div className="jd-jd-entry__actions"><button
-            type="button"
-            className="jd-btn jd-btn--primary"
-            disabled={!manualValid || busy}
-            data-loading={busy || undefined}
-            onClick={() => void saveManual()}
-          >
-            保存 JD
-          </button></div>
-          <p className="text-sm text-ink-soft">
-            手动填写的字段会保留，后续 AI 分析不会覆盖它们。
-          </p>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <section aria-label="手工创建" className="jd-entry-sheet">
+          <div className="jd-jd-entry__actions jd-entry-summary">
+            <ObjectMark icon="edit" tone="brand" />
+            <p>手动填写的字段会保留，后续 AI 分析不会覆盖它们。</p>
+            <button
+              type="button"
+              className="jd-btn jd-btn--primary"
+              disabled={!manualValid || busy}
+              data-loading={busy || undefined}
+              onClick={() => void saveManual()}
+            >
+              <WorkIcon name="check" />保存 JD
+            </button>
+          </div>
+          <div className="jd-entry-fields">
             <Field label="岗位标题" required>
               {(props) => (
                 <input
@@ -577,13 +587,13 @@ export function JdNewClient({
             {(props) => (
               <textarea
                 {...props}
-                className={`${inputClassName} min-h-32`}
+                className={`${inputClassName} jd-entry-description jd-entry-description--short`}
                 value={manual.rawText}
                 onChange={(event) => setManual({ ...manual, rawText: event.target.value })}
               />
             )}
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="jd-entry-fields">
             <Field label="地点">
               {(props) => (
                 <input
@@ -625,9 +635,9 @@ export function JdNewClient({
               )}
             </Field>
           </div>
-          <fieldset className="rounded-[var(--radius)] border border-hairline p-4">
+          <fieldset className="jd-entry-group">
             <legend className="px-1 text-sm font-medium">薪资范围（可选）</legend>
-            <div className="grid gap-4 sm:grid-cols-4">
+            <div className="jd-entry-fields jd-entry-range">
               <Field label="最低">
                 {(props) => (
                   <input
@@ -654,7 +664,7 @@ export function JdNewClient({
               </Field>
               <Field label="币种">
                 {(props) => (
-                  <select
+                  <SelectField
                     {...props}
                     className={inputClassName}
                     value={manual.salaryCurrency}
@@ -665,12 +675,12 @@ export function JdNewClient({
                     <option value="HKD">HKD</option>
                     <option value="JPY">JPY</option>
                     <option value="EUR">EUR</option>
-                  </select>
+                  </SelectField>
                 )}
               </Field>
               <Field label="周期">
                 {(props) => (
-                  <select
+                  <SelectField
                     {...props}
                     className={inputClassName}
                     value={manual.salaryPeriod}
@@ -683,14 +693,14 @@ export function JdNewClient({
                     <option value="day">日</option>
                     <option value="hour">小时</option>
                     <option value="unknown">未知</option>
-                  </select>
+                  </SelectField>
                 )}
               </Field>
             </div>
           </fieldset>
-          <fieldset className="rounded-[var(--radius)] border border-hairline p-4">
+          <fieldset className="jd-entry-group">
             <legend className="px-1 text-sm font-medium">经验要求（可选，年）</legend>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="jd-entry-fields">
               <Field label="最低年限">
                 {(props) => (
                   <input
@@ -717,29 +727,31 @@ export function JdNewClient({
               </Field>
             </div>
           </fieldset>
-          {(
-            [
-              ["responsibilities", "岗位职责"],
-              ["requirements", "任职要求"],
-              ["preferredQualifications", "加分项"],
-              ["hardSkills", "硬技能"],
-              ["softSkills", "软技能"],
-              ["education", "教育要求"],
-              ["languageRequirements", "语言要求"],
-              ["keywords", "关键词"],
-            ] as const
-          ).map(([key, label]) => (
-            <Field key={key} label={`${label}（每行一条）`}>
-              {(props) => (
-                <textarea
-                  {...props}
-                  className={`${inputClassName} min-h-20`}
-                  value={manual[key]}
-                  onChange={(event) => setManual({ ...manual, [key]: event.target.value })}
-                />
-              )}
-            </Field>
-          ))}
+          <div className="jd-entry-fields">
+            {(
+              [
+                ["responsibilities", "岗位职责"],
+                ["requirements", "任职要求"],
+                ["preferredQualifications", "加分项"],
+                ["hardSkills", "硬技能"],
+                ["softSkills", "软技能"],
+                ["education", "教育要求"],
+                ["languageRequirements", "语言要求"],
+                ["keywords", "关键词"],
+              ] as const
+            ).map(([key, label]) => (
+              <Field key={key} label={`${label}（每行一条）`}>
+                {(props) => (
+                  <textarea
+                    {...props}
+                    className={`${inputClassName} jd-entry-lines`}
+                    value={manual[key]}
+                    onChange={(event) => setManual({ ...manual, [key]: event.target.value })}
+                  />
+                )}
+              </Field>
+            ))}
+          </div>
 
         </section>
       ) : null}

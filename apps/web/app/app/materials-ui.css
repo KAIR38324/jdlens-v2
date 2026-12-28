@@ -1,0 +1,407 @@
+/* Resume workflows. The paper, the export renderer and print metrics stay independent. */
+@media screen {
+  .jd-resume-entry {
+    --material-pad: clamp(14px, 2vw, 20px);
+    overflow-wrap: anywhere;
+  }
+  .jd-resume-entry :is(.jd-resume-entry__navigation, .jd-import-review__toolbar, .jd-assembly__action) {
+    gap: 8px;
+    padding: 8px;
+    border: 0;
+    border-radius: var(--desk-r-group);
+    background: var(--desk-well);
+    box-shadow: none;
+  }
+  .jd-resume-entry :is(.jd-import-review__toolbar, .jd-assembly__action) {
+    margin-block: 8px 14px;
+  }
+  .jd-resume-entry :is(.jd-import-review__toolbar, .jd-assembly__action) > :first-child {
+    padding-inline: 6px;
+    color: var(--desk-body);
+    font-size: 13px;
+  }
+  .jd-resume-entry :is(.jd-resume-entry__navigation, .jd-import-review__toolbar) .jd-btn--secondary {
+    background: var(--surface);
+  }
+  .jd-resume-entry .jd-resume-entry__navigation > span {
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .jd-resume-entry__navigation strong { display: none; }
+  .jd-material-lead {
+    color: var(--ink-soft);
+    font: 500 13px/1.65 var(--desk-font);
+  }
+
+  /* Each step stays mounted so SelectionMark can reverse from its visible position. */
+  .jd-material-steps ol {
+    display: grid;
+    grid-template-columns: 1.5fr repeat(3, 1.14fr) repeat(3, .86fr);
+    gap: 3px;
+    padding: 5px;
+    border-radius: var(--desk-r-group);
+    background: var(--desk-soft);
+  }
+  .jd-material-steps button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: var(--desk-hit);
+    gap: 6px;
+    position: relative;
+    isolation: isolate;
+    background: transparent;
+    color: var(--ink-soft);
+    border-radius: var(--desk-r-control);
+    cursor: pointer;
+    font: 550 13px/1.5 var(--desk-font);
+  }
+  .jd-material-steps button:hover { background: var(--desk-hover); }
+  .jd-resume-entry .jd-material-steps [aria-current="step"] {
+    background: transparent;
+    color: var(--accent-ink);
+    font-weight: 700;
+    animation: none;
+  }
+  .jd-material-steps button > .jd-selection-mark { background: var(--desk-selected); }
+  .jd-material-steps [aria-current="step"] > .jd-selection-mark { visibility: visible; }
+  .jd-material-step-index {
+    display: inline-grid;
+    place-items: center;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: var(--surface);
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    transition: background-color var(--desk-hover-time) var(--desk-ease);
+  }
+  .jd-material-steps [aria-current="step"] .jd-material-step-index {
+    color: var(--surface);
+    background: var(--accent);
+  }
+
+  .jd-material-panel, .jd-material-empty, .jd-resume-entry .jd-wizard-preview {
+    min-width: 0;
+    border-radius: var(--desk-r-panel);
+    background: var(--desk-soft);
+  }
+  .jd-material-panel, .jd-material-empty { padding: var(--material-pad); }
+  .jd-material-empty { color: var(--ink-soft); font-size: 14px; }
+  .jd-material-panel .jd-material-panel,
+  .jd-material-panel .jd-input, .jd-material-panel .jd-btn--secondary,
+  .jd-resume-entry .jd-wizard-preview__choices .jd-input { background-color: var(--surface); }
+  .jd-material-panel .jd-material-panel .jd-input { background-color: var(--desk-soft); }
+  .jd-material-panel .jd-input:enabled:hover,
+  .jd-resume-entry .jd-wizard-preview__choices .jd-input:enabled:hover { background-color: var(--desk-well); }
+  .jd-material-panel .jd-btn--secondary:enabled:hover { background: var(--desk-hover); }
+  .jd-material-panel input:is([type="checkbox"], [type="radio"]) {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .jd-material-panel .jd-field { flex: 1 1 auto; }
+  .jd-material-panel :is(summary, label:has(input[type="checkbox"])) { cursor: pointer; }
+  .jd-material-panel summary { color: var(--desk-body); }
+  .jd-material-title, .jd-material-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    font: 650 16px/1.5 var(--desk-title);
+  }
+  .jd-material-heading { justify-content: space-between; flex-wrap: wrap; }
+  .jd-material-heading .jd-btn { padding-inline: 12px; }
+  .jd-material-heading .jd-btn[disabled] { color: var(--ink-soft); }
+  .jd-material-inputs, .jd-material-source {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .jd-material-inputs > .jd-field:nth-child(3):last-child { grid-column: 1 / -1; }
+  .jd-material-inputs .jd-field { display: flex; flex-direction: column; }
+  .jd-material-inputs .jd-field > .jd-input { order: 1; margin-block: 0; }
+  .jd-material-inputs .jd-field > p { order: 2; margin-block: 4px 0; font-size: 12px; }
+  .jd-material-option, .jd-material-template {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    transition: background-color var(--desk-hover-time) var(--desk-ease);
+  }
+  .jd-material-template {
+    background-color: var(--surface);
+    padding: 12px;
+    border-radius: var(--desk-r-group);
+  }
+  .jd-material-template:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+  :is(.jd-material-template, .jd-material-option):hover { background-color: var(--desk-hover); }
+  :is(.jd-material-template, .jd-material-option):has(input:checked) { background-color: var(--desk-apricot); }
+  .jd-resume-entry .jd-wizard-preview__choices { border: 0; padding-block: 8px 14px; }
+  .jd-resume-entry .jd-wizard-preview__choices select { max-width: 100%; min-height: var(--desk-hit); }
+  .jd-resume-entry .jd-wizard-preview__paper { background: var(--desk-well); }
+  .jd-resume-entry .jd-wizard-preview__toggle { background: var(--surface); }
+  .jd-resume-entry .jd-wizard-preview__toggle:hover { background: var(--desk-hover); }
+
+  /* The file picker, format and privacy notes form one solid drop target. */
+  .jd-material-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: clamp(16px, 4cqi, 40px);
+    margin-top: 16px;
+    background: var(--desk-soft);
+    border-radius: var(--desk-r-panel);
+    text-align: center;
+    transition: background-color var(--desk-control-time) var(--desk-ease);
+  }
+  .jd-material-drop[data-dragover] { background: var(--desk-apricot); }
+  .jd-material-drop .jd-illustration {
+    width: clamp(120px, 16cqi, 170px);
+    transition: transform var(--desk-control-time) var(--desk-release);
+  }
+  .jd-material-drop[data-dragover] .jd-illustration { transform: translateY(-4px); }
+  .jd-material-drop h2 { font: 700 20px/1.35 var(--desk-title); }
+  .jd-material-formats { max-width: 490px; color: var(--ink-soft); line-height: 1.65; }
+  .jd-material-drop .jd-btn { min-width: 136px; margin-block: 4px 10px; }
+  .jd-material-drop input:focus-visible + .jd-btn { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .jd-material-privacy {
+    display: flex;
+    gap: 10px;
+    max-width: 680px;
+    padding: 14px 16px;
+    text-align: start;
+    font: 400 13px/1.7 var(--desk-font);
+    color: var(--ink-soft);
+    background: var(--surface);
+    border-radius: var(--desk-r-group);
+  }
+  .jd-material-privacy .jd-work-icon { flex: none; color: var(--desk-ai-ink); }
+  .jd-resume-entry .jd-import-phases { border: 0; background: var(--desk-well); border-radius: var(--desk-r-group); }
+  .jd-resume-entry .jd-import-phases > li { border-radius: var(--desk-r-control); }
+  .jd-resume-entry .jd-import-phases [aria-current] { background: var(--desk-apricot); }
+  .jd-import-review__columns > .jd-material-panel { top: 82px; }
+
+  /* Assembly keeps source, selected facts and optional writing assistance distinct. */
+  .jd-assembly .jd-assembly__fields { display: grid; gap: 16px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  .jd-material-source > p { grid-column: 1 / -1; }
+  .jd-material-source [role="alert"] { color: var(--danger); }
+  .jd-material-source > label { min-width: 0; }
+  .jd-material-source > label > span { color: var(--desk-body); font-weight: 600; }
+  .jd-material-check {
+    padding: 14px;
+    background: var(--surface);
+    border-radius: var(--desk-r-group);
+    transition: background-color var(--desk-control-time) var(--desk-ease);
+  }
+  .jd-material-check:has(input:checked) { background: var(--desk-blush); }
+  .jd-material-check:has(input:checked) strong { color: var(--accent-ink); }
+  .jd-material-check > details { padding-inline-start: 30px; }
+  .jd-material-check > label > input[type="checkbox"] { margin-block-start: 2px; }
+  .jd-material-ai { background: var(--desk-mint); }
+  .jd-material-ai > summary { color: var(--desk-ai-ink); }
+  .jd-material-saved { background: var(--desk-leaf); }
+  .jd-material-saved a, .jd-assembly__fields > .jd-material-panel > div > a {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    min-height: var(--desk-hit);
+    border-radius: var(--desk-r-control);
+    padding: 6px 12px;
+    text-decoration: none;
+  }
+  .jd-material-saved a:hover, .jd-assembly__fields > .jd-material-panel > div > a:hover { background: var(--desk-hover); }
+  .jd-assembly__fields > fieldset > legend {
+    padding: 4px 12px;
+    background: var(--desk-well);
+    border-radius: var(--desk-r-control);
+  }
+  .jd-assembly__fields > details { padding-block: 10px; }
+  .jd-assembly__fields > details > summary {
+    display: flex;
+    gap: 10px;
+    min-height: var(--desk-hit);
+    align-items: center;
+    font: 650 15px/1.5 var(--desk-font);
+    list-style: none;
+  }
+  .jd-assembly__fields > details > summary::-webkit-details-marker { display: none; }
+  .jd-assembly__fields > details > summary::after {
+    content: "";
+    display: block;
+    width: 8px;
+    height: 8px;
+    margin-inline: auto 6px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    transition: transform var(--desk-control-time) var(--desk-ease);
+  }
+  .jd-assembly__fields > details[open] > summary::after { transform: rotate(225deg); }
+}
+
+/* Compact steps keep their accessible labels and display the active name below. */
+@container jd-collection (max-width: 760px) {
+  .jd-material-steps ol { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; padding: 4px; }
+  .jd-material-step-label { display: none; }
+  .jd-material-step-index { background: transparent; font-size: 14px; }
+  .jd-material-steps [aria-current="step"] .jd-material-step-index {
+    background: transparent;
+    color: var(--accent-ink);
+  }
+  .jd-resume-entry__navigation strong { display: block; color: var(--ink); font-size: 13px; }
+  .jd-resume-entry__navigation .jd-btn { padding-inline: 10px; }
+}
+@container jd-collection (max-width: 560px) {
+  .jd-material-inputs, .jd-material-source { grid-template-columns: minmax(0, 1fr); }
+  .jd-material-privacy { padding: 12px; gap: 8px; font-size: 12px; }
+  .jd-material-heading .jd-btn { padding-inline: 10px; }
+  .jd-material-check > details { padding-inline-start: 0; }
+  .jd-resume-entry .jd-resume-entry__navigation[data-finish] {
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+  .jd-resume-entry__navigation[data-finish] button:last-child { grid-column: 1 / -1; }
+  .jd-assembly .jd-assembly__action { align-items: stretch; }
+  .jd-assembly .jd-assembly__action > button { flex-grow: 1; }
+}
+@container jd-collection (max-width: 365px) {
+  .jd-resume-entry__navigation .jd-btn .jd-work-icon { display: none; }
+  .jd-resume-entry .jd-resume-entry__navigation { gap: 4px; }
+  .jd-material-heading .jd-btn { padding-inline: 8px; }
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .jd-material-panel :is(summary, label:has(input[type="checkbox"])) { min-height: var(--desk-hit); align-content: center; }
+  .jd-resume-entry .jd-wizard-preview__toggle { min-height: var(--desk-hit); }
+}
+
+/* Editor chrome only. Keep all dimensions used for editor splitters, zoom,
+   pagination, proofing, export and document text untouched. */
+@media screen {
+  .jd-workspace .rs2-shell {
+    --work-canvas: var(--desk-well);
+    --work-button-radius: var(--desk-r-control);
+  }
+  .jd-workspace .rs2-shell :is(.rs2-toolbar, .rs2-asset-identity, .rs2-editor-heading, .rs2-preview-toolbar,
+    .rs2-preview-footer, .rs2-outline__header, .rs2-entry-focus, .rs2-toolbar__tools, .rs2-style-inspector) {
+    border-color: transparent;
+  }
+  .jd-workspace .rs2-shell :is(.rs2-editor-column, .rs2-outline-layer, .rs2-style-inspector) {
+    background: var(--desk-canvas);
+  }
+  .jd-workspace .rs2-shell :is(.rs2-editor-card:not([data-entry-focus-panel]), .rs2-restore-strip) {
+    border-radius: var(--desk-r-panel);
+    background: var(--surface);
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .jd-workspace .rs2-shell .rs2-editor-card__body { border-color: transparent; }
+  .jd-workspace .rs2-shell .rs2-editor-card--issue > .rs2-editor-card__header {
+    background: var(--desk-rose);
+    border-radius: var(--desk-r-group);
+  }
+  .jd-workspace .rs2-shell .rs2-entry:not([data-entry-dragging]) {
+    border-color: transparent;
+    background: var(--desk-soft);
+    border-radius: var(--desk-r-group);
+  }
+  .jd-workspace .rs2-shell .rs2-entry .jd-input { background-color: var(--surface); }
+  .jd-workspace .rs2-shell .rs2-entry .jd-input:enabled:hover { background-color: var(--desk-well); }
+  .jd-workspace .rs2-shell .rs2-entry-focus-link { color: var(--accent-ink); border-radius: var(--desk-r-tag); }
+  .jd-workspace .rs2-shell .rs2-entry-focus-link:hover { background: var(--desk-apricot); }
+  .jd-workspace .rs2-shell :is(.rs2-toolbar__views, .rs2-design-tabs) {
+    border-color: transparent;
+    background: var(--desk-well);
+    border-radius: var(--desk-r-group);
+  }
+  .jd-workspace .rs2-shell .rs2-toolbar__views .jd-selection-mark,
+  .jd-workspace .rs2-shell .rs2-design-tabs .jd-selection-mark {
+    border-color: transparent;
+    background: var(--desk-selected);
+    box-shadow: none;
+    border-radius: var(--desk-r-control);
+  }
+  .jd-workspace .rs2-shell .rs2-toolbar__views .jd-work-button[aria-pressed="true"],
+  .jd-workspace .rs2-shell .rs2-style-inspector .rs2-design-tabs button[aria-pressed="true"] {
+    color: var(--accent-ink);
+    border-color: transparent;
+  }
+  .jd-workspace .rs2-shell .rs2-toolbar__issue-count {
+    border-color: transparent;
+    border-radius: var(--desk-r-tag);
+    background: var(--desk-rose);
+  }
+  .jd-workspace .rs2-shell .rs2-preview-template-info summary,
+  .jd-workspace .rs2-shell .rs2-preview-controls > button,
+  .jd-workspace .rs2-shell .rs2-preview-footer > div > button {
+    border-color: transparent;
+    background: var(--desk-soft);
+    border-radius: var(--desk-r-tag);
+  }
+  .jd-workspace .rs2-shell .rs2-preview-controls > button:enabled:hover,
+  .jd-workspace .rs2-shell .rs2-preview-footer > div > button:enabled:hover { background: var(--desk-hover); }
+  .jd-workspace .rs2-shell .rs2-preview-controls > button[aria-pressed="true"] {
+    background: var(--desk-apricot);
+    color: var(--accent-ink);
+  }
+  .jd-workspace .rs2-shell .rs2-style-inspector > :is(header, footer),
+  .jd-workspace .rs2-shell .rs2-style-inspector :is(select, .rs2-design-tabs button) {
+    border-color: transparent;
+  }
+  .jd-workspace .rs2-style-inspector > header { align-items: center; }
+  .jd-workspace .rs2-style-inspector > header > button {
+    min-inline-size: var(--desk-hit); min-block-size: var(--desk-hit); flex: none;
+    display: grid; place-items: center; border: 0; border-radius: var(--desk-r-control); background: var(--desk-soft);
+  }
+  .jd-workspace .rs2-style-inspector > header > button:hover { background: var(--desk-hover); }
+  .jd-workspace .rs2-style-inspector > footer .rs2-paper-comparison > div {
+    background: var(--desk-soft); border-color: transparent; border-radius: var(--desk-r-control);
+  }
+  .jd-workspace .rs2-style-inspector > footer .rs2-paper-comparison [data-candidate] { background: var(--desk-apricot); }
+  .jd-workspace .rs2-style-inspector :is(.rs2-design-label--candidate, .rs2-page-delta) { color: var(--accent-ink); }
+  .jd-workspace .rs2-shell .rs2-style-inspector .rs2-template-card {
+    border-radius: var(--desk-r-group);
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .jd-workspace .rs2-shell .rs2-template-card[aria-pressed="true"] {
+    background: var(--desk-selected);
+    color: var(--accent-ink);
+  }
+  .jd-workspace .resume-preview-shell .resume-preview-header {
+    border-color: transparent;
+    background: var(--surface);
+  }
+  .jd-workspace .resume-preview-shell .resume-preview-heading h1 { font-family: var(--desk-title); }
+  .jd-workspace .resume-preview-header :is(.resume-preview-settings select, .resume-preview-observation button,
+      .resume-preview-page-button) {
+    background: var(--desk-soft);
+    color: var(--desk-body);
+    border-color: transparent;
+    border-radius: var(--desk-r-tag);
+  }
+  .jd-workspace .resume-preview-header :is(.resume-preview-settings select, .resume-preview-observation button,
+      .resume-preview-page-button):enabled:hover {
+    background: var(--desk-hover);
+  }
+  .jd-workspace .resume-preview-header .resume-preview-observation button[aria-pressed="true"] {
+    background: var(--desk-selected);
+    color: var(--accent-ink);
+    font-weight: 650;
+  }
+  .jd-workspace .resume-preview-header .resume-preview-template-details {
+    background: var(--desk-soft);
+    border-color: transparent;
+    border-radius: var(--desk-r-tag);
+  }
+}
+@media (forced-colors: active) {
+  .jd-material-steps [aria-current="step"], .jd-material-template:has(input:checked),
+  .jd-material-panel summary:focus-visible { outline: 2px solid Highlight; }
+}

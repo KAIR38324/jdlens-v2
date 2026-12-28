@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useToast } from "../../_components/Toast";
+import { ObjectMark } from "../../../_ui/Elements";
 import { Field, inputClassName } from "../../_components/Field";
 import {
   API_BASE_OVERRIDE_STORAGE_KEY,
@@ -124,8 +125,8 @@ export function ApiServiceSection() {
 
   return (
     <section aria-label="API 服务" className="jd-entry-panel">
-      <h2>API 服务</h2>
-      <dl className="mt-3 space-y-1 text-sm">
+      <h2><ObjectMark icon="device" tone="info" />API 服务</h2>
+      <dl className="desk-endpoint">
         <div>
           <dt className="inline text-ink-soft">当前地址：</dt>
           <dd className="inline break-all">{effectiveDisplay}</dd>

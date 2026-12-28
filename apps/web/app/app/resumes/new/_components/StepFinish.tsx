@@ -31,7 +31,7 @@ export function StepFinish({
     <div className="space-y-6">
       <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
         <div className="min-w-0 space-y-6">
-          <section aria-label="完成度与摘要" className="rounded-[var(--radius)] border border-hairline bg-surface p-4">
+          <section aria-label="完成度与摘要" className="jd-material-panel">
             <h3 className="text-base font-semibold">创建前检查</h3>
             <dl className="mt-3 grid gap-2 text-sm md:grid-cols-2">
               <div>

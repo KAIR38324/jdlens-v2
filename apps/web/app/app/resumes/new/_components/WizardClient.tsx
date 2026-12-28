@@ -34,6 +34,9 @@ import {
 import { encodeWizardFormState, validateWizardDraftStrict } from "../_lib/wizard-form-state";
 import { AiAssistPanel } from "./AiAssistPanel";
 import { WorkIcon } from "../../../_components/WorkIcon";
+import { CollectionHeader } from "../../../_components/CollectionChrome";
+import { SelectionMark } from "../../../_components/SelectionMark";
+import { StatusTag } from "../../../../_ui/Elements";
 import { StepBasics } from "./StepBasics";
 import { StepEducation, StepProjects, StepSkills, StepWork } from "./StepSections";
 import { StepExtra } from "./StepExtra";
@@ -128,7 +131,9 @@ export function WizardClient() {
     lastPersistedStampRef.current = null;
     conflictedRef.current = false;
     setConflicted(false);
-    setDraft(createWizardDraft(now, { templateId: DEFAULT_TEMPLATE_ID }));
+    const next = createWizardDraft(now, { templateId: DEFAULT_TEMPLATE_ID });
+    latestDraftRef.current = next;
+    setDraft(next);
     setPhase("editing");
   }, []);
 
@@ -242,18 +247,16 @@ export function WizardClient() {
       // user explicitly reloads the latest draft (F-R2-B04). Also frozen
       // while the creation transaction is in flight (F-R4-B02).
       if (conflictedRef.current || creatingRef.current) return;
-      setDraft((prev) => {
-        if (!prev) return prev;
-        const next = { ...fn(prev), updatedAt: new Date().toISOString() };
-        // Persist synchronously in the event turn (not in a deferred effect):
-        // a hard reload right after input must already find the write
-        // queued, otherwise the last change is lost (B-01).
-        latestDraftRef.current = next;
-        dirtyRef.current = true;
-        queueMicrotask(() => void flushDraft());
-        return next;
-      });
+      const previous = latestDraftRef.current;
+      if (!previous) return;
+      const next = { ...fn(previous), updatedAt: new Date().toISOString() };
+      latestDraftRef.current = next;
+      dirtyRef.current = true;
+      // Start the same CAS write in the input event, before React renders
+      // the preview. An updater may be deferred, interrupted or replayed.
+      void flushDraft();
       setSaveState("saving");
+      setDraft(next);
     },
     [flushDraft],
   );
@@ -435,6 +438,7 @@ export function WizardClient() {
                 lastPersistedStampRef.current = latest.rowUpdatedAt;
                 conflictedRef.current = false;
                 setConflicted(false);
+                latestDraftRef.current = latest.draft;
                 setDraft(latest.draft);
                 setPhase("editing");
               }}
@@ -490,14 +494,18 @@ export function WizardClient() {
 
   return (
     <div className="jd-collection jd-workflow jd-resume-entry">
-      <Link href="/app/resumes" className="jd-work-button jd-collection-back"><WorkIcon name="back" />返回简历资产库</Link>
-      <div className="jd-collection-header">
-        <h1>七步简历母版向导</h1>
-        <p className="text-xs text-ink-soft" role="status" aria-live="polite">
-          草稿{SAVE_STATE_LABEL[saveState]}
-          {saveState === "failed" ? "（内容仍在内存中，请勿关闭页面）" : ""}
+      <CollectionHeader
+        title="七步简历母版向导"
+        back={<Link href="/app/resumes" className="jd-collection-back"><WorkIcon name="back" />返回简历资产库</Link>}
+      >
+        <p role="status" aria-live="polite">
+          <StatusTag tone={saveState === "failed" ? "danger" : saveState === "saved" ? "success" : "quiet"}
+            icon={saveState === "failed" ? "warning" : saveState === "saved" ? "success" : "device"}>
+            草稿{SAVE_STATE_LABEL[saveState]}
+            {saveState === "failed" ? "（内容仍在内存中，请勿关闭页面）" : ""}
+          </StatusTag>
         </p>
-      </div>
+      </CollectionHeader>
 
       {conflicted ? (
         <div className="jd-alert mt-4" data-tone="danger" role="alert">
@@ -518,37 +526,36 @@ export function WizardClient() {
 
       <div inert={creating || conflicted || undefined}>
 
-      <nav aria-label="向导步骤" className="mt-6">
-        <ol className="flex flex-wrap gap-1">
+      <nav aria-label="向导步骤" className="jd-material-steps">
+        <ol>
           {WIZARD_STEPS.map((step, index) => (
             <li key={step.id}>
               <button
                 type="button"
                 aria-current={index === stepIndex ? "step" : undefined}
-                className={`rounded-[var(--radius-sm)] border px-2.5 py-1.5 text-xs ${
-                  index === stepIndex
-                    ? "border-accent bg-surface font-semibold"
-                    : "border-hairline bg-surface text-ink-soft"
-                }`}
+                aria-label={`${index + 1}. ${STEP_LABELS[index]}`}
                 onClick={() => goToStep(index)}
               >
-                {index + 1}. {STEP_LABELS[index]}
+                <SelectionMark active={index === stepIndex} />
+                <span className="jd-material-step-index">{index + 1}</span>
+                <span className="jd-material-step-label">{STEP_LABELS[index]}</span>
               </button>
             </li>
           ))}
         </ol>
       </nav>
 
-      <div className="jd-resume-entry__navigation">
+      <div className="jd-resume-entry__navigation" data-finish={stepIndex === WIZARD_STEPS.length - 1 || undefined}>
         <button
           type="button"
           className="jd-btn jd-btn--secondary"
           disabled={creating || conflicted || stepIndex === 0}
           onClick={() => goToStep(stepIndex - 1)}
         >
-          上一步
+          <WorkIcon name="left" />上一步
         </button>
         <span className="text-xs text-ink-soft">
+          <strong>{STEP_LABELS[stepIndex]}</strong>
           第 {stepIndex + 1} / {WIZARD_STEPS.length} 步
         </span>
         {stepIndex === WIZARD_STEPS.length - 1 ? (
@@ -556,7 +563,7 @@ export function WizardClient() {
             {creating ? "正在创建…" : "创建母版并进入编辑器"}
           </button>
         ) : (
-          <button type="button" className="jd-btn jd-btn--primary" disabled={creating || conflicted} onClick={() => goToStep(stepIndex + 1)}>下一步</button>
+          <button type="button" className="jd-btn jd-btn--primary" disabled={creating || conflicted} onClick={() => goToStep(stepIndex + 1)}>下一步<WorkIcon name="right" /></button>
         )}
       </div>
 

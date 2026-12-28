@@ -145,9 +145,10 @@ function SkillChips({ entry }: { entry: RenderModel["sections"][number]["entries
     <p className="flex flex-wrap items-baseline gap-[0.4em]">
       <span className="text-[0.78em] font-semibold">{entry.title}</span>
       {entry.subtitle ? <span className="text-[0.7em] text-[#5d6570]">{entry.subtitle}</span> : null}
-      {terms.map((term) => (
+      {/* A skill may occur both as a keyword and as a bullet. */}
+      {terms.map((term, index) => (
         <span
-          key={term}
+          key={`${index}:${term}`}
           className="rounded-[0.7em] px-[0.6em] py-[0.1em] text-[0.68em]"
           style={{ backgroundColor: "#efeaf7", color: PURPLE }}
         >

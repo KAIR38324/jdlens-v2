@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { JD, JdFieldEvidence } from "@jdlens/contract-client/generated";
 import { diffJdAnalysis, type JdFieldDiff } from "@jdlens/domain";
 import { Dialog } from "../../../_components/Dialog";
+import { StatusTag } from "../../../../_ui/Elements";
 
 export const JD_FIELD_LABEL: Record<string, string> = {
   title: "岗位标题",
@@ -88,6 +89,7 @@ export function JdAnalysisReview({
   return (
     <Dialog
       open
+      wide
       title="分析结果差异审核"
       onClose={onDiscard}
       scrollBodyLabel="岗位差异字段"
@@ -119,7 +121,7 @@ export function JdAnalysisReview({
       <p className="text-ink-soft">
         分析结果尚未写入 JD。逐字段选择采纳；标记为「我的修改」的字段默认保留且不会被覆盖。
       </p>
-      <label className="mt-3 flex items-center gap-2 text-xs text-ink-soft">
+      <label className="jd-diff-toggle mt-3">
         <input
           type="checkbox"
           checked={showUnchanged}
@@ -127,7 +129,7 @@ export function JdAnalysisReview({
         />
         显示未变化的字段
       </label>
-      <ul className="mt-3 space-y-3 pr-1">
+      <ul className="jd-diff-list">
         {visible.map((diff) => (
           <DiffRow key={diff.fieldPath} diff={diff} adopted={adopted.has(diff.fieldPath)} onToggle={onToggle} />
         ))}
@@ -147,16 +149,16 @@ function DiffRow({
 }) {
   const adoptable = !diff.protectedUserEdit && !diff.candidateUnavailable;
   return (
-    <li className="rounded-[var(--radius)] border border-hairline p-3">
-      <div className="flex items-center justify-between gap-2">
+    <li className="jd-diff-row" data-adopted={adopted || undefined}>
+      <div className="jd-workflow-panel-heading">
         <span className="text-sm font-medium">{JD_FIELD_LABEL[diff.field] ?? diff.field}</span>
-        <span className="flex items-center gap-2">
-          <span className="jd-m1-badge">{SOURCE_LABEL[diff.currentSource]}</span>
-          {!diff.changed ? <span className="jd-m1-badge">无变化</span> : null}
-          {diff.candidateUnavailable ? <span className="jd-m1-badge">候选不可用</span> : null}
+        <span className="jd-workflow-actions">
+          <StatusTag tone={diff.currentSource === "user" ? "brand" : "info"}>{SOURCE_LABEL[diff.currentSource]}</StatusTag>
+          {!diff.changed ? <StatusTag>无变化</StatusTag> : null}
+          {diff.candidateUnavailable ? <StatusTag tone="warning">候选不可用</StatusTag> : null}
         </span>
       </div>
-      <dl className="mt-2 grid gap-2 text-xs sm:grid-cols-2">
+      <dl>
         <div>
           <dt className="text-ink-soft">当前值</dt>
           <dd className="mt-0.5 whitespace-pre-wrap">{formatJdValue(diff.currentValue)}</dd>
@@ -176,7 +178,7 @@ function DiffRow({
         ) : diff.candidateUnavailable ? (
           <span className="text-ink-soft">AI 未识别该字段，保持当前值。</span>
         ) : (
-          <label className="flex items-center gap-2">
+          <label className="jd-diff-toggle">
             <input
               type="checkbox"
               checked={adopted}

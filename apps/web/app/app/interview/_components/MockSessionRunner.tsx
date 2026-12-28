@@ -29,6 +29,7 @@ import {
   recommendedQuestionsToBank,
 } from "@jdlens/domain";
 import { setActiveAiConfigId } from "../../_lib/runtime";
+import { StatusTag } from "../../../_ui/Elements";
 import { useToast } from "../../_components/Toast";
 import {
   buildResumeFacts,
@@ -613,9 +614,7 @@ function ReportView({
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="font-display text-lg font-semibold">面试报告</h3>
         {report.partial ? (
-          <span className="jd-m1-badge" data-tone="warning">
-            部分报告
-          </span>
+          <StatusTag tone="warning" data-tone="warning">部分报告</StatusTag>
         ) : null}
         <span className="text-xs text-ink-soft">
           评分仅为表现参考，不构成录用概率预测

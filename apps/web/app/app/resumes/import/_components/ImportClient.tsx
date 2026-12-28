@@ -36,6 +36,8 @@ import {
 import { DEFAULT_TEMPLATE_ID } from "../../../_lib/templates";
 import { Dialog } from "../../../_components/Dialog";
 import { WorkIcon } from "../../../_components/WorkIcon";
+import { CollectionHeader } from "../../../_components/CollectionChrome";
+import { StatusTag } from "../../../../_ui/Elements";
 import { ConfirmDialog } from "../../../_components/ConfirmDialog";
 import { useToast } from "../../../_components/Toast";
 import { OfflineNotice } from "../../../_components/OfflineNotice";
@@ -908,9 +910,15 @@ export function ImportClient() {
   if (phase === "idle") {
     return (
       <div className="jd-collection jd-workflow jd-resume-entry">
-        <Link href="/app/resumes" className="jd-work-button jd-collection-back"><WorkIcon name="back" />返回简历资产库</Link>
-        <header className="jd-collection-header"><h1>导入简历</h1></header>
-        <p className="mt-2 text-sm text-ink-soft">
+        <CollectionHeader
+          title="导入简历"
+          back={<Link href="/app/resumes" className="jd-collection-back"><WorkIcon name="back" />返回简历资产库</Link>}
+        >
+          <Link href="/app/resumes/new" className="jd-btn jd-btn--secondary">
+            <WorkIcon name="edit" />改用七步向导手工创建
+          </Link>
+        </CollectionHeader>
+        <p className="jd-material-lead">
           上传已有简历文件，解析为文本后逐项校对，确认后生成唯一的简历母版。
         </p>
         {networkNotice}
@@ -923,14 +931,7 @@ export function ImportClient() {
             <p className="mt-1 text-sm text-ink-soft">{preflightError.nextStep}</p>
           </div>
         ) : null}
-        <div className="mt-6">
-          <FilePicker onFileAccepted={onFileAccepted} onPreflightError={setPreflightError} />
-        </div>
-        <p className="mt-6 text-sm">
-          <Link href="/app/resumes/new" className="text-accent-ink underline">
-            改用七步向导手工创建
-          </Link>
-        </p>
+        <FilePicker onFileAccepted={onFileAccepted} onPreflightError={setPreflightError} />
       </div>
     );
   }
@@ -942,13 +943,18 @@ export function ImportClient() {
 
   return (
     <div className="jd-collection jd-workflow jd-resume-entry">
-      <div className="jd-collection-header">
-        <div><h1>{stage === "reviewing" || stage === "committing" ? "校对简历" : "导入简历"}</h1><p className="jd-resume-entry__meta">{extras.fileName ?? "文件导入"}</p></div>
-        <p className="text-xs text-ink-soft" role="status" aria-live="polite">
-          进度{SAVE_STATE_LABEL[saveState]}
-          {saveState === "failed" ? "（内容仍在内存中，请勿关闭页面）" : ""}
+      <CollectionHeader
+        title={stage === "reviewing" || stage === "committing" ? "校对简历" : "导入简历"}
+        detail={extras.fileName ?? "文件导入"}
+      >
+        <p role="status" aria-live="polite">
+          <StatusTag tone={saveState === "failed" ? "danger" : saveState === "saved" ? "success" : "quiet"}
+            icon={saveState === "failed" ? "warning" : saveState === "saved" ? "success" : "device"}>
+            进度{SAVE_STATE_LABEL[saveState]}
+            {saveState === "failed" ? "（内容仍在内存中，请勿关闭页面）" : ""}
+          </StatusTag>
         </p>
-      </div>
+      </CollectionHeader>
 
       {networkNotice}
 
@@ -980,7 +986,7 @@ export function ImportClient() {
       <div className="jd-resume-entry__content">
         {stage === "selected" ? (
           <section aria-label="确认文件" className="max-w-2xl">
-            <div className="rounded-[var(--radius)] border border-hairline bg-surface p-4">
+            <div className="jd-material-panel">
               <p className="text-sm">
                 已选择：<strong>{extras.fileName}</strong>
                 {fileRef.current
@@ -1018,7 +1024,7 @@ export function ImportClient() {
 
         {stage === "uploading" || stage === "extracting" ? (
           <section aria-label="解析中" className="max-w-2xl" aria-busy="true">
-            <div className="rounded-[var(--radius)] border border-hairline bg-surface p-6">
+            <div className="jd-material-panel">
               <p className="text-sm font-medium">
                 {stage === "uploading" ? markdownSelected ? '正在本机读取 Markdown…' : "正在上传文件…" : "正在解析文本…"}
               </p>
@@ -1041,7 +1047,7 @@ export function ImportClient() {
 
         {stage === "structuring" ? (
           <section aria-label="AI 结构化" className="max-w-2xl">
-            <div className="rounded-[var(--radius)] border border-hairline bg-surface p-6">
+            <div className="jd-material-panel">
               {structureInterrupted ? (
                 <>
                   <p className="text-sm font-medium">AI 结构化被中断</p>

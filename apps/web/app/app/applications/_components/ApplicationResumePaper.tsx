@@ -115,11 +115,14 @@ function ApplicationResumePaperDialog({
         ref={viewportRef}
         role="region"
         aria-label="投递稿纸面"
+        aria-busy={!ready && !layout?.error}
         tabIndex={0}
         className="min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain rounded-md border border-hairline bg-paper"
       >
         <div ref={paperRootRef} className="mx-auto w-max p-2">
-          <ZoomedSheets model={model} scale={scale} measurementScale={1} onLayout={setLayout} className="shadow-sm" />
+          {/* Measure the actual viewport first. A provisional ten-percent
+              page would be laid out twice and could disappear under a tap. */}
+          {width > 0 && <ZoomedSheets model={model} scale={scale} measurementScale={1} onLayout={setLayout} className="shadow-sm" />}
         </div>
       </div>
     </Dialog>

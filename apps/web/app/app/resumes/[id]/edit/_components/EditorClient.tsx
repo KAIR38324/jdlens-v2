@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField } from "../../../../_components/fields/SelectField";
 import { PageSkeleton } from "../../../../_components/PageSkeleton";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -626,7 +627,7 @@ export function EditorClient() {
               语义必须可被独立断言（F06 不支持纸张禁用态）。aria-label 提供可访问名。 */}
           <span className="flex items-center gap-1 text-xs">
             模板
-            <select
+            <SelectField
               aria-label="模板"
               className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
               value={resolveTemplateId(draft.presentation.templateId)}
@@ -637,11 +638,11 @@ export function EditorClient() {
                   {t.name}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </span>
           <span className="flex items-center gap-1 text-xs">
             纸张
-            <select
+            <SelectField
               aria-label="纸张"
               className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1.5 py-1"
               value={draft.presentation.paper}
@@ -659,7 +660,7 @@ export function EditorClient() {
                   {template && !template.supportedPaper.includes(paper) ? "（当前模板不支持）" : ""}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </span>
           <Link
             href={previewPath}
@@ -706,7 +707,7 @@ export function EditorClient() {
               <p className="jd-eyebrow">实时预览（{template?.name ?? draft.presentation.templateId}）</p>
               <label className="flex items-center gap-1 text-[11px] text-ink-soft" title="密度只在模板安全范围内调整字号与页边距，不改动任何事实">
                 密度
-                <select
+                <SelectField
                   aria-label="预览密度"
                   className="rounded-[var(--radius-sm)] border border-hairline bg-surface px-1 py-0.5"
                   value={previewDensity}
@@ -716,7 +717,7 @@ export function EditorClient() {
                   <option value="relaxed">舒展</option>
                   <option value="standard">标准</option>
                   <option value="compact">紧凑</option>
-                </select>
+                </SelectField>
               </label>
             </div>
             <div

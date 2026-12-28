@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField } from "../../../../_components/fields/SelectField";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { WorkIcon } from "../../../../_components/WorkIcon";
 import { SelectionMark } from "../../../../_components/SelectionMark";
@@ -28,10 +29,10 @@ function NumericStyleSelect({ setting, label, value, onChange }: {
   if (value !== undefined && !options.includes(value)) options.push(value);
   options.sort((a, b) => a - b);
   return <label>{label}
-    <select aria-label={label} value={value ?? ""} onChange={event => onChange(setting, event.target.value === "" ? "" : Number(event.target.value))}>
+    <SelectField aria-label={label} value={value ?? ""} onChange={event => onChange(setting, event.target.value === "" ? "" : Number(event.target.value))}>
       <option value="">模板默认</option>
       {options.map(option => <option key={option} value={option}>{option}{unit === "%" ? unit : ` ${unit}`}</option>)}
-    </select>
+    </SelectField>
   </label>;
 }
 
@@ -162,15 +163,15 @@ export function StyleInspector({
           </button>
         </div>
       </div>
+      {initialTab === "templates" && <span className="rs2-template-count" aria-live="polite" aria-atomic="true">{filtered.length} / {TEMPLATES.length} 款</span>}
       <button type="button" aria-label="关闭样式快捷栏" title="关闭排版" onClick={onClose}><WorkIcon name="close" /></button>
     </header>
     <div id={bodyId} ref={bodyRef} className="rs2-style-inspector__body">
       {initialTab === "templates" ? <section aria-label="可试穿的模板" className="rs2-design-options">
-        <p className="rs2-template-count">{filtered.length} / {TEMPLATES.length} 款</p>
         <div className="rs2-template-filters">
-          <label>栏数<select aria-label="按栏数筛选模板" value={columnFilter} onChange={event => setColumnFilter(event.target.value)}><option value="">全部</option><option value="1">单栏</option><option value="2">双栏</option></select></label>
-          <label>用途<select aria-label="按用途筛选模板" value={scenarioFilter} onChange={event => setScenarioFilter(event.target.value)}><option value="">全部</option>{Object.entries(SCENARIO_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-          <label>ATS 风险<select aria-label="按 ATS 风险筛选模板" value={atsFilter} onChange={event => setAtsFilter(event.target.value)}><option value="">全部</option><option value="low">低风险</option><option value="medium">中等</option></select></label>
+          <label>栏数<SelectField aria-label="按栏数筛选模板" value={columnFilter} onChange={event => setColumnFilter(event.target.value)}><option value="">全部</option><option value="1">单栏</option><option value="2">双栏</option></SelectField></label>
+          <label>用途<SelectField aria-label="按用途筛选模板" value={scenarioFilter} onChange={event => setScenarioFilter(event.target.value)}><option value="">全部</option>{Object.entries(SCENARIO_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</SelectField></label>
+          <label>ATS 风险<SelectField aria-label="按 ATS 风险筛选模板" value={atsFilter} onChange={event => setAtsFilter(event.target.value)}><option value="">全部</option><option value="low">低风险</option><option value="medium">中等</option></SelectField></label>
         </div>
         {filtered.length === 0 ? <div className="rs2-template-empty"><p>没有符合条件的模板。</p><button type="button" onClick={() => { setColumnFilter(""); setScenarioFilter(""); setAtsFilter(""); }}>清除筛选</button></div> : null}
         <div className="rs2-template-grid">
@@ -184,11 +185,11 @@ export function StyleInspector({
         <div className="rs2-style-groups">
           <fieldset className="rs2-style-fields">
             <legend>纸张与适页</legend>
-            <label>纸张<select aria-label="纸张" value={value.paper} onChange={event => onChange({ ...value, paper: event.target.value as "A4" | "Letter" })}><option value="A4">A4</option><option value="Letter">Letter</option></select></label>
-            <label>密度<select aria-label="预览密度" value={appearance.density} onChange={event => change("density", event.target.value === "auto" ? "" : event.target.value)}>
+            <label>纸张<SelectField aria-label="纸张" value={value.paper} onChange={event => onChange({ ...value, paper: event.target.value as "A4" | "Letter" })}><option value="A4">A4</option><option value="Letter">Letter</option></SelectField></label>
+            <label>密度<SelectField aria-label="预览密度" value={appearance.density} onChange={event => change("density", event.target.value === "auto" ? "" : event.target.value)}>
               <option value="auto">{layout && observedPageCount ? `自动（当前${DENSITY_LABELS[layout.resolvedDensity]}）` : "自动"}</option>
               {Object.entries(DENSITY_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-            </select></label>
+            </SelectField></label>
             <NumericStyleSelect setting="margin" label="页边距" value={appearance.margin} onChange={change} />
           </fieldset>
           {sidebar && sidebarWidth !== undefined ? <fieldset className="rs2-style-fields">
@@ -198,10 +199,10 @@ export function StyleInspector({
                 ? `${sidebarWidth}% ${100 - sidebarWidth}%`
                 : `${100 - sidebarWidth}% ${sidebarWidth}%`,
             }}><span>主栏</span><span>侧栏</span></div>
-            <label>侧栏位置<select value={appearance.sidebarSide ?? ""} onChange={event => change("sidebarSide", event.target.value)}>
+            <label>侧栏位置<SelectField value={appearance.sidebarSide ?? ""} onChange={event => change("sidebarSide", event.target.value)}>
               <option value="">模板默认（{sidebar.side === "left" ? "左侧" : "右侧"}）</option>
               <option value="left">左侧</option><option value="right">右侧</option>
-            </select></label>
+            </SelectField></label>
             <NumericStyleSelect setting="sidebarWidth" label="侧栏宽度" value={appearance.sidebarWidth} onChange={change} />
           </fieldset> : null}
           {pageStarts.length ? <details className="rs2-page-starts">
@@ -221,15 +222,15 @@ export function StyleInspector({
           </details> : null}
           <fieldset className="rs2-style-fields">
             <legend>文字与间距</legend>
-            <label>字体<select aria-label="字体" value={appearance.fontFamily} onChange={event => change("fontFamily", event.target.value === "template" ? "" : event.target.value)}><option value="template">模板默认</option><option value="noto-sans-sc">思源黑体</option></select></label>
-            <label>日期写法<select value={appearance.dateFormat ?? ""} onChange={event => change("dateFormat", event.target.value)}>
+            <label>字体<SelectField aria-label="字体" value={appearance.fontFamily} onChange={event => change("fontFamily", event.target.value === "template" ? "" : event.target.value)}><option value="template">模板默认</option><option value="noto-sans-sc">思源黑体</option></SelectField></label>
+            <label>日期写法<SelectField value={appearance.dateFormat ?? ""} onChange={event => change("dateFormat", event.target.value)}>
               <option value="">模板默认</option>
               {PAPER_DATE_FORMATS.map(format => <option key={format.value} value={format.value}>{format.example}</option>)}
-            </select></label>
+            </SelectField></label>
             <NumericStyleSelect setting="fontSize" label="字号" value={appearance.fontSize} onChange={change} />
             <NumericStyleSelect setting="lineHeight" label="行距" value={appearance.lineHeight} onChange={change} />
             <NumericStyleSelect setting="sectionSpacing" label="模块间距" value={appearance.sectionSpacing} onChange={change} />
-            <label>主题色<select aria-label="主题色" value={appearance.accentColor ?? ""} onChange={event => change("accentColor", event.target.value)}><option value="">模板默认</option>{ACCENT_COLORS.map((color, index) => <option key={color} value={color}>{["墨黑", "靛蓝", "松绿", "棕褐", "深紫"][index]}</option>)}</select></label>
+            <label>主题色<SelectField aria-label="主题色" value={appearance.accentColor ?? ""} onChange={event => change("accentColor", event.target.value)}><option value="">模板默认</option>{ACCENT_COLORS.map((color, index) => <option key={color} value={color}>{["墨黑", "靛蓝", "松绿", "棕褐", "深紫"][index]}</option>)}</SelectField></label>
           </fieldset>
           <button type="button" className="rs2-style-reset" disabled={!STYLE_KEYS.some(key => Object.hasOwn(value.appearance, key))} onClick={() => {
             const next = { ...value.appearance };

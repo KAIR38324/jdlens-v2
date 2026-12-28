@@ -11,7 +11,10 @@ test.beforeEach(async ({ page }) => {
 // Neither the page lifecycle nor click/keyboard handling depends on its completion.
 async function slowSelection(page: Page) {
   await page.addStyleTag({
-    content: ":root { --jd-time-travel: 8000ms; } .jd-dialog-panel { --jd-time-control: 8000ms; }",
+    content: `
+      :root, .jd-workspace { --jd-time-travel: 8000ms; }
+      .jd-dialog-panel { --jd-time-control: 8000ms; --desk-modal: 8000ms; }
+    `,
   });
 }
 
@@ -124,9 +127,9 @@ test("wizard entry has direction, while typing leaves the active field mounted",
   const name = page.getByLabel("母版名称");
   await name.fill("动效验收");
   await page.getByRole("button", { name: "下一步", exact: true }).click();
-  await expect(body).toHaveCSS("--jd-offset-x", "10px");
+  await expect(body).toHaveCSS("--jd-offset-x", "30px");
   await page.getByRole("button", { name: "上一步", exact: true }).click();
-  await expect(body).toHaveCSS("--jd-offset-x", "-10px");
+  await expect(body).toHaveCSS("--jd-offset-x", "-30px");
   await expect(name).toHaveValue("动效验收");
   await name.focus();
   await body.evaluate(el => el.getAnimations().forEach(animation => animation.finish()));

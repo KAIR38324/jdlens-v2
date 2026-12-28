@@ -57,7 +57,7 @@ export function ResumeSaveConflictDialog({ conflict, draft, stored, unavailable,
             {expanded ? "收起差异" : "查看差异"}
           </button>
         </div>
-        {notice ? <p ref={noticeRef} role="alert" tabIndex={-1} className="mt-2 shrink-0 rounded-[var(--radius-sm)] border border-hairline bg-paper px-2 py-1 font-medium">{notice}</p> : null}
+        {notice ? <p ref={noticeRef} role="alert" tabIndex={-1} className="jd-alert mt-2 shrink-0 font-medium" data-tone="warning">{notice}</p> : null}
         <div id={comparisonId} hidden={!expanded} className={expanded ? "mt-3 flex min-h-[16rem] flex-1 flex-col" : undefined}>
           {expanded ? (
             <>

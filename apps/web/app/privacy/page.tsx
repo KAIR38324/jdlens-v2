@@ -67,12 +67,12 @@ const matrix = [
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="jd-reference min-h-screen text-ink">
       <ReferenceHeader otherHref="/docs" otherLabel="文档" />
 
-      <main id="main" className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
+      <main id="main" className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-9">
         <p className="jd-eyebrow">隐私</p>
-        <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight">
+        <h1 className="jd-reference-title">
           数据存储与发送矩阵
         </h1>
         <p className="mt-4 max-w-2xl leading-relaxed text-ink-soft">
@@ -82,13 +82,13 @@ export default function PrivacyPage() {
         </p>
 
         <p className="mt-8 text-sm text-ink-soft">表格可横向滚动，查看完整的存储、发送和删除说明。</p>
-        <div role="region" aria-label="数据存储与发送矩阵，可横向滚动" tabIndex={0} className="mt-3 max-w-full overflow-x-auto rounded-md border border-hairline">
+        <div role="region" aria-label="数据存储与发送矩阵，可横向滚动" tabIndex={0} className="desk-matrix">
           <table className="w-full min-w-3xl border-collapse bg-surface text-sm">
             <caption className="sr-only">
               各类数据的存储位置、发送时机、第三方接收者、备份策略与删除方式
             </caption>
             <thead>
-              <tr className="border-b border-hairline text-left">
+              <tr className="text-left">
                 <th scope="col" className="px-4 py-3 font-medium">
                   数据类别
                 </th>
@@ -109,7 +109,7 @@ export default function PrivacyPage() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-hairline">
+            <tbody>
               {matrix.map((row) => (
                 <tr key={row.data} className="align-top">
                   <th scope="row" className="px-4 py-3 font-medium">
@@ -126,7 +126,7 @@ export default function PrivacyPage() {
           </table>
         </div>
 
-        <section aria-labelledby="privacy-principles" className="mt-12">
+        <section aria-labelledby="privacy-principles" className="desk-reference-block mt-5">
           <h2
             id="privacy-principles"
             className="font-display text-2xl font-semibold"
@@ -144,7 +144,7 @@ export default function PrivacyPage() {
         </section>
       </main>
 
-      <footer className="border-t border-hairline">
+      <footer className="jd-reference-footer">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-ink-soft">
           <p>JDLens · 版本 2.0.0 · MIT 开源许可</p>
           <nav aria-label="页脚导航" className="flex items-center gap-6">

@@ -5,6 +5,7 @@
  * AI 生成走完整 aiTask 生命周期，候选落在 jd-ai-candidate 审核区，
  * 勾选确认后才逐题入库（失败候选保留并如实报告 X/Y）。
  */
+import { SelectField } from "../../_components/fields/SelectField";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type {
   EvidenceRef,
@@ -28,6 +29,9 @@ import { setActiveAiConfigId } from "../../_lib/runtime";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
 import { Dialog } from "../../_components/Dialog";
 import { Field, inputClassName } from "../../_components/Field";
+import { CollectionEmpty } from "../../_components/CollectionChrome";
+import { Action, FilterToggle, StatusTag } from "../../../_ui/Elements";
+import { SelectionMark } from "../../_components/SelectionMark";
 import { useToast } from "../../_components/Toast";
 import {
   commitQuestionCandidates,
@@ -390,22 +394,21 @@ export function QuestionBankPanel({
       </div>
       {/* 工具行 */}
       <div className="jd-interview-tools flex flex-wrap items-center gap-2">
-        <div className="flex gap-1" role="group" aria-label="掌握度筛选">
+        <div className="jd-collection-segments" role="group" aria-label="掌握度筛选">
           {(["all", "not-started", "learning", "mastered"] as const).map((value) => (
             <button
               key={value}
               type="button"
               aria-pressed={masteryFilter === value}
-              className={`rounded-[var(--radius-sm)] border px-2 py-1 text-xs ${
-                masteryFilter === value ? "border-accent text-ink" : "border-hairline text-ink-soft"
-              }`}
+              className="jd-collection-segment"
               onClick={() => setMasteryFilter(value)}
             >
+              <SelectionMark active={masteryFilter === value} />
               {value === "all" ? "全部" : QUESTION_MASTERY_LABELS[value]}
             </button>
           ))}
         </div>
-        <select
+        <SelectField
           aria-label="分类筛选"
           className={`${inputClassName} w-32`}
           value={categoryFilter}
@@ -417,8 +420,8 @@ export function QuestionBankPanel({
               {QUESTION_CATEGORY_LABELS[category]}
             </option>
           ))}
-        </select>
-        <select
+        </SelectField>
+        <SelectField
           aria-label="难度筛选"
           className={`${inputClassName} w-28`}
           value={difficultyFilter}
@@ -430,7 +433,7 @@ export function QuestionBankPanel({
               {QUESTION_DIFFICULTY_LABELS[difficulty]}
             </option>
           ))}
-        </select>
+        </SelectField>
         <input
           type="search"
           aria-label="搜索题目"
@@ -439,14 +442,7 @@ export function QuestionBankPanel({
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
-        <label className="flex items-center gap-1 text-xs text-ink-soft">
-          <input
-            type="checkbox"
-            checked={showAll}
-            onChange={(event) => setShowAll(event.target.checked)}
-          />
-          显示全部岗位
-        </label>
+        <FilterToggle checked={showAll} onChange={event => setShowAll(event.target.checked)}>显示全部岗位</FilterToggle>
       </div>
 
       {/* 批量操作条 */}
@@ -575,12 +571,8 @@ export function QuestionBankPanel({
                   <span className="text-sm font-medium">{candidate.question}</span>
                 </label>
                 <p className="text-xs text-ink-soft">
-                  <span className="jd-m1-badge mr-1">
-                    {QUESTION_CATEGORY_LABELS[candidate.category]}
-                  </span>
-                  <span className="jd-m1-badge mr-1">
-                    {QUESTION_DIFFICULTY_LABELS[candidate.difficulty]}
-                  </span>
+                  <StatusTag className="mr-1" tone="info">{QUESTION_CATEGORY_LABELS[candidate.category]}</StatusTag>
+                  <StatusTag className="mr-1">{QUESTION_DIFFICULTY_LABELS[candidate.difficulty]}</StatusTag>
                   {review.failedIds.has(candidate.candidateId) ? (
                     <span className="text-[var(--danger)]">上次入库失败，可重试</span>
                   ) : null}
@@ -619,14 +611,19 @@ export function QuestionBankPanel({
 
       {/* 题目列表 */}
       {visible.length === 0 ? (
-        <div className="mt-4 rounded-[var(--radius)] border border-dashed border-hairline px-6 py-10 text-center">
-          <p className="font-display text-lg font-semibold">
-            {jd ? "这个岗位还没有题目" : "题库还没有题目"}
-          </p>
-          <p className="mt-2 text-sm text-ink-soft">
-            手动录入，或选择 JD 后用 AI 生成候选题 —— 候选经你勾选确认后才入库。
-          </p>
-        </div>
+        search.trim() || masteryFilter !== "all" || categoryFilter !== "all" || difficultyFilter !== "all" ? (
+          <CollectionEmpty icon="search" title="没有符合条件的题目" detail="试试其他关键词，或清除当前筛选。">
+            <Action onClick={() => {
+              setSearch(""); setMasteryFilter("all"); setCategoryFilter("all"); setDifficultyFilter("all");
+            }}>清除搜索和筛选</Action>
+          </CollectionEmpty>
+        ) : (
+          <CollectionEmpty icon="interview" title={jd && !showAll ? "这个岗位还没有题目" : "题库还没有题目"}
+            detail="可以手动录入，或选择 JD 后用 AI 生成候选题。勾选确认后才会入库。">
+            <Action icon="plus" onClick={() => setManualOpen(true)}>录入第一道题</Action>
+            {!showAll && questions.length > 0 && <Action onClick={() => setShowAll(true)}>查看全部题目</Action>}
+          </CollectionEmpty>
+        )
       ) : (
         <ul className="mt-4 space-y-3">
           {visible.map((question) => (
@@ -645,19 +642,16 @@ export function QuestionBankPanel({
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{question.question}</p>
                   <p className="mt-1 text-xs text-ink-soft">
-                    <span className="jd-m1-badge mr-1">
-                      {QUESTION_CATEGORY_LABELS[question.category]}
-                    </span>
-                    <span className="jd-m1-badge mr-1">
-                      {QUESTION_DIFFICULTY_LABELS[question.difficulty]}
-                    </span>
-                    <span className="jd-m1-badge mr-1" data-mastery={question.mastery}>
+                    <StatusTag className="mr-1" tone="info">{QUESTION_CATEGORY_LABELS[question.category]}</StatusTag>
+                    <StatusTag className="mr-1">{QUESTION_DIFFICULTY_LABELS[question.difficulty]}</StatusTag>
+                    <StatusTag className="mr-1" data-mastery={question.mastery}
+                      tone={question.mastery === "mastered" ? "success" : question.mastery === "learning" ? "warning" : "quiet"}>
                       {QUESTION_MASTERY_LABELS[question.mastery]}
-                    </span>
+                    </StatusTag>
                     {question.source === "ai" ? (
-                      <span className="jd-m1-badge mr-1">AI 生成</span>
+                      <StatusTag tone="ai" className="mr-1">AI 生成</StatusTag>
                     ) : question.source === "mock_interview" ? (
-                      <span className="jd-m1-badge mr-1">来自模拟面试</span>
+                      <StatusTag tone="ai" className="mr-1">来自模拟面试</StatusTag>
                     ) : null}
                     {question.tags.map((tag) => (
                       <span key={tag} className="mr-1 font-mono text-[10px]">
@@ -725,7 +719,7 @@ export function QuestionBankPanel({
           <div className="flex gap-3">
             <Field label="分类">
               {(props) => (
-                <select
+                <SelectField
                   {...props}
                   className={inputClassName}
                   value={manualForm.category}
@@ -741,12 +735,12 @@ export function QuestionBankPanel({
                       {QUESTION_CATEGORY_LABELS[category]}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               )}
             </Field>
             <Field label="难度">
               {(props) => (
-                <select
+                <SelectField
                   {...props}
                   className={inputClassName}
                   value={manualForm.difficulty}
@@ -763,7 +757,7 @@ export function QuestionBankPanel({
                       {QUESTION_DIFFICULTY_LABELS[difficulty]}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               )}
             </Field>
           </div>
@@ -898,7 +892,7 @@ export function QuestionBankPanel({
           <div className="flex gap-3">
             <Field label="难度">
               {(props) => (
-                <select
+                <SelectField
                   {...props}
                   className={inputClassName}
                   value={genParams.difficulty}
@@ -915,12 +909,12 @@ export function QuestionBankPanel({
                       {QUESTION_DIFFICULTY_LABELS[difficulty]}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               )}
             </Field>
             <Field label="输出语言">
               {(props) => (
-                <select
+                <SelectField
                   {...props}
                   className={inputClassName}
                   value={genParams.outputLanguage}
@@ -933,7 +927,7 @@ export function QuestionBankPanel({
                 >
                   <option value="zh-CN">中文</option>
                   <option value="en-US">English</option>
-                </select>
+                </SelectField>
               )}
             </Field>
           </div>

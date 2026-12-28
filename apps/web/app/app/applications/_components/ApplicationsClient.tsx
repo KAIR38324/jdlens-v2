@@ -15,7 +15,7 @@ import { PageSkeleton } from "../../_components/PageSkeleton";
  * 落入 URL，刷新与前进/后退可恢复。
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import type {
   Application,
   ApplicationEvent,
@@ -48,7 +48,7 @@ import {
 import { getBusinessGateway } from "../../_lib/runtime";
 import { useToast } from "../../_components/Toast";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
-import { CollectionHeader } from "../../_components/CollectionChrome";
+import { CollectionEmpty, CollectionHeader } from "../../_components/CollectionChrome";
 import { WorkIcon } from "../../_components/WorkIcon";
 import { WorkMenu } from "../../_components/WorkMenu";
 import {
@@ -66,6 +66,7 @@ import { ApplicationTableView } from "./ApplicationTableView";
 import { ApplicationBoardView } from "./ApplicationBoardView";
 import { ApplicationCalendarView } from "./ApplicationCalendarView";
 import { ApplicationStatsView } from "./ApplicationStatsView";
+import { useApplicationReflow } from "./useApplicationReflow";
 import { ApplicationDetailPanel } from "./ApplicationDetailPanel";
 import { ApplicationCreateDialog } from "./ApplicationCreateDialog";
 import { CustomFieldsDialog } from "./CustomFieldsDialog";
@@ -79,7 +80,7 @@ import { rememberApplicationPreview, takeApplicationPreviewReturn } from "../_li
 export interface ApplicationCommandApi {
   changeStatus(app: Application, toStatus: ApplicationStatus, opts?: { note?: string }): Promise<boolean>;
   /** 非状态字段编辑（无事件）；status 一律走 changeStatus。 */
-  updateFields(app: Application, patch: Partial<Application>): Promise<boolean>;
+  updateFields(app: Application, patch: Partial<Application>, onSaved?: (record: Application) => void): Promise<boolean>;
   addEvent(
     app: Application,
     input: { type: ApplicationTimelineEventType; title: string; note?: string; occurredAt?: string },
@@ -103,7 +104,6 @@ function rowKey(viewType: ApplicationViewType, name: string): string {
 }
 
 export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGateway } = {}) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const toast = useToast();
   const gatewayRef = useRef<BusinessGateway | null>(null);
@@ -133,11 +133,15 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   const [busy, setBusy] = useState(false);
 
   // URL 是恢复入口；本地状态是渲染真相，变更时镜像回 URL（replace，不污染历史）。
-  const [activeView, setActiveView] = useState<ApplicationViewType>("table");
-  const [detailId, setDetailId] = useState<string | null>(null);
+  const [activeView, setActiveView] = useState<ApplicationViewType>(() => {
+    const view = searchParams.get("view");
+    return isApplicationViewType(view) ? view : "table";
+  });
+  const [detailId, setDetailId] = useState<string | null>(() => searchParams.get("id"));
+  const [leavingId, setLeavingId] = useState<string | null>(null);
   const urlInitialized = useRef(false);
   const detailTrigger = useRef<HTMLElement | null>(null);
-  const detailWasOpen = useRef(false);
+  const lastDetailId = useRef<string | null>(null);
   const previewReturn = useRef<ReturnType<typeof takeApplicationPreviewReturn>>(undefined);
   useLayoutEffect(() => {
     previewReturn.current ??= takeApplicationPreviewReturn(searchParams.get("id"));
@@ -146,16 +150,20 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   const createTrigger = useRef<HTMLButtonElement>(null);
   // Consume the overview handoff only after local data loads, so the existing
   // dialog opens with its real list and can restore focus to its page trigger.
-  const reminderHandoff = useRef(searchParams.getAll("reminders").length === 1 && searchParams.get("reminders") === "1" && !searchParams.has("id") && !searchParams.has("fromJd") && !searchParams.has("fromVariant"));
-  useEffect(() => {
-    if (!reminderHandoff.current || loading || loadError) return;
-    reminderHandoff.current = false;
+  const commandQuery = searchParams.toString();
+  useLayoutEffect(() => {
+    const params = new URLSearchParams(commandQuery);
+    if (loading || loadError || params.has("id") || params.has("fromJd") || params.has("fromVariant")) return;
+    const key = params.has("create") ? "create" : "reminders";
+    if (params.has("create") && params.has("reminders")) return;
+    if (params.getAll(key).length !== 1 || params.get(key) !== "1") return;
     const url = new URL(window.location.href);
-    url.searchParams.delete("reminders");
+    url.searchParams.delete(key);
     window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
-    remindersTrigger.current?.focus({ preventScroll: true });
-    setRemindersOpen(true);
-  }, [loading, loadError]);
+    (key === "create" ? createTrigger : remindersTrigger).current?.focus({ preventScroll: true });
+    if (key === "create") setCreateOpen(true);
+    else setRemindersOpen(true);
+  }, [loading, loadError, commandQuery]);
 
   const rowsRef = useRef<Record<string, ViewConfig>>({});
   const knownRowsRef = useRef<Set<string>>(new Set());
@@ -175,19 +183,17 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   const navigate = useCallback(
     (view: ApplicationViewType, id: string | null) => {
       const suffix = id ? `?view=${view}&id=${encodeURIComponent(id)}` : `?view=${view}`;
-      router.replace(`/app/applications${suffix}`, { scroll: false });
+      // These views share one local dataset. Mirror intent synchronously so
+      // refresh during the drawer exit cannot resurrect the previous detail.
+      window.history.replaceState(null, "", `/app/applications${suffix}`);
     },
-    [router],
+    [],
   );
 
   // 初始 URL 恢复（?view= / ?id= / ?fromJd=）。
   useEffect(() => {
     if (urlInitialized.current) return;
     urlInitialized.current = true;
-    const viewParam = searchParams.get("view");
-    if (isApplicationViewType(viewParam)) setActiveView(viewParam);
-    const idParam = searchParams.get("id");
-    if (idParam) setDetailId(idParam);
     const fromJd = searchParams.getAll("fromJd");
     const fromVariant = searchParams.getAll("fromVariant");
     if (fromJd.length || fromVariant.length) {
@@ -201,19 +207,22 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   // 浏览器前进/后退：URL 变化同步回本地状态。
   useEffect(() => {
     if (!urlInitialized.current) return;
-    const viewParam = searchParams.get("view");
+    const params = new URLSearchParams(commandQuery);
+    const viewParam = params.get("view");
     const nextView = isApplicationViewType(viewParam) ? viewParam : "table";
     setActiveView((current) => (current === nextView ? current : nextView));
-    const idParam = searchParams.get("id");
+    const idParam = params.get("id");
     setDetailId((current) => (current === idParam ? current : idParam));
-  }, [searchParams]);
+  }, [commandQuery]);
 
+  const captureView = useApplicationReflow(activeView, ACTIVE_VIEW_PANEL);
   const setView = useCallback(
     (view: ApplicationViewType) => {
+      captureView(view);
       setActiveView(view);
       navigate(view, detailId);
     },
-    [navigate, detailId],
+    [navigate, detailId, captureView],
   );
 
   const openDetail = useCallback(
@@ -239,7 +248,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
     try {
       if (initial && "error" in initial) throw initial.error;
       const [appList, eventList, jdList, variantList, configList, customList, resumeList] =
-        initial && "value" in initial ? initial.value : await (initial?.pending ?? pageReads["/app/applications"](gateway));
+        initial && "value" in initial ? initial.value : await pageReads["/app/applications"](gateway);
       const now = new Date().toISOString();
       setApplications(appList as unknown as Application[]);
       setEvents(eventList as unknown as ApplicationEvent[]);
@@ -393,36 +402,47 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
     [applications, nowTick],
   );
 
-  const detailApp = detailId ? (applications.find((app) => app.meta.id === detailId) ?? null) : null;
+  const visibleId = detailId ?? leavingId;
+  const detailApp = visibleId ? (applications.find((app) => app.meta.id === visibleId) ?? null) : null;
   useLayoutEffect(() => {
     if (detailApp) {
-      detailWasOpen.current = true;
-      if (previewReturn.current?.applicationId === detailApp.meta.id) {
-        const origin = Array.from(document.querySelectorAll<HTMLElement>("[data-application-open-id]"))
-          .find(element => element.dataset.applicationOpenId === detailApp.meta.id && element.getClientRects().length > 0);
-        detailTrigger.current = origin ?? null;
-        window.scrollTo({ top: previewReturn.current.scrollY, behavior: "instant" });
+      const id = detailApp.meta.id;
+      lastDetailId.current = id;
+      if (previewReturn.current?.applicationId === id) {
+        const { scrollY } = previewReturn.current;
         previewReturn.current = undefined;
+        // Wait for the table to measure its container and mount the correct layout.
+        requestAnimationFrame(() => {
+          if (mountedRef.current && lastDetailId.current === id) window.scrollTo({ top: scrollY, behavior: "instant" });
+        });
       }
       return;
     }
-    if (!detailWasOpen.current) return;
-    detailWasOpen.current = false;
+    const id = lastDetailId.current;
+    if (!id) return;
+    lastDetailId.current = null;
     const origin = detailTrigger.current;
     detailTrigger.current = null;
-    const target = origin?.isConnected && origin.getClientRects().length
-      ? origin
-      : document.getElementById(`${ACTIVE_VIEW_PANEL}-${activeView}`);
-    target?.focus({ preventScroll: true });
+    if (origin?.isConnected && origin.getClientRects().length) {
+      origin.focus({ preventScroll: true });
+      return;
+    }
+    // A preview round trip, resize, or virtualized list can replace the opener.
+    // Resolve its current node by record identity at the moment focus returns.
+    const panel = document.getElementById(ACTIVE_VIEW_PANEL);
+    const replacement = Array.from(panel?.querySelectorAll<HTMLElement>("[data-application-open-id]") ?? [])
+      .find(element => element.dataset.applicationOpenId === id && element.getClientRects().length);
+    if (replacement) replacement.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    (replacement ?? document.getElementById(`${ACTIVE_VIEW_PANEL}-${activeView}`))?.focus({ preventScroll: true });
   }, [detailApp, activeView]);
   const detailEvents = useMemo(
     () =>
-      detailId
+      visibleId
         ? events
-            .filter((event) => event.applicationId === detailId)
+            .filter((event) => event.applicationId === visibleId)
             .sort((a, b) => (a.occurredAt < b.occurredAt ? 1 : -1))
         : [],
-    [events, detailId],
+    [events, visibleId],
   );
 
   // ------------------------------------------------------------------
@@ -506,7 +526,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   );
 
   const updateFields = useCallback<ApplicationCommandApi["updateFields"]>(
-    async (app, patch) => {
+    async (app, patch, onSaved) => {
       const now = new Date().toISOString();
       const updated: Application = { ...app, ...patch, meta: { ...app.meta, updatedAt: now } };
       const saved = await saveWithEvent(updated, app.meta.revision, null);
@@ -514,6 +534,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
         conflictToast();
         return false;
       }
+      onSaved?.(saved.entity);
       setApplications((current) => current.map((item) => (item.meta.id === app.meta.id ? saved.entity : item)));
       bumpNow();
       return true;
@@ -868,7 +889,8 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
 
   if (loadError) {
     return (
-      <div className="mx-auto max-w-5xl px-6 py-10">
+      <div className="jd-collection">
+        <CollectionHeader title="投递管理" />
         <div className="jd-alert" data-tone="danger" role="alert">
           <span className="jd-alert__label">读取失败</span>
           <p className="mt-1 text-sm">{loadError}。数据仍在本地，未丢失；请重试。</p>
@@ -884,8 +906,28 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
   const boardRow = rows[rowKey("board", "board")] ?? defaultViewConfigRow("board", "board", nowTick);
   const calendarRow = rows[rowKey("calendar", "calendar")] ?? defaultViewConfigRow("calendar", "calendar", nowTick);
 
+  const empty = filtered.length ? null : applications.length === 0 ? (
+    <CollectionEmpty icon="applications" title="还没有投递记录" detail="先添加公司和职位，之后可以随时更新状态和跟进时间。">
+      <button type="button" className="jd-btn jd-btn--secondary" onClick={() => setCreateOpen(true)}>
+        <WorkIcon name="plus" />记录第一份投递
+      </button>
+    </CollectionEmpty>
+  ) : !query.includeArchived && applications.every(app => app.meta.archivedAt !== null) ? (
+    <CollectionEmpty icon="archive" title="投递记录都已归档">
+      <button type="button" className="jd-btn jd-btn--secondary"
+        onClick={() => setQuery({ ...EMPTY_APPLICATION_QUERY, includeArchived: true })}>查看已归档</button>
+    </CollectionEmpty>
+  ) : (
+    <CollectionEmpty icon="search" title="没有符合条件的投递" detail="换一个公司名、职位或筛选条件试试。">
+      <button type="button" className="jd-btn jd-btn--secondary" onClick={() => {
+        setQuery(EMPTY_APPLICATION_QUERY);
+        document.querySelector<HTMLInputElement>('.desk-applications .jd-collection-search input')?.focus();
+      }}>清除搜索和筛选</button>
+    </CollectionEmpty>
+  );
+
   return (
-    <div className="jd-collection">
+    <div className="jd-collection desk-applications">
       <CollectionHeader title="投递管理">
         <WorkMenu label="投递设置" icon="settings" className="jd-collection-menu--start">
           <button type="button" onClick={() => setCustomFieldsOpen(true)}><WorkIcon name="settings" />自定义字段</button>
@@ -913,11 +955,13 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
         panelId={ACTIVE_VIEW_PANEL}
       />
 
-      <div className="jd-application-view" role="tabpanel" id={ACTIVE_VIEW_PANEL}
+      <div className="jd-application-view" data-shared-items="" role="tabpanel" id={ACTIVE_VIEW_PANEL}
         aria-labelledby={`${ACTIVE_VIEW_PANEL}-${activeView}`}>
         {activeView === "table" ? (
           <ApplicationTableView
             apps={filtered}
+            initialDetailId={visibleId}
+            empty={empty}
             row={tableRow}
             defs={defs}
             onRowChange={(updater) => updateViewRow("table", updater)}
@@ -928,6 +972,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
         {activeView === "board" ? (
           <ApplicationBoardView
             apps={filtered}
+            empty={empty}
             row={boardRow}
             defs={defs}
             onRowChange={(updater) => updateViewRow("board", updater)}
@@ -949,6 +994,7 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
 
       {detailApp ? (
         <ApplicationDetailPanel
+          key={detailApp.meta.id}
           application={detailApp}
           events={detailEvents}
           reminders={reminders.filter((reminder) => reminder.applicationId === detailApp.meta.id)}
@@ -958,7 +1004,9 @@ export function ApplicationsClient({ gateway: injected }: { gateway?: BusinessGa
           customs={customs}
           resumes={resumes}
           api={api}
-          onClose={closeDetail}
+          originRef={detailTrigger}
+          onExitStart={() => { setLeavingId(detailApp.meta.id); closeDetail(); }}
+          onClose={() => setLeavingId(null)}
           activeView={activeView}
           onPreviewVariant={variantId => {
             const row = rowsRef.current[sharedKey];

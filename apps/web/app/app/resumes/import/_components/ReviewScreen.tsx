@@ -1,6 +1,8 @@
 "use client";
 
+import { SelectField } from "../../../_components/fields/SelectField";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { StatusTag } from "../../../../_ui/Elements";
 import type {
   EvidenceRef,
   PartialDate,
@@ -181,7 +183,7 @@ export function ReviewScreen(props: ReviewScreenProps) {
         ) : null}
 
       <div className="jd-import-review__columns">
-        <details open={sourceOpen} onToggle={(event) => setSourceOpen(event.currentTarget.open)} className="rounded-[var(--radius)] border border-hairline bg-surface p-4">
+        <details open={sourceOpen} onToggle={(event) => setSourceOpen(event.currentTarget.open)} className="jd-material-panel">
           <summary className="cursor-pointer text-sm font-medium"><span>查看原文</span></summary>
           {sourceOpen ? (
             <div className="mt-4 max-h-[65vh] space-y-6 overflow-y-auto overscroll-contain pr-2">
@@ -191,7 +193,7 @@ export function ReviewScreen(props: ReviewScreenProps) {
                 ))}
               </section>
               {props.structureEvidence.length > 0 ? (
-                <section aria-label="字段出处" className="border-t border-hairline pt-4">
+                <section aria-label="字段出处" className="jd-material-check">
                   <h3 className="text-sm font-medium">字段出处</h3>
                   <ul className="mt-3 space-y-3">
                     {props.structureEvidence.map((ref, index) => {
@@ -370,7 +372,7 @@ export function ReviewScreen(props: ReviewScreenProps) {
                 {custom.items.map((item, index) => (
                   <div
                     key={item.itemId}
-                    className="rounded-[var(--radius)] border border-hairline bg-surface p-3"
+                    className="jd-material-panel"
                   >
                     <Field label={`内容 ${index + 1}`}>
                       {(fieldProps) => (
@@ -426,7 +428,7 @@ export function ReviewScreen(props: ReviewScreenProps) {
 
       {/* 待归类片段面板：任何片段不得静默丢失 */}
       {fragments.length > 0 ? (
-        <section aria-label="待归类片段" className="mt-8 rounded-[var(--radius)] border border-hairline bg-surface p-4">
+        <section aria-label="待归类片段" className="jd-material-panel mt-6">
           <p className="text-xs text-ink-soft">未处理的内容会在保存时保留到「{IMPORT_EXTRA_SECTION_TITLE}」，不会丢失。</p>
           <details open={!props.hasStructureResult} className="mt-3">
             <summary className="cursor-pointer font-medium">待补充内容（{fragments.length}，待处理 {pendingCount}）</summary>
@@ -453,11 +455,13 @@ export function ReviewScreen(props: ReviewScreenProps) {
               return (
                 <li
                   key={fragment.fragmentId}
-                  className="rounded-[var(--radius)] border border-hairline bg-surface p-4"
+                  className="jd-material-panel"
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs text-ink-soft">片段 {index + 1}</span>
-                    <span className="jd-m1-badge">{DISPOSITION_LABEL[disposition]}</span>
+                    <StatusTag tone={disposition === "pending" ? "warning" : disposition === "excluded" ? "quiet" : "success"}>
+                      {DISPOSITION_LABEL[disposition]}
+                    </StatusTag>
                     {disposition === "mapped" && decision?.targetField ? (
                       <span className="text-xs text-ink-soft">
                         →{" "}
@@ -516,7 +520,7 @@ export function ReviewScreen(props: ReviewScreenProps) {
                     >
                       排除
                     </button>
-                    <select
+                    <SelectField
                       aria-label={`片段 ${index + 1} 归类到字段`}
                       className={`${inputClassName} w-auto px-2 py-1 text-xs`}
                       value={disposition === "mapped" ? (decision?.targetField ?? "") : ""}
@@ -531,7 +535,7 @@ export function ReviewScreen(props: ReviewScreenProps) {
                           {target.label}
                         </option>
                       ))}
-                    </select>
+                    </SelectField>
                   </div>
                 </li>
               );
@@ -651,7 +655,7 @@ function SectionEditor({
         entries.map((entry, index) => (
           <div
             key={entry.itemId}
-            className="space-y-2 rounded-[var(--radius)] border border-hairline bg-surface p-3"
+            className="jd-material-panel space-y-2"
           >
             <div className="grid gap-2 sm:grid-cols-2">
               <Field label={section.titleLabel}>

@@ -6,6 +6,7 @@
  * 「清空全部面试历史」都走 destructive ConfirmDialog；清空的范围是
  * 全部会话（不限当前上下文），文案中显式说明（F11-AC07）。
  */
+import { SelectField } from "../../_components/fields/SelectField";
 import { useMemo, useRef, useState } from "react";
 import type { MockInterviewSession, Resume } from "@jdlens/contract-client/generated";
 import type { TaskStateRow } from "@jdlens/local-data";
@@ -13,7 +14,9 @@ import { createMockInterviewSession, isSessionResumable } from "@jdlens/domain";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
 import { Dialog } from "../../_components/Dialog";
 import { Field, inputClassName } from "../../_components/Field";
+import { StatusTag } from "../../../_ui/Elements";
 import { useToast } from "../../_components/Toast";
+import { CollectionEmpty } from "../../_components/CollectionChrome";
 import { WorkIcon } from "../../_components/WorkIcon";
 import { WorkMenu } from "../../_components/WorkMenu";
 import { ResumableTaskBanner, type InterviewPanelProps } from "./InterviewClient";
@@ -246,12 +249,8 @@ export function MockInterviewPanel({
       </div>
 
       {contextSessions.length === 0 ? (
-        <div className="mt-4 rounded-[var(--radius)] border border-dashed border-hairline px-6 py-10 text-center">
-          <p className="font-display text-lg font-semibold">还没有模拟面试</p>
-          <p className="mt-2 text-sm text-ink-soft">
-            会话保存在本设备，刷新或重开浏览器后可从断点继续（F11-AC04）。
-          </p>
-        </div>
+        <CollectionEmpty icon="interview" title="还没有模拟面试"
+          detail="会话保存在本设备，刷新或重开浏览器后可从断点继续。" />
       ) : (
         <ul className="mt-4 space-y-3">
           {contextSessions.map((session) => (
@@ -267,11 +266,12 @@ export function MockInterviewPanel({
                     >
                       {session.interviewType}面试 · 计划 {session.plannedQuestionCount} 题
                     </button>
-                    <span className="jd-m1-badge" data-status={session.status}>
+                    <StatusTag data-status={session.status}
+                      tone={session.status === "completed" ? "success" : session.status === "active" ? "info" : "quiet"}>
                       {SESSION_STATUS_LABEL[session.status]}
-                    </span>
+                    </StatusTag>
                     {session.report?.partial ? (
-                      <span className="jd-m1-badge">部分报告</span>
+                      <StatusTag tone="warning">部分报告</StatusTag>
                     ) : null}
                   </div>
                   <p className="mt-1 text-xs text-ink-soft">
@@ -356,7 +356,7 @@ export function MockInterviewPanel({
                     <button
                       key={type}
                       type="button"
-                      className="rounded-[var(--radius-sm)] border border-hairline px-1.5 py-0.5 text-[10px] text-ink-soft"
+                      className="jd-collection-tag"
                       onClick={() => setForm((current) => ({ ...current, interviewType: type }))}
                     >
                       {type}
@@ -369,7 +369,7 @@ export function MockInterviewPanel({
           <div className="flex gap-3">
             <Field label="难度">
               {(props) => (
-                <select
+                <SelectField
                   {...props}
                   className={inputClassName}
                   value={form.difficulty}
@@ -383,7 +383,7 @@ export function MockInterviewPanel({
                   <option value="easy">简单</option>
                   <option value="medium">中等</option>
                   <option value="hard">困难</option>
-                </select>
+                </SelectField>
               )}
             </Field>
             <Field label="计划题量（1-30）">

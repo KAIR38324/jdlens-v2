@@ -1,0 +1,90 @@
+/* JDLens product surfaces. These inherit the brand palette, including dark overrides.
+   Documents and print never read the desk measurements. */
+:root, [data-theme="dark"] {
+  --desk-canvas: #f3f3f4;
+  --desk-well: #ecedef;
+  --desk-soft: #f5f6f7;
+  --desk-hover: #e5e7ea;
+  --desk-pressed: #dcdee2;
+  --desk-line: color-mix(in srgb, var(--ink) 10%, var(--surface));
+  --desk-outline: color-mix(in srgb, var(--ink-soft) 62%, var(--surface));
+  --desk-muted: color-mix(in srgb, var(--ink-soft) 93%, var(--surface));
+  --desk-body: color-mix(in srgb, var(--ink) 80%, var(--ink-soft));
+  --desk-apricot: #ffe9df;
+  --desk-blush: #fff2ed;
+  --desk-selected: #ffdfd1;
+  --desk-mint: #dff7f2;
+  --desk-ai-ink: color-mix(in srgb, var(--ai) 79%, var(--ink));
+  --desk-leaf: #e0f7ea;
+  --desk-honey: #fff0d1;
+  --desk-ochre: color-mix(in srgb, var(--warning) 78%, var(--ink));
+  --desk-rose: #ffebed;
+  --desk-sky: #e7f1ff;
+  --desk-toast: #202227;
+  --desk-on-toast: #ffffff;
+  --desk-toast-ok: #6be4ad;
+  --desk-toast-alert: #ff917e;
+  --desk-toast-hover: #363940;
+  --desk-veil: rgb(25 28 31 / 28%);
+  --desk-shadow: 0 12px 36px rgb(25 28 31 / .12), 0 2px 6px rgb(25 28 31 / .06);
+  --desk-font: "Segoe UI Variable Text", "PingFang SC", "Microsoft YaHei UI", var(--font-sans);
+  --desk-title: "Segoe UI Variable Display", "PingFang SC", "Microsoft YaHei", var(--font-sans);
+  --desk-r-tag: 7px;
+  --desk-r-control: 11px;
+  --desk-r-group: 14px;
+  --desk-r-panel: 18px;
+  --desk-control: 36px;
+  --desk-hit: var(--desk-control);
+  --desk-row: 44px;
+  --desk-group: 40px;
+  --desk-nav: 44px;
+  --desk-drawer: min(504px, 100vw);
+  --desk-ease: cubic-bezier(.2, .7, .2, 1);
+  --desk-release: cubic-bezier(.2, 1.12, .34, 1);
+  --desk-out: cubic-bezier(.4, 0, .7, .35);
+  --desk-hover-time: 120ms;
+  --desk-press: 80ms;
+  --desk-control-time: 180ms;
+  --desk-switch: 300ms;
+  --desk-marker: 360ms;
+  --desk-menu-in: 300ms;
+  --desk-menu-out: 180ms;
+  --desk-modal: 340ms;
+  --desk-modal-out: 210ms;
+  --desk-veil-time: 260ms;
+  --desk-drawer-in: 430ms;
+  --desk-drawer-out: 300ms;
+  --desk-tooltip-delay: 450ms;
+}
+
+[data-theme="dark"] {
+  --desk-canvas: #14161a;
+  --desk-soft: #23262c;
+  --desk-well: #2a2d33;
+  --desk-hover: #32353c;
+  --desk-pressed: #3c4048;
+  --desk-apricot: #392420;
+  --desk-blush: #30211f;
+  --desk-selected: #452820;
+  --desk-mint: #13302d;
+  --desk-leaf: #142b20;
+  --desk-honey: #332711;
+  --desk-sky: #162838;
+  --desk-rose: #381b20;
+  --desk-ochre: var(--warning);
+  --desk-ai-ink: var(--ai);
+}
+
+[data-density="compact"] { --desk-row: 36px; --desk-group: 36px; --desk-nav: 36px; }
+[data-density="roomy"] { --desk-row: 52px; --desk-group: 48px; --desk-nav: 50px; }
+
+@media (pointer: coarse), (max-width: 767px) {
+  :root, [data-theme="dark"] { --desk-hit: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root, [data-theme="dark"] {
+    --desk-hover-time: 0ms; --desk-press: 0ms; --desk-control-time: 0ms;
+    --desk-switch: 0ms; --desk-marker: 0ms; --desk-menu-in: 0ms; --desk-menu-out: 0ms;
+    --desk-modal: 0ms; --desk-modal-out: 0ms; --desk-veil-time: 0ms; --desk-drawer-in: 0ms; --desk-drawer-out: 0ms;
+  }
+}

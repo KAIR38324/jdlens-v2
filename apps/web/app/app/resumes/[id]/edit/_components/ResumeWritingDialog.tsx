@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField } from "../../../../_components/fields/SelectField";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { BusinessGateway } from "@jdlens/local-data";
@@ -68,10 +69,10 @@ export function ResumeWritingDialog({ draft, kind, target, gateway, jobId, onJob
         <section className="rs2-writing-job" aria-label="岗位对照">
           <Field label="岗位 JD">
             {props => (
-              <select {...props} className={inputClassName} value={job?.meta.id ?? ""} onChange={event => onJobChange(event.target.value)} disabled={!jobs?.length}>
+              <SelectField {...props} className={inputClassName} value={job?.meta.id ?? ""} onChange={event => onJobChange(event.target.value)} disabled={!jobs?.length}>
                 <option value="">{jobs === null ? "正在读取岗位库…" : jobs.length ? "选择一个岗位（可选）" : "当前没有可选岗位"}</option>
                 {jobs?.map(item => <option key={item.meta.id} value={item.meta.id}>{item.title} · {item.company}</option>)}
-              </select>
+              </SelectField>
             )}
           </Field>
           {jobError ? <p className="text-xs text-ink-soft" role="status">岗位库暂时无法读取。写作建议仍可使用。</p> : null}
@@ -97,9 +98,9 @@ export function ResumeWritingDialog({ draft, kind, target, gateway, jobId, onJob
             <>
               <Field label="要改写的要点">
                 {props => (
-                  <select {...props} ref={bulletSelect} className={inputClassName} value={bulletIndex} onChange={event => setSelectedBullet(Number(event.target.value))}>
+                  <SelectField {...props} ref={bulletSelect} className={inputClassName} value={bulletIndex} onChange={event => setSelectedBullet(Number(event.target.value))}>
                     {entry.bullets.map((text, index) => <option key={index} value={index}>{index + 1}. {text.length > 46 ? `${text.slice(0, 46)}…` : text}</option>)}
-                  </select>
+                  </SelectField>
                 )}
               </Field>
               <div className="rs2-writing-before">

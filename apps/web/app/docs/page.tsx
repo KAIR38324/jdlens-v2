@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ObjectMark } from "../_ui/Elements";
 import { ReferenceHeader } from "../_components/ReferenceHeader";
 
 export const metadata: Metadata = {
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
 
 const sections = [
   {
-    id: "quick-start",
+    id: "quick-start", icon: "play", tone: "brand",
     title: "快速开始",
     items: [
       "进入工作台（/app），在「简历」中建立你的第一份母版简历。",
@@ -18,7 +19,7 @@ const sections = [
     ],
   },
   {
-    id: "byo-key",
+    id: "byo-key", icon: "lock", tone: "ai",
     title: "配置 API Key（BYO Key）",
     items: [
       "在工作台底部「AI 状态与设置」中填入你自己模型服务的 API Key。",
@@ -28,16 +29,16 @@ const sections = [
     ],
   },
   {
-    id: "self-host",
+    id: "self-host", icon: "device", tone: "info",
     title: "开源部署（自托管）",
     items: [
-      "源码采用 MIT 开源许可，当前仓库私有；取得源码访问权后可按仓库 README 安装固定依赖并运行。Windows 安装包使用独立下载渠道。",
+      "源码采用 MIT 许可。项目 README 提供源码运行步骤和 Windows 预览版下载入口。",
       "生产部署：docker compose up --build 一键启动 web + api + nginx 同源反代（无数据库），详见仓库 docs/deployment.md。",
       "自托管实例同样本地优先：数据仍在访问者自己的浏览器中，服务端不持久化业务数据与密钥。",
     ],
   },
   {
-    id: "extension",
+    id: "extension", icon: "link", tone: "brand",
     title: "浏览器扩展",
     items: [
       "Chrome / Edge（Manifest V3）扩展用于抓取 Boss 直聘、猎聘、拉勾、LinkedIn 的 JD，其他站点用通用选择兜底。",
@@ -46,7 +47,7 @@ const sections = [
     ],
   },
   {
-    id: "offline",
+    id: "offline", icon: "offline", tone: "info",
     title: "离线能力",
     items: [
       "离线时本地 CRUD、搜索、简历编辑、浏览器端 PDF 导出、备份恢复均可用。",
@@ -55,7 +56,7 @@ const sections = [
     ],
   },
   {
-    id: "backup",
+    id: "backup", icon: "archive", tone: "warning",
     title: "备份与迁移",
     items: [
       "工作台底部「本地数据与备份」提供导出 / 导入。",
@@ -64,7 +65,7 @@ const sections = [
     ],
   },
   {
-    id: "desktop",
+    id: "desktop", icon: "device", tone: "brand",
     title: "Windows 桌面版",
     items: [
       "Windows 桌面版 2.0.0 适用于 Windows 11 x64，安装包未签名。",
@@ -75,7 +76,7 @@ const sections = [
     ],
   },
   {
-    id: "feedback",
+    id: "feedback", icon: "shield", tone: "ai",
     title: "反馈与安全报告",
     items: [
       "联系维护者：1972678321@qq.com（维护者 GitHub 公开联系邮箱）。普通反馈主题注明「JDLens 反馈」，安全漏洞主题注明「JDLens 安全」。",
@@ -83,7 +84,7 @@ const sections = [
     ],
   },
   {
-    id: "more-docs",
+    id: "more-docs", icon: "book", tone: "info",
     title: "更多文档（仓库内）",
     items: [
       "docs/deployment.md：部署、环境变量、健康检查与发布前检查清单。",
@@ -96,45 +97,48 @@ const sections = [
 
 export default function DocsPage() {
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="jd-reference min-h-screen text-ink">
       <ReferenceHeader otherHref="/privacy" otherLabel="隐私" />
 
-      <main id="main" className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
+      <main id="main" className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-9">
         <p className="jd-eyebrow">文档</p>
-        <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight">
+        <h1 className="jd-reference-title">
           使用与自托管
         </h1>
         <p className="mt-4 max-w-2xl leading-relaxed text-ink-soft">
           使用路径与自托管要点。完整的部署、扩展、离线与浏览器支持文档见文末「更多文档」。
         </p>
-        <p className="mt-4 flex flex-wrap gap-4 text-sm">
+        <p className="desk-downloads">
           <a
             href="https://jdlens-updates-hk-20261019.oss-cn-hongkong.aliyuncs.com/updates/releases/2.0.0/JDLens-2.0.0-x64-Setup.exe"
-            className="underline underline-offset-4"
+            className="jd-btn jd-btn--primary"
           >
             下载 Windows 11 x64 安装包
           </a>
           <a
             href="https://jdlens-updates-hk-20261019.oss-cn-hongkong.aliyuncs.com/updates/releases/2.0.0/SHA256SUMS"
-            className="underline underline-offset-4"
+            className="jd-btn jd-btn--secondary"
           >
             核对 SHA256
           </a>
         </p>
 
-        <div className="mt-10 divide-y divide-hairline border-y border-hairline">
+        <nav aria-label="文档目录" className="desk-reference-index">
+          {sections.map(section => <a href={`#${section.id}`} key={section.id}>{section.title}</a>)}
+        </nav>
+        <div className="desk-reference-content">
           {sections.map((section) => (
             <section
               key={section.id}
               id={section.id}
               aria-labelledby={`${section.id}-heading`}
-              className="scroll-mt-20 py-8"
+              className="desk-reference-block"
             >
               <h2
                 id={`${section.id}-heading`}
                 className="font-display text-2xl font-semibold"
               >
-                {section.title}
+                <ObjectMark icon={section.icon} tone={section.tone} />{section.title}
               </h2>
               <ul className="mt-4 list-disc space-y-2 pl-6 text-sm leading-relaxed text-ink-soft">
                 {section.items.map((item) => (
@@ -146,7 +150,7 @@ export default function DocsPage() {
         </div>
       </main>
 
-      <footer className="border-t border-hairline">
+      <footer className="jd-reference-footer">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-ink-soft">
           <p>JDLens · 版本 2.0.0 · MIT 开源许可</p>
           <nav aria-label="页脚导航" className="flex items-center gap-6">
@@ -156,6 +160,9 @@ export default function DocsPage() {
             <Link href="/privacy" className="hover:text-ink">
               隐私
             </Link>
+              <a href="https://github.com/KAIR38324/jdlens-v2" target="_blank" rel="noopener noreferrer" className="hover:text-ink">
+                GitHub
+              </a>
           </nav>
         </div>
       </footer>

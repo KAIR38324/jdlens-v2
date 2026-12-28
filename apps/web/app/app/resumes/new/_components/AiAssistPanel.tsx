@@ -117,7 +117,7 @@ export function AiAssistPanel({
   return (
     <section
       aria-label={`AI 候选审核区：${request.contextLabel}`}
-      className="mt-6 space-y-4 rounded-[var(--radius)] border border-hairline bg-surface p-4"
+      className="jd-material-panel jd-material-ai mt-6 space-y-4"
     >
       <div className="flex items-baseline justify-between gap-4">
         <h3 className="text-base font-semibold">

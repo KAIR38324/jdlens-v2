@@ -2,6 +2,7 @@
 
 import { createContext, use, useContext, useLayoutEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { createWorkspaceMotion } from "./workspaceMotion";
 import type { BusinessGateway } from "@jdlens/local-data";
 import type { ResumeVariant } from "@jdlens/contract-client/generated";
 import { getBusinessGateway, getSecretsGateway } from "../_lib/runtime";
@@ -44,43 +45,43 @@ export const pageReads = {
 
 type Path = keyof typeof pageReads;
 type PageData<P extends Path> = Awaited<ReturnType<typeof pageReads[P]>>;
-type Read<T> = { value: T } | { error: unknown } | { pending: Promise<T> };
+type Read<T> = { value: T } | { error: unknown };
 const Prepared = createContext<((path: Path) => Read<unknown> | undefined) | null>(null);
 
 function prepare(path: Path): Promise<Read<unknown>> {
-  const pending = Promise.resolve().then(() => pageReads[path](getBusinessGateway()) as Promise<unknown>);
-  return new Promise(resolve => {
-    // A slow database must not hold up navigation. Hand the original read to
-    // the destination so it can show its normal loading and recovery UI.
-    const timer = setTimeout(() => resolve({ pending }), 120);
-    pending.then(
-      value => { clearTimeout(timer); resolve({ value }); },
-      error => { clearTimeout(timer); resolve({ error }); },
-    );
-  });
+  // Keep the committed surface while local data is being read. A deadline
+  // here would briefly replace it with a skeleton on a busy device. Slow
+  // reads get the shell's progress hint and can be superseded by a new link.
+  return Promise.resolve()
+    .then(() => pageReads[path](getBusinessGateway()) as Promise<unknown>)
+    .then(value => ({ value }), error => ({ error }));
 }
 
 // A transition can render more than once. Share only the in-flight request,
 // never a result from a previously committed screen.
 function createVisit(current: string) {
   const requests = new Map<Path, Promise<Read<unknown>>>();
+  const motion = createWorkspaceMotion();
   return {
-    invalidate: () => requests.clear(),
+    invalidate: () => { requests.clear(); motion.cancel(); },
     request(path: string) {
       if (path === current || !Object.hasOwn(pageReads, path)) return null;
       const key = path as Path;
-      const pending = requests.get(key) ?? prepare(key);
+      const pending: Promise<Read<unknown>> = requests.get(key) ?? prepare(key).then(read =>
+        requests.get(key) === pending ? motion.present(current, key, read) : read,
+      );
       requests.set(key, pending);
       return pending;
     },
     commit(path: string) {
+      motion.commit(current, path);
       current = path;
       requests.clear();
     },
   };
 }
 
-/** Suspend above the page so React can keep the previous screen interactive. */
+/** Suspend above the page so React can keep the previous screen visible. */
 export function NavigationReads({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [visit] = useState(() => createVisit(path));
@@ -97,6 +98,7 @@ export function NavigationReads({ children }: { children: ReactNode }) {
     document.addEventListener("click", onLink, true);
     window.addEventListener("popstate", visit.invalidate, true);
     return () => {
+      visit.invalidate();
       document.removeEventListener("click", onLink, true);
       window.removeEventListener("popstate", visit.invalidate, true);
     };

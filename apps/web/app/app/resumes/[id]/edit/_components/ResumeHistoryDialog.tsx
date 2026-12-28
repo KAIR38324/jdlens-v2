@@ -124,7 +124,7 @@ export function ResumeHistoryDialog({ gateway, asset, settled, saveFailed, onSav
         <button type="button" className="jd-btn jd-btn--secondary" disabled={busy || changed} onClick={() => setDecision("delete")}>删除此版本…</button>
         <button type="button" className="jd-btn jd-btn--primary" disabled={!settled || busy || changed} onClick={() => setDecision("restore")}>恢复此版本…</button>
       </> : <button type="button" className="jd-btn jd-btn--secondary" disabled={busy} onClick={onClose}>返回编辑器</button>}>
-      {error ? <p role="alert" className="mb-3 rounded-md border border-hairline bg-paper p-2 text-[var(--danger)]">{error}</p> : null}
+      {error ? <p role="alert" className="mb-3 jd-alert text-[var(--danger)]" data-tone="danger">{error}</p> : null}
       {changed ? <button type="button" className="jd-btn jd-btn--secondary mb-3 self-start" disabled={!settled || busy}
         onClick={() => void run(reloadComparison, "无法载入最新稿。请重试。")}>
         {comparison ? "载入最新稿并重新比较" : "载入最新稿"}
@@ -137,7 +137,7 @@ export function ResumeHistoryDialog({ gateway, asset, settled, saveFailed, onSav
       }} /> : null}
       {library?.enabled ? (
         <div className="space-y-4" hidden={!!comparison}>
-          <form className="space-y-2 rounded-md border border-hairline bg-paper p-3" onSubmit={event => {
+          <form className="desk-dialog-group space-y-2 p-3" onSubmit={event => {
             event.preventDefault();
             if (!settled || busy || !name.trim()) return;
             void run(async () => {
@@ -147,13 +147,13 @@ export function ResumeHistoryDialog({ gateway, asset, settled, saveFailed, onSav
           }}>
             <label htmlFor={nameId} className="font-semibold">版本名称</label>
             <div className="flex flex-wrap gap-2">
-              <input ref={nameInput} id={nameId} className="min-w-[10rem] flex-1 rounded-md border border-hairline bg-surface px-3 py-2" value={name} maxLength={200} placeholder="例如：校招投递稿" onChange={event => setName(event.target.value)} />
+              <input ref={nameInput} id={nameId} className="jd-input min-w-[10rem] flex-1" value={name} maxLength={200} placeholder="例如：校招投递稿" onChange={event => setName(event.target.value)} />
               <button type="submit" className="jd-btn jd-btn--primary" disabled={!settled || busy || changed || !name.trim()}>保存当前版本</button>
             </div>
           </form>
-          {versions.length ? <ul ref={versionList} tabIndex={-1} aria-label="历史版本列表" className="max-h-[42dvh] divide-y divide-[var(--hairline)] overflow-auto rounded-md border border-hairline">
+          {versions.length ? <ul ref={versionList} tabIndex={-1} aria-label="历史版本列表" className="max-h-[42dvh] space-y-2 overflow-auto">
             {versions.map(version => <li key={version.meta.id}>
-              <button type="button" className="flex w-full flex-wrap items-center justify-between gap-2 px-3 py-3 text-left hover:bg-paper" aria-label={`比较${versionTitle(version)} · ${versionTime(version)}`} disabled={!settled || busy || changed} onClick={event => {
+              <button type="button" className="desk-dialog-group flex w-full flex-wrap items-center justify-between gap-2 px-3 py-3 text-left" aria-label={`比较${versionTitle(version)} · ${versionTime(version)}`} disabled={!settled || busy || changed} onClick={event => {
                 comparisonTrigger.current = event.currentTarget;
                 setComparison({ version, current: entity }); setNotice(""); setError("");
               }}>
@@ -166,7 +166,7 @@ export function ResumeHistoryDialog({ gateway, asset, settled, saveFailed, onSav
       ) : null}
       {comparison ? <>
         <p ref={comparisonHeading} tabIndex={-1} className="mb-2 text-xs text-ink-soft">{versionTitle(comparison.version)} · {versionTime(comparison.version)}</p>
-        {decision ? <p role="status" className="mb-3 rounded-md border border-hairline bg-paper p-2">
+        {decision ? <p role="status" className="mb-3 jd-alert" data-tone="warning">
           {decision === "restore" ? "将用所选版本的正文和版式更新当前稿。当前稿会自动保存为一条「恢复前」版本。" : "将删除所选历史版本。当前稿仍可继续编辑。"}
         </p> : null}
         <ResumePaperComparison left={{ label: "当前稿", snapshot: comparison.current }} right={{ label: versionTitle(comparison.version), snapshot: comparison.version.snapshot }} />

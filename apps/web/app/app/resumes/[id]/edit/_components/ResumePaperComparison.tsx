@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField } from "../../../../_components/fields/SelectField";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { isPaperLayoutReady, type PaperLayoutInfo } from "../../../../_components/PaginatedPaper";
 import { paperSizeInPixels, ZoomedSheets } from "../../../../_components/ZoomedSheets";
@@ -106,10 +107,10 @@ export function ResumePaperComparison({ left, right }: { left: ComparedResume; r
         {differences.length ? (
           <label className={styles.differences}>
             <span className="text-xs font-semibold">定位差异</span>
-            <select value={selected?.key ?? ""} onChange={event => setDifferenceKey(event.target.value)}>
+            <SelectField value={selected?.key ?? ""} onChange={event => setDifferenceKey(event.target.value)}>
               <option value="">页首</option>
               {differences.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}
-            </select>
+            </SelectField>
           </label>
         ) : null}
         <button type="button" className="jd-btn jd-btn--secondary ml-auto shrink-0 px-2 py-1 text-xs" onClick={() => setActualSize(size => !size)}>

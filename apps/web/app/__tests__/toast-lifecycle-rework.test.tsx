@@ -30,6 +30,40 @@ afterEach(() => {
 });
 
 describe("Toast Provider owned timer lifecycle", () => {
+  it("pauses undo while it has pointer or keyboard attention, then uses only the remaining time", () => {
+    mount([{ message: "已归档", action: { label: "撤销", onClick: vi.fn() } }]);
+    show();
+    act(() => vi.advanceTimersByTime(6000));
+    const status = screen.getByRole("status");
+    const undo = screen.getByRole("button", { name: "撤销" });
+    fireEvent.pointerEnter(status);
+    fireEvent.focus(undo);
+    fireEvent.pointerLeave(status);
+    act(() => vi.advanceTimersByTime(10000));
+    expect(screen.getByText("已归档")).toBeTruthy();
+    fireEvent.blur(undo);
+    act(() => vi.advanceTimersByTime(1999));
+    expect(screen.getByText("已归档")).toBeTruthy();
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.queryByText("已归档")).toBeNull();
+  });
+
+  it("merges identical feedback while preserving distinct undo actions", () => {
+    const undo = vi.fn();
+    render(<ToastProvider defaultDuration={3300}><Controls options={[
+      { message: "保存成功" },
+      { message: "已归档", action: { label: "撤销", onClick: undo } },
+    ]} /></ToastProvider>);
+    show(); show();
+    expect(screen.getAllByText("保存成功")).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(1);
+    show(2); show(2);
+    act(() => vi.advanceTimersByTime(3300));
+    expect(screen.queryByText("保存成功")).toBeNull();
+    expect(screen.getAllByRole("button", { name: "撤销" })).toHaveLength(2);
+    expect(undo).not.toHaveBeenCalled();
+  });
+
   it("cancels every pending timed notification on unmount", () => {
     const view = mount([
       { message: "普通通知" },

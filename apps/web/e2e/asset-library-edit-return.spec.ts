@@ -31,6 +31,7 @@ for (const [width, height, kind, filter] of [[1440, 900, "master", "母版"], [3
     await expect(page.locator(".jd-collection-result")).toHaveText("共 12 份");
     const card = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: asset.name, exact: true }) });
     await card.scrollIntoViewIfNeeded();
+    await expect(card.locator(".resume-page").first()).toBeVisible();
     const edit = card.getByRole("link", { name: "编辑", exact: true });
     await edit.focus();
     const top = await page.evaluate(() => window.scrollY);

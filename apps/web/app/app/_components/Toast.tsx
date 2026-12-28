@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { WorkIcon } from "./WorkIcon";
 
 /**
  * Minimal toast notifications (status feedback, undo affordances).
@@ -31,34 +32,65 @@ interface ToastRecord extends Required<Omit<ToastOptions, "action" | "durationMs
 
 const ToastContext = createContext<(options: ToastOptions) => void>(() => {});
 
+interface ToastTimer {
+  handle: ReturnType<typeof setTimeout> | undefined;
+  started: number;
+  remaining: number;
+  pausedBy: Set<"pointer" | "keyboard">;
+}
+
 export function useToast(): (options: ToastOptions) => void {
   return useContext(ToastContext);
 }
 
-export function ToastProvider({ children }: { children: React.ReactNode }) {
+export function ToastProvider({ children, defaultDuration = 4000 }: { children: React.ReactNode; defaultDuration?: number }) {
   const [toasts, setToasts] = useState<ToastRecord[]>([]);
+  const visible = useRef<ToastRecord[]>([]);
   const nextId = useRef(1);
-  const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
+  const timers = useRef(new Map<number, ToastTimer>());
 
   useEffect(() => {
     const ownedTimers = timers.current;
     return () => {
-      for (const timer of ownedTimers.values()) clearTimeout(timer);
+      for (const timer of ownedTimers.values()) clearTimeout(timer.handle);
       ownedTimers.clear();
     };
   }, []);
 
   const dismiss = useCallback((id: number) => {
     const timer = timers.current.get(id);
-    if (timer !== undefined) clearTimeout(timer);
+    if (timer) clearTimeout(timer.handle);
     timers.current.delete(id);
-    setToasts((current) => current.filter((toast) => toast.id !== id));
+    visible.current = visible.current.filter(toast => toast.id !== id);
+    setToasts(visible.current);
   }, []);
+
+  const pauseTimer = (id: number, source: "pointer" | "keyboard", pause: boolean) => {
+    const timer = timers.current.get(id);
+    if (!timer) return;
+    if (pause) {
+      timer.pausedBy.add(source);
+      if (timer.handle === undefined) return;
+      clearTimeout(timer.handle);
+      timer.handle = undefined;
+      timer.remaining = Math.max(0, timer.remaining - (Date.now() - timer.started));
+    } else if (timer.pausedBy.delete(source) && !timer.pausedBy.size) {
+      timer.started = Date.now();
+      timer.handle = setTimeout(() => dismiss(id), timer.remaining);
+    }
+  };
 
   const push = useCallback(
     (options: ToastOptions) => {
+      const durationMs = options.durationMs ?? (options.action ? 8000 : defaultDuration);
+      // Identical messages can share a lifetime. Two undo buttons may refer to
+      // different objects even if their labels match, so keep both actions.
+      const duplicate = !options.action && visible.current.find(toast =>
+        !toast.action && toast.message === options.message && toast.tone === (options.tone ?? "info")
+        && toast.durationMs === durationMs);
+      if (duplicate) dismiss(duplicate.id);
+      if (visible.current.length >= 4) dismiss(visible.current[0]!.id);
       const id = nextId.current++;
-      const durationMs = options.durationMs ?? (options.action ? 8000 : 4000);
       const record: ToastRecord = {
         id,
         message: options.message,
@@ -66,12 +98,16 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         action: options.action,
         durationMs,
       };
-      setToasts((current) => [...current.slice(-3), record]);
+      visible.current = [...visible.current, record];
+      setToasts(visible.current);
       if (durationMs > 0) {
-        timers.current.set(id, setTimeout(() => dismiss(id), durationMs));
+        timers.current.set(id, {
+          handle: setTimeout(() => dismiss(id), durationMs),
+          remaining: durationMs, started: Date.now(), pausedBy: new Set(),
+        });
       }
     },
-    [dismiss],
+    [defaultDuration, dismiss],
   );
 
   const value = useMemo(() => push, [push]);
@@ -84,14 +120,23 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={toast.id}
             role={toast.tone === "danger" ? "alert" : "status"}
-            className="jd-toast jd-alert pointer-events-auto flex max-w-md items-center gap-3"
+            className="jd-toast pointer-events-auto flex max-w-md items-center gap-3"
             data-tone={toast.tone}
+            onPointerEnter={() => pauseTimer(toast.id, "pointer", true)}
+            onPointerLeave={() => pauseTimer(toast.id, "pointer", false)}
+            onPointerCancel={() => pauseTimer(toast.id, "pointer", false)}
+            onFocus={() => pauseTimer(toast.id, "keyboard", true)}
+            onBlur={event => {
+              if (!event.currentTarget.contains(event.relatedTarget)) pauseTimer(toast.id, "keyboard", false);
+            }}
+            style={toast.durationMs > 500 ? { "--desk-toast-exit": `${toast.durationMs - 150}ms` } as React.CSSProperties : undefined}
           >
+            <WorkIcon name={toast.tone === "success" ? "success" : toast.tone === "danger" ? "warning" : "info"} />
             <span className="text-sm">{toast.message}</span>
             {toast.action ? (
               <button
                 type="button"
-                className="jd-btn jd-btn--secondary shrink-0"
+                className="jd-toast-action"
                 onClick={() => {
                   toast.action?.onClick();
                   dismiss(toast.id);
@@ -103,10 +148,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               aria-label="关闭通知"
-              className="shrink-0 text-ink-soft"
+              className="jd-toast-close"
               onClick={() => dismiss(toast.id)}
             >
-              ×
+              <WorkIcon name="close" />
             </button>
           </div>
         ))}

@@ -4,8 +4,11 @@ import type { CustomResume, Resume } from "@jdlens/contract-client/generated/cur
 import { validateVersionedSchema } from "@jdlens/contract-client";
 
 export const dbName = "jdlens-business-v2";
-export const assemblyStatus = (page: Page) => page.locator("main > p[role='status']");
-export const assemblyError = (page: Page) => page.locator("main > div[role='alert']");
+// The workspace owns the single main landmark. Check only the assembly's
+// direct live regions, never a toast, a nested preview, or another workflow.
+const assembly = (page: Page) => page.getByRole("main").locator(".jd-assembly");
+export const assemblyStatus = (page: Page) => assembly(page).locator(":scope > p[role='status']");
+export const assemblyError = (page: Page) => assembly(page).locator(":scope > div[role='alert']");
 /** Observe existence first; a readonly probe must never create the business DB. */
 export async function initialized(page: Page, name = dbName, store = "customResumes") {
   await expect.poll(() => page.evaluate(async ({ name, store }) => {

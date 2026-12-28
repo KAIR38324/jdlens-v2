@@ -1,0 +1,43 @@
+/* Standalone documentation and privacy pages share the desk palette. */
+.jd-reference { background: var(--desk-canvas); font-family: var(--desk-font); overflow-wrap: anywhere; }
+.jd-reference-header, .jd-reference-footer { background: var(--surface); }
+.jd-reference-header .jd-brand-mark { width: 28px; height: 28px; }
+.jd-reference-header nav > div a:not(.jd-btn), .desk-reference-index a {
+  display: inline-flex; align-items: center; min-height: var(--desk-hit);
+  padding-inline: 12px; border-radius: var(--desk-r-control);
+  color: var(--desk-body); transition: background-color var(--desk-hover-time);
+}
+.jd-reference-header nav > div a:not(.jd-btn):hover, .desk-reference-index a:hover { background: var(--desk-hover); }
+.jd-reference-title { font: 720 clamp(26px, 3.5vw, 38px)/1.35 var(--desk-title); letter-spacing: -.025em; margin-top: 10px; }
+.desk-downloads, .desk-reference-index { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.desk-downloads .jd-btn--secondary { background: var(--surface); }
+.desk-reference-index { gap: 6px; margin-top: 24px; }
+.desk-reference-index a { font-size: 13px; font-weight: 550; background: var(--surface); }
+.desk-reference-content { display: grid; gap: 14px; margin-top: 20px; }
+.desk-reference-block { padding: clamp(16px, 2.6vw, 28px); border-radius: var(--desk-r-panel); background: var(--surface); scroll-margin-top: 16px; }
+.desk-reference-block:target { background: var(--desk-blush); }
+.desk-reference-block h2 { display: flex; align-items: center; gap: 12px; font: 680 20px/1.4 var(--desk-title); }
+.desk-reference-block li { padding-left: .1em; line-height: 1.85; }
+.desk-reference-block li::marker { color: var(--accent); }
+.desk-matrix { margin-top: 12px; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; border-radius: var(--desk-r-panel); }
+.desk-matrix thead { background: var(--desk-apricot); }
+.desk-matrix tr:nth-child(even) { background: var(--desk-soft); }
+.desk-matrix :is(th, td) { line-height: 1.65; }
+.desk-matrix th { font-weight: 650; min-width: 100px; }
+.desk-matrix tbody th { position: sticky; left: 0; background: var(--desk-blush); }
+.desk-matrix tbody tr:nth-child(even) th { background: var(--desk-apricot); }
+@media (max-width: 600px) {
+  .jd-reference-header nav { flex-direction: column; align-items: stretch; gap: 4px; padding-block: 10px; }
+  .jd-reference-header nav > a { align-self: flex-start; }
+  .jd-reference-header nav > div { justify-content: space-between; }
+  .jd-reference-header nav > div a:not(.jd-btn) { padding-inline: 7px; }
+  .desk-reference-block h2 { font-size: 17px; }
+  .desk-matrix :is(th, td) { padding: 10px 12px; }
+  .desk-matrix tbody th { min-width: 92px; }
+}
+@media print {
+  .desk-matrix { overflow: visible; }
+  .desk-matrix table { min-width: 0; font-size: 10pt; }
+  .desk-matrix :is(th, td) { min-width: 0; padding: 5px; }
+  .desk-matrix tbody th { position: static; }
+}

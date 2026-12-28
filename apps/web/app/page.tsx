@@ -3,6 +3,8 @@ import Link from "next/link";
 import { buildRenderModel } from "./app/_lib/render/model";
 import { TEMPLATES } from "./app/_lib/templates";
 import { ContinuePanel } from "./_components/ContinuePanel";
+import { WorkIcon } from "./app/_components/WorkIcon";
+import { DeskIllustration } from "./_ui/DeskIllustration";
 import { BrandMark } from "./_components/BrandMark";
 import { HomeResumeShowcase } from "./_components/HomeResumeShowcase";
 import { SAMPLE_PRESENTATION, sampleResumeContent } from "./_lib/sample-resume";
@@ -29,7 +31,7 @@ const steps = [
 const trustItems = [
   { title: "本地优先", body: "简历、JD、投递与面试记录保存在当前浏览器或桌面应用的本机 IndexedDB 中，业务库未做全库加密。本地编辑、检索、台账与 PDF 导出不依赖 AI；记得定期导出备份。" },
   { title: "BYO Key", body: "使用自己的 API Key 与模型额度。Key 保存在独立的本机密钥库：桌面使用 Windows 系统保护，普通 Web 秘密库仍为明文。Key 不进入业务备份；主动 AI 请求经无状态 API 转发至你配置的模型服务。" },
-  { title: "MIT 开源 · 可自托管", body: "源码采用 MIT 开源许可，当前仓库仍为私有，分发渠道待确认。有源码访问权时可审计或按部署文档运行 Web 与 API。无需账号；API 不持久保存业务正文、导入文件或 Key。" },
+  { title: "MIT 开源 · 可自托管", body: "你可以在 GitHub 查看源码，按部署指南运行自己的 Web 工作台和 API。无需注册，API 不持久保存业务正文、导入文件或密钥。" },
 ] as const;
 
 const faqs = [
@@ -68,14 +70,14 @@ export default function LandingPage() {
             <h1 id="hero-heading">一份真实母版，<br />做好每一次投递。</h1>
             <p className="home-lead">为每个岗位准备有据可查的简历，管理投递，准备面试。内容、版本与进度，在一处理清。</p>
             <div className="home-actions">
-              <Link href="/app" className="jd-btn jd-btn--primary">立即开始<span aria-hidden="true"> →</span></Link>
+              <Link href="/app" className="jd-btn jd-btn--primary">立即开始<span aria-hidden="true"><WorkIcon name="arrow" /></span></Link>
               <Link href="/docs#self-host" className="jd-btn jd-btn--secondary">查看开源部署</Link>
             </div>
             <p className="home-start-note">无需账号 · 手动创建，或导入已有简历 · <Link href="/app/resumes/assemble">新建自定义简历</Link></p>
             <dl className="home-first-trust">
-              <div><dt>本地优先</dt><dd>记录保存在本机</dd></div>
-              <div><dt>BYO Key</dt><dd>自己的 Key 与模型</dd></div>
-              <div><dt>MIT 开源</dt><dd>可审计，可自托管</dd></div>
+              <div><dt><WorkIcon name="device" />本地优先</dt><dd>记录保存在本机</dd></div>
+              <div><dt><WorkIcon name="lock" />BYO Key</dt><dd>自己的 Key 与模型</dd></div>
+              <div><dt><WorkIcon name="book" />MIT 开源</dt><dd>可审计，可自托管</dd></div>
             </dl>
             <p className="home-request-note">AI、导入与链接抓取按请求临时处理。<Link href="/privacy">了解数据如何发送</Link></p>
           </div>
@@ -104,7 +106,7 @@ export default function LandingPage() {
             <div className="home-template-catalog">
               <p>从网申、技术研发、管理咨询到校招、学术与双语，工作台提供全部 {TEMPLATES.length} 套模板：</p>
               <ul>{TEMPLATES.map((template) => <li key={template.id}>{template.name}</li>)}</ul>
-              <Link href="/app/resumes" className="home-text-link">进入简历库选择模板<span aria-hidden="true"> →</span></Link>
+              <Link href="/app/resumes" className="home-text-link">进入简历库选择模板<span aria-hidden="true"><WorkIcon name="arrow" /></span></Link>
             </div>
           </div>
         </section>
@@ -116,7 +118,8 @@ export default function LandingPage() {
               <p>每次定制都有来源，每份投递都能回到当时的岗位和版本，面试准备也沿用这份上下文。</p>
             </div>
             <ol className="home-flow">
-              {steps.map((step) => <li key={step.no}>
+              {steps.map((step, index) => <li key={step.no}>
+                <DeskIllustration name={index === 0 ? "resume" : index === 1 ? "job" : index === 2 ? "applications" : "interview"} />
                 <span className="home-step-number" aria-hidden="true">{step.no}</span>
                 <h3>{step.title}</h3><p className="home-step-detail">{step.detail}</p><p>{step.body}</p>
               </li>)}
@@ -159,7 +162,7 @@ export default function LandingPage() {
       </main>
 
       <footer className="home-footer">
-        <div className="home-width"><p><span className="home-footer-brand"><BrandMark />JDLens</span> · 版本 2.0.0 · MIT 开源许可</p><nav aria-label="页脚导航"><Link href="/privacy">隐私</Link><Link href="/docs">文档</Link><Link href="/app">进入工作台</Link></nav></div>
+        <div className="home-width"><p><span className="home-footer-brand"><BrandMark />JDLens</span> · 版本 2.0.0 · MIT 开源许可</p><nav aria-label="页脚导航"><Link href="/privacy">隐私</Link><Link href="/docs">文档</Link><a href="https://github.com/KAIR38324/jdlens-v2" target="_blank" rel="noopener noreferrer">GitHub</a><Link href="/app">进入工作台</Link></nav></div>
       </footer>
     </div>
   );

@@ -30,6 +30,7 @@ import {
   readBackupFileBytes,
 } from "../_lib/backup-worker-client";
 import { pageReads, useInitialRead, type InitialRead } from "../../_components/NavigationReads";
+import { ObjectMark } from "../../../_ui/Elements";
 import { CollectionHeader } from "../../_components/CollectionChrome";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
 import { useToast } from "../../_components/Toast";
@@ -119,7 +120,7 @@ export function BackupPanel() {
     const recordRevision = backupRecordRevision.current;
     try {
       if (initial && "error" in initial) throw initial.error;
-      const value = initial && "value" in initial ? initial.value : await (initial?.pending ?? pageReads["/app/data"](getBusinessGateway()));
+      const value = initial && "value" in initial ? initial.value : await pageReads["/app/data"](getBusinessGateway());
       if (recordRevision === backupRecordRevision.current) setLastBackup(typeof value === "string" && Number.isFinite(Date.parse(value)) ? value : null);
     } catch {
       if (recordRevision === backupRecordRevision.current) setBackupStatusFailed(true);
@@ -386,13 +387,13 @@ export function BackupPanel() {
   };
 
   return (
-    <div className="jd-collection jd-workflow jd-backup space-y-5">
+    <div className="jd-collection jd-workflow jd-backup">
       <CollectionHeader title="本地数据与备份" detail={backupStatusFailed ? "最近导出的本机记录暂不可读取。" : lastBackup === undefined ? "正在读取本机备份记录…" : lastBackup ? `最近导出（本机记录）：${new Date(lastBackup).toLocaleString("zh-CN")}` : "此设备没有最近导出的记录。"} />
 
-      <div className="grid min-w-0 gap-4 lg:grid-cols-2 lg:items-start">
+      <div className="grid desk-backup-actions">
       {/* 导出 */}
-      <section aria-label="导出备份" className="min-w-0 rounded-[var(--radius)] border border-hairline bg-surface p-4 sm:p-6">
-        <h2 className="text-base font-semibold">导出备份</h2>
+      <section aria-label="导出备份" className="jd-entry-panel">
+        <h2><ObjectMark icon="download" tone="brand" />导出备份</h2>
         <p className="mt-1 text-sm text-ink-soft">{library?.enabled ? "完整备份会保留当前稿件、命名版本与恢复前的版本。" : "导出当前设备上的全部业务实体为一个 ZIP 文件。"}</p>
         <p className="mt-2 text-xs leading-relaxed text-ink-soft">ZIP 包含版本、计数及校验信息；API Key、原始上传文件、缓存与 AI 临时响应不包含在内。</p>
         <button
@@ -404,11 +405,11 @@ export function BackupPanel() {
           {exporting ? "正在导出…" : "导出备份 ZIP"}
         </button>
         {library?.enabled ? (
-          <details className="mt-4 border-t border-hairline pt-3 text-sm">
+          <details className="desk-compatibility">
             <summary className="cursor-pointer font-medium">返回旧版与兼容备份</summary>
             <p className="my-2 text-ink-soft">先保留完整备份，再下载最新的 2.1 兼容包。旧版恢复兼容包后可继续编辑当前稿件。历史版本和本机任务草稿留在新版资料库。</p>
             <button type="button" className="jd-btn jd-btn--secondary" disabled={exporting} onClick={() => void doExport("compatible")}>下载最新 2.1 兼容包</button>
-            {library.oldEntries > 0 ? <div className="mt-3 rounded-md border border-hairline p-3">
+            {library.oldEntries > 0 ? <div className="mt-3 rounded-xl bg-surface p-3">
               <p>旧版资料库已有 {library.oldEntries} 条资料或任务。可导出已保存的业务资料，在这里检查并合并。</p>
               <button type="button" className="jd-btn jd-btn--secondary mt-2" disabled={exporting} onClick={() => void doExport("old")}>导出旧版资料库</button>
             </div> : null}
@@ -424,8 +425,8 @@ export function BackupPanel() {
       </section>
 
       {/* 检查 + 恢复 */}
-      <section aria-label="恢复备份" className="min-w-0 rounded-[var(--radius)] border border-hairline bg-surface p-4 sm:p-6">
-        <h2 className="text-base font-semibold">从备份恢复</h2>
+      <section aria-label="恢复备份" className="jd-entry-panel">
+        <h2><ObjectMark icon="upload" tone="info" />从备份恢复</h2>
         <p className="mt-1 text-sm text-ink-soft">
           选择 ZIP 后先检查，核对结果和恢复方式，再确认恢复。检查不会写入数据。
         </p>
@@ -433,7 +434,7 @@ export function BackupPanel() {
           ref={fileInputRef}
           type="file"
           accept=".zip,application/zip"
-          className="mt-4 block w-full min-w-0 max-w-full text-sm file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-hairline file:bg-surface file:px-3 file:py-2 file:font-medium file:text-ink"
+          className="desk-backup-file"
           aria-label="选择备份 ZIP 文件"
           disabled={inspecting || restoring}
           onChange={(event) => {
@@ -530,7 +531,7 @@ export function BackupPanel() {
                       const versionCount = inspection.conflicts.filter(conflict => conflict.collection === collection).reduce((sum, conflict) =>
                         sum + (history?.byConflict[historyOwnerKey({ collection, id: conflict.entityId })] ?? 0), 0);
                       return (
-                        <div key={collection} className="rounded-[var(--radius-sm)] border border-hairline p-3">
+                        <div key={collection} className="rounded-xl bg-surface p-3">
                           <p className="text-sm">
                             {COLLECTION_LABEL[collection]}：{count} 条冲突
                           </p>
@@ -538,7 +539,7 @@ export function BackupPanel() {
                             {resolutions[collection] === "keep-existing" ? `${versionCount} 条备份历史将留在 ZIP 中。`
                               : `使用备份版本时会同时导入 ${versionCount} 条历史。`}
                           </p> : null}
-                          <div className="mt-2 flex gap-4 text-sm">
+                          <div className="mt-2 flex flex-wrap gap-2 text-sm">
                             <label className="flex items-center gap-1.5">
                               <input
                                 type="radio"
@@ -605,14 +606,14 @@ export function BackupPanel() {
       </div>
 
       {/* 危险区 */}
-      <section aria-label="清除数据" className="rounded-[var(--radius)] border border-[var(--danger)] bg-surface p-6">
-        <h2 className="text-base font-semibold text-[var(--danger)]">清除本设备数据</h2>
+      <section aria-label="清除数据" className="jd-entry-panel desk-clear">
+        <h2><ObjectMark icon="trash" tone="danger" />清除本设备数据</h2>
         <p className="mt-1 text-sm text-ink-soft">
           删除本设备上的全部简历、JD、投递与面试数据及任务状态{library?.enabled ? "，含两代资料库和简历历史" : ""}。此操作不可撤销，建议先导出备份。
         </p>
         <button
           type="button"
-          className="jd-btn jd-btn--secondary mt-4 text-[var(--danger)]"
+          className="jd-btn jd-btn--secondary"
           onClick={() => setConfirmClear(true)}
           disabled={clearing}
         >

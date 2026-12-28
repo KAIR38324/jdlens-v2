@@ -157,8 +157,15 @@ test("T30: keyboard calendar next-step creation persists the application event",
 
   await page.getByRole("tab", { name: "日历" }).focus();
   await page.keyboard.press("Enter");
-  const { date, label } = await firstVisibleCalendarDate(page);
-  await tabUntil(page, label);
+  const { button, date } = await firstVisibleCalendarDate(page);
+  // One date receives Tab. Move to the same first visible day by keyboard,
+  // including when the first row starts in the previous month.
+  const entry = page.getByRole("grid", { name: "投递日历" }).locator('button[tabindex="0"]');
+  await expect(entry).toHaveCount(1);
+  await tabUntil(page, "：设定下一步");
+  await expect(entry).toBeFocused();
+  await page.keyboard.press("Control+Home");
+  await expect(button).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog", { name: `设定下一步（${date}）` })).toBeVisible();
 

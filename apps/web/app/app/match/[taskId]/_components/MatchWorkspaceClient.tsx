@@ -18,6 +18,7 @@ import { PageSkeleton } from "../../../_components/PageSkeleton";
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { StatusTag, type Tone } from "../../../../_ui/Elements";
 import { useParams } from "next/navigation";
 import type {
   ChangeProposal,
@@ -69,6 +70,11 @@ const STATUS_LABEL: Record<string, string> = {
   unknown: "未知",
   demonstrated: "已体现",
   missing: "缺失",
+};
+
+const statusTones: Record<string, Tone> = {
+  met: "success", demonstrated: "success", partial: "warning",
+  "not-met": "danger", missing: "danger", unknown: "quiet",
 };
 
 const RISK_FLAG_LABEL: Record<string, string> = {
@@ -459,11 +465,11 @@ export function MatchWorkspaceClient({ gateway: injected }: { gateway?: Business
 
   return (
     <div className="jd-collection jd-workflow">
-      <Link href={`/app/match#match-task-${encodeURIComponent(task.taskId)}`} scroll={false}
-        className="jd-work-button jd-collection-back">
-        <WorkIcon name="back" />返回列表
-      </Link>
-      <CollectionHeader title={jd.title} detail={
+      <CollectionHeader title={jd.title} back={
+        <Link href={`/app/match#match-task-${encodeURIComponent(task.taskId)}`} scroll={false} className="jd-collection-back">
+          <WorkIcon name="back" />返回列表
+        </Link>
+      } detail={
         <p>{jd.company} · 母版 {resume.name} · 简历 v{task.inputRevisions.resumeRevision} / JD v{task.inputRevisions.jdRevision}</p>
       }>
         {task.stage === "failed" || task.stage === "cancelled" || task.stage === "unknown" ? (
@@ -662,9 +668,8 @@ function EvidenceChips({
         return (
           <li
             key={index}
-            className={`rounded-[var(--radius-sm)] border px-1.5 py-0.5 font-mono text-[10px] ${
-              resolved ? "border-hairline text-ink-soft" : "border-[var(--warning)] text-[var(--warning)]"
-            }`}
+            className="jd-tint jd-match-reference"
+            data-kind={resolved ? "info" : "warning"}
             title={ref.quote ?? undefined}
           >
             {resolved ? "✓" : "⚠ 无法定位"} {ref.fieldPath}
@@ -763,7 +768,7 @@ function ReportView({
           {report.basicFit.map((item, index) => (
             <li key={index}>
               <p className="text-sm">
-                <span className="jd-m1-badge mr-2">{STATUS_LABEL[item.status]}</span>
+                <StatusTag tone={statusTones[item.status]} className="mr-2">{STATUS_LABEL[item.status]}</StatusTag>
                 {item.criterion}
               </p>
               <EvidenceChips refs={item.evidenceRefs} content={content} resumeId={resumeId} />
@@ -785,7 +790,7 @@ function ReportView({
           {report.capabilities.map((item, index) => (
             <li key={index}>
               <p className="text-sm">
-                <span className="jd-m1-badge mr-2">{STATUS_LABEL[item.status]}</span>
+                <StatusTag tone={statusTones[item.status]} className="mr-2">{STATUS_LABEL[item.status]}</StatusTag>
                 {item.capability}
               </p>
               <EvidenceChips refs={item.evidenceRefs} content={content} resumeId={resumeId} />
@@ -833,26 +838,15 @@ function ReportSection({ title, children }: { title: string; children: React.Rea
 
 function KeywordRow({ label, words, tone }: { label: string; words: string[]; tone: "ok" | "warn" | "danger" }) {
   return (
-    <p>
-      <span className="mr-2 text-ink-soft">{label}</span>
-      {words.length === 0 ? (
-        <span className="text-ink-soft">无</span>
-      ) : (
-        words.map((word) => (
-          <span
-            key={word}
-            className={`mr-1.5 inline-block rounded-[var(--radius-sm)] border px-1.5 py-0.5 text-xs ${
-              tone === "danger"
-                ? "border-[var(--danger)] text-[var(--danger)]"
-                : tone === "warn"
-                  ? "border-[var(--warning)] text-[var(--warning)]"
-                  : "border-hairline"
-            }`}
-          >
+    <p className="jd-match-keywords">
+      <span className="text-ink-soft">{label}</span>
+      <span>
+        {words.length === 0 ? <span className="text-ink-soft">无</span> : words.map((word, index) => (
+          <StatusTag key={`${index}:${word}`} tone={tone === "ok" ? "success" : tone === "warn" ? "warning" : "danger"}>
             {word}
-          </span>
-        ))
-      )}
+          </StatusTag>
+        ))}
+      </span>
     </p>
   );
 }
@@ -978,19 +972,15 @@ function ProposalCard({
     <li className="jd-match-proposal">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-[10px] text-ink-soft">{proposal.targetField}</span>
-        <span className="jd-m1-badge">{proposal.evidenceLevel}</span>
-        {proposal.normalizedOnly ? <span className="jd-m1-badge">仅规范化</span> : null}
+        <StatusTag tone={proposal.evidenceLevel === "E3" ? "warning" : "info"}>{proposal.evidenceLevel}</StatusTag>
+        {proposal.normalizedOnly ? <StatusTag>仅规范化</StatusTag> : null}
         {proposal.riskFlags.map((flag) => (
-          <span
-            key={flag}
-            className="rounded-[var(--radius-sm)] border border-[var(--warning)] px-1 font-mono text-[10px] text-[var(--warning)]"
-          >
-            {RISK_FLAG_LABEL[flag] ?? flag}
-          </span>
+          <StatusTag key={flag} tone="warning">{RISK_FLAG_LABEL[flag] ?? flag}</StatusTag>
         ))}
-        <span className="ml-auto jd-m1-badge" data-decision={decision}>
+        <StatusTag className="ml-auto" data-decision={decision}
+          tone={decision === "pending" ? "warning" : decision === "accepted" || decision === "accepted-edited" ? "success" : "quiet"}>
           {DECISION_LABEL[decision]}
-        </span>
+        </StatusTag>
       </div>
 
       {proposal.evidenceLevel === "E3" ? (
@@ -1011,7 +1001,7 @@ function ProposalCard({
             {editing ? (
               <textarea
                 aria-label="编辑建议文本"
-                className="mt-1 w-full rounded-[var(--radius-sm)] border border-hairline bg-surface p-2 text-sm"
+                className="jd-input mt-1"
                 rows={4}
                 value={editText}
                 onChange={(event) => setEditText(event.target.value)}
@@ -1166,7 +1156,7 @@ function ComparePanel({ diffs, onClose }: { diffs: ContentDiff[]; onClose: () =>
       ) : (
         <ul className="mt-3 space-y-3">
           {diffs.map((diff) => (
-            <li key={diff.fieldPath} className="rounded-[var(--radius-sm)] border border-hairline p-3">
+            <li key={diff.fieldPath} className="rounded-xl bg-surface p-3">
               <p className="font-mono text-[10px] text-ink-soft">{diff.fieldPath}</p>
               <div className="mt-2 grid gap-2 md:grid-cols-2">
                 <p className="whitespace-pre-wrap rounded-[var(--radius-sm)] bg-[var(--paper)] p-2 text-sm">

@@ -7,6 +7,7 @@ import { TaskStateConflictError } from "@jdlens/local-data";
 import { getBusinessGateway } from "../app/_lib/runtime";
 import { WorkIcon } from "../app/_components/WorkIcon";
 import { WorkMenu } from "../app/_components/WorkMenu";
+import { DeskIllustration } from "../_ui/DeskIllustration";
 import { ConfirmDialog } from "../app/_components/ConfirmDialog";
 import {
   discardDraft,
@@ -88,11 +89,26 @@ export function ContinuePanel({ initial, reminderCount = 0 }: { initial?: Contin
 
   if (variant === "overview") {
     return (
-      <section aria-label="继续上次任务" className="jd-overview-next">
-        <div className="jd-entry-heading"><div><h2 ref={overviewHeading} tabIndex={-1}>下一步</h2></div></div>
+      <section aria-label="继续上次任务" className="jd-overview-next"
+        onPointerMove={event => {
+          if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          const artwork = event.currentTarget.querySelector<HTMLElement>(".desk-next-art");
+          if (!artwork) return;
+          const rect = event.currentTarget.getBoundingClientRect();
+          const x = (event.clientX - rect.left) / rect.width - .5;
+          const y = (event.clientY - rect.top) / rect.height - .5;
+          artwork.style.setProperty("--lens-x", Math.round(x * 48) + "px");
+          artwork.style.setProperty("--lens-y", Math.round(y * 27) + "px");
+        }}
+        onPointerLeave={event => {
+          const art = event.currentTarget.querySelector<HTMLElement>(".desk-next-art");
+          art?.style.removeProperty("--lens-x");
+          art?.style.removeProperty("--lens-y");
+        }}>
+        <div className="desk-next-art"><DeskIllustration name="desk" /></div>
+        <h2 ref={overviewHeading} tabIndex={-1}><WorkIcon name="target" />下一步</h2>
         {draft ? (
           <article className="jd-overview-action">
-            <span className="jd-entry-icon"><WorkIcon name="document" /></span>
             <div className="jd-overview-action__body">
               <h3>继续母版向导</h3>
               <p>第 {Math.min(draft.draft.currentStep + 1, 7)} / 7 步 · 更新于 {new Date(draft.draft.updatedAt).toLocaleString("zh-CN")}</p>
@@ -105,7 +121,6 @@ export function ContinuePanel({ initial, reminderCount = 0 }: { initial?: Contin
         ) : null}
         {state.recent ? (
           <article className="jd-overview-action">
-            <span className="jd-entry-icon"><WorkIcon name="edit" /></span>
             <div className="jd-overview-action__body">
               <h3>最近的简历：{state.recent.name}</h3>
               <p>更新于 {new Date(state.recent.meta.updatedAt).toLocaleString("zh-CN")}</p>
@@ -117,13 +132,12 @@ export function ContinuePanel({ initial, reminderCount = 0 }: { initial?: Contin
         ) : null}
         {!draft && !state.recent ? (
           <article className="jd-overview-action">
-            <span className="jd-entry-icon"><WorkIcon name="document" /></span>
             <div className="jd-overview-action__body">
               <h3>创建第一份母版简历</h3>
-              <p>把真实经历整理成母版，后续可针对岗位创建版本。</p>
+              <p>先整理一份完整经历，再为不同岗位定制简历。</p>
               <div className="jd-entry-actions">
                 <Link href="/app/resumes/new" className="jd-btn jd-btn--primary jd-collection-action">新建母版简历 <WorkIcon name="right" /></Link>
-                <Link href="/app/resumes/import" className="jd-work-button"><WorkIcon name="upload" />导入文件</Link>
+                <Link href="/app/resumes/import" className="jd-btn jd-btn--secondary"><WorkIcon name="upload" />导入文件</Link>
               </div>
             </div>
           </article>
@@ -142,7 +156,7 @@ export function ContinuePanel({ initial, reminderCount = 0 }: { initial?: Contin
   return (
     <section
       aria-label="继续上次任务"
-      className="rounded-[var(--radius)] border border-hairline bg-surface p-6"
+      className="rounded-[var(--desk-r-panel)] bg-surface p-6"
     >
       <p className="jd-eyebrow">欢迎回来</p>
       <div className="mt-3 space-y-3 text-sm">

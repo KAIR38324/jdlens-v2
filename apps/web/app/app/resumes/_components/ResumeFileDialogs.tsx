@@ -38,9 +38,9 @@ function FileContents({ entities, collection, plan }: {
   const [jd] = entities.jds;
   const template = getTemplate(asset.presentation.templateId);
   return (
-    <div className="mt-4 rounded-md border border-hairline bg-paper">
+    <div className="desk-dialog-group mt-4 overflow-hidden">
       <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 p-3">
-        <div aria-hidden="true" className="flex min-h-24 items-center justify-center overflow-hidden rounded border border-hairline bg-surface">
+        <div aria-hidden="true" className="flex min-h-24 items-center justify-center overflow-hidden rounded-[var(--desk-r-control)] bg-surface">
           <ResumeThumbnail content={asset.content} presentation={asset.presentation} scale={0.105} />
         </div>
         <div>
@@ -50,7 +50,7 @@ function FileContents({ entities, collection, plan }: {
         </div>
       </div>
       {collection !== "resumes" || jd ? (
-        <ul aria-label="简历来源" className="space-y-2 border-t border-hairline px-3 py-2.5 text-xs">
+        <ul aria-label="简历来源" className="mx-3 mb-3 space-y-2 rounded-[var(--desk-r-control)] bg-surface px-3 py-2.5 text-xs">
           {collection !== "resumes" && parent ? (
             <li className="break-words"><strong>来源母版</strong>　{parent.name}
               <span className="block text-ink-soft">{plan?.parent ? SOURCE_ACTION[plan.parent] : "包含这份母版的全部正文和版式"}</span>

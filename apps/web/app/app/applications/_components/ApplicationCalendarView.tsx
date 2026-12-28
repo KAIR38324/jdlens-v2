@@ -7,10 +7,11 @@
  * Offer（颜色按事件类型固定）、下一步条目（按 nextStepType 着色）。
  * 点击空白日期格 → 设定下一步对话框；点击事件 chip → 打开详情侧栏（?id=）。
  */
-import { useMemo } from "react";
+import { useMemo, useState, type CSSProperties, type KeyboardEvent } from "react";
 import type { Application, ViewConfig } from "@jdlens/contract-client/generated";
 import { APPLICATION_EVENT_TYPE_LABELS, nextStepTypeLabel } from "@jdlens/domain";
 import { EVENT_TYPE_COLOR, NEXT_STEP_COLOR } from "../_lib/view-config";
+import { SelectionMark } from "../../_components/SelectionMark";
 
 type CalendarMode = "month" | "week" | "day";
 
@@ -25,6 +26,8 @@ const WEEKDAY_LABELS = ["一", "二", "三", "四", "五", "六", "日"] as cons
 interface DayEntry {
   appId: string;
   label: string;
+  company: string;
+  kind: string;
   color: string;
 }
 
@@ -62,6 +65,40 @@ function readMode(row: ViewConfig): CalendarMode {
   return raw === "week" || raw === "day" ? raw : "month";
 }
 
+function DayEntries({ entries, onOpen }: {
+  entries: DayEntry[];
+  onOpen: (id: string, trigger: HTMLElement) => void;
+}) {
+  const [limit, setLimit] = useState(3);
+  if (!entries.length) return null;
+  const remaining = entries.length - limit;
+  return (
+    <>
+      <ul>
+        {entries.slice(0, limit).map((entry, index) => (
+          <li key={`${entry.appId}:${index}`}>
+            <button type="button" className="desk-calendar-event" title={entry.label} aria-label={entry.label}
+              style={{ "--event-ink": entry.color } as CSSProperties} onClick={event => onOpen(entry.appId, event.currentTarget)}>
+              <span>{entry.label}</span>
+              <span aria-hidden="true">
+                <b>{entry.company}</b>
+                {entry.kind}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {entries.length > 3 && (
+        <button type="button" className="desk-calendar-more" aria-expanded={limit > 3}
+          aria-label={remaining > 0 ? `还有 ${remaining} 项，显示更多日程` : "收起日程"}
+          onClick={() => setLimit(remaining > 0 ? limit + 20 : 3)}>
+          {remaining > 0 ? `+${remaining}` : "收起"}
+        </button>
+      )}
+    </>
+  );
+}
+
 export function ApplicationCalendarView({
   apps,
   row,
@@ -76,8 +113,11 @@ export function ApplicationCalendarView({
   onCreateNextStep: (date: string) => void;
 }) {
   const mode = readMode(row);
-  const today = new Date().toISOString().slice(0, 10);
-  const anchor = row.calendarRange?.startDate ?? `${today.slice(0, 7)}-01`;
+  // "Today" follows the same device date as the overview. Stored date keys stay unchanged.
+  const now = new Date();
+  const today = toDay(new Date(now.getTime() - now.getTimezoneOffset() * 60_000));
+  const anchor = row.calendarRange?.startDate ?? today;
+  const [cursor, setCursor] = useState<string | null>(null);
 
   const cells = useMemo(() => {
     if (mode === "month") return monthCells(anchor);
@@ -89,6 +129,23 @@ export function ApplicationCalendarView({
     return [{ day: anchor, inMonth: true }];
   }, [mode, anchor]);
 
+  // Only one date is in the tab order. Event controls keep their native tab stops.
+  const tabDay = cells.find(cell => cell.day === cursor)?.day
+    ?? cells.find(cell => cell.day === today)?.day
+    ?? cells.find(cell => cell.inMonth)?.day ?? cells[0]!.day;
+  const moveFocus = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (event.altKey || event.metaKey || event.shiftKey || event.nativeEvent.isComposing) return;
+    const start = index - index % 7;
+    const targets: Record<string, number> = {
+      ArrowLeft: index - 1, ArrowRight: index + 1, ArrowUp: index - 7, ArrowDown: index + 7,
+      Home: event.ctrlKey ? 0 : start, End: event.ctrlKey ? cells.length - 1 : start + 6,
+    };
+    const target = targets[event.key];
+    if (target === undefined || (event.ctrlKey && event.key.startsWith("Arrow"))) return;
+    event.preventDefault();
+    event.currentTarget.closest('[role="grid"]')?.querySelectorAll<HTMLButtonElement>(".desk-calendar-date")[target]?.focus();
+  };
+
   const entriesByDay = useMemo(() => {
     const map = new Map<string, DayEntry[]>();
     const push = (day: string | null, entry: DayEntry) => {
@@ -99,12 +156,13 @@ export function ApplicationCalendarView({
     };
     for (const app of apps) {
       const name = `${app.company} · ${app.position}`;
+      const identity = { appId: app.meta.id, company: Array.from(app.company || app.position).slice(0, 2).join("") };
       const appliedDay = (app.appliedAt ?? app.meta.createdAt).slice(0, 10);
-      push(appliedDay, { appId: app.meta.id, label: `投递：${name}`, color: "var(--info)" });
+      push(appliedDay, { ...identity, kind: "投递", label: `投递：${name}`, color: "var(--info)" });
       for (const event of app.events) {
         if (event.type === "assessment" || event.type === "interview" || event.type === "follow_up" || event.type === "offer") {
           push(event.occurredAt.slice(0, 10), {
-            appId: app.meta.id,
+            ...identity, kind: APPLICATION_EVENT_TYPE_LABELS[event.type],
             label: `${APPLICATION_EVENT_TYPE_LABELS[event.type]}：${event.title || name}`,
             color: EVENT_TYPE_COLOR[event.type],
           });
@@ -112,7 +170,7 @@ export function ApplicationCalendarView({
       }
       if (app.nextStepAt) {
         push(app.nextStepAt.slice(0, 10), {
-          appId: app.meta.id,
+          ...identity, kind: "待办",
           label: `下一步（${nextStepTypeLabel(app.nextStepType)}）：${name}`,
           color: NEXT_STEP_COLOR[app.nextStepType ?? "follow_up"] ?? "var(--accent)",
         });
@@ -143,8 +201,8 @@ export function ApplicationCalendarView({
     onRowChange((current) => ({
       ...current,
       calendarRange: {
-        startDate: mode === "month" ? `${today.slice(0, 7)}-01` : today,
-        endDate: mode === "day" ? today : addDays(today, 41),
+        startDate: today,
+        endDate: mode === "day" ? today : addDays(today, mode === "week" ? 6 : 41),
       },
     }));
   };
@@ -157,20 +215,20 @@ export function ApplicationCalendarView({
         : anchor;
 
   return (
-    <div>
-      <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
-        <div role="group" aria-label="日历模式" className="flex rounded-[var(--radius)] border border-hairline">
+    <div className="desk-calendar" data-mode={mode}>
+      <div className="desk-calendar-toolbar">
+        <div role="group" aria-label="日历模式" className="jd-collection-segments desk-calendar-modes">
           {(Object.keys(MODE_LABELS) as CalendarMode[]).map((item) => (
             <button
               key={item}
               type="button"
               aria-pressed={mode === item}
-              className={`px-3 py-1 text-sm ${mode === item ? "bg-[var(--accent-wash)] font-medium" : "text-ink-soft"}`}
+              className="jd-collection-segment"
               onClick={() =>
                 onRowChange((current) => ({ ...current, filters: { ...current.filters, "cal.mode": item } }))
               }
             >
-              {MODE_LABELS[item]}
+              <SelectionMark active={mode === item} />{MODE_LABELS[item]}
             </button>
           ))}
         </div>
@@ -183,56 +241,42 @@ export function ApplicationCalendarView({
         <button type="button" className="jd-btn jd-btn--secondary px-2 py-1 text-xs" onClick={() => shift(1)}>
           下一{MODE_LABELS[mode]}
         </button>
-        <h2 className="ml-2 font-display text-lg font-semibold">{heading}</h2>
+        <h2 aria-live="polite">{heading}</h2>
       </div>
 
-      <div role="grid" aria-label="投递日历" className={`grid gap-px overflow-hidden rounded-[var(--radius)] border border-hairline bg-hairline ${mode === "day" ? "grid-cols-1" : "grid-cols-7"}`}>
-        {mode !== "day"
-          ? WEEKDAY_LABELS.map((label) => (
-              <div key={label} role="columnheader" className="bg-surface px-2 py-1 text-center text-xs text-ink-soft">
-                周{label}
+      <div role="grid" aria-label="投递日历">
+        {mode !== "day" && (
+          <div role="row">
+            {WEEKDAY_LABELS.map(label => <div key={label} role="columnheader">周{label}</div>)}
+          </div>
+        )}
+        {Array.from({ length: Math.ceil(cells.length / 7) }, (_, week) => (
+          <div key={cells[week * 7]!.day} role="row">
+            {cells.slice(week * 7, week * 7 + 7).map((cell, offset) => (
+              <div key={cell.day} role="gridcell" data-outside={!cell.inMonth || undefined}>
+                <button
+                  type="button"
+                  aria-label={`${cell.day}：设定下一步`}
+                  aria-current={cell.day === today ? "date" : undefined}
+                  title={`${cell.day} · 设定下一步`}
+                  className="desk-calendar-date"
+                  tabIndex={cell.day === tabDay ? 0 : -1}
+                  onFocus={() => setCursor(cell.day)}
+                  onKeyDown={event => moveFocus(event, week * 7 + offset)}
+                  onClick={() => onCreateNextStep(cell.day)}
+                >
+                  <span>{Number(cell.day.slice(8))}</span>
+                </button>
+                <DayEntries entries={entriesByDay.get(cell.day) ?? []} onOpen={onOpenDetail} />
               </div>
-            ))
-          : null}
-        {cells.map((cell) => {
-          const entries = entriesByDay.get(cell.day) ?? [];
-          return (
-            <div
-              key={cell.day}
-              role="gridcell"
-              className={`min-h-24 bg-surface p-1.5 ${cell.inMonth ? "" : "opacity-50"} ${cell.day === today ? "outline-2 outline-accent" : ""}`}
-            >
-              <button
-                type="button"
-                aria-label={`${cell.day}：设定下一步`}
-                title="点击为此日期设定下一步"
-                className="block w-full text-left text-xs text-ink-soft hover:text-ink"
-                onClick={() => onCreateNextStep(cell.day)}
-              >
-                {Number(cell.day.slice(8, 10))} 日
-              </button>
-              <ul className="mt-1 space-y-0.5">
-                {entries.map((entry, index) => (
-                  <li key={`${entry.appId}:${index}`}>
-                    <button
-                      type="button"
-                      className="block w-full truncate rounded px-1 text-left text-xs hover:bg-[var(--accent-wash)]"
-                      style={{ borderLeft: `2px solid ${entry.color}` }}
-                      onClick={event => onOpenDetail(entry.appId, event.currentTarget)}
-                    >
-                      {entry.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        })}
+            ))}
+          </div>
+        ))}
       </div>
 
-      {apps.length === 0 ? (
-        <p className="mt-3 text-sm text-ink-soft">当前筛选下没有投递，日历为空；调整筛选或新增投递后此处会显示投递日与事件。</p>
-      ) : null}
+      {apps.length === 0 && (
+        <p className="mt-3 text-sm text-ink-soft">暂无日程。新增投递或调整筛选后，这里会显示投递日期和跟进安排。</p>
+      )}
     </div>
   );
 }

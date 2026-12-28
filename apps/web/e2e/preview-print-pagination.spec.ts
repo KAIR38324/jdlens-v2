@@ -54,7 +54,11 @@ test("print keeps completed portfolio pages across pending font/density timers a
   await page.clock.runFor(1000);
   expect(await page.locator(".pp-sheets").innerHTML()).toBe(before.html);
 
+  // Chromium can deliver the media change after the emulation command
+  // returns. Wait for the new paper before advancing the density timers,
+  // otherwise the test may capture the previous print (A4) page count.
   await page.emulateMedia({ media: "screen" });
+  await expect(page.locator(".pp-sheets .resume-page").first()).toHaveAttribute("data-paper", "Letter");
   await page.clock.runFor(1000);
   const count = await page.locator(".pp-sheets .resume-page").count();
   expect(count).toBeGreaterThanOrEqual(2);

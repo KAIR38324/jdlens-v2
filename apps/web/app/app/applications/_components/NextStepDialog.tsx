@@ -5,6 +5,7 @@
  * 可选同时记录一条时间线事件（buildNextStep + appendApplicationEvent，
  * 单事务落库）。
  */
+import { SelectField } from "../../_components/fields/SelectField";
 import { useState } from "react";
 import type { Application } from "@jdlens/contract-client/generated";
 import { NEXT_STEP_TYPES, NEXT_STEP_TYPE_LABELS, type NextStepType } from "@jdlens/domain";
@@ -60,25 +61,25 @@ export function NextStepDialog({
       <div className="space-y-3">
         <Field label="投递" required>
           {(props) => (
-            <select {...props} className={inputClassName} value={applicationId} onChange={(event) => setApplicationId(event.target.value)}>
+            <SelectField {...props} className={inputClassName} value={applicationId} onChange={(event) => setApplicationId(event.target.value)}>
               <option value="">选择投递…</option>
               {candidates.map((app) => (
                 <option key={app.meta.id} value={app.meta.id}>
                   {app.company} · {app.position}
                 </option>
               ))}
-            </select>
+            </SelectField>
           )}
         </Field>
         <Field label="类型">
           {(props) => (
-            <select {...props} className={inputClassName} value={type} onChange={(event) => setType(event.target.value as NextStepType)}>
+            <SelectField {...props} className={inputClassName} value={type} onChange={(event) => setType(event.target.value as NextStepType)}>
               {NEXT_STEP_TYPES.map((item) => (
                 <option key={item} value={item}>
                   {NEXT_STEP_TYPE_LABELS[item]}
                 </option>
               ))}
-            </select>
+            </SelectField>
           )}
         </Field>
         <label className="flex items-center gap-2 text-sm">

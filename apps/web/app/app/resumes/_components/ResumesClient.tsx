@@ -3,7 +3,7 @@
 import { pageReads, useInitialRead, type InitialRead } from "../../_components/NavigationReads";
 import { PageSkeleton } from "../../_components/PageSkeleton";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type {
   Resume,
@@ -32,6 +32,7 @@ import { Dialog } from "../../_components/Dialog";
 import { Field, inputClassName } from "../../_components/Field";
 import { ResumeThumbnail } from "../../_components/ResumeThumbnail";
 import { CollectionEmpty, CollectionHeader, CollectionSearch } from "../../_components/CollectionChrome";
+import { FilterToggle } from "../../../_ui/Elements";
 import { WorkIcon } from "../../_components/WorkIcon";
 import { SelectionMark } from "../../_components/SelectionMark";
 import { WorkMenu } from "../../_components/WorkMenu";
@@ -164,7 +165,7 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
     try {
       if (initial && "error" in initial) throw initial.error;
       const { resumes: resumeList, variants: variantList, customs: customList, tasks, titles } =
-        initial && "value" in initial ? initial.value : await (initial?.pending ?? pageReads["/app/resumes"](gateway));
+        initial && "value" in initial ? initial.value : await pageReads["/app/resumes"](gateway);
       setResumes(resumeList as unknown as Resume[]);
       setVariants(variantList as unknown as ResumeVariant[]);
       setJdNames(new Map(titles));
@@ -516,6 +517,7 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
         </Link>
       </CollectionHeader>
       {operationError && <p className="jd-alert mt-4" role="alert" data-tone="danger">{operationError}</p>}
+      <div className="desk-asset-tools">
       <div className="jd-asset-filters">
         <nav aria-label="简历资产类型" className="jd-collection-segments">
           {assetTypes.map(({ key, label, count }) => (
@@ -530,13 +532,13 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
       <div className="jd-collection-toolbar">
         <CollectionSearch label="搜索" placeholder="简历名称或正文" value={query} onChange={setQuery} />
         <div className="jd-collection-toolbar__options">
-          <label className="jd-collection-check">
-            <input type="checkbox" checked={showArchived} onChange={event => setShowArchived(event.target.checked)} />
+          <FilterToggle checked={showArchived} onChange={event => setShowArchived(event.target.checked)}>
             显示已归档
-          </label>
+          </FilterToggle>
           {filtersActive ? <button type="button" className="jd-work-button" onClick={clearFilters}>清除筛选</button> : null}
         </div>
         <span className="jd-collection-result" role="status">{searchPending ? "正在搜索…" : `共 ${items.length} 份`}</span>
+      </div>
       </div>
       {drafts.length > 0 ? (
         <section aria-label="组装草稿" className="jd-asset-drafts">
@@ -561,8 +563,9 @@ export function ResumesClient({ navigationKey, gateway: injected }: { navigation
         )
       ) : (
         <ul className="jd-assets-grid" aria-label="简历列表">
-          {items.map((item) => (
+          {items.map((item, index) => (
             <ResumeCard
+              eager={index < 4}
               key={`${item.kind}:${item.id}`}
               item={item}
               parentName={item.kind === "master" ? null : parentName(item.kind === "variant" ? item.variant : item.custom)}
@@ -733,7 +736,42 @@ function regenerateIds<T extends { content: ResumeContent }>(entity: T): T {
   return entity;
 }
 
+// Build the real paper only when the card is near the viewport. Observe
+// the fixed-size paper slot, never a document, a focus target, or a menu.
+const LibraryPaper = memo(function LibraryPaper({ entity, eager }: {
+  entity: ReturnType<typeof itemEntity>;
+  eager: boolean;
+}) {
+  const slot = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(eager);
+  useEffect(() => {
+    const node = slot.current;
+    if (ready || !node) return;
+    if (eager || typeof IntersectionObserver === "undefined") {
+      setReady(true);
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      setReady(true);
+    }, { rootMargin: "360px 0px" });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [eager, ready]);
+
+  return (
+    <div className="jd-asset-card__paper" ref={slot} aria-hidden="true">
+      {ready || eager
+        ? <ResumeThumbnail content={entity.content} presentation={entity.presentation} scale={0.205} />
+        : <span className="jd-asset-paper-wait" />}
+      <span className="jd-asset-card__paper-note">{entity.presentation.paper}</span>
+    </div>
+  );
+});
+
 function ResumeCard({
+  eager,
   item,
   parentName,
   jdName,
@@ -746,6 +784,7 @@ function ResumeCard({
   onExportFile,
   onDelete,
 }: {
+  eager: boolean;
   item: Item;
   parentName: string | null;
   jdName: string | null;
@@ -769,10 +808,7 @@ function ResumeCard({
 
   return (
     <li className="jd-asset-card">
-      <div className="jd-asset-card__paper" aria-hidden="true">
-        <ResumeThumbnail content={entity.content} presentation={entity.presentation} scale={0.205} />
-        <span className="jd-asset-card__paper-note">{entity.presentation.paper}</span>
-      </div>
+      <LibraryPaper entity={entity} eager={eager} />
       <div className="jd-asset-card__content">
         <div className="jd-asset-card__types">
           <span className="jd-collection-tag" data-kind={item.kind}>{TYPE_LABEL[item.kind]}</span>
@@ -797,19 +833,21 @@ function ResumeCard({
           <WorkIcon name="edit" />编辑
         </Link>
         <WorkMenu label={`操作：${title}`}>
-          {item.kind === "master" && !archived ? (
-            <Link href={`/app/resumes/assemble?source=${item.id}`}><WorkIcon name="layout" />用此母版组装</Link>
-          ) : null}
-          <button type="button" onClick={onRename}><WorkIcon name="edit" />重命名</button>
-          <button type="button" onClick={onDuplicate}><WorkIcon name="copy" />复制</button>
-          <div className="jd-work-menu__divider" />
-          <button type="button" onClick={onExportFile}><WorkIcon name="download" />导出可编辑文件</button>
-          <button type="button" onClick={onExport}><WorkIcon name="download" />导出 JSON</button>
-          <div className="jd-work-menu__divider" />
-          <button type="button" onClick={archived ? onRestore : onArchive}>
-            <WorkIcon name={archived ? "undo" : "archive"} />{archived ? "恢复" : "归档"}
-          </button>
-          <button type="button" className="jd-collection-menu-danger" onClick={onDelete}><WorkIcon name="trash" />删除</button>
+          {() => <>
+            {item.kind === "master" && !archived ? (
+              <Link href={`/app/resumes/assemble?source=${item.id}`}><WorkIcon name="layout" />用此母版组装</Link>
+            ) : null}
+            <button type="button" onClick={onRename}><WorkIcon name="edit" />重命名</button>
+            <button type="button" onClick={onDuplicate}><WorkIcon name="copy" />复制</button>
+            <div className="jd-work-menu__divider" />
+            <button type="button" onClick={onExportFile}><WorkIcon name="download" />导出可编辑文件</button>
+            <button type="button" onClick={onExport}><WorkIcon name="download" />导出 JSON</button>
+            <div className="jd-work-menu__divider" />
+            <button type="button" onClick={archived ? onRestore : onArchive}>
+              <WorkIcon name={archived ? "undo" : "archive"} />{archived ? "恢复" : "归档"}
+            </button>
+            <button type="button" className="jd-collection-menu-danger" onClick={onDelete}><WorkIcon name="trash" />删除</button>
+          </>}
         </WorkMenu>
       </div>
     </li>

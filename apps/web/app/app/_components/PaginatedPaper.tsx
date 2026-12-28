@@ -349,6 +349,18 @@ function cloneSectionCell(unit: MeasuredElUnit, cell: {
   return wrap;
 }
 
+// Comparison and focus are transient UI states. Font remeasurement should
+// never replace the currently highlighted entry just because it is selected.
+function sameSheetContent(current: HTMLElement, next: HTMLElement) {
+  if (current.isEqualNode(next)) return true;
+  if (!current.querySelector("[data-comparison-target]")) return false;
+  const plain = current.cloneNode(true) as HTMLElement;
+  for (const target of plain.querySelectorAll("[data-comparison-target]")) {
+    target.removeAttribute("data-comparison-target");
+  }
+  return plain.isEqualNode(next);
+}
+
 export function PaginatedPaper({
   model,
   densityMode = model.appearance?.density ?? "auto",
@@ -507,8 +519,8 @@ export function PaginatedPaper({
     try {
       measureHost.style.display = "";
       let article = measureHost.firstElementChild as HTMLElement | null;
-      sheetsHost.replaceChildren();
       if (!article) {
+        sheetsHost.replaceChildren();
         setError("模板渲染失败：未找到内容根节点。");
         onLayout?.({ modelKey, pageCount: 0, issues: [], pageStarts: [], lastPageFill: 0, resolvedDensity, error: "模板渲染失败，未找到内容根节点。" });
         return;
@@ -644,8 +656,6 @@ export function PaginatedPaper({
         }
       });
 
-      sheetsHost.replaceChildren(...sheets);
-
       // 模板页脚（析策等）：每页注入「第 X 页 / 共 Y 页」。页脚放在纸张下页边距
       // 区域内（绝对定位，不进入版心测量与边界校验），打印路径随纸张输出。
       if (getTemplate(model.templateId)?.pageFooter) {
@@ -665,6 +675,23 @@ export function PaginatedPaper({
           sheet.appendChild(footer);
         });
       }
+
+      // Fonts and automatic density can settle more than once. Keep a live
+      // sheet mounted when its size and appearance are identical. Clearing the
+      // whole host before measuring used to drop scroll anchors, even on a
+      // second pass producing exactly the same paper.
+      while (sheetsHost.childElementCount > sheets.length) sheetsHost.lastElementChild?.remove();
+      sheets.forEach((sheet, index) => {
+        const current = sheetsHost.children.item(index);
+        if (!current) {
+          sheetsHost.appendChild(sheet);
+        } else if (current instanceof HTMLElement && current.cloneNode(false).isEqualNode(sheet.cloneNode(false))) {
+          if (!sameSheetContent(current, sheet)) current.replaceChildren(...Array.from(sheet.childNodes));
+          sheets[index] = current;
+        } else {
+          current.replaceWith(sheet);
+        }
+      });
 
       // 最终可见边界校验：把模板实际行高/外间距/栅格效果等未纳入测量的因素兜住。
       // 注意不能用 scrollHeight：固定高度的 flex 容器（article 为 h-full flex-col）
@@ -757,6 +784,7 @@ export function PaginatedPaper({
         onLayout?.(info);
       }
     } catch (cause) {
+      sheetsHost.replaceChildren();
       const message = cause instanceof Error ? cause.message : "纸张布局失败";
       setError(message);
       setMeasuredSig(sig);

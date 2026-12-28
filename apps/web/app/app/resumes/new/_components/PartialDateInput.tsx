@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField } from "../../../_components/fields/SelectField";
 import { Field, inputClassName } from "../../../_components/Field";
 import type { PartialDate } from "@jdlens/contract-client/generated";
 
@@ -36,7 +37,7 @@ export function PartialDateInput({
     <Field label={label} error={error}>
       {(props) => (
         <div className="flex gap-2">
-          <select
+          <SelectField
             {...props}
             className={inputClassName}
             value={value?.year ?? ""}
@@ -55,8 +56,8 @@ export function PartialDateInput({
                 {year} 年
               </option>
             ))}
-          </select>
-          <select
+          </SelectField>
+          <SelectField
             aria-label={`${label}月份`}
             className={inputClassName}
             value={value?.month ?? ""}
@@ -72,7 +73,7 @@ export function PartialDateInput({
                 {month} 月
               </option>
             ))}
-          </select>
+          </SelectField>
         </div>
       )}
     </Field>
