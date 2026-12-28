@@ -1,6 +1,8 @@
 # JDLens Windows 预览版说明
 
-产品版本 `2.0.0-alpha.0`，面向 Windows 11 x64，按当前用户安装，程序未签名。源仓保持私有，安装包使用香港 HTTPS 分发。已于2026-10-21发布；精确安装包、实际接受及NOT RUN见[交付记录](RELEASE-CANDIDATE.md)。
+公开预览版 `2.0.0-alpha.2` 面向 Windows 11 x64，按当前用户安装，程序未签名。[项目源码](https://github.com/KAIR38324/jdlens-v2)采用 [MIT 许可](../../LICENSE)。安装包通过独立的 HTTPS 渠道分发，功能与当前源码可能有差异。
+
+[下载与校验](../../README.md#windows-预览版使用) · [alpha.2 发布记录](RELEASE-ALPHA2.md) · [早期预览版记录](RELEASE-CANDIDATE.md)
 
 | 需要做什么 | 阅读 |
 | --- | --- |
