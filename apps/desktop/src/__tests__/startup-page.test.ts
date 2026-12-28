@@ -15,6 +15,7 @@ test('the first frame is self-contained and motion is an opt-in enhancement', ()
   assert.match(html, /<footer>v2\.0\.0<\/footer>/);
   assert.match(html, /default-src 'none'; style-src 'unsafe-inline'/);
   assert.doesNotMatch(html, /<script|https?:|src=|<progress|aria-valuenow/);
+  assert.doesNotMatch(html, /gradient\s*\(|<(?:radial|linear)gradient\b/i);
   assert.match(html, /prefers-reduced-motion: no-preference/);
   assert.match(html, /<svg [^>]+aria-hidden="true"/);
 });

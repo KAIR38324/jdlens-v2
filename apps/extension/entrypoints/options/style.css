@@ -1,44 +1,29 @@
-body {
-  font-family: system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  font-size: 14px;
-  margin: 0;
-  color: #1f2329;
-  background: #f5f6f7;
-}
+@import "../../src/ui.css";
+
 main {
-  max-width: 640px;
-  margin: 24px auto;
-  padding: 24px;
-  background: #fff;
-  border-radius: 8px;
-  border: 1px solid #e5e6eb;
+  --field: var(--surface);
+  max-width: 760px; margin: 20px auto; padding: clamp(14px, 2vw, 22px);
+  border-radius: 20px; background: var(--surface);
 }
-h1 { font-size: 18px; }
-h2 { font-size: 15px; margin-top: 24px; }
-label { display: block; margin: 10px 0; font-weight: 500; }
-label.checkbox { display: flex; align-items: center; gap: 8px; font-weight: 400; }
-input[type="text"] {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-  margin-top: 4px;
-  padding: 8px 10px;
-  border: 1px solid #c9cdd4;
-  border-radius: 4px;
-  font: inherit;
+h1 { margin-bottom: 16px; }
+section { padding: 18px 20px; border-radius: 16px; background: var(--soft); }
+section + section { margin-top: 14px; }
+h2 { margin: 0; font-size: 17px; }
+ol, ul { margin: 10px 0 0; padding-left: 1.5em; color: var(--ink-soft); }
+li { padding-left: 3px; }
+li::marker { color: var(--accent-ink); font-weight: 650; }
+p { margin: 8px 0 0; color: var(--ink-soft); font-size: 13px; }
+code { background: var(--surface); padding: 2px 6px; border-radius: 5px; }
+label.checkbox { display: flex; align-items: center; gap: 8px; font-weight: 400; cursor: pointer; }
+.status { font-weight: 550; }
+.status:not(:empty) { display: inline-block; padding: 5px 10px; border-radius: 9px; background: var(--well); }
+.status.ok:not(:empty) { background: #e0f7ea; color: #355e40; }
+.status.err:not(:empty) { background: var(--rose); color: var(--danger); }
+button.secondary { background: var(--surface); }
+#desktop-forget { color: var(--danger); }
+#desktop-forget:enabled:hover { background: var(--rose); }
+@media (max-width: 580px) {
+  main { margin: 0; border-radius: 0; }
+  section { padding: 15px; }
+  input:not([type="checkbox"]), button { min-height: 44px; font-size: 16px; }
 }
-code { background: #f0f1f2; padding: 1px 4px; border-radius: 3px; }
-.actions { display: flex; gap: 8px; margin-top: 12px; }
-button {
-  padding: 8px 16px;
-  border: none;
-  border-radius: 4px;
-  background: #1456f0;
-  color: #fff;
-  cursor: pointer;
-  font: inherit;
-}
-button.secondary { background: #fff; color: #1f2329; border: 1px solid #c9cdd4; }
-.status { min-height: 20px; }
-.status.ok { color: #23a343; }
-.status.err { color: #d83931; }
