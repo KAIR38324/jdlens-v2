@@ -4,7 +4,7 @@
 
 ## 精确身份与授权
 
-- 唯一树：`C:/Users/KAIR/.codex/worktrees/ccr13-direction-api-spec/JDLENS-V2`；独占分支：`codex/review-ccr13-direction-api-spec`。
+- 唯一树：`~/.codex/worktrees/ccr13-direction-api-spec/JDLENS-V2`；独占分支：`codex/review-ccr13-direction-api-spec`。
 - 全部门禁与独立请求行为受测 clean HEAD：`23022e38766de845d2b12e5242bf933620cfa01d`；作者候选：`2962e02b2ee8cc7549afefbc384a8d53569c0d4b`，实际生产/测试末次提交：`877bbc42130c6c58d75fd32487a60b02ea044e20`；原源码基线：`269075de15a5a646143dcdbcd57bf17be498d233`。本树 apps/packages/scripts/锁/根配置对作者候选零 diff。
 - 已完整阅读本树 AGENTS、P00 PRD、Backend TRD、M0 冻结报告和批准决策、组装 PRD/CCR13、Task7 作者 DELIVERY、Task2/3 最终 DELIVERY/SPEC/QUALITY/INTEGRATION 报告，以及**主仓绝对路径当前**主持手册、INTEGRATION-STATE、Task7 正式实施/本次规格派工。字段依正式 manifest、API13 OpenAPI、2.1 Schema/生成类型/正式 fixtures；未参考旧 JDLENS。
 - 正式派工明确批准：API workspace type link、锁仅该 importer 三行；Docker client manifest/source 两 COPY 与该 deploy 的 `--legacy`；共享 admission 监听窄修。核实完整候选 diff 的 20 路径均落这些授权，未扩大旧 API 语义、算法或超时预算。

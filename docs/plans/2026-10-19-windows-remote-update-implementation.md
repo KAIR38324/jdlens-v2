@@ -13,7 +13,7 @@
 
 ## 执行契约与检查点
 
-唯一工作树 `C:/Users/KAIR/.codex/worktrees/windows-desktop-updates/JDLENS-V2`，分支 `codex/windows-desktop-updates`，起点 `4101aee1ab3de44e336f7b8376af24a74d9882ba`。作者独占 desktop 更新源码及计划明确列出的脚本/docs；根 lock 获本次串行唯一写权后才能改。其他模型并不独占整个代码库，不回滚/恢复别人的修改。
+唯一工作树 `~/.codex/worktrees/windows-desktop-updates/JDLENS-V2`，分支 `codex/windows-desktop-updates`，起点 `4101aee1ab3de44e336f7b8376af24a74d9882ba`。作者独占 desktop 更新源码及计划明确列出的脚本/docs；根 lock 获本次串行唯一写权后才能改。其他模型并不独占整个代码库，不回滚/恢复别人的修改。
 
 先读配套 [design](2026-10-19-windows-remote-update-design.md) 全文，特别是精确 SDK 依据、默认禁用、startup 固定快照、同步 doInstall 与异步 spawn/quit 顺序。实施遵守 @test-driven-development、@systematic-debugging、@verification-before-completion；每个任务把下列测试细分为单一动作，先红/最小实现/绿，再 Conventional commit。禁止把本计划示例版本当正式 bump。
 

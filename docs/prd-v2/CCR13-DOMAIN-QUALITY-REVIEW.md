@@ -4,7 +4,7 @@
 
 ## 身份、权限与审查范围
 
-- 唯一树：`C:/Users/KAIR/.codex/worktrees/ccr13-domain-quality/JDLENS-V2`；独占分支：`codex/review-ccr13-domain-quality`。
+- 唯一树：`~/.codex/worktrees/ccr13-domain-quality/JDLENS-V2`；独占分支：`codex/review-ccr13-domain-quality`。
 - 全部实际包检查、探针、身份核验受测 HEAD：`ae2610512bb4c8747276e676375e4992e34889d4`，开始与上述执行结束均 clean。
 - 作者生产：`a63bd3ecf65f55292e70302d0d248c13207cd276`；最终候选：`f087e73350c2cbe611a945e116ddab679a9c6f2d`；原基线：`2569296a764a6ed1cb2041a72aa1ae2242e4dcc9`。本树 apps/packages/锁/根配置对作者零 diff。
 - 已完整阅读本树 AGENTS、主持手册、INTEGRATION-STATE、原 P00 PRD、Frontend TRD、M0 冻结报告/决策日志、批准组装 PRD/CCR13、完整 Task3 实施/质量提示词、当前作者 DELIVERY 和最终 DOMAIN-SPEC-REVIEW。状态文档中的 quality PREPARED 为派工前快照；实际精确身份和本次权限以 root 派工及 Git 为准。未读旧 JDLENS。

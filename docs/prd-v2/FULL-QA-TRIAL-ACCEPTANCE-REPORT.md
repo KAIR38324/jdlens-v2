@@ -85,7 +85,7 @@ pnpm --filter @jdlens/web exec next start -p 3103 -H 127.0.0.1
 
 本地试用达标不等于RELEASE-READY；未推送、部署或发布。最终状态与恢复入口已更新并提交INTEGRATION-STATE.md，上述最终结果已实跑收口，所有登记A类关闭；可将本地试用目标登记完成，公开发布和用户实际人工体验仍须后续验收。
 
-复核命令（在C:/Users/KAIR/Desktop/JDLENS-V2，以PowerShell执行；使用当前fc0755735c26cc667b55e9990736ebc95059a941，不改既有断言）：
+复核命令（在~/Desktop/JDLENS-V2，以PowerShell执行；使用当前fc0755735c26cc667b55e9990736ebc95059a941，不改既有断言）：
 
 ```powershell
 $env:CI='true'

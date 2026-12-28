@@ -1,6 +1,6 @@
 # CCR-13 最终回归：预览与实际 PDF 分页一致性有限修复
 
-ASSIGNED / PRODUCTION CANDIDATE。唯一作者 `/root/preview_pdf_parity_repair`，独占 `C:/Users/KAIR/.codex/worktrees/preview-pdf-parity/JDLENS-V2` / `codex/preview-pdf-parity`，精确起点 `ac4fedb2f56a590207ebd81b514078e25b2bd569`，clean；managed操作 `a5d88a22-ea0b-44d3-ad80-933c214c78bb` 已 completed/attached。起点包含独立 QA 作者的八项兼容测试修正候选，只读，不代表 root 已接受。你不是测试发现作者或集成裁决者，最终由 root 独立复审和合并。
+ASSIGNED / PRODUCTION CANDIDATE。唯一作者 `/root/preview_pdf_parity_repair`，独占 `~/.codex/worktrees/preview-pdf-parity/JDLENS-V2` / `codex/preview-pdf-parity`，精确起点 `ac4fedb2f56a590207ebd81b514078e25b2bd569`，clean；managed操作 `a5d88a22-ea0b-44d3-ad80-933c214c78bb` 已 completed/attached。起点包含独立 QA 作者的八项兼容测试修正候选，只读，不代表 root 已接受。你不是测试发现作者或集成裁决者，最终由 root 独立复审和合并。
 
 ## 有限登记项
 

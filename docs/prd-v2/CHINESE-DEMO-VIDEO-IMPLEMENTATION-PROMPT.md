@@ -1,6 +1,6 @@
 # 中文产品介绍视频：素材与制作准备
 
-状态：ASSIGNED / PREPARATION。用户已明确要求全部开发完成后推送GitHub并制作中文发布演示视频，2026-10-12再次要求继续开发。root派作者 `/root/release_demo_zh_author` 在唯一独占工作树 `C:/Users/KAIR/.codex/worktrees/release-demo-zh/JDLENS-V2`、分支 `codex/release-demo-zh`，精确起点 `9c89dc54fc1f556fd216fd0d6c0e34d90d3f7298` 准备视频，不改生产。
+状态：ASSIGNED / PREPARATION。用户已明确要求全部开发完成后推送GitHub并制作中文发布演示视频，2026-10-12再次要求继续开发。root派作者 `/root/release_demo_zh_author` 在唯一独占工作树 `~/.codex/worktrees/release-demo-zh/JDLENS-V2`、分支 `codex/release-demo-zh`，精确起点 `9c89dc54fc1f556fd216fd0d6c0e34d90d3f7298` 准备视频，不改生产。
 
 ## 所有权与范围
 

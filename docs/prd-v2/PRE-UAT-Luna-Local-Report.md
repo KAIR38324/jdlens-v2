@@ -1,7 +1,7 @@
 # Luna QA-A 本地简历用例报告（T01–T12）
 
 日期：2026-10-08
-工作树：`C:\Users\KAIR\.codex\worktrees\pre-uat-luna-suite\JDLENS-V2`
+工作树：`$HOME\.codex\worktrees\pre-uat-luna-suite\JDLENS-V2`
 分支：`codex/pre-uat-luna-suite`
 基线 HEAD：`0fd41014959e7ffaa3c7379f096031519f3f15b7`
 

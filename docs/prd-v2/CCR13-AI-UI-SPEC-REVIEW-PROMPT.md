@@ -1,6 +1,6 @@
 # CCR-13 / Task8：可选AI界面规格复核
 
-ASSIGNED。唯一工作树C:/Users/KAIR/.codex/worktrees/ccr13-ai-ui-spec/JDLENS-V2，独占分支codex/review-ccr13-ai-ui-spec，root组合起点95860fedf1b6a0f1841714c799a4dca084073ed4，源码与作者44babc4700efc3fc3e3a1534a78eed5a3dcb0013一致，契约a289d77a3dae28e11ba0c3f4c4360fe66dbdf728。独立于作者，仅自有CCR13-AI-UI-SPEC-REVIEW.md和ignored有限探针可写；其他人在各自树工作，不回滚其编辑。生产/旧断言/契约/锁/main/状态只读，不修生产、自裁PASS、合main/push或启动服务/browser。
+ASSIGNED。唯一工作树~/.codex/worktrees/ccr13-ai-ui-spec/JDLENS-V2，独占分支codex/review-ccr13-ai-ui-spec，root组合起点95860fedf1b6a0f1841714c799a4dca084073ed4，源码与作者44babc4700efc3fc3e3a1534a78eed5a3dcb0013一致，契约a289d77a3dae28e11ba0c3f4c4360fe66dbdf728。独立于作者，仅自有CCR13-AI-UI-SPEC-REVIEW.md和ignored有限探针可写；其他人在各自树工作，不回滚其编辑。生产/旧断言/契约/锁/main/状态只读，不修生产、自裁PASS、合main/push或启动服务/browser。
 
 读AGENTS/主持规则/状态、批准规格/CCR、完整Task8任务及上游最终交付/审查、作者报告。一次源审：填方向/展开均不自动AI；建议和表达按钮清楚、建议不自动勾选，显式采用才变化；改写只发送选中snapshot/固定targets和requestId，正式domain全份事实验证后同resultId原子保存，不强制预览/逐项采用。方向/选择/来源变化或取消/离开/新run同步invalidate/abort包括保存事务。失败保留输入、持续错误与明确retry/原文入口，无自动成功降级；草稿恢复不重新启动旧Provider；Key只秘密入口/header，无正文URL/日志/广播。
 

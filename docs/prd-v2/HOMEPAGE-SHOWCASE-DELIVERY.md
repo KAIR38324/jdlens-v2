@@ -4,7 +4,7 @@
 
 ## 身份与边界
 
-- 唯一写入树：`C:/Users/KAIR/.codex/worktrees/homepage-showcase/JDLENS-V2`。
+- 唯一写入树：`~/.codex/worktrees/homepage-showcase/JDLENS-V2`。
 - 分支：`codex/homepage-showcase`；基线：`5902e14f5826fc306ab02003505f60b1bc8db7c1`。
 - 最终生产代码：`b038174eed2d0feb2daebb961942a3305292c729`。后续报告提交只推进本文；作者已经停止生产代码写入。
 - 任务按主仓只读 `HOMEPAGE-SHOWCASE-PLAN.md` 与 root 的两项直接范围补充执行：隐私页的一句事实修正，以及首页入口造成的手机编辑壳高度补偿。原 QA / UX 已完成事项不重新开启。

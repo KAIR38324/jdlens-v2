@@ -1,6 +1,6 @@
 # 真实 PDF 导入、URL 抓取与非 AI 兜底：独立测试候选证据
 
-日期：2026-10-08（Asia/Shanghai）。独占工作树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-import-url`，分支 `codex/full-qa-real-import-url`，生产基线 `c5b46d4bafbaa976d0d84b79c0aff0c654feffb9`。测试源码最终 HEAD `cbfce8ed35ad802151123b1dfd80639277635e19`，本报告另行提交。这里只交付有限测试证据，不裁决整体 PASS、试用或发布。
+日期：2026-10-08（Asia/Shanghai）。独占工作树 `~/Desktop/JDLENS-V2-qa-import-url`，分支 `codex/full-qa-real-import-url`，生产基线 `c5b46d4bafbaa976d0d84b79c0aff0c654feffb9`。测试源码最终 HEAD `cbfce8ed35ad802151123b1dfd80639277635e19`，本报告另行提交。这里只交付有限测试证据，不裁决整体 PASS、试用或发布。
 
 先读取 AGENTS、FULL-QA-GOAL-HANDOFF-PROMPT、FULL-QA-TRACEABILITY-MATRIX，并按 PRD F02/F03/F07/F12、Frontend TRD §6.2/6.3/6.7、Backend TRD 和冻结 2.0.0 契约补高风险缺口。未读旧 JDLENS。
 

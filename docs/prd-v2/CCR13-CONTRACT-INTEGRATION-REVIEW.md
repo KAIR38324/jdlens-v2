@@ -65,6 +65,6 @@ root在自身review先组合上述main主持记录→90a8557，再实际执行�
 
 main在独立裁决之后无冲突合作者4ae0034→997e58a，再仅纳正式六文件冻结df05f70→9f9bc406652019ac11aaf933171a37af9168c402。合后与review的apps/packages/锁/根配置零diff；正式批准指纹/版本/23源/152文件再次实核相同，327旧原件对预先清单different0。
 
-主线受测9f9bc40（文档推进至8ebe8c1）串行完整contracts check实际exit0、27/27/0skip；随后完整TURBO_FORCE check实际exit0，五阶段9/16/17/9/8全部0cached，Web540/API112/contract67及全部包通过，正常Web19页构建成功。证据 `C:/Users/KAIR/Desktop/JDLENS-V2/temp/resume-assembly-main/task1/contracts.log`、`root-check.log`、`legacy.json`；检查后main clean、生产/契约对受审冻结组合仍零diff。
+主线受测9f9bc40（文档推进至8ebe8c1）串行完整contracts check实际exit0、27/27/0skip；随后完整TURBO_FORCE check实际exit0，五阶段9/16/17/9/8全部0cached，Web540/API112/contract67及全部包通过，正常Web19页构建成功。证据 `~/Desktop/JDLENS-V2/temp/resume-assembly-main/task1/contracts.log`、`root-check.log`、`legacy.json`；检查后main clean、生产/契约对受审冻结组合仍零diff。
 
 **裁决Task1 PASS / REVIEWED / MERGED，正式2.1与原2.0并行冻结，可从最新已验证main派Task2新作者/独占树。** 本阶段未改UI，未重复旧全项目浏览器；AS01–20、新业务事务/备份/PDF/可选AI真实功能均NOT RUN，留后续任务实际验收。停止Task1深审，不push/Release/部署。

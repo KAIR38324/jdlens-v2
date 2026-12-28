@@ -6,7 +6,7 @@
 
 ## 实现与边界
 
-基线361c82e；候选 `e89649c2b39c84c526868e85c52d3f1b6e8963b8` clean，3路径/153增2删，仅API parser及两个自有合成测具文件。root独占第85树 `C:/Users/KAIR/.codex/worktrees/docx-metadata-import/JDLENS-V2`。忽略原来就不读取的customXml元数据；所有ZIP路径、数量、加密、大小/压缩比检查仍先执行。宏、embeddings、ActiveX继续拒绝。关系由Saxes逐元素配对Type/TargetMode，实体编码先解码；普通超链接文字可保留，目标从不访问；真正远程图片/OLE/包/模板仍拒绝，消费的XML中DTD或坏结构分别按安全/损坏错误拒绝。
+基线361c82e；候选 `e89649c2b39c84c526868e85c52d3f1b6e8963b8` clean，3路径/153增2删，仅API parser及两个自有合成测具文件。root独占第85树 `~/.codex/worktrees/docx-metadata-import/JDLENS-V2`。忽略原来就不读取的customXml元数据；所有ZIP路径、数量、加密、大小/压缩比检查仍先执行。宏、embeddings、ActiveX继续拒绝。关系由Saxes逐元素配对Type/TargetMode，实体编码先解码；普通超链接文字可保留，目标从不访问；真正远程图片/OLE/包/模板仍拒绝，消费的XML中DTD或坏结构分别按安全/损坏错误拒绝。
 
 正文提取、Schema、公开错误码、契约、版本、前端、数据库、DNS/更新器、锁文件不变。contracts tree仍6ab133c8cdc3d18eb0d104d7c668d33140abcfbe。用户文档/原文/Key不入Git，不调用AI或创建母版。
 

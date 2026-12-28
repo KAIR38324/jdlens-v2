@@ -52,7 +52,7 @@
 
 原始默认 `pnpm run desktop:package` 实际 native0 / 294.703秒，未使用 `--built` 或 `--staged`；来源收据标为 `fresh-default`，sourceHead精确绑定上述b14主线，sourceClean=true，实际 smoke native0。生成的 Setup/JDLens.exe 本轮未执行。
 
-封存目录：`C:/Users/KAIR/AppData/Local/Temp/JDLens-final-updates-b14ec568-zM8Ma7/`。
+封存目录：`~/AppData/Local/Temp/JDLens-final-updates-b14ec568-zM8Ma7/`。
 
 | 项目 | 本次实际结果 |
 | --- | --- |

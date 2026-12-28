@@ -6,9 +6,9 @@ JDLens V2 处理的是求职者的简历、JD、投递记录等敏感个人数�
 
 **请不要在公开 Issue / PR / 讨论区报告安全漏洞。**
 
-安全漏洞请私下发至维护者 [KAIR38324](https://github.com/KAIR38324) 的公开联系邮箱 **1972678321@qq.com**，主题注明「JDLens 安全」。普通反馈可用「JDLens 反馈」作为邮件主题，或在[项目 Issues](https://github.com/KAIR38324/jdlens-v2/issues) 提交不含个人资料的复现步骤。
+发现安全漏洞，请登录 GitHub，在[私密漏洞报告表单](https://github.com/KAIR38324/jdlens-v2/security/advisories/new)中提交。普通功能问题和建议可以在[项目 Issues](https://github.com/KAIR38324/jdlens-v2/issues) 公开反馈。
 
-2026-10-21 已核维护者公开资料及邮箱域名 MX；未发送测试邮件，不声称完成端到端投递测试，不承诺响应时限。报告只需提供产品版本、最小脱敏复现与影响说明，不应包含真实 Key、简历正文、完整备份或 Windows profile。疑似 Key 泄漏时先停止相关 AI 调用，并到 Provider 吊销受影响 Key。
+报告中只需说明产品版本、影响范围和最小脱敏复现步骤。请勿附上真实密钥、简历正文、完整备份或 Windows 用户目录。如果怀疑密钥泄露，请先停用相关 AI 调用，并到服务商处撤销或轮换密钥。
 
 ## 支持的版本
 

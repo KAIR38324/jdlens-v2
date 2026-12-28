@@ -36,4 +36,4 @@
 
 资料看似空白时，先确认是原 Windows 用户、原 JDLens 应用及原网页来源；勿创建新 origin/切换端口来找库。网页迁移使用 [ZIP 流程](MIGRATION.md)。配额或保存失败时保留编辑窗口和原备份，按界面重试/清理提示处理，未显示保存成功前不认定已落盘。
 
-反馈及漏洞私报请发至维护者公开联系邮箱 **1972678321@qq.com**，见 [安全政策](../../SECURITY.md)。只提供版本、静态错误码与脱敏复现；不要发送真实 Key、完整 Provider URL、简历正文、profile 或完整备份。
+普通问题请提交到 [Issues](https://github.com/KAIR38324/jdlens-v2/issues)，安全漏洞请[私下报告](https://github.com/KAIR38324/jdlens-v2/security/advisories/new)。按[安全政策](../../SECURITY.md)提供版本、错误码和脱敏复现步骤。请勿发送密钥、完整 Provider URL、简历正文、用户目录或完整备份。

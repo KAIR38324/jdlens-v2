@@ -4,11 +4,11 @@
 
 ## 固定环境
 
-- 工作目录：`C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1`
+- 工作目录：`$HOME\Desktop\JDLENS-V2-frontend-m1`
 - 分支：`codex/frontend-m1`
 - 当前候选 HEAD：`ce63bf59859f95d3069eab88b9896ef76008d5c6`
-- 权威 V2 主仓：`C:\Users\KAIR\Desktop\JDLENS-V2`
-- 禁止读取或复用旧项目：`C:\Users\KAIR\Desktop\JDLENS`
+- 权威 V2 主仓：`$HOME\Desktop\JDLENS-V2`
+- 禁止读取或复用旧项目：`$HOME\Desktop\JDLENS`
 
 开始前完整阅读：
 
@@ -67,7 +67,7 @@
 
 - 不修改 `packages/contracts/**`、`apps/api/**`、冻结 fixtures、OpenAPI、错误码。
 - 不启动 Frontend M2，不实现 JD/匹配/投递/面试/扩展等后续功能。
-- 不读取、参考、复制 `C:\Users\KAIR\Desktop\JDLENS` 的任何代码。
+- 不读取、参考、复制 `$HOME\Desktop\JDLENS` 的任何代码。
 - 不 push、不合并 main、不改其他工作树，不用 destructive git 命令。
 - 不删除或弱化已经通过的 ZIP 输出预算、selection digest、AI task 持久化边界、恢复事务回滚、截图清洁与双标签广播测试。
 

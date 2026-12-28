@@ -4,7 +4,7 @@
 
 ## 身份与授权
 
-- 独占工作树：`C:/Users/KAIR/.codex/worktrees/resume-assembly-ui/JDLENS-V2`。
+- 独占工作树：`~/.codex/worktrees/resume-assembly-ui/JDLENS-V2`。
 - 独占分支：`codex/resume-assembly-ui`。
 - 接受起点：`38e9c6ca0c7914baa813641ae85e1dbda2a8125e`。
 - 旧测试 double 有限适配：`e34c3ac67a3f6bd90096f09e6e716d5ccbcc57bd`，仅获批的两个返回表达式。

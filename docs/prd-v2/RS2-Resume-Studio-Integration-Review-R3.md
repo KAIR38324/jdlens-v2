@@ -7,7 +7,7 @@
 
 - 相对已通过工程复审的 R1 候选 `179231c`，Terra 仅增加 `1f3dc8f feat(web): add rs2 outline drag feedback` 与 `7ad5002 docs(rs2): record ux r2 evidence`。
 - R2 只修改左侧结构栏组件、Web 样式、RS2 浏览器覆盖和交付报告。冻结契约、后端、共享包、扩展、根 manifest 与 `pnpm-lock.yaml` 零改动。
-- Terra 功能工作树保持干净。主持人在独立工作树 `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2-ux` 复查，未修改功能候选。
+- Terra 功能工作树保持干净。主持人在独立工作树 `$HOME\Desktop\JDLENS-V2-review-rs2-ux` 复查，未修改功能候选。
 
 ## UX R2 关闭结论
 

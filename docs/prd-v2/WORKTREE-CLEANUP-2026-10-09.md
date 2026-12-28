@@ -5,7 +5,7 @@
 ## 清理结果
 
 - 移除23个桌面V2历史开发/修复/复审目录，全部无未提交改动、无活跃作者/占用进程。
-- 保留最新 `C:/Users/KAIR/Desktop/JDLENS-V2`，旧项目 `JDLENS` 与 `JDLENS项目` 未动。
+- 保留最新 `~/Desktop/JDLENS-V2`，旧项目 `JDLENS` 与 `JDLENS项目` 未动。
 - 仍登记12棵树：主仓+`.codex/worktrees` 内11棵；原三个dirty历史证据树原样保留。
 - 所有本地branch/tag refs与清理前逐项一致；未删除未合入main的独立测试/复审提交。
 - 564份ignored日志/截图/trace等共112.44MiB已复制并逐文件SHA256验证；额外Git bundle62.14MiB通过验证。
@@ -13,7 +13,7 @@
 
 ## 归档与恢复
 
-归档位置：`C:/Users/KAIR/Desktop/JDLENS-V2/temp/worktree-cleanup-20261009/`（ignored，未提交）。
+归档位置：`~/Desktop/JDLENS-V2/temp/worktree-cleanup-20261009/`（ignored，未提交）。
 
 包含before/after工作树快照、before/after refs、精确移除计划、证据manifest、history.bundle、Git移除日志和逐目录结果；每棵树的证据按原目录名保存。
 

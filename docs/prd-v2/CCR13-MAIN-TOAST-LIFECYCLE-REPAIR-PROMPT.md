@@ -1,6 +1,6 @@
 # CCR-13 主线门禁 G01：提示消息生命周期有限修复
 
-ASSIGNED。fresh唯一生产作者在`C:/Users/KAIR/.codex/worktrees/toast-lifecycle-repair/JDLENS-V2`、独占`codex/toast-lifecycle-repair`、clean起点`1c22eb6b453254d27148a5f8d6b0f966b1bcb366`。其他人在各自工作树，不回滚别人。root负责独立复核、集成裁决/本地合并，不由作者自裁PASS或关闭登记项。
+ASSIGNED。fresh唯一生产作者在`~/.codex/worktrees/toast-lifecycle-repair/JDLENS-V2`、独占`codex/toast-lifecycle-repair`、clean起点`1c22eb6b453254d27148a5f8d6b0f966b1bcb366`。其他人在各自工作树，不回滚别人。root负责独立复核、集成裁决/本地合并，不由作者自裁PASS或关闭登记项。
 
 先完整本树AGENTS、PRD-P00、Frontend TRD/M0冻结、批准CCR13、主仓主持手册/最新状态与本提示词，按systematic-debugging和test-driven-development先看真实红再最小修复。禁止参考旧JDLENS。当前不是Task8，不启动方向UI或改变任何新需求。
 

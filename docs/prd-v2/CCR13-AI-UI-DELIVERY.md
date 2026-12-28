@@ -4,7 +4,7 @@
 
 ## 精确身份与边界
 
-- 唯一工作树：`C:/Users/KAIR/.codex/worktrees/resume-assembly-ai-ui/JDLENS-V2`。
+- 唯一工作树：`~/.codex/worktrees/resume-assembly-ai-ui/JDLENS-V2`。
 - 独占分支：`codex/resume-assembly-ai-ui`；clean 起点 `b289b303ea41f2e8376380b80cca04d1461e683c`。
 - 生产提交：`fac601ebbcddf02ce96362566d57df25a55d4dde`，`feat(web): add optional direction AI resume assembly`。
 - 自有测试与四 gate 的精确受测 HEAD：`922dcd0ad2dd8e80b3bde3853fc771feed6fd124`，`test(web): verify assembly AI lifecycle and isolation`。

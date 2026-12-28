@@ -66,9 +66,9 @@ status: issues_found
 ### CR-01: 合并恢复把旧审批自动应用到确认后新增的冲突
 
 **Files:**
-`C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/data/_components/BackupPanel.tsx:195-220`
-`C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/packages/local-data/src/backup.ts:338-366`
-`C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/packages/local-data/src/gateways/business.ts:622-650`
+`~/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/data/_components/BackupPanel.tsx:195-220`
+`~/Desktop/JDLENS-V2-frontend-m1/packages/local-data/src/backup.ts:338-366`
+`~/Desktop/JDLENS-V2-frontend-m1/packages/local-data/src/gateways/business.ts:622-650`
 
 **Issue:** UI 首次检查后只保存按 collection 的 `resolutions`。恢复前虽然重新检查当前数据库，但 `restoreBackupZip()` 只判断新冲突的 collection 是否已有 resolution；它不比较“用户看过的冲突集合/实体/现有 revision”和新计划。随后 `restoreEntities()` 对该 collection 的所有当前冲突应用旧 resolution。用户确认后新出现或 revision 已变化的实体因此会被无提示覆盖。
 
@@ -91,10 +91,10 @@ interface ApprovedConflict {
 ### CR-02: 向导 CAS 协议混用旧 payload/新 stamp，且完成流程绕过 CAS
 
 **Files:**
-`C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/resumes/new/_components/WizardClient.tsx:289-312`
-`C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/resumes/new/_components/WizardClient.tsx:242-254`
-`C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/resumes/new/_lib/draft-storage.ts:13-22`
-`C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/resumes/new/_lib/draft-storage.ts:25-36`
+`~/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/resumes/new/_components/WizardClient.tsx:289-312`
+`~/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/resumes/new/_components/WizardClient.tsx:242-254`
+`~/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/resumes/new/_lib/draft-storage.ts:13-22`
+`~/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/resumes/new/_lib/draft-storage.ts:25-36`
 
 **Issue:** `loadResumableDrafts()` 丢弃 task row 的 `updatedAt`，只保留 payload。用户点击“继续”时，代码又 `getTaskState()` 取得**当前** stamp，却仍 `setDraft(latest)` 使用 chooser 阶段的**旧** payload。若另一标签在两次读取之间已写入，首次编辑会携带新 stamp 成功 CAS，把旧快照覆盖回去；CAS 无法检测，因为调用者主动把不属于该 payload 的新 stamp 配给了它。
 
@@ -105,9 +105,9 @@ interface ApprovedConflict {
 ### CR-03: 默认与半填草稿被最终态 WizardDraft Schema 静默丢弃
 
 **Files:**
-`C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/resumes/new/_lib/draft-storage.ts:13-22`
-`C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/resumes/new/_components/WizardClient.tsx:205-224`
-`C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/apps/web/e2e/m1-flow.spec.ts:108-116`
+`~/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/resumes/new/_lib/draft-storage.ts:13-22`
+`~/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/resumes/new/_components/WizardClient.tsx:205-224`
+`~/Desktop/JDLENS-V2-frontend-m1/apps/web/e2e/m1-flow.spec.ts:108-116`
 
 **Issue:** 每次字段变化都会写 taskState，但恢复时要求整个 payload 通过最终态 `WizardDraft`。`createWizardDraft()` 的 `masterResumeName` 和 `content.basics.fullName` 初始均为空，冻结 Schema 两处都要求 `minLength:1`。因此用户先填写 summary、邮箱、目标岗位等任何其他字段，刷新后 task row 虽存在却被 `loadResumableDrafts()` 静默跳过。E2E 2e 的注释已明确承认必须先填姓名才能让测试恢复，但交付报告把它降为“非阻塞 DR 候选”；这与 TRD §6.2“WizardDraft 每次有效变更本地保存”和 PRD 中断恢复要求直接冲突。
 
@@ -120,10 +120,10 @@ interface ApprovedConflict {
 ### WR-01: ZIP 校验不是 closed-set，仍接受未声明 payload
 
 **Files:**
-`C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/packages/local-data/src/backup-archive.ts:160-210`
-`C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/packages/local-data/src/backup-archive.ts:315-318`
-`C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/packages/local-data/src/backup-archive.ts:425-444`
-`C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/packages/local-data/src/backup.ts:208-237`
+`~/Desktop/JDLENS-V2-frontend-m1/packages/local-data/src/backup-archive.ts:160-210`
+`~/Desktop/JDLENS-V2-frontend-m1/packages/local-data/src/backup-archive.ts:315-318`
+`~/Desktop/JDLENS-V2-frontend-m1/packages/local-data/src/backup-archive.ts:425-444`
+`~/Desktop/JDLENS-V2-frontend-m1/packages/local-data/src/backup.ts:208-237`
 
 **Issue:** parser 校验了 local data 到 central-directory start 的连续性，却没有校验 central-directory end 到 EOCD（或合法 ZIP64 EOCD/locator）之间的布局；`findEocd()` 也不把记录位置返回给调用者。于是任意 payload 可插在 central directory 后、EOCD 前，完整备份仍判 `valid:true`。同时，inspect 只检查 11 个必需文件，从不拒绝额外中央目录条目，加入 `apiKeys.txt` 后仍 `valid:true`。这与本轮“隐藏条目/尾随垃圾全部拒绝”和明确排除项的声明不一致，也可用 padding 稀释 `totalUncompressed / bytes.length` 的压缩比检查。
 
@@ -131,7 +131,7 @@ interface ApprovedConflict {
 
 ### WR-02: Worker 内业务异常仍会回主线程重复解析
 
-**File:** `C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/data/_lib/backup-worker-client.ts:72-95`
+**File:** `~/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/data/_lib/backup-worker-client.ts:72-95`
 
 **Issue:** `callInWorker()` 把 worker 返回的 `{ok:false}` 与 worker 创建/传输/崩溃故障都折叠成普通 rejection；外层 `catch` 对所有 rejection 都调用 `inspectBackupPackage(bytes)`。常规 invalid 目前通常作为 `{ok:true,result:{valid:false}}` 返回，但任一业务解析、哈希或验证内部异常仍会让同一个不可信包在 UI 主线程重跑。这未满足返修要求“只有 Worker 创建/传输故障才允许降级；业务校验失败不得重复解析”。
 
@@ -139,7 +139,7 @@ interface ApprovedConflict {
 
 ### WR-03: BackupPanel 对 invalid package 仍执行冲突计划
 
-**File:** `C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/data/_components/BackupPanel.tsx:169-177`
+**File:** `~/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/data/_components/BackupPanel.tsx:169-177`
 
 **Issue:** 纯 `inspectBackupZip()` 已正确要求 `base.valid && base.manifest` 才计划冲突，但 Worker UI 路径只判断 `base.manifest`。Schema 合法但哈希、checksum、依赖图或实体校验失败时，manifest 非 null，Panel 仍读取本地数据库生成并展示 additions/conflicts。它虽然不写入，但违反“invalid package 不做冲突计划”的 WR-02 边界，并向用户混入不可信包的派生报告。
 
@@ -156,10 +156,10 @@ const plan = gateway && base.valid && base.manifest
 ### WR-04: 正向事实安全测试把无证据新事实标成 E1/E2 并允许采用
 
 **Files:**
-`C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/resumes/new/_lib/assist.ts:153-161`
-`C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/apps/web/app/__tests__/wizard.test.tsx:256-285`
-`C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/apps/web/e2e/m1-flow.spec.ts:396-459`
-`C:/Users/KAIR/Desktop/JDLENS-V2-frontend-m1/apps/web/e2e/m1-flow.spec.ts:499-597`
+`~/Desktop/JDLENS-V2-frontend-m1/apps/web/app/app/resumes/new/_lib/assist.ts:153-161`
+`~/Desktop/JDLENS-V2-frontend-m1/apps/web/app/__tests__/wizard.test.tsx:256-285`
+`~/Desktop/JDLENS-V2-frontend-m1/apps/web/e2e/m1-flow.spec.ts:396-459`
+`~/Desktop/JDLENS-V2-frontend-m1/apps/web/e2e/m1-flow.spec.ts:499-597`
 
 **Issue:** `candidateAdoptability()` 只要求“至少一个引用命中上下文中的某段文本”，不证明候选内其余事实受到该证据支持。后端是主要事实安全责任方、用户也必须显式确认，因此前端不必实现自然语言事实判定；但本轮正向测试恰好把这个限制误当作事实安全成功：上下文只有“订单系统重构/稳定性治理”，候选却新增“P99 延迟降低 42%”或“五年全栈经验”，仍标为 E1/E2 并断言可采用。测试因此会为一个 E4 语义样本发放绿色证据，不能作为“事实安全边界”验收材料。
 

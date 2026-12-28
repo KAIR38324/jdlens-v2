@@ -2,7 +2,7 @@
 
 状态：ASSIGNED / 实施已授权（2026-10-11）。Tasks1–5已独立接受、本地合main且实际主线门禁/浏览器通过；root现在分配fresh作者，继续已批准CCR-13，不等待再次许可。
 
-- 唯一工作树：C:/Users/KAIR/.codex/worktrees/resume-assembly-ui/JDLENS-V2。
+- 唯一工作树：~/.codex/worktrees/resume-assembly-ui/JDLENS-V2。
 - 独占分支：codex/resume-assembly-ui；精确已验收main起点38e9c6ca0c7914baa813641ae85e1dbda2a8125e。
 - owner：fresh /root/resume_assembly_ui_author。你不是唯一在仓库工作的人；其他人各有独占树，不回滚/覆盖其改动。root只维护main主持记录和自己的独立审查树，不共写你的生产树。
 - managed创建e8d796a6已completed/attached；本树frozen offline安装session9464实际exit0/34.3s、开始结束sameHEAD/clean，锁无改动。证据temp/ccr13-assembly-ui-author/install-{before,after}.json、install.log/.exit。

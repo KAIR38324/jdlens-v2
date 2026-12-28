@@ -4,12 +4,12 @@
 
 ## 1. 唯一工作地点与起点
 
-- V2 主仓只读参考：`C:\Users\KAIR\Desktop\JDLENS-V2`
-- 你的独占工作树：`C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs1`
+- V2 主仓只读参考：`$HOME\Desktop\JDLENS-V2`
+- 你的独占工作树：`$HOME\Desktop\JDLENS-V2-resume-studio-rs1`
 - 你的分支：`codex/resume-studio-rs1`
 - 起点：由主持人从最新、干净、已验证的 `main` 创建；开工先报告该工作树的 branch、HEAD 和 `git status --short`。不自行切换、reset、stash、clean、重建工作树或操作 `main`。
-- `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` 是 D1 历史设计工作树，只读且不得继续写；设计材料已归档在主仓的 `docs/design/resume-studio/`。
-- 严禁进入或参考旧项目 `C:\Users\KAIR\Desktop\JDLENS`。
+- `$HOME\Desktop\JDLENS-V2-resume-studio-design` 是 D1 历史设计工作树，只读且不得继续写；设计材料已归档在主仓的 `docs/design/resume-studio/`。
+- 严禁进入或参考旧项目 `$HOME\Desktop\JDLENS`。
 
 如果路径、分支、起点或工作树清洁度不符，立即停止并报告主持人。
 

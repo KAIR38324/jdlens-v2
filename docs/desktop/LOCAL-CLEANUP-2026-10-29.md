@@ -17,7 +17,7 @@
 
 清理后逐一核85树HEAD/status：除主仓正在写入本次文档外，所有树与清理前一致，仍只有既有pre-uat-qa、rs3-review、uat-a01-review三树存在原改动。正式profile仍289文件/32522805字节，SHA256 `7a789f307d693c382a388b63ab2703b904ec8984f127995753b3028afca4f14e`。本地测试入口继续指向9bb57692，同一测试资料、updates=false。
 
-本机清单、执行脚本和逐目录收据在Git外 `C:/Users/KAIR/.jdlens-local-test/`：`cleanup-cache-inventory.json`、`remove-reviewed-caches.ps1`、`cleanup-cache-result.json`、`cleanup-final-worktrees.json`。这些过程文件仅为本次操作审计，不提交Git。
+本机清单、执行脚本和逐目录收据在Git外 `~/.jdlens-local-test/`：`cleanup-cache-inventory.json`、`remove-reviewed-caches.ps1`、`cleanup-cache-result.json`、`cleanup-final-worktrees.json`。这些过程文件仅为本次操作审计，不提交Git。
 
 同时将80481字节旧运营快照逐字归档为[完整历史](../prd-v2/INTEGRATION-STATE-ARCHIVE-2026-10-29-LOCAL-DEVELOPMENT.md)，SHA256 `0fbc32b789241ca0487521749e7b1ea97653caf9e4d297eba39c397fdbe28fcb`。仅对该归档设置Git `-text` 属性，确保存入仓库及以后检出时不会被全局换行归一化改变字节。新的运营入口只保留当前结论、责任、限制和下一步，避免恢复时反复读取全部历史。
 

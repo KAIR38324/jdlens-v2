@@ -4,7 +4,7 @@
 
 ## 精确身份和提交
 
-- 唯一工作树：`C:/Users/KAIR/.codex/worktrees/resume-assembly-data/JDLENS-V2`；分支 `codex/resume-assembly-data`。
+- 唯一工作树：`~/.codex/worktrees/resume-assembly-data/JDLENS-V2`；分支 `codex/resume-assembly-data`。
 - 起点：`e1ce529d031f21070911e95dae88aa3285669c7e`。
 - 领域生产与自有测试：`5fc84fa956e06351f2a1a266f8cc16e876498fc9`，`feat(domain): add custom resume references and versioned backups`。
 - 本地数据生产、自有测试及获批精确旧断言增强：`030dd9f7fc04c494c6c4d0916f143ded31b47f5b`，`feat(local-data): persist resume assembly atomically with V1 recovery`。

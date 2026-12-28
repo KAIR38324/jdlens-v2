@@ -1,6 +1,6 @@
 # QA1-A06 / ARCH-FACT-01 API-12 报告事实校验候选
 
-日期：2026-10-08（Asia/Shanghai）。独立修复作者工作树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a06`，分支 `codex/qa1-a06-report-facts`，起点 `6e2ea2f7daadd5dd9dd869f61dee52863f8280a4`。本报告是待独立复审的候选证据，作者不裁决 PASS、不合并。
+日期：2026-10-08（Asia/Shanghai）。独立修复作者工作树 `~/Desktop/JDLENS-V2-qa1-a06`，分支 `codex/qa1-a06-report-facts`，起点 `6e2ea2f7daadd5dd9dd869f61dee52863f8280a4`。本报告是待独立复审的候选证据，作者不裁决 PASS、不合并。
 
 最终受测代码 HEAD：`17c9487dcdba95316c163ece8c1f2f821f041159`。生产与自有测试提交：`8fbb2c8bdb82e5d9216d0dc75c54bc9150b27493`（报告叙述事实校验）和 `17c9487dcdba95316c163ece8c1f2f821f041159`（保留普通评价正例）。本报告另行文档提交；完整交付 HEAD 以最终 `git rev-parse HEAD` 为准。
 

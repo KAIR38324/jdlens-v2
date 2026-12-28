@@ -12,7 +12,7 @@
 
 ## D0 事实和证据边界
 
-- 作者独占树：`C:/Users/KAIR/.codex/worktrees/windows-desktop/JDLENS-V2`，`codex/windows-desktop`，起点 `b415a1dc8966cd9d3855f76db461769c6fcb2ae8`。主持人在主仓完成全部 60 棵树实核；三棵历史脏树原样保留。
+- 作者独占树：`~/.codex/worktrees/windows-desktop/JDLENS-V2`，`codex/windows-desktop`，起点 `b415a1dc8966cd9d3855f76db461769c6fcb2ae8`。主持人在主仓完成全部 60 棵树实核；三棵历史脏树原样保留。
 - Next 是 `16.3.8`。已读安装版 `apps/web/node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/output.md`。现 `next.config.ts` 已启用 standalone 与仓库根 tracing；不需要为桌面重写路由或变为静态导出。
 - standalone 入口保留 monorepo 路径 `apps/web/server.js`；Next 不自动复制 `public`、`.next/static`。后两目录必须显式加入。
 - API 的生产 `@jdlens/contract-client` 引用目前全为 `import type`，现有编译 JS 无运行时 TS workspace import。不能根据 manifest 的 TS exports 单独断言当前 API 不可移植；后续 SSE 共用领域验证器会新增精准 `@jdlens/domain/interview-report` 运行时依赖，届时必须重新验证生产依赖闭集。
@@ -153,7 +153,7 @@ R01–R14逐项记录候选SHA、环境、原生退出码、证据和PASS/FAIL/N
 | 调整为将standalone原仓junction映射到独立资源内部的有限重试 | 首次映射检查拒绝pnpm deploy的`@jdlens/api`自引用原仓链接；显式映射为本资源API根后prepare 0，8,707条文件/178,302,203bytes/236links，所有realpath留在闭集内 |
 | 最终 `node temp/desktop-d0/probe.mjs` | 0，7组检查；中间一次脚本误假设动态移走字体应404，实际Next为500，改为必须非2xx后完整重跑；不改变任何产品断言 |
 
-真正执行目录为 `C:/Users/KAIR/AppData/Local/Temp/JDLens-D0-0052f2e6-d620-4942-bdd8-a5659583e0d5`，离开所有源码树。Next自有进程Ready后 `/app/resumes`、真实static chunk、三份PDF资源均200；内部两个`/api/v2/*`路径和`/health/ready`均404。临时直接HTTP server把请求交给真实Fastify `app.routing`，Fastify自身`server.listening=false`；两个health200、合成PDF解析200且提取`Synthetic resume text`、API13 `{}`入口400且2.1.0 header。Prompt正常读取后移走`system.md`触发原`VALIDATION_SCHEMA`；字体移走返回非成功500；全新进程移走PDF.js worker触发`PARSE_FILE_CORRUPT`，恢复资源。对Fastify/Ajv/PDF.js/canvas真实解析路径核到本资源根；测试fetch守卫记录外部fetch 0（不是系统网络抓包证明）。finally关闭本次API/Next，61217/59857随后实际无监听。receipt的nextExit=null表示Next经脚本持有子进程的kill默认信号路径结束，脚本已等待exit事件，不能记作Next自然退出码0；退出后无监听核验另行完成。
+真正执行目录为 `~/AppData/Local/Temp/JDLens-D0-0052f2e6-d620-4942-bdd8-a5659583e0d5`，离开所有源码树。Next自有进程Ready后 `/app/resumes`、真实static chunk、三份PDF资源均200；内部两个`/api/v2/*`路径和`/health/ready`均404。临时直接HTTP server把请求交给真实Fastify `app.routing`，Fastify自身`server.listening=false`；两个health200、合成PDF解析200且提取`Synthetic resume text`、API13 `{}`入口400且2.1.0 header。Prompt正常读取后移走`system.md`触发原`VALIDATION_SCHEMA`；字体移走返回非成功500；全新进程移走PDF.js worker触发`PARSE_FILE_CORRUPT`，恢复资源。对Fastify/Ajv/PDF.js/canvas真实解析路径核到本资源根；测试fetch守卫记录外部fetch 0（不是系统网络抓包证明）。finally关闭本次API/Next，61217/59857随后实际无监听。receipt的nextExit=null表示Next经脚本持有子进程的kill默认信号路径结束，脚本已等待exit事件，不能记作Next自然退出码0；退出后无监听核验另行完成。
 
 原件 `temp/desktop-d0/{stage-receipt.json,probe-receipt.json,probe.log,next.log,first-failure-next.log}`。stage receipt SHA256 `89a64cad02b2b3534f1d199dc58d3030d0a1c8206336517889b963785ce633ab`，最终probe receipt `92f74509f3784b2a93a3ebd0295c4cb8c3031c793dac5a05b92e81a96daf185c`，最终probe log `464bad27c1c41158897d5c804b9f0ccd7abd61869c9bf33fdafaa4257bbd5732`（以原件Get-FileHash核对；日志只是辅助，receipt为主要机器记录）。
 

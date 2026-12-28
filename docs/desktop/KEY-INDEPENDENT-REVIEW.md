@@ -1,6 +1,6 @@
 # Task5 桌面 Key 适配独立复审
 
-日期：2026-10-16（Asia/Shanghai）。复审者：`desktop_independent_qa`；独占树 `C:/Users/KAIR/.codex/worktrees/windows-desktop-review/JDLENS-V2`，分支 `codex/windows-desktop-review`。
+日期：2026-10-16（Asia/Shanghai）。复审者：`desktop_independent_qa`；独占树 `~/.codex/worktrees/windows-desktop-review/JDLENS-V2`，分支 `codex/windows-desktop-review`。
 
 **建议主持接受本轮 Task5 适配层候选。** 本次规格审、完整源码 diff、独立负例、CAS mutation 和最终无缓存根门禁未留下 A/B 类生产发现。此为复审建议，最终 PASS/REVIEWED、main 合并与桌面阶段接受仅由主持决定；不是安装包、完整桌面或发布接受。
 

@@ -4,7 +4,7 @@
 
 ## 受测身份与边界
 
-- 工作树：`C:/Users/KAIR/.codex/worktrees/windows-desktop-review/JDLENS-V2`，分支 `codex/windows-desktop-review`。
+- 工作树：`~/.codex/worktrees/windows-desktop-review/JDLENS-V2`，分支 `codex/windows-desktop-review`。
 - 全部实际命令受测提交：`4a6700fa01e72c7c20738b3b02018bf03f5f7032`。起止 HEAD 相同；冻结 contracts tree 均为 `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`，锁文件 SHA256 起止一致。
 - 本次修复相对 `d1e06498d2b093d9d479f2c74228b6deb0a81d3a` 只有两个测试文件、13 行新增/4 行删除。已全文审阅差异及原 T16/T17：代理向真实 Fastify 透传原 `x-request-id` 字符串；既有 node 测试新增发送 UUID、响应头与所有来源/交付帧身份相等断言。没有改写事件身份、Provider 结果或生产客户端。
 - 原浏览器 spec、断言、超时、重试、skip 与配置均未修改；生产、冻结契约、锁文件零差异。已完成的 `d1e06498` 无缓存根检查不在本轮重复，也不记作本提交的新执行结果。

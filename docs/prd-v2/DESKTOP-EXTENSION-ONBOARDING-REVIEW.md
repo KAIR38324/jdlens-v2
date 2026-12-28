@@ -15,7 +15,7 @@
 
 最终独立 `extension_final_review` 只读完整候选 diff 与必要上下文，Critical 0 / Important 0 / Minor 0；以主持门禁成功为合并前提。另核 canonical payload digest、Chrome 显式 sendResponse/return true、native fetch 包装、owner/nonce 拒绝及沿用 JD 回滚，没有扩大旧 Web 协议审计。
 
-独立真实 HTTP 22 项断言 native0，主持已读脚本、重跑 native0，并核两份生产 dist 逐字 hash 相同。原件仅在 OS temp `C:/Users/KAIR/AppData/Local/Temp/JDLens-final-review-6a6b73bfc3c249179c78866bf9c0f2b4/`；`probe.mjs` 没有导入作者测试。覆盖坏配置可用性/重置、客户端销毁 capture 应答后撤回、取消先到、属性逆序、同 ID 正文变异、错误 owner/nonce、扩展读取工作台/API/管理均403、API dispatch0、持久化无正文或原始凭据。
+独立真实 HTTP 22 项断言 native0，主持已读脚本、重跑 native0，并核两份生产 dist 逐字 hash 相同。原件仅在 OS temp `~/AppData/Local/Temp/JDLens-final-review-6a6b73bfc3c249179c78866bf9c0f2b4/`；`probe.mjs` 没有导入作者测试。覆盖坏配置可用性/重置、客户端销毁 capture 应答后撤回、取消先到、属性逆序、同 ID 正文变异、错误 owner/nonce、扩展读取工作台/API/管理均403、API dispatch0、持久化无正文或原始凭据。
 
 ## 作者与浏览器证据
 

@@ -4,8 +4,8 @@
 
 ## 0. 权威、授权和恢复
 
-- PRD > 已批准决策 > 冻结共享契约 > TRD > 已验证实现 > 本文 > 聊天摘要。实施先完整AGENTS/PRD/相关TRD/M0；集成另完整主持手册/本文。禁止读取旧C:/Users/KAIR/Desktop/JDLENS实现。
-- 主持角色跨压缩/模型更换/长暂停持续。恢复进入C:/Users/KAIR/Desktop/JDLENS-V2，完整AGENTS/本文，核main HEAD/status、worktree-list/branch-vv/remote及每树branch/HEAD/status；对账后从最后已验证点继续，不重启CLOSED审查。未提交是IN PROGRESS、报告只是候选。
+- PRD > 已批准决策 > 冻结共享契约 > TRD > 已验证实现 > 本文 > 聊天摘要。实施先完整AGENTS/PRD/相关TRD/M0；集成另完整主持手册/本文。禁止读取旧~/Desktop/JDLENS实现。
+- 主持角色跨压缩/模型更换/长暂停持续。恢复进入~/Desktop/JDLENS-V2，完整AGENTS/本文，核main HEAD/status、worktree-list/branch-vv/remote及每树branch/HEAD/status；对账后从最后已验证点继续，不重启CLOSED审查。未提交是IN PROGRESS、报告只是候选。
 - 已批准CCR13；允许每人独占branch/worktree的子agent、本地Conventional提交、经独立复审的本地合并。作者不自审，测试作者不得修/裁决自己的生产；只有root写main主持记录、裁决PASS/REVIEWED和合并。各agent不回滚他人。只读审查与停止后root接管ignored验证/Git不等于共写生产。
 - 用户已授权全部结束后推送GitHub并制作真实可播放中文视频；不重复询问同批许可，不提前推送。本次不自动授权部署、GitHub Release、视频平台上传、付费Provider/真实Key或个人资料。origin私有https://github.com/KAIR38324/jdlens-v2.git，远端main最后核cc16b70a57d9312e58515e32733cfe9c4a3642f5，完成时现场再核/普通push并验证一致。
 - 本轮get_goal现场返回active/updatedAt1791778435，纠正此前blocked记录，receipt temp/resume-assembly-main/task7/goal-status-reconciliation.json。没有另建goal/线程/automation。原全QA/homegoal COMPLETE不重启；只有完整本次功能试用门槛达到及已授权交付实际完成才报告结束。
@@ -16,7 +16,7 @@
 
 main最新生产merge2d6fafa2da185a7ade78226d962e93b5c839ea56（API/Toast组合738fafd）；之前EC domain merge28a18a6保持。真正受测main c073afab14e247c505ec77b3b12665a5d588d5e3，完整门禁及关键行为已接受。随后主持docs HEAD以实时Git为准，docs提交不构成源漂移。main clean、所有apps/packages/scripts/锁/根配置对738fafd零diff。
 
-隐藏树统一C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2，当前53树。2026-10-12T04:05:49Z全核原50树branch/HEAD/status与remote，仅三历史dirty原样保持，receipt temp/resume-assembly-main/task7/recovery-worktrees-combined.json。第51新Task8树2026-10-12T04:44:02Z单独实核clean b289b303/独占分支/冻结身份，receipt temp/resume-assembly-main/task8/worktree-dispatch-receipt.json。旧dirty：pre-uat-qa/e6020c9原privacy.spec及报告两tracked；rs3-review detached341dac0原untracked PDF probe；uat-a01-review detached56da57f原两个probe，禁止reset/stash/清理。
+隐藏树统一~/.codex/worktrees/<name>/JDLENS-V2，当前53树。2026-10-12T04:05:49Z全核原50树branch/HEAD/status与remote，仅三历史dirty原样保持，receipt temp/resume-assembly-main/task7/recovery-worktrees-combined.json。第51新Task8树2026-10-12T04:44:02Z单独实核clean b289b303/独占分支/冻结身份，receipt temp/resume-assembly-main/task8/worktree-dispatch-receipt.json。旧dirty：pre-uat-qa/e6020c9原privacy.spec及报告两tracked；rs3-review detached341dac0原untracked PDF probe；uat-a01-review detached56da57f原两个probe，禁止reset/stash/清理。
 
 | 树 / 分支codex后缀 | 精确候选HEAD | 状态 |
 | --- | --- | --- |

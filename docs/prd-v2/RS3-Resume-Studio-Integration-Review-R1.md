@@ -4,7 +4,7 @@
 
 ## 范围与门禁
 
-- 在独立工作树 `C:\Users\KAIR\.codex\worktrees\rs3-review\JDLENS-V2` 检查候选，相对 RS3 起点 `0a022e75ebe19c4781f789f8fc8570ef9fda8839` 为两次提交、48 个文件。代码改动位于 `apps/web/**`，另有 RS3 交付报告；冻结契约、后端、共享包、根清单与锁文件零改动。候选交付时工作树干净；评审树保留一份未提交阴性探针，不写功能树。
+- 在独立工作树 `$HOME\.codex\worktrees\rs3-review\JDLENS-V2` 检查候选，相对 RS3 起点 `0a022e75ebe19c4781f789f8fc8570ef9fda8839` 为两次提交、48 个文件。代码改动位于 `apps/web/**`，另有 RS3 交付报告；冻结契约、后端、共享包、根清单与锁文件零改动。候选交付时工作树干净；评审树保留一份未提交阴性探针，不写功能树。
 - 冻结契约检查通过：12 API、107 schema、118 fixture 和 breaking check。`TURBO_FORCE=true pnpm run check` 退出 0，五阶段全部零缓存；Web 单测 481/481 通过。`pnpm --filter @jdlens/web run build:e2e` 通过；清除 shell 代理后，独立运行 RS3 Chromium 8/8 通过，覆盖十五模板 A4/Letter、多页、双语、作品集、文本守恒与既有 PDF 页数/文本断言。
 - 抽看候选的真实 A4 纸张、打印媒体、双语续页和作品卡续页截图。页面确实有不同的版式，双语与项目卡两列在屏幕/打印证据中存在；最终审美仍待用户查看正式生产页面。
 

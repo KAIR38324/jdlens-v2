@@ -1,6 +1,6 @@
 # UAT-A01 后端 SSE 跨域定向返修交付报告
 
-状态：**候选，待主持人独立复审**。工作树 `C:\Users\KAIR\.codex\worktrees\uat-a01-sse-cors\JDLENS-V2`，分支 `codex/uat-a01-sse-cors`，起点 `38070b24d1fd459cd760e5cbd196b7fe165348c3`。实现提交的精确 HEAD 为 `66d4833eab62165a792bd41ec8332eacdff84a5f`；包含本报告的最终交付 HEAD 由交付消息中的 `git rev-parse HEAD` 给出（提交不能在自身内容中写入自身 SHA）。
+状态：**候选，待主持人独立复审**。工作树 `$HOME\.codex\worktrees\uat-a01-sse-cors\JDLENS-V2`，分支 `codex/uat-a01-sse-cors`，起点 `38070b24d1fd459cd760e5cbd196b7fe165348c3`。实现提交的精确 HEAD 为 `66d4833eab62165a792bd41ec8332eacdff84a5f`；包含本报告的最终交付 HEAD 由交付消息中的 `git rev-parse HEAD` 给出（提交不能在自身内容中写入自身 SHA）。
 
 ## 根因与修改
 

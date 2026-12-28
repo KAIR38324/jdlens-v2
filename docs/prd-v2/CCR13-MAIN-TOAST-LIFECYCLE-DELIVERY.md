@@ -4,7 +4,7 @@
 
 ## 身份与范围
 
-- 唯一工作树：`C:/Users/KAIR/.codex/worktrees/toast-lifecycle-repair/JDLENS-V2`。
+- 唯一工作树：`~/.codex/worktrees/toast-lifecycle-repair/JDLENS-V2`。
 - 唯一分支：`codex/toast-lifecycle-repair`；clean 起点 `1c22eb6b453254d27148a5f8d6b0f966b1bcb366`。
 - 生产提交：`addccb05c9c1d2b7609f245ea595a6b1be61f195`，`fix(web): release toast timers on dismiss and unmount`。
 - 自有测试提交及全部正式门禁受测 HEAD：`e732f1add4fcc63e8913b49814c067639da36e74`，`test(web): cover toast timer lifecycle regressions`。
@@ -46,7 +46,7 @@
 
 ## 原件与保护证明
 
-全部 ignored 证据在本树绝对目录 `C:/Users/KAIR/.codex/worktrees/toast-lifecycle-repair/JDLENS-V2/temp/toast-lifecycle-rework/`：
+全部 ignored 证据在本树绝对目录 `~/.codex/worktrees/toast-lifecycle-repair/JDLENS-V2/temp/toast-lifecycle-rework/`：
 
 - `baseline.json` 保存起点 1851 个 tracked 文件的物理 SHA；除唯一生产 Toast 外，1850 个既有受保护文件逐字节一致，含全部旧测试/support、所有 packages/API/contracts、锁/根配置和旧文档。
 - `red.log/.exit/.receipt.json`、`first-red.test.tsx` 保留首次真正 5 红；`green.log/.exit/.receipt.json` 保留同测试修后十绿。pnpm 首红尾注 `Command vitest not found` 在十项实际执行之后，不能把这次 assert 红误记为零测试装置失败。

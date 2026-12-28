@@ -1,7 +1,7 @@
 # QA1-A08 扩展过期正文清理修复候选
 
 - 状态：CANDIDATE，等待主持人独立复审、主线回归与合并裁决；不是 PASS / REVIEWED。
-- 工作树：`C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a08`；分支 `codex/qa1-a08-extension-expiry`。
+- 工作树：`~/Desktop/JDLENS-V2-qa1-a08`；分支 `codex/qa1-a08-extension-expiry`。
 - 基线：`53422ead684a208e10ea03fbe6bbbb700644476d`，分派时 clean。
 - 生产修复提交：`140801c`；补充测试提交：`0db52073c218eb4ceb9791ef6072bb2bb5e47460`。
 - 作者是独立生产修复作者，不是主持人真实安装/过期正文红测脚本作者；原架构工作树写入权已结束。本线不改原红测，也不自行裁决其修复通过。

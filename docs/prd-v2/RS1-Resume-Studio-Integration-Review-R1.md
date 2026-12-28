@@ -5,7 +5,7 @@
 
 ## 范围与门禁
 
-- 候选从 `b936d27` 到 `c01bbee` 有 4 个提交，原工作树干净；改动限于 `apps/web/**` 和 RS1 交付报告，`packages/**`、`apps/api/**`、根清单及锁文件零改动。复审仅在隔离工作树 `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs1` 加入临时探针，未修改 Kimi 候选树。
+- 候选从 `b936d27` 到 `c01bbee` 有 4 个提交，原工作树干净；改动限于 `apps/web/**` 和 RS1 交付报告，`packages/**`、`apps/api/**`、根清单及锁文件零改动。复审仅在隔离工作树 `$HOME\Desktop\JDLENS-V2-review-rs1` 加入临时探针，未修改 Kimi 候选树。
 - 独立执行冻结契约检查：12 APIs / 107 schemas / 118 fixtures，breaking check 通过。
 - 独立执行 `TURBO_FORCE=true pnpm run check`：退出码 0，各阶段 0 cached，构建阶段 8/8。绿色工程门禁不覆盖下面的真实浏览器和分页器反例。
 - 候选自报 Web 418/418、E2E 109/109。本轮未重复全量 E2E；独立阴性探针暴露原用例仅检查 DOM 文本存在、没有检查文字是否落在可见纸张内。两项浏览器探针和一项纯函数探针按预期失败，构成阻塞证据，不属于上述通过数。

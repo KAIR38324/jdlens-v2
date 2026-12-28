@@ -18,11 +18,11 @@
 
 - 精确候选025b4fb4fb5524c1d15e054022b81c470ed2c296，44文件；本地merge1d7ca5726fd64074133592bb42769c915ebc2ef6。主线门禁、stage及正常快照来源2a71207d421ad1be0ce6b8254a2137564b25e794。此后只允许本报告与运营状态记录，避免循环回写自引用HEAD。
 - 有限独立审查C/I/M=0；亲自执行去重47项，含4组独立正负控、旧任务兼容、真实AiM2Service事实/引用负控、禁止字符串代码生成的五场景及主入口负载隔离。主持全文核报告/保留测具，并核44文件SHA及合后逐字相符。
-- 独立报告Git外`C:/Users/KAIR/AppData/Local/Temp/jdlens-markdown-import-review.md`，SHA256 `4f36140ee4bd5593f36d6569e12685bfa64938b079a13983bfd22842e6a49db5`。保留测具SHA256 `cb4bd0ecf4e3c1964f19af52a51ea5278d5d589b93dbf4a463fd4262dc12bc43`。机器绑定及主持核验见Git外markdown-reviewed-bindings-verified.json / markdown-merged-bindings.json。
+- 独立报告Git外`~/AppData/Local/Temp/jdlens-markdown-import-review.md`，SHA256 `4f36140ee4bd5593f36d6569e12685bfa64938b079a13983bfd22842e6a49db5`。保留测具SHA256 `cb4bd0ecf4e3c1964f19af52a51ea5278d5d589b93dbf4a463fd4262dc12bc43`。机器绑定及主持核验见Git外markdown-reviewed-bindings-verified.json / markdown-merged-bindings.json。
 
 ## 实际验证与保留失败
 
-Git外原件统一在`C:/Users/KAIR/.jdlens-local-test/`。
+Git外原件统一在`~/.jdlens-local-test/`。
 
 - 有效先红后绿覆盖缺本地契约/出口、MD预检/UI入口、新版pin、资源复制与真实esbuild主入口负载隔离。定向contracts3、domain30、Web28、API16；最后client全74/desktop57/API197/Web726通过完整门禁。
 - 候选完整`pnpm run check` native0/330.493s，五阶段10/18/19/11/9；合后主线完整门禁native0/92.851s，相同输入复用候选缓存，另主线直接28项绿和普通生产构建Chromium离线恢复/取消、超长拒绝2/2绿。见markdown-candidate-bounded-check.* / markdown-main-check.* / markdown-main-focused.log / markdown-main-browser.*。

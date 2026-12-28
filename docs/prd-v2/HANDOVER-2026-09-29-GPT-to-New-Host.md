@@ -5,7 +5,7 @@
 
 ## 0. 新主持人先做什么
 
-新对话取得用户明确任命后，先在 `C:\Users\KAIR\Desktop\JDLENS-V2` 完整阅读：
+新对话取得用户明确任命后，先在 `$HOME\Desktop\JDLENS-V2` 完整阅读：
 
 1. `AGENTS.md`
 2. `docs/prd-v2/AI-PROJECT-HOST-HANDBOOK.md`
@@ -15,7 +15,7 @@
 然后重新运行：
 
 ```powershell
-Set-Location C:\Users\KAIR\Desktop\JDLENS-V2
+Set-Location $HOME\Desktop\JDLENS-V2
 git rev-parse --abbrev-ref HEAD
 git rev-parse HEAD
 git status --short
@@ -24,7 +24,7 @@ git branch -vv
 git remote -v
 ```
 
-逐个 worktree 再核对 branch、HEAD、`git status --short`。不得读取或参考旧项目 `C:\Users\KAIR\Desktop\JDLENS`。
+逐个 worktree 再核对 branch、HEAD、`git status --short`。不得读取或参考旧项目 `$HOME\Desktop\JDLENS`。
 
 ## 1. 一句话结论
 
@@ -34,7 +34,7 @@ Resume Studio RS3 已有大量可运行的未提交草稿，但不是候选：Ki
 
 ### 2.1 主仓
 
-- 路径：`C:\Users\KAIR\Desktop\JDLENS-V2`
+- 路径：`$HOME\Desktop\JDLENS-V2`
 - 分支：`main`
 - 本文写入前 HEAD：`7cf928133e0cebe14fd8f566bc1a841d6257b4e3`；本文与状态记录的文档提交位于其后，接管时以 `git rev-parse HEAD` 为准
 - 状态：干净
@@ -46,27 +46,27 @@ Resume Studio RS3 已有大量可运行的未提交草稿，但不是候选：Ki
 
 | 路径 | 分支 | HEAD | 交接时状态 |
 |---|---|---|---|
-| `C:\Users\KAIR\Desktop\JDLENS-V2` | `main` | `7cf9281` | 干净；主持文档写入点 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m4` | `codex/frontend-m4` | `6a3af07` | 干净，只读历史 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `2adf937` | 干净，只读历史 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` | `codex/resume-studio-design` | `dabae9b` | 干净，只读历史 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs1` | `codex/resume-studio-rs1` | `7b3b8d3` | 干净，只读历史 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs2` | `codex/resume-studio-rs2` | `7ad5002` | 干净，只读历史 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs3` | `codex/resume-studio-rs3` | `0a022e7` | **活跃但暂停；42 个未提交路径** |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | `2adf937` | 干净，只读证据 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs1` | `codex/review-resume-studio-rs1` | `dbb8198` | 干净，只读证据 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2` | `codex/review-resume-studio-rs2` | `6c4570f` | 干净，只读证据 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2-ux` | `codex/review-resume-studio-rs2-ux` | `7ad5002` | 干净，只读证据 |
+| `$HOME\Desktop\JDLENS-V2` | `main` | `7cf9281` | 干净；主持文档写入点 |
+| `$HOME\Desktop\JDLENS-V2-frontend-m4` | `codex/frontend-m4` | `6a3af07` | 干净，只读历史 |
+| `$HOME\Desktop\JDLENS-V2-frontend-m5` | `codex/frontend-m5` | `2adf937` | 干净，只读历史 |
+| `$HOME\Desktop\JDLENS-V2-resume-studio-design` | `codex/resume-studio-design` | `dabae9b` | 干净，只读历史 |
+| `$HOME\Desktop\JDLENS-V2-resume-studio-rs1` | `codex/resume-studio-rs1` | `7b3b8d3` | 干净，只读历史 |
+| `$HOME\Desktop\JDLENS-V2-resume-studio-rs2` | `codex/resume-studio-rs2` | `7ad5002` | 干净，只读历史 |
+| `$HOME\Desktop\JDLENS-V2-resume-studio-rs3` | `codex/resume-studio-rs3` | `0a022e7` | **活跃但暂停；42 个未提交路径** |
+| `$HOME\Desktop\JDLENS-V2-review-m5` | `codex/review-frontend-m5` | `2adf937` | 干净，只读证据 |
+| `$HOME\Desktop\JDLENS-V2-review-rs1` | `codex/review-resume-studio-rs1` | `dbb8198` | 干净，只读证据 |
+| `$HOME\Desktop\JDLENS-V2-review-rs2` | `codex/review-resume-studio-rs2` | `6c4570f` | 干净，只读证据 |
+| `$HOME\Desktop\JDLENS-V2-review-rs2-ux` | `codex/review-resume-studio-rs2-ux` | `7ad5002` | 干净，只读证据 |
 
 除 RS3 外，交接时所有登记工作树都干净。不得因历史树多而自行删除；删除仍需用户授权。
 
 ## 3. RS3 原任务边界
 
 - 功能所有者：Kimi K3（额度耗尽前的原会话）
-- 独占工作树：`C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs3`
+- 独占工作树：`$HOME\Desktop\JDLENS-V2-resume-studio-rs3`
 - 分支：`codex/resume-studio-rs3`
 - 起点：`0a022e75ebe19c4781f789f8fc8570ef9fda8839`
-- 主仓中的唯一有效提示词：`C:\Users\KAIR\Desktop\JDLENS-V2\docs\prd-v2\RS3-Resume-Studio-Templates-Implementation-Prompt.md`
+- 主仓中的唯一有效提示词：`$HOME\Desktop\JDLENS-V2\docs\prd-v2\RS3-Resume-Studio-Templates-Implementation-Prompt.md`
 - 允许写入：`apps/web/**` 与 `docs/prd-v2/RS3-Resume-Studio-Templates-Delivery-Report.md`
 - 禁止写入：冻结契约、后端、扩展、全部共享包、根 manifest、`pnpm-lock.yaml`、主持人文档、main；禁止 push、merge、RS4、部署、发布。
 
@@ -134,7 +134,7 @@ RS3 Chromium 的三个失败：
 
 ## 7. 下一位主持人的唯一下一动作
 
-先恢复并只读确认本文中的 Git 实况；然后向用户确认由谁接续 RS3。若用户明确改派，新的功能模型才可以接管 `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs3`，并必须先读主仓 RS3 提示词和本文，从现有未提交草稿继续，不得 reset、clean、stash、重建或另起一套模板实现。
+先恢复并只读确认本文中的 Git 实况；然后向用户确认由谁接续 RS3。若用户明确改派，新的功能模型才可以接管 `$HOME\Desktop\JDLENS-V2-resume-studio-rs3`，并必须先读主仓 RS3 提示词和本文，从现有未提交草稿继续，不得 reset、clean、stash、重建或另起一套模板实现。
 
 在用户指定续作模型以前：
 
@@ -147,9 +147,9 @@ RS3 Chromium 的三个失败：
 ## 8. 可直接粘贴给新主持人会话的消息
 
 ```text
-你现在接任 JDLens V2 的 Project Director、项目主持人和集成总负责人，该身份持续到我明确改派。唯一权威仓库是 C:\Users\KAIR\Desktop\JDLENS-V2；禁止读取旧项目 C:\Users\KAIR\Desktop\JDLENS。
+你现在接任 JDLens V2 的 Project Director、项目主持人和集成总负责人，该身份持续到我明确改派。唯一权威仓库是 $HOME\Desktop\JDLENS-V2；禁止读取旧项目 $HOME\Desktop\JDLENS。
 
 采取任何写操作前，完整阅读 AGENTS.md、docs/prd-v2/AI-PROJECT-HOST-HANDBOOK.md、docs/prd-v2/INTEGRATION-STATE.md，以及 docs/prd-v2/HANDOVER-2026-09-29-GPT-to-New-Host.md。随后核对 main 和全部 worktree 的 branch、HEAD、status。
 
-当前 Kimi 因额度耗尽暂停在 C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs3。该树是未提交进行中草稿，不是候选；禁止 reset、clean、stash、提交、合并、push 或启动 RS4。恢复完成后先用直白中文告诉我：Kimi 已完成什么、RS3 还缺什么、唯一下一动作是什么，并等待我指定续作模型。
+当前 Kimi 因额度耗尽暂停在 $HOME\Desktop\JDLENS-V2-resume-studio-rs3。该树是未提交进行中草稿，不是候选；禁止 reset、clean、stash、提交、合并、push 或启动 RS4。恢复完成后先用直白中文告诉我：Kimi 已完成什么、RS3 还缺什么、唯一下一动作是什么，并等待我指定续作模型。
 ```

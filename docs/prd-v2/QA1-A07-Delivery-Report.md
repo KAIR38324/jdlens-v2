@@ -4,7 +4,7 @@
 
 ## 基线与所有权
 
-- 工作树：`C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a07`。
+- 工作树：`~/Desktop/JDLENS-V2-qa1-a07`。
 - 分支：`codex/qa1-a07-offline-import`。
 - 基线：`87186e9cff9a69f294317c66521f273456ad885b`，接手时 clean，离线冻结依赖已安装。
 - 生产修复提交：`3d54540de3ff007f151cb5c3af95b16e80b6e1ef`。

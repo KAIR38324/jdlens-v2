@@ -2,7 +2,7 @@
 
 你负责 JDLens V2 的 **Frontend M4** 功能交付。只在以下工作树和分支工作：
 
-- 工作树：`C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m4`
+- 工作树：`$HOME\Desktop\JDLENS-V2-frontend-m4`
 - 分支：`codex/frontend-m4`
 - 起点：`d227f56`（Frontend M3 合并后的已验证 main）
 
@@ -36,7 +36,7 @@
 
 权威顺序：PRD > 已批准决策日志 > 冻结共享契约 > TRD > 已验证实现。`packages/contracts/**` contract version `2.0.0` 已冻结；若冻结契约确实不能表达 P0，停止受影响部分并提交 Decision Request，不得绕过。
 
-JDLens V2 是绿地项目。严禁读取、参考、复制、包装、迁移或复用 `C:\Users\KAIR\Desktop\JDLENS` 旧项目的任何代码或配置。
+JDLens V2 是绿地项目。严禁读取、参考、复制、包装、迁移或复用 `$HOME\Desktop\JDLENS` 旧项目的任何代码或配置。
 
 修改任何 Next.js 16 路由、handler、配置或构建行为前，先读工作树 `node_modules/next/dist/docs/` 对应指南，并在交付报告列出所读文件。
 

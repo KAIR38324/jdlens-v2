@@ -1,6 +1,6 @@
 # JDLens V2 Backend M3 执行提示词（GPT 5.6 Terra）
 
-> 工作树：`C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3`  
+> 工作树：`$HOME\Desktop\JDLENS-V2-backend-m3`\
 > 分支：`codex/backend-m3`  
 > 里程碑：Backend M3 — API-07 / API-08、证据与事实验证、SSE
 
@@ -10,9 +10,9 @@
 
 ### 1. 唯一工作位置与 Git 边界
 
-- 只允许在 `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` 工作。
+- 只允许在 `$HOME\Desktop\JDLENS-V2-backend-m3` 工作。
 - 当前分支必须是 `codex/backend-m3`；开始前核对 `git branch --show-current`、`git rev-parse HEAD`、`git status --short`。
-- 不得进入或修改 `C:\Users\KAIR\Desktop\JDLENS-V2` 主工作树或 Kimi 的 `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1`。
+- 不得进入或修改 `$HOME\Desktop\JDLENS-V2` 主工作树或 Kimi 的 `$HOME\Desktop\JDLENS-V2-frontend-m1`。
 - 不得切换分支、push、merge、rebase、reset、clean、stash 或删除其他工作树/分支。
 - 使用 Conventional Commits，将能力实现、Prompt/评测、测试和交付文档拆成可审查的原子提交。
 - 你不是仓库中唯一工作的模型；保留并适配既有 M0–M2 实现，不回退他人的提交。

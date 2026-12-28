@@ -6,7 +6,7 @@
 
 ## 身份、权威与写域
 
-- 唯一工作树：`C:/Users/KAIR/.codex/worktrees/ccr13-asset-quality/JDLENS-V2`；分支：`codex/review-ccr13-asset-quality`。
+- 唯一工作树：`~/.codex/worktrees/ccr13-asset-quality/JDLENS-V2`；分支：`codex/review-ccr13-asset-quality`。
 - root 组合最新 main `8fb381a`、精确作者 `e975a2cc8c6994b42433540ce6aac628ab7b2b43` 与最终 SPEC 报告 `c93e418` 后，本树实际受测 HEAD 为 **`d9d0416cab939d0d43904d9e70749e28256c5b04`**。首次 Git、identity 和主题补跑后的 Git 均保持此 HEAD，报告前 status 显式为空。
 - 作者生产/自有测试最后 HEAD 为 `f41661729fda0d927200dd8b34c79707b088a355`；最终 `e975a2c` 仅追加交付报告。本树 apps/packages/scripts/锁及根配置对精确 e975 候选零 diff。报告 commit 是后续文档提交，不混作上述受测 HEAD。
 - 已全文读取本树 AGENTS、AI-PROJECT-HOST-HANDBOOK、INTEGRATION-STATE、原 PRD/Frontend TRD/M0 冻结报告、批准 RESUME-ASSEMBLY-PRD/CCR13、完整 Task5 实施及 QUALITY 提示词、作者交付及最终 SPEC 报告。root 本次明确派工覆盖提示词 PREPARED 和 state 中较早的未派工状态；没有据此改运营记录。
@@ -48,7 +48,7 @@ api filter 仅借用已安装 tsx 运行时，没有 API/网络/服务调用。�
 
 `node temp/ccr13-asset-quality/identity.mjs` 本树实际native exit0。它只读root候选前oracle并在本树重新计算SHA，不把报告路径存在当作通过：
 
-- oracle：`C:/Users/KAIR/.codex/worktrees/ccr13-asset-review/JDLENS-V2/temp/ccr13-asset-review/baseline-before.json`，实际SHA256为`1cc0a628df924852513c7327f59ce9c26e0d3b757c702c6bbe4cab9c843f6486`。
+- oracle：`~/.codex/worktrees/ccr13-asset-review/JDLENS-V2/temp/ccr13-asset-review/baseline-before.json`，实际SHA256为`1cc0a628df924852513c7327f59ce9c26e0d3b757c702c6bbe4cab9c843f6486`。
 - 157旧test/support原件与27 renderer/PDF/template路径实际SHA全部相等，different均0。它们是保护路径数，不是执行测试案例数；旧断言没有改/删/skip。
 - 冻结contracts tree仍为`a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`；本树生产对作者精确e975零diff。root/Next/package配置、client/local-data/API/UI/mock、锁及生成工件没有本轮变更。
 - `git diff --check`为0；identity JSON和evidence-manifest显式记录报告前空status，未使用空管道冒充不存在的收据。

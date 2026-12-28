@@ -4,7 +4,7 @@
 
 ## 身份、权威与边界
 
-- 唯一树 `C:/Users/KAIR/.codex/worktrees/ccr13-ai-ui-spec/JDLENS-V2`，独占分支 `codex/review-ccr13-ai-ui-spec`。
+- 唯一树 `~/.codex/worktrees/ccr13-ai-ui-spec/JDLENS-V2`，独占分支 `codex/review-ccr13-ai-ui-spec`。
 - 四 Web 门禁与自有探针精确受测 HEAD 均为 `95860fedf1b6a0f1841714c799a4dca084073ed4`；每步 before/after 相同且 tracked status 空。
 - 作者候选 `44babc4700efc3fc3e3a1534a78eed5a3dcb0013`；本树全部 apps/packages/scripts/锁/根配置对作者零 diff。作者实际门禁 HEAD `922dcd0`、作者新增 39 tests 只作交付输入，不充作本次独立证据。
 - 已读本树 AGENTS、完整 P00 PRD / Frontend TRD / M0 冻结报告、批准 CCR13 / RESUME-ASSEMBLY-PRD、Task8 完整实施任务及作者交付、上游最终集成报告。仓库没有同名 `RESUME-ASSEMBLY-SPEC` 文件，现行组装规格由 RESUME-ASSEMBLY-PRD 与已批准 PRD §22 / CCR13 提供。

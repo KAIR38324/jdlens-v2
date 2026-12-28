@@ -4,7 +4,7 @@
 
 ## 提交与文件范围
 
-- 唯一工作树：`C:/Users/KAIR/.codex/worktrees/resume-assembly-domain/JDLENS-V2`
+- 唯一工作树：`~/.codex/worktrees/resume-assembly-domain/JDLENS-V2`
 - 唯一分支：`codex/resume-assembly-domain`
 - 精确基线：`2569296a764a6ed1cb2041a72aa1ae2242e4dcc9`
 - 生产及自有测试提交：`a63bd3ecf65f55292e70302d0d248c13207cd276`，`feat(domain): implement CCR-13 factual resume assembly`

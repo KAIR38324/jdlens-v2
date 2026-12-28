@@ -1,9 +1,9 @@
 # JDLens V2 Backend M5 一次性定向返修提示词 R1（GPT 5.6 Terra）
 
-> 原工作树：`C:\Users\KAIR\Desktop\JDLENS-V2-backend-m5`  
+> 原工作树：`$HOME\Desktop\JDLENS-V2-backend-m5`\
 > 原分支：`codex/backend-m5`  
 > 当前候选：`361a5dfd40817d70836009577e3d321b8d47b7a0`  
-> 复审报告：`C:\Users\KAIR\Desktop\JDLENS-V2\docs\prd-v2\M5-Backend-Integration-Review.md`
+> 复审报告：`$HOME\Desktop\JDLENS-V2\docs\prd-v2\M5-Backend-Integration-Review.md`
 
 ## 可直接发送给 Terra 的完整指令
 
@@ -12,7 +12,7 @@
 ### 1. 开始前核对
 
 ```powershell
-Set-Location C:\Users\KAIR\Desktop\JDLENS-V2-backend-m5
+Set-Location $HOME\Desktop\JDLENS-V2-backend-m5
 git branch --show-current
 git rev-parse HEAD
 git status --short
@@ -28,9 +28,9 @@ git status --short
 4. `docs/prd-v2/M5-Backend-Execution-Prompt.md`
 5. `docs/prd-v2/M5-Backend-Delivery-Report.md`
 6. `docs/prd-v2/M5-Backend-Hardening-Report.md`
-7. 主仓只读报告 `C:\Users\KAIR\Desktop\JDLENS-V2\docs\prd-v2\M5-Backend-Integration-Review.md`
+7. 主仓只读报告 `$HOME\Desktop\JDLENS-V2\docs\prd-v2\M5-Backend-Integration-Review.md`
 
-不得读取旧仓库 `C:\Users\KAIR\Desktop\JDLENS`。
+不得读取旧仓库 `$HOME\Desktop\JDLENS`。
 
 ### 2. M5-A01：接通真实部署可观测性并封死跨字段 Key/正文日志
 

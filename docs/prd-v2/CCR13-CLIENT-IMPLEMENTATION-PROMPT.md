@@ -1,6 +1,6 @@
 # CCR-13 / Task2：生成客户端与Mock增量接线（准备稿）
 
-日期：2026-10-10。状态：**Task1已通过主线验收；Task2正式分配新作者**。唯一工作树 `C:/Users/KAIR/.codex/worktrees/resume-assembly-client/JDLENS-V2`，唯一分支 `codex/resume-assembly-client`，起点 `bf5d36ad7b15b03208f47ea858cd0d411692b2b2`。root已明确授权作者在此树stage/本地Conventional提交、串行生成与受影响包门禁；不操作其他树/分支，不merge/push/发布/部署。原旧作者均停写，本任务另派fresh author。
+日期：2026-10-10。状态：**Task1已通过主线验收；Task2正式分配新作者**。唯一工作树 `~/.codex/worktrees/resume-assembly-client/JDLENS-V2`，唯一分支 `codex/resume-assembly-client`，起点 `bf5d36ad7b15b03208f47ea858cd0d411692b2b2`。root已明确授权作者在此树stage/本地Conventional提交、串行生成与受影响包门禁；不操作其他树/分支，不merge/push/发布/部署。原旧作者均停写，本任务另派fresh author。
 
 ## 边界与上下文
 

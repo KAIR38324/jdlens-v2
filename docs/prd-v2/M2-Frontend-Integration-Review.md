@@ -16,7 +16,7 @@ Frontend M2 的功能覆盖、视觉证据、自动化门禁和责任边界已�
 ## 2. 候选身份与责任边界
 
 - 分支：`codex/frontend-m2`
-- 工作树：`C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m2`
+- 工作树：`$HOME\Desktop\JDLENS-V2-frontend-m2`
 - 起点：`7d181fb`
 - 候选 HEAD：`802765c7ff21b74c4d0e796c2d2a6ca636cd211f`
 - 共 15 个提交，变更 106 个文件，集中在 `apps/web/**`、`packages/domain/**`、`packages/local-data/**`、`packages/ui/**` 和 M2 报告/证据。

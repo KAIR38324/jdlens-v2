@@ -42,10 +42,10 @@
 
 | 项目 | 交接核验值 |
 | --- | --- |
-| 权威主仓 | C:/Users/KAIR/Desktop/JDLENS-V2 |
+| 权威主仓 | ~/Desktop/JDLENS-V2 |
 | 主分支 | main |
 | 写本交接前的 main | 46d1046e69c5755b7aef1439dc8aa7f9a68d07bc，clean；只比远端多一份桌面启动记录 |
-| 现有桌面树 | C:/Users/KAIR/.codex/worktrees/windows-desktop/JDLENS-V2 |
+| 现有桌面树 | ~/.codex/worktrees/windows-desktop/JDLENS-V2 |
 | 桌面分支 | codex/windows-desktop |
 | 桌面 HEAD | b415a1dc8966cd9d3855f76db461769c6fcb2ae8，clean；无新文件/新依赖/提交 |
 | 创建操作 | 546abdc1-c92f-4935-9f44-2d67c1037290，completed/attached |
@@ -90,7 +90,7 @@
 - docs/VERSIONING.md、README.md、SECURITY.md、CHANGELOG.md，结合首发审计识别其中陈旧陈述。
 - 修改 Next 路由/配置/handler/build 前，先读该树安装版本的 node_modules/next/dist/docs 对应指南，尤其 output standalone。
 
-权威 PRD > 获批决策 > 冻结共享契约 > TRD > 实现。2.0 冻结与批准并行的 2.1 均不可私改；不要手写 DTO 语义副本。**禁止读取 C:/Users/KAIR/Desktop/JDLENS 旧仓库作参考。**
+权威 PRD > 获批决策 > 冻结共享契约 > TRD > 实现。2.0 冻结与批准并行的 2.1 均不可私改；不要手写 DTO 语义副本。**禁止读取 ~/Desktop/JDLENS 旧仓库作参考。**
 
 旧 STATE 已全文归档至 INTEGRATION-STATE-ARCHIVE-2026-10-16-PRE-DESKTOP.md，仅按仓库规则统一 LF 换行，SHA256 3a9cb78efacfa95207d232ee4a380437e4a3987d2744244509d97ccac6f641c9。原物理字节另保存在本地 temp/windows-desktop-handoff/integration-state-pre-desktop.original.md（SHA256 9d8fd04dae7f466e76af49dc6162ebb89292ac84722fc0aa3e13f4c86037f295）。只在定位旧证据时按需阅读，不按旧 OPEN 记录重启已经关闭的任务。
 
@@ -171,13 +171,13 @@ Electron 实际回归用独立 profile/合成资料和本地合成 Provider；�
 
 ## 10. 可直接复制到新窗口的提示词
 
-先选择 C:/Users/KAIR/Desktop/JDLENS-V2 为项目目录，然后发送：
+先选择 ~/Desktop/JDLENS-V2 为项目目录，然后发送：
 
 > 你接任 JDLens V2 桌面版与首次发布收尾的项目主持人和集成负责人，请自主完成计划、开发、独立复审、本地合并、真实安装包与主线回归，并准备首发候选。
 >
-> 在 C:/Users/KAIR/Desktop/JDLENS-V2 完整读取 AGENTS.md、docs/prd-v2/AI-PROJECT-HOST-HANDBOOK.md、docs/prd-v2/INTEGRATION-STATE.md、docs/prd-v2/WINDOWS-DESKTOP-HANDOFF.md 和 docs/prd-v2/WINDOWS-FIRST-RELEASE-READINESS.md；核 main 与全部工作树及远端，再读 PRD、两份 TRD、M0 和已批准 CCR-13。不得读取旧 JDLENS 仓库。
+> 在 ~/Desktop/JDLENS-V2 完整读取 AGENTS.md、docs/prd-v2/AI-PROJECT-HOST-HANDBOOK.md、docs/prd-v2/INTEGRATION-STATE.md、docs/prd-v2/WINDOWS-DESKTOP-HANDOFF.md 和 docs/prd-v2/WINDOWS-FIRST-RELEASE-READINESS.md；核 main 与全部工作树及远端，再读 PRD、两份 TRD、M0 和已批准 CCR-13。不得读取旧 JDLENS 仓库。
 >
-> 桌面版尚未实现，两份计划尚未创建。旧作者已 STOP，已有干净树 C:/Users/KAIR/.codex/worktrees/windows-desktop/JDLENS-V2，分支 codex/windows-desktop，起点 b415a1dc8966cd9d3855f76db461769c6fcb2ae8。核验后认领，避免重复建树；main 仅做主持记录和经复审的集成。先做短程资源验证、提交设计与实施计划，然后立即分批开发，不再问我是否开工。
+> 桌面版尚未实现，两份计划尚未创建。旧作者已 STOP，已有干净树 ~/.codex/worktrees/windows-desktop/JDLENS-V2，分支 codex/windows-desktop，起点 b415a1dc8966cd9d3855f76db461769c6fcb2ae8。核验后认领，避免重复建树；main 仅做主持记录和经复审的集成。先做短程资源验证、提交设计与实施计划，然后立即分批开发，不再问我是否开工。
 >
 > 首版采用已讨论的 Windows/Electron 复用方案；业务继续本机 IndexedDB/Dexie，内置无状态本地 API，不要求用户安装 Node/数据库。保留唯一事实母版、已有 JD 流程与新建自定义简历的原文/可选 AI/自动保存全部行为。处理稳定数据目录和 origin、Key 保护、启动/退出/异常、备份迁移与覆盖升级不丢资料、真实生产资源和 PDF 打包。技术细节以读库和验证后的计划为准，不迁移 SQLite、不重写已验业务。
 >

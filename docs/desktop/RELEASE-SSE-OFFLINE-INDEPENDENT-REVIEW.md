@@ -4,7 +4,7 @@
 
 ## 身份与范围
 
-- 工作树：`C:/Users/KAIR/.codex/worktrees/windows-desktop-review/JDLENS-V2`；分支 `codex/windows-desktop-review`。
+- 工作树：`~/.codex/worktrees/windows-desktop-review/JDLENS-V2`；分支 `codex/windows-desktop-review`。
 - 最终定向复验和全部有限包门禁的稳定受测 HEAD：`77582e24407cb2650d748d42935c989fbcbe85e5`。
 - SSE 交付：`a12f888db30dad95c759e4e99c642d1539c6b95c`，代码候选 `f432b068ed8c280471b2603189b126a6b2fa6c31`；全文审查 `6fe4000f1397c4db3fd99fd2d4bf1f9299f8228a..a12f888` 的 25 文件 diff，先核规格和责任边界，再核实现及测试质量。
 - R10 首修：`1b9dcbdb369719c16dd16bc8015e98df0ae41f7c`，全文审查 63 行组件 diff 和最初 8 项测试；时序续修：`6392e3ffbaacdeb6d2deec1b053f76d48c5719aa`，全文审查局部 epoch／请求前复核 diff 和追加 4 项测试。
@@ -63,13 +63,13 @@
 
 ## 证据与方法边界
 
-原件根目录：`C:/Users/KAIR/.codex/worktrees/windows-desktop-review/JDLENS-V2/temp/windows-desktop-review/sse/`，ignored，不入 Git。最终 `final-review-receipt.json` 索引每个日志／trace 的字节数与 SHA256，并记录受测阶段、稳定 HEAD、契约树、门禁原生退出码和本报告 SHA256。
+原件根目录：`~/.codex/worktrees/windows-desktop-review/JDLENS-V2/temp/windows-desktop-review/sse/`，ignored，不入 Git。最终 `final-review-receipt.json` 索引每个日志／trace 的字节数与 SHA256，并记录受测阶段、稳定 HEAD、契约树、门禁原生退出码和本报告 SHA256。
 
-- 真实浏览器：[candidate-browser.json](C:/Users/KAIR/.codex/worktrees/windows-desktop-review/JDLENS-V2/temp/windows-desktop-review/sse/candidate-browser.json)，SHA256 `3a6ceb4e323533acac1304f6ca2ea5488777d43e78e430db0b5dabe0789eb087`；9 份 trace 在同根 `candidate-browser-results`。
-- 语义变异：[mutant-browser-3.json](C:/Users/KAIR/.codex/worktrees/windows-desktop-review/JDLENS-V2/temp/windows-desktop-review/sse/mutant-browser-3.json)，SHA256 `55106ef06f5a6fb48e59be17cf0ebd54f8e0c4e68b52df07d381289b4bae601e`；trace／DOM 快照在同根 `mutant-browser-results-3`；复现源码、配置和 source receipt 全保留。
-- 初始按钮红：[desktop-offline-import-red-2.log](C:/Users/KAIR/.codex/worktrees/windows-desktop-review/JDLENS-V2/temp/windows-desktop-review/sse/desktop-offline-import-red-2.log)，SHA256 `14c3aaa856e2829010e555bd159ed06778b4e939b8c0f091176206c573e67b7a`；首修 23 绿为同根 `desktop-offline-import-green.log`。
-- 时序红：[desktop-import-network-review.log](C:/Users/KAIR/.codex/worktrees/windows-desktop-review/JDLENS-V2/temp/windows-desktop-review/sse/desktop-import-network-review.log)；最终 34 绿为同根 `final-r10-api13-replay.log`，各自 `.exit` 保留。
-- 逐项门禁：[affected-gates.json](C:/Users/KAIR/.codex/worktrees/windows-desktop-review/JDLENS-V2/temp/windows-desktop-review/sse/affected-gates.json)，每项具有独立原始日志；执行脚本和汇总退出码保留。
+- 真实浏览器：candidate-browser.json（`~/.codex/worktrees/windows-desktop-review/JDLENS-V2/temp/windows-desktop-review/sse/candidate-browser.json`），SHA256 `3a6ceb4e323533acac1304f6ca2ea5488777d43e78e430db0b5dabe0789eb087`；9 份 trace 在同根 `candidate-browser-results`。
+- 语义变异：mutant-browser-3.json（`~/.codex/worktrees/windows-desktop-review/JDLENS-V2/temp/windows-desktop-review/sse/mutant-browser-3.json`），SHA256 `55106ef06f5a6fb48e59be17cf0ebd54f8e0c4e68b52df07d381289b4bae601e`；trace／DOM 快照在同根 `mutant-browser-results-3`；复现源码、配置和 source receipt 全保留。
+- 初始按钮红：desktop-offline-import-red-2.log（`~/.codex/worktrees/windows-desktop-review/JDLENS-V2/temp/windows-desktop-review/sse/desktop-offline-import-red-2.log`），SHA256 `14c3aaa856e2829010e555bd159ed06778b4e939b8c0f091176206c573e67b7a`；首修 23 绿为同根 `desktop-offline-import-green.log`。
+- 时序红：desktop-import-network-review.log（`~/.codex/worktrees/windows-desktop-review/JDLENS-V2/temp/windows-desktop-review/sse/desktop-import-network-review.log`）；最终 34 绿为同根 `final-r10-api13-replay.log`，各自 `.exit` 保留。
+- 逐项门禁：affected-gates.json（`~/.codex/worktrees/windows-desktop-review/JDLENS-V2/temp/windows-desktop-review/sse/affected-gates.json`），每项具有独立原始日志；执行脚本和汇总退出码保留。
 
 自有测具也有两类先行方法失败，全部保留而未计为产品负例：临时浏览器副本最初两次 ESM／包解析加载失败，补齐临时 ESM package 和本树模块 junction 后才得到真实 DOM 红；初始按钮测具的 unknown bridge 属性访问使第一次 E2E build 类型检查红，仅同义修正前置断言后第二次 E2E build native 0。没有通过调大预算或删旧断言处理这些问题。
 

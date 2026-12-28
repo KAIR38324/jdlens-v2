@@ -1,6 +1,6 @@
 # Task7 EC-A01 上游最小修复独立复核
 
-ASSIGNED / REVIEW。root派独立审查者 `/root/expression_compat_review` 在唯一树 `C:/Users/KAIR/.codex/worktrees/ccr13-expression-compat-review/JDLENS-V2`、分支 `codex/review-ccr13-expression-compat`、精确组合候选 `5faca6829a0e5bc6596d45ba3b83c2e105445ade`，source与原作者clean候选 `7fa420470acf2eff9c374578211f8d110aa7ef24` 零diff；root已在本树组合完成，你不再改Git组合。独立于API和domain生产作者，不裁决自己的修复；仅自有docs/prd-v2/CCR13-EXPRESSION-COMPAT-REVIEW.md和ignored有限探针可写，所有生产/旧tests/契约/lock/主持记录只读。其他agent各自独占树，不回滚别人，不merge/push/长期服务。允许本树冻结offline依赖安装及独立report-only Conventional commit，完成clean STOP。
+ASSIGNED / REVIEW。root派独立审查者 `/root/expression_compat_review` 在唯一树 `~/.codex/worktrees/ccr13-expression-compat-review/JDLENS-V2`、分支 `codex/review-ccr13-expression-compat`、精确组合候选 `5faca6829a0e5bc6596d45ba3b83c2e105445ade`，source与原作者clean候选 `7fa420470acf2eff9c374578211f8d110aa7ef24` 零diff；root已在本树组合完成，你不再改Git组合。独立于API和domain生产作者，不裁决自己的修复；仅自有docs/prd-v2/CCR13-EXPRESSION-COMPAT-REVIEW.md和ignored有限探针可写，所有生产/旧tests/契约/lock/主持记录只读。其他agent各自独占树，不回滚别人，不merge/push/长期服务。允许本树冻结offline依赖安装及独立report-only Conventional commit，完成clean STOP。
 
 完整读AGENTS/主持规则/当前状态、批准组装PRD/CCR13、本登记修复提示、作者报告与完整新增diff，不重启Task3历史审核。登记范围仅两个具体等义句及直接反控；不是通用自然语言事实验证。
 

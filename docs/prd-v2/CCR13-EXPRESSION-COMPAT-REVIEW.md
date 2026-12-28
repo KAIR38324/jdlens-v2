@@ -2,7 +2,7 @@
 
 日期：2026-10-12（Asia/Shanghai）。状态：**独立有限证据完成 / REPORT CANDIDATE / STOP，交 root 裁决**。登记两句及直接回归符合本次复核范围，发现的新 A/B 均为 0；本文不自行记录集成 PASS、EC-A01 CLOSED、主线验收或 Task7 完成。
 
-审查者 `/root/expression_compat_review` 独立于 domain/API 生产作者。唯一工作树 `C:/Users/KAIR/.codex/worktrees/ccr13-expression-compat-review/JDLENS-V2`，分支 `codex/review-ccr13-expression-compat`；实际受测精确组合 HEAD **`5faca6829a0e5bc6596d45ba3b83c2e105445ade`**。原作者 clean 候选 `7fa420470acf2eff9c374578211f8d110aa7ef24`，修复起点 `5c738767db96f16fd75c4dda4be5584f31085e63`。正式派工依据 main `343c5c2` 的最新 ASSIGNED `CCR13-EXPRESSION-COMPAT-REVIEW-PROMPT.md`，未再 merge、换分支或组合 Git。
+审查者 `/root/expression_compat_review` 独立于 domain/API 生产作者。唯一工作树 `~/.codex/worktrees/ccr13-expression-compat-review/JDLENS-V2`，分支 `codex/review-ccr13-expression-compat`；实际受测精确组合 HEAD **`5faca6829a0e5bc6596d45ba3b83c2e105445ade`**。原作者 clean 候选 `7fa420470acf2eff9c374578211f8d110aa7ef24`，修复起点 `5c738767db96f16fd75c4dda4be5584f31085e63`。正式派工依据 main `343c5c2` 的最新 ASSIGNED `CCR13-EXPRESSION-COMPAT-REVIEW-PROMPT.md`，未再 merge、换分支或组合 Git。
 
 完整读取 AGENTS、主持手册、当前 main INTEGRATION-STATE、获批 RESUME-ASSEMBLY-PRD/CCR13、登记修复/复核提示、作者报告及完整三文件新增 diff；另读取原 PRD 的治理、AI、安全责任与 CCR13 增量，相关 Frontend TRD 的纯域、事实安全、版本/事务及增量要求、M0 冻结报告。未读取旧 JDLENS 实现，未重启 Task3 历史审核或词表 fuzz。
 
@@ -10,9 +10,9 @@
 
 作者 diff `5c73876..7fa4204` 仅三文件：生产 `packages/domain/src/resume-assembly.ts` **11 added / 2 removed**，自有新测试 `resume-assembly-expression-compat.test.ts` 100 added，作者交付报告 64 added。生产提交 `f42ed7cd417f28558579437cbdd8e80642455161`、自有测试 `950a548fc2ad352b62b3dfbef7976ef20fe7027b`、报告 `7fa4204` 保持分离。
 
-[resume-assembly.ts:182](C:/Users/KAIR/.codex/worktrees/ccr13-expression-compat-review/JDLENS-V2/packages/domain/src/resume-assembly.ts:182) 仅把两个完整子句映射至既有形式，186/187 行均为 `clause === 完整句`；196 行在既有格式/分句处理后调用该映射。未知主体、宾语、技术、条件或追加职责没有逐词替换、宽泛去词、词袋或模型放行。原数字、招聘保证、依赖顺序防线仍在；这是两句有界 E2 兼容，不能推定通用自然语言事实验证。
+resume-assembly.ts:182（`~/.codex/worktrees/ccr13-expression-compat-review/JDLENS-V2/packages/domain/src/resume-assembly.ts:182`） 仅把两个完整子句映射至既有形式，186/187 行均为 `clause === 完整句`；196 行在既有格式/分句处理后调用该映射。未知主体、宾语、技术、条件或追加职责没有逐词替换、宽泛去词、词袋或模型放行。原数字、招聘保证、依赖顺序防线仍在；这是两句有界 E2 兼容，不能推定通用自然语言事实验证。
 
-[真实 apply:259](C:/Users/KAIR/.codex/worktrees/ccr13-expression-compat-review/JDLENS-V2/packages/domain/src/resume-assembly.ts:259) 先验结构和请求响应身份（264）、捕获选集/快照（267）、目标及证据（276–283）、每项表达（286）；全部通过后才 clone 并应用内容（288–299）。[真实 build:318](C:/Users/KAIR/.codex/worktrees/ccr13-expression-compat-review/JDLENS-V2/packages/domain/src/resume-assembly.ts:318) 继续核方向、task/result 身份和 provider/model/promptVersion（326/327），再构造完整 CustomResume。旧测试 [resume-assembly.test.ts:164](C:/Users/KAIR/.codex/worktrees/ccr13-expression-compat-review/JDLENS-V2/packages/domain/src/__tests__/resume-assembly.test.ts:164) 的未授权普通“对接客户需求→沟通客户需求”拒绝断言原样保留。
+真实 apply:259（`~/.codex/worktrees/ccr13-expression-compat-review/JDLENS-V2/packages/domain/src/resume-assembly.ts:259`） 先验结构和请求响应身份（264）、捕获选集/快照（267）、目标及证据（276–283）、每项表达（286）；全部通过后才 clone 并应用内容（288–299）。真实 build:318（`~/.codex/worktrees/ccr13-expression-compat-review/JDLENS-V2/packages/domain/src/resume-assembly.ts:318`） 继续核方向、task/result 身份和 provider/model/promptVersion（326/327），再构造完整 CustomResume。旧测试 resume-assembly.test.ts:164（`~/.codex/worktrees/ccr13-expression-compat-review/JDLENS-V2/packages/domain/src/__tests__/resume-assembly.test.ts:164`） 的未授权普通“对接客户需求→沟通客户需求”拒绝断言原样保留。
 
 审查者只新增本文与 ignored `temp/ccr13-expression-compat-review/`，未改生产、作者新测试、任何旧测试、API/client/local-data/contracts/lock/root 配置或主持记录。只读核原作者候选仍为 7fa4204、status clean。
 
@@ -68,7 +68,7 @@ domain 无独立 `test:contract` script；本次独立 request/result/source/ass
 
 作者 `evidence-manifest.json` 的 **33 原件 SHA 独立重算，0 mismatch**，保留在 `author-manifest-input.json` 和 `final-receipt.json`；其最初 missing-vitest/import/config 路径装置失败均 0 tests，仅作历史输入，未当行为 red，也未用作者结论代替本次运行。
 
-全部本次原件在 ignored `C:/Users/KAIR/.codex/worktrees/ccr13-expression-compat-review/JDLENS-V2/temp/ccr13-expression-compat-review/`。关键 SHA-256：
+全部本次原件在 ignored `~/.codex/worktrees/ccr13-expression-compat-review/JDLENS-V2/temp/ccr13-expression-compat-review/`。关键 SHA-256：
 
 | 原件 | SHA-256 |
 | --- | --- |

@@ -14,7 +14,7 @@ When the current agent has been assigned as the project host or integration owne
 
 After any context compression, summary replacement, uncertain recall, or resumed session, the integration owner must recover before taking project action:
 
-1. Enter `C:\Users\KAIR\Desktop\JDLENS-V2`; never infer V2 state from the legacy `JDLENS` checkout or from the current shell directory alone.
+1. Enter `$HOME\Desktop\JDLENS-V2`; never infer V2 state from the legacy `JDLENS` checkout or from the current shell directory alone.
 2. Read this file and `docs/prd-v2/INTEGRATION-STATE.md` completely.
 3. Verify `main` HEAD/status plus every registered worktree with `git worktree list`, `git branch -vv`, and per-worktree `git status --short`/`git rev-parse HEAD`.
 4. Reconcile any stale recorded HEAD or task status before planning. Uncommitted work means “in progress”, not delivered; a delivery summary means “candidate”, not PASS.

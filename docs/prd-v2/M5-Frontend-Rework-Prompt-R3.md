@@ -1,12 +1,12 @@
 # JDLens V2 Frontend M5 最终最小收口提示词 R3（Kimi K3）
 
-工作树：`C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5`
+工作树：`$HOME\Desktop\JDLENS-V2-frontend-m5`
 
 分支：`codex/frontend-m5`
 
 当前候选：`353fe313e8ad7a8d96594a9f218018cb0f15fe4e`
 
-复审报告：`C:\Users\KAIR\Desktop\JDLENS-V2\docs\prd-v2\M5-Frontend-Integration-Review-R3.md`
+复审报告：`$HOME\Desktop\JDLENS-V2\docs\prd-v2\M5-Frontend-Integration-Review-R3.md`
 
 你现在只关闭 A02-E1 的最后一个结果分类分支。不要重新审查 A01/A03/A04/A05，不启动新功能，不改扩展存储主体，不处理 DR，不合并、不 push。
 

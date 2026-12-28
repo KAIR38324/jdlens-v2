@@ -6,7 +6,7 @@
 
 - 主持/集成负责人身份跨压缩、替换模型、暂停持续，直到用户明确改派。用户授权独占分支/树的子agent、本地Conventional提交、独立复审后本地合并。测试作者不能实施或裁决自己发现的生产修复。只有root可裁决PASS/REVIEWED、合并和更新main运营记录。
 - 权威：PRD > 获批决策 > 冻结契约 > TRD > 已验证实现 > 本文 > 摘要。实现前读AGENTS、原PRD、相关TRD、M0冻结报告；集成另读AI-PROJECT-HOST-HANDBOOK/本文。禁止旧JDLENS实现参考。
-- 恢复先进入 `C:/Users/KAIR/Desktop/JDLENS-V2`，完整读AGENTS/本文，实核main HEAD/status、git worktree list、git branch -vv和每树HEAD/status；对账后续检查点。未提交是IN PROGRESS，摘要只是候选，不凭摘要重启已关闭审查。
+- 恢复先进入 `~/Desktop/JDLENS-V2`，完整读AGENTS/本文，实核main HEAD/status、git worktree list、git branch -vv和每树HEAD/status；对账后续检查点。未提交是IN PROGRESS，摘要只是候选，不凭摘要重启已关闭审查。
 - 用户10-10明确“批准，按这个方案开发（推荐）”，CCR-13已在main a5a26ee获产品/技术批准，不重复问一般开发/同一CCR。本轮未请求新/goal，不另建goal/用户线程。
 - 前批一次性GitHub同步完成，最后确认远端main cc16b70a57d9312e58515e32733cfe9c4a3642f5。本轮仅本地；每批重要验收交付主动问是否推送，不能沿用旧授权。当前不得push、部署、Release、付费Provider、真实Key/个人数据。
 - 原2.0冻结12APIs/107Schema/118fixtures/M0共327原件不变；获批CCR-13正式新增冻结2.1并行bundle（127Schema/19新增fixtures/API13）。未获新CCR不得编辑contracts/23冻结source authority；共享DTO显式对应生成版本，API无状态不存正文/Key/业务数据。
@@ -14,9 +14,9 @@
 
 ## 1. 仓库与工作树（31棵）
 
-主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` / main。实时HEAD以Git为准；Task2生产merge ea7046d02cfc87640bc1b8e3745427bcacf8fcb2，主线门禁受测文档HEAD ce9828763760d03329f984f9ecf878eb445e46e3。私有origin `https://github.com/KAIR38324/jdlens-v2.git`，本轮未push。
+主仓 `~/Desktop/JDLENS-V2` / main。实时HEAD以Git为准；Task2生产merge ea7046d02cfc87640bc1b8e3745427bcacf8fcb2，主线门禁受测文档HEAD ce9828763760d03329f984f9ecf878eb445e46e3。私有origin `https://github.com/KAIR38324/jdlens-v2.git`，本轮未push。
 
-隐藏树统一 `C:/Users/KAIR/.codex/worktrees/<名称>/JDLENS-V2`。表为核验点，实时Git优先；最新恢复完整main cdda7dc/31树、分支/HEAD/status，只有三历史dirty，合并前再核main/作者clean/源码零diff；三历史dirty保留。
+隐藏树统一 `~/.codex/worktrees/<名称>/JDLENS-V2`。表为核验点，实时Git优先；最新恢复完整main cdda7dc/31树、分支/HEAD/status，只有三历史dirty，合并前再核main/作者clean/源码零diff；三历史dirty保留。
 
 | 工作树 | 分支 / HEAD | 所有权与状态 |
 |---|---|---|

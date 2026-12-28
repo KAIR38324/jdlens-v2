@@ -4,7 +4,7 @@
 
 ## 精确候选与依据
 
-- 唯一树：`C:/Users/KAIR/.codex/worktrees/ccr13-client-spec/JDLENS-V2`；分支：`codex/review-ccr13-client-spec`；实际受测 clean HEAD：`123125d6c69d340acf1f03401df8f4c77704ebec`。
+- 唯一树：`~/.codex/worktrees/ccr13-client-spec/JDLENS-V2`；分支：`codex/review-ccr13-client-spec`；实际受测 clean HEAD：`123125d6c69d340acf1f03401df8f4c77704ebec`。
 - 作者最终候选：`7805f6b1767032cb534f993a4fd94fe76eb0ab2f`；实现：`e84bd82ac5120f7f757d9e199ded8f652e8839ed`；作者起点：`bf5d36ad7b15b03208f47ea858cd0d411692b2b2`。本树 apps / packages / 锁与作者最终候选零 diff。
 - 已读本树 AGENTS、主持手册 / INTEGRATION-STATE、原 PRD 治理与责任边界 / §22、对应 TRD 契约与 CCR-13 章节、M0 冻结报告、批准 RESUME-ASSEMBLY-PRD / CCR13、Task1 最终 CCR13-CONTRACT-INTEGRATION-REVIEW、完整 Task2 实施文本 / 交付 / 规格复核文本。以冻结 manifest / Schema 为实际消费依据。
 - Task1 已正式冻结并合 main，未重新审其冻结机制或运行冻结 CLI。Task3–9 未实施；动态事实、事务、UI 与真实 API13 交付均不作为本次 Task2 缺陷。

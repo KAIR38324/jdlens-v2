@@ -6,8 +6,8 @@ import { readdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('C:/Users/KAIR/Desktop/JDLENS-V2/node_modules/.pnpm/playwright@1.59.0/node_modules/playwright');
+const require = createRequire(new URL('../../../../../apps/web/package.json', import.meta.url));
+const { chromium } = require('@playwright/test');
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TPL_DIR = join(HERE, '..', 'templates');

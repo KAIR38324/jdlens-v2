@@ -33,6 +33,6 @@
 | 读屏、人工打印、真实 ATS 与完整跨浏览器矩阵 | 原门槛保留，不因 Windows 预览版改称已通过 |
 | Windows 100%/125%/150% 缩放、键盘焦点与 reduced-motion 全流程 | 待最终桌面实际走查，Web 单元/截图不能替代 |
 | 新 Windows CI 工作流 | NOT RUN；本地命令通过不等于云端 job 已执行 |
-| 对外普通反馈与漏洞私报渠道 | 采用维护者GitHub公开联系邮箱；公开资料和MX已核，端到端邮件投递NOT RUN，不承诺回复时限，见SECURITY.md |
+| 普通反馈与漏洞私报 | 普通问题可在 GitHub Issues 提交，安全漏洞请使用私密报告表单。均需登录 GitHub，入口及注意事项见[安全政策](../../SECURITY.md)。 |
 
 [原 Web 浏览器矩阵](../browser-matrix.md)、[Docker/部署门槛](../deployment.md) 与 PRD 的稳定 2.0 要求继续有效。有限 Windows 内部试用范围不能替代全平台稳定版验收，也不因为范围外平台未测就虚构桌面已经失败或成功。

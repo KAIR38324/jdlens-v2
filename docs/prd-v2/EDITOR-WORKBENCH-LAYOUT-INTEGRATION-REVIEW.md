@@ -20,14 +20,14 @@ I01：全局标题accent及所有aside标题反白，使“作品辑”选择现
 
 独立同项复核五个固定表面及五份实际Letter PDF：作品辑姓名、架构图谱/产品/销售浅栏、技档深栏均可读，实际对比度5.78–13.69:1，PDF颜色逐一与DOM相符、35/35合成事实完整。**I01 CLOSED；有限范围内最终0 C/I/M。** 主持已全文核报告和测具、重算绑定文件SHA，并查看修前/修后原图。停止扩审。
 
-独立原件位于Git外 `C:/Users/KAIR/AppData/Local/Temp/jdlens-editor-style-review/`：
+独立原件位于Git外 `~/AppData/Local/Temp/jdlens-editor-style-review/`：
 
 - 初审 `review.md` SHA256 `231e9eeb39e069d91dbe41c9c23bb41180ac087ae751902aa895c14df2c371e9`；原红、四组probe、实际PDF完整保留。
 - 同项 `followup/review.md` SHA256 `cec48ca06bded75ba973ab67ede8cf72434c7abca9459b171b4021d003654959`；四源SHA精确绑定clean `04beb185`。
 
 ## 主持实际验证
 
-复审树：`C:/Users/KAIR/.codex/worktrees/editor-workbench-layout-review/JDLENS-V2`。以下原件均在该树ignored `temp/editor-host-review/`。
+复审树：`~/.codex/worktrees/editor-workbench-layout-review/JDLENS-V2`。以下原件均在该树ignored `temp/editor-host-review/`。
 
 | 验证 | 实际结果与边界 |
 |---|---|

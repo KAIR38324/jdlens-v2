@@ -4,7 +4,7 @@
 
 ## 身份、输入与限制
 
-- 唯一树：`C:/Users/KAIR/.codex/worktrees/ccr13-assembly-ui-quality/JDLENS-V2`；分支 `codex/review-ccr13-assembly-ui-quality`。
+- 唯一树：`~/.codex/worktrees/ccr13-assembly-ui-quality/JDLENS-V2`；分支 `codex/review-ccr13-assembly-ui-quality`。
 - 独立受测 HEAD：`e292d4bffd03b8ac607fbf068b37b71c23fbaac5`，所有行为探针及 Web lint/typecheck 开始、结束 HEAD 相同且 status 为空。
 - 作者最终 R1：`5afc2da80eefb63877d2c28043c9a6b05d37b6af`；生产修复 `96d3e7bbcbc0ba0c685d59f0df660c7f2437e934`；作者新测试 `a0d949bf0942e9784a976b5dbd694adf3709190a`；SPEC 最终报告 `c5a90be56682704e6162e3bbd732f80c2c323251`。root 显式组合后交付本树；本 reviewer 没有 merge。
 - 完整读取主仓 ASSIGNED `CCR13-ASSEMBLY-UI-QUALITY-REVIEW-PROMPT.md`、当前 INTEGRATION-STATE、AGENTS、主持 handbook、批准 RESUME-ASSEMBLY-PRD/CCR13、Frontend TRD、M0 冻结报告、完整 Task6 prompt、作者 DELIVERY（含 R1）、SPEC 原首审与末 R1、旧 double 有限适配批准；P00 的责任边界及已批准 §22 作为权威。没有访问旧 JDLENS。

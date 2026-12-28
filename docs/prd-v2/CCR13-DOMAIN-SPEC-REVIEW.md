@@ -4,7 +4,7 @@
 
 ## 精确身份与只读范围
 
-- 唯一审查树：`C:/Users/KAIR/.codex/worktrees/ccr13-domain-spec/JDLENS-V2`；分支：`codex/review-ccr13-domain-spec`。
+- 唯一审查树：`~/.codex/worktrees/ccr13-domain-spec/JDLENS-V2`；分支：`codex/review-ccr13-domain-spec`。
 - 本树所有实际门禁和探针受测 HEAD：`f37458195f0b4f4dab84d9100d209c2cf275d6b1`；开始及门禁/探针完成后均 clean。
 - 作者最终候选：`f087e73350c2cbe611a945e116ddab679a9c6f2d`；生产与自有测试：`a63bd3ecf65f55292e70302d0d248c13207cd276`；作者基线：`2569296a764a6ed1cb2041a72aa1ae2242e4dcc9`。本树 apps/packages/锁/根配置对作者最终候选零 diff。
 - 完整阅读本树 AGENTS、主持手册/INTEGRATION-STATE、原 P00 PRD、Frontend TRD、M0 冻结报告/决策日志、获批组装 PRD/CCR13、Task3 完整实施/规格提示词和作者交付、Tasks1/2 最终规格/质量/集成报告。权威字段采用显式 `generated/current` 2.1 类型；没有读取旧 JDLENS。

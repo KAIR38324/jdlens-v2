@@ -197,7 +197,7 @@
     '</div>' +
     '<div class="ed-field-row">' +
     '<div class="ed-field"><label>邮箱</label><input class="ed-input" value="zhiyuan.lin@example.com"></div>' +
-    '<div class="ed-field"><label>电话</label><input class="ed-input" value="+86 138 2176 9043"></div>' +
+    '<div class="ed-field"><label>电话</label><input class="ed-input" value="+86 138 **** 0000"></div>' +
     '</div>' +
     '<div class="ed-field"><label>城市</label><input class="ed-input" value="上海 · 浦东"></div>' +
     '<div class="ed-field"><label>相关链接</label><input class="ed-input' + (S.issue === 'long-link' ? ' is-error' : '') + '" value="https://github.com/zhiyuanlin-dev/frontend-architecture-and-web-performance-notes">' + fieldErr + '</div>';

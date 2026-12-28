@@ -21,7 +21,7 @@
 
 Setup SHA512 Base64：`TCErkPWUzLdQ+mOG0PWNSOvOcAt1EyCP6ooJMCVqRzrF7N9vENkZfDf2z9J2/zs0n+8Wjj2wYyoKOeY0p4ORgQ==`。Setup 和 win-unpacked/JDLens.exe 实际 Authenticode 均为 **NotSigned**；Ed25519 更新认证不等于 Windows 发布者签名。
 
-本地准备根：`C:/Users/KAIR/.jdlens-release/prepared/alpha2-6bc030f-053d24d9a70a4dc9abc657dfdc51ff4d/`。上述6文件位于 `releases/2.0.0-alpha.2/`，频道文件另在 `channels/alpha.json`。主仓原始 Setup 位于 `apps/desktop/release/`，配套 ZIP 原件位于 `temp/desktop-extension-delivery/JDLens-扩展与入门.zip`；均为 ignored 制品，不入 Git。
+本地准备根：`~/.jdlens-release/prepared/alpha2-6bc030f-053d24d9a70a4dc9abc657dfdc51ff4d/`。上述6文件位于 `releases/2.0.0-alpha.2/`，频道文件另在 `channels/alpha.json`。主仓原始 Setup 位于 `apps/desktop/release/`，配套 ZIP 原件位于 `temp/desktop-extension-delivery/JDLens-扩展与入门.zip`；均为 ignored 制品，不入 Git。
 
 ## 实际完成的接受范围
 

@@ -1,6 +1,6 @@
 # UX Stability Audit — browser baseline candidate
 
-日期：2026-10-09。生产基线：`11d7c8004a5fe2998804fbded93c77a3a4eb34ea`。测试分支：`codex/ux-stability-tests`。独占工作树：`C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2`。
+日期：2026-10-09。生产基线：`11d7c8004a5fe2998804fbded93c77a3a4eb34ea`。测试分支：`codex/ux-stability-tests`。独占工作树：`$HOME\.codex\worktrees\ux-stability-tests\JDLENS-V2`。
 
 本交付只新增 `apps/web/e2e/ux-stability.spec.ts` 与本报告。生产源码、旧测试、冻结契约、配置、lock 和 `INTEGRATION-STATE.md` 均只读。本报告提供测试候选与基线证据，由 integration owner 独立观察生产修改并作集成裁决；它不是 PASS / REVIEWED 结论，不重开已关闭的旧 QA。
 
@@ -56,33 +56,33 @@ Offline frozen install、依赖构建、`build:e2e`、专项 ESLint、web lint/t
 
 | 证据 | 实际绝对路径 |
 | --- | --- |
-| 完整 reporter JSON | `C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-baseline-r3-result.log` |
-| 完整浏览器控制台 | `C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\.ux-stability-baseline-r3.log` |
-| 编辑器逐帧 | `C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX02-editor-first-paint-frames.json` |
-| 总览逐帧 | `C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX03-overview-returning-user-frames.json` |
-| 侧栏位置 | `C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX04-navigation-positions.json` |
-| 同条目返回上下文 | `C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX05-library-return-context.json` |
-| Dialog wheel | `C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX06-dialog-background-scroll.json` |
-| 减少动效轨迹 | `C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX07-reduced-motion-scroll-trajectory.json` |
-| 编辑器稳态截图 | `C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX02-editor-first-paint.png` |
-| 总览稳态截图 | `C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX03-overview-returning-user.png` |
-| 长库侧栏截图 | `C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX04-library-scroll-sidebar.png` |
-| 模板预览截图 | `C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX08-preview-template-stable.png` |
-| desktop 减少动效截图 | `C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX09-reduced-motion-1440.png` |
-| tablet 减少动效截图 | `C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX09-reduced-motion-1024.png` |
-| phone 减少动效截图 | `C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX09-reduced-motion-390.png` |
+| 完整 reporter JSON | `$HOME\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-baseline-r3-result.log` |
+| 完整浏览器控制台 | `$HOME\.codex\worktrees\ux-stability-tests\JDLENS-V2\.ux-stability-baseline-r3.log` |
+| 编辑器逐帧 | `$HOME\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX02-editor-first-paint-frames.json` |
+| 总览逐帧 | `$HOME\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX03-overview-returning-user-frames.json` |
+| 侧栏位置 | `$HOME\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX04-navigation-positions.json` |
+| 同条目返回上下文 | `$HOME\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX05-library-return-context.json` |
+| Dialog wheel | `$HOME\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX06-dialog-background-scroll.json` |
+| 减少动效轨迹 | `$HOME\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX07-reduced-motion-scroll-trajectory.json` |
+| 编辑器稳态截图 | `$HOME\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX02-editor-first-paint.png` |
+| 总览稳态截图 | `$HOME\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX03-overview-returning-user.png` |
+| 长库侧栏截图 | `$HOME\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX04-library-scroll-sidebar.png` |
+| 模板预览截图 | `$HOME\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX08-preview-template-stable.png` |
+| desktop 减少动效截图 | `$HOME\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX09-reduced-motion-1440.png` |
+| tablet 减少动效截图 | `$HOME\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX09-reduced-motion-1024.png` |
+| phone 减少动效截图 | `$HOME\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-evidence-r3\UX09-reduced-motion-390.png` |
 
-同一 `ux-stability-evidence-r3` 目录还有 UX01 九路径的 `UX01--app…-frames.json` / PNG 与 UX09 三视口 `responsive-…-geometry.json`。完整每项 trace/error context/screenshot 保存在 `C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-baseline-r3`；早两轮分别保存在相邻 `ux-stability-baseline-r1` / `r2`。稳态截图不能单独证明短暂加载位移，需结合逐帧 JSON 和失败 trace。
+同一 `ux-stability-evidence-r3` 目录还有 UX01 九路径的 `UX01--app…-frames.json` / PNG 与 UX09 三视口 `responsive-…-geometry.json`。完整每项 trace/error context/screenshot 保存在 `$HOME\.codex\worktrees\ux-stability-tests\JDLENS-V2\temp\ux-stability-baseline-r3`；早两轮分别保存在相邻 `ux-stability-baseline-r1` / `r2`。稳态截图不能单独证明短暂加载位移，需结合逐帧 JSON 和失败 trace。
 
 ## 最终交付记录
 
-主检查：`pnpm run check` exit 0；各阶段 successful tasks 为 lint 9/9、typecheck 16/16、test 16/16、test:contract 9/9、build 8/8，部分结果来自 Turbo 缓存。实际完整日志：`C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\.ux-stability-check.log`。`git diff --check` 无异常，工作树只包含本报告和自有新 spec。浏览器 3100/4010 服务由现有 harness 自动退出，第三轮结束后检查无 Listen，并已通知 integration owner 释放端口。测试作者不进行生产修复或集成裁决。
+主检查：`pnpm run check` exit 0；各阶段 successful tasks 为 lint 9/9、typecheck 16/16、test 16/16、test:contract 9/9、build 8/8，部分结果来自 Turbo 缓存。实际完整日志：`$HOME\.codex\worktrees\ux-stability-tests\JDLENS-V2\.ux-stability-check.log`。`git diff --check` 无异常，工作树只包含本报告和自有新 spec。浏览器 3100/4010 服务由现有 harness 自动退出，第三轮结束后检查无 Listen，并已通知 integration owner 释放端口。测试作者不进行生产修复或集成裁决。
 
 ## 2026-10-10 T14 有限测试脚手架补证候选
 
 integration owner 重新授权从 clean `a1f8985fd6e93581dba557334a2c7c4047596820` 继续，只修 `full-qa-real-import-url.spec.ts` 的 `prepare` / `rows` 就绪前提并补本报告。原九项 UX spec、其他旧测试、生产/共享包/冻结契约/配置/锁只读。此补证不覆盖生产 PDF 收口，也不裁决主线通过；作者不启动浏览器、不占固定端口、不改任何业务断言。
 
-主线首次完整 Chromium 的准确输入口径为 **181 项 = 178 普通通过 + 旧 T21a 预期失败 1 + unexpected 2**，不是 180 普通通过。原始证据根目录：`C:\Users\KAIR\Desktop\JDLENS-V2\temp\ux-polish-main\full-first`。本次实际读取其 `browser.log`、`result.json` 信息、T14 `error-context.md`，并解开 T14 `trace.zip` 的 `test.trace`、`0-trace.trace`、`0-trace.network`。
+主线首次完整 Chromium 的准确输入口径为 **181 项 = 178 普通通过 + 旧 T21a 预期失败 1 + unexpected 2**，不是 180 普通通过。原始证据根目录：`$HOME\Desktop\JDLENS-V2\temp\ux-polish-main\full-first`。本次实际读取其 `browser.log`、`result.json` 信息、T14 `error-context.md`，并解开 T14 `trace.zip` 的 `test.trace`、`0-trace.trace`、`0-trace.network`。
 
 ### 精确失败位置与原因
 
@@ -106,4 +106,4 @@ trace 没有在 open 前记录完整数据库 inventory，不能仅凭该异常�
 
 非浏览器静态 probe exit 0：旧 inspection 创建空库并报 NotFoundError；新 helper 缺库不创建、缺表不返回数据；真实空表合法返回 `[]`、已有合成记录完整返回；存在性/open 之间消失的库触发 AbortError 且未提交创建。代码抽取采用 TypeScript AST，执行的是候选 `page.evaluate` callback；它只验证 helper 语义，不声称浏览器重跑成功。
 
-本次包级 `pnpm --filter @jdlens/web run lint` / `typecheck` 均 exit 0，`git diff --check` 无异常；业务/browser 全链重放由 integration owner 独占端口执行。静态 probe 日志为 `C:\Users\KAIR\.codex\worktrees\ux-stability-tests\JDLENS-V2\.ux-t14-scaffold-static.log`；检查日志为相邻 `.ux-t14-scaffold-lint.log` / `.ux-t14-scaffold-typecheck.log`。本补证候选不重用前一节的历史门禁来证明新 helper 已通过真实 E2E。
+本次包级 `pnpm --filter @jdlens/web run lint` / `typecheck` 均 exit 0，`git diff --check` 无异常；业务/browser 全链重放由 integration owner 独占端口执行。静态 probe 日志为 `$HOME\.codex\worktrees\ux-stability-tests\JDLENS-V2\.ux-t14-scaffold-static.log`；检查日志为相邻 `.ux-t14-scaffold-lint.log` / `.ux-t14-scaffold-typecheck.log`。本补证候选不重用前一节的历史门禁来证明新 helper 已通过真实 E2E。

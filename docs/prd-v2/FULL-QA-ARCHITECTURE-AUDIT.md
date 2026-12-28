@@ -1,6 +1,6 @@
 # 全项目架构审查（独立测试候选）
 
-日期：2026-10-08（Asia/Shanghai）。独占工作树 `C:\Users\KAIR\Desktop\JDLENS-V2-qa-architecture`，分支 `codex/full-qa-architecture`，生产基线 `1ad36592503ce3098ad24c8a9c8635f50e527dd5`。本文是测试作者的证据与修复建议，不是集成 PASS；生产修复作者与最终裁决须由主持人独立安排。未使用旧 JDLENS、真实数据、真实 Key 或付费 Provider，未占用 3100/4010 浏览器端口。
+日期：2026-10-08（Asia/Shanghai）。独占工作树 `$HOME\Desktop\JDLENS-V2-qa-architecture`，分支 `codex/full-qa-architecture`，生产基线 `1ad36592503ce3098ad24c8a9c8635f50e527dd5`。本文是测试作者的证据与修复建议，不是集成 PASS；生产修复作者与最终裁决须由主持人独立安排。未使用旧 JDLENS、真实数据、真实 Key 或付费 Provider，未占用 3100/4010 浏览器端口。
 
 ## 已稳定复现：API-12 有合法证据时仍接受虚构经历
 

@@ -1,6 +1,6 @@
 # UAT-A01-E1 最小返修：允许跨域页面读取冻结契约响应头
 
-> 2026-09-30；同一 UAT-A01 A 类缺陷的直接残留。原 raw SSE CORS 修复 `9533ebc` 已以 `88f4011` 合入 main，真实 JD 页面尚未通过。执行者：原 Sol 后端所有者；唯一工作树 `C:\Users\KAIR\.codex\worktrees\uat-a01-sse-cors\JDLENS-V2`，分支 `codex/uat-a01-sse-cors`，返修起点 `9533ebc52e84100b15cfbdb973a5e212f02e4723`。
+> 2026-09-30；同一 UAT-A01 A 类缺陷的直接残留。原 raw SSE CORS 修复 `9533ebc` 已以 `88f4011` 合入 main，真实 JD 页面尚未通过。执行者：原 Sol 后端所有者；唯一工作树 `$HOME\.codex\worktrees\uat-a01-sse-cors\JDLENS-V2`，分支 `codex/uat-a01-sse-cors`，返修起点 `9533ebc52e84100b15cfbdb973a5e212f02e4723`。
 
 ## 必读与边界
 

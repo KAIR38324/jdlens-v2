@@ -5,7 +5,7 @@
 ## 身份与范围
 
 - 独占分支：`codex/ux-polish`。
-- 独占工作树：`C:/Users/KAIR/.codex/worktrees/ux-polish/JDLENS-V2`。
+- 独占工作树：`~/.codex/worktrees/ux-polish/JDLENS-V2`。
 - 起点：`11d7c8004a5fe2998804fbded93c77a3a4eb34ea`。
 - 生产及自有单测提交：`b90fe9f48f9d16564c84d81b3e82a5fe85f1ec76`。
 - 有限 R1 生产增量：`9626ea0e260d5d107b9fcc613d42fa2ac27d6363`；详见文末。

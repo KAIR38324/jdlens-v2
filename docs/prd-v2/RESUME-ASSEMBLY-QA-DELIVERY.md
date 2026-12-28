@@ -4,7 +4,7 @@
 
 ## 身份与写域
 
-- 唯一工作树：`C:/Users/KAIR/.codex/worktrees/resume-assembly-qa/JDLENS-V2`；独占 `codex/resume-assembly-qa`。
+- 唯一工作树：`~/.codex/worktrees/resume-assembly-qa/JDLENS-V2`；独占 `codex/resume-assembly-qa`。
 - 起点 `91fdfd5bb6e633ef28e7fb0865ebdee8ce5147b7`，只读生产与已接受 Task8/main 相同；合同树始终为 `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`。
 - 本次完整最终浏览器与最终 Web 四门禁实际测试 HEAD：`c69a794640a890fa9f4e036f41b216402df2787f`；测试前后 source 无变化。本文单独报告提交，不改变受测测试或生产。
 - 授权来源是主仓最新 ASSIGNED `CCR13-QA-IMPLEMENTATION-PROMPT.md`，不是本树旧 PREPARED 文档；root 明确交接 3100/4010 后才运行浏览器。

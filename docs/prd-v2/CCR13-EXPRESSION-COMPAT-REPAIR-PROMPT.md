@@ -2,7 +2,7 @@
 
 状态：ASSIGNED / REPAIR。root已核API作者两个正式2.1请求/结果与真实Fastify200后真实domain apply拒绝的原件，并在实际main5c738767db96f16fd75c4dda4be5584f31085e63独立调用生产源assemblyExpressionSafety复现两项safe=false/unsupported-expression。原装置错误missing dist不作red，随后直接ViteNode生产源两项真实assertion red/native1，原件在main ignored temp/ccr13-expression-compat。
 
-唯一作者 `/root/resume_expression_compat_author`，唯一工作树 `C:/Users/KAIR/.codex/worktrees/resume-expression-compat/JDLENS-V2`、分支 `codex/resume-expression-compat`、精确起点 `5c738767db96f16fd75c4dda4be5584f31085e63`。这是Task7核心方向改写可采用性的最小上游收口，Task3历史阶段不重启。你不是代码库唯一工作者，不回滚别人、不写别树。
+唯一作者 `/root/resume_expression_compat_author`，唯一工作树 `~/.codex/worktrees/resume-expression-compat/JDLENS-V2`、分支 `codex/resume-expression-compat`、精确起点 `5c738767db96f16fd75c4dda4be5584f31085e63`。这是Task7核心方向改写可采用性的最小上游收口，Task3历史阶段不重启。你不是代码库唯一工作者，不回滚别人、不写别树。
 
 ## 有限修复
 

@@ -4,8 +4,8 @@
 
 ## 0. 权威、授权与恢复
 
-- PRD > 获批决策 > 冻结共享契约 > TRD > 已验证实现 > 本文 > 聊天摘要。实施先完整AGENTS/原PRD/相关TRD/M0；集成另完整主持手册/本文。禁止读旧C:/Users/KAIR/Desktop/JDLENS实现。
-- 主持角色跨压缩/模型替换/长暂停持续。恢复必须进入C:/Users/KAIR/Desktop/JDLENS-V2，完整AGENTS/本文，核main HEAD/status、worktree-list/branch-vv/remote及每树branch/HEAD/status；对账后从最后验证点继续，不重启已关闭审查。未提交是IN PROGRESS，报告只是候选。
+- PRD > 获批决策 > 冻结共享契约 > TRD > 已验证实现 > 本文 > 聊天摘要。实施先完整AGENTS/原PRD/相关TRD/M0；集成另完整主持手册/本文。禁止读旧~/Desktop/JDLENS实现。
+- 主持角色跨压缩/模型替换/长暂停持续。恢复必须进入~/Desktop/JDLENS-V2，完整AGENTS/本文，核main HEAD/status、worktree-list/branch-vv/remote及每树branch/HEAD/status；对账后从最后验证点继续，不重启已关闭审查。未提交是IN PROGRESS，报告只是候选。
 - 用户已批准CCR-13（10-10“批准，按这个方案开发”）并再次要求未停止即继续（10-11）；无须重新问一般开发许可。允许每人独占分支/树的子agent、Conventional本地提交、经独立复审后的本地合并。测试作者不得实施或裁决自己的生产修复。只有root更新main主持记录、裁决PASS/REVIEWED和合并；各feature owner只写分配树/写域，不回滚别人。
 - 2026-10-12用户明确追加“结束后推送github，并为这个项目制作一个发布演示介绍视频，中文”。本次预设功能和完整回归结束后，已授权推送经独立复审的main并核远端一致，无须再次询问；当前不提前推送未完成批次。本次另须制作真实可播放的中文介绍视频文件（不能只交脚本或点击式网页），使用合成演示数据并只展示实已完成能力。该授权不自动包含部署、GitHub Release、视频平台上传、付费Provider/真实Key或个人数据。前批远端main最后确认cc16b70a57d9312e58515e32733cfe9c4a3642f5，origin私有https://github.com/KAIR38324/jdlens-v2.git；完成时现场再核。
 - 当前持续目标“持续开发，在预设好的功能开发完成前不要中断开发”，用户2026-10-12再次明确“先继续开发吧”，授权有效且实际Task7继续。现场get_goal返回原goal status=blocked（updatedAt1791768494，无原因字段），与此前ACTIVE记录冲突，已据工具纠正；当前工具不支持恢复状态，不能虚报已ACTIVE，也不另建替代goal/线程/automation或标完成。该状态不作为用户停止指令；root在当前授权会话继续主持。原全QA/homegoal已完成，不重启；CCR-13全功能仅Task9实际最终门槛达到才报告完成，另交付已授权GitHub同步和中文视频。
@@ -14,9 +14,9 @@
 
 ## 1. 当前main与工作树
 
-主仓 C:/Users/KAIR/Desktop/JDLENS-V2/main。最新生产merge `2d6fafa2da185a7ade78226d962e93b5c839ea56` 为已独立审查API/Toast组合738fafd，source零diff、first-parent仅21已审源及四报告；此前EC domain merge28a18a6已保持。真正main完整门禁待完成，不能记Task7/EC/G01关闭。Task6已接受不重做。root已核自己正常服务40920的listener PID33568/parent50276/main路径后正常Ctrl-C停止（服务退出1，不是测试失败），并offline frozen install native0、工作区clean；主线构建结束再恢复页面。随后主持docs HEAD以实时Git为准，文档提交不是源漂移。
+主仓 ~/Desktop/JDLENS-V2/main。最新生产merge `2d6fafa2da185a7ade78226d962e93b5c839ea56` 为已独立审查API/Toast组合738fafd，source零diff、first-parent仅21已审源及四报告；此前EC domain merge28a18a6已保持。真正main完整门禁待完成，不能记Task7/EC/G01关闭。Task6已接受不重做。root已核自己正常服务40920的listener PID33568/parent50276/main路径后正常Ctrl-C停止（服务退出1，不是测试失败），并offline frozen install native0、工作区clean；主线构建结束再恢复页面。随后主持docs HEAD以实时Git为准，文档提交不是源漂移。
 
-隐藏树统一 C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2；当前50树。2026-10-12T02:35:57Z完整核main d2bf1d4 clean、worktree-list/branch-vv/remote及全部48树各branch/HEAD/status，仅三历史dirty原样保留，原件temp/resume-assembly-main/task7/recovery-worktrees-continued.json。随后第49 QUALITY、第50 Toast修复树分别完成managed创建/单独branch HEAD status核验，下表是最新派工，不用旧起点代替交付候选。
+隐藏树统一 ~/.codex/worktrees/<name>/JDLENS-V2；当前50树。2026-10-12T02:35:57Z完整核main d2bf1d4 clean、worktree-list/branch-vv/remote及全部48树各branch/HEAD/status，仅三历史dirty原样保留，原件temp/resume-assembly-main/task7/recovery-worktrees-continued.json。随后第49 QUALITY、第50 Toast修复树分别完成managed创建/单独branch HEAD status核验，下表是最新派工，不用旧起点代替交付候选。
 
 2026-10-12T04:05:49Z本轮完整恢复复核main6afcc03 clean、worktree-list/branch-vv/remote及全部50树各branch/HEAD/status；只有三历史dirty，路径与变更原样保持，组合受测738fafd clean未漂移。原件temp/resume-assembly-main/task7/recovery-worktrees-combined.json。组合全仓已实际完成lint/typecheck/test/test:contract四phase且均0 cached，Web56files/582、domain295全部绿；最后正常build仍在运行，不提前记完整PASS。
 

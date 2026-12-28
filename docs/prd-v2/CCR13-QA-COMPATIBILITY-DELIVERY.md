@@ -2,7 +2,7 @@
 
 2026-10-12。作者 `/root/qa_compatibility_fixture_repair`。状态：**测试修正候选 / STOP；7 项真实 PDF 页数问题 OPEN，交由独立生产作者处理**。本文不作集成 PASS、合并或试用放行裁决。
 
-- 唯一树：`C:/Users/KAIR/.codex/worktrees/qa-preview-fixtures/JDLENS-V2`。
+- 唯一树：`~/.codex/worktrees/qa-preview-fixtures/JDLENS-V2`。
 - 唯一分支：`codex/qa-preview-fixtures`；精确起点 `deaf4df78fcf8be23f4d6b7bcec8c77bea70898b`。
 - 测试提交：`ac4fedb2f56a590207ebd81b514078e25b2bd569`（兼容种子/备份/稳定前置）、`699fb771884d4b0898f87976ea6836d5c2dfc797`（恢复完整纸张截图）、`1ee539dfc2bc1461a9502cb1bbcff3c9adbafbb5`（经主持者明确批准的密度种子校准）。
 - 最终受测源码 HEAD：`1ee539dfc2bc1461a9502cb1bbcff3c9adbafbb5`；本文单独 Conventional 文档提交。

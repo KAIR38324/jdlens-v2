@@ -22,7 +22,7 @@
 
 任何接手集成负责人的模型必须按顺序执行：
 
-1. 进入 `C:\Users\KAIR\Desktop\JDLENS-V2`，确认当前分支是 `main`。
+1. 进入 `$HOME\Desktop\JDLENS-V2`，确认当前分支是 `main`。
 2. 完整阅读 `AGENTS.md` 和本文。
 3. 按需阅读 PRD、对应 TRD、冻结报告、决策日志和当前里程碑交付报告。
 4. 运行 `git status --short`、`git worktree list`、`git branch -vv`，以实时 Git 状态校验本文。
@@ -37,7 +37,7 @@
 
 ### 2.1 V2 权威仓库
 
-- 路径：`C:\Users\KAIR\Desktop\JDLENS-V2`
+- 路径：`$HOME\Desktop\JDLENS-V2`
 - 分支：`main`
 - 最近专项集成代码点：`7eacf2b`（A01–A10及B01/B02均已独立复审、合并、主线回归关闭；最终受测主线`fc07557`，冻结检查及五阶段0cached、完整Chromium171普通通过+T21a一个预期失败、0skip/0unexpected已完成；最后Chrome/Edge离线增量4/4、真实MV3两probe及正常production build也通过；本地合成试用门槛完成，公开发布仍待真实环境验收）
 - 当前 HEAD：以 `git rev-parse HEAD` 为准；状态记录提交会位于上述代码基线之后
@@ -48,7 +48,7 @@
 
 ### 2.2 禁止作为 V2 实现来源的旧/救援仓库
 
-- 路径：`C:\Users\KAIR\Desktop\JDLENS`
+- 路径：`$HOME\Desktop\JDLENS`
 - 分支：`codex/rescue-mixed-20260815`
 - HEAD：`2726463`
 - 远端：`origin -> https://github.com/KAIR38324/jd_lens.git`
@@ -62,18 +62,18 @@
 
 | 路径 | 分支 | HEAD | 当前状态 |
 |---|---|---|---|
-| `C:/Users/KAIR/Desktop/JDLENS-V2` | `main` | `95f31a2` | 清理核验基线；文档提交后HEAD以Git为准；本地试用版本 |
-| `C:/Users/KAIR/.codex/worktrees/pre-uat-luna-api/JDLENS-V2` | `codex/pre-uat-luna-api` | `935010d` | 已完成的只读历史工作树；干净；无活跃功能写权 |
-| `C:/Users/KAIR/.codex/worktrees/pre-uat-luna-suite/JDLENS-V2` | `codex/pre-uat-luna-suite` | `0a0b3a4` | 已完成的只读历史工作树；干净；无活跃功能写权 |
-| `C:/Users/KAIR/.codex/worktrees/pre-uat-luna-workflow/JDLENS-V2` | `codex/pre-uat-luna-workflow` | `651f729` | 已完成的只读历史工作树；干净；无活跃功能写权 |
-| `C:/Users/KAIR/.codex/worktrees/pre-uat-qa/JDLENS-V2` | `codex/pre-uat-qa` | `e6020c9` | 只读历史证据；原有未提交内容保全 |
-| `C:/Users/KAIR/.codex/worktrees/qa1-a01-unsaved-leave/JDLENS-V2` | `codex/qa1-a01-unsaved-leave` | `720d08f` | 已完成的只读历史工作树；干净；无活跃功能写权 |
-| `C:/Users/KAIR/.codex/worktrees/qa1-a02-api04-uuid-facts/JDLENS-V2` | `codex/qa1-a02-api04-uuid-facts` | `e26cd89` | 已完成的只读历史工作树；干净；无活跃功能写权 |
-| `C:/Users/KAIR/.codex/worktrees/qa1-a03-interview-partial-recovery/JDLENS-V2` | `codex/qa1-a03-interview-partial-recovery` | `834e674` | 已完成的只读历史工作树；干净；无活跃功能写权 |
-| `C:/Users/KAIR/.codex/worktrees/qa1-a04-application-history/JDLENS-V2` | `codex/qa1-a04-application-history` | `1a8df51` | 已完成的只读历史工作树；干净；无活跃功能写权 |
-| `C:/Users/KAIR/.codex/worktrees/rs3-review/JDLENS-V2` | `HEAD` | `341dac0` | 只读历史证据；原有未提交内容保全 |
-| `C:/Users/KAIR/.codex/worktrees/uat-a01-review/JDLENS-V2` | `HEAD` | `56da57f` | 只读历史证据；原有未提交内容保全 |
-| `C:/Users/KAIR/.codex/worktrees/uat-a01-sse-cors/JDLENS-V2` | `codex/uat-a01-sse-cors` | `56da57f` | 已完成的只读历史工作树；干净；无活跃功能写权 |
+| `~/Desktop/JDLENS-V2` | `main` | `95f31a2` | 清理核验基线；文档提交后HEAD以Git为准；本地试用版本 |
+| `~/.codex/worktrees/pre-uat-luna-api/JDLENS-V2` | `codex/pre-uat-luna-api` | `935010d` | 已完成的只读历史工作树；干净；无活跃功能写权 |
+| `~/.codex/worktrees/pre-uat-luna-suite/JDLENS-V2` | `codex/pre-uat-luna-suite` | `0a0b3a4` | 已完成的只读历史工作树；干净；无活跃功能写权 |
+| `~/.codex/worktrees/pre-uat-luna-workflow/JDLENS-V2` | `codex/pre-uat-luna-workflow` | `651f729` | 已完成的只读历史工作树；干净；无活跃功能写权 |
+| `~/.codex/worktrees/pre-uat-qa/JDLENS-V2` | `codex/pre-uat-qa` | `e6020c9` | 只读历史证据；原有未提交内容保全 |
+| `~/.codex/worktrees/qa1-a01-unsaved-leave/JDLENS-V2` | `codex/qa1-a01-unsaved-leave` | `720d08f` | 已完成的只读历史工作树；干净；无活跃功能写权 |
+| `~/.codex/worktrees/qa1-a02-api04-uuid-facts/JDLENS-V2` | `codex/qa1-a02-api04-uuid-facts` | `e26cd89` | 已完成的只读历史工作树；干净；无活跃功能写权 |
+| `~/.codex/worktrees/qa1-a03-interview-partial-recovery/JDLENS-V2` | `codex/qa1-a03-interview-partial-recovery` | `834e674` | 已完成的只读历史工作树；干净；无活跃功能写权 |
+| `~/.codex/worktrees/qa1-a04-application-history/JDLENS-V2` | `codex/qa1-a04-application-history` | `1a8df51` | 已完成的只读历史工作树；干净；无活跃功能写权 |
+| `~/.codex/worktrees/rs3-review/JDLENS-V2` | `HEAD` | `341dac0` | 只读历史证据；原有未提交内容保全 |
+| `~/.codex/worktrees/uat-a01-review/JDLENS-V2` | `HEAD` | `56da57f` | 只读历史证据；原有未提交内容保全 |
+| `~/.codex/worktrees/uat-a01-sse-cors/JDLENS-V2` | `codex/uat-a01-sse-cors` | `56da57f` | 已完成的只读历史工作树；干净；无活跃功能写权 |
 
 所有权规则：
 
@@ -592,7 +592,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [ ] 用户把本地版 M4 提示词粘贴给本地功能会话开工；交付候选后主持人建只读复审工作树深审。**（已完成前半：本地功能会话已交付；复审已完成，见下行）**
 - [x] 本地功能会话交付 Frontend M4 候选 `6a3af07`（6 提交、46 文件、工作树干净）；主持人建只读复审工作树 `JDLENS-V2-review-m4`，四路并行深审零 A 类，裁决 `PASS / FEATURE-COMPLETE / REVIEWED`，报告写入 `M4-Frontend-Integration-Review.md`，B/C 类与三条 DR 候选登记 §8.3。等待用户授权本地合并。
 - [x] 用户授权合并；`codex/frontend-m4@6a3af07` 无冲突合入 `main`，merge commit `677eb18`；集成修复 `b53066d` 对齐报告性能数字（C1）。真实 main 冻结契约 PASS、根门禁五段 0 cached 全绿、全量 Playwright 94/94。Frontend M4 正式关闭为 `PASS / MERGED / FEATURE-COMPLETE`。
-- [x] 用户确认 Frontend M5 采用本地开发；主持人从 `main@0bf67f9` 创建 `codex/frontend-m5` / `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5`，安装依赖并完成 contracts、强制无缓存根门禁和 Playwright 94/94 起点验证，生成本地执行提示词。
+- [x] 用户确认 Frontend M5 采用本地开发；主持人从 `main@0bf67f9` 创建 `codex/frontend-m5` / `$HOME\Desktop\JDLENS-V2-frontend-m5`，安装依赖并完成 contracts、强制无缓存根门禁和 Playwright 94/94 起点验证，生成本地执行提示词。
 - [x] 用户把 `M5-Frontend-Execution-Prompt-Local.md` 粘贴给本地 Kimi K3；Kimi 交付干净候选 `428008d` 后停止。
 - [x] 主持人完成 Frontend M5 首轮独立深审；常规门禁全绿，但 5 个 A 类反例成立，裁决 `CHANGES_REQUIRED`，生成一次性定向返修提示词 R1。
 - [x] 用户把 `M5-Frontend-Rework-Prompt-R1.md` 发送给原 Kimi K3；Kimi 在原工作树完成 A01～A05 主体返修并交付 `439f10f`，主持人定向复审后只保留 A02-E1。
@@ -605,10 +605,10 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - [ ] 按用户最新授权由主持人直接派发三名 Luna 子 agent：A `codex/pre-uat-luna-suite` 执行 T01–T12，B `codex/pre-uat-luna-api` 执行 T13–T17/T24–T29/T32，C `codex/pre-uat-luna-workflow` 执行 T18–T23/T30–T31。遵守 `PRE-UAT-Luna-Parallel-Plan.md`：固定端口的浏览器测试 A→B→C 串行，三线候选提交后由主持人整合与全量回归。原 `codex/pre-uat-qa` agent/树已中断保留，不再续写或合并。
 - [x] 在独立前端专项工作树关闭 QA1-A01 的普通导航与站内 Link 未保存离开无提示；主持人独立复现旧版两红、候选和真实主线各 8/8 通过，已保存离开无误提示。主线 merge `4a06930`；完整试用前门禁仍待执行。
 - [ ] 主持人复审新 Luna 候选、独立复现缺陷并分派独立专项修复；QA1-A01 与其他 A 类关闭后在更新的主线重跑跨域真实 API、直接回归与全量门禁。这些完成前不邀请用户真实试用。
-- [x] Kimi K3 在 `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design` 提交 D1 设计候选 `dabae9b` 后停止；未进入生产代码。
+- [x] Kimi K3 在 `$HOME\Desktop\JDLENS-V2-resume-studio-design` 提交 D1 设计候选 `dabae9b` 后停止；未进入生产代码。
 - [x] 用户观看 D1 总览与压力场景并明确批准审美；主持人核对正式证据与禁区、完成本地文档合并 `81bc603`，合并后契约和强制无缓存根门禁通过；RS1～RS4 实现路线已拆分，尚未启动生产实现。
 - [x] Kimi 在独占 `JDLENS-V2-resume-studio-rs1` 交付 R1 干净候选 `7b3b8d3`；主持人关闭 A01/A02，并以 `4863527` 本地合入 main。合并后冻结契约、强制根门禁（0 cached）、RS1 Chromium 15/15、工作区清洁均通过。RS1 正式 `PASS / MERGED / FEATURE-COMPLETE`；RS2/RS3 尚未启动，下一阶段须从最新干净 main 新建专属工作树并另行派发给 Kimi。
-- [x] 用户明确批准启动 RS2；主持人从最新干净 `main@659f09d` 创建 `codex/resume-studio-rs2` / `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs2`，冻结依赖安装及契约检查通过。初版 Kimi 提示词在派发前因用户专项改派失效。
+- [x] 用户明确批准启动 RS2；主持人从最新干净 `main@659f09d` 创建 `codex/resume-studio-rs2` / `$HOME\Desktop\JDLENS-V2-resume-studio-rs2`，冻结依赖安装及契约检查通过。初版 Kimi 提示词在派发前因用户专项改派失效。
 - [x] 用户确认 RS2 临时交 GPT 5.6 Terra、RS3 仍交 Kimi K3；改派前 RS2 HEAD `659f09d`、status 干净，Terra 版唯一提示词与主持文档已更新，不需要重建或挪动工作树。
 - [x] Terra 在独占 RS2 工作树交付干净候选 `868035b`；Sol 独立完成一次深审，契约、强制门禁、RS1/RS2 正向 E2E 全绿，但两条真实浏览器阴性反例属 A 类，裁决 `CHANGES_REQUIRED`。
 - [x] Terra 按 R1 提示词交付干净候选 `179231c`；Sol 只复核 A01/A02 和直接回归，原阴性反例均通过，独立契约/强制根门禁与 Chromium 27/27 全绿，裁决 `PASS / REVIEWED / FEATURE-COMPLETE CANDIDATE`。
@@ -795,7 +795,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 ### 2026-09-02
 
 - 用户授权并行启动 Backend M4；确认 Backend M3 已合并且最新 `main@b98ca26` 干净，Frontend M1 仍在独立工作树返修，两者写域可隔离。
-- 创建 `codex/backend-m4` / `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4`，起点固定为 `b98ca26`，冻结依赖安装成功。
+- 创建 `codex/backend-m4` / `$HOME\Desktop\JDLENS-V2-backend-m4`，起点固定为 `b98ca26`，冻结依赖安装成功。
 - 新增 `M4-Backend-Execution-Prompt.md`，范围仅 API-09 至 API-12、无服务端会话文字面试、事实/评分安全、SSE 和确定性 `eval:m4`；明确禁止 M5、契约、前端和共享包改动。
 - 在新工作树按正常串行方式验证起始基线：冻结契约、API lint/typecheck/build、API test 71/71、test:contract 39/39 全部通过，工作区干净。
 - Terra 开始 Backend M4，并完成 API-09～11 的初步路由、独立 Prompt、JSON/SSE 契约与安全测试；当前改动尚未提交。
@@ -823,14 +823,14 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 该问题是已登记 A03 的直接分支绕过，维持 `CHANGES_REQUIRED`；范围收口为 M4-A03-E1 的一个最小逻辑修正、JSON/SSE 回归和 eval 场景，完成后只作最终验证，不再扩展措辞或攻击面。
 - 建立 `AI-PROJECT-HOST-HANDBOOK.md` 作为模型更换、窗口切换和上下文压缩后的稳定主持人接管手册；`AGENTS.md` 已将其加入集成恢复必读清单。动态 HEAD 与下一动作仍只由本文维护，避免双重状态源。
 - 用户授权启动 Frontend M2。主持人在 `main@7d181fb` 先执行只读起点验证：冻结契约、contract-client 25/25、local-data 108/108、web 132/132、既有 Playwright 31/31 及 `TURBO_FORCE=true pnpm run check` 均通过，工作区保持干净。
-- 创建 `codex/frontend-m2` / `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m2`，起点固定为 `7d181fb`；`pnpm install --frozen-lockfile` 成功，工作树包级基线 contracts、contract-client 25/25、domain 74/74、local-data 108/108、ui 43/43、web 132/132、lint/typecheck/build 全部通过且工作区干净。
+- 创建 `codex/frontend-m2` / `$HOME\Desktop\JDLENS-V2-frontend-m2`，起点固定为 `7d181fb`；`pnpm install --frozen-lockfile` 成功，工作树包级基线 contracts、contract-client 25/25、domain 74/74、local-data 108/108、ui 43/43、web 132/132、lint/typecheck/build 全部通过且工作区干净。
 - 新增 `M2-Frontend-Execution-Prompt.md`，范围仅 F03 文件导入、F06 六类模板完成、F07 JD、F12 AI 设置；明确禁止冻结契约、后端、F08/F09/F10/F11 和 Frontend M3+。工作树与提示词已准备，等待用户交给 Kimi K3 开始。
 - Frontend M2 启动收尾核对时发现 Terra 已将 Backend M4 推进至干净 R2 候选 `4b8aa77`，包含 `daff6b6` 最小修复和 `4b8aa77` 报告/评测证据提交；仅登记为待最终复审候选，未采信交付结论、未修改功能工作树、未合并或启动 M5。
 - 主持人按锁定边界完成 Backend M4 R2 最终定向复审：空 EvidenceRef 历史事实在 JSON/SSE 均 fail closed，通用空引用反馈仍成功；A01/A02/A04、代答、招聘结论与并发隔离无回归。
 - 独立复跑 contracts、API 82/82、contract 49/49、双次 `eval:m4` 21/21（哈希均为 `9c6cd99c7f1ff16b283a349b855b9b7a08750c4d947f2930628572c8d9deb514`）和强制无缓存根门禁，全部通过；禁区零改动、候选工作树干净。Backend M4 裁决为 `PASS / FEATURE-COMPLETE / REVIEWED`，等待本地合并。
 - 将 `codex/backend-m4@4b8aa77` 无冲突合入最新 `main`，merge commit 为 `0faed6f`；first-parent diff 仅含 `apps/api/**` 与 M4 报告/证据，无契约、前端、共享包或锁文件改动。
 - 合并后的真实 `main` 再次通过冻结契约、M4 定向测试 11/11、`eval:m4` 21/21 同一哈希及 `TURBO_FORCE=true pnpm run check`（lint 8/8、typecheck 14/14、test 14/14、test:contract 8/8、build 7/7，全部 0 cached）；工作区干净。Backend M4 正式关闭为 `PASS / MERGED / FEATURE-COMPLETE`，Backend M5 解除前置阻塞但尚未启动。
-- 用户授权启动 Backend M5。主持人确认最新 `main@df59ac2` 干净且无 remote，创建 `codex/backend-m5` / `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m5`，未复用只读的 backend-m4 工作树。
+- 用户授权启动 Backend M5。主持人确认最新 `main@df59ac2` 干净且无 remote，创建 `codex/backend-m5` / `$HOME\Desktop\JDLENS-V2-backend-m5`，未复用只读的 backend-m4 工作树。
 - M5 新工作树完成 `pnpm install --frozen-lockfile`；起点 contracts 12 API / 107 Schema / 118 fixture、API lint/typecheck、82/82 tests、49/49 contract tests、build、`git diff --check` 与工作区清洁全部通过。
 - 新增 `M5-Backend-Execution-Prompt.md`，锁定资源治理、限流/并发、CORS/健康/可观测性、Docker/Compose、依赖安全、容量证据和后端积压处置；明确禁止冻结契约、前端/共享包、服务端业务状态和跨栈发布冒领。工作树与提示词已准备，等待用户交给 GPT 5.6 Terra 开始。
 - 同轮只读核对确认 Kimi 的 Frontend M2 已推进到干净 HEAD `acfab74`，包含 9 个可见功能提交；尚未收到正式交付，故只登记为 `IN PROGRESS / UNREVIEWED`，未复审、未合并、未启动 Frontend M3。
@@ -871,7 +871,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 本地功能会话交付 Frontend M4 候选 `codex/frontend-m4@6a3af07`（6 提交、46 文件 +15230/-20、工作树干净、已停止）。主持人完成首轮完整深审：表面核对禁区/依赖零改动；四路子代理并行深审。门禁复跑全绿（contracts check PASS；单测 domain 194/local-data 132/web 294；lint 8/8、typecheck 14/14、test 14/14、test:contract 8/8、build 7/7 全部 0 cached；Playwright 全量 **94/94** 实跑 2.8m）。F10：四视图单一查询源、看板三入口补偿事件撤销（审计事件永不删除）、自定义字段影响报告 domain 层单口径、deleteEntityGraph 图级原子、纯本地零网络、性能为硬预算断言（P95 34.4ms ≤200ms，M3-B4 教训已吸收）。F11：三个自述修复经独立探针复核全部属实（NO_OPEN_TURN 守卫 0 次非法 API 调用、partial 打捞真实可用且终态诚实 failed、跳过/澄清轮次语义正确）；状态机/刷新恢复/未勾选不入库/双语四档/recentTurns≤6/禁代答/六维附证据/契约漂移守卫全过。零 A 类；登记 M4-FE-B1（JD/Resume 删除对话框缺 snapshot 选项）+ C1～C7 入 §8.3；三条 DR 候选（状态枚举 10+6、作弊告警字段、API-12 非流式 fixture）并入。状态枚举争议裁决：提示词"10+6"系主持人笔误，冻结契约即 8 枚举+archivedAt，交付方按权威顺序实现正确。裁决 `PASS / FEATURE-COMPLETE / REVIEWED`，报告 `M4-Frontend-Integration-Review.md`；等待用户授权本地合并。复审过程完整性说明：复审工作树证据文件曾被并行子代理重写（主持人自身调度撞车），交付分支未受影响，已复原；后续复审应为门禁路与深审路分配不同工作树。
 - 用户授权合并 Frontend M4 并宣布主持人交还 GPT。`codex/frontend-m4@6a3af07` 无冲突合入 `main`，merge commit `677eb18`；集成修复 `b53066d` 对齐交付报告性能数字与预告 SHA（C1）。合并后真实 main：冻结契约 breaking-change PASS、强制无缓存根门禁五段全绿（lint 8/8、typecheck 14/14、test 14/14、test:contract 8/8、build 7/7，全部 0 cached）、全量 Playwright **94/94**（2.8m）、工作区干净。Frontend M4 正式关闭为 `PASS / MERGED / FEATURE-COMPLETE`。
 - 主持人交接：Kimi K3 临时任命结束，GPT 恢复主持职责。交接快照写入 `HANDOVER-2026-09-10-KimiK3-to-GPT.md`（任期结论、未结事项：M5 启动/PAT 处置/工作树清理/Docker smoke/三条 DR 候选、运维坑与治理口径）。状态文件 §0 已更新。**至此后端 M1–M5、前端 M0–M4 全部 MERGED，仅剩 Frontend M5 未启动。**
-- GPT 主持人按用户选择启动本地 Frontend M5：恢复核对确认 `main@0bf67f9` 与 `origin/main` 一致且干净，实时仅有 main 与 Frontend M4 两个原工作树；从该起点创建 `codex/frontend-m5` / `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5`。新工作树 `pnpm install --frozen-lockfile` 成功，冻结契约 12 API / 107 Schema / 118 fixtures、`TURBO_FORCE=true pnpm run check` 五段全部 0 cached、API 91/91、contract 49/49、Web 294/294、全量 Playwright 94/94 均通过；E2E 重写的两份 M4 旧证据已精确恢复，工作树重新干净。
+- GPT 主持人按用户选择启动本地 Frontend M5：恢复核对确认 `main@0bf67f9` 与 `origin/main` 一致且干净，实时仅有 main 与 Frontend M4 两个原工作树；从该起点创建 `codex/frontend-m5` / `$HOME\Desktop\JDLENS-V2-frontend-m5`。新工作树 `pnpm install --frozen-lockfile` 成功，冻结契约 12 API / 107 Schema / 118 fixtures、`TURBO_FORCE=true pnpm run check` 五段全部 0 cached、API 91/91、contract 49/49、Web 294/294、全量 Playwright 94/94 均通过；E2E 重写的两份 M4 旧证据已精确恢复，工作树重新干净。
 - 生成 `M5-Frontend-Execution-Prompt-Local.md`，范围锁定 F08 Chrome/Edge 扩展、F14 离线降级、真实 `apps/api` 切换、§8.3 前端积压处置和发布材料；明确外部 Provider/Docker/人工浏览器与读屏检查的诚实边界，禁止契约、后端、main、push 和发布。Frontend M5 转为 `PREPARED / ASSIGNED`，等待用户把提示词交给本地 Kimi K3。
 - 按用户的非技术产品经理背景新增 `JDLENS-V2-PRODUCT-MANAGER-GUIDE.md`：以当前 V2 代码和冻结契约解释 Web/本地数据/API/Provider/扩展/Docker 的关系、十二个 API、典型业务流、备份与 Key 的真实安全边界、部署形态和 FEATURE-COMPLETE 与 RELEASE-READY 的区别；不修改产品需求或功能工作树。
 
@@ -894,7 +894,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 
 - 用户首次真实使用简历编辑器后否决当前模板与工作台体验：模板不专业、编辑器内预览未呈现完整 A4、左侧结构导航/拖拽/折叠缺失、卡片折叠与内容隐藏语义混淆。代码核对确认编辑器使用 flow 预览且模板视觉与命名完成度不足；问题被定性为产品结构返修，而非局部换皮。
 - 用户确认以 Reactive Resume 当前公开产品作为体验基线，并批准由 Kimi K3 设计明显更优的排版；最低数量提升为 15 套，全部兼容中英文、至少三套重点优化双语。批准完整纸张预览、桌面三栏工作台、左栏整体折叠以及“自动适配 + 手动覆盖”的密度规则。
-- 设计合同 `docs/plans/2026-09-14-resume-studio-redesign.md` 已提交为 `3393939`。从该干净 main 创建 `codex/resume-studio-design` / `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design`，登记为 Kimi K3 的 D1 Design Gate 专属工作树。
+- 设计合同 `docs/plans/2026-09-14-resume-studio-redesign.md` 已提交为 `3393939`。从该干净 main 创建 `codex/resume-studio-design` / `$HOME\Desktop\JDLENS-V2-resume-studio-design`，登记为 Kimi K3 的 D1 Design Gate 专属工作树。
 - 生成唯一设计提示词 `D1-Resume-Studio-Visual-Design-Prompt.md`。D1 只允许写设计规格、静态原型、十五套 A4 效果图和设计报告；禁止修改生产代码、契约、锁文件、main、push 或进入实现。`UAT-A01` 仍是独立后端阻塞，不与 D1 混写。
 - 用户明确授权 push。主持人在干净 `main@8196986` 执行 `git push origin main`，远端私有仓库 `KAIR38324/jdlens-v2` 的 `main` 已从 `0bf67f9` 同步至该基线；未推送 `codex/resume-studio-design` 或任何历史功能分支，未部署、未发布。本状态记录提交随后一并同步并以实时远端 HEAD 为准。
 - 用户首次调整简历工作台后续角色时，主持人曾误解为由 GPT 5.6 Terra 复审前端；该记录已被本日后续明确裁决撤销，不作为当前分工。
@@ -906,9 +906,9 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 
 - 接收 Kimi 的 D1 设计交付摘要。只读核对 `codex/resume-studio-design@dabae9b`、六个设计提交、工作树干净、生产代码/契约/根清单/锁文件零改动；总览页和主证据图可通过本地只读 HTTP 服务访问。实际分支额外包含 9 张位于 `docs/design/evidence/**` 的调试图，超出本轮允许写域，待设计复审时处理；未修改候选工作树，不宣称设计 PASS。
 - 用户明确表示对 D1 审美满意并同意。主持人独立运行 15 模板 × standard/long/stress/empty 完整性检查，均无条目缺失；核对正式联系表为 16 编辑器、15 模板、12 压力图。以 `git merge --no-ff` 在 main 合并设计候选，剔除 9 张越界图及未被正式证据引用的临时截图/调试脚本，保留原候选分支可恢复；合并提交 `81bc603`，生产代码、冻结契约、锁文件零改动。合并后的冻结契约 12 APIs/107 schemas/118 fixtures 通过，`TURBO_FORCE=true pnpm run check` 五段成功且全部 0 cached。裁决 `DESIGN GATE PASS / USER VISUAL APPROVED`，不等于生产功能或发布通过；原型页数提示矛盾及同衡双语续页留白进入实现验收，不要求 Kimi 重画 D1。
-- 主持人提交 RS1～RS4 生产实现路线和 Kimi RS1 唯一提示词 `b936d27`，在干净 main 上创建 `codex/resume-studio-rs1` / `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs1`。`pnpm install --frozen-lockfile` 成功、未改清单/锁文件；该树 branch/HEAD/status 分别为 `codex/resume-studio-rs1` / `b936d27` / 干净。尚未派发 Kimi 或进入生产开发；不得误记为候选已交付。无 push、部署、发布。
+- 主持人提交 RS1～RS4 生产实现路线和 Kimi RS1 唯一提示词 `b936d27`，在干净 main 上创建 `codex/resume-studio-rs1` / `$HOME\Desktop\JDLENS-V2-resume-studio-rs1`。`pnpm install --frozen-lockfile` 成功、未改清单/锁文件；该树 branch/HEAD/status 分别为 `codex/resume-studio-rs1` / `b936d27` / 干净。尚未派发 Kimi 或进入生产开发；不得误记为候选已交付。无 push、部署、发布。
 - 接收 Kimi 的 RS1 交付摘要后完成恢复核对：main 为干净 `ab398aa`，六个登记工作树均干净；`codex/resume-studio-rs1` 实际 HEAD 为 `c01bbee`，相对起点 `b936d27` 有四个提交，改动集中在 `apps/web/**` 与 RS1 交付报告。交付方自报 418/418 Web 单测、109/109 E2E 及强制根门禁，暂只登记为 `CANDIDATE / INDEPENDENT REVIEW IN PROGRESS`，不预先认定 PASS 或启动 RS2；本轮未写 Kimi 工作树。
-- 为避免复审命令覆盖 Kimi 候选中的旧 E2E 跟踪证据，主持人从 `c01bbee` 创建隔离工作树 `codex/review-resume-studio-rs1` / `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs1`。复审重点限定为纸张可用高度、跨页条目/页数与导出结构一致性，不开展无边界攻击测试；Kimi 原工作树保持只读。
+- 为避免复审命令覆盖 Kimi 候选中的旧 E2E 跟踪证据，主持人从 `c01bbee` 创建隔离工作树 `codex/review-resume-studio-rs1` / `$HOME\Desktop\JDLENS-V2-review-rs1`。复审重点限定为纸张可用高度、跨页条目/页数与导出结构一致性，不开展无边界攻击测试；Kimi 原工作树保持只读。
 - RS1 首轮独立深审完成：隔离树 `pnpm install --frozen-lockfile --offline`、冻结契约检查（12 API / 107 schema / 118 fixtures）和 `TURBO_FORCE=true pnpm run check`（全阶段退出 0、0 cached）通过。真实 Chromium 用匿名简历 4/5/6/8/10 条工作经历复现可见纸张裁切，正文越界最多 115px，导出按钮仍启用；原 E2E 只检 DOM 存在故未捕获。纯函数 `header 20 + entry 90 > capacity 100` 返回空白页并静默丢条目；另一个真实浏览器探针确认静态短简历自动密度停在 standard。两项均属 RS1 核心 A 类，裁决 `CHANGES_REQUIRED`；报告 `RS1-Resume-Studio-Integration-Review-R1.md`、唯一最小返修提示词 `RS1-Resume-Studio-Rework-Prompt-R1.md`。Kimi 原候选树保持干净；隔离复审树仅有未提交探针。下一轮只查 A01/A02 和直接回归，不扩大审查；禁止合并、push、部署、发布和启动 RS2。
 - 接收 Kimi RS1 R1 干净候选 `7b3b8d3`（2 提交、4 个 Web 文件 + 自有报告，禁区零改动）。主持人在隔离树将候选与原阴性探针组合，仅复核 A01/A02：纯函数原反例及双栏变体收敛、无丢条目且 blocking；Chromium 中字体/自动排版稳定后原五组纸张可见边界均通过，短简历自动舒展、高填充紧凑、死区/手动回归通过；应用内 PDF 与稳定预览同为 2 页。冻结契约 breaking check、强制无缓存根门禁全部通过（0 cached），候选 RS1 E2E 15 项通过。首次立即测量看到加载期短暂越界，等待稳定后同反例通过，作为 B01 诚实登记。裁决 `PASS / FEATURE-COMPLETE / REVIEWED`，报告 `RS1-Resume-Studio-Integration-Review-R2.md`。停止扩大复审范围；下一步仅本地合并与 main 验证，不 push、不启动 RS2。
 - 在干净 main 将 `codex/resume-studio-rs1@7b3b8d3` 以 `--no-ff` 本地合并，merge commit `4863527`；first-parent diff 仅 `apps/web/**` 与 RS1 交付报告，契约、后端、共享包、根清单和锁文件零改动。合并后的真实 main 冻结契约 12 API / 107 schema / 118 fixture 与 breaking check 通过；`TURBO_FORCE=true pnpm run check` 各阶段退出 0、0 cached；按正确顺序重建 `build:e2e` 后 RS1 Chromium 15/15 通过；`git diff --check` 和主工作区干净。RS1 提升为 `PASS / REVIEWED / MERGED / FEATURE-COMPLETE`，未 push、未部署、未启动 RS2/RS3；加载期 B01 与 UAT-A01 分别留在发布/后端队列。
@@ -916,17 +916,17 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 ### 2026-09-18
 
 - 用户明确确认启动 Resume Studio RS2。主持人重新完整读取规则、手册与状态，逐一核对当时七个登记工作树的 branch/HEAD/status 均干净；`main@659f09d` 与 RS1 合并和验证记录一致，`origin/main` 落后本地 26 个提交，本轮未 push。
-- 从最新干净 `main@659f09d` 创建 Kimi K3 独占的 `codex/resume-studio-rs2` / `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs2`；冻结依赖以 `pnpm install --frozen-lockfile --offline` 安装，无升级。新工作树分支与起点精确一致，冻结契约 12 APIs/107 schemas/118 fixtures 及 breaking check 通过，`TURBO_FORCE=true pnpm run check` 退出 0 且全部 0 cached；随后核对 RS2 工作树保持干净。
+- 从最新干净 `main@659f09d` 创建 Kimi K3 独占的 `codex/resume-studio-rs2` / `$HOME\Desktop\JDLENS-V2-resume-studio-rs2`；冻结依赖以 `pnpm install --frozen-lockfile --offline` 安装，无升级。新工作树分支与起点精确一致，冻结契约 12 APIs/107 schemas/118 fixtures 及 breaking check 通过，`TURBO_FORCE=true pnpm run check` 退出 0 且全部 0 cached；随后核对 RS2 工作树保持干净。
 - 生成 `RS2-Resume-Studio-Editor-Implementation-Prompt.md`，只锁定三栏编辑、可折叠结构校样台、拖拽/键盘/菜单排序、卡片折叠与隐藏恢复分离、原自动保存/CAS/撤销回归及响应式；RS1 纸张不退化，RS3 十五模板和独立的 UAT-A01 后端阻塞均不混入本轮。等待用户把提示词发送给 Kimi；完成后只交付 RS2 候选，不 merge、不 push、不启动 RS3。
 - 用户随后明确变更本阶段分工：RS2 由 GPT 5.6 Terra 临时实现，RS3 十五套生产模板仍由 Kimi K3 实现，GPT 5.6 Sol 继续担任独立复审/集成负责人。改派前重新核对 `main@01415ea` 和 `codex/resume-studio-rs2@659f09d` 均干净，RS2 无 Kimi 提交或未提交代码，故保留已验证工作树而不做破坏性重建。初版 Kimi 提示词尚未派发，现原地改成 Terra 专用版本；主持手册与阶段路线同步登记专项例外。Terra 只写 RS2 前端，不同时处理后端 UAT-A01；生产成品须逐项对照获批 D1 状态并由用户查看，候选不自批/不合并/不 push。RS3 等 RS2 合并后另建 Kimi 独占工作树。
-- 接收 Terra 的 RS2 交付报告路径后，主持人只读核对 `main@f1c49bc` 与八个已登记工作树均干净；RS2 实际候选 `868035b` 是相对起点 `659f09d` 的单提交，改动仅在 `apps/web/**` 与自有报告，暂为候选而非集成 PASS。为不触碰 Terra 原工作树，另建 `codex/review-resume-studio-rs2` / `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2` 于该候选 HEAD，开始独立复审。Git 显示候选分支已跟踪并同步 `origin/codex/resume-studio-rs2`，与执行提示词“不 push”相悖；不擅自撤销远端状态，记录为流程偏差。未合并、未部署、未启动 RS3。
+- 接收 Terra 的 RS2 交付报告路径后，主持人只读核对 `main@f1c49bc` 与八个已登记工作树均干净；RS2 实际候选 `868035b` 是相对起点 `659f09d` 的单提交，改动仅在 `apps/web/**` 与自有报告，暂为候选而非集成 PASS。为不触碰 Terra 原工作树，另建 `codex/review-resume-studio-rs2` / `$HOME\Desktop\JDLENS-V2-review-rs2` 于该候选 HEAD，开始独立复审。Git 显示候选分支已跟踪并同步 `origin/codex/resume-studio-rs2`，与执行提示词“不 push”相悖；不擅自撤销远端状态，记录为流程偏差。未合并、未部署、未启动 RS3。
 - RS2 R1 独立深审在隔离树完成：冻结契约 12/107/118 与 breaking check 通过，`TURBO_FORCE=true pnpm run check` 全阶段成功且 0 cached，RS1/RS2 正向 Playwright 17/17；禁区零改动。两条真实 Chromium 阴性用例独立失败：1024×900 平板抽屉关闭并等 350ms 后仍有 689.6px 可见灰罩；自定义条目“甲/乙/丙”拖“丙”到首位后仍为“甲”。裁决 `CHANGES_REQUIRED`，已生成 `RS2-Resume-Studio-Integration-Review-R1.md` 与唯一最小返修提示词 `RS2-Resume-Studio-Rework-Prompt-R1.md`；下一轮仅查 A01/A02 与直接回归，停止扩大深审。Terra 原树干净；主持人复审树仅有未提交探针。禁止合并、再次 push、部署、发布或启动 RS3。
 - Terra 交付 RS2 R1 干净候选 `179231c`（相对 `868035b` 两提交、仅 Web 两处修复 + 浏览器测试 + 自有报告，未再次 push）。主持人在原隔离树先提交原阴性探针 `478ea75`，再叠加候选形成复审 HEAD `6c4570f`，未写 Terra 工作树。原 A01/A02 反例在 R1 上通过；1024/390 抽屉开关、卡片/把手/键盘 itemId 排序、撤销/重做、保存刷新及内置排序直接回归通过。独立冻结契约 12/107/118、`TURBO_FORCE=true pnpm run check` 全阶段 0 cached（Web 422/422、API 契约 49/49）、`build:e2e` 后 RS1/RS2/视觉无障碍 Chromium **27/27**、`git diff --check` 与双方工作树清洁通过。裁决 `PASS / REVIEWED / FEATURE-COMPLETE CANDIDATE`，见 `RS2-Resume-Studio-Integration-Review-R2.md`；停止扩大审核。按阶段计划，先给用户看真实页面并取得视觉确认，再本地合并并在真实 main 验证；未 push/合并/部署/启动 RS3，后端 UAT-A01 不变。
 - 用户在隔离生产预览中明确反馈左侧结构栏“拖拽栏目排序没有确认动画”，不接受当前手感。主持人核对 D1 `EDITOR-UX-SPEC.md` §2 与 `e05-dragging.png`：应有幽灵卡片和落点线；现候选 `OutlinePanel.tsx` 仅在 `onDrop` 调用重排，`onDragOver` 没有可见状态，左栏 CSS 只有 hover。工程 R1 PASS 结论仍有效，但**用户视觉验收未通过，RS2 不合并**。为避免开放式返工，生成 `RS2-Resume-Studio-UX-Rework-Prompt-R2.md`，只要求 Terra 在原干净候选 `179231c` 上补起拖、落点、落位确认、保存状态和无效取消的可观察反馈及直接浏览器证据；Sol 定向复查后再次请用户验收。未启动 RS3、未 push/部署/发布。
 
 ### 2026-09-19
 
-- 接收 Terra UX R2 干净候选 `codex/resume-studio-rs2@7ad5002`（`1f3dc8f` 代码/测试、`7ad5002` 报告）；相对 `179231c` 仅左侧结构栏组件、Web 样式、RS2 浏览器测试和自有报告改动，冻结契约、后端、共享包、扩展、根清单和锁文件零改动。创建隔离复审树 `codex/review-resume-studio-rs2-ux` / `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2-ux`，未修改 Terra 功能树。
+- 接收 Terra UX R2 干净候选 `codex/resume-studio-rs2@7ad5002`（`1f3dc8f` 代码/测试、`7ad5002` 报告）；相对 `179231c` 仅左侧结构栏组件、Web 样式、RS2 浏览器测试和自有报告改动，冻结契约、后端、共享包、扩展、根清单和锁文件零改动。创建隔离复审树 `codex/review-resume-studio-rs2-ux` / `$HOME\Desktop\JDLENS-V2-review-rs2-ux`，未修改 Terra 功能树。
 - UX R2 最终定向复审通过：独立冻结契约 12/107/118 和 breaking check 通过；`TURBO_FORCE=true pnpm run check` 8/8、0 cached；真实 Chromium 用实际指针把“项目经历”拖到“工作经历”之前，刷新后顺序保持，控制台 0 error/0 warning。四张状态证据确认幽灵卡片、蓝色落点线、本地草稿确认以及保存中/已保存语义。临时 3102 自动化配置的两条候选用例在进入交互前因 IndexedDB 直灌期间导航中止，未当作产品失败或独立通过数，临时文件已删除并在复审报告如实说明。裁决 `PASS / REVIEWED / FEATURE-COMPLETE CANDIDATE`，技术审查停止；只等用户实际手感确认，确认前不合并、不启动 RS3、不 push/部署/发布。
 
 ### 2026-09-21
@@ -934,7 +934,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 用户明确确认 RS2 UX R2 手感。恢复核对 `main@ba138a4`、候选 `codex/resume-studio-rs2@7ad5002` 及十个登记工作树全部干净且候选未漂移；以 `--no-ff` 本地合并为 `9eb226a`，first-parent diff 仅 Web 与 RS2 自有报告，冻结契约、后端、共享包、扩展、根清单和锁文件零改动。
 - 合并后真实 main 通过冻结契约 12 APIs / 107 schemas / 118 fixtures 与 breaking check；`TURBO_FORCE=true pnpm run check` 的 lint/typecheck/test/test:contract/build 全部成功且 0 cached（Web 422/422、API 91/91、API contract 49/49）；按正确顺序重建 E2E 后 RS1/RS2/视觉无障碍 Chromium 27/27 通过，`git diff --check` 和工作区清洁。RS2 正式关闭为 `PASS / REVIEWED / USER VISUAL APPROVED / MERGED / FEATURE-COMPLETE`，未 push、部署或发布。
 - 依据既定路线生成 Kimi K3 的 `RS3-Resume-Studio-Templates-Implementation-Prompt.md`：只实现 D1 已批准的十五套生产模板、旧六 ID 兼容、同一分页/PDF路径和质量矩阵；不重做 RS1/RS2，不碰冻结契约、后端、共享包、锁文件、UAT-A01、RS4 或发布。
-- 从 `main@0a022e7` 创建 `codex/resume-studio-rs3` / `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs3` 交 Kimi K3 独占；`pnpm install --frozen-lockfile --offline` 成功且未改锁文件，冻结契约 12/107/118 与 breaking check 通过，`TURBO_FORCE=true pnpm run check` 全阶段成功且 0 cached，工作树干净。提示词已回填精确起点；当前停在 `PREPARED / WAITING FOR KIMI START`，未 push、部署、发布或启动 RS4。
+- 从 `main@0a022e7` 创建 `codex/resume-studio-rs3` / `$HOME\Desktop\JDLENS-V2-resume-studio-rs3` 交 Kimi K3 独占；`pnpm install --frozen-lockfile --offline` 成功且未改锁文件，冻结契约 12/107/118 与 breaking check 通过，`TURBO_FORCE=true pnpm run check` 全阶段成功且 0 cached，工作树干净。提示词已回填精确起点；当前停在 `PREPARED / WAITING FOR KIMI START`，未 push、部署、发布或启动 RS4。
 
 ### 2026-09-29
 
@@ -946,7 +946,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 用户随后明确指定交接对话中的 Codex（原主持人）作为 RS3 续作功能负责人，独占现有 `JDLENS-V2-resume-studio-rs3` 工作树；新任主持人继续负责独立复审、集成和状态维护。这次指定只改变后续所有权，本轮仍禁止 RS3 实施、清理、reset、stash、提交草稿、合并、push 或启动 RS4。指定前后核对 `main@ae46815` 干净、RS3 仍为 `0a022e7` 与 42 个未提交路径，未触碰功能树。
 - 用户进一步决定采用 GPT-6 Sol（中等思考）续作 RS3，并明确要求主持人创建专用对话和指定所有权。交接对话中的 Codex 尚未开工，RS3 派发前仍为 `0a022e7` 与 42 个未提交路径；其写入权现转给新 Sol 对话，主持人不共写功能树。首个检查点为关闭 3 个红色 Chromium 用例并拿出真实双语/作品辑跨页证据；完整阶段仍需十五模板质量矩阵、回归、门禁、交付报告与干净候选。禁止 reset/clean/stash、合并、push 或启动 RS4。
 - 已创建本地专用对话 `RS3 十五套模板续作（Sol）`，threadId `01a0eb35-875a-7a03-9ff8-2cd9aa9d1132`，模型 GPT-6 Sol、中等思考；创建后的即时状态为 active/inProgress。执行提示词明确唯一 RS3 工作树、现有 42 路径草稿的保全、首个三红测检查点、完整交付门禁和候选停止点。主持人仅更新本状态记录，不进入功能树。
-- Sol 交付 RS3 干净候选 `codex/resume-studio-rs3@65151de`（两提交、48 变更文件）。主持人创建隔离评审工作树 `C:\Users\KAIR\.codex\worktrees\rs3-review\JDLENS-V2` 固定该 HEAD；相对起点的功能改动在 Web 与自有报告内，冻结契约/后端/共享包/根清单/锁文件零改动，但两份旧 M4 E2E 证据被不相关测试重写。
+- Sol 交付 RS3 干净候选 `codex/resume-studio-rs3@65151de`（两提交、48 变更文件）。主持人创建隔离评审工作树 `$HOME\.codex\worktrees\rs3-review\JDLENS-V2` 固定该 HEAD；相对起点的功能改动在 Web 与自有报告内，冻结契约/后端/共享包/根清单/锁文件零改动，但两份旧 M4 E2E 证据被不相关测试重写。
 - R1 独立复审：冻结契约 12/107/118 与 breaking check、`TURBO_FORCE=true pnpm run check` 五阶段 0 cached（Web 481/481）、`build:e2e`、RS3 Chromium 8/8 均通过。抽查真实纸张/双语/作品卡截图后，独立 PDF 阴性探针以相同内容切换 `bilingual-twin`/`portfolio-folio`，两份 `layoutPdf(...).pages` 完全相同，要求版式差异的断言 1/1 失败；代码确认导出引擎不读取模板 ID。登记 RS3-A01 阻断，另登记 B01 旧证据漂移、B02 从业年限口径不符。裁决 `CHANGES_REQUIRED`，报告 `RS3-Resume-Studio-Integration-Review-R1.md`；已向原 Sol 功能会话发送定向返修，Sol 确认并在独占功能树继续。评审树保留未提交阴性探针，原候选 `65151de` 的结论不因后续功能树未提交改动而改变。未合并、启动 RS4、push、部署或发布。
 
 ### 2026-09-30
@@ -957,9 +957,9 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 用户查看十五套正式生产模板长文联系表与代表 PDF 后明确回复“可以合并”。主持人再次核对 `main@e889d27`、Sol 候选 `341dac0` 及十二个工作树；除隔离复审树的一条未提交探针外均干净。以 `--no-ff` 无冲突本地合并候选，merge commit `6d61d43106d8df103e64ecd96394f5d496292374`。first-parent diff 仅 `apps/web/**` 与 RS3 自有交付报告，冻结契约、后端、扩展、共享包、根清单、锁文件零改动。
 - 合并后的真实 `main` 冻结契约 12 API / 107 Schema / 118 fixture 与 breaking check 通过；`TURBO_FORCE=true pnpm run check` 的 lint、typecheck、test、test:contract、build 五阶段全部成功且 0 cached（API 单测 91/91、契约测试 49/49）。`build:e2e` 后 RS1/RS2/RS3/视觉无障碍 Chromium 35/35 通过；`git diff --check` 与主工作区清洁。RS3 正式 `PASS / REVIEWED / USER VISUAL APPROVED / MERGED / FEATURE-COMPLETE`；功能树转只读历史。未 push、部署、发布或启动 RS4；独立后端 `UAT-A01` 不变。
 - 用户询问下一阶段，主持人核对 `docs/plans/2026-09-17-resume-studio-implementation.md`：RS4 是用户试用与集成验收，不是继续新增模板。当前完整 UAT 的唯一已证实 A 类阻塞为 `UAT-A01` 跨域 SSE CORS 头丢失；其修复优先于把跨域 AI 失败误归因于用户。纯本地简历流程可并行试用。
-- 依据 `UAT-TRACKER.md` 和四处 raw SSE 写头路径，创建 managed 工作树 `C:\Users\KAIR\.codex\worktrees\uat-a01-sse-cors\JDLENS-V2`，从已验证 `main@38070b2` 建 `codex/uat-a01-sse-cors`；`pnpm install --frozen-lockfile --offline` 成功且未改锁文件，创建后 branch/HEAD/status 正确且干净。主持人在 main 编写唯一提示词 `UAT-A01-Backend-SSE-CORS-Rework-Prompt.md`，限制只修 `apps/api/**`、真实 HTTP 允许/拒绝 origin 反例和自有报告；不动契约/Web/共享包。
+- 依据 `UAT-TRACKER.md` 和四处 raw SSE 写头路径，创建 managed 工作树 `$HOME\.codex\worktrees\uat-a01-sse-cors\JDLENS-V2`，从已验证 `main@38070b2` 建 `codex/uat-a01-sse-cors`；`pnpm install --frozen-lockfile --offline` 成功且未改锁文件，创建后 branch/HEAD/status 正确且干净。主持人在 main 编写唯一提示词 `UAT-A01-Backend-SSE-CORS-Rework-Prompt.md`，限制只修 `apps/api/**`、真实 HTTP 允许/拒绝 origin 反例和自有报告；不动契约/Web/共享包。
 - 创建 GPT-6 Sol 中等思考专用本地对话 `UAT-A01 跨域 SSE CORS 返修（Sol）`，threadId `01a0efe4-664a-7a42-bd7a-09d34550b894`。即时快照为 active/inProgress，Sol 已明确会切入指定工作树并先读返修提示；主持人保持独立复审所有权，不共写功能树。当前状态 `OPEN / A / SOL REWORK IN PROGRESS`，未合并候选、未启动 RS4 全量 UAT、未 push/部署/发布。
-- 用户明确要求在其真实试用前增加由 Luna 执行的专门用例、大范围回归和后续专项修复。主持人将用户试用后移，提交 `PRE-UAT-QA-Luna-Execution-Prompt.md`（`08370dc`），基于该已提交主线创建 `codex/pre-uat-qa` / `C:\Users\KAIR\.codex\worktrees\pre-uat-qa\JDLENS-V2`；起点干净，`pnpm install --frozen-lockfile --offline` 成功且无锁文件改动。已把 QA-1 测试-only 所有权交 GPT-6 Luna agent，与 Sol 的 `apps/api/**` 返修树分离。QA-1 只补缺口、跑基线和交证据；QA-2 须等 UAT-A01 合并后另行执行。当前不邀请用户真实试用，不声称发布验收完成。
+- 用户明确要求在其真实试用前增加由 Luna 执行的专门用例、大范围回归和后续专项修复。主持人将用户试用后移，提交 `PRE-UAT-QA-Luna-Execution-Prompt.md`（`08370dc`），基于该已提交主线创建 `codex/pre-uat-qa` / `$HOME\.codex\worktrees\pre-uat-qa\JDLENS-V2`；起点干净，`pnpm install --frozen-lockfile --offline` 成功且无锁文件改动。已把 QA-1 测试-only 所有权交 GPT-6 Luna agent，与 Sol 的 `apps/api/**` 返修树分离。QA-1 只补缺口、跑基线和交证据；QA-2 须等 UAT-A01 合并后另行执行。当前不邀请用户真实试用，不声称发布验收完成。
 - Sol 交付干净 UAT-A01 候选 `9533ebc`，范围仅 API 实现/测试与自有报告。主持人从该精确候选建隔离 `uat-a01-review` 工作树，冻结离线依赖安装通过；独立 2/2 真实 HTTP 测试、冻结契约与 Chromium 双 Origin 探针通过：允许来源读取 API-06 `failed/PROVIDER_UNAVAILABLE`，禁止来源被 CORS 拒绝。基于这组证据将候选以 `88f4011` 本地合入；真实 main 冻结契约 12/107/118、`TURBO_FORCE=true pnpm run check` 五阶段全绿且零缓存、`smoke:real-api` PASS。
 - 随后主持人进一步跑真实 Web production build 的 JD 页面：粘贴创建 JD、在本地秘密库写合成 Kimi 配置、点击「开始分析」。网络响应 HTTP 200 SSE 且原始 `X-Contract-Version=2.0.0`，浏览器 JS 却读取为 null，页面显示 `分析失败（CONTRACT_VERSION_MISMATCH）`；同一 API 的 SSE 正文可读。登记原 A 类直接残留 `UAT-A01-E1`，根因是允许来源响应未暴露冻结契约头。原合并保留但不关闭 UAT-A01；生成最小返修提示词，后续只复核 E1 与直接回归。QA-1 Luna 测试仍进行中，QA-2 尚未开始，用户真实试用继续延期；未 push、部署或发布。
 - 同一 Sol 原工作树 `codex/uat-a01-sse-cors@9533ebc` 干净，故 E1 作为原问题直接返修继续由原所有者在原 branch/worktree 实施，不建第二棵功能树，也不重置/改写已合入候选。`UAT-A01-E1-Expose-Headers-Rework-Prompt.md` 已补精确路径、分支和起点；候选尚未交付。
@@ -969,13 +969,13 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 
 - 用户澄清其意图是主持人先交付完整、真实、可靠的测试用例文档和 prompt，由用户自己新开 GPT-6 Luna 对话执行专项测试。主持人已中断原 Luna QA-1 agent；`codex/pre-uat-qa@e6020c9` 的两处未提交修改保留为历史工作，不是干净候选，不交新 Luna 共写。
 - UAT-A01-E1 定向候选 `56da57f` 在隔离评审树通过原真实 JD 页面与双 Origin 浏览器反例：浏览器 JS 可读 `X-Contract-Version=2.0.0`，页面呈现结构化 `PROVIDER_UNAVAILABLE`，拒绝来源仍不能读取 SSE。主持人以 `b76d8cc` 本地合入，first-parent diff 仅 API 实现、HTTP 测试、自有报告。真实 main 冻结契约 12/107/118 和 breaking check、`TURBO_FORCE=true pnpm run check` 五阶段 0 cached、`smoke:real-api` 全通过；UAT-A01 正式 `PASS / REVIEWED / MERGED / CLOSED`。原功能树干净转历史，独立探针保留评审树。未 push、部署或发布。
-- 提交 `PRE-UAT-TEST-CASES.md`：T01–T32 覆盖首次上手、建档/导入、编辑与 PDF、JD/匹配、投递/面试/扩展、备份/隐私/离线/安全；每项给操作、预期与证据。由 `main@0fd4101` 创建 managed `codex/pre-uat-luna-suite` / `C:\Users\KAIR\.codex\worktrees\pre-uat-luna-suite\JDLENS-V2`，主持人建立同名分支，`pnpm install --frozen-lockfile --offline` 成功，HEAD/分支/工作区干净。新 prompt `PRE-UAT-Luna-New-Chat-Prompt.md` 只授权测试与报告，用户新对话尚未启动；QA1-A01 仍开放，不邀请用户真实试用。
+- 提交 `PRE-UAT-TEST-CASES.md`：T01–T32 覆盖首次上手、建档/导入、编辑与 PDF、JD/匹配、投递/面试/扩展、备份/隐私/离线/安全；每项给操作、预期与证据。由 `main@0fd4101` 创建 managed `codex/pre-uat-luna-suite` / `$HOME\.codex\worktrees\pre-uat-luna-suite\JDLENS-V2`，主持人建立同名分支，`pnpm install --frozen-lockfile --offline` 成功，HEAD/分支/工作区干净。新 prompt `PRE-UAT-Luna-New-Chat-Prompt.md` 只授权测试与报告，用户新对话尚未启动；QA1-A01 仍开放，不邀请用户真实试用。
 - 用户进一步明确“好的，请开始”，授权主持人直接编排多个 Luna 子 agent 并行专项测试。主持人核对 `main@a81a53a` 和十六棵原登记工作树：主线干净，新 Luna A 树干净，旧 QA 树仍有两处未提交修改且只读保留。从 `main@a81a53a` 创建 managed `pre-uat-luna-api`、`pre-uat-luna-workflow`，分别建立 `codex/pre-uat-luna-api` 和 `codex/pre-uat-luna-workflow`，冻结离线依赖安装成功，HEAD/分支/状态干净；现在十八棵登记工作树。`PRE-UAT-Luna-Parallel-Plan.md` 将 32 项用例完整且不重叠分给三线，并规定现有 Playwright 固定 3100/4010 端口的浏览器运行串行。三名 Luna 完成测试候选后仍由主持人独立复审与安排专项修复；当前 QA1-A01 开放，用户真实试用继续延期。
 - 主持人从已验证的三棵干净树正式派发 `/root/luna_local`、`/root/luna_api`、`/root/luna_workflow` 三名 GPT-6 Luna worker，均获独占目录、分支、用例 ID、允许/禁止写域和证据停点。A 可先运行固定端口浏览器测试；B/C 先并行完成覆盖盘点、测试编写和非浏览器门禁，待主持人释放浏览器时段后依次运行。所有分支只是进行中，尚无可审候选或新 QA PASS。
 - 三线按 A→B→C→A 串行使用固定浏览器端口。A 在完整既有 Chromium 130/130 通过后，T07 普通导航与站内 Link 两条新反例均未出现离开确认，QA1-A01 持续开放；T08 双标签 CAS 与配额失败后重试通过，T11 故障注入受 Service Worker 缓存影响，尚未判定产品行为。B 的真实浏览器 T15 和三层 T25 哨兵均通过；C 新增 T18/T22/T30 3/3、既有投递/面试/交接 23/23 通过。夹具错误与代理污染均已与产品结果分开记录。
 - 主持人独立检查 B/C 精确 HEAD、工作树清洁、基线 diff、测试断言与报告，退回 B 报告行尾空白、C 日期跨月脆弱性，修订和定向复测后接收。B 测试候选 `86259c9` 以 `99c3b11`、C 测试候选 `f6a6e14` 以 `d17ca4c` 本地合入 `main`；first-parent 范围只含新测试及各自报告。当前尚未运行合并后根门禁或全量 E2E，不得宣称整体 QA PASS，也不邀请用户试用。A 测试候选、QA1-A01 专项修复和缺口裁决仍在队列。
 - A 最终干净测试候选 `63e2762` 仅新增自有 spec 与报告，相对起点 diff-check 通过；T07 普通 full-document 与站内 Link 离开均复现无确认，T08 两条反例通过，T11 在单例禁用 Service Worker 后以首请求 503/重试 200 且 PDF 下载通过。主持人复核断言与范围后以 `1f2b97c` 合入。真实主线 `build:e2e` 成功，独立重跑四份新增 spec：9 条中 7 PASS、仅 T07 两条 FAIL；B 的 API/Web/local-data T25 三条隐私哨兵在主线各 1/1 通过。QA1-A01 未关闭，整体 QA 尚未通过。
-- 从 `main@1f2b97c` 创建独立前端专项树 `codex/qa1-a01-unsaved-leave` / `C:\Users\KAIR\.codex\worktrees\qa1-a01-unsaved-leave\JDLENS-V2`，`pnpm install --frozen-lockfile --offline` 成功且树干净。只授权关闭 QA1-A01 两条离开路径，Luna 已合入红测为不可削弱的修复验收基线；候选仍需主持人独立复审、主线合并和全量回归。
+- 从 `main@1f2b97c` 创建独立前端专项树 `codex/qa1-a01-unsaved-leave` / `$HOME\.codex\worktrees\qa1-a01-unsaved-leave\JDLENS-V2`，`pnpm install --frozen-lockfile --offline` 成功且树干净。只授权关闭 QA1-A01 两条离开路径，Luna 已合入红测为不可削弱的修复验收基线；候选仍需主持人独立复审、主线合并和全量回归。
 - 主持人派发独立前端 worker 专项修复 QA1-A01；在它独占浏览器时段期间，B 继续补 T26 合成关联图的真实 ZIP 备份/新库恢复，C 继续补 T21 无回答证据、虚构经历或招聘概率的 UI 负例。两名 Luna 仍只写各自原 QA 树中的新测试/报告，不占 3100/4010，不把原候选已经合入误当本轮新 PASS。第二轮候选待提交、复审与合并。
 - B 的第二轮干净候选 `33fd379` 补 T26 四实体关联图导出 ZIP/新数据库恢复与 T25/T26 解包后真实 Key 哨兵扫描；主持人指出压缩字节直接搜索的盲点，B 修正为逐 entry 解码，并用业务正文标记验证扫描确实生效。相对上一合入候选仅自有 local-data 测试和报告，基线 diff-check 通过；以 `1c85fd7` 合入 main 后，主持人独立定向重跑 local-data 2/2 通过。C 的 T21 浏览器负例尚待浏览器时段；QA1-A01 修复仍进行中。
 - QA1-A01 前端专项干净候选 `720d08f` 仅修改编辑器并新增定向 E2E 与自有报告，冻结契约/后端/旧 Luna 红测零改动。主持人独立复查 diff/PRD §7.5/TRD §7.3，并在候选上复跑 T07 原两红、T08/T11 直接回归及三条正向用例 8/8 通过；以 `4a06930` 本地合入 main，first-parent diff 与候选一致。合并后的真实主线生产 E2E 构建成功、同组 8/8 再通过，QA1-A01 已登记的两条离开路径关闭。全量根门禁/Chromium 与 C 的 T21 二轮仍待完成，不据此宣称整体试用前 QA PASS。
@@ -1009,7 +1009,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - **QA1-A06 / ARCH-FACT-01 / A / 开放**：架构测试作者在真实 Fastify API-12 中仅变异 `strengths`，保留合法评分证据，JSON 返回200、SSE completed 并含虚构公司/职位/十年/团队/营收。作者两次红测、主持人独立重跑3项1绿2红、exit1；冻结请求/结果校验先通过。不是旧T21a绕过API的B级情形，也不是旧T21b同时无证据的拒绝情形。候选 `a676980` 经范围/断言审阅以 `7e603b2` 接收测试和报告到主线，故根门禁当前应红直到独立修复。测试作者不得写该生产修复或自裁关闭。
 - 主持人新增 T27/T29 浏览器候选仍未提交：真实离线编辑、刷新、本地PDF正文与重新联网无回滚已两次通过；离线文件解析仍可点击并尝试API请求，满足PRD/TRD离线禁用验收的A类候选，待独立稳定复测登记QA1-A07。T27替换写失败探针第二轮定位错用status而错误通知实际为alert，已修正定位并加实际注入执行哨兵；不得将该夹具错误报为产品失败。
 - ARCH-SSE-01 仅对非法上游序列的客户端缺少started/混requestId，两项红；生产Fastify始终started且同ID，目前按B级纵深防线候选保留架构树独立提交 `a96e756`，未合入根门禁、未误计PASS，待最终审阅。
-- 新树路径正确为 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a05` 和 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-architecture`；上一段路径反斜杠丢失属于记录排版错误，实际工作树从始至终为上述两处。24棵工作树最新逐一核验，仅历史探针/进行中的A04、架构自有未提交证据和主持人新测试；没有未知共写。未push、部署或发布。
+- 新树路径正确为 `~/Desktop/JDLENS-V2-qa1-a05` 和 `~/Desktop/JDLENS-V2-qa-architecture`；上一段路径反斜杠丢失属于记录排版错误，实际工作树从始至终为上述两处。24棵工作树最新逐一核验，仅历史探针/进行中的A04、架构自有未提交证据和主持人新测试；没有未知共写。未push、部署或发布。
 
 ### 2026-10-08 候选独立复审与新增QA1-A07/A08
 
@@ -1018,8 +1018,8 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 真实追溯矩阵与架构补充运行账候选 `b0f14b1` 经只读审阅以 `8c15d59` 接收docs-only；SSE两条B级红测 `a96e756`未合入。矩阵正确区分旧报告/分层证据/当前未跑；最终主线真实命令结果仍须主持人补齐。
 - **QA1-A07 / A / 开放**：主持人稳定复现离线文件解析仍enabled且尝试API请求；最后先在离线等待导入失败再联网，排除异步请求错判为自动排队，只有禁用/零请求两条红。未发现联网增加请求或建档，不能称成功外传。T27真实ZIP损坏/版本/零写/replace写失败回滚1/1绿，T29离线编辑/刷新/实际PDF正文/联网不回滚三轮绿。新测试/有限证据与扩展脚本以 `87186e9` 提交，Web lint/typecheck exit0。
 - **QA1-A08 / ARCH-EXT-01 / A / 开放**：主持人两次把真实WXT产物实装到隔离Chromium MV3；popup正常，runtime实际alarms不存在且无清理alarm，独立脚本exit1。原F08ADR承诺启动立即/定时物理清除过期正文，缺必需权限令sweep前失败。批准最小修复方向为权限/audit/ADR一致增加alarms，不能增加tabs/history/静态host，不改冻结契约。完整Chrome/Edge人工安装与外站交接仍未跑。详见 `FULL-QA-EXTENSION-RUNTIME-EVIDENCE.md`，生产独立作者尚待派发。
-- 新建A06独占树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a06` / `codex/qa1-a06-report-facts` / 基线 `6e2ea2f` /冻结离线依赖成功，原A05作者 `/root/fix_t28` 已释放A05，现只拥有A06，仅API12事实修复与自有报告，不得改架构原红测或Web/契约。作者自己重放3项1绿2红，生产修复进行中。
-- 新建A07独占树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a07` / `codex/qa1-a07-offline-import` / 基线 `87186e9`，冻结依赖安装中，准备交释放A04后的原 `/root/fix_t19`；未派发前不写。当前26棵登记工作树。
+- 新建A06独占树 `~/Desktop/JDLENS-V2-qa1-a06` / `codex/qa1-a06-report-facts` / 基线 `6e2ea2f` /冻结离线依赖成功，原A05作者 `/root/fix_t28` 已释放A05，现只拥有A06，仅API12事实修复与自有报告，不得改架构原红测或Web/契约。作者自己重放3项1绿2红，生产修复进行中。
+- 新建A07独占树 `~/Desktop/JDLENS-V2-qa1-a07` / `codex/qa1-a07-offline-import` / 基线 `87186e9`，冻结依赖安装中，准备交释放A04后的原 `/root/fix_t19`；未派发前不写。当前26棵登记工作树。
 - 架构测试作者继续原树测试-only补真实Fastify正向JD/匹配/定向/投递与面试API09–12链，动态绑定输入/证据，不能用mock-server代替；先非浏览器准备，等待主持人时段。根当前独占A05独立浏览器时段，后续A04再主线回归。持续目标active，试用/发布门槛均未宣布通过，未push/部署/发布。
 
 ### 2026-10-08 优先候选合并与过期正文实证
@@ -1034,32 +1034,32 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - 主线Web代码合并点f0f0fdd，build:e2e重建exit0；实际运行点31c3f4c（仅测试/报告增量）原T19/原T28/原M1第7/新增history **4/4 exit0**。结合候选独立0cached门禁、范围与阴性评审，QA1-A04/QA1-A05正式 **PASS / REVIEWED / MERGED / CLOSED**，不再重复修复。A06/A07/A08仍开放，完整试用门槛未通过。
 - **QA1-A09候选 / 真API08完成状态竞态**：架构作者新链用真实Fastify动态合法Provider，API06/07/08均200并合法started/progress/partial/completed，入参/事件冻结schema和版本头均通过；两次浏览器UI无法进入建议审核，DB matchTask仍rewrite、proposals空而rewritePartial.proposals=1。另一真实API06/09/10/11/12面试正向链已1/1通过。原成功断言保持红，无Provider延时掩盖；尚待root主线独立重放确认A类，不按作者摘要裁决。作者仅测试，不能写生产修复。
 - root主线已注册实际Chrome/Edge20项复用断言计划并list确认，尚未实跑不记PASS。pdftotext/pdfinfo可用；docker可执行未找到，容器尚NOT RUN。人工读屏与真实付费Provider未授权/未跑。
-- 新增 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a08` / `codex/qa1-a08-extension-expiry` / 起点53422ea，冻结离线依赖安装中，准备独立扩展修复，未派发不得写；现在27棵登记树。root探针已按实际异步启动轮询真实alarm注册，仍5秒默认，不降低过期正文清除断言。
+- 新增 `~/Desktop/JDLENS-V2-qa1-a08` / `codex/qa1-a08-extension-expiry` / 起点53422ea，冻结离线依赖安装中，准备独立扩展修复，未派发不得写；现在27棵登记树。root探针已按实际异步启动轮询真实alarm注册，仍5秒默认，不降低过期正文清除断言。
 - 浏览器固定时段已从root释放并授予A07作者，拟运行原数据/离线3+自有2+原import6；A06生产候选最终门禁在跑，主体新增26项正反绿，包括root指出的“你有清晰表达结构”普通评语误拒修订，报告未交付前仍candidate。
 
 ### 2026-10-08 A06/A07交付、A09独立复现与最新所有权
 
 - 恢复逐一核验主线 `db989a1` / main / clean 及28棵登记工作树。原三处历史未提交证据只读保全；A08仅获派扩展域进行中；其余树干净。历史§3原22行只表示原登记，当前本段及实时Git为本轮最新所有权，不按旧任务栏继续开发。
-- A06干净最终候选 `a1fc638`（生产 `17c9487`）由 `/root/fix_t28` 交付停止，原树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a06` / `codex/qa1-a06-report-facts` 只读复审；root独立 `TURBO_FORCE=true pnpm run check` exit0，五阶段全部0cached，API112、API contract67均通过，尚待最终范围/事实边界裁决与主线回归。
-- A07干净最终候选 `d5da072`（生产 `3d54540`）由 `/root/fix_t19` 交付停止，原树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a07` / `codex/qa1-a07-offline-import` 只读复审。作者原数据/离线3+自有2+旧import6共11/11，Web499通过；原基线根check仅A06已登记API事实红，不能当完整门禁PASS。root尚未独立裁决或合并。
-- A08 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a08` / `codex/qa1-a08-extension-expiry` / 基线53422ea 已安装冻结依赖并交 `/root/architecture_audit` 独占，仅扩展最小alarms权限/audit/自有测试报告/对应ADR；原架构测试树 `1e20ff6` clean转只读。作者实跑root真实MV3原红测复现权限缺失和重启后过期正文残留；生产修复仍进行中，不能按77项自有/旧单测绿先关闭。
+- A06干净最终候选 `a1fc638`（生产 `17c9487`）由 `/root/fix_t28` 交付停止，原树 `~/Desktop/JDLENS-V2-qa1-a06` / `codex/qa1-a06-report-facts` 只读复审；root独立 `TURBO_FORCE=true pnpm run check` exit0，五阶段全部0cached，API112、API contract67均通过，尚待最终范围/事实边界裁决与主线回归。
+- A07干净最终候选 `d5da072`（生产 `3d54540`）由 `/root/fix_t19` 交付停止，原树 `~/Desktop/JDLENS-V2-qa1-a07` / `codex/qa1-a07-offline-import` 只读复审。作者原数据/离线3+自有2+旧import6共11/11，Web499通过；原基线根check仅A06已登记API事实红，不能当完整门禁PASS。root尚未独立裁决或合并。
+- A08 `~/Desktop/JDLENS-V2-qa1-a08` / `codex/qa1-a08-extension-expiry` / 基线53422ea 已安装冻结依赖并交 `/root/architecture_audit` 独占，仅扩展最小alarms权限/audit/自有测试报告/对应ADR；原架构测试树 `1e20ff6` clean转只读。作者实跑root真实MV3原红测复现权限缺失和重启后过期正文残留；生产修复仍进行中，不能按77项自有/旧单测绿先关闭。
 - **QA1-A09 / A / OPEN**：真实Fastify正向链测试候选 `83c6fe8` 和docs `1e20ff6` 经范围审阅分别以 `d7ab407` / `db989a1` 接收到main。root独立真实main重跑两条浏览器链 **1绿1红、exit1**：API06/09/10/11/12面试闭环绿；API06/07/08匹配合法完成后UI无法审核，DB仍rewrite/proposals空而partial有1。入参/响应版本/事件及source/version断言通过，不是Provider拒绝或夹具错误。测试作者不能写生产修复。
-- 新建并冻结离线安装成功 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a09` / `codex/qa1-a09-rewrite-completion` / 基线db989a1，clean；释放A07后的 `/root/fix_t19` 现仅拥有此树，锁定Web匹配终局/持久化竞态和自有有限正反回归。禁止改原真实API红测/Providerhelper、API/契约/main及加延时掩盖。固定浏览器端口当前由root保留复审，A09作者先非浏览器工作。
+- 新建并冻结离线安装成功 `~/Desktop/JDLENS-V2-qa1-a09` / `codex/qa1-a09-rewrite-completion` / 基线db989a1，clean；释放A07后的 `/root/fix_t19` 现仅拥有此树，锁定Web匹配终局/持久化竞态和自有有限正反回归。禁止改原真实API红测/Providerhelper、API/契约/main及加延时掩盖。固定浏览器端口当前由root保留复审，A09作者先非浏览器工作。
 - A04/A05已CLOSED，不重复；A06/A07/A08/A09仍开放，完整试用门槛未达成。没有push、部署或发布。
 
 ### 2026-10-08 A06正式关闭与并行补洞
 
 - A06独立候选零缓存根门禁exit0、关键实现/七叙述槽和有限正反来源关系审查通过；以 `c5b46d4` 本地合入。真实main原架构3+自有13+旧M4/API04直接回归 **28/28 exit0**，实际Fastify API06–12 JSON/SSE **1组合测试/14 HTTP calls exit0**。范围与冻结契约零漂移。QA1-A06 **PASS / REVIEWED / MERGED / CLOSED**，见 `FULL-QA-INTEGRATION-REVIEWS.md`；最终浏览器报告仍需全项目回归。
 - root在已交付停止的A07/A08树中分别合入已审main依赖，未写其生产修复；两个最新组合候选独立强制全仓check进行中。A07/A08未自行采信作者摘要，浏览器/真实扩展由root复审后才合并关闭。
-- 新建冻结离线安装成功 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-import-url` / `codex/full-qa-real-import-url` / 起点c5b46d4，释放A06后的 `/root/fix_t28` 现仅拥有此测试树；锁定新自有真实PDF/API03/04、URL/API05成功/SSRF拒绝与UI零实体/粘贴兜底补洞，生产只读，不得改旧测试/矩阵/契约/主持记录。没有3100/4010时段，先非浏览器准备。
-- 正在准备 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-graph-roundtrip` / `codex/full-qa-graph-roundtrip` / 起点c5b46d4；未派发前不写，拟给释放A08后的架构作者做测试-only母版→变体→投递依赖删除/撤销、新profile完整图备份恢复与键盘闭环。登记树已增加至30棵（原28+A09以外新两棵），安装进行中。
+- 新建冻结离线安装成功 `~/Desktop/JDLENS-V2-qa-import-url` / `codex/full-qa-real-import-url` / 起点c5b46d4，释放A06后的 `/root/fix_t28` 现仅拥有此测试树；锁定新自有真实PDF/API03/04、URL/API05成功/SSRF拒绝与UI零实体/粘贴兜底补洞，生产只读，不得改旧测试/矩阵/契约/主持记录。没有3100/4010时段，先非浏览器准备。
+- 正在准备 `~/Desktop/JDLENS-V2-qa-graph-roundtrip` / `codex/full-qa-graph-roundtrip` / 起点c5b46d4；未派发前不写，拟给释放A08后的架构作者做测试-only母版→变体→投递依赖删除/撤销、新profile完整图备份恢复与键盘闭环。登记树已增加至30棵（原28+A09以外新两棵），安装进行中。
 - A09仍由 `/root/fix_t19` 独占新匹配生产树；确认合法fast completed与未drain的partial CAS链竞态，有限正反测试/最小修复进行中。完整试用门槛仍未达成，不push/部署/发布。
 
 ### 2026-10-08 生产依赖审计新增安全阻塞
 
 - root在 `main@5569021` 执行生产audit，默认npmmirror端点缺失exit1后改为命令级官方npm registry。实际audit **45advisories：3critical/21high/16moderate/5low，exit1**；没有用不可用端点报零。忽略目录本地原JSON已改存 `.log`，未提交缓存。
 - **QA1-A10 / A（安全试用门槛）/ OPEN**：Next16.3.1实际安装、Windows App Router无Cache Components，匹配维护者已披露Windows RCE适用配置/版本；未在用户机器执行RCE利用，不声称所有45条均可利用。最小同主版本依赖补丁及独立门禁待安排，详见 `FULL-QA-DEPENDENCY-AUDIT.md`。不能依据旧锁文件历史扫描PASS关闭。
-- A08作者已交clean `4c44b72`，结束原生产树所有权；新 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-graph-roundtrip` 冻结离线安装exit0，已交 `/root/architecture_audit` 独占测试-only T12真实依赖删除/撤销及T26全新profile完整图恢复。原A08树当前由root独立复审不共写；固定端口仍root保留。现在30棵登记树。
+- A08作者已交clean `4c44b72`，结束原生产树所有权；新 `~/Desktop/JDLENS-V2-qa-graph-roundtrip` 冻结离线安装exit0，已交 `/root/architecture_audit` 独占测试-only T12真实依赖删除/撤销及T26全新profile完整图恢复。原A08树当前由root独立复审不共写；固定端口仍root保留。现在30棵登记树。
 
 ### 2026-10-08 最新恢复、A07合并、A08关闭与A10派发
 
@@ -1067,7 +1067,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - A07组合复审HEAD `c8be1aa` 独立强制check五阶段全部0cached/exit0，build:e2e后原数据/离线3+自有2+旧导入6 **11/11 exit0**。实现/阴性断言/责任边界审阅通过，以 `a671966` 本地合入。状态 **REVIEWED / MERGED / MAIN REGRESSION PENDING**；真实main浏览器尚需跑，不能提前CLOSED。
 - A08组合复审HEAD `664bf1a` 独立强制check五阶段0cached/exit0，实际WXT MV3原红测及丢alarm重启阴性probe均exit0，候选仅必需alarms权限/audit/ADR与自有测试报告，以 `cb9142b` 本地合入。真实main重新构建扩展及Chrome/Edge产物audit exit0，root实际MV3过期正文清除与lost-alarm重启probe各exit0：过期正文/预留删除，无正文终局记录，未过期payload与nonce保留，1分钟alarm重建。**QA1-A08 PASS / REVIEWED / MERGED / CLOSED**。人工稳定Chrome/Edge安装对话框、外部四站点、自托管HTTPS仍NOT RUN，不冒充全T23完成。
 - A09修复候选 `9b7abd3` 已停止写入；root仅修正真实API新测试两处计数定位为完整严格文本正则，保留所有采用/持久化断言，与新增T01/T02校招向导恢复用例以 `daf1462` 提交。组合复审HEAD `f572701` 独立check五阶段0cached/exit0（Web517、API112/contract67），build:e2e进行中。浏览器真实匹配仍待复审，无合并/CLOSED。
-- 新建并冻结离线安装exit0 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a10` / `codex/qa1-a10-security-patches` / 基线daf1462，释放A09后的 `/root/fix_t19` 现仅拥有A10。锁定同主版本最小安全补丁、必要manifest/版本限定override/lock、自有哨兵与报告；禁业务源码、旧测试、冻结contracts、主持记录。作者已读installed Next16对应指南、核对官方版本/engines/peers；9红1绿版本哨兵后补丁进行中，未交付、不自裁。
+- 新建并冻结离线安装exit0 `~/Desktop/JDLENS-V2-qa1-a10` / `codex/qa1-a10-security-patches` / 基线daf1462，释放A09后的 `/root/fix_t19` 现仅拥有A10。锁定同主版本最小安全补丁、必要manifest/版本限定override/lock、自有哨兵与报告；禁业务源码、旧测试、冻结contracts、主持记录。作者已读installed Next16对应指南、核对官方版本/engines/peers；9红1绿版本哨兵后补丁进行中，未交付、不自裁。
 - 真实import/url测试-only候选 `841994b` 已交付停止，root只读复审；作者最终5/5浏览器与2/2真实HTTP组合报告只作为候选，不采信整体PASS。图谱测试-only候选 `7cc86c7` 非浏览器完成、此前browser NOT RUN；现仅 `/root/architecture_audit` 拥有图谱树并获3100/4010独占时段，import作者已释放端口。root/A10不占固定浏览器端口。
 - 持续目标active；A09/A10及最终矩阵/无缓存全仓/完整Chromium/跨浏览器/真实API主线闭环待完成，试用门槛未宣布通过。未push、部署或发布。
 
@@ -1075,7 +1075,7 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 
 - root审阅A09仅4行生产等待CAS链/取消守卫、自有5正反测试和报告，冻结/原红测/API/shared/lock零改。组合f572701无缓存check五阶段0cached/exit0，build:e2e exit0；真实API两链+旧m3五条均绿。初8项组仅root自有校招测试的exact label定位错，改为实际accessible textbox以bc87205提交；随后组合731f7ad共11项10绿1红，校招与全部A09路径绿，唯一图谱非核心axe B01红。没有将组exit1写作整体通过。A09生产候选9b7abd3以319c5f6本地合入，**REVIEWED / MERGED / MAIN REGRESSION PENDING**；main重建E2E中。
 - 图谱测试候选eb446ca已停止写入，4文件479行/root完整审阅；原作者两次2绿1红，root组合独立再同样复现：两T12完整删除/取消/级联/快照/undo/刷新绿，T26新context全图恢复与Key隔离hard断言完成，唯一target-size详情按钮14×20px/邻距22<24。登记 **QA1-B01 / 非核心无障碍 / OPEN**，未假降格数据失败，不过滤axe或expectedfail。
-- 新建并冻结离线安装成功第32棵树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-b01` / `codex/qa1-b01-target-size` / 基线1f4d515（mainbc87205+原graph测试），原import作者 `/root/fix_t28` 已结束旧树所有权，仅此树最小投递详情按钮点击面积修复、自有测试/报告；禁止改原graph/旧测试/API/contract/shared/lock/state。root独立复审并合并前仍候选。图谱原作者现在仅只读有限覆盖复核，无写入/端口权。
+- 新建并冻结离线安装成功第32棵树 `~/Desktop/JDLENS-V2-qa1-b01` / `codex/qa1-b01-target-size` / 基线1f4d515（mainbc87205+原graph测试），原import作者 `/root/fix_t28` 已结束旧树所有权，仅此树最小投递详情按钮点击面积修复、自有测试/报告；禁止改原graph/旧测试/API/contract/shared/lock/state。root独立复审并合并前仍候选。图谱原作者现在仅只读有限覆盖复核，无写入/端口权。
 - import/url测试候选841994b root独立真实HTTP2/2 exit0、关键实际PDF/Provider/SSRF/IndexedDB/ZIP断言审阅通过；组合main后的自有树强制check五阶段0cached/exit0，未合入main。root已在A09组合树中加入其新测试，固定浏览器8项（import5+真API2+校招1）独立执行中，不能提前PASS。
 - A10作者官方生产audit0、冻结337文件逐项byte一致、五阶段0cached根check已交证据；仍待clean最终候选和root独立复审，不关闭。root当前独占固定浏览器时段，B01/A10作者不得抢占。最终main完整门禁/矩阵/Chromium/实际ChromeEdge仍待。目标active，无push/部署/发布。
 
@@ -1085,12 +1085,12 @@ B 类问题没有被删除或移出 V2.0 P0，只是延后至 M5 公开发布前
 - A09组合独立浏览器（真实API2+真实import5+校招1）8/8 exit0；真实import测试候选841994b已独立真实HTTP2/2及组合零缓存check通过，以4e9bb99本地接收，仅4个自有测试/报告文件。主线Web生产build:e2e源码319c5f6 exit0后，在4e9bb99实跑真实import5、真实API2、校招1、原离线数据3、A07自有2、原import6 **19/19 exit0**（1.6m），无skip/expected-fail。A07/A09正式 **PASS / REVIEWED / MERGED / CLOSED**；完整试用门槛尚未通过。
 - A10 clean最终候选 `7a53cbf` 已停止写入，由root独立复审。root指出旧同版本Linux包libc元数据意外删除后作者恢复27行，并按官方同版本元数据补新20行；最后frozen install保持lock字节相同、10安全哨兵及生产audit0为候选证据，root尚未完成组合零缓存/浏览器，不提前关闭。
 - B01作者99028b2仅详情按钮24×24点击区，五阶段0cached check/build:e2e候选证据已完成；现在独占3100/4010运行原graph3+m4-applications8。root与其他作者不占端口，不能改原测/过滤axe。
-- 新第33棵树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-match-decisions` / `codex/full-qa-match-decisions` / 基线4e9bb99，frozen offline成功、clean；释放原graph树后的 `/root/architecture_audit` 仅此树test-only有限补T16/T17混合证据及多建议决策/刷新/重复提交。禁止生产/旧helper/契约/锁/主持记录，先非浏览器准备无端口授权。root准备清空跨标签页负例；若产品红由不同作者新独占树修复。
+- 新第33棵树 `~/Desktop/JDLENS-V2-qa-match-decisions` / `codex/full-qa-match-decisions` / 基线4e9bb99，frozen offline成功、clean；释放原graph树后的 `/root/architecture_audit` 仅此树test-only有限补T16/T17混合证据及多建议决策/刷新/重复提交。禁止生产/旧helper/契约/锁/主持记录，先非浏览器准备无端口授权。root准备清空跨标签页负例；若产品红由不同作者新独占树修复。
 - 用户旧人工bug清单不提供，不再等待；目标active，不push/部署/发布。最终矩阵/门禁/完整Chromium/稳定ChromeEdge/实际API smoke仍待。
 
 - root主线新增T28跨标签页浏览器2/2 exit0（14.7s，运行基线e63ca02）：已保存旧向导在另一标签清空后实际编辑，CAS拒绝且只读；关闭/重新进入无草稿，全十业务集合+taskStates仍0。旧编辑器实际保存入口或广播撤下入口后关闭/重开被删母版同样无实体，未静默重建。Web lint/typecheck exit0，未修改生产。A10官方prod audit由root独立实跑exit0/172依赖/全severity0；组合check还在进行中，不能关闭。
 - B01 clean最终候选4ac5e56已结束作者写权，root仅在该停止树合入main e63ca02进行独立零缓存check。作者原graph3+applications8共11/11与实际24×24/axe0仅为候选证据；root独立浏览器待执行。A10停止树组合HEAD420fdd5独立零缓存check进行中，无同树共写。
-- 新第34树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-offline-restore` / `codex/full-qa-offline-restore` / 基线1b66b51（main7c12de1+graph原fixture），frozen offline exit0、clean，已交释放B01后的 `/root/fix_t28` 仅test-only T27缺依赖包/后续实体失败完整图回滚与T29离线四视图/命令/重新联网；允许最多3有限组合。禁止生产/旧tests/helper/契约/锁/主持文档，先nonbrowser，无固定端口。当前原graph/import/修复作者历史树只读；root下一轮B01然后A10独立浏览器，T16/T17及T27/T29作者需申请串行时段。
+- 新第34树 `~/Desktop/JDLENS-V2-qa-offline-restore` / `codex/full-qa-offline-restore` / 基线1b66b51（main7c12de1+graph原fixture），frozen offline exit0、clean，已交释放B01后的 `/root/fix_t28` 仅test-only T27缺依赖包/后续实体失败完整图回滚与T29离线四视图/命令/重新联网；允许最多3有限组合。禁止生产/旧tests/helper/契约/锁/主持文档，先nonbrowser，无固定端口。当前原graph/import/修复作者历史树只读；root下一轮B01然后A10独立浏览器，T16/T17及T27/T29作者需申请串行时段。
 
 ### 2026-10-09 A10独立复审合并与有限补测队列
 
@@ -1118,7 +1118,7 @@ main源码b6e0c67、运行HEADd95c38d，安全补丁与图谱生产组合重新b
 - T27/T29测试作者397c7c8在完整有效两轮（29.0s/24.9s）均T27绿、T29唯一offline configured AI按钮disabled软红；所有SW/四视图/事件/APIattempt0/task无新增/刷新联网raw相等硬断言完成。按有限影响登记QA1-B02（离线交互提示/按钮未禁用），不升级为已证明的数据/外传故障；root独立复现及不同生产作者修复尚待。第二轮物理trace保存temp，第一轮被Playwright正常覆盖只存日志，不伪称两轮trace。没有全项目PASS。
 
 - T16/T17 main4d825d3直接2/2 exit0（20.9s）；root已独立满足候选有限语义/零缓存/真实HTTP/UI/main闭环，最终全Chromium仍会覆盖。
-- B02 root组合0aab286独立原offline两条 **1绿1红/exit1（25.7s）**：T27真实晚applicationEvents.put回滚绿，T29唯一disabled软红；末尾offline-completed附件实际到达（资源89e49bb1586bf35e539ab37b17abcde623776c48），0APIattempt/task不增/13stores刷新联网深等全部硬完成。确认B交互缺陷，原断言不削弱；独立生产修复在新第35树C:/Users/KAIR/Desktop/JDLENS-V2-qa1-b02 / codex/qa1-b02-offline-jd / clean基线0aab286 / frozenoffline exit0，交已结束A10的/root/fix_t19独占Web JD详情与有限自有测试报告。原offline作者6927eda clean停止，root独立复审树不共写；禁止旧红测/契约/API/lock/config/state变更或自裁合并。
+- B02 root组合0aab286独立原offline两条 **1绿1红/exit1（25.7s）**：T27真实晚applicationEvents.put回滚绿，T29唯一disabled软红；末尾offline-completed附件实际到达（资源89e49bb1586bf35e539ab37b17abcde623776c48），0APIattempt/task不增/13stores刷新联网深等全部硬完成。确认B交互缺陷，原断言不削弱；独立生产修复在新第35树~/Desktop/JDLENS-V2-qa1-b02 / codex/qa1-b02-offline-jd / clean基线0aab286 / frozenoffline exit0，交已结束A10的/root/fix_t19独占Web JD详情与有限自有测试报告。原offline作者6927eda clean停止，root独立复审树不共写；禁止旧红测/契约/API/lock/config/state变更或自裁合并。
 - root主线2f5edba当前独占3100/4010，已list确认Chrome/Edge实际channel复用22项（每种11，含完整新context图谱/真实CORS/DOCX/保存/CAS/quota/离开/PDF/清空），真实执行中；不是仅list PASS。跨浏览器后仍需最终改动组合全项目门禁。目标active，未push/部署/发布。
 
 - 实际stable跨浏览器主线运行2f5edba（同生产源码b6e0c67），Chrome154.0.8037.99与Edge154.0.4258.62各11项，**22/22 exit0（1.9m）**；JSON expected22/unexpected0/flaky0/skipped0。完整新context图谱ZIP恢复/键盘、真实CORS允许拒绝、DOCX/API03–04、保存/双标签CAS/配额重试/两离开路径、PDF可提取、清空确认词全部复用原硬断言通过。ignored日志.qa-main-cross-browser.log及完整JSON.qa-main-cross-browser-result.log保留；人工读屏/真实扩展授权/其他浏览器不冒充通过。
@@ -1169,15 +1169,15 @@ main源码b6e0c67、运行HEADd95c38d，安全补丁与图谱生产组合重新b
 
 - 用户明确要求主持人启动本地试用。核对main5699ddf干净、12棵登记树身份以及3103/4012无监听；正常production构建保留。
 - 按验收报告直接执行HOST127.0.0.1/PORT4012/CORS3103的API启动命令，再次被自动审批审查拒绝，仅返回“blocked by policy”，未提供具体原因。没有换命令/路径执行被拒动作，没有启动依赖的Web进程。当前两个端口仍无监听，不能声称已启动。
-- 为用户准备桌面 `C:/Users/KAIR/Desktop/启动 JDLens V2.cmd`，调用主仓 `scripts/start-local-trial.ps1`；仅供用户自行双击，未由工具执行。脚本已通过PowerShell静态语法解析；实际启动仍NOT RUN。
+- 为用户准备桌面 `~/Desktop/启动 JDLens V2.cmd`，调用主仓 `scripts/start-local-trial.ps1`；仅供用户自行双击，未由工具执行。脚本已通过PowerShell静态语法解析；实际启动仍NOT RUN。
 - 用户双击后，脚本只启动127.0.0.1:4012 API与127.0.0.1:3103正常Web，隐藏后台窗口、记录temp/local-trial日志/启动PID，检查live/ready/Web HTTP200后打开设置页。端口已占用则不停止未知进程；不构建/修改数据、不填Key、不调用模型、不push/部署/发布。设置→API服务需保存覆盖地址http://127.0.0.1:4012，再点检查服务健康。
 
 ### 2026-10-09 新持续目标：全项目 UX 优化
 
 - 当前 goal 工具实际 objective 为“整体UX生硬、页面跳转僵硬且部分画面跳动，专项优化，克制但优雅”，active；这是新的体验专项，原全项目QA本地试用门槛已完成，不重启已关闭缺陷。
 - 完整恢复规则、主持手册/状态并逐一核对原12树branch/HEAD/status：main `11d7c8004a5fe2998804fbded93c77a3a4eb34ea` clean，三个历史dirty证据树未动；当前无本地试用服务监听。主线尚无本轮UX生产改动。
-- 新建managed `C:/Users/KAIR/.codex/worktrees/ux-polish/JDLENS-V2`，随后从detached基线建立 `codex/ux-polish`，交 `/root/ux_polish_author` 独占Web UI/必要tokens；离线冻结依赖安装进行中。禁止写main/原测试/契约/API/持久化/锁/主持状态，不自审合并。
-- 新建 `C:/Users/KAIR/.codex/worktrees/ux-stability-tests/JDLENS-V2` / `codex/ux-stability-tests`，同基线，交 `/root/ux_behavior_audit` 独占新增自有专项浏览器测试和审计报告，生产只读；初始3100/4010浏览器时段归该作者。每人一个分支/工作树，root主仓只做独立集成。
+- 新建managed `~/.codex/worktrees/ux-polish/JDLENS-V2`，随后从detached基线建立 `codex/ux-polish`，交 `/root/ux_polish_author` 独占Web UI/必要tokens；离线冻结依赖安装进行中。禁止写main/原测试/契约/API/持久化/锁/主持状态，不自审合并。
+- 新建 `~/.codex/worktrees/ux-stability-tests/JDLENS-V2` / `codex/ux-stability-tests`，同基线，交 `/root/ux_behavior_audit` 独占新增自有专项浏览器测试和审计报告，生产只读；初始3100/4010浏览器时段归该作者。每人一个分支/工作树，root主仓只做独立集成。
 - `UX-POLISH-PLAN.md` 定义UX-01至UX-07及完整证据门槛。代码初查发现编辑器旧两栏加载占位、纸张缩放/高度在effect后建立、弹窗/长短页滚动几何等需真实核验，尚不据静态推断宣布缺陷关闭。
 - root负责独立视觉/行为复审、候选门禁、本地合并和完整主线回归。未push、部署、发布、使用真实Key或调用付费AI；持续goal未完成。
 
@@ -1187,6 +1187,6 @@ main源码b6e0c67、运行HEADd95c38d，安全补丁与图谱生产组合重新b
 - 独立测试作者首轮8项真实Chromium证据：旧两栏骨架在4xCPU下可见7帧后切三栏；已有数据总览统计y128.5→270，位移141.5px；24母版长库scrollY900后主导航y=-831、辅助导航y2773.5均离视口；仅母版筛选进入预览再浏览器返回后变为all且scrollY2045→0；减少动效偏好下定位仍经过多帧平滑滚动至4862px。这些是候选缺陷实证，root尚未完成独立复测/关闭。
 - 七核心路由及data当前导航/无横溢/键盘返回绿；已有数据未采到空态闪现。实际首个可见纸张width恒448.99px、height未采到0，因此默认fit/零height源码风险不能当已复现的可见故障。UX08 label冲突是测试定位错误；Dialog焦点首轮绿但背景页不足够长，需长库重测滚动锁，不伪称充分通过。测试作者正修自有harness并准备完整第二轮，不削弱红断言。
 - root独立源码复核发现总览读取前先宣称无备份、读取失败持续ellipsis，以及底部仍称投递/面试是未来里程碑；要求生产作者有限修正真实加载/失败/重试与当前功能说明。生产只候选，作者不得自审合并；下一步测试候选、root独立视觉/行为审阅和组合门禁。
-- 新建managed `C:/Users/KAIR/.codex/worktrees/ux-polish-review/JDLENS-V2` / `codex/review-ux-polish` / 基线fca8ffa，由root独占隔离复审；冻结离线安装进行中。原两作者仍只拥有各自树，root不写其生产/测试草稿。复审树目前没有功能合入或候选结论，不能将基线安装当候选门禁。现在15棵；浏览器仍测试作者独占。
+- 新建managed `~/.codex/worktrees/ux-polish-review/JDLENS-V2` / `codex/review-ux-polish` / 基线fca8ffa，由root独占隔离复审；冻结离线安装进行中。原两作者仍只拥有各自树，root不写其生产/测试草稿。复审树目前没有功能合入或候选结论，不能将基线安装当候选门禁。现在15棵；浏览器仍测试作者独占。
 - 测试作者最终clean候选 `a1f8985fd6e93581dba557334a2c7c4047596820` 已停写，仅新增自有spec/report；spec SHA256 `B07F1973D280CF5B4E9948843D5631E082428E98B355D1EA79378C7CF1291F0C`。最终9项38.234s：3普通通过/6真实UX失败，0skip/0flaky；新增Dialog逐键焦点和help、三视口reduce组合均有效，背景wheel1198→1898仍红。作者Web531、lint/typecheck/build:e2e/根check exit0（部分Turbo缓存，不误称零缓存）。root独立读取spec、完整JSON及已归档真实截图，确认红点类型/边界和未复现纸张风险；生产候选尚未交付。
 - root隔离review树frozen offline install与原生产基线build:e2e均exit0，当前独占3100/4010，用只读复制的上述稳定spec独立重放原生产基线。复制文件尚未提交、不会写作者树；结果和与最终候选SHA对照后，再组合已停止的测试/生产候选。生产作者仍只在专属树进行非浏览器验证，禁止同端口共跑；全项目目标未完成。

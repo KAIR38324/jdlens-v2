@@ -5,7 +5,7 @@
 ## 身份与边界
 
 - 分支：`codex/windows-release-sse`。
-- 独占工作树：`C:/Users/KAIR/.codex/worktrees/windows-release-sse/JDLENS-V2`。
+- 独占工作树：`~/.codex/worktrees/windows-release-sse/JDLENS-V2`。
 - 基线：`6fe4000f1397c4db3fd99fd2d4bf1f9299f8228a`。
 - 已受测完整源码候选：`f432b068ed8c280471b2603189b126a6b2fa6c31`；本文随后作为仅文档提交交付，源码不再改动。
 - 授权计划：主仓 `docs/plans/2026-10-16-windows-desktop-{design,implementation}.md`，D0 `381ef1d`；主持另行批准下述旧测试身份前置调整。

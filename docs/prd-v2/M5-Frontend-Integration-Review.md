@@ -4,7 +4,7 @@
 - 起点：`0bf67f95845b283b0fec8c74cbefdd9063976acc`
 - 范围：16 个 Conventional Commits，135 个文件，`+10816/-276`
 - 复审：GPT 项目主持人 / 集成总负责人，2026-09-11
-- 隔离复审树：`C:\Users\KAIR\Desktop\JDLENS-V2-review-m5`
+- 隔离复审树：`$HOME\Desktop\JDLENS-V2-review-m5`
 
 ## 1. 裁决
 

@@ -18,8 +18,8 @@
 - 权威起点：main cc16b70a57d9312e58515e32733cfe9c4a3642f5，GitHub 已同步；main 后续只推进主持记录。
 - 产品规格：docs/prd-v2/RESUME-ASSEMBLY-PRD.md；契约草案：docs/prd-v2/RESUME-ASSEMBLY-CCR13.md；用户决策：docs/plans/2026-10-10-resume-custom-assembly-design.md。
 - 已完成有限调查：docs/prd-v2/RESUME-ASSEMBLY-CONTRACT-AUDIT.md，候选 d4319a513450aee7e29861a8a08d7b595664cfc2；调查不是功能PASS，后续生产候选须独立验证。
-- 当前 root 规划树：C:/Users/KAIR/.codex/worktrees/resume-assembly-plan/JDLENS-V2 / codex/resume-assembly-plan。
-- 独立调查树：C:/Users/KAIR/.codex/worktrees/resume-assembly-contract-audit/JDLENS-V2 / codex/resume-assembly-contract-audit。
+- 当前 root 规划树：~/.codex/worktrees/resume-assembly-plan/JDLENS-V2 / codex/resume-assembly-plan。
+- 独立调查树：~/.codex/worktrees/resume-assembly-contract-audit/JDLENS-V2 / codex/resume-assembly-contract-audit。
 - 每阶段从最新已验证 main 新建独占树，不借旧已完成 feature 树继续写；root只合并已独立复审候选。所有功能作者不写 main/INTEGRATION-STATE/主持手册，不 merge/push。
 - 职责依次为契约作者→前端/领域/数据作者→方向API作者→独立测试作者；测试作者不能修或裁决其发现的生产问题。不同作者不能共写一树，生成器/浏览器固定端口必须串行。
 - 首个必要裁决：产品负责人批准 CCR-13。批准前只做规格、独立调查与计划，不改 packages/contracts 或依赖新 DTO 的生产代码。

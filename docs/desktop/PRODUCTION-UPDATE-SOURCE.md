@@ -17,9 +17,9 @@
 | 静态及封存 | 4705普通文件全hash、0链接、6fuses、6项ASAR、固定长期根均核；合成完整Key/有限完整PEM扫描0；Setup/EXE实际NotSigned |
 | 离线prepare/sign/verify | native0/0/0；长期公钥实际认证、签名翻转拒绝、同alpha.0不提示升级；没有上传或执行EXE |
 
-新Setup **128232085 bytes / SHA256 bb722fdb4f58009a23fb86d1a50195c1d4c9610844b17c67b7d0c5795016bf88**。ASAR681873 bytes /c39b31ecbf894632e3c5ac7df1096718a3e68011b18aec7f07da67fdf3b30e35；桌面主模块未改，Web生产资源已重新构建。封存副本 `C:/Users/KAIR/AppData/Local/Temp/JDLens-production-updates-4a03c0cb-vOurCO/`。
+新Setup **128232085 bytes / SHA256 bb722fdb4f58009a23fb86d1a50195c1d4c9610844b17c67b7d0c5795016bf88**。ASAR681873 bytes /c39b31ecbf894632e3c5ac7df1096718a3e68011b18aec7f07da67fdf3b30e35；桌面主模块未改，Web生产资源已重新构建。封存副本 `~/AppData/Local/Temp/JDLens-production-updates-4a03c0cb-vOurCO/`。
 
-新离线目录 `C:/Users/KAIR/.jdlens-release/prepared/alpha0-4a03c0cb-7f43aea713474fd6b8ec34b881548d1d/`，sequence1，频道信封728bytes /SHA256 34a2cabbfd88008a767d96da9836f619b5c3de036c65387ae9c2d25dd0f4e517；2026-10-20T18:28:37.373Z至2026-11-03T18:28:37.373Z。首次未发布频道允许sequence1，不把旧c031签名当作已发布历史；未来在线更新须更高版本和序号。
+新离线目录 `~/.jdlens-release/prepared/alpha0-4a03c0cb-7f43aea713474fd6b8ec34b881548d1d/`，sequence1，频道信封728bytes /SHA256 34a2cabbfd88008a767d96da9836f619b5c3de036c65387ae9c2d25dd0f4e517；2026-10-20T18:28:37.373Z至2026-11-03T18:28:37.373Z。首次未发布频道允许sequence1，不把旧c031签名当作已发布历史；未来在线更新须更高版本和序号。
 
 主仓ignored原件：`production-main-check-4a03c0cb-59e16cfd4a1f418ea032394da82e4483/`、`final-package-4a03c0cb-b542e6f393814ecb9e351afcca5c1c50/`、`production-offline-4a03c0cb-7f43aea713474fd6b8ec34b881548d1d/`；总链 `final-preview-chain-4a03c0cb-458020a2e1e74400b909d25ed2beea96/`，均在 `temp/windows-desktop-host-review/`。从check开始到sign/verify结束HEAD及clean保持，来源冻结已解除。
 
@@ -49,7 +49,7 @@
 
 ## 本机密钥保管
 
-使用已审 CLI 在 Git 外 `C:/Users/KAIR/.jdlens-release/production-20261020/` 生成签名私钥和公开 PEM；私钥与 DPAPI CurrentUser 备份均设置受保护 ACL，只允许当前 Windows 用户和 SYSTEM。实际解密备份到内存，与原私钥逐字节相同，随后清理数组；没有恢复明文文件或输出私钥正文。
+使用已审 CLI 在 Git 外 `~/.jdlens-release/production-20261020/` 生成签名私钥和公开 PEM；私钥与 DPAPI CurrentUser 备份均设置受保护 ACL，只允许当前 Windows 用户和 SYSTEM。实际解密备份到内存，与原私钥逐字节相同，随后清理数组；没有恢复明文文件或输出私钥正文。
 
 非秘密收据 `temp/windows-desktop-host-review/production-key-metadata-20261020.json`。**DPAPI CurrentUser 绑定当前 Windows 用户，本机恢复验证不等于跨机器灾难恢复；异地或离线独立副本尚未完成。**
 
@@ -77,7 +77,7 @@
 
 独立复审为0 Critical/Important/Minor；生产解析及实际编译AST逐字段一致，私钥/备份只检查ACL元数据；旧OSS测试签名正控有效，生产根及改为production keyId均拒绝为 `UPDATE_SIGNATURE`，仅频道反例为 `UPDATE_MANIFEST`。主持全文核报告/测具，20输入绑定及4输出SHA256零异，接受本次**有限配置 PASS / REVIEWED**，不等于软件发布或安装验收。
 
-独立报告 `C:/Users/KAIR/AppData/Local/Temp/JDLens-production-config-review-86fbef40a0244ed08aaa94d17547981a/REPORT.md`，SHA256 `474186ddaa9f6f53a3a3cc19aa594e20f091f59e05fd0a07235032cfa07e25a7`；主持收据 `temp/windows-desktop-host-review/production-config-review-accepted.json`。
+独立报告 `~/AppData/Local/Temp/JDLens-production-config-review-86fbef40a0244ed08aaa94d17547981a/REPORT.md`，SHA256 `474186ddaa9f6f53a3a3cc19aa594e20f091f59e05fd0a07235032cfa07e25a7`；主持收据 `temp/windows-desktop-host-review/production-config-review-accepted.json`。
 
 ## 新主线、默认包与离线签名
 
@@ -92,9 +92,9 @@
 
 新 Setup `JDLens-2.0.0-alpha.0-x64-Setup.exe`：128232658 bytes，SHA256 `8a35926a838fcd40367edb44d2a647d21af97387a693beb7ba27a1f185098060`。ASAR 681873 bytes，SHA256 `c39b31ecbf894632e3c5ac7df1096718a3e68011b18aec7f07da67fdf3b30e35`。Setup及程序通过Windows实际查询均为 **NotSigned**；Ed25519来源认证不等于Windows发布者认证。DEP0190原警告保留，未据builder signing日志声称签名成功。
 
-逐hash核对封存副本 `C:/Users/KAIR/AppData/Local/Temp/JDLens-production-updates-c0315c13-sBHZQY/`；这是本地校验副本，不声称同用户不可修改或密码学不可变。
+逐hash核对封存副本 `~/AppData/Local/Temp/JDLens-production-updates-c0315c13-sBHZQY/`；这是本地校验副本，不声称同用户不可修改或密码学不可变。
 
-离线发布目录 `C:/Users/KAIR/.jdlens-release/prepared/alpha0-c0315c13-cb34df20291741c2abc2f6d005baddf1/`，含真实EXE、签名alpha频道和上传顺序清单。sequence=1；有效期 `2026-10-20T16:28:26.933Z` 至 `2026-11-03T16:28:26.933Z`，超过有效期需重新准备批准的清单。实际签名信封728 bytes / SHA256 `ef1207fe0740cd602da2336b5aa2f2f0f92e6d5254854472c504c83c524708f5`；翻转签名返回 `UPDATE_SIGNATURE`，当前alpha.0作为已安装版本返回 `UPDATE_VERSION`，下次在线更新须高于alpha.0。
+离线发布目录 `~/.jdlens-release/prepared/alpha0-c0315c13-cb34df20291741c2abc2f6d005baddf1/`，含真实EXE、签名alpha频道和上传顺序清单。sequence=1；有效期 `2026-10-20T16:28:26.933Z` 至 `2026-11-03T16:28:26.933Z`，超过有效期需重新准备批准的清单。实际签名信封728 bytes / SHA256 `ef1207fe0740cd602da2336b5aa2f2f0f92e6d5254854472c504c83c524708f5`；翻转签名返回 `UPDATE_SIGNATURE`，当前alpha.0作为已安装版本返回 `UPDATE_VERSION`，下次在线更新须高于alpha.0。
 
 主仓 ignored 原件：
 

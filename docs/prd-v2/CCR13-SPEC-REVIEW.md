@@ -8,7 +8,7 @@
 
 ## 1. 身份、权威与写入边界
 
-- 唯一审查树：`C:/Users/KAIR/.codex/worktrees/ccr13-spec-review/JDLENS-V2`；分支 `codex/review-ccr13-spec`。
+- 唯一审查树：`~/.codex/worktrees/ccr13-spec-review/JDLENS-V2`；分支 `codex/review-ccr13-spec`。
 - 初始 clean 组合 HEAD：`61877fbf07d4a81277decbed66e4df44d3eb6a8f`。
 - 精确作者交付候选：`c77f865202840f2c7cd22fe67f0328586c8480da`；实现提交：`0c6a9f75bde913c2b9deadbc2ef83ed32b92f97a`；作者差异基线：`a5a26ee8234f8ed5054c496e8a97dd8016588276`。组合 HEAD 与作者候选的 `packages/contracts` 提交内容零 diff。
 - 完整阅读本树 AGENTS、PRD-V2.0-P00、两份 TRD、M0-Contract-Freeze-Report、M0-Contract-Decision-Log、RESUME-ASSEMBLY-PRD、获批 CCR13、完整 Task1 派工文本、有限 CONTRACT-AUDIT；主持手册和 INTEGRATION-STATE 只作只读背景。未读取旧 JDLENS，未以作者交付自检报告代替源审。

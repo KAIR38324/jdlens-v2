@@ -1,7 +1,7 @@
 # JDLens V2 Backend M4 交付报告
 
 - 状态：候选交付，等待集成复审
-- 工作树：`C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4`
+- 工作树：`$HOME\Desktop\JDLENS-V2-backend-m4`
 - 分支：`codex/backend-m4`
 - 起点：`b98ca26697c56f2a88be6829d77c4d9d68153264`
 - CCR-12 基线：`main@7157ef5b6a5c2a3a1d4c0dad1e0850a2b3a4c949`

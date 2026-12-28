@@ -1,10 +1,10 @@
 # Backend M4 最小收口返修提示词（交付 GPT 5.6 Terra）
 
-继续在原工作树 `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4`、原分支 `codex/backend-m4`、当前 HEAD `14967474639f55cf0023175aa88b4427ba32d5cc` 工作。
+继续在原工作树 `$HOME\Desktop\JDLENS-V2-backend-m4`、原分支 `codex/backend-m4`、当前 HEAD `14967474639f55cf0023175aa88b4427ba32d5cc` 工作。
 
 这是 Backend M4 的最终最小收口返修。开始前阅读工作树 `AGENTS.md`、M4 两份交付报告，以及主仓：
 
-`C:\Users\KAIR\Desktop\JDLENS-V2\docs\prd-v2\M4-Backend-Integration-Review-R2.md`
+`$HOME\Desktop\JDLENS-V2\docs\prd-v2\M4-Backend-Integration-Review-R2.md`
 
 只关闭报告中的 **M4-A03-E1**。不得启动 M5，不得修改冻结契约/fixtures、前端、共享包或 `pnpm-lock.yaml`，不得趁机扩展词表、重构无关代码或处理 M5 backlog。
 

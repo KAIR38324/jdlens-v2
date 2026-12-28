@@ -140,7 +140,7 @@
 
 - `git status --short packages/contracts apps/api docs/prd-v2/INTEGRATION-STATE.md docs/prd-v2/AI-PROJECT-HOST-HANDBOOK.md`：无输出（零改动）。
 - `packages/contracts` check 全绿、breaking-change 对照 frozen baseline 通过。
-- 旧仓库 `C:\Users\KAIR\Desktop\JDLENS` 未读取/引用作实现依据。
+- 旧仓库 `$HOME\Desktop\JDLENS` 未读取/引用作实现依据。
 - 根 manifest/锁文件：根 package.json、pnpm-workspace.yaml 未改；pnpm-lock.yaml 差异仅来自新 extension workspace 依赖（856 行，pnpm 生成，非手拼）。
 
 ## 7. 已知限制与偏差

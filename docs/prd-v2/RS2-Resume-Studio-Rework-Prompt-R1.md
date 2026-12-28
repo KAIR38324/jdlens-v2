@@ -1,11 +1,11 @@
 # RS2 R1 最小返修提示词（发送给原 GPT 5.6 Terra 会话）
 
-你仍是本轮 RS2 的临时前端功能负责人 Terra。Sol 已完成唯一一次完整独立深审，裁决见 `C:\Users\KAIR\Desktop\JDLENS-V2\docs\prd-v2\RS2-Resume-Studio-Integration-Review-R1.md`。本轮只关闭 **RS2-A01 平板/手机抽屉遮罩残留** 与 **RS2-A02 自定义条目拖拽来源错误**，以及两项直接回归；不要重做工作台、模板或后端。
+你仍是本轮 RS2 的临时前端功能负责人 Terra。Sol 已完成唯一一次完整独立深审，裁决见 `$HOME\Desktop\JDLENS-V2\docs\prd-v2\RS2-Resume-Studio-Integration-Review-R1.md`。本轮只关闭 **RS2-A01 平板/手机抽屉遮罩残留** 与 **RS2-A02 自定义条目拖拽来源错误**，以及两项直接回归；不要重做工作台、模板或后端。
 
 ## 地点与起点
 
-- 只在 `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs2` 的 `codex/resume-studio-rs2` 工作；返修起点应为 `868035b5bf02e9928b10878ee2aa3c7480e79973`，工作树应干净。开工先报告 branch、HEAD、`git status --short`；不符即停下，不自行 reset/clean/stash/切换分支。
-- V2 主仓和 `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2` 只读；不得接触旧 `JDLENS`。主持人的 R1 报告与本提示词不在你的功能分支中修改。
+- 只在 `$HOME\Desktop\JDLENS-V2-resume-studio-rs2` 的 `codex/resume-studio-rs2` 工作；返修起点应为 `868035b5bf02e9928b10878ee2aa3c7480e79973`，工作树应干净。开工先报告 branch、HEAD、`git status --short`；不符即停下，不自行 reset/clean/stash/切换分支。
+- V2 主仓和 `$HOME\Desktop\JDLENS-V2-review-rs2` 只读；不得接触旧 `JDLENS`。主持人的 R1 报告与本提示词不在你的功能分支中修改。
 
 ## 只修两项
 

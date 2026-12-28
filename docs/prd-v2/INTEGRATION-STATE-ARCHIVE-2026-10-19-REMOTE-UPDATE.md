@@ -23,9 +23,9 @@
 
 认领已有 codex/windows-desktop 树作为桌面作者独占树，不重复创建。当前并行三个只读调查：desktop_resource_probe（资源/启动闭集）、sse_release_probe（有限首发 SSE 风险）、desktop_secrets_probe（Key 保护适配）；尚无生产写操作、安装、桌面测试或完成结论。下一动作是完成必读产品资料和短程资源验证，提交两份计划，再分树实施；本地提交/独立复审后合并已授权，push/tag/Release/公开/部署/付费仍未授权。
 
-后续同日进展：交接所列全部实施必读文件已完整阅读；只读调查结束后分配三树：桌面作者仍在 windows-desktop（基线 b415a1d）；SSE 作者在 C:/Users/KAIR/.codex/worktrees/windows-release-sse/JDLENS-V2 / codex/windows-release-sse；Key 作者在 C:/Users/KAIR/.codex/worktrees/windows-desktop-secrets/JDLENS-V2 / codex/windows-desktop-secrets。后两树均基线 6fe4000f1397c4db3fd99fd2d4bf1f9299f8228a，创建后 clean；注册总数现 62。SSE/Key 在计划批准前只准必读/冻结安装/基线测试，不能生产写入。桌面作者仅 D0 验证与计划提交；三者不写 main，不改冻结契约。独立 QA 尚未启动，作者自测不作接受。
+后续同日进展：交接所列全部实施必读文件已完整阅读；只读调查结束后分配三树：桌面作者仍在 windows-desktop（基线 b415a1d）；SSE 作者在 ~/.codex/worktrees/windows-release-sse/JDLENS-V2 / codex/windows-release-sse；Key 作者在 ~/.codex/worktrees/windows-desktop-secrets/JDLENS-V2 / codex/windows-desktop-secrets。后两树均基线 6fe4000f1397c4db3fd99fd2d4bf1f9299f8228a，创建后 clean；注册总数现 62。SSE/Key 在计划批准前只准必读/冻结安装/基线测试，不能生产写入。桌面作者仅 D0 验证与计划提交；三者不写 main，不改冻结契约。独立 QA 尚未启动，作者自测不作接受。
 
-独立 QA 随后登记：desktop_independent_qa 独占 C:/Users/KAIR/.codex/worktrees/windows-desktop-review/JDLENS-V2 / codex/windows-desktop-review，基线 67c1728c283d81d1c7155fb072c30c0505e163f7，创建后 clean，注册总数 63。当前只读必读资料/设计草案并准备有限独立反例矩阵，未接受候选/测试桌面；严禁 QA 自修生产或自行 PASS/merge。桌面设计草案已在作者树形成，主持已完成初读并提出父进程 fuses、内部 Next 自有就绪识别与 realpath 资源闭集补充；计划未提交，D0外置资源实跑仍进行中。
+独立 QA 随后登记：desktop_independent_qa 独占 ~/.codex/worktrees/windows-desktop-review/JDLENS-V2 / codex/windows-desktop-review，基线 67c1728c283d81d1c7155fb072c30c0505e163f7，创建后 clean，注册总数 63。当前只读必读资料/设计草案并准备有限独立反例矩阵，未接受候选/测试桌面；严禁 QA 自修生产或自行 PASS/merge。桌面设计草案已在作者树形成，主持已完成初读并提出父进程 fuses、内部 Next 自有就绪识别与 realpath 资源闭集补充；计划未提交，D0外置资源实跑仍进行中。
 
 D0 后续实况（计划尚未提交）：主线主持与独立 QA 已审设计，主持完整审9任务实施草案，未发现需要重开产品决策的阻断。首选为正常 Next standalone utility＋唯一 gateway 内 Fastify app.routing（不listen）。D0冻结安装/Web/API build/deploy已执行；外置Temp资源首次真实启动原生1：Windows standalone junction全解引用后改变pnpm相邻依赖查找，Next缺 @swc/helpers/_/_interop_require_default。作者已退出本次自有服务，有限修正复制策略；不能称闭集已验证，若仍失败登记D2再关闭。探索包38142文件/745287534bytes/0links不是正式制品。SSE准备基线49client/71mock/47Web/26API原生0；历史ARCH-SSE哨兵1正通过+2负失败（原生1）真实复现。compiled domain subpath已用纯Node/NodeNext临时验证，正式路径为dist/packages/domain/src/interview-report.{js,d.ts}。Key与SSE作者均STOP等待计划批准，不sleep占槽；独立QA当前只有准备矩阵（ignored），所有桌面场景NOT RUN。
 
@@ -105,7 +105,7 @@ D2根路径/VCS元数据小修231bec5a3860b433f3651bc381ca7a8710799239已交，�
 
 现场 gh repo view 确认 PRIVATE，gh release list 原生 0 返回 []；定向端口 3100/3103/4010/4012/31873 无监听（仅当时快照）。安全报告 private-vulnerability-reporting API 返回404，不能据此宣称公开报告渠道可用；首发资料须诚实记录并在最终发布审批集中解决联系人/渠道。主线 2fb105c 上冻结 contracts check 原生0：27项测试通过，旧107Schema/118fixtures、新127Schema/19fixtures、旧327hash与正式2.0baseline兼容比较通过，结束main clean/contracts tree仍a289d77。该结果只是本轮契约基线，不是桌面接受。Key树作者准备基线：冻结安装0、secrets13/13、settings20/20，未改源码或锁；尚待D0计划后实施。
 
-- PRD > 获批决策 > 冻结契约 > TRD > 验证实现 > 本页 > 聊天摘要。实施读 PRD/相关 TRD/M0，集成另读完整主持手册。禁止参考旧 C:/Users/KAIR/Desktop/JDLENS。
+- PRD > 获批决策 > 冻结契约 > TRD > 验证实现 > 本页 > 聊天摘要。实施读 PRD/相关 TRD/M0，集成另读完整主持手册。禁止参考旧 ~/Desktop/JDLENS。
 - 主持角色跨压缩/长暂停持续；恢复核 main、worktree list、branch-vv、remote 与每树 HEAD/branch/status。未提交为进行中，作者交付为候选。
 - 一人一树一分支；正式测试作者不得自行修复/裁决其发现的生产缺陷；独立复审后只有主持人记录 PASS/REVIEWED、本地合并及 main 状态。
 - 已授权本地 Conventional 提交和独立复审后的本地合并。**当前桌面批次未授权 push、tag/Release、改仓库公开、部署或付费签名/Provider。**
@@ -188,7 +188,7 @@ R02-A09有界隔离对照：主持核自建Roaming/JDLens junction精确target�
 
 R04-A10真实阻断：9f94原样EXE普通合成profile中向导姓名/母版名/正文/教育/技能已填、草稿显示已保存；最终创建母版时toast拒绝运行字符串代码，CSP不允许unsafe-eval，未进入编辑器。截图installed-9f94-create-csp-red.png保留。独立explorer只读链证实StepFinish108→WizardClient303→wizard-form-state149→contract-client validator83/61；Ajv addSchema/getSchema首次编译的new Function被gateway严格CSP正确拒绝，非数据库选型问题。另wizard relaxed与import relaxed同有运行时Ajv，不能只绕过一个完成按钮。
 
-授权有限修复计划：新增独占C:/Users/KAIR/.codex/worktrees/windows-desktop-csp/JDLENS-V2 / codex/windows-desktop-csp，起点9f94 clean（注册现63），只从现有冻结Schema/原relaxed变换构建期生成Ajv standalone校验器；contract-client generator/META/drift/determinism及validator接口、两个Web relaxed入口/必要tests为允许域。保持2.0/2.1版本隔离、原错误映射与所有严格约束，禁止unsafe-eval/降低CSP/手写语义DTO/修改contracts/锁或API行为。开发owner须先红后绿、禁字符串代码生成真实正负例、五门禁及fresh原样安装复验后独立复审；不得main/PASS/merge/push。此为本批桌面兼容收口，未开启新业务或重审关闭阶段。主持已正常关闭正式EXE，保留实际普通profile草稿，31873须执行前再核。
+授权有限修复计划：新增独占~/.codex/worktrees/windows-desktop-csp/JDLENS-V2 / codex/windows-desktop-csp，起点9f94 clean（注册现63），只从现有冻结Schema/原relaxed变换构建期生成Ajv standalone校验器；contract-client generator/META/drift/determinism及validator接口、两个Web relaxed入口/必要tests为允许域。保持2.0/2.1版本隔离、原错误映射与所有严格约束，禁止unsafe-eval/降低CSP/手写语义DTO/修改contracts/锁或API行为。开发owner须先红后绿、禁字符串代码生成真实正负例、五门禁及fresh原样安装复验后独立复审；不得main/PASS/merge/push。此为本批桌面兼容收口，未开启新业务或重审关闭阶段。主持已正常关闭正式EXE，保留实际普通profile草稿，31873须执行前再核。
 
 ### CSP依赖例外与A08原包控制新发现
 
@@ -230,7 +230,7 @@ cache/routes作者精确c9a94329d33f1e403621cf934739d882aba969ef（父7f8cd6d）
 
 ### b264新包与帮助页收口；新增远程更新意向及Esc安全交回
 
-固定b264默认fresh package已作者clean STOP：Node24.19/pnpm10.5.2，frozen0/8.83秒、generate0/8.98秒、默认desktop:package0/344.07秒，不带built/staged。自动静态和额外fullset/hash/ASAR/fuses/domain实际ESM正负均0；4627payload+3metadata=4630文件/115组件/0links、原目标max225/零>=256。封存Setup C:/Users/KAIR/AppData/Local/Temp/JDLens-candidate-b264061-fGUFoE/JDLens-2.0.0-alpha.0-x64-Setup.exe，128133111bytes，SHA256 a4a49f41cbed11e4f12f6fc0fc7e11e0abb17d67fa629ead6af0843859c78ad4；Setup/EXE均NotSigned。主持全文审报告并核24列出文件+receipt共25原件hash零异；author receipt f1118162f1a057cf9d846c78903209b3bb2546a6b5138e81e3faf1c807abeac5。不是最终全安装接受。
+固定b264默认fresh package已作者clean STOP：Node24.19/pnpm10.5.2，frozen0/8.83秒、generate0/8.98秒、默认desktop:package0/344.07秒，不带built/staged。自动静态和额外fullset/hash/ASAR/fuses/domain实际ESM正负均0；4627payload+3metadata=4630文件/115组件/0links、原目标max225/零>=256。封存Setup ~/AppData/Local/Temp/JDLens-candidate-b264061-fGUFoE/JDLens-2.0.0-alpha.0-x64-Setup.exe，128133111bytes，SHA256 a4a49f41cbed11e4f12f6fc0fc7e11e0abb17d67fa629ead6af0843859c78ad4；Setup/EXE均NotSigned。主持全文审报告并核24列出文件+receipt共25原件hash零异；author receipt f1118162f1a057cf9d846c78903209b3bb2546a6b5138e81e3faf1c807abeac5。不是最终全安装接受。
 
 真正main纯记录298bf0acaa61230a9d2356329f9f13ecaff5d5bd上开始完整链，frozen0/11.18秒、contracts0/84.83秒；check运行中主持另发现实际help/page.tsx仍2.0.0及M1旧提示。为避免跨源混测，任何源码改前按精确root PID45076/创建时间/parent闭集保全并只停止自有40进程；原check未完成、browser/最终normal未开始，不能记产品红或主线PASS。原件final-main-298bf0ac/{gates-receipt.json,method-owner-stop.json,check.log,*stderr.log}保持。有限help单文件作者76b5c1eb1ddff88fae0613b461c16248a8f76730 clean STOP：只两行展示，版本alpha.0及面向用户说明；domain前置/Web lint/type/normalbuild0，收据temp/help-release-copy/receipt.json SHA f638791e14a9be734c797fc1deb0ce2bfbf5738d89ea7a3fb9c30ff8da6c1bba。尚未独立接受/合main，后续新稳定主线必须完整门禁。
 
@@ -246,7 +246,7 @@ cache/routes作者精确c9a94329d33f1e403621cf934739d882aba969ef（父7f8cd6d）
 
 原b264受控NSIS已自行结束native0（02:27:54–02:30:57Z）、无监视/注册异常，四外部canary hash全保留、内部canary正常删除，32061FSW/0overflow、17process记录含精确leaf旧卸载器。主持独立核实际新manifest等封存包，再全4630物理集合/4627payload逐hash/0links/6fuses/ASAR实核0，原件installed-payload-independent-b264.json；随后才把ctx.currentSource更新b264/a4a。普通合成profile升级前后144文件/16914371bytes逐文件hash、内容0差异、全合成Key明文匹配0；尚待真实UI重读/解密及备份，不能说全升级接受。
 
-新增独占C:/Users/KAIR/.codex/worktrees/windows-desktop-updates/JDLENS-V2 / codex/windows-desktop-updates，基线4101aee clean，注册现64。owner upgrade_sentinel_harness只先写两份2026-10-19-windows-remote-update-{design,implementation}.md计划并commit/STOP，生产须主持全文批准；原desktop b264从此只读。拟采用build-time固定HTTPS/公钥签名清单、自含技术协议、成熟NsisUpdater6.8.10精确锁版（尚未安装）、原生Help入口，默认无feed不联网；不改业务DB/API/冻结契约/preload/CSP/fuses。
+新增独占~/.codex/worktrees/windows-desktop-updates/JDLENS-V2 / codex/windows-desktop-updates，基线4101aee clean，注册现64。owner upgrade_sentinel_harness只先写两份2026-10-19-windows-remote-update-{design,implementation}.md计划并commit/STOP，生产须主持全文批准；原desktop b264从此只读。拟采用build-time固定HTTPS/公钥签名清单、自含技术协议、成熟NsisUpdater6.8.10精确锁版（尚未安装）、原生Help入口，默认无feed不联网；不改业务DB/API/冻结契约/preload/CSP/fuses。
 
 交互有限化：确认下载后只提示用户正常关闭再打开；仅下一全新进程拿单实例锁及appReady、工作台/utility创建前，重验进入时已有候选的签名/全hash/缓存canonical闭集并二次确认安装。工作中不quit/relaunch，普通关闭不自动安装，避免扩大为全局业务flush。非作者已只读核精确6.8.10并认定无架构阻断；必须通过公开check/download+离线绑定Provider恢复SDK安装状态、禁startup网络fallback/任意cache filename/晚到候选升格，不能写private字段或套v27能力。未生成生产私钥，线上信任配置及云费用仍待最终审批。
 
@@ -274,7 +274,7 @@ upgrade_sentinel_harness获准在唯一updates树执行Task1–9及唯一根lock
 
 ### 远程更新分工与有限实现复审；备份元数据收口
 
-主持新增第65棵独占树 C:/Users/KAIR/.codex/worktrees/windows-update-release/JDLENS-V2 / codex/windows-update-release，基线b9da3ba34a4c5deb02e10596cbe472596bacddfc clean/a289，Task7离线keygen/prepare/sign与自有helper/tests/report交update_release_tool_author；主作者不再写其文件，仍独占Task1–6/8–9及根lock。双方固定provenance/v1字段、resources根updater-components/notices/app-update.yml，runtime原manifest闭集不变。只做本地开发，CU/正式NSIS/生产profile后置。
+主持新增第65棵独占树 ~/.codex/worktrees/windows-update-release/JDLENS-V2 / codex/windows-update-release，基线b9da3ba34a4c5deb02e10596cbe472596bacddfc clean/a289，Task7离线keygen/prepare/sign与自有helper/tests/report交update_release_tool_author；主作者不再写其文件，仍独占Task1–6/8–9及根lock。双方固定provenance/v1字段、resources根updater-components/notices/app-update.yml，runtime原manifest闭集不变。只做本地开发，CU/正式NSIS/生产profile后置。
 
 作者D0真实Electron44.8/内嵌Node24.22无窗4控已交：成功进程同步pid及后续spawn先于SDK退出；不存在EXE pidundefined、普通txt同步EFTYPE均SDKquit0。有效pid/child预设exit7仍让SDK退出，只能证明OS交接，未证明NSIS完成；EACCES/UNKNOWN未真实OS复现。主持全文审报告及31原件size/SHA零异，采用syncpid最小方案，无需扩大before-quit gate。纯签名/config b9及transport/provider5c已由主持全文读；有限源码接受不替代最终候选/真实缓存与完整门禁。
 
@@ -298,7 +298,7 @@ Task7作者最终c5a1a2c11f09b817e0fc9d94cd7c08066c0048e6 clean STOP（实现62e
 
 | 项目 | 核验值 |
 | --- | --- |
-| 主仓 / branch | C:/Users/KAIR/Desktop/JDLENS-V2 / main |
+| 主仓 / branch | ~/Desktop/JDLENS-V2 / main |
 | main | 46d1046e69c5755b7aef1439dc8aa7f9a68d07bc，clean；本交接同批 docs commit 会更新 HEAD，以实时 Git 为准 |
 | origin | https://github.com/KAIR38324/jdlens-v2 ，PRIVATE |
 | 现场远端 main | b415a1dc8966cd9d3855f76db461769c6fcb2ae8；git ls-remote 原生 0 |
@@ -307,7 +307,7 @@ Task7作者最终c5a1a2c11f09b817e0fc9d94cd7c08066c0048e6 clean STOP（实现62e
 | 注册树 | 60 棵，全部逐 HEAD/branch/status 核验；branch-vv 另核 |
 | 收据 | temp/windows-desktop-handoff-recovery-2026-10-16.json |
 
-桌面独占树：C:/Users/KAIR/.codex/worktrees/windows-desktop/JDLENS-V2，codex/windows-desktop，HEAD b415a1dc8966cd9d3855f76db461769c6fcb2ae8，clean。创建操作 546abdc1-c92f-4935-9f44-2d67c1037290 已 completed/attached。旧作者 STOP，无正在运行的安装/测试 session；接任认领后才能写，不重复建树或回滚追齐 main 文档。
+桌面独占树：~/.codex/worktrees/windows-desktop/JDLENS-V2，codex/windows-desktop，HEAD b415a1dc8966cd9d3855f76db461769c6fcb2ae8，clean。创建操作 546abdc1-c92f-4935-9f44-2d67c1037290 已 completed/attached。旧作者 STOP，无正在运行的安装/测试 session；接任认领后才能写，不重复建树或回滚追齐 main 文档。
 
 仅三历史 dirty 原样保留：
 
@@ -343,7 +343,7 @@ Task7作者最终c5a1a2c11f09b817e0fc9d94cd7c08066c0048e6 clean STOP（实现62e
 
 ## 5. 媒体和远端长期规则
 
-连续动效完整版已本地完成、有限独立复查及交付。桌面文件 C:/Users/KAIR/Desktop/JDLens-V2-商业宣传片-连续动效版.mp4；70秒/1080p60/4200帧/11390957bytes，SHA256 237d7ab397a8d259f5b85b6a9edce04d6409a3c78cc91719636df8322a434338。技术/动作复查不代替用户整片审美或真人试听接受；本次不继续制作视频。
+连续动效完整版已本地完成、有限独立复查及交付。桌面文件 ~/Desktop/JDLens-V2-商业宣传片-连续动效版.mp4；70秒/1080p60/4200帧/11390957bytes，SHA256 237d7ab397a8d259f5b85b6a9edce04d6409a3c78cc91719636df8322a434338。技术/动作复查不代替用户整片审美或真人试听接受；本次不继续制作视频。
 
 用户最新明确视频、制作源码及说明不进 GitHub。清理提交55bcd299ffaa2ceb7be5fd63f850061e3fab5f89取消28媒体文件当前跟踪；原件逐SHA保留并由 .gitignore 忽略 docs/demo-video 与 scripts/demo-video。Git历史不重写，MP4从未入库。成功记录 b415a1d 已推且远端现场相等；本次桌面启动/交接仅本地 docs 提交，未 push。新树不含这些 ignored 本地源，不需复制。
 

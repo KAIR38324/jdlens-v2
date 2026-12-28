@@ -12,12 +12,12 @@
 
 ## 2. Git、职责与恢复
 
-- 主仓固定 `C:/Users/KAIR/Desktop/JDLENS-V2`，main 本记录前 `03864af9157f0c394487a8215f159a160e3f6ce7` clean；打印候选3文件已审合，其余生产源等于a7。本记录提交后SHA由真实Git获得，不能猜测。冻结 contracts tree始终 `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`，禁止无CCR改动。
+- 主仓固定 `~/Desktop/JDLENS-V2`，main 本记录前 `03864af9157f0c394487a8215f159a160e3f6ce7` clean；打印候选3文件已审合，其余生产源等于a7。本记录提交后SHA由真实Git获得，不能猜测。冻结 contracts tree始终 `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`，禁止无CCR改动。
 - origin私人仓库 `https://github.com/KAIR38324/jdlens-v2.git`；最后现场远端main `b415a1dc8966cd9d3855f76db461769c6fcb2ae8`，Release列表[]。本批没有push/tag/Release/部署，后续外部动作前重新只读核实。
 - 已注册68树。本次恢复逐原66树HEAD/status、main及branch-vv已完成，收据 `temp/windows-desktop-host-review/recovery-final-main-updates.json`；三历史dirty保持。第67作者树及第68复审树当前均b3874d1/clean STOP，临时变异已精确恢复，已记录PID身份终检0存活、3100/4010 TCP0。主仓无运行中HEAD冻结；下一固定main全门禁期间端口及生成目录由root独占，其他角色禁止重建/改源。恢复时仍须按AGENTS重新核全部树。
-- 永不读/参考旧 `C:/Users/KAIR/Desktop/JDLENS`。不reset/stash/clean/delete历史树；feature owner不得写main/STATE或自判PASS/merge。只有主持维护本页及本地合并。
+- 永不读/参考旧 `~/Desktop/JDLENS`。不reset/stash/clean/delete历史树；feature owner不得写main/STATE或自判PASS/merge。只有主持维护本页及本地合并。
 
-| 树（均 C:/Users/KAIR/.codex/worktrees/ 下 JDLENS-V2） | branch / 最后核HEAD | owner / 当前状态 |
+| 树（均 ~/.codex/worktrees/ 下 JDLENS-V2） | branch / 最后核HEAD | owner / 当前状态 |
 | --- | --- | --- |
 | windows-desktop-updates | codex/windows-desktop-updates / 3e3f3af8361f2225b7037696ee612919162d0c3e | clean STOP/写权交回root；生产944d4a7，后续仅两个无执行模式前置和docs；46源主持hash核0 |
 | windows-update-release | codex/windows-update-release / 47a7fb983570acae2056e957175135ffe093c063 | clean STOP，独立复验及主持hash核已关闭，已审合main |
@@ -100,11 +100,11 @@ Task8最终非作者报告`package-attempt-2026-10-19T03-41-41-366Z/REPORT.md` S
 
 ## 5. 原样安装已验与CU后置安全状态
 
-- b264不可变中间Setup `C:/Users/KAIR/AppData/Local/Temp/JDLens-candidate-b264061-fGUFoE/JDLens-2.0.0-alpha.0-x64-Setup.exe`，128133111bytes，SHA256 `a4a49f41cbed11e4f12f6fc0fc7e11e0abb17d67fa629ead6af0843859c78ad4`，Setup/EXE NotSigned。默认fresh package0/344.07秒，24附件+receipt共25hash核0；4627payload+3metadata=4630/115组件/0links，最长原安装目标225。不是最终含updater包。
+- b264不可变中间Setup `~/AppData/Local/Temp/JDLens-candidate-b264061-fGUFoE/JDLens-2.0.0-alpha.0-x64-Setup.exe`，128133111bytes，SHA256 `a4a49f41cbed11e4f12f6fc0fc7e11e0abb17d67fa629ead6af0843859c78ad4`，Setup/EXE NotSigned。默认fresh package0/344.07秒，24附件+receipt共25hash核0；4627payload+3metadata=4630/115组件/0links，最长原安装目标225。不是最终含updater包。
 - 真b264-over-9f NSIS已native0，四外部canary全hash保留、内部正常删除；32061FSW/0overflow、17process含精确leaf旧卸载器。真正安装全4630集合/hash/0links/6fuses/ASAR再验0；profile升级前后144文件/16914371bytes逐字同，完整合成Key UTF8/16LE明文0。
 - 原样b264真实拒写program ACL下，旧向导/Provider保留，创建母版 `5b80684f-38f3-4c58-9f38-0f0143bfa3b7`，编辑头衔已保存revision2，CSP原红不再出现。ZIP实际3405bytes/SHA256 `cf3b37e5426499eb8c01991e050d0aab518c28c78db0403341c75fc0fd3b2671`，用户手动SaveAs；非作者12成员/11集合/全部checksum/schema/依赖/三篡改控制绿，主持完整合成Key解压扫描0。原样坏hash ZIP明确拒写确认；额外成员曾输错测具名，不算产品红/闭集通过。
-- **CU按用户指令后置且本turn物理Esc后禁止再调用。** 程序原SDDL已精确恢复，`temp/windows-desktop-host-review/installed-ui-context.json` 的programAclRestricted=false，activeAclBackup为installed-b264-original-acl.sddl。实际安装leaf：`C:/Users/KAIR/AppData/Local/Temp/JDLens-installed-a2a9786479f246db832e2b1042c06cfc/中文 安装/JDLens`。原样app最后仍在运行，未强停，后续任何安装先核owned PID/31873。
-- 活动profile为普通 `C:/Users/KAIR/AppData/Roaming/JDLens`，本轮开始前不存在、ownership标识合成；isolationRevision3，**不是junction，不能当link删除**。Codex宿主虚拟化realpath可映射LocalCache/Roaming，不能靠字符串不等误判/乱清理。旧自建junction target完整保留在ignored synthetic-profile；禁止读/替换真实用户目录。ctx.syntheticKey是仅测试标记，不打印/提交。
+- **CU按用户指令后置且本turn物理Esc后禁止再调用。** 程序原SDDL已精确恢复，`temp/windows-desktop-host-review/installed-ui-context.json` 的programAclRestricted=false，activeAclBackup为installed-b264-original-acl.sddl。实际安装leaf：`~/AppData/Local/Temp/JDLens-installed-a2a9786479f246db832e2b1042c06cfc/中文 安装/JDLens`。原样app最后仍在运行，未强停，后续任何安装先核owned PID/31873。
+- 活动profile为普通 `~/AppData/Roaming/JDLens`，本轮开始前不存在、ownership标识合成；isolationRevision3，**不是junction，不能当link删除**。Codex宿主虚拟化realpath可映射LocalCache/Roaming，不能靠字符串不等误判/乱清理。旧自建junction target完整保留在ignored synthetic-profile；禁止读/替换真实用户目录。ctx.syntheticKey是仅测试标记，不打印/提交。
 - 仍NOT RUN：合法2.0/2.1 ZIP实际恢复/往返、新独立自定义版本和母版不变、真正多页A4/Letter PDF、安装后Key真实重启解密/恢复、原样外链取消/键盘缩放、最终含updater安装升级及真NSIS。真实无Node干净VM/Windows新用户、真实付费Provider、云CI、公开下载链路/真实国内CDN也未验。保持源码/合成/实际安装分层，不移旧PASS。
 - 历史A08曾旧siblings被清理原因未知，正确注册受控后未复现；A11原包cache291长路径卸载native2→仅66生成cache保全移出→同包native0直接因果已修。旧R02 LevelDB junction profile失败根因未知，新普通profile原样可用；不因此迁SQLite。不要重新开启已关闭源码审查，保留历史红。
 

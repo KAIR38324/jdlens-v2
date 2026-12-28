@@ -4,7 +4,7 @@
 
 ## 精确身份与范围
 
-- 唯一树：`C:/Users/KAIR/.codex/worktrees/ccr13-client-quality/JDLENS-V2`；分支：`codex/review-ccr13-client-quality`。全部实跑的受测 clean HEAD：`eb44bed71ae6ef5b60ab480f9de5e6c4f1edf6c9`。
+- 唯一树：`~/.codex/worktrees/ccr13-client-quality/JDLENS-V2`；分支：`codex/review-ccr13-client-quality`。全部实跑的受测 clean HEAD：`eb44bed71ae6ef5b60ab480f9de5e6c4f1edf6c9`。
 - 作者完整候选：`7805f6b1767032cb534f993a4fd94fe76eb0ab2f`；实现：`e84bd82ac5120f7f757d9e199ded8f652e8839ed`；原基线：`bf5d36ad7b15b03208f47ea858cd0d411692b2b2`。本树 apps / packages / 锁 / 根 package.json 对作者完整候选零 diff。
 - 已读本树 AGENTS、完整主持手册 / INTEGRATION-STATE、PRD 治理 / HTTP 安全与责任边界 / §22、前端 TRD 契约与 CCR-13 章节、M0 冻结报告、批准的完整 RESUME-ASSEMBLY-PRD / CCR13、Task1 最终集成报告、Task2 完整派工 / 完整作者交付 / 最终独立规格报告 / 质量提示词和 root 当前客户端集成报告。
 - 一次有限运行时与生成链源审；写权只有本报告和 ignored `temp/ccr13-client-quality/`。Task1 已冻结并合 main，不重审其冻结 CLI。Tasks3–9 的动态事实、提交事务、业务 UI 与真实 API13 服务未实施，不作为 Task2A。

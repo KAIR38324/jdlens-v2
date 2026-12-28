@@ -4,8 +4,8 @@
 
 ## 唯一工作树与起点
 
-- V2 仓库：`C:\Users\KAIR\Desktop\JDLENS-V2`；禁止读取或参考旧项目 `C:\Users\KAIR\Desktop\JDLENS`。
-- 你的唯一可写工作树：`C:\Users\KAIR\.codex\worktrees\uat-a01-sse-cors\JDLENS-V2`。
+- V2 仓库：`$HOME\Desktop\JDLENS-V2`；禁止读取或参考旧项目 `$HOME\Desktop\JDLENS`。
+- 你的唯一可写工作树：`$HOME\.codex\worktrees\uat-a01-sse-cors\JDLENS-V2`。
 - 分支：`codex/uat-a01-sse-cors`；精确起点：`38070b24d1fd459cd760e5cbd196b7fe165348c3`（RS3 已合并、真实主线门禁通过）。已执行 `pnpm install --frozen-lockfile --offline`，起始工作区干净。
 - 主持人独占 `main`、集成报告和合并；你不得切换分支、改写其他工作树、stage/commit 非本任务文件、merge、push、部署、发布或启动 RS4 的其他工作。
 

@@ -5,7 +5,7 @@
 
 ## 范围与已过门禁
 
-- 候选从 `659f09d` 到 `868035b` 为一个提交；原功能工作树干净。差异仅在 `apps/web/**` 与 RS2 自有交付报告；冻结契约、后端、共享包、扩展、根清单及锁文件零改动。主持人未修改 Terra 的工作树，阴性测试只写入隔离工作树 `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2`。
+- 候选从 `659f09d` 到 `868035b` 为一个提交；原功能工作树干净。差异仅在 `apps/web/**` 与 RS2 自有交付报告；冻结契约、后端、共享包、扩展、根清单及锁文件零改动。主持人未修改 Terra 的工作树，阴性测试只写入隔离工作树 `$HOME\Desktop\JDLENS-V2-review-rs2`。
 - 独立执行 `pnpm --filter @jdlens/contracts run check`：12 APIs、107 schemas、118 fixtures，breaking check 通过。
 - 独立执行 `TURBO_FORCE=true pnpm run check`：退出码 0，lint/typecheck/test/test:contract/build 全部成功，所有阶段 0 cached。`git diff 659f09d..868035b --check` 无输出。
 - 按“根门禁 → `build:e2e` → Playwright”顺序，独立正向回归 RS1/RS2 **17/17** 通过。另有两条针对交付用例漏掉的真实 Chromium 阴性反例 **2/2 复现失败**，不计入正向通过数。第一次尝试使用交付文件的可选直接 IndexedDB 种子时发生导航竞争，未作为缺陷证据；上述结果来自正常向导建档路径。

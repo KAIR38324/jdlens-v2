@@ -6,7 +6,7 @@
 
 ## 1. 精确身份与边界
 
-- 唯一树：`C:/Users/KAIR/.codex/worktrees/ccr13-quality-review/JDLENS-V2`；分支：`codex/review-ccr13-quality`。
+- 唯一树：`~/.codex/worktrees/ccr13-quality-review/JDLENS-V2`；分支：`codex/review-ccr13-quality`。
 - 初始精确 clean HEAD：`5dbd96b7d6ce37b19616280396f311f3c4a0c143`。
 - 受审作者 clean/stopped HEAD：`ea286f955669e0cee3cfa494683371b8cc155b56`；完整作者变更基线：`a5a26ee8234f8ed5054c496e8a97dd8016588276`。本树 `packages/contracts` 对作者 HEAD 的 Git diff 为零。
 - 实际 candidate SHA-256：`8c8f12e05ac30824185fa806c39b3b221bf215a1788f4e24f0fafb6aa2c81d09`。

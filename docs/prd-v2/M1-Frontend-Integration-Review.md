@@ -122,7 +122,7 @@ Frontend M1 的正常流程、视觉基础、响应式、自动化可访问性�
 
 ## 6. 重新交付要求
 
-Kimi 必须在 `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` / `codex/frontend-m1` 原分支返修：
+Kimi 必须在 `$HOME\Desktop\JDLENS-V2-frontend-m1` / `codex/frontend-m1` 原分支返修：
 
 1. 不修改 `packages/contracts/**`、`apps/api/**`，不合并 `main`，不 push，不启动 Frontend M2。
 2. 为 B-01 至 B-05 和 Q-01 分别增加能先失败后通过的回归测试。

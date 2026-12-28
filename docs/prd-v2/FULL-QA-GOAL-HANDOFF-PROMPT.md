@@ -4,11 +4,11 @@
 
 ## 立即恢复项目状态
 
-1. 进入 `C:\Users\KAIR\Desktop\JDLENS-V2`。先完整读取 `AGENTS.md`、`docs/prd-v2/INTEGRATION-STATE.md`、`docs/prd-v2/AI-PROJECT-HOST-HANDBOOK.md`，再读 `PRD-V2.0-P00.md`、相关前后端 TRD、`M0-Contract-Freeze-Report.md`、`PRE-UAT-TEST-CASES.md` 及 A/B/C Luna 报告。权威顺序按 AGENTS。禁止读取或借鉴旧 `JDLENS` 仓库。
+1. 进入 `$HOME\Desktop\JDLENS-V2`。先完整读取 `AGENTS.md`、`docs/prd-v2/INTEGRATION-STATE.md`、`docs/prd-v2/AI-PROJECT-HOST-HANDBOOK.md`，再读 `PRD-V2.0-P00.md`、相关前后端 TRD、`M0-Contract-Freeze-Report.md`、`PRE-UAT-TEST-CASES.md` 及 A/B/C Luna 报告。权威顺序按 AGENTS。禁止读取或借鉴旧 `JDLENS` 仓库。
 2. 运行 `git rev-parse HEAD`、`git status --short`、`git worktree list`、`git branch -vv`，逐工作树检查 HEAD/status。根据实际 Git 和已验证的测试修正本提示词的时间性事实。未提交改动是进行中；报告和提交只是候选。
 3. 旧窗口在交接时主线测试合并点为 `1379e5e`，其后仅有集成记录/提示词提交；已本地合入 QA1-A01 未保存离开、QA1-A02 API-04 数字 UUID 误拒、QA1-A03 面试 partial→failed 恢复修复。三项的主线直接回归分别通过；但在你接手时仍须核对实时 Git、状态文件和最终全仓门禁，不直接继承“总体 PASS”。
 4. Luna B 的 T28 新红测候选 `935010d` 已以 `040fec7` 合入 main：取消清空、确认后刷新业务全空、Key 按告知保留均通过；唯一稳定红点是清空弹窗缺 PRD §F13 要求的**输入明确确认词**。Luna C 的 T19 新红测候选 `651f729` 已以 `1379e5e` 合入 main：删除关联 JD 后数据库保留 deleted 快照和自定义字段，但投递详情在删除后及刷新后都显示“未关联”，未展示历史快照。旧主持人已在真实 main 同跑 2 项，均按预期红（exit 1），分别登记 QA1-A05、QA1-A04。新窗口须安排不同于测试作者的独立修复和主线回归，不能跳过红测。
-5. 已准备但**未派人写入**的 `codex/qa1-a04-application-history` 工作树在 `C:\Users\KAIR\.codex\worktrees\qa1-a04-application-history\JDLENS-V2`，创建后已快进到当时的 `main@ef46f3e`、离线安装依赖且 clean。它可交独立前端修复 T19；派发前再次核对 HEAD/status 与最新主线。T28 / QA1-A05 修复树尚未准备。
+5. 已准备但**未派人写入**的 `codex/qa1-a04-application-history` 工作树在 `$HOME\.codex\worktrees\qa1-a04-application-history\JDLENS-V2`，创建后已快进到当时的 `main@ef46f3e`、离线安装依赖且 clean。它可交独立前端修复 T19；派发前再次核对 HEAD/status 与最新主线。T28 / QA1-A05 修复树尚未准备。
 6. 目前 T21a 通过绕过真实 Fastify 的合约有效恶意 SSE 暴露 Web 纵深防线缺口；T21b 真实 Fastify 会拒绝虚构经历/无证据评分/招聘保证，当前按 B 类记录。不要把 T21a 的 expected-fail 计为正常产品 PASS，也不要误称真实 API 可产出同样报告。
 
 ## 自主工作范围与并行纪律

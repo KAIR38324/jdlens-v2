@@ -2,7 +2,7 @@
 
 2026-10-12。裁决者 `/root`，永久主持及集成负责人。候选裁决：**PASS / REVIEWED，允许本地合并**。源码、独立证据及精确候选全仓门禁已完成；真正main完整回归与LOCAL TRIAL READY仍待实际执行。
 
-候选独占 `C:/Users/KAIR/.codex/worktrees/resume-assembly-qa/JDLENS-V2` / `codex/resume-assembly-qa`，起点 `91fdfd5bb6e633ef28e7fb0865ebdee8ce5147b7`，最终 `178aef81a13c106b913a1c42c5f2f72ea3fc2a37` clean STOP。完整最终浏览器与作者门禁受测 `c69a794640a890fa9f4e036f41b216402df2787f`，之后只有独立交付报告提交。root 不写测试作者源码，不由测试作者修复或裁决生产。
+候选独占 `~/.codex/worktrees/resume-assembly-qa/JDLENS-V2` / `codex/resume-assembly-qa`，起点 `91fdfd5bb6e633ef28e7fb0865ebdee8ce5147b7`，最终 `178aef81a13c106b913a1c42c5f2f72ea3fc2a37` clean STOP。完整最终浏览器与作者门禁受测 `c69a794640a890fa9f4e036f41b216402df2787f`，之后只有独立交付报告提交。root 不写测试作者源码，不由测试作者修复或裁决生产。
 
 root 完整阅读首封存版本八个 TS 文件、最终六个文件的全部修正、交付报告和 AS-01～20 规格。相对起点只有八个新同前缀测试/必需 helper 和交付报告九个路径；生产、所有旧断言、契约、锁、配置与预算零改动。正式合同树 `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728` 保持。本文为独立集成结论，作者报告只是证据输入。
 

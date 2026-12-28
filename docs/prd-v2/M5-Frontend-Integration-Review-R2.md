@@ -4,7 +4,7 @@
 - 返修起点：`428008de3f51dc66b03cfbb892c3da0034edef9e`
 - 范围：5 个提交，35 个文件，`+1795/-244`
 - 复审：GPT 项目主持人 / 集成总负责人，2026-09-11
-- 隔离复审树：`C:\Users\KAIR\Desktop\JDLENS-V2-review-m5`
+- 隔离复审树：`$HOME\Desktop\JDLENS-V2-review-m5`
 
 ## 1. 裁决
 

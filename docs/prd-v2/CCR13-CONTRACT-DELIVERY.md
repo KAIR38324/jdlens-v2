@@ -5,7 +5,7 @@
 ## 身份与授权
 
 - 分支：`codex/resume-assembly-contract`。
-- 独占工作树：`C:/Users/KAIR/.codex/worktrees/resume-assembly-contract/JDLENS-V2`。
+- 独占工作树：`~/.codex/worktrees/resume-assembly-contract/JDLENS-V2`。
 - 精确起点：`a5a26ee8234f8ed5054c496e8a97dd8016588276`。
 - 契约及权威增量提交：`0c6a9f75bde913c2b9deadbc2ef83ed32b92f97a`，`feat(contracts): add approved CCR-13 resume assembly increment`。
 - 产品负责人 2026-10-10 的明确批准：“批准，按这个方案开发（推荐）”；/root 授权本 Task1 的具体范围、独立工作树、原子提交和候选交付。批准范围已追加到 M0-Contract-Decision-Log，原 M0 冻结报告没有重写。

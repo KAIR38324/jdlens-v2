@@ -4,12 +4,12 @@
 
 ## 1. 唯一工作地点与精确起点
 
-- V2 主仓只读参考：`C:\Users\KAIR\Desktop\JDLENS-V2`
-- 你的独占工作树：`C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs3`
+- V2 主仓只读参考：`$HOME\Desktop\JDLENS-V2`
+- 你的独占工作树：`$HOME\Desktop\JDLENS-V2-resume-studio-rs3`
 - 你的分支：`codex/resume-studio-rs3`
 - 精确起点：`0a022e75ebe19c4781f789f8fc8570ef9fda8839`
 - D1、RS1、RS2 及主持人复审工作树全部只读；不得继续写或从中搬运临时产物。
-- 严禁读取、参考或复用旧项目 `C:\Users\KAIR\Desktop\JDLENS`。
+- 严禁读取、参考或复用旧项目 `$HOME\Desktop\JDLENS`。
 
 开工先报告绝对路径、branch、HEAD 和 `git status --short`。若与上面不符或存在未知改动，立即停止报告主持人；不得自行切换分支、reset、clean、stash、合并、拉取或重建工作树。
 

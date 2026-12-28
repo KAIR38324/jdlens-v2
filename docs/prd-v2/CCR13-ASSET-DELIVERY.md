@@ -4,7 +4,7 @@
 
 ## 精确起点、分域提交与证据
 
-- 唯一工作树：`C:/Users/KAIR/.codex/worktrees/resume-assembly-asset/JDLENS-V2`。
+- 唯一工作树：`~/.codex/worktrees/resume-assembly-asset/JDLENS-V2`。
 - 独占分支：`codex/resume-assembly-asset`。
 - 已验收起点：`b1a3e4cd6eb645dbef29dad742d292fc49f15211`。
 - 领域提交：`80cdbe3aa91f35e209e51d0b1de41846a21cabae` — `feat(domain): preserve asset types in editor commands`。

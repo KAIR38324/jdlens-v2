@@ -4,15 +4,15 @@
 
 ## 1. 唯一工作区
 
-- 权威项目：`C:\Users\KAIR\Desktop\JDLENS-V2`
-- 你的专属工作树：`C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design`
+- 权威项目：`$HOME\Desktop\JDLENS-V2`
+- 你的专属工作树：`$HOME\Desktop\JDLENS-V2-resume-studio-design`
 - 分支：`codex/resume-studio-design`
 - 起点：`b0beedd0a107965a219f80ca64e79adcdf6f3dcd`
 
 开始时先核对：
 
 ```powershell
-Set-Location C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-design
+Set-Location $HOME\Desktop\JDLENS-V2-resume-studio-design
 git rev-parse --abbrev-ref HEAD
 git rev-parse HEAD
 git status --short
@@ -34,7 +34,7 @@ git status --short
 
 `PRD > 已批准决策日志 > 冻结共享契约 > TRD > 已验证实现 > 设计任务书 > 聊天摘要`
 
-禁止读取、参考、复制或复用旧项目 `C:\Users\KAIR\Desktop\JDLENS` 的任何内容。
+禁止读取、参考、复制或复用旧项目 `$HOME\Desktop\JDLENS` 的任何内容。
 
 ## 3. 产品目标
 

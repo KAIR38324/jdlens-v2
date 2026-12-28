@@ -6,9 +6,9 @@
 
 | 线 | Luna 所有者的唯一目录、分支、起点 | 独占用例 | 新增测试与报告前缀 |
 |---|---|---|---|
-| A 本地简历 | `C:\Users\KAIR\.codex\worktrees\pre-uat-luna-suite\JDLENS-V2`；`codex/pre-uat-luna-suite`；`0fd41014959e7ffaa3c7379f096031519f3f15b7` | T01–T12 | `pre-uat-local-*`、`PRE-UAT-Luna-Local-Report.md` |
-| B API 与数据安全 | `C:\Users\KAIR\.codex\worktrees\pre-uat-luna-api\JDLENS-V2`；`codex/pre-uat-luna-api`；`a81a53a1d5f2e696219a52cd0fa80992d909e1bf` | T13–T17、T24–T29、T32 | `pre-uat-api-*`、`PRE-UAT-Luna-API-Report.md` |
-| C 投递与交接 | `C:\Users\KAIR\.codex\worktrees\pre-uat-luna-workflow\JDLENS-V2`；`codex/pre-uat-luna-workflow`；`a81a53a1d5f2e696219a52cd0fa80992d909e1bf` | T18–T23、T30–T31 | `pre-uat-workflow-*`、`PRE-UAT-Luna-Workflow-Report.md` |
+| A 本地简历 | `$HOME\.codex\worktrees\pre-uat-luna-suite\JDLENS-V2`；`codex/pre-uat-luna-suite`；`0fd41014959e7ffaa3c7379f096031519f3f15b7` | T01–T12 | `pre-uat-local-*`、`PRE-UAT-Luna-Local-Report.md` |
+| B API 与数据安全 | `$HOME\.codex\worktrees\pre-uat-luna-api\JDLENS-V2`；`codex/pre-uat-luna-api`；`a81a53a1d5f2e696219a52cd0fa80992d909e1bf` | T13–T17、T24–T29、T32 | `pre-uat-api-*`、`PRE-UAT-Luna-API-Report.md` |
+| C 投递与交接 | `$HOME\.codex\worktrees\pre-uat-luna-workflow\JDLENS-V2`；`codex/pre-uat-luna-workflow`；`a81a53a1d5f2e696219a52cd0fa80992d909e1bf` | T18–T23、T30–T31 | `pre-uat-workflow-*`、`PRE-UAT-Luna-Workflow-Report.md` |
 
 所有 Luna 先核对 HEAD、branch、status；任何不符停止写入。三线只在自己的树新增自有测试、合成夹具和报告，不能改生产代码、现有测试、冻结契约、配置、锁文件、主持人文件、`main` 或彼此工作树。旧 `codex/pre-uat-qa` 有中断的未提交工作，仅保留历史证据，三线都不写入。每名 Luna 都需知道其他人正在同仓并行，不得还原或覆盖别人的改动。
 

@@ -8,7 +8,7 @@
 
 ## Authorization and ownership
 
-2026-10-21 用户要求“浏览器拓展启动开发”，并新增逐步入门指南，已选择离线图文、视频后补。此前自主计划、实现、本地提交、独立复审和本地合并授权继续适用；新一轮 push/发布仍须确认。root 独占 codex/desktop-extension-onboarding，路径 C:/Users/KAIR/.codex/worktrees/desktop-extension-onboarding/JDLENS-V2，起点 c7ea665。主仓仅写运营记录；原72树保留。无个人资料/真实Key/付费调用。
+2026-10-21 用户要求“浏览器拓展启动开发”，并新增逐步入门指南，已选择离线图文、视频后补。此前自主计划、实现、本地提交、独立复审和本地合并授权继续适用；新一轮 push/发布仍须确认。root 独占 codex/desktop-extension-onboarding，路径 ~/.codex/worktrees/desktop-extension-onboarding/JDLENS-V2，起点 c7ea665。主仓仅写运营记录；原72树保留。无个人资料/真实Key/付费调用。
 
 ## Design choices
 

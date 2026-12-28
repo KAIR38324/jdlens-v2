@@ -1,6 +1,6 @@
 # 完整关联图删除 / 新浏览器上下文备份恢复候选证据
 
-状态 **CANDIDATE**，由独立测试作者提供，主持人负责主线复跑和裁决。工作树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-graph-roundtrip`，分支 `codex/full-qa-graph-roundtrip`，生产基线 `c5b46d4bafbaa976d0d84b79c0aff0c654feffb9`。日期 2026-10-09；未修改生产、共享契约、原测试、锁文件、追溯矩阵或主持记录。
+状态 **CANDIDATE**，由独立测试作者提供，主持人负责主线复跑和裁决。工作树 `~/Desktop/JDLENS-V2-qa-graph-roundtrip`，分支 `codex/full-qa-graph-roundtrip`，生产基线 `c5b46d4bafbaa976d0d84b79c0aff0c654feffb9`。日期 2026-10-09；未修改生产、共享契约、原测试、锁文件、追溯矩阵或主持记录。
 
 ## 输入和覆盖边界
 

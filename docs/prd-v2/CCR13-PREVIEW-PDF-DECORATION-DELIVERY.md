@@ -2,7 +2,7 @@
 
 2026-10-12，作者 `/root/pdf_decoration_repair`。状态：**候选交付 / 等待独立集成复审**，作者不裁决 PASS、不合 main、不 push。
 
-独占工作树 `C:/Users/KAIR/.codex/worktrees/preview-pdf-decoration/JDLENS-V2`，分支 `codex/preview-pdf-decoration`。起点 `b5f472f477fc9c888119d077b0bb675c3a732e95`，生产提交及精确受测 HEAD `6fe54831a206a1700992effd988ea6bb59887cbd`。本报告另作 docs 提交；受测生产源码不变。
+独占工作树 `~/.codex/worktrees/preview-pdf-decoration/JDLENS-V2`，分支 `codex/preview-pdf-decoration`。起点 `b5f472f477fc9c888119d077b0bb675c3a732e95`，生产提交及精确受测 HEAD `6fe54831a206a1700992effd988ea6bb59887cbd`。本报告另作 docs 提交；受测生产源码不变。
 
 原 AS-18 的 arch-blueprint A4/Letter 无法下载，真实模态错误为“以下字符不在内嵌字体子集内，无法导出：✚。”。该字符来自 `ArchBlueprintTemplate` 的 `BlueprintHeading`：`h2 > span[aria-hidden=true]` 的单独装饰十字；可见 DOM 快照此前把它作为正文编码到既有字体子集。首红重放保持原下载、页数、纸张、60 事实与 Tj 断言及 60000ms 预算，两案均复现该错误，绝非增加超时可关闭。
 

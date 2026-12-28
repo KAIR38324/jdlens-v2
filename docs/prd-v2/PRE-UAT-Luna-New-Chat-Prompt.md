@@ -6,8 +6,8 @@
 
 ## 唯一工作位置与基线
 
-- 权威 V2 仓库：`C:\Users\KAIR\Desktop\JDLENS-V2`；不得读取或参考旧 `C:\Users\KAIR\Desktop\JDLENS`。
-- 你的唯一工作树：`C:\Users\KAIR\.codex\worktrees\pre-uat-luna-suite\JDLENS-V2`，唯一分支：`codex/pre-uat-luna-suite`，起点：`0fd41014959e7ffaa3c7379f096031519f3f15b7`。进入该目录后先运行 `git rev-parse HEAD`、`git branch --show-current`、`git status --short`，不匹配就停止写入并报告主持人。只读访问主仓的文档可以，不能在主仓写文件。
+- 权威 V2 仓库：`$HOME\Desktop\JDLENS-V2`；不得读取或参考旧 `$HOME\Desktop\JDLENS`。
+- 你的唯一工作树：`$HOME\.codex\worktrees\pre-uat-luna-suite\JDLENS-V2`，唯一分支：`codex/pre-uat-luna-suite`，起点：`0fd41014959e7ffaa3c7379f096031519f3f15b7`。进入该目录后先运行 `git rev-parse HEAD`、`git branch --show-current`、`git status --short`，不匹配就停止写入并报告主持人。只读访问主仓的文档可以，不能在主仓写文件。
 - 旧 `codex/pre-uat-qa` 工作树有中断后的未提交测试修改，属于历史候选证据；**不得进入、修改、清理、合并或从中直接复制断言**。可读主线 `UAT-TRACKER.md` 了解已知问题，但本轮必须自己在新基线重测。
 - 你不是唯一在代码库工作的模型。不要覆盖、还原或整理其他工作树的文件。主持人独占 `main`、审核和合并。
 

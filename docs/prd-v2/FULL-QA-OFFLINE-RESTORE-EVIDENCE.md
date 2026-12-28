@@ -4,7 +4,7 @@
 
 ## 身份和边界
 
-独占工作树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa-offline-restore`，分支 `codex/full-qa-offline-restore`，指定生产基线 `1b66b51dc5d15e9c8bb999203c8cacfc52e8b0e0`（主线加独立原 graph 夹具）。最终有效两轮浏览器及最终 lint/type/node 实际测试 HEAD 均为 **`397c7c8f6940f53b7da8822ddf0002d32eaa541c`**；之后只有本报告提交。依赖由主持人建树时完成 frozen/offline install exit 0。
+独占工作树 `~/Desktop/JDLENS-V2-qa-offline-restore`，分支 `codex/full-qa-offline-restore`，指定生产基线 `1b66b51dc5d15e9c8bb999203c8cacfc52e8b0e0`（主线加独立原 graph 夹具）。最终有效两轮浏览器及最终 lint/type/node 实际测试 HEAD 均为 **`397c7c8f6940f53b7da8822ddf0002d32eaa541c`**；之后只有本报告提交。依赖由主持人建树时完成 frozen/offline install exit 0。
 
 作者读取 AGENTS、全 QA handoff、追溯矩阵、PRD F13/F14/NFR02、Frontend TRD §5.5/6.13/6.14 与 M0 冻结报告。只新增 `full-qa-offline-restore-helper.ts`、`full-qa-offline-restore.node-test.ts`、`full-qa-offline-restore.spec.ts` 和本报告；原 graph/helper/测试均只读。生产、API、共享包/契约、config、lock、矩阵与主线主持记录没有改动。未运行原 graph 中已知 B01 axe 红作为新问题。
 

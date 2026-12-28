@@ -6,7 +6,7 @@
 ## 范围与边界
 
 - 相对 R1 起点 `868035b`，Terra 仅增加 `9532332 fix(web): repair rs2 drawer and custom entry drag` 与 `179231c docs(rs2): record r1 rework evidence`。改动为 `apps/web/app/globals.css`、`SectionPanelsRS2.tsx`、RS2 浏览器测试和自有交付报告；功能工作树干净，`origin/codex/resume-studio-rs2` 落后本地两提交，R1 未再次 push。
-- 冻结契约、后端、全部共享包、扩展、根 manifest 与 `pnpm-lock.yaml` 相对 R1 起点零改动。主持人只在隔离复审树 `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2` 保留原阴性探针并叠加 R1 候选，未修改 Terra 功能工作树。
+- 冻结契约、后端、全部共享包、扩展、根 manifest 与 `pnpm-lock.yaml` 相对 R1 起点零改动。主持人只在隔离复审树 `$HOME\Desktop\JDLENS-V2-review-rs2` 保留原阴性探针并叠加 R1 候选，未修改 Terra 功能工作树。
 
 ## A01 关闭：抽屉遮罩
 

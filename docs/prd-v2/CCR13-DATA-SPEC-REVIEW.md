@@ -4,7 +4,7 @@
 
 ## 精确身份、依据和边界
 
-- 唯一树：`C:/Users/KAIR/.codex/worktrees/ccr13-data-spec/JDLENS-V2`；独占分支：`codex/review-ccr13-data-spec`。
+- 唯一树：`~/.codex/worktrees/ccr13-data-spec/JDLENS-V2`；独占分支：`codex/review-ccr13-data-spec`。
 - 全部八项包门禁、七主题探针及本轮身份核验受测 HEAD：`6efb67080a99a76a807979ed23dfebdc2c4f8b55`。开始和检查结束均 clean；与作者精确候选 `0ceaefacf989774b450d11e85f9afd67c8a9f147` 的 apps/packages/scripts/锁/根配置零 diff。
 - 作者生产：domain `5fc84fa956e06351f2a1a266f8cc16e876498fc9`、local-data `030dd9f7fc04c494c6c4d0916f143ded31b47f5b`；原基线 `e1ce529d031f21070911e95dae88aa3285669c7e`。
 - 完整读取本树 AGENTS、主持手册、INTEGRATION-STATE、Task4 SPEC/实施提示词、组装 PRD、批准 CCR13、六旧断言批准记录和作者 DATA-DELIVERY；原 PRD、Frontend TRD、M0 冻结/决策日志与 Tasks1–3 最终规格/质量/集成结论作为权威背景。派工中的 `M0-Contract-Decision-CCR13-Resume-Assembly.md` 无实际文件；精确 CCR 依据为 `RESUME-ASSEMBLY-CCR13.md` 和决策日志 CCR-13 节。未读取旧 JDLENS。

@@ -4,7 +4,7 @@
 
 ## 地点与起点
 
-- 独占工作树：`C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs1`
+- 独占工作树：`$HOME\Desktop\JDLENS-V2-resume-studio-rs1`
 - 分支：`codex/resume-studio-rs1`
 - 返修起点：`c01bbeeb4630c135ab70521c12788ddbd1aa6d18`，工作树应干净。先核对 branch、HEAD、status；不符即停下报告。
 - 主仓、设计树、主持人隔离复审树只读；不得进入旧 `JDLENS` 项目。

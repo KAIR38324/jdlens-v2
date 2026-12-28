@@ -26,7 +26,7 @@ Setup：`JDLens-2.0.0-alpha.1-x64-Setup.exe`，128234276 bytes。
 
 此前真实Chromium导航回归原红→绿、40次切换及独立复审见[修复复审](../prd-v2/NAVIGATION-FLICKER-REVIEW.md)。本次包内静态核验不冒充新增原生UI验收。
 
-签名频道sequence2；有效2026-10-21T07:36:29.458Z至2026-11-04T07:36:29.458Z，728bytes/SHA256 `3dc78a4941a28b21903e38ce50bfdd706fc089126afc556c835f8be2239977d0`。离线准备目录`C:/Users/KAIR/.jdlens-release/prepared/alpha1-0b539caa-7e7253e5378a4894ba6bae4c824c80a7/`；封存`C:/Users/KAIR/AppData/Local/Temp/JDLens-production-updates-0b539caa-QOlbxa/`。原件主仓ignored `temp/windows-desktop-host-review/alpha1-release/`，run2/build-receipt.json记录原生码，前次失败未覆盖。
+签名频道sequence2；有效2026-10-21T07:36:29.458Z至2026-11-04T07:36:29.458Z，728bytes/SHA256 `3dc78a4941a28b21903e38ce50bfdd706fc089126afc556c835f8be2239977d0`。离线准备目录`~/.jdlens-release/prepared/alpha1-0b539caa-7e7253e5378a4894ba6bae4c824c80a7/`；封存`~/AppData/Local/Temp/JDLens-production-updates-0b539caa-QOlbxa/`。原件主仓ignored `temp/windows-desktop-host-review/alpha1-release/`，run2/build-receipt.json记录原生码，前次失败未覆盖。
 
 ## 分发进展与边界
 

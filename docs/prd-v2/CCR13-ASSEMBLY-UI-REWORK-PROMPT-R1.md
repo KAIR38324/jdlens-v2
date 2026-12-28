@@ -1,6 +1,6 @@
 # CCR13 Task6 R1：A01 撤销删除覆盖投递新编辑
 
-ASSIGNED，2026-10-11。原作者 /root/resume_assembly_ui_author 继续独占 C:/Users/KAIR/.codex/worktrees/resume-assembly-ui/JDLENS-V2，codex/resume-assembly-ui，起点 clean 5a07eb8574b5a29bab022eec8066f3ed22c0308d。其他人在各自独立树复审，不回滚其编辑。root唯一集成裁决者，SPEC测试作者不实施自己的生产修复。
+ASSIGNED，2026-10-11。原作者 /root/resume_assembly_ui_author 继续独占 ~/.codex/worktrees/resume-assembly-ui/JDLENS-V2，codex/resume-assembly-ui，起点 clean 5a07eb8574b5a29bab022eec8066f3ed22c0308d。其他人在各自独立树复审，不回滚其编辑。root唯一集成裁决者，SPEC测试作者不实施自己的生产修复。
 
 ## 已登记 A01（用户已授权的最小生产修复，无须再询问）
 

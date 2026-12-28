@@ -2,7 +2,7 @@
 
 用户要求定位并修复侧栏切页闪烁。本轮仅本地开发、独立复审与验收；推送、安装覆盖或发布新包前再确认，不复用上轮发布目标的专项授权。
 
-- 功能写域：root独占 `C:/Users/KAIR/.codex/worktrees/windows-navigation-flicker/JDLENS-V2`，分支`codex/windows-navigation-flicker`，基点33e986f53dc8a6f910a4c10dd8de7e05a09bca70。main只维护主持记录；不动其他历史树。
+- 功能写域：root独占 `~/.codex/worktrees/windows-navigation-flicker/JDLENS-V2`，分支`codex/windows-navigation-flicker`，基点33e986f53dc8a6f910a4c10dd8de7e05a09bca70。main只维护主持记录；不动其他历史树。
 - 已见线索：共享RouteSurface在每次pathname变化时用Web Animations把整个内容区opacity从0.82恢复1，持续140ms。先用真实浏览器逐帧观测确认，再作最小修复；同时核排除document重载、共享壳重挂载与额外短时加载画面。
 - 不改业务、本地数据、Key、后端、冻结契约、依赖/锁、版本或更新源。不以隐藏真实加载/存储失败提示或延长测试预算掩盖闪烁；保留预览页的专用布局标记。
 - 验证：同一真实导航回归先红再绿，覆盖一级/辅助导航、回退前进、冷/重复导航、正常/减少动效；持续内容不被整体淡化，共享导航壳保留。受影响Web lint/typecheck/test/build及必要主线门禁；有限独立复审后本地集成，记录实际范围。自动化优先，不重做完整桌面CU或128MB下载。

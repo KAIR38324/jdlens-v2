@@ -60,7 +60,7 @@ node tools/shoot.mjs t01        # 按名称过滤
 ```
 
 截图写入 `../evidence/`。playwright 从主检出
-`C:\Users\KAIR\Desktop\JDLENS-V2\node_modules`（只读复用，不在本工作树安装）。
+`$HOME\Desktop\JDLENS-V2\node_modules`（只读复用，不在本工作树安装）。
 
 ## 自检基线
 

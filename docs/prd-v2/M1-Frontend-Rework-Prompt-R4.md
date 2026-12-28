@@ -1,6 +1,6 @@
 # Frontend M1 最后一次定向返修提示词
 
-继续在原工作树 `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1`、原分支 `codex/frontend-m1`、当前 HEAD `437cd030e0c2504524995722f4d19bb01a991164` 工作。
+继续在原工作树 `$HOME\Desktop\JDLENS-V2-frontend-m1`、原分支 `codex/frontend-m1`、当前 HEAD `437cd030e0c2504524995722f4d19bb01a991164` 工作。
 
 这是 Frontend M1 最后一次定向返修。只关闭 `M1-Frontend-Integration-Review-R4.md` 的 F-R4-B01 与 F-R4-B02；不得扩大范围、启动 M2、修改后端或冻结契约。
 

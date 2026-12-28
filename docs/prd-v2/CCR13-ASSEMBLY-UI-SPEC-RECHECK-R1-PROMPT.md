@@ -1,6 +1,6 @@
 # CCR13 Task6：已登记 A01 的独立 SPEC 定向复核
 
-ASSIGNED，2026-10-11。owner /root/ccr13_assembly_ui_spec_review 仅独占 C:/Users/KAIR/.codex/worktrees/ccr13-assembly-ui-spec/JDLENS-V2，codex/review-ccr13-assembly-ui-spec。root 已在原 clean 报告 57c6e7dd3fe5cded08aefe24e551d35663ce8ebd 上显式组合原作者 R1 clean 候选 5afc2da80eefb63877d2c28043c9a6b05d37b6af，组合 HEAD 249f524f1255e3d6905095b2a8c30c6cad45dfd3，apps/packages/锁/根配置对作者零 diff；原首红和报告不得覆盖。主仓本文覆盖本树旧分配文字，不自行 merge 主仓。
+ASSIGNED，2026-10-11。owner /root/ccr13_assembly_ui_spec_review 仅独占 ~/.codex/worktrees/ccr13-assembly-ui-spec/JDLENS-V2，codex/review-ccr13-assembly-ui-spec。root 已在原 clean 报告 57c6e7dd3fe5cded08aefe24e551d35663ce8ebd 上显式组合原作者 R1 clean 候选 5afc2da80eefb63877d2c28043c9a6b05d37b6af，组合 HEAD 249f524f1255e3d6905095b2a8c30c6cad45dfd3，apps/packages/锁/根配置对作者零 diff；原首红和报告不得覆盖。主仓本文覆盖本树旧分配文字，不自行 merge 主仓。
 
 你不是生产修复作者；其他人各自独立工作，不回滚其编辑。仅本树 ignored 定向探针与 CCR13-ASSEMBLY-UI-SPEC-REVIEW.md 追加章节可写及 Conventional 报告提交。生产、所有既有/作者测试断言、契约、锁、配置、main/状态均只读；不合主线、不 push、不服务/browser，不自裁最终 PASS，不扩原八主题或 Tasks1–5。
 

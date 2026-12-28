@@ -46,7 +46,7 @@
       fullName: '林知远',
       headline: '高级前端工程师 · 前端架构方向',
       email: 'zhiyuan.lin@example.com',
-      phone: '+86 138 2176 9043',
+      phone: '+86 138 **** 0000',
       location: '上海 · 浦东',
       summary: '9 年前端开发与架构经验，主导过 3 个从 0 到 1 的 Web 平台建设，专注高性能渲染、设计系统与工程效能。',
       links: [
@@ -154,7 +154,7 @@
       fullName: '林知远',
       headline: '前端开发工程师（应届）',
       email: 'zhiyuan.lin@example.com',
-      phone: '+86 138 2176 9043',
+      phone: '+86 138 **** 0000',
       location: '上海',
       summary: '浙江大学软件工程硕士应届，专注现代前端工程与数据可视化，寻求第一份前端开发工作。',
       links: [{ label: 'GitHub', url: 'https://github.com/zhiyuanlin-dev/frontend-notes' }]
@@ -257,7 +257,7 @@
       fullName: 'Zhiyuan Lin',
       headline: 'Senior Frontend Engineer · Frontend Architecture',
       email: 'zhiyuan.lin@example.com',
-      phone: '+86 138 2176 9043',
+      phone: '+86 138 **** 0000',
       location: 'Pudong, Shanghai, China',
       summary: 'Frontend engineer with 9 years of experience across e-commerce, SaaS analytics, and government platforms. Led three ground-up web platform builds with a focus on rendering performance, design systems, and engineering effectiveness. Comfortable owning architecture decisions and mentoring teams of up to six engineers.',
       links: [

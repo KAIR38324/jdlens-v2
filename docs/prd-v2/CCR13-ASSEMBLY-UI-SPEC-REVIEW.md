@@ -4,7 +4,7 @@
 
 ## 受测身份与范围
 
-- 独占树：`C:/Users/KAIR/.codex/worktrees/ccr13-assembly-ui-spec/JDLENS-V2`；分支 `codex/review-ccr13-assembly-ui-spec`。
+- 独占树：`~/.codex/worktrees/ccr13-assembly-ui-spec/JDLENS-V2`；分支 `codex/review-ccr13-assembly-ui-spec`。
 - 独立受测 clean HEAD：`df5bde47b120fdc22b59ebe243f29dbe7b333c80`，四项 Web gate 和五次有限探针均记录此 HEAD。作者最终候选 `5a07eb8574b5a29bab022eec8066f3ed22c0308d`；生产及作者新增自测 `dcb7d612f17f9eeaafbb1d45607c0493db6f8c96`；接受起点 `38e9c6ca0c7914baa813641ae85e1dbda2a8125e`。
 - 主仓 `CCR13-ASSEMBLY-UI-SPEC-REVIEW-PROMPT.md` 的 ASSIGNED 派工覆盖本树旧 PREPARED 文案；主仓提示及状态只读。本报告按 root 明确授权独立提交；测试后只有此报告产生受控 tracked diff。
 - 已完整阅读 AGENTS、主持 handbook、主仓当前状态、P00 PRD、Frontend TRD、M0 冻结报告、批准决策/CCR13、RESUME-ASSEMBLY-PRD、完整 Task6 implementation prompt、Tasks1–5 最终交付/独立复核、作者 DELIVERY、旧 double 有限适配批准。Tasks1–5 作为已关闭依赖，没有重审其领域/数据矩阵，也没有访问旧 JDLENS。

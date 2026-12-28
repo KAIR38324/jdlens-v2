@@ -4,7 +4,7 @@
 
 用户先要求清理无用过程文件，尚未进行删除时又报告DOCX SECURITY_MALICIOUS_DOCUMENT，当前优先修复导入，清理待续。main361c82e clean，恢复84树仍原3历史dirty；原实际parser复现52016B DOCX被拒绝，仅本机检查发现WPS customXml元数据触发目录级拦截，无宏/嵌入程序/ActiveX，正文不记录、不上传/不调用AI。另将有限复现同一DOCX路径中普通超链接与独立图片被整串正则误配问题。
 
-新第85树 C:/Users/KAIR/.codex/worktrees/docx-metadata-import/JDLENS-V2 / codex/docx-metadata-import / base361c82e，root独占API实现和自有测试；main仅运营。范围与有限验收见../plans/2026-10-26-docx-metadata-import.md。当前普通快照08897086尚未改变；不用CU/付费AI，不推送发布、不改契约/数据目录/网络防线。恢复收据Git外docx-recovery-worktrees.json，原实际失败original-reproduction.json仅安全计数；先完成真实修复再重启供用户验证。
+新第85树 ~/.codex/worktrees/docx-metadata-import/JDLENS-V2 / codex/docx-metadata-import / base361c82e，root独占API实现和自有测试；main仅运营。范围与有限验收见../plans/2026-10-26-docx-metadata-import.md。当前普通快照08897086尚未改变；不用CU/付费AI，不推送发布、不改契约/数据目录/网络防线。恢复收据Git外docx-recovery-worktrees.json，原实际失败original-reproduction.json仅安全计数；先完成真实修复再重启供用户验证。
 
 候选e89649c（3文件）现已有限PASS/REVIEWED：原6红2绿→8绿，连旧parser26绿；lint/typecheck及完整根check native0/331.487s，API205/Web733通过。独立8项/19解析、旧两规则正控2红→2绿，0 C/I/M，报告SHAf0f9813c…；主持全文核报告/测具/三源SHA。实际用户DOCX修后parser365ms、30块/1502非白字符逐字保留，实际编译API03进程内multipart路由200/428ms/Schema过，无AI/业务写入。详DOCX-METADATA-IMPORT-REVIEW.md。已本地合入119896fbe17014d9fcb99538ad0378ce281ed1b3，现只主线门禁→同profile测试入口，不扩审。
 
@@ -20,7 +20,7 @@
 
 **HANDOFF READY / IMPLEMENTATION NOT STARTED。** 用户将自己新开对话实现，原/root继续主持、独立复审和集成。详[完整交接与首条提示词](../plans/2026-10-24-editor-workbench-refactor-handoff.md)。范围为可调编辑/预览分隔线、拖选/画布平移/滚轮隔离、母版与来源入口、模板临时预览、右侧默认折叠样式栏及必要真实字体/排版接线；保持保存/CAS/撤销、现有视觉动效和统一分页/PDF。不用CU/真实AI，不推送发布、不动用户资料。
 
-本轮仅文档：准备前main287fade clean、82树仍原3历史dirty，contracts实际tree6ab133c（含CCR14本地增量；不要误用旧a289整树）。已核EditorWorkbench固定grid、模板直接写命令、ZoomedSheets无平移处理、样式appearance尚未完整进入RenderModel；用户滚轮/整页拖动仍待运行时复现，不宣称根因/修复。授权新对话恢复核对后创建codex/editor-workbench-layout、C:/Users/KAIR/.codex/worktrees/editor-workbench-layout/JDLENS-V2，现均未创建；只该树前端写权和自己的提交/报告，不得改main运营或自审自合。普通本地快照仍2a71207d不自动更新；候选回来由本主持复审接续。
+本轮仅文档：准备前main287fade clean、82树仍原3历史dirty，contracts实际tree6ab133c（含CCR14本地增量；不要误用旧a289整树）。已核EditorWorkbench固定grid、模板直接写命令、ZoomedSheets无平移处理、样式appearance尚未完整进入RenderModel；用户滚轮/整页拖动仍待运行时复现，不宣称根因/修复。授权新对话恢复核对后创建codex/editor-workbench-layout、~/.codex/worktrees/editor-workbench-layout/JDLENS-V2，现均未创建；只该树前端写权和自己的提交/报告，不得改main运营或自审自合。普通本地快照仍2a71207d不自动更新；候选回来由本主持复审接续。
 
 ## 当前完成：本地逐步图文演示文档（2026-10-24）
 
@@ -38,7 +38,7 @@ Edge真实file离线检查89图/92本地资源、全部锚点、1440/390px零溢
 
 ## 正在处理：Markdown 整篇导入（2026-10-24）
 
-用户新增MD导入及分场景Prompt要求；恢复main adedbb3 clean、81树仅原3历史dirty，contracts仍a289。新第82树C:/Users/KAIR/.codex/worktrees/markdown-import/JDLENS-V2 / codex/markdown-import / 起点adedbb3，root独占实现，main仅运营。原UI批次已闭，不重跑旧评审。设计/计划见../plans/2026-10-24-markdown-import.md；CCR14 MARKDOWN-IMPORT-CCR14.md批准本地契约扩展，冻结2.0/2.1发行字节不改。普通MD本机UTF8单块完整读取，最多20000码点，超限明确拒绝、不拆碎或截断；一次API04按MD场景提取，原文/证据/恢复/人工归类/确认建档不变。不用CU、真实付费AI、推送/发布/安装/OSS，继续更新同一独立本地测试资料。
+用户新增MD导入及分场景Prompt要求；恢复main adedbb3 clean、81树仅原3历史dirty，contracts仍a289。新第82树~/.codex/worktrees/markdown-import/JDLENS-V2 / codex/markdown-import / 起点adedbb3，root独占实现，main仅运营。原UI批次已闭，不重跑旧评审。设计/计划见../plans/2026-10-24-markdown-import.md；CCR14 MARKDOWN-IMPORT-CCR14.md批准本地契约扩展，冻结2.0/2.1发行字节不改。普通MD本机UTF8单块完整读取，最多20000码点，超限明确拒绝、不拆碎或截断；一次API04按MD场景提取，原文/证据/恢复/人工归类/确认建档不变。不用CU、真实付费AI、推送/发布/安装/OSS，继续更新同一独立本地测试资料。
 
 候选da83500（38文件，生成验证器为主要行数）：本地扩展由冻结Schema派生，原发行契约未改；client生成/独立CSP验证器、整篇读取及MD场景（中/英、显式pin与旧base回退）已实现。有效先红后绿覆盖契约缺失/客户端出口/MD预检/UI入口及pin；contracts3、client1、domain30、Web28、API16定向绿，lint/typecheck绿。真实Chromium旧6与MD离线/超长已通过，合成AI流两次测具形状缺陷（响应X-Request-Id、basics.summary）均被实际生成客户端拒绝且原文保留；仅补测具、正复跑MD3，原红trace保留Git外。不据这些测具冒充真实模型质量。有限独立tcp_dns_local_review只读审本批，根门禁/集成/测试入口更新尚未完成。
 
@@ -60,7 +60,7 @@ Edge真实file离线检查89图/92本地资源、全部锚点、1440/390px零溢
 
 用户明确不要左侧碎片化原文/技术字段及左右长短不齐，要求AI后直接填写母版。按其明确方向实施：单列母版表单、原文默认收起并按页连续阅读、字段出处改人类可读名称、待补充内容集中收纳，仍确认后保存、原文及未归类内容不丢失。设计和计划见../plans/2026-10-24-import-review-design.md及../plans/2026-10-24-import-review-ux.md。不改变API/领域/CAS/取消/安全或正式数据，不用CU/付费AI/推送发布。
 
-恢复main8a478d6 clean、80树仍原3历史dirty；新增第81树 C:/Users/KAIR/.codex/worktrees/import-review-ux/JDLENS-V2 / codex/import-review-ux / 起点8a478d6，root独占前端，main仅运营。候选8780eca只4个前端/测试文件，新增交互3红→3绿，与原20共23绿；真实headless E2E 6/6含1280/390单列比例及零横向溢出、唯一建档/取消/刷新恢复，已看合成桌面截图。首E2Ebuild因新树缺domain dist失败，补原依赖后构建0；首浏览器探针被shell代理误判3100占用，进程级NO_PROXY后6绿，不改系统代理。首轮完整check native1（213.132s），四个旧离线规格18项只因原文标题选择器失败；其余703项绿，原红保留。最终候选c4bae99追加6个测试适配，共10文件、仅1产品组件；原4个已审文件及产品SHA逐字不变，定向49/49绿，补充规格不删除任何业务断言。最终候选完整根check native0（185.691s），有限独立跟进0 C/I/M，报告SHAb2fe351e…；主持核全文报告/测具及10文件SHA，已有限接受并本地合入，合后10文件逐字相符、contracts仍a289、第81树c4bae99 clean STOP。正在主线完整check，之后只更新本地入口；真实浏览器证据的产品组件与m2规格未变，两份额外历史E2E适配仍NOT RUN；不重开已闭后端审查或调用个人PDF AI。
+恢复main8a478d6 clean、80树仍原3历史dirty；新增第81树 ~/.codex/worktrees/import-review-ux/JDLENS-V2 / codex/import-review-ux / 起点8a478d6，root独占前端，main仅运营。候选8780eca只4个前端/测试文件，新增交互3红→3绿，与原20共23绿；真实headless E2E 6/6含1280/390单列比例及零横向溢出、唯一建档/取消/刷新恢复，已看合成桌面截图。首E2Ebuild因新树缺domain dist失败，补原依赖后构建0；首浏览器探针被shell代理误判3100占用，进程级NO_PROXY后6绿，不改系统代理。首轮完整check native1（213.132s），四个旧离线规格18项只因原文标题选择器失败；其余703项绿，原红保留。最终候选c4bae99追加6个测试适配，共10文件、仅1产品组件；原4个已审文件及产品SHA逐字不变，定向49/49绿，补充规格不删除任何业务断言。最终候选完整根check native0（185.691s），有限独立跟进0 C/I/M，报告SHAb2fe351e…；主持核全文报告/测具及10文件SHA，已有限接受并本地合入，合后10文件逐字相符、contracts仍a289、第81树c4bae99 clean STOP。正在主线完整check，之后只更新本地入口；真实浏览器证据的产品组件与m2规格未变，两份额外历史E2E适配仍NOT RUN；不重开已闭后端审查或调用个人PDF AI。
 
 ## 当前完成：API04 原文证据自动修正指导（2026-10-24）
 
@@ -74,7 +74,7 @@ Edge真实file离线检查89图/92本地资源、全部锚点、1440/390px零溢
 
 用户在新版真实68块任务仍遇PARSE_AI_OUTPUT_INVALID；安全元数据实核最新失败任务为68块，非旧1518块重试。上一批15.126秒成功保留原范围，不宣称稳定。恢复main bf54ad3 clean、79树/原3历史dirty。只读源码确认原文证据失败仅给domain-validation通码，修复system却要求只改JSON且保持证据exactly，无具体错误位置/原因；前次被动观察已有Schema/事实通过但44证据全无效的证据。当前新增被动元数据诊断首轮15.027秒/21证据通过，不据此重记用户失败为绿，也不无限实调用。
 
-第80独立树 C:/Users/KAIR/.codex/worktrees/api04-evidence-repair/JDLENS-V2 / codex/api04-evidence-repair / 起点bf54ad3，root独占实现；main只运营。 候选3091ff1只3文件：有效新回归8红/1绿→9绿，连原m2/prompt共23绿；lint/typecheck绿。新树首轮原合同测具因缺domain dist失败、typecheck因测试相对路径导入生成类型越rootDir失败，已补原依赖build并改用正式package类型出口，不改产品断言；最终23绿。有限独立12/12，0 C/I/M，报告SHA9977796b…；主持已全文核报告/独立测具及3源码SHA。精确候选完整根check native0（327.036s），有限接受并已本地合入；合后三源码逐字相符，contracts仍a289，第80树clean STOP。正在主线完整check，之后只更新同一测试入口并进行两次有界实际PDF验证；尚未切换正常入口或宣称真实验证通过。范围：API04证据引用失败的固定安全原因/位置进入现有一次结构修复，明确修复引用元数据且不修改事实；提示优先字面quote、可不提供range。先合成红绿，原事实/Schema/证据/一次修复/超时/公共DTO不放宽，API06不变。详../plans/2026-10-24-api04-evidence-repair.md。继续不用CU、不推送发布、同一独立profile不重seed。
+第80独立树 ~/.codex/worktrees/api04-evidence-repair/JDLENS-V2 / codex/api04-evidence-repair / 起点bf54ad3，root独占实现；main只运营。 候选3091ff1只3文件：有效新回归8红/1绿→9绿，连原m2/prompt共23绿；lint/typecheck绿。新树首轮原合同测具因缺domain dist失败、typecheck因测试相对路径导入生成类型越rootDir失败，已补原依赖build并改用正式package类型出口，不改产品断言；最终23绿。有限独立12/12，0 C/I/M，报告SHA9977796b…；主持已全文核报告/独立测具及3源码SHA。精确候选完整根check native0（327.036s），有限接受并已本地合入；合后三源码逐字相符，contracts仍a289，第80树clean STOP。正在主线完整check，之后只更新同一测试入口并进行两次有界实际PDF验证；尚未切换正常入口或宣称真实验证通过。范围：API04证据引用失败的固定安全原因/位置进入现有一次结构修复，明确修复引用元数据且不修改事实；提示优先字面quote、可不提供range。先合成红绿，原事实/Schema/证据/一次修复/超时/公共DTO不放宽，API06不变。详../plans/2026-10-24-api04-evidence-repair.md。继续不用CU、不推送发布、同一独立profile不重seed。
 
 ## 当前完成：真实 PDF 结构化时延与旧页面回写修复（2026-10-24）
 
@@ -92,7 +92,7 @@ Edge真实file离线检查89图/92本地资源、全部锚点、1440/390px零溢
 
 延迟修复主线完整check native0（API182/Web718），新正常快照f446ed8已实核4个API模块/12个desktop code及原guard/DNS适配器身份，正式profile仍未变。正常入口实际PDF124块parse420ms、总24937ms返回PARSE_AI_OUTPUT_INVALID，任务元数据不变，未创建母版；不冒充正常入口成功或整体已完成。保留real-pdf-timing-result.json原红，实验成功仍仅原范围。
 
-进一步仅本地几何统计：70个剩余单字符块中48数字、20标点、2汉字；数字transform有[11.05,0,3.536,11.05]，是基线水平的字体shear（斜体），现横排判据错误要求c≈0，导致斜体数字仍无法组成完整日期。第79树C:/Users/KAIR/.codex/worktrees/pdf-oblique-glyphs/JDLENS-V2 / codex/pdf-oblique-glyphs / 起点66f9ac0，root独占。候选现1b4b6a2（原c2eb690生产parser逐字不变）只2文件，b≈0仍隔离旋转，只允许c轴shear≤d*0.5。校正合成ySkew及完整草稿后，撤回原判据2红（含实际PARSE_AI_OUTPUT_INVALID）→修后10个parser定向绿。实际PDF68块/14276B，所有非空白字符及原序完全保留；首轮check因测试import emptyResumeContent把前端domain源码带入后端strict编译native2（18.6s），已移除跨边界import并使用仍通过冻结Schema的完整最小合成值，2定向绿；最终候选完整check继续；独立有限复核3/3、0 C/I/M，报告SHA54bca64e…，主持已全文核报告/负向测具及2源码SHA。实际PDF剩余单字0数字/2汉字/8标点，尚未对新快照调用个人文件AI。不改事实防线或模型设置；不改事实防线或模型设置，不重开已闭审查。
+进一步仅本地几何统计：70个剩余单字符块中48数字、20标点、2汉字；数字transform有[11.05,0,3.536,11.05]，是基线水平的字体shear（斜体），现横排判据错误要求c≈0，导致斜体数字仍无法组成完整日期。第79树~/.codex/worktrees/pdf-oblique-glyphs/JDLENS-V2 / codex/pdf-oblique-glyphs / 起点66f9ac0，root独占。候选现1b4b6a2（原c2eb690生产parser逐字不变）只2文件，b≈0仍隔离旋转，只允许c轴shear≤d*0.5。校正合成ySkew及完整草稿后，撤回原判据2红（含实际PARSE_AI_OUTPUT_INVALID）→修后10个parser定向绿。实际PDF68块/14276B，所有非空白字符及原序完全保留；首轮check因测试import emptyResumeContent把前端domain源码带入后端strict编译native2（18.6s），已移除跨边界import并使用仍通过冻结Schema的完整最小合成值，2定向绿；最终候选完整check继续；独立有限复核3/3、0 C/I/M，报告SHA54bca64e…，主持已全文核报告/负向测具及2源码SHA。实际PDF剩余单字0数字/2汉字/8标点，尚未对新快照调用个人文件AI。不改事实防线或模型设置；不改事实防线或模型设置，不重开已闭审查。
 
 ## 正在处理：正常测试入口最终验收（2026-10-24）
 
@@ -102,11 +102,11 @@ Edge真实file离线检查89图/92本地资源、全部锚点、1440/390px零溢
 
 碎字/旧页面请求修复3c37860已独立关闭I-01，报告SHA5388c978…、4源码绑定相符；候选与合后66952ecd完整根check均native0，API180/Web718，主线定向3+20绿。新独立测试快照66952ecd已激活，12份desktop code与原复核overlay逐字一致，原guard未变，正式profile仍7a789f30…；77树原3历史dirty。
 
-**真实PDF AI尚未在正常测试入口验收通过。** 原设置124块实测parse424ms后120431ms CLIENT_CANCELLED；收据real-pdf-timing-initial-120s.json保留。相同实际解析/API04/AiM2Service/原Schema及事实校验、只对官方deepseek-flash出站体加入thinking.disabled的Git外隔离实验：首次38.149s PARSE_AI_OUTPUT_INVALID；第二次parse433ms、AI37839ms、合计38272ms成功并buildReviewModel，无母版写入、任务元数据不变。两次原失败均不改绿。诊断clone漏导入ContractValidator，schemaValid=false/空issues不可用；不据该字段断言产品Schema失败，实际生产校验及客户端成功才是有效证据。正文/Key未落诊断文件，仅布尔/路径。官方API文档2026-10-24核thinking默认enabled，原Provider未设置；正常current.json未指向实验，当前实验PID51208须后续核身份。候选0729b7c只3个API文件：Provider内部可选偏好由API04设置，精确官方deepseek-flash才映射thinking.disabled；不改公共契约或120s/修复/事实规则。原2个有效红断言→修后2绿（含完整5边界及流式），原Provider直接回归4绿，lint0；测具首次缺依赖/MockAgent递归及SSE字面转义失败均非产品红，已修。正在完整根check和有限独立复审。第78树C:/Users/KAIR/.codex/worktrees/api04-deepseek-latency/JDLENS-V2 / codex/api04-deepseek-latency / 起点0a1a735，root独占。准备源码修复，只对API04且精确官方Flash请求关闭思考，不扩大到其他功能/端点/模型，保留120s/一轮修复/事实证据防线。
+**真实PDF AI尚未在正常测试入口验收通过。** 原设置124块实测parse424ms后120431ms CLIENT_CANCELLED；收据real-pdf-timing-initial-120s.json保留。相同实际解析/API04/AiM2Service/原Schema及事实校验、只对官方deepseek-flash出站体加入thinking.disabled的Git外隔离实验：首次38.149s PARSE_AI_OUTPUT_INVALID；第二次parse433ms、AI37839ms、合计38272ms成功并buildReviewModel，无母版写入、任务元数据不变。两次原失败均不改绿。诊断clone漏导入ContractValidator，schemaValid=false/空issues不可用；不据该字段断言产品Schema失败，实际生产校验及客户端成功才是有效证据。正文/Key未落诊断文件，仅布尔/路径。官方API文档2026-10-24核thinking默认enabled，原Provider未设置；正常current.json未指向实验，当前实验PID51208须后续核身份。候选0729b7c只3个API文件：Provider内部可选偏好由API04设置，精确官方deepseek-flash才映射thinking.disabled；不改公共契约或120s/修复/事实规则。原2个有效红断言→修后2绿（含完整5边界及流式），原Provider直接回归4绿，lint0；测具首次缺依赖/MockAgent递归及SSE字面转义失败均非产品红，已修。正在完整根check和有限独立复审。第78树~/.codex/worktrees/api04-deepseek-latency/JDLENS-V2 / codex/api04-deepseek-latency / 起点0a1a735，root独占。准备源码修复，只对API04且精确官方Flash请求关闭思考，不扩大到其他功能/端点/模型，保留120s/一轮修复/事实证据防线。
 
 ## 正在处理：真实 PDF 碎字输入及超时（2026-10-24）
 
-用户实机反馈02版PDF在API04等待3–4分钟后TIMEOUT，并出现任务只读冲突。不用CU、不推送/发布继续有效。恢复main b570ebc clean及76树，仅原3历史dirty；前次约26秒仅1页7块虚构PDF完整链路，不代表个人文件性能。当前仅本机实际快照解析02版PDF：1页1518块、1514单字、1533字符、含坐标输入321935B，449ms；无正文日志/AI调用/业务写入。root独占新第77树 C:/Users/KAIR/.codex/worktrees/pdf-glyph-import/JDLENS-V2 / codex/pdf-glyph-import / 起点b570ebc，调查相邻glyph合并，保留原序/页码/证据/安全限制；另复现TIMEOUT保存及跨页冲突，不先假定其原因。旧已闭连接/Schema审查不重开。
+用户实机反馈02版PDF在API04等待3–4分钟后TIMEOUT，并出现任务只读冲突。不用CU、不推送/发布继续有效。恢复main b570ebc clean及76树，仅原3历史dirty；前次约26秒仅1页7块虚构PDF完整链路，不代表个人文件性能。当前仅本机实际快照解析02版PDF：1页1518块、1514单字、1533字符、含坐标输入321935B，449ms；无正文日志/AI调用/业务写入。root独占新第77树 ~/.codex/worktrees/pdf-glyph-import/JDLENS-V2 / codex/pdf-glyph-import / 起点b570ebc，调查相邻glyph合并，保留原序/页码/证据/安全限制；另复现TIMEOUT保存及跨页冲突，不先假定其原因。旧已闭连接/Schema审查不重开。
 
 候选3c37860（4文件、API与前端分开提交）已完成：仅按原序合并可信同基线水平glyph，保留原始10000非空项上限；实际02版输出124块，真实UI无坐标输入236567B→22812B，所有非空白字符及原序精确一致。旧页面迟到超时/完成2红已复现，卸载/真实冲突取消及迟到保护后20项导入组件回归绿；真实当前TIMEOUT仍可重试，其他窗口写入仍保护。独立首审I-01坐标包围不足已合成真实PDF复现，新增基线累积测试原红后修为原组基线锚定/矩形union并clone transform，3项parser绿。正在有限复核与精确最终候选完整门禁；首次门禁运行中存在源码返修，不能用其native0冒充精确最终来源验收。未读取个人正文日志或调用真实文件AI。
 
@@ -124,7 +124,7 @@ Edge真实file离线检查89图/92本地资源、全部锚点、1440/390px零溢
 
 主线add3bdb完整check native0；新本机快照及原TCP DNS适配已启动，12份桌面code逐字等于独立复审版本，原net-safety SHA13355f82…不变，新provider编译字节仅增加JSON一词。真实保存Key连接成功，JSON+streaming探针2940ms、能力/测试时间已保存；不把metadata声明long-context当成实测极限。合成PDF完整客户端链路仍失败（首次generic诊断保留synthetic-pdf-ai-import-result.json），故不提前宣称PDF AI可用。
 
-进一步只用相同虚构PDF、正式解析器/AiM2Service/Provider及原事实/Schema校验做对照：原API04提示只给ResumeStructureResult名称/内部URL，没有实际结构；加入冻结5份Schema的完整引用闭集后，1次模型生成通过原Schema及领域校验，7解析块，无母版写入。Git外synthetic-schema-experiment.json及合成结果仅供本机诊断，无用户简历或Key正文。第76树C:/Users/KAIR/.codex/worktrees/api04-schema-context/JDLENS-V2，codex/api04-schema-context，起点0e301ec，root独占实现。候选10d1bcb仅ai-prompts.ts及新增schema测试2文件，原2红/1绿→修后3绿；只读冻结Schema闭集加入API04可信system上下文，API06不变，不改契约、资产promptVersion或事实/证据校验。正执行完整根check及有限独立复核。root继续不用CU、不推送发布，完成本机链路后供用户验证个人PDF。
+进一步只用相同虚构PDF、正式解析器/AiM2Service/Provider及原事实/Schema校验做对照：原API04提示只给ResumeStructureResult名称/内部URL，没有实际结构；加入冻结5份Schema的完整引用闭集后，1次模型生成通过原Schema及领域校验，7解析块，无母版写入。Git外synthetic-schema-experiment.json及合成结果仅供本机诊断，无用户简历或Key正文。第76树~/.codex/worktrees/api04-schema-context/JDLENS-V2，codex/api04-schema-context，起点0e301ec，root独占实现。候选10d1bcb仅ai-prompts.ts及新增schema测试2文件，原2红/1绿→修后3绿；只读冻结Schema闭集加入API04可信system上下文，API06不变，不改契约、资产promptVersion或事实/证据校验。正执行完整根check及有限独立复核。root继续不用CU、不推送发布，完成本机链路后供用户验证个人PDF。
 
 10d1bcb现已有限接受并本地合入：完整根check native0，独立jdlens-api04-schema-review.md/SHAa2cfaa47…，0 C/I/M、4项通过。实际AiM2Service正控1次成功；把schema上下文中的ResumeStructureResult当作雇主（原文不含）虽Schema合法，仍在至多一次修复后PARSE_AI_OUTPUT_INVALID拒绝。主持已核全文报告及两源文件SHA；合后逐字等于候选、contracts仍a289。正在主线完整check及最后客户端合成PDF链路，不据对照实验提前记实际新快照成功。第75/76功能树均clean STOP，不重开旧复审。
 
@@ -132,7 +132,7 @@ Edge真实file离线检查89图/92本地资源、全部锚点、1440/390px零溢
 
 用户继续授权解决 DNS 并准备 PDF AI 导入，明确不用 CU、不推送或发布。系统默认/UDP仍返回CGNAT，但同一公共DNS223.5.5.5的TCP查询返回公网地址，正常官方域名TLS1.3校验通过。Git外仅精确api.deepseek.com的TCP DNS适配器已完成主持11项及独立15项有限检查；原生产URL/任一受限地址拒绝、选址固定和TLS均保留。独立报告OS-temp/jdlens-tcp-dns-review.md/SHA963c06fb…，12份桌面code仅gateway工厂构造注入不同，证据哈希已实核；新overlay已激活并保留原current备份，不改系统DNS、hosts、Clash、SDP服务或正式版。
 
-实际测试版已到达DeepSeek，后遇PROVIDER_CONTENT_POLICY；固定合成流式请求进一步取得官方400明确原因为JSON mode提示必须含json。原provider流式探针只有“return {ok:true}”而漏了JSON一词。第75隔离树C:/Users/KAIR/.codex/worktrees/deepseek-json-probe/JDLENS-V2，codex/deepseek-json-probe，起点e0f8ade，root独占实现；主线仅运营。候选96f15bb仅provider.ts加JSON一词及provider.test.ts真实HTTP回归，共2文件；原规则1红/3绿，修后4绿，正在完整根check及有限独立复核。冻结契约/用户资料不动。先保留首次400收据，不冒充连接或PDF AI导入完成；通过后准备新本机快照再验证真实Key。原用户PDF不自动外发。
+实际测试版已到达DeepSeek，后遇PROVIDER_CONTENT_POLICY；固定合成流式请求进一步取得官方400明确原因为JSON mode提示必须含json。原provider流式探针只有“return {ok:true}”而漏了JSON一词。第75隔离树~/.codex/worktrees/deepseek-json-probe/JDLENS-V2，codex/deepseek-json-probe，起点e0f8ade，root独占实现；主线仅运营。候选96f15bb仅provider.ts加JSON一词及provider.test.ts真实HTTP回归，共2文件；原规则1红/3绿，修后4绿，正在完整根check及有限独立复核。冻结契约/用户资料不动。先保留首次400收据，不冒充连接或PDF AI导入完成；通过后准备新本机快照再验证真实Key。原用户PDF不自动外发。
 
 源码修复现已有限接受并本地合入：候选完整pnpm run check native0，API174/Web714绿；独立报告jdlens-json-probe-review.md/SHA4e60ccc8…，0 C/I/M、4项通过，内存撤回JSON单词使唯一新用例PROVIDER_CONTENT_POLICY失败，候选文件未动。主持已全文核报告及两文件SHA、完整diff，合后两源码文件逐字等于96f15bb，contracts仍a289；正在执行主线完整check，再准备更新本机快照。功能树96f15bb clean STOP；未推送或发布，尚未声明真实连接/合成PDF AI成功。
 
@@ -164,7 +164,7 @@ Edge真实file离线检查89图/92本地资源、全部锚点、1440/390px零溢
 
 下段为本批执行经过，现已由上方完成状态覆盖：
 
-用户明确“修复啊”。main99f4056 clean；已核73树HEAD/status，仅原3历史dirty不变。用户指定的本机PDF只读对象图结果仅annotation:action，Link/URI协议为tel、mailto、https；合成普通HTTPS链接同样复现。个人文件/正文不入Git、不外发。计划见../plans/2026-10-22-pdf-passive-links.md。新增第74树C:/Users/KAIR/.codex/worktrees/pdf-passive-links/JDLENS-V2，codex/pdf-passive-links，起点99f4056，root独占实现；main仅运营。候选14246df仅解析器及新合成测试2文件；普通链接旧规则2红，定向12绿；新增完整5项含HTTP canary绿。主程序仅允许明确Link/URI且无Next、URI为字符串及白名单协议，原对象图遍历与其他安全检查保留。独立有限复审0 C/I/M，5/5及额外8负向native0；OS-temp报告pdf-passive-links-review-14246df4.md/SHA d5dfc615a70f2bb0b085fea0f5480b6fedaf4bfc47ef65317f466a1f22be8491，初ESM测具失败保留叙述，额外测具已被复审者删除，不能宣称其原脚本可重放。主持实际本机正式API03 multipart+Schema验证HTTP200、1页1517块、仅顺序校对warning，未调用AI或写业务库。功能树temp/pdf-passive-links有红绿/检查及不含正文real-api收据。首次lint规则问题已修，首次typecheck缺依赖build及测试可选类型已修，首次完整API172/173（新树未先build导致API13 dist缺失）原红保留，补齐build后标准根check正在运行；尚未集成接受或合并。保留脚本/启动/附件/自动动作防护；不改契约、版本或已发布alpha.2。本批未授权push/安装覆盖/正式发布，待具体交付后确认。
+用户明确“修复啊”。main99f4056 clean；已核73树HEAD/status，仅原3历史dirty不变。用户指定的本机PDF只读对象图结果仅annotation:action，Link/URI协议为tel、mailto、https；合成普通HTTPS链接同样复现。个人文件/正文不入Git、不外发。计划见../plans/2026-10-22-pdf-passive-links.md。新增第74树~/.codex/worktrees/pdf-passive-links/JDLENS-V2，codex/pdf-passive-links，起点99f4056，root独占实现；main仅运营。候选14246df仅解析器及新合成测试2文件；普通链接旧规则2红，定向12绿；新增完整5项含HTTP canary绿。主程序仅允许明确Link/URI且无Next、URI为字符串及白名单协议，原对象图遍历与其他安全检查保留。独立有限复审0 C/I/M，5/5及额外8负向native0；OS-temp报告pdf-passive-links-review-14246df4.md/SHA d5dfc615a70f2bb0b085fea0f5480b6fedaf4bfc47ef65317f466a1f22be8491，初ESM测具失败保留叙述，额外测具已被复审者删除，不能宣称其原脚本可重放。主持实际本机正式API03 multipart+Schema验证HTTP200、1页1517块、仅顺序校对warning，未调用AI或写业务库。功能树temp/pdf-passive-links有红绿/检查及不含正文real-api收据。首次lint规则问题已修，首次typecheck缺依赖build及测试可选类型已修，首次完整API172/173（新树未先build导致API13 dist缺失）原红保留，补齐build后标准根check正在运行；尚未集成接受或合并。保留脚本/启动/附件/自动动作防护；不改契约、版本或已发布alpha.2。本批未授权push/安装覆盖/正式发布，待具体交付后确认。
 
 ## 当前补充：个人母版已整理，窗口操作由用户停止（2026-10-22）
 
@@ -214,7 +214,7 @@ root/main独占发布运营写权，最后只同步发布文档并普通main-onl
 
 交付 ZIP：主仓 ignored `temp/desktop-extension-delivery/JDLens-扩展与入门.zip`，750745字节、37文件，SHA256 **a1e44f5c5f5bce615cb2ebfd5bfb28aa848149bd14636b09ddf73ed24877f5ae**；内含Chrome/Edge解压加载目录及指南。该ZIP不是桌面Setup，已发布alpha.1尚无此接收能力。主要合后原件在主仓 `temp/windows-desktop-host-review/extension-final/` 及 `temp/desktop-extension-runtime/`；作者原红/绿在功能树temp-extension-*日志和temp下，独立原件在OS temp，详复审记录。
 
-Git责任：root/main独占运营写权；第73功能树 `C:/Users/KAIR/.codex/worktrees/desktop-extension-onboarding/JDLENS-V2` / codex/desktop-extension-onboarding / b82708b clean STOP，不复用旧树。恢复快照extension-recovery-final-20261022.json核73树仍原3历史dirty；最终快照final-worktrees.json以实态为准。原pre-uat-qa、rs3-review、uat-a01-review内容不动。
+Git责任：root/main独占运营写权；第73功能树 `~/.codex/worktrees/desktop-extension-onboarding/JDLENS-V2` / codex/desktop-extension-onboarding / b82708b clean STOP，不复用旧树。恢复快照extension-recovery-final-20261022.json核73树仍原3历史dirty；最终快照final-worktrees.json以实态为准。原pre-uat-qa、rs3-review、uat-a01-review内容不动。
 
 **历史检查点，已由上方alpha.2准备覆盖：** 当时等待本批push/发包确认；现用户已授权main同步和本地准备，正式发布仍待确认。新源码本地完成不表示用户已自动获得新功能；当前实际安装版本本轮未重读，最新已发布版为alpha.1。视频按用户选择后补。
 
@@ -242,7 +242,7 @@ Git source-push.json核普通main-only/no-follow-tags push0、ls-remote0、远�
 
 恢复已全文读AGENTS/本页、核main及71树：main33e986f53dc8a6f910a4c10dd8de7e05a09bca70/clean，仍仅原3历史dirty，contracts a289不变；nav-flicker-recovery-20261021.json。已核github-preview-final-sync-20261021.json与PREVIEW-PUBLICATION-COMPLETION.json：上轮实际push/ls-remote0、0落后/0领先，已发布交付关闭，下文“最后Git收据需核”是当时写入历史，不重做。
 
-新第72树 `C:/Users/KAIR/.codex/worktrees/windows-navigation-flicker/JDLENS-V2` / codex/windows-navigation-flicker，起点33e986f，root独占；旧树不动。计划[导航闪烁修复](../plans/2026-10-21-navigation-flicker.md)。固定依赖安装native0、锁未改；nav-flicker-install.*。恢复main dc827374/clean、72树仍仅原3历史dirty、contracts a289，nav-resume-20261021.json。
+新第72树 `~/.codex/worktrees/windows-navigation-flicker/JDLENS-V2` / codex/windows-navigation-flicker，起点33e986f，root独占；旧树不动。计划[导航闪烁修复](../plans/2026-10-21-navigation-flicker.md)。固定依赖安装native0、锁未改；nav-flicker-install.*。恢复main dc827374/clean、72树仍仅原3历史dirty、contracts a289，nav-resume-20261021.json。
 
 真实Chromium旧生产构建复现：新增逐帧浏览器回归native1，正常动效在/app/resumes实测opacity0.82，减少动效正控1绿；共享sidebar/main/surface节点保留。初次测具固定300ms观测与settings链接定位错误已修正为完整导航加结束200ms逐帧采样、精确导航class，原初误红不当产品红。真实红原件在功能树apps/web/temp/navigation-flicker/red.log。修复仅移除RouteSurface整页淡入effect，保留preview几何标记，没有改后端、契约、版本、云源或安装包。
 
@@ -266,8 +266,8 @@ Git source-push.json核普通main-only/no-follow-tags push0、ls-remote0、远�
 - 唯一Setup `JDLens-2.0.0-alpha.0-x64-Setup.exe`，**128232085 bytes / SHA256 bb722fdb4f58009a23fb86d1a50195c1d4c9610844b17c67b7d0c5795016bf88**。ASAR681873 bytes/c39b31ecbf894632e3c5ac7df1096718a3e68011b18aec7f07da67fdf3b30e35。真实Setup/EXE均NotSigned，Ed25519不是Windows发布者签名。
 - 完整交付与NOT RUN见 [RELEASE-CANDIDATE.md](../desktop/RELEASE-CANDIDATE.md)；详细精确目录/原红见 [PRODUCTION-UPDATE-SOURCE.md](../desktop/PRODUCTION-UPDATE-SOURCE.md)。旧c031包因连接测试错配暂停，**永不上传其EXE或清单**。
 - 最终真实无缓存`pnpm run check` native0/628.100秒；五phase10/18/19/11/9、cache均0，Web711/API168/desktop50。默认fresh package native0/355.605秒、实际static smoke0、fresh-default/sourceClean=true；CLI prepare/sign/verify 0/0/0。根原件 `temp/windows-desktop-host-review/final-preview-chain-4a03c0cb-458020a2e1e74400b909d25ed2beea96/`，进程均已结束，不重启。
-- 4705普通文件/0links、6fuses、ASAR闭集/资源许可已核。完整已知合成Key UTF8/UTF16LE及有限完整私钥PEM标记扫描均0，不声称任意编码检测。封存 `C:/Users/KAIR/AppData/Local/Temp/JDLens-production-updates-4a03c0cb-vOurCO/`，逐hash副本，不声称密码学不可变。
-- 离线准备 `C:/Users/KAIR/.jdlens-release/prepared/alpha0-4a03c0cb-7f43aea713474fd6b8ec34b881548d1d/`。alpha.json728bytes/SHA256 **34a2cabbfd88008a767d96da9836f619b5c3de036c65387ae9c2d25dd0f4e517**，sequence1，有效2026-10-20T18:28:37.373Z至2026-11-03T18:28:37.373Z。坏签名UPDATE_SIGNATURE，同alpha.0 UPDATE_VERSION；未来更高alpha.N/sequence，不能假装同版升级。
+- 4705普通文件/0links、6fuses、ASAR闭集/资源许可已核。完整已知合成Key UTF8/UTF16LE及有限完整私钥PEM标记扫描均0，不声称任意编码检测。封存 `~/AppData/Local/Temp/JDLens-production-updates-4a03c0cb-vOurCO/`，逐hash副本，不声称密码学不可变。
+- 离线准备 `~/.jdlens-release/prepared/alpha0-4a03c0cb-7f43aea713474fd6b8ec34b881548d1d/`。alpha.json728bytes/SHA256 **34a2cabbfd88008a767d96da9836f619b5c3de036c65387ae9c2d25dd0f4e517**，sequence1，有效2026-10-20T18:28:37.373Z至2026-11-03T18:28:37.373Z。坏签名UPDATE_SIGNATURE，同alpha.0 UPDATE_VERSION；未来更高alpha.N/sequence，不能假装同版升级。
 
 ## 真实安装与Key请求（已闭）
 
@@ -277,12 +277,12 @@ Git source-push.json核普通main-only/no-follow-tags push0、ls-remote0、远�
 
 正常sky.launch_app实际显示工作台，原合成母版ID5b80684f-38f3-4c58-9f38-0f0143bfa3b7和原配置保留。root已完成必要小范围CU：原Key末4 b3e4，原synthetic-model/https://127.0.0.1:9/v1保留；只点一次连接测试，真实 **SECURITY_ENDPOINT_BLOCKED / requestId 4eea9c6f-a0cd-43af-af55-4a7a51b70fa3**，无旧VALIDATION_SCHEMA或SECRET_*。旧人工问题已告知用户无需操作；不冒充真实Provider成功。无截图索引曾报geometry unavailable，一次刷新带截图观察后恢复，未改产品硬化。startup/ui/compiled-settings-request原件在上述attempt，程序目前可保持打开，不据旧PID操作。
 
-owned程序leaf `C:/Users/KAIR/AppData/Local/Temp/JDLens-installed-a2a9786479f246db832e2b1042c06cfc/中文 安装/JDLens`；普通合成profile `C:/Users/KAIR/AppData/Roaming/JDLens`，isolationRevision3，**不是junction**。ignored installed-ui-context.json含完整假Key，禁止整份打印/提交；只能读取必要非秘密字段。currentSource=4a03/currentInstaller=新准备目录，programAclRestricted=false，原b264 SDDL备份仍在；不删除真实用户资料。
+owned程序leaf `~/AppData/Local/Temp/JDLens-installed-a2a9786479f246db832e2b1042c06cfc/中文 安装/JDLens`；普通合成profile `~/AppData/Roaming/JDLens`，isolationRevision3，**不是junction**。ignored installed-ui-context.json含完整假Key，禁止整份打印/提交；只能读取必要非秘密字段。currentSource=4a03/currentInstaller=新准备目录，programAclRestricted=false，原b264 SDDL备份仍在；不删除真实用户资料。
 
 ## 已关闭的有限独立复审
 
 - 连接修复37ec8e4（前c510a08），只5文件，真实前端/生成client/Fastify/API-01版本2.0.0-prompt.1；独立2绿→只撤单常量1红1绿→原字节恢复2绿，native0/1/0。主持全文核24绑定零异，报告61a2dd0f3f134ead741f3dcb0fef66674b29da168bac8de4f057afbb7a0b5f50，合main91e09d8。[有限集成复审](../desktop/CONNECTION-TEST-INTEGRATION-REVIEW.md)。原断言/时限/重试不变，仅必要workers2/min1和真实API Turbo输入；最终组合门禁另已过。
-- 文案102fa3c，10文件，独立0 Critical/Important、1 Minor（发布前精确下载链接需实核）；主持26绑定零异，报告7b75a591ed8bb910702819b0be7b2b01045e23a24eef29b01d7860a3499b6add，合main4ba2e07。Minor已由本轮全文件字节身份与校验和200/hash证据关闭，首轮中断/主持补齐边界保留；不在产品流里加临时发布流程。公开支持1972678321@qq.com来自维护者实际GitHub公开资料/MX，未发邮件，不承诺投递/回复时限。
+- 文案102fa3c，10文件，独立0 Critical/Important、1 Minor（发布前精确下载链接需实核）；主持26绑定零异，报告7b75a591ed8bb910702819b0be7b2b01045e23a24eef29b01d7860a3499b6add，合main4ba2e07。Minor已由本轮全文件字节身份与校验和200/hash证据关闭，首轮中断/主持补齐边界保留；不在产品流里加临时发布流程。当时的支持邮箱来自维护者公开资料，地址已脱敏，未发邮件，不承诺投递/回复时限。
 - 配置ea114e1只update-config，独立有限审0问题，主持20输入/4输出绑定零异，已合mainb082dd5；长期配置及旧测试源审查不重开。
 - 当前经济型复审agent connection_contract_review为显式gpt-6-luna/high、fork none，已STOP/写权交回root；生产配置agent的新跟进pending_init已中断撤销，不能复活旧任务。旧源码审查均关闭。不要另开昂贵全量复审。
 - 网络离线预检报告00f96fb8c0ec5ffba8e72023215729a8bafe0c55c04e71aed3c88fb2ed97b866，主持全文核19绑定零异。主持随后修ignored测具未绑定responseAllowed、Windows路径归一化、header后idle回调，补确切缓存/类型断言；**执行测具SHA256 cb942af2ca974eb8ab85fb25373d8c307c4c634d4a75347bf46190621db2a971**，node--check0，不改产品。收据public-preview-network-review/host-preflight-bindings.json及host-harness-adjustments.json。
@@ -298,7 +298,7 @@ owned程序leaf `C:/Users/KAIR/AppData/Local/Temp/JDLens-installed-a2a9786479f24
 - 频道真实验证已完成：原测具cb942…的channel模式native0/2.504秒，原件public-preview-network-review/channel-20261021-run1/。真实生产fetchEnvelope/长期根认证、728bytes/SHA34a2…逐字等于本机、坏签名UPDATE_SIGNATURE、实际alpha.0同版UPDATE_VERSION。主持另读回同字节并核最终List/HTTP频道403，最终云接受于2026-10-20T20:12:49.928Z；PUBLIC-PREVIEW-RELEASE-AUDIT.json绑定10份原件，auditor native0。低版0.0.0-0仅认证测具，不冒充实际升级。
 - 已额外真实核当前访问边界：HTTPS SHA256SUMS 200/101B/hash正确；匿名List、HTTP读该存在文件、前缀外随机不存在GET、新随机零字节PUT均403/AccessDenied；原件public-preview-network-review/access-20261021.json，脚本native0。不存在路径403不冒充已有私有对象拒读实证。桶private原件oss-production-bucket-acl-private-verified.txt；第一次同名链接/标签严格定位失败原件保留，第二次精确link只读成功，无ACL修改。
 
-浏览器session **jdlens-oss-readonly**，CLI D:/Development/GlobalPackages/npm/playwright-cli.ps1，工作目录C:/Users/KAIR/AppData/Local/Temp/JDLens-oss-readonly-d1dd9e6317764c3493f38663c9dee097，保留自建普通profile登录、不导出Cookie。当前本桶permission/policy只读，上传均已结束，无需继续CU或浏览器操作。CLI某些失败native0，必须核实际Error/DOM；旧几次遮挡/严格定位/空元数据观察失败未当云成功。
+浏览器session **jdlens-oss-readonly**，CLI D:/Development/GlobalPackages/npm/playwright-cli.ps1，工作目录~/AppData/Local/Temp/JDLens-oss-readonly-d1dd9e6317764c3493f38663c9dee097，保留自建普通profile登录、不导出Cookie。当前本桶permission/policy只读，上传均已结束，无需继续CU或浏览器操作。CLI某些失败native0，必须核实际Error/DOM；旧几次遮挡/严格定位/空元数据观察失败未当云成功。
 
 ## Git、工作树与秘密边界
 
@@ -308,7 +308,7 @@ owned程序leaf `C:/Users/KAIR/AppData/Local/Temp/JDLens-installed-a2a9786479f24
 - 本地annotated tag app-v2.0.0-alpha.0仍指向历史fe4bbfcbc21209dd9a15d9adaaf64ef8695be260，远端该tag查询为空；**不移动或删除恢复标签**。OSS为真实公开分发，本次不需要私有GitHub Release冒充公众下载，也不为标签重打包或改版本。
 - 功能树均clean STOP：windows-connection-contract/37ec8e4、windows-preview-publication/102fa3c、windows-update-production/ea114e1；旧桌面/updater/CLI/print等树不复用。唯一写权root/main运营文档；全部其他历史树按快照保留。
 - 原3历史dirty：pre-uat-qa/e6020c9两tracked（pre-uat-local-privacy.spec.ts、PRE-UAT-QA-1-Delivery-Report.md）；rs3-review detached341dac0的untracked rs3-review-pdf-parity.test.ts；uat-a01-review detached56da57f的两untracked uat-a01-host-probe.mts/uat-a01-jd-page-probe.mts。不reset/stash/clean/delete这些树。
-- 私钥只在Git外 **C:/Users/KAIR/.jdlens-release/production-20261020/**，keyId jdlens-production-20261020，公开PEM SHA25689e48ed752ba75cee2a2e12eb204dbe8eee4bb87153e0beea4a4fb346dc3dd23。私钥/DPAPI备份ACL仅当前用户和SYSTEM，内存恢复逐bytes已验；禁止读取/输出正文。DPAPI CurrentUser不是跨机灾备，离机备份恢复NOT RUN。
+- 私钥只在Git外 **~/.jdlens-release/production-20261020/**，keyId jdlens-production-20261020，公开PEM SHA25689e48ed752ba75cee2a2e12eb204dbe8eee4bb87153e0beea4a4fb346dc3dd23。私钥/DPAPI备份ACL仅当前用户和SYSTEM，内存恢复逐bytes已验；禁止读取/输出正文。DPAPI CurrentUser不是跨机灾备，离机备份恢复NOT RUN。
 - 从不提交.env、秘密、缓存、review目录、构建输出或视频；MP4从未入Git。业务仍Dexie/IndexedDB、API无状态，不增SQLite第二真值，不读旧JDLENS实现。
 
 ## 保留的NOT RUN与已闭历史

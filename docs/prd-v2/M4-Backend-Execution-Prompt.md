@@ -1,6 +1,6 @@
 # JDLens V2 Backend M4 执行提示词（GPT 5.6 Terra）
 
-> 工作树：`C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4`
+> 工作树：`$HOME\Desktop\JDLENS-V2-backend-m4`
 > 分支：`codex/backend-m4`
 > 起点：`b98ca26697c56f2a88be6829d77c4d9d68153264`
 > 里程碑：Backend M4 — API-09 至 API-12、无会话文字面试、固定评测
@@ -11,9 +11,9 @@
 
 ### 1. 唯一工作位置与 Git 边界
 
-- 只允许在 `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4` 工作。
+- 只允许在 `$HOME\Desktop\JDLENS-V2-backend-m4` 工作。
 - 当前分支必须是 `codex/backend-m4`，起点必须是 `b98ca26697c56f2a88be6829d77c4d9d68153264`。开始前核对 `git branch --show-current`、`git rev-parse HEAD`、`git status --short`。
-- 不得进入或修改主工作树 `C:\Users\KAIR\Desktop\JDLENS-V2`、Kimi 工作树 `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` 或已完成的 M3 工作树。
+- 不得进入或修改主工作树 `$HOME\Desktop\JDLENS-V2`、Kimi 工作树 `$HOME\Desktop\JDLENS-V2-frontend-m1` 或已完成的 M3 工作树。
 - 不得切换分支、push、merge、rebase、reset、clean、stash，或删除/移动其他工作树与分支。
 - 使用 Conventional Commits；把路由/领域实现、Prompt、评测、测试和交付文档拆成可审查的原子提交。
 - 你不是仓库中唯一工作的模型。保留 M0–M3 的实现和事实安全防线，不回退、绕过或复制出第二套基础设施。

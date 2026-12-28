@@ -2,7 +2,7 @@
 
 日期：2026-10-11。裁决人：永久主持/集成负责人 `/root`。状态：**APPROVED，仅以下测试装置适配；不是功能候选PASS**。现有用户批准的CCR-13与本地独立复审授权足以执行，无须产品负责人再次批准。
 
-唯一允许修改文件：`apps/web/app/__tests__/resumes-library.test.tsx`，由Task6作者在其独占 `codex/resume-assembly-ui` / `C:/Users/KAIR/.codex/worktrees/resume-assembly-ui/JDLENS-V2` 执行。root不共写作者树。原工作副本SHA256：`e82c4d5d2fbfd62ec8b1fa27105b9d2078a4c7ec4bb62428267872f708ff63b2`。
+唯一允许修改文件：`apps/web/app/__tests__/resumes-library.test.tsx`，由Task6作者在其独占 `codex/resume-assembly-ui` / `~/.codex/worktrees/resume-assembly-ui/JDLENS-V2` 执行。root不共写作者树。原工作副本SHA256：`e82c4d5d2fbfd62ec8b1fa27105b9d2078a4c7ec4bb62428267872f708ff63b2`。
 
 ## 已核实的具体失败
 

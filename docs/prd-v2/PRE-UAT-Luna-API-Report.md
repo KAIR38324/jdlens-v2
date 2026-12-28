@@ -1,7 +1,7 @@
 # Pre-UAT Luna API / Data QA Report
 
 Date: 2026-10-08
-Worktree: `C:\Users\KAIR\.codex\worktrees\pre-uat-luna-api\JDLENS-V2`
+Worktree: `$HOME\.codex\worktrees\pre-uat-luna-api\JDLENS-V2`
 Branch: `codex/pre-uat-luna-api`
 Baseline HEAD: `a81a53a1d5f2e696219a52cd0fa80992d909e1bf`
 

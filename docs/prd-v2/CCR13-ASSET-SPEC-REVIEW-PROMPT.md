@@ -1,6 +1,6 @@
 # CCR-13 / Task5：编辑与预览资产规格复核
 
-状态 ASSIGNED / RUNNING（2026-10-11）。fresh /root/ccr13_asset_spec_review 独占 C:/Users/KAIR/.codex/worktrees/ccr13-asset-spec/JDLENS-V2 / codex/review-ccr13-asset-spec；root已组合clean HEAD6e876fb6fb6cacb23e3b9eea0de9e7903e09f382，生产对最终作者e975a2cc8c6994b42433540ce6aac628ab7b2b43零diff，冻结offline依赖已实际安装0。root明确授权最终只提交本审查报告并clean STOP，不自行merge同步状态。其他人在各自树工作，不回滚他们编辑。独立于作者，仅自有CCR13-ASSET-SPEC-REVIEW.md及ignored有限测试可写，生产/旧断言/契约/锁/main/主持记录只读；不修生产、自裁PASS、合main/push或启动服务/browser。组合/报告提交仅root指定。
+状态 ASSIGNED / RUNNING（2026-10-11）。fresh /root/ccr13_asset_spec_review 独占 ~/.codex/worktrees/ccr13-asset-spec/JDLENS-V2 / codex/review-ccr13-asset-spec；root已组合clean HEAD6e876fb6fb6cacb23e3b9eea0de9e7903e09f382，生产对最终作者e975a2cc8c6994b42433540ce6aac628ab7b2b43零diff，冻结offline依赖已实际安装0。root明确授权最终只提交本审查报告并clean STOP，不自行merge同步状态。其他人在各自树工作，不回滚他们编辑。独立于作者，仅自有CCR13-ASSET-SPEC-REVIEW.md及ignored有限测试可写，生产/旧断言/契约/锁/main/主持记录只读；不修生产、自裁PASS、合main/push或启动服务/browser。组合/报告提交仅root指定。
 
 读AGENTS/主持规则和状态、批准产品/CCR、完整Task5任务及Task1–4最终结论/作者报告；按安装Next16文档和实际collection/gateway验证，不重复前置深审。
 

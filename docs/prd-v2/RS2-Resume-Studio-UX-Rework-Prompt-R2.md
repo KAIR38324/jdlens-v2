@@ -1,11 +1,11 @@
 # RS2 用户视觉验收 R2：左侧栏目拖拽反馈（发送给原 GPT 5.6 Terra 会话）
 
-你仍是 RS2 的临时前端功能负责人 Terra。RS2 R1 的工程定向复审已通过，见 `C:\Users\KAIR\Desktop\JDLENS-V2\docs\prd-v2\RS2-Resume-Studio-Integration-Review-R2.md`，但用户在真实页面明确否决了**左侧结构栏拖拽栏目排序缺少确认动效**的体验。此前的 `PASS / REVIEWED` 只代表已登记工程缺陷关闭，**不是用户视觉验收通过，也不授权合并**。本轮只关闭这一处 D1 已批准交互与生产实现之间的缺口，不重做 RS2 或启动 RS3。
+你仍是 RS2 的临时前端功能负责人 Terra。RS2 R1 的工程定向复审已通过，见 `$HOME\Desktop\JDLENS-V2\docs\prd-v2\RS2-Resume-Studio-Integration-Review-R2.md`，但用户在真实页面明确否决了**左侧结构栏拖拽栏目排序缺少确认动效**的体验。此前的 `PASS / REVIEWED` 只代表已登记工程缺陷关闭，**不是用户视觉验收通过，也不授权合并**。本轮只关闭这一处 D1 已批准交互与生产实现之间的缺口，不重做 RS2 或启动 RS3。
 
 ## 1. 唯一工作地点与起点
 
-- 仅在 `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs2`、`codex/resume-studio-rs2` 工作。预期起点 HEAD：`179231ca32737d0cda09a4a24b557c3abdff62b2`，`git status --short` 无输出。开工先核对并报告路径、分支、HEAD、状态；不符就停下，不自行 reset、clean、stash、切换分支或拉取 main。
-- V2 主仓 `C:\Users\KAIR\Desktop\JDLENS-V2` 与复审树 `C:\Users\KAIR\Desktop\JDLENS-V2-review-rs2` 只读；不得读取旧 `JDLENS`。主仓的本提示词和主持人文档不在你的功能分支中修改。
+- 仅在 `$HOME\Desktop\JDLENS-V2-resume-studio-rs2`、`codex/resume-studio-rs2` 工作。预期起点 HEAD：`179231ca32737d0cda09a4a24b557c3abdff62b2`，`git status --short` 无输出。开工先核对并报告路径、分支、HEAD、状态；不符就停下，不自行 reset、clean、stash、切换分支或拉取 main。
+- V2 主仓 `$HOME\Desktop\JDLENS-V2` 与复审树 `$HOME\Desktop\JDLENS-V2-review-rs2` 只读；不得读取旧 `JDLENS`。主仓的本提示词和主持人文档不在你的功能分支中修改。
 - 必读：本工作树 `AGENTS.md`；主仓的 `docs/design/resume-studio/EDITOR-UX-SPEC.md` §2、§7 与 `docs/design/resume-studio/evidence/editor/e05-dragging.png`、`e06`；主仓的 `RS2-Resume-Studio-Editor-Implementation-Prompt.md`、`RS2-Resume-Studio-Integration-Review-R2.md`；本工作树 `OutlinePanel.tsx`、`EditorWorkbench.tsx`、`EditorClient.tsx`、`apps/web/app/globals.css` 及相关浏览器测试。权威顺序仍是 PRD > 批准决策 > 冻结契约 > TRD > 已验证实现；D1 是本次已批准的交互结果参考。
 
 ## 2. 用户可见结果：按动作逐帧验收

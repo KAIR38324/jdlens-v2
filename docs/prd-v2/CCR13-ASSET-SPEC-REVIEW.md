@@ -6,7 +6,7 @@
 
 ## 精确身份、依据与边界
 
-- 唯一树：`C:/Users/KAIR/.codex/worktrees/ccr13-asset-spec/JDLENS-V2`，独占分支 `codex/review-ccr13-asset-spec`。
+- 唯一树：`~/.codex/worktrees/ccr13-asset-spec/JDLENS-V2`，独占分支 `codex/review-ccr13-asset-spec`。
 - 审查基线：`e47fcb7b34fd4f0c60080e296edbfe346c37702f`。
 - 作者最终候选：`e975a2cc8c6994b42433540ce6aac628ab7b2b43`；作者生产/自有测试最终提交 `f41661729fda0d927200dd8b34c79707b088a355`。
 - 本树审查、独立探针及八项门禁实际受测 HEAD：`6e876fb6fb6cacb23e3b9eea0de9e7903e09f382`。前后 HEAD 相等；apps/packages/scripts/锁及根配置对作者最终候选零 diff。报告随后另提交，不把报告提交 HEAD 写成此前受测 HEAD。

@@ -27,8 +27,8 @@
 ## 3. 所有权与交付门槛
 
 - 集成负责人 `/root`：主仓 `main`，维护计划/状态，独立复审、集成及主线回归。
-- 生产作者 `/root/ux_polish_author`：`codex/ux-polish`，`C:/Users/KAIR/.codex/worktrees/ux-polish/JDLENS-V2`；Web UI 与必要 UI tokens、自有测试和交付报告。
-- 独立观察/测试作者 `/root/ux_behavior_audit`：`codex/ux-stability-tests`，`C:/Users/KAIR/.codex/worktrees/ux-stability-tests/JDLENS-V2`；新增自有浏览器测试/探针和审计报告，生产只读。测试作者不得实施或自行裁决生产修复。
+- 生产作者 `/root/ux_polish_author`：`codex/ux-polish`，`~/.codex/worktrees/ux-polish/JDLENS-V2`；Web UI 与必要 UI tokens、自有测试和交付报告。
+- 独立观察/测试作者 `/root/ux_behavior_audit`：`codex/ux-stability-tests`，`~/.codex/worktrees/ux-stability-tests/JDLENS-V2`；新增自有浏览器测试/探针和审计报告，生产只读。测试作者不得实施或自行裁决生产修复。
 - 固定浏览器 3100/4010 由集成负责人串行分配；初始时段归独立观察作者。其他作者先做非浏览器工作。
 
 完成须有：基线的真实问题证据、对应生产变更、独立候选审查与专项浏览器回归、受影响包检查、冻结契约检查、强制无缓存全仓 `pnpm run check`、合并后完整 Chromium 回归及桌面/平板/手机与减少动效实证。继续保留既有 T21a 预期失败的准确口径，不削弱或新增跳过。

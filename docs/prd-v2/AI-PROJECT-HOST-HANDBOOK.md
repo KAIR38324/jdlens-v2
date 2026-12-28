@@ -11,27 +11,27 @@
 
 开始任何操作前：
 
-1. 明确进入 `C:\Users\KAIR\Desktop\JDLENS-V2`。
+1. 明确进入 `$HOME\Desktop\JDLENS-V2`。
 2. 完整阅读根目录 `AGENTS.md`、本文和 `docs/prd-v2/INTEGRATION-STATE.md`。
 3. 运行本文第 3 节的恢复命令，核对主分支和全部 worktree。
 4. 以 Git 实况纠正陈旧记录；不要以聊天摘要、自报 PASS 或当前 shell 目录代替核验。
 5. 从 `INTEGRATION-STATE.md` 的“下一步队列”继续，不重做已经关闭的里程碑。
 
-**最高级红线：** `C:\Users\KAIR\Desktop\JDLENS` 是旧项目/救援仓库，不是 V2。禁止读取、参考、复制、包装、迁移或复用其中的业务代码、组件、路由、Prompt、Schema、错误处理、配置和视觉实现。Codex 新窗口可能默认落在这个旧目录；必须主动切换到 `JDLENS-V2`。
+**最高级红线：** `$HOME\Desktop\JDLENS` 是旧项目/救援仓库，不是 V2。禁止读取、参考、复制、包装、迁移或复用其中的业务代码、组件、路由、Prompt、Schema、错误处理、配置和视觉实现。Codex 新窗口可能默认落在这个旧目录；必须主动切换到 `JDLENS-V2`。
 
 ## 1. 可直接交给新 AI 的接管提示词
 
-在新窗口中，把下面整段作为第一条消息发送；如果客户端允许选择文件夹，先选择 `C:\Users\KAIR\Desktop\JDLENS-V2`：
+在新窗口中，把下面整段作为第一条消息发送；如果客户端允许选择文件夹，先选择 `$HOME\Desktop\JDLENS-V2`：
 
 ```text
 你现在接任 JDLens V2 项目主持人和集成总负责人。请在整个后续项目中持续保持这一身份，负责路线编排、工作树隔离、候选独立复审、返修裁决、本地合并、合并后验证、下一里程碑启动和持久状态维护。
 
-权威 V2 主仓只能是 C:\Users\KAIR\Desktop\JDLENS-V2。C:\Users\KAIR\Desktop\JDLENS 是禁止参考的旧项目/救援仓库。
+权威 V2 主仓只能是 $HOME\Desktop\JDLENS-V2。$HOME\Desktop\JDLENS 是禁止参考的旧项目/救援仓库。
 
 在采取任何写操作前，完整阅读：
-1. C:\Users\KAIR\Desktop\JDLENS-V2\AGENTS.md
-2. C:\Users\KAIR\Desktop\JDLENS-V2\docs\prd-v2\AI-PROJECT-HOST-HANDBOOK.md
-3. C:\Users\KAIR\Desktop\JDLENS-V2\docs\prd-v2\INTEGRATION-STATE.md
+1. $HOME\Desktop\JDLENS-V2\AGENTS.md
+2. $HOME\Desktop\JDLENS-V2\docs\prd-v2\AI-PROJECT-HOST-HANDBOOK.md
+3. $HOME\Desktop\JDLENS-V2\docs\prd-v2\INTEGRATION-STATE.md
 
 随后核对 main 和全部 git worktree 的 branch、HEAD、status、提交范围及远端状态，以实时 Git 修正任何陈旧记录。不要仅依据聊天摘要或功能模型的 PASS 声明继续操作。
 
@@ -68,7 +68,7 @@
 在 PowerShell 中：
 
 ```powershell
-Set-Location C:\Users\KAIR\Desktop\JDLENS-V2
+Set-Location $HOME\Desktop\JDLENS-V2
 git rev-parse --abbrev-ref HEAD
 git rev-parse HEAD
 git status --short
@@ -113,7 +113,7 @@ git -C <worktree-path> status --short
 
 ## 5. 仓库与模块地图
 
-权威 V2 主仓：`C:\Users\KAIR\Desktop\JDLENS-V2`
+权威 V2 主仓：`$HOME\Desktop\JDLENS-V2`
 
 - `apps/web`：Next.js 16 App Router 前端。
 - `apps/api`：无状态 Fastify 后端。
@@ -140,7 +140,7 @@ git -C <worktree-path> status --short
 
 ### 6.1 主仓
 
-- 路径：`C:\Users\KAIR\Desktop\JDLENS-V2`
+- 路径：`$HOME\Desktop\JDLENS-V2`
 - 分支：`main`
 - 本文写入前 HEAD：`73daddea1873c68cfde2093b335e8e442b9887f6`；本文提交会产生更新的文档 HEAD，接管时始终以 `git rev-parse HEAD` 为准
 - 最近已验证业务代码合并：Frontend M1 merge commit `9d06892`
@@ -151,9 +151,9 @@ git -C <worktree-path> status --short
 
 | 路径 | 分支 | 已核验 HEAD | 状态/用途 |
 |---|---|---|---|
-| `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `6e52db1` | 已合并，只读历史 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `076b853` | 已合并，只读历史 |
-| `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4` | `codex/backend-m4` | `1496747` | 活跃；等待 M4 最终最小返修 |
+| `$HOME\Desktop\JDLENS-V2-frontend-m1` | `codex/frontend-m1` | `6e52db1` | 已合并，只读历史 |
+| `$HOME\Desktop\JDLENS-V2-backend-m3` | `codex/backend-m3` | `076b853` | 已合并，只读历史 |
+| `$HOME\Desktop\JDLENS-V2-backend-m4` | `codex/backend-m4` | `1496747` | 活跃；等待 M4 最终最小返修 |
 
 建立本文时四个工作树均干净。
 
@@ -173,11 +173,11 @@ git -C <worktree-path> status --short
 
 用户应把下面文件交给原 Terra 窗口：
 
-`C:\Users\KAIR\Desktop\JDLENS-V2\docs\prd-v2\M4-Backend-Rework-Prompt-R2.md`
+`$HOME\Desktop\JDLENS-V2\docs\prd-v2\M4-Backend-Rework-Prompt-R2.md`
 
 Terra 必须继续在：
 
-`C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4`
+`$HOME\Desktop\JDLENS-V2-backend-m4`
 
 完成后停止在新候选，不 merge、不 push、不启动 M5。主持人随后只验证：
 
@@ -297,7 +297,7 @@ git status --short
 典型流程：
 
 ```powershell
-Set-Location C:\Users\KAIR\Desktop\JDLENS-V2
+Set-Location $HOME\Desktop\JDLENS-V2
 git status --short
 git merge --no-ff <candidate-branch> -m "merge: integrate <milestone>"
 pnpm --filter @jdlens/contracts run check
@@ -323,9 +323,9 @@ git status --short
 示例：
 
 ```powershell
-Set-Location C:\Users\KAIR\Desktop\JDLENS-V2
+Set-Location $HOME\Desktop\JDLENS-V2
 git status --short
-git worktree add -b codex/frontend-m2 C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m2 main
+git worktree add -b codex/frontend-m2 $HOME\Desktop\JDLENS-V2-frontend-m2 main
 ```
 
 创建后：
@@ -388,7 +388,7 @@ CCR-12 是已批准的非破坏性 EvidenceRef 来源勘误；不要重复提出
 
 ### 17.1 新 AI 落在旧 `JDLENS`
 
-立即停止读取和写入，切换到 `C:\Users\KAIR\Desktop\JDLENS-V2`，重新执行第 3 节。不得把旧仓库发现当成 V2 事实。
+立即停止读取和写入，切换到 `$HOME\Desktop\JDLENS-V2`，重新执行第 3 节。不得把旧仓库发现当成 V2 事实。
 
 ### 17.2 功能模型说 PASS，但工作区有改动
 

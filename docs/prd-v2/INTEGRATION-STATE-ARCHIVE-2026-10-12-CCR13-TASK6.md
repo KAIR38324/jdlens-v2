@@ -4,8 +4,8 @@
 
 ## 0. 权威、授权与恢复
 
-- PRD > 获批决策 > 冻结共享契约 > TRD > 已验证实现 > 本文 > 聊天摘要。实施先完整AGENTS/原PRD/相关TRD/M0；集成另完整主持手册/本文。禁止读旧C:/Users/KAIR/Desktop/JDLENS实现。
-- 主持角色跨压缩/模型替换/长暂停持续。恢复必须进入C:/Users/KAIR/Desktop/JDLENS-V2，完整AGENTS/本文，核main HEAD/status、worktree-list/branch-vv/remote及每树branch/HEAD/status；对账后从最后验证点继续，不重启已关闭审查。未提交是IN PROGRESS，报告只是候选。
+- PRD > 获批决策 > 冻结共享契约 > TRD > 已验证实现 > 本文 > 聊天摘要。实施先完整AGENTS/原PRD/相关TRD/M0；集成另完整主持手册/本文。禁止读旧~/Desktop/JDLENS实现。
+- 主持角色跨压缩/模型替换/长暂停持续。恢复必须进入~/Desktop/JDLENS-V2，完整AGENTS/本文，核main HEAD/status、worktree-list/branch-vv/remote及每树branch/HEAD/status；对账后从最后验证点继续，不重启已关闭审查。未提交是IN PROGRESS，报告只是候选。
 - 用户已批准CCR-13（10-10“批准，按这个方案开发”）并再次要求未停止即继续（10-11）；无须重新问一般开发许可。允许每人独占分支/树的子agent、Conventional本地提交、经独立复审后的本地合并。测试作者不得实施或裁决自己的生产修复。只有root更新main主持记录、裁决PASS/REVIEWED和合并；各feature owner只写分配树/写域，不回滚别人。
 - 2026-10-12用户明确追加“结束后推送github，并为这个项目制作一个发布演示介绍视频，中文”。本次预设功能和完整回归结束后，已授权推送经独立复审的main并核远端一致，无须再次询问；当前不提前推送未完成批次。本次另须制作真实可播放的中文介绍视频文件（不能只交脚本或点击式网页），使用合成演示数据并只展示实已完成能力。该授权不自动包含部署、GitHub Release、视频平台上传、付费Provider/真实Key或个人数据。前批远端main最后确认cc16b70a57d9312e58515e32733cfe9c4a3642f5，origin私有https://github.com/KAIR38324/jdlens-v2.git；完成时现场再核。
 - 当前持续goal已ACTIVE，目标“持续开发，在预设好的功能开发完成前不要中断开发”，无token预算；不另建goal/用户线程/automation，不自行暂停或缩小至Task6。原全QA/homegoal已完成，不重启；CCR-13全功能仅Task9实际最终门槛达到才报告完成，另交付已授权GitHub同步和中文视频。
@@ -14,9 +14,9 @@
 
 ## 1. 当前main与工作树
 
-主仓C:/Users/KAIR/Desktop/JDLENS-V2/main。Task5 reviewed no-ff merge eeb68cc8dded50d8fbdbf548b32eb940bf6699af；实际受测main3d7380fea82e65a0df5c48d8b940919557b027d8。其后仅docs2ad2bfbc7fd6fcf644f64e404ccddf90b3f3e182跑实际主线browser，生产与候选ba4b08d零diff、clean。本验收报告/快照另commit，当前精确HEAD以Git为准，不能把文档parent当source漂移。
+主仓~/Desktop/JDLENS-V2/main。Task5 reviewed no-ff merge eeb68cc8dded50d8fbdbf548b32eb940bf6699af；实际受测main3d7380fea82e65a0df5c48d8b940919557b027d8。其后仅docs2ad2bfbc7fd6fcf644f64e404ccddf90b3f3e182跑实际主线browser，生产与候选ba4b08d零diff、clean。本验收报告/快照另commit，当前精确HEAD以Git为准，不能把文档parent当source漂移。
 
-隐藏树统一C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2，各分支codex/前缀；当前43树。最新恢复2026-10-11T15:37:24Z完整核main 1278951d3abd476362e118086b82ecfaab6fa83f clean、worktree-list/branch-vv/remote及全部43树branch/HEAD/status。仅三历史dirty原样保持，其余树clean；作者已固定候选STOP。随后root显式组合最终交付到自身和SPEC树，源码均对作者零diff。main自Task5接受38e9c6c之后均仅docs，生产仍为已验收ba4b08d。
+隐藏树统一~/.codex/worktrees/<name>/JDLENS-V2，各分支codex/前缀；当前43树。最新恢复2026-10-11T15:37:24Z完整核main 1278951d3abd476362e118086b82ecfaab6fa83f clean、worktree-list/branch-vv/remote及全部43树branch/HEAD/status。仅三历史dirty原样保持，其余树clean；作者已固定候选STOP。随后root显式组合最终交付到自身和SPEC树，源码均对作者零diff。main自Task5接受38e9c6c之后均仅docs，生产仍为已验收ba4b08d。
 
 | 树 | 分支后缀 / HEAD | owner状态 |
 | --- | --- | --- |

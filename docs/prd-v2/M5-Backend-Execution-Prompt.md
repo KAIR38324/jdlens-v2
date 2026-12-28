@@ -1,6 +1,6 @@
 # JDLens V2 Backend M5 执行提示词（GPT 5.6 Terra）
 
-> 工作树：`C:\Users\KAIR\Desktop\JDLENS-V2-backend-m5`
+> 工作树：`$HOME\Desktop\JDLENS-V2-backend-m5`
 > 分支：`codex/backend-m5`
 > 起点：`df59ac200a065b6fb540a535baa7d52f222dfeca`
 > 里程碑：Backend M5 — 发布级后端加固、资源治理、可观测性与容器交付
@@ -11,7 +11,7 @@
 
 ### 1. 唯一工作位置与 Git 边界
 
-- 只允许在 `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m5` 工作。
+- 只允许在 `$HOME\Desktop\JDLENS-V2-backend-m5` 工作。
 - 当前分支必须是 `codex/backend-m5`，起点必须是 `df59ac200a065b6fb540a535baa7d52f222dfeca`。开始前核对：
 
 ```powershell
@@ -20,7 +20,7 @@ git rev-parse HEAD
 git status --short
 ```
 
-- 不得进入或修改主工作树 `C:\Users\KAIR\Desktop\JDLENS-V2`、Kimi 工作树 `C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m2`，或 Backend M3/M4、Frontend M1 历史工作树。
+- 不得进入或修改主工作树 `$HOME\Desktop\JDLENS-V2`、Kimi 工作树 `$HOME\Desktop\JDLENS-V2-frontend-m2`，或 Backend M3/M4、Frontend M1 历史工作树。
 - 不得切换分支、merge、rebase、push、reset、clean、stash，或删除/移动其他工作树与分支。
 - 使用 Conventional Commits。把运行时加固、部署文件、测试/基准和交付文档拆成可审查的原子提交。
 - 保留 M1–M4 的 API、Prompt、EvidenceRef、事实安全、SSE 和取消防线；不得为便于测试增加生产 safety-disable 开关或第二套基础设施。
@@ -44,7 +44,7 @@ git status --short
 
 `PRD > 已批准决策日志 > 冻结契约 2.0.0 > 后端 TRD > 已验证实现 > INTEGRATION-STATE > 本提示词`
 
-JDLens V2 是绿色项目。严禁读取、参考、复制、包装、迁移或复用旧仓库 `C:\Users\KAIR\Desktop\JDLENS` 的代码、Prompt、Schema、配置、路由、错误处理、测试或视觉实现。
+JDLens V2 是绿色项目。严禁读取、参考、复制、包装、迁移或复用旧仓库 `$HOME\Desktop\JDLENS` 的代码、Prompt、Schema、配置、路由、错误处理、测试或视觉实现。
 
 ### 3. 本轮目标与完成边界
 

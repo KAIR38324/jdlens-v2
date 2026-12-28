@@ -4,7 +4,7 @@
 
 ## 精确树、提交与受测版本
 
-- 唯一树：`C:/Users/KAIR/.codex/worktrees/resume-assembly-api/JDLENS-V2`；分支：`codex/resume-assembly-api`。
+- 唯一树：`~/.codex/worktrees/resume-assembly-api/JDLENS-V2`；分支：`codex/resume-assembly-api`。
 - 源码起点：`269075de15a5a646143dcdbcd57bf17be498d233`。
 - 类型依赖接线：`bec2a33b44470ea3947b400af12996faa474c56a`，`build(api): link frozen generated contract client types`。
 - 容器接线：`cf77a6167aa7f92810d4083ec8ea2b7aa8a6c204`，`build(api): include frozen contract types in container stage`。

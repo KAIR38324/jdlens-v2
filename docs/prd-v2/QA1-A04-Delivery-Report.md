@@ -2,7 +2,7 @@
 
 - 日期：2026-10-08（Asia/Shanghai）。
 - 所有者：独立前端修复作者；原 Luna T19 测试作者未参与生产修复裁决。
-- 工作树：`C:\Users\KAIR\.codex\worktrees\qa1-a04-application-history\JDLENS-V2`。
+- 工作树：`$HOME\.codex\worktrees\qa1-a04-application-history\JDLENS-V2`。
 - 分支：`codex/qa1-a04-application-history`。
 - 基线：`1ad36592503ce3098ad24c8a9c8635f50e527dd5`。
 - 状态：修复候选，等待主持人独立复审、合并与真实 main 直接回归。

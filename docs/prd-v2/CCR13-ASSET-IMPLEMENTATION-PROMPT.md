@@ -2,7 +2,7 @@
 
 状态：ASSIGNED / 实施已授权（2026-10-11）。Task1–4已独立验收且实际main契约/零cache全仓/关键回归通过；本阶段作者按下列独占分配执行，不等待再次批准。
 
-- 唯一工作树：C:/Users/KAIR/.codex/worktrees/resume-assembly-asset/JDLENS-V2。
+- 唯一工作树：~/.codex/worktrees/resume-assembly-asset/JDLENS-V2。
 - 独占分支：codex/resume-assembly-asset；精确已验收main起点：b1a3e4cd6eb645dbef29dad742d292fc49f15211。
 - owner：fresh /root/resume_assembly_asset_author；root只做集成/独立裁决，不共写生产树。
 - managed创建82194766已completed/attached；本树frozen offline安装session74357实际exit0/30.8s，开始前clean、冻结锁不变。安装证据temp/ccr13-asset-author/install.log/.exit。

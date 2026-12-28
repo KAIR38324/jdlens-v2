@@ -1,7 +1,7 @@
 # JDLens V2 M3 后端交付报告
 
 - 状态：PASS（Backend M3 R4 安全返修）
-- 工作树：C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3
+- 工作树：$HOME\Desktop\JDLENS-V2-backend-m3
 - 分支：codex/backend-m3
 - 初始交付起点：a830b0c5621674568aff0296fe52ff1df874ed8b
 - 集成一审返修起点：eb8536678c402c05760074078ed53e8a12df3ff2

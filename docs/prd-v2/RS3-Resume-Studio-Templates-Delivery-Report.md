@@ -4,7 +4,7 @@
 
 **RS3 CANDIDATE / WAITING FOR INDEPENDENT REVIEW.** This is feature-owner delivery evidence, not an integration PASS, merge approval, or release decision.
 
-- Worktree: `C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs3`
+- Worktree: `$HOME\Desktop\JDLENS-V2-resume-studio-rs3`
 - Branch: `codex/resume-studio-rs3`
 - Exact start: `0a022e75ebe19c4781f789f8fc8570ef9fda8839`
 - Verified implementation commit: `efe3dd2ea521c24402ca69b217b0afe048813f40`

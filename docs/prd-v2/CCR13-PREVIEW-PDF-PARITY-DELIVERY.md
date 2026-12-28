@@ -4,7 +4,7 @@
 
 ## 身份与边界
 
-- 独占树：`C:/Users/KAIR/.codex/worktrees/preview-pdf-parity/JDLENS-V2`；分支 `codex/preview-pdf-parity`；精确 clean 起点 `ac4fedb2f56a590207ebd81b514078e25b2bd569`。
+- 独占树：`~/.codex/worktrees/preview-pdf-parity/JDLENS-V2`；分支 `codex/preview-pdf-parity`；精确 clean 起点 `ac4fedb2f56a590207ebd81b514078e25b2bd569`。
 - 生产与自有测试提交：`a830590d6d75106662767d6eb04bdb3cc96170ec`，仅 5 路径：PreviewClient、`pdf/export.ts`、新增 `pdf/preview-layout.ts` 和自有 `preview-pdf-parity-{snapshot,lifecycle}.test.ts`。
 - root 明确授权后，只在本树 no-ff 组合已审 QA 候选 `b452b430fb4916db099290543ec536d09315d290`，提交 `24bcb26a026106ca899a86ab998ac01684a2f87e`。组合加入 QA 原字节的两份 spec delta 与其报告；八 QA spec 对 b452 零 diff，生产对 a830 零 diff。没有自行修改 QA 断言。
 - 模板、PaginatedPaper、ZoomedSheets、纯分页/自动密度、原 PDF engine/writer/fonts、字体二进制、API、共享包、冻结 contracts、锁和配置均未由本作者修改。contracts tree 保持 `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`；`git diff --check` 无输出。

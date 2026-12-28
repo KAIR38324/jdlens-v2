@@ -2,7 +2,7 @@
 
 日期：2026-10-10。性质：只读调查与实施建议，**不是 CCR 批准、生产交付或集成 PASS**。
 
-- 调查工作树：`C:/Users/KAIR/.codex/worktrees/resume-assembly-contract-audit/JDLENS-V2`。
+- 调查工作树：`~/.codex/worktrees/resume-assembly-contract-audit/JDLENS-V2`。
 - 独占分支：`codex/resume-assembly-contract-audit`；调查起点：`cc16b70a57d9312e58515e32733cfe9c4a3642f5`；起始工作区 clean。
 - 只写本文。未修改生产、契约、测试、锁或配置；未安装依赖、运行生成器/全仓门禁、启动服务/浏览器，未读取旧 JDLENS。
 - 依据：根 AGENTS、PRD、前后端 TRD、M0 冻结报告、M0 决策日志、2026-10-10 产品决策；主持手册/INTEGRATION-STATE 只读。本文行号指调查起点的源码，不替代后续独立验证。

@@ -1,6 +1,6 @@
 # QA1-B02 JD 离线分析交互修复候选
 
-日期：2026-10-09。独占工作树 `C:/Users/KAIR/Desktop/JDLENS-V2-qa1-b02`，分支 `codex/qa1-b02-offline-jd`，基线 `0aab2860f5747dc900b4e5be77f6caa423d65d4e`，生产与有限测试提交 `c0b33e2ddb27297c886b6e959fdd2f6fdf894a88`。原 E2E 测试与缺陷裁决由主持人独立负责，本作者仅交生产候选及自有有限回归；不能自行记录 PASS/REVIEWED。
+日期：2026-10-09。独占工作树 `~/Desktop/JDLENS-V2-qa1-b02`，分支 `codex/qa1-b02-offline-jd`，基线 `0aab2860f5747dc900b4e5be77f6caa423d65d4e`，生产与有限测试提交 `c0b33e2ddb27297c886b6e959fdd2f6fdf894a88`。原 E2E 测试与缺陷裁决由主持人独立负责，本作者仅交生产候选及自有有限回归；不能自行记录 PASS/REVIEWED。
 
 ## 问题与最小修复
 

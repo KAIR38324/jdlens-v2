@@ -28,7 +28,7 @@ PDF 与 CSS 屏幕排版保留关键栏目结构和层级，未声称像素级�
 
 ## 视觉交接与停止点
 
-十五套生产模板的长文 A4 联系表位于 `C:\Users\KAIR\.codex\visualizations\2026\09\29\01a0eb2b-f344-73c3-8076-417090a476ad\rs3-15-templates-long-a4.png`。代表性的真实导出 PDF 栅格样本位于 RS3 功能树忽略目录 `apps/web/test-results/rs3-artifacts/pdf-bilingual-page1.png`、`pdf-bilingual-page2.png`、`pdf-portfolio-page1.png`、`pdf-stack-letter.png`。截图和 PDF 样本是本地检查材料，不在 Git 提交中；可执行断言在 Web 单测和 E2E 中。
+十五套生产模板的长文 A4 联系表位于 `$HOME\.codex\visualizations\2026\09\29\01a0eb2b-f344-73c3-8076-417090a476ad\rs3-15-templates-long-a4.png`。代表性的真实导出 PDF 栅格样本位于 RS3 功能树忽略目录 `apps/web/test-results/rs3-artifacts/pdf-bilingual-page1.png`、`pdf-bilingual-page2.png`、`pdf-portfolio-page1.png`、`pdf-stack-letter.png`。截图和 PDF 样本是本地检查材料，不在 Git 提交中；可执行断言在 Web 单测和 E2E 中。
 
 当前技术结论允许进入用户视觉验收。用户确认十五套**生产实现**及代表 PDF 的视觉效果后，主持人再本地合并候选，并在真实 `main` 复跑冻结契约、强制无缓存根门禁与关键浏览器流程。合并前不启动 RS4，不 push、部署或发布。物理打印、人工屏幕阅读器及跨设备体验仍属于后续发布验收，不冒充本次通过项；独立后端阻塞 `UAT-A01` 未受 RS3 裁决影响。
 

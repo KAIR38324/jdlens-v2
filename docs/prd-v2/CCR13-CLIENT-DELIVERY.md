@@ -2,7 +2,7 @@
 
 日期：2026-10-10。状态：**CANDIDATE / 待 root 独立复审**。本文仅报告作者实现与实跑证据，不作集成验收裁决。
 
-唯一工作树：`C:/Users/KAIR/.codex/worktrees/resume-assembly-client/JDLENS-V2`；分支：`codex/resume-assembly-client`；起点：`bf5d36ad7b15b03208f47ea858cd0d411692b2b2`。源码和生成产物提交：`e84bd82ac5120f7f757d9e199ded8f652e8839ed`，`feat(contract-client): add dual-version resume composition transport`。本文另作独立 Conventional 文档提交；最终候选为该报告提交 HEAD，由交付消息给出完整 SHA，以免报告自引用尚未产生的提交。
+唯一工作树：`~/.codex/worktrees/resume-assembly-client/JDLENS-V2`；分支：`codex/resume-assembly-client`；起点：`bf5d36ad7b15b03208f47ea858cd0d411692b2b2`。源码和生成产物提交：`e84bd82ac5120f7f757d9e199ded8f652e8839ed`，`feat(contract-client): add dual-version resume composition transport`。本文另作独立 Conventional 文档提交；最终候选为该报告提交 HEAD，由交付消息给出完整 SHA，以免报告自引用尚未产生的提交。
 
 ## 依据与修改范围
 

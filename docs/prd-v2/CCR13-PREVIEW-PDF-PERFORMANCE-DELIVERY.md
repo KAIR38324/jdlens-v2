@@ -2,7 +2,7 @@
 
 2026-10-12，作者 `/root/pdf_performance_repair`。状态：**CANDIDATE / WAITING FOR INDEPENDENT REVIEW / CLEAN STOP**。本报告不作集成 PASS 裁决，不合主线、不 push。
 
-独占工作树 `C:/Users/KAIR/.codex/worktrees/preview-pdf-performance/JDLENS-V2`、分支 `codex/preview-pdf-performance`；实际 clean 起点 `b5f472f477fc9c888119d077b0bb675c3a732e95`。生产与自有单测原子提交 `20444d82620b41a8eea6b462575131a6ad3f4423`，仅改 `apps/web/app/app/_lib/pdf/preview-layout.ts` 和新增 `apps/web/app/__tests__/preview-pdf-performance.test.ts`。本报告单独提交。
+独占工作树 `~/.codex/worktrees/preview-pdf-performance/JDLENS-V2`、分支 `codex/preview-pdf-performance`；实际 clean 起点 `b5f472f477fc9c888119d077b0bb675c3a732e95`。生产与自有单测原子提交 `20444d82620b41a8eea6b462575131a6ad3f4423`，仅改 `apps/web/app/app/_lib/pdf/preview-layout.ts` 和新增 `apps/web/app/__tests__/preview-pdf-performance.test.ts`。本报告单独提交。
 
 ## 根因与有限实现
 

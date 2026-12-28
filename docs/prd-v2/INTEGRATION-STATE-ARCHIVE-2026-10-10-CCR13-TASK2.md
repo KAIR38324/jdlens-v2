@@ -6,7 +6,7 @@
 
 - 用户任命的项目主持人/集成负责人角色跨压缩、更换模型和暂停持续有效；只有用户明确改派才改变。用户已授权独立子 agent、本地提交和独立复审后的合并；2026-10-10本批次GitHub main同步已完成，随后用户明确授权启动自由组装新功能开发。未来每批重要交付完成后主动询问是否推送，不能沿用上批授权自动推未来批次；部署/发布/真实Key与数据/付费Provider仍未授权，冻结契约变更仍需明确批准CCR。
 - 权威：PRD > 已批准决策日志 > 冻结共享契约 > TRD > 已验证实现 > 本状态 > 聊天摘要。读 AGENTS、PRD、对应 TRD、冻结报告；集成/恢复另读主持手册和本文。禁止以旧 JDLENS 代码实现 V2。
-- 压缩/恢复：进入 `C:/Users/KAIR/Desktop/JDLENS-V2`，完整读 AGENTS/本文；核对 main HEAD/status、git worktree list、git branch -vv、每棵树 status/HEAD；先对账，再续最后检查点。历史详细证据按所需里程碑读取归档和独立报告，不重复已关闭审查。
+- 压缩/恢复：进入 `~/Desktop/JDLENS-V2`，完整读 AGENTS/本文；核对 main HEAD/status、git worktree list、git branch -vv、每棵树 status/HEAD；先对账，再续最后检查点。历史详细证据按所需里程碑读取归档和独立报告，不重复已关闭审查。
 - 未提交工作是进行中；交付摘要只是候选。只有 root 独立复审才能写 PASS / REVIEWED 或合并。测试作者不得实施或裁决自己的生产修复；每位作者独占一分支/工作树。
 - root 维护 main 的运营记录并在隔离树复审；不写活跃作者树。功能作者不写本文/主持手册/main，不切换其他分支、不自审、不合并。历史树只读。
 - 原M0冻结契约2.0.0的12 APIs / 107 schemas / 118 fixtures保持，327原件逐SHA保全；获批CCR-13已新增并正式冻结2.1.0（127Schema/19新增fixtures/API13），与2.0并行。无批准CCR不改contracts；共享DTO从对应冻结版本生成；API无状态，不保存正文/Key/用户业务数据。
@@ -14,20 +14,20 @@
 
 ## 1. 仓库与实时身份
 
-- V2 主仓：`C:/Users/KAIR/Desktop/JDLENS-V2` / `main`。当前 HEAD 以 git rev-parse HEAD 为准；最新首页生产合并为 `69a03b08d1d716e59787ed1050d1b2f4b56a20d8`，原UX R4生产a68ee8c已完成。状态记录提交会推进文档HEAD，不改变受测代码。
+- V2 主仓：`~/Desktop/JDLENS-V2` / `main`。当前 HEAD 以 git rev-parse HEAD 为准；最新首页生产合并为 `69a03b08d1d716e59787ed1050d1b2f4b56a20d8`，原UX R4生产a68ee8c已完成。状态记录提交会推进文档HEAD，不改变受测代码。
 - origin：私有 `https://github.com/KAIR38324/jdlens-v2.git`。2026-10-10用户授权的本批次main同步已成功，首次推送后ls-remote实核远端与本地均为c4a91d55594ca6b7121bbc4bdfd03d71db8ef7cc，ahead/behind均0；本记录提交一并纳入本批次同步，最终HEAD以实时Git为准。详见第10节；未来批次需主动询问并获授权。
-- 旧 `C:/Users/KAIR/Desktop/JDLENS`、`JDLENS项目` 只保留资料，不作为 V2 实现来源。
+- 旧 `~/Desktop/JDLENS`、`JDLENS项目` 只保留资料，不作为 V2 实现来源。
 - 本轮持续 goal：整体 UX 生硬、页面跳转僵硬和画面跳动，专项优化，克制而优雅；**COMPLETE / 2026-10-10达到本机合成试用门槛**。中文结果见UX-POLISH-TRIAL-ACCEPTANCE.md。原全项目 QA goal 亦已达到本地合成试用门槛并完成，不重启已关闭QA/UX审查。
 
 ## 2. 当前工作树与所有权（27 棵）
 
 桌面 23 棵已完成过程树于 2026-10-09 经用户授权移除；分支/tag 和 ignored 证据保全。详见 WORKTREE-CLEANUP-2026-10-09.md；564 份证据 112.44MiB 与 Git bundle62.14MiB 在主仓 temp/worktree-cleanup-20261009。三个历史 dirty 树原样保留。
 
-以下所有隐藏树路径均以 `C:/Users/KAIR/.codex/worktrees/` 为前缀，并以 `/JDLENS-V2` 为后缀；HEAD 为已核验点，后续实时 Git 优先。
+以下所有隐藏树路径均以 `~/.codex/worktrees/` 为前缀，并以 `/JDLENS-V2` 为后缀；HEAD 为已核验点，后续实时 Git 优先。
 
 | 工作树 | 分支 / HEAD | 当前所有权与状态 |
 |---|---|---|
-| 主仓 `C:/Users/KAIR/Desktop/JDLENS-V2` | main / bf5d36a之后主持记录 | Task1已正式冻结/合入并通过main门禁；新功能后续实施中，本批未push |
+| 主仓 `~/Desktop/JDLENS-V2` | main / bf5d36a之后主持记录 | Task1已正式冻结/合入并通过main门禁；新功能后续实施中，本批未push |
 | resume-assembly-plan | codex/resume-assembly-plan / d79d35f | root独占规格/CCR/计划，文档已合main；clean/停止写入，无生产改动 |
 | resume-assembly-contract-audit | codex/resume-assembly-contract-audit / d4319a5 | /root/resume_assembly_contract_audit有限只读调查已完成，报告已合main；clean/停止，不改生产/契约/测试 |
 | resume-assembly-contract | codex/resume-assembly-contract / 4ae0034 | 精确R3已root PASS/REVIEWED并纳main；clean停写，历史只读 |
@@ -193,7 +193,7 @@ main 95021d3（首页生产69a03b0）串行contracts:check及完整TURBO_FORCE c
 
 2026-10-10用户明确“新功能开始开发吧”，并请主持人决定窗口组织。选定本对话持续主持，功能任务用独占分支/隐藏managed工作树的子agent；无需新建用户对话。旧QA/UX/首页保持COMPLETE，不重启旧审查，也不创建新的持续goal（用户本轮未要求/goal）。
 
-启动核验：main cc16b70a57d9312e58515e32733cfe9c4a3642f5 clean、origin/main一致；原17树HEAD/status逐一核对，三个历史dirty未动。从精确cc16b70新建并附着两棵managed树，创建后HEAD/status核对、显式设独占codex分支，上表登记；main只更新主持记录。两树路径均在C:/Users/KAIR/.codex/worktrees，不新增桌面过程文件夹。
+启动核验：main cc16b70a57d9312e58515e32733cfe9c4a3642f5 clean、origin/main一致；原17树HEAD/status逐一核对，三个历史dirty未动。从精确cc16b70新建并附着两棵managed树，创建后HEAD/status核对、显式设独占codex分支，上表登记；main只更新主持记录。两树路径均在~/.codex/worktrees，不新增桌面过程文件夹。
 
 当前执行的是开发前置规格与契约调查，非功能已实现：root按已确认设计制定精确任务和验收；独立调查员查ResumeVariant必填targetJdId与generationMeta、旧备份/迁移/编辑/PDF/投递依赖，以及方向AI的合法API边界。默认先交付无JD/无AI的事实组装和原子自动保存，再接可选方向改写/建议；只是执行顺序，不削减已确认范围。冻结contracts仍只读，确有缺口时先给产品负责人具体CCR方案审批；未批准不伪造JD、不手写共享DTO、不借私有字段绕过。最终测试作者与生产修复作者分离，root独立复审、主线回归；完成一批后主动问是否推送，本轮尚无新的push/release/deploy授权。
 

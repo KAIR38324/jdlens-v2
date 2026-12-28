@@ -4,7 +4,7 @@
 
 ## 受测身份与边界
 
-- 唯一树：`C:/Users/KAIR/.codex/worktrees/ccr13-direction-api-quality/JDLENS-V2`；独占分支：`codex/review-ccr13-direction-api-quality`。
+- 唯一树：`~/.codex/worktrees/ccr13-direction-api-quality/JDLENS-V2`；独占分支：`codex/review-ccr13-direction-api-quality`。
 - 全部产品行为及包门禁受测 clean HEAD：`8efe57046d3f4c5852ab7fa168e4c29430e132ac`。root 已组合作者 `2962e02b2ee8cc7549afefbc384a8d53569c0d4b`、SPEC `cc3c4def27bc722ce84b94a38451067764557acc` 与 main `cb03de5` 的两句已审 domain 源。API/锁对作者零 diff，domain 对 `cb03de5` 零 diff，contracts tree=`a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`。报告提交为另一个 report-only HEAD，最终 SHA 由交接 receipt 给出。
 - 完整阅读 AGENTS、P00 PRD、Backend TRD、M0 冻结报告/批准决策、组装 PRD/CCR13、作者 DELIVERY 与最终 SPEC；主仓绝对路径最新主持手册、INTEGRATION-STATE、Task7 正式实施及 QUALITY 派工。依据正式 Schema/manifest 核字段。未读取旧 JDLENS。
 - 已核准 Task7 唯一 workspace 类型依赖/锁 importer 三行、Docker 两 COPY 与 deploy `--legacy`、共享 admission 监听窄修。未自行组合 Git、改变分支、修改生产/旧断言/冻结/锁/main/状态/其他树；只写本文与本树 ignored 有限证据。依 verification-before-completion 先执行、读取 native/raw，再形成意见。

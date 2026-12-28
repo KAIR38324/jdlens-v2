@@ -1,7 +1,7 @@
 # 简历编辑工作台结构重构：交接与实施计划
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
-> 上述技能提示适用于执行模型；本机技能为 `C:/Users/KAIR/.agents/skills/executing-plans/SKILL.md`。不因此取得主持人、复审或合并权限。
+> 上述技能提示适用于执行模型；本机技能为 `~/.agents/skills/executing-plans/SKILL.md`。不因此取得主持人、复审或合并权限。
 
 **Goal:** 重整编辑与预览工作区，让内容编辑、可调分栏、可正常选择和滚动的成品纸张、默认折叠的样式面板形成清楚且可靠的使用路径。
 
@@ -39,7 +39,7 @@
 
 截图只作为布局/故障线索，不要依据截图猜测或改写任何个人经历。含私人正文的原图只在Git外本机临时目录，禁止复制到仓库、报告、公开截图或外部服务：
 
-`C:/Users/KAIR/AppData/Local/Temp/codex-clipboard-7abbb32e-3c2c-41ff-be70-be825020f59b.png`
+`~/AppData/Local/Temp/codex-clipboard-7abbb32e-3c2c-41ff-be70-be825020f59b.png`
 
 ## 3. 启动时的实态与独占工作树
 
@@ -50,14 +50,14 @@
 主持人授权新对话在完成恢复核对后创建并独占：
 
 - 分支：`codex/editor-workbench-layout`
-- 路径：`C:/Users/KAIR/.codex/worktrees/editor-workbench-layout/JDLENS-V2`
+- 路径：`~/.codex/worktrees/editor-workbench-layout/JDLENS-V2`
 - 起点：创建时最新、干净的**本地main**，记录精确SHA。
 - 权限：创建该分支/工作树、安装冻结依赖、在该树实施下列允许范围、提交自己的Conventional Commits与交付报告。
 - 禁止：在主仓main写业务代码或运营状态，修改/清理其他树，重置、stash、合并、推送、打正式包、安装覆盖、发布或操作OSS。
 
 以上路径/分支准备时均不存在。若启动时已存在，先核对所有者和状态，不强制复用或删除；发现主仓/工作树未知改动先报告主持。不要让另一模型共写此工作树；仓库里还有其他工作，不能回滚别人的改动。
 
-恢复核对使用根AGENTS规定的 main HEAD/status、`git worktree list --porcelain`、`git branch -vv`、全部已注册树的HEAD/status。原3历史dirty为pre-uat-qa、rs3-review、uat-a01-review，保持原样。最新主持核验原件在Git外 `C:/Users/KAIR/.jdlens-local-test/editor-handoff-worktrees.json`。
+恢复核对使用根AGENTS规定的 main HEAD/status、`git worktree list --porcelain`、`git branch -vv`、全部已注册树的HEAD/status。原3历史dirty为pre-uat-qa、rs3-review、uat-a01-review，保持原样。最新主持核验原件在Git外 `~/.jdlens-local-test/editor-handoff-worktrees.json`。
 
 用户原有正式版与“JDLens 本地测试版”资料均不动。普通测试快照业务来源仍为 `2a71207d421ad1be0ce6b8254a2137564b25e794`，不要让新对话自行更新快照或重seed资料；由主持在接受候选后统一处理。
 
@@ -65,34 +65,34 @@
 
 启动前完整阅读：
 
-- `C:/Users/KAIR/Desktop/JDLENS-V2/AGENTS.md`
-- `C:/Users/KAIR/Desktop/JDLENS-V2/docs/prd-v2/PRD-V2.0-P00.md`，重点F04/F05/F06、第15章。
-- `C:/Users/KAIR/Desktop/JDLENS-V2/docs/prd-v2/TRD-Frontend-V2.0.md`，重点6.4～6.6、资产/命令/本地保存边界。
-- `C:/Users/KAIR/Desktop/JDLENS-V2/docs/prd-v2/M0-Contract-Freeze-Report.md`
-- `C:/Users/KAIR/Desktop/JDLENS-V2/docs/prd-v2/AI-PROJECT-HOST-HANDBOOK.md`
-- `C:/Users/KAIR/Desktop/JDLENS-V2/docs/prd-v2/INTEGRATION-STATE.md`（新对话只读）
+- `~/Desktop/JDLENS-V2/AGENTS.md`
+- `~/Desktop/JDLENS-V2/docs/prd-v2/PRD-V2.0-P00.md`，重点F04/F05/F06、第15章。
+- `~/Desktop/JDLENS-V2/docs/prd-v2/TRD-Frontend-V2.0.md`，重点6.4～6.6、资产/命令/本地保存边界。
+- `~/Desktop/JDLENS-V2/docs/prd-v2/M0-Contract-Freeze-Report.md`
+- `~/Desktop/JDLENS-V2/docs/prd-v2/AI-PROJECT-HOST-HANDBOOK.md`
+- `~/Desktop/JDLENS-V2/docs/prd-v2/INTEGRATION-STATE.md`（新对话只读）
 
 相关专题再读：
 
-- `C:/Users/KAIR/Desktop/JDLENS-V2/docs/design/resume-studio/EDITOR-UX-SPEC.md`：保留语义与旧视觉，不机械坚持旧固定栏宽。
-- `C:/Users/KAIR/Desktop/JDLENS-V2/docs/prd-v2/RS2-Resume-Studio-Editor-Delivery-Report.md`、`RS2-Resume-Studio-Integration-Review-R3.md`。
-- `C:/Users/KAIR/Desktop/JDLENS-V2/docs/prd-v2/CCR13-ASSET-INTEGRATION-REVIEW.md`：特别注意最终已关闭的测量缩放/Letter分页问题，不把正文渲染成第二套实现。
-- `C:/Users/KAIR/Desktop/JDLENS-V2/docs/prd-v2/RS3-Resume-Studio-Templates-Delivery-Report.md`：十五模板与字体/PDF边界。
+- `~/Desktop/JDLENS-V2/docs/design/resume-studio/EDITOR-UX-SPEC.md`：保留语义与旧视觉，不机械坚持旧固定栏宽。
+- `~/Desktop/JDLENS-V2/docs/prd-v2/RS2-Resume-Studio-Editor-Delivery-Report.md`、`RS2-Resume-Studio-Integration-Review-R3.md`。
+- `~/Desktop/JDLENS-V2/docs/prd-v2/CCR13-ASSET-INTEGRATION-REVIEW.md`：特别注意最终已关闭的测量缩放/Letter分页问题，不把正文渲染成第二套实现。
+- `~/Desktop/JDLENS-V2/docs/prd-v2/RS3-Resume-Studio-Templates-Delivery-Report.md`：十五模板与字体/PDF边界。
 
-若要改路由、布局文件、配置或构建行为，先读安装版匹配的Next.js 16指南：`C:/Users/KAIR/Desktop/JDLENS-V2/apps/web/node_modules/next/dist/docs/`。不得参考旧 `C:/Users/KAIR/Desktop/JDLENS`。
+若要改路由、布局文件、配置或构建行为，先读安装版匹配的Next.js 16指南：`~/Desktop/JDLENS-V2/apps/web/node_modules/next/dist/docs/`。不得参考旧 `~/Desktop/JDLENS`。
 
 ## 5. 已核源码线索：哪些事实确定，哪些尚待复现
 
 | 位置（主仓只读定位；实际编辑对应新树文件） | 已核事实 / 本轮用途 |
 |---|---|
-| `C:/Users/KAIR/Desktop/JDLENS-V2/apps/web/app/app/resumes/[id]/edit/_components/EditorWorkbench.tsx` | 包含结构栏、表单、预览、局部折叠/缩放状态；目前模板select直接执行createTemplateCommand，没有“先试穿、再应用”。 |
-| `C:/Users/KAIR/Desktop/JDLENS-V2/apps/web/app/globals.css` | `.rs2-workspace`固定三列与折叠态固定列；`.rs2-preview-stage`已有overflow/overscroll，后面还有高度与断点覆盖。不能只追加一个overflow规则就宣称修好。 |
-| `C:/Users/KAIR/Desktop/JDLENS-V2/apps/web/app/app/_components/ZoomedSheets.tsx` | CSS transform缩放+实测占位高度；当前无纸张拖拽平移逻辑。注意宽高占位和隐藏测量树。 |
-| `C:/Users/KAIR/Desktop/JDLENS-V2/apps/web/app/app/_components/PaginatedPaper.tsx` | 真实分页、密度、字体就绪与测量签名；不得让分栏宽度/观察缩放污染物理纸张排版。 |
-| `C:/Users/KAIR/Desktop/JDLENS-V2/apps/web/app/app/resumes/[id]/preview/_components/PreviewClient.tsx` | 独立预览/导出入口，和编辑页要保持控制语义与数据来源一致。 |
-| `C:/Users/KAIR/Desktop/JDLENS-V2/apps/web/app/app/resumes/[id]/edit/_components/EditorClient.tsx`、`OutlinePanel.tsx`、`SectionPanelsRS2.tsx` | 保存/CAS/命令与原栏目交互复用；不重写数据生命周期。 |
-| `C:/Users/KAIR/Desktop/JDLENS-V2/apps/web/app/app/resumes/_lib/resume-asset.ts`、`_components/ResumesClient.tsx` | 三种资产母版/定向/自定义的身份、来源和列表入口，保留区分。 |
-| `C:/Users/KAIR/Desktop/JDLENS-V2/apps/web/app/app/_lib/render/model.ts`、`_lib/pdf/fonts.ts`、`engine.ts`、`export.ts` | 字体样式端到端涉及处。当前RenderModel没有appearance字段；不能假定任意字体/字号已经接通。 |
+| `~/Desktop/JDLENS-V2/apps/web/app/app/resumes/[id]/edit/_components/EditorWorkbench.tsx` | 包含结构栏、表单、预览、局部折叠/缩放状态；目前模板select直接执行createTemplateCommand，没有“先试穿、再应用”。 |
+| `~/Desktop/JDLENS-V2/apps/web/app/globals.css` | `.rs2-workspace`固定三列与折叠态固定列；`.rs2-preview-stage`已有overflow/overscroll，后面还有高度与断点覆盖。不能只追加一个overflow规则就宣称修好。 |
+| `~/Desktop/JDLENS-V2/apps/web/app/app/_components/ZoomedSheets.tsx` | CSS transform缩放+实测占位高度；当前无纸张拖拽平移逻辑。注意宽高占位和隐藏测量树。 |
+| `~/Desktop/JDLENS-V2/apps/web/app/app/_components/PaginatedPaper.tsx` | 真实分页、密度、字体就绪与测量签名；不得让分栏宽度/观察缩放污染物理纸张排版。 |
+| `~/Desktop/JDLENS-V2/apps/web/app/app/resumes/[id]/preview/_components/PreviewClient.tsx` | 独立预览/导出入口，和编辑页要保持控制语义与数据来源一致。 |
+| `~/Desktop/JDLENS-V2/apps/web/app/app/resumes/[id]/edit/_components/EditorClient.tsx`、`OutlinePanel.tsx`、`SectionPanelsRS2.tsx` | 保存/CAS/命令与原栏目交互复用；不重写数据生命周期。 |
+| `~/Desktop/JDLENS-V2/apps/web/app/app/resumes/_lib/resume-asset.ts`、`_components/ResumesClient.tsx` | 三种资产母版/定向/自定义的身份、来源和列表入口，保留区分。 |
+| `~/Desktop/JDLENS-V2/apps/web/app/app/_lib/render/model.ts`、`_lib/pdf/fonts.ts`、`engine.ts`、`export.ts` | 字体样式端到端涉及处。当前RenderModel没有appearance字段；不能假定任意字体/字号已经接通。 |
 
 用户关于“拖动整页”和“滚轮无效”的反馈是**待用运行时复现的真实问题报告**，本次只静态核源码，没有定性根因。先核当前构建身份，再记录滚动祖先、实际scrollTop、window.scrollY、pointer目标、缩放与设备比例，区分运行旧包、滚动链、浏览器拖选自动滚动和拖拽实现缺失。
 
@@ -188,10 +188,10 @@
 
 现有回归先查：
 
-- `C:/Users/KAIR/Desktop/JDLENS-V2/apps/web/e2e/rs2-editor.spec.ts`
-- `C:/Users/KAIR/Desktop/JDLENS-V2/apps/web/app/__tests__/editor.test.tsx`、`asset-editor.test.tsx`、`asset-preview-scale.test.tsx`
-- `C:/Users/KAIR/Desktop/JDLENS-V2/apps/web/app/__tests__/preview-pdf-parity-snapshot.test.ts`、`preview-pdf-parity-lifecycle.test.ts`
-- `C:/Users/KAIR/Desktop/JDLENS-V2/apps/web/e2e/resume-assembly-presentation.spec.ts`、`preview-print-pagination.spec.ts`
+- `~/Desktop/JDLENS-V2/apps/web/e2e/rs2-editor.spec.ts`
+- `~/Desktop/JDLENS-V2/apps/web/app/__tests__/editor.test.tsx`、`asset-editor.test.tsx`、`asset-preview-scale.test.tsx`
+- `~/Desktop/JDLENS-V2/apps/web/app/__tests__/preview-pdf-parity-snapshot.test.ts`、`preview-pdf-parity-lifecycle.test.ts`
+- `~/Desktop/JDLENS-V2/apps/web/e2e/resume-assembly-presentation.spec.ts`、`preview-print-pagination.spec.ts`
 
 建议新增新树中的 `apps/web/e2e/editor-workspace-layout.spec.ts` 与独立的分隔线/临时样式组件测试。此为计划路径，不是已存在或已通过的文件。交付报告建议 `docs/prd-v2/EDITOR-WORKBENCH-LAYOUT-DELIVERY.md`；实现过程中可先记录自己的复现/能力映射文件，不修改主持的INTEGRATION-STATE。
 
@@ -217,7 +217,7 @@ git status --short
 ```text
 你负责 JDLens V2 本批“简历编辑工作台结构重构”的前端实现，本对话原主持 /root 继续担任集成负责人。你不是新主持，不接管main，不自审自合。
 
-先进入 C:/Users/KAIR/Desktop/JDLENS-V2，完整读取 AGENTS.md、docs/prd-v2/INTEGRATION-STATE.md，以及 docs/plans/2026-10-24-editor-workbench-refactor-handoff.md 和其中必读文件，核对Git。按交接授权，从最新干净本地main创建并独占 codex/editor-workbench-layout，工作树 C:/Users/KAIR/.codex/worktrees/editor-workbench-layout/JDLENS-V2；不要从滞后的origin/main或旧JDLENS起步。
+先进入 ~/Desktop/JDLENS-V2，完整读取 AGENTS.md、docs/prd-v2/INTEGRATION-STATE.md，以及 docs/plans/2026-10-24-editor-workbench-refactor-handoff.md 和其中必读文件，核对Git。按交接授权，从最新干净本地main创建并独占 codex/editor-workbench-layout，工作树 ~/.codex/worktrees/editor-workbench-layout/JDLENS-V2；不要从滞后的origin/main或旧JDLENS起步。
 
 主要做页面结构：编辑/预览可拖分隔线、独立滚动和正确文本拖选/画布平移、母版与来源入口、模板可点击临时预览、最右默认折叠样式栏；沿用现有业务、保存/CAS/撤销、UI风格与动效。样式选项必须真实贯通预览/分页/PDF，不做假控件。原始截图只作本机故障参考，不把个人简历内容入Git或外发。
 

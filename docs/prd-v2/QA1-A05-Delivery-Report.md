@@ -2,7 +2,7 @@
 
 - 日期：2026-10-08（Asia/Shanghai）。
 - 状态：修复作者交付候选，待主持人独立复审、主线合并及主线直接回归；作者不裁决 PASS / REVIEWED。
-- 独占工作树：`C:\Users\KAIR\Desktop\JDLENS-V2-qa1-a05`。
+- 独占工作树：`$HOME\Desktop\JDLENS-V2-qa1-a05`。
 - 分支：`codex/qa1-a05-clear-confirmation`。
 - 起点：`1ad36592503ce3098ad24c8a9c8635f50e527dd5`（开始时 clean）。
 - 生产与测试提交：`5abfafea609e974200b3e84a36183f77f591d431`。此后的交付报告提交仅增加本文；最终交付 HEAD 以 `git rev-parse HEAD` 为准。

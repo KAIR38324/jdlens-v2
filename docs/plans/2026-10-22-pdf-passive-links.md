@@ -10,4 +10,4 @@
 4. 依据 requesting-code-review 技能请求一次有限独立复审，关闭必要问题后本地合入 main，运行合后门禁。
 5. 用用户指定 PDF 在本机调用正式解析入口，记录页数/块数及非正文结果。推送、安装覆盖和正式发布另待确认。
 
-实现 owner 为 root，分支 codex/pdf-passive-links，工作树 C:/Users/KAIR/.codex/worktrees/pdf-passive-links/JDLENS-V2。main 仅运营记录；其他历史树不动。
+实现 owner 为 root，分支 codex/pdf-passive-links，工作树 ~/.codex/worktrees/pdf-passive-links/JDLENS-V2。main 仅运营记录；其他历史树不动。

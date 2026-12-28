@@ -7,7 +7,7 @@
 - 作者 `e975a2cc8c6994b42433540ce6aac628ab7b2b43` clean STOP（生产80cdbe3/ce71dd2、自有测试f416617）；作者最终八 package gate 原生0，domain276/Web551/正常Web19页。root完整18源码/新test差异已读，旧断言未改。
 - fresh SPEC 仅报告 `c93e418b69cd2ebe62513c3f94ed8c351535d467`，受测 `6e876fb` 六独立主题/八gate实际0；fresh QUALITY仅报告 `479c6232530f520a39de3633f51e19eea6715305`，受测 `d9d0416` 三独立主题实际0。root已完整报告/探针源/rawJSON/log/nativeexit/身份核证，首装置错误保全，均不代替浏览器结论。
 - rootreview受测 `045f33bbfd91f7680ba15cce38d13385c94863f5`：契约84.471s0→TURBO_FORCE全仓469.881s0→身份0，五phase9/16/17/9/8全0cached。之后仅docs组合 `a5db9b9224f48ec8a0a5a8e08eefba0f0303d75d`，当前浏览器精确source仍对e975零diff。1298保护源、157旧test/support、27renderer/PDF/template SHA保持，contracts tree a289d77a3dae28e11ba0c3f4c4360fe66dbdf728。
-- root独占树 `C:/Users/KAIR/.codex/worktrees/ccr13-asset-review/JDLENS-V2`；正常Webbuild/3100 foreground session33761/PID49280、此前端口为空，有限合成QA用途。CLI session `ccr13-asset-root`，零真实Key/个人数据/API调用；不是桌面launcher验收。
+- root独占树 `~/.codex/worktrees/ccr13-asset-review/JDLENS-V2`；正常Webbuild/3100 foreground session33761/PID49280、此前端口为空，有限合成QA用途。CLI session `ccr13-asset-root`，零真实Key/个人数据/API调用；不是桌面launcher验收。
 - Browser从真实Backup UI选择ZIP→零写检查→明确确认→恢复新增5/完整性通过。合成seed SHA `fee59951d81e303e2ae3730e32546f2f7b5ed48ea9fb78dea8af2b258e319268`。三类真实collection分别加载；母版rename/恢复/reload、旧JD Variant简介save/preview/reopen、自定义版名称和简介save/reload均读回，12工作卡完整。
 - 原生两个标签同Custom：新窗口保存成功；旧窗口随后保存明确“保存失败（草稿未丢失）/保存冲突”；明确放弃草稿重新载入读到胜者内容且已保存。没有自动覆盖或伪成功。
 - 自定义预览1280×800、768×1024、390×844实际DOM宽度各等viewport、外部横溢false、页数3、末尾标记在DOM；三张真实截图root已视觉读。console实际0errors，仅3条既有CSS preload warning。

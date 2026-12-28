@@ -1,6 +1,6 @@
 # Full QA T16/T17 real API match decisions — candidate evidence
 
-Owner: test author `/root/architecture_audit`; independent integration verdict belongs to `/root`. Dedicated tree `C:/Users/KAIR/Desktop/JDLENS-V2-qa-match-decisions`, branch `codex/full-qa-match-decisions`, production baseline `4e9bb995f68843d47d68864a0a74435f1e7f097c`. No production, old tests/helpers, frozen contracts, configuration, lock, integration state, or matrix edits. No push/deploy/paid Provider.
+Owner: test author `/root/architecture_audit`; independent integration verdict belongs to `/root`. Dedicated tree `~/Desktop/JDLENS-V2-qa-match-decisions`, branch `codex/full-qa-match-decisions`, production baseline `4e9bb995f68843d47d68864a0a74435f1e7f097c`. No production, old tests/helpers, frozen contracts, configuration, lock, integration state, or matrix edits. No push/deploy/paid Provider.
 
 ## Inputs and transport boundaries
 

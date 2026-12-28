@@ -4,7 +4,7 @@
 
 必须在下列既有工作树工作，不要自行新建、切换或删除分支/工作树：
 
-- 绝对路径：`C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m5`
+- 绝对路径：`$HOME\Desktop\JDLENS-V2-frontend-m5`
 - 分支：`codex/frontend-m5`
 - 固定起点：`0bf67f95845b283b0fec8c74cbefdd9063976acc`
 - 开始时 HEAD 必须仍为上述起点，工作区必须干净。
@@ -25,7 +25,7 @@
 
 ## 1. 开始前必读
 
-全部从 **V2 工作树**读取，禁止读取旧 `C:\Users\KAIR\Desktop\JDLENS`：
+全部从 **V2 工作树**读取，禁止读取旧 `$HOME\Desktop\JDLENS`：
 
 1. `AGENTS.md`
 2. `docs/prd-v2/PRD-V2.0-P00.md`，重点 F08、F14、NFR-01～12、M5 和发布验收清单
@@ -126,7 +126,7 @@
 - `docs/prd-v2/INTEGRATION-STATE.md`
 - `docs/prd-v2/AI-PROJECT-HOST-HANDBOOK.md`
 - 既有集成复审、决策日志、冻结报告和主持人交接文档
-- 旧仓库 `C:\Users\KAIR\Desktop\JDLENS` 的任何内容
+- 旧仓库 `$HOME\Desktop\JDLENS` 的任何内容
 
 若根 manifest 或锁文件发生变化，必须证明变化只来自 M5 新 workspace/依赖；不能手工拼锁文件。禁止提交 `.env*`、Key、浏览器 profile、缓存、`node_modules`、构建输出、Playwright 临时报告或真实用户页面内容。
 

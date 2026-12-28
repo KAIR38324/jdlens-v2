@@ -4,7 +4,7 @@
 
 ## 已复现与范围
 
-- main361c82e clean，84树仍原3历史dirty。新第85树 `C:/Users/KAIR/.codex/worktrees/docx-metadata-import/JDLENS-V2` / `codex/docx-metadata-import`，root独占；main只写运营记录。
+- main361c82e clean，84树仍原3历史dirty。新第85树 `~/.codex/worktrees/docx-metadata-import/JDLENS-V2` / `codex/docx-metadata-import`，root独占；main只写运营记录。
 - 用户指定DOCX仅本机只读检查；52016字节、26条目、展开165324字节、最高压缩比10.79，无宏/嵌入程序/ActiveX。`customXml/item1.xml` 是WPS自定义元数据。原实际生产parser返回SECURITY_MALICIOUS_DOCUMENT；正文不记录、不上传、无AI或业务写入。
 - 第一确定缺陷：ZIP检查把任意customXml目录视为恶意，即使该部分根本不被正文解析器读取。
 - 第二确定缺陷：document关系XML用整串两个正则组合判定，普通External超链接和独立Internal图片可相互误配；先用合成DOCX复现，再最小修复。

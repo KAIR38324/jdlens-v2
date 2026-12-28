@@ -20,7 +20,7 @@
 
 ## 所有权
 
-- root独占第86树 `C:/Users/KAIR/.codex/worktrees/public-guide-site/JDLENS-V2`，分支 `codex/public-guide-site`，base61e180a。
+- root独占第86树 `~/.codex/worktrees/public-guide-site/JDLENS-V2`，分支 `codex/public-guide-site`，base61e180a。
 - 只写该树 `sites/public-guide/**` 和自己的交付报告；main仅计划与运营文档。
 - 不改apps/Web/API、contracts、锁、产品版本、桌面入口或用户资料。其他85树原内容不动，原3历史dirty保留。
 - 采用CLI部署独立站，不使用Sites自有Cloudflare托管，因为用户指定Vercel。Vercel账号登录需用户本人完成；不索取聊天中的密码或token、不购买套餐。

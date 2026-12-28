@@ -1,6 +1,6 @@
 # JDLens V2 集成状态（当前运营快照）
 
-2026-10-16 桌面版正式启动：用户明确“开始制定计划并执行开发”，采用此前已提出的Windows安装版/Electron首版范围。当前IN PROGRESS，不再停在可行性评估，也不重问是否开工。root仍主线主持/集成，已完整恢复AGENTS/本文/手册与59树逐HEAD/branch/status及branch-vv，main实核b415a1dc8966cd9d3855f76db461769c6fcb2ae8 clean，只有三历史dirty原样；receipt temp/desktop-status-recovery-2026-10-16.json。第60managed树windows-desktop创建操作546abdc1-c92f-4935-9f44-2d67c1037290 completed/attached，路径C:/Users/KAIR/.codex/worktrees/windows-desktop/JDLENS-V2，实核b415 clean/contractsa289并赋独占codex/windows-desktop。
+2026-10-16 桌面版正式启动：用户明确“开始制定计划并执行开发”，采用此前已提出的Windows安装版/Electron首版范围。当前IN PROGRESS，不再停在可行性评估，也不重问是否开工。root仍主线主持/集成，已完整恢复AGENTS/本文/手册与59树逐HEAD/branch/status及branch-vv，main实核b415a1dc8966cd9d3855f76db461769c6fcb2ae8 clean，只有三历史dirty原样；receipt temp/desktop-status-recovery-2026-10-16.json。第60managed树windows-desktop创建操作546abdc1-c92f-4935-9f44-2d67c1037290 completed/attached，路径~/.codex/worktrees/windows-desktop/JDLENS-V2，实核b415 clean/contractsa289并赋独占codex/windows-desktop。
 桌面作者只拥有该新树/分支：先在docs/plans/2026-10-16-windows-desktop-design.md和implementation.md落设计/任务计划，root有限架构复核后顺序执行新apps/desktop与必要根manifest/锁/打包文档。复用现有Next standalone与无状态Fastify，不改冻结contracts/业务规则/旧断言/预算；不读取旧JDLENS。首版覆盖真正EXE安装/独立窗口/自动服务/稳定本地profile与备份迁移/原文组装及可选AI/PDF/正常退出和异常提示。root及独立复审前不记PASS、不合生产；安装包/缓存均ignored本地交付。自动更新/签名付费/Release/部署/推送均未授权，不自动执行；视频及制作文件继续仅本地。没有另建goal/聊天/automation。主线只主持记录，产品开发不在main共写。
 
 2026-10-13 最新用户规则：视频、制作源码和说明全部仅本地维护，GitHub同步项目功能代码及必要项目记录；不得继续推送媒体制作文件。既有docs/demo-video与scripts/demo-video共28文件在取消Git索引前逐SHA/size存证，原件保留原路径，根.gitignore明确忽略两目录；本次用普通清理提交撤出当前版本跟踪，既有Git历史保留，不改写历史或删除本地媒体。此前“媒体同批普通同步”授权已被本规则替代，未来功能批次仍按既定授权/询问流程。MP4从未入库，桌面连续动效版保持。
@@ -12,8 +12,8 @@
 
 ## 0. 权威、授权与恢复
 
-- PRD > 获批决策 > 冻结契约 > TRD > 验证实现 > 本文 > 聊天摘要。实施读AGENTS/PRD/相关TRD/M0，集成另完整主持手册/本文；禁止读取旧C:/Users/KAIR/Desktop/JDLENS实现。
-- `/root`主持角色跨压缩/更换/长暂停持续；恢复必须进入C:/Users/KAIR/Desktop/JDLENS-V2，完整AGENTS/本文，核main HEAD/status、worktree list、branch-vv/remote及每树branch/HEAD/status，按实际对账，未提交是IN PROGRESS、自报报告只是候选。只root在main记录PASS/REVIEWED和合并。
+- PRD > 获批决策 > 冻结契约 > TRD > 验证实现 > 本文 > 聊天摘要。实施读AGENTS/PRD/相关TRD/M0，集成另完整主持手册/本文；禁止读取旧~/Desktop/JDLENS实现。
+- `/root`主持角色跨压缩/更换/长暂停持续；恢复必须进入~/Desktop/JDLENS-V2，完整AGENTS/本文，核main HEAD/status、worktree list、branch-vv/remote及每树branch/HEAD/status，按实际对账，未提交是IN PROGRESS、自报报告只是候选。只root在main记录PASS/REVIEWED和合并。
 - 已批准CCR13和独占branch/worktree子agent、本地Conventional提交及独立复审后合并。作者不能自审，测试作者不得修/裁决自己发现的生产；其他树/旧assert/冻结合同保护，禁止回滚他人。
 - 用户已授权全部结束后普通push GitHub并制作实际可播放中文视频；同批不重复问、不提前push。不自动授权部署、Release、上传视频平台、真实付费Provider/Key/个人资料。origin私有https://github.com/KAIR38324/jdlens-v2.git，远端最后核main cc16b70a57d9312e58515e32733cfe9c4a3642f5，最终现场再核/普通push验证一致。
 - 先前goal active/updatedAt1791778435的receipt task7/goal-status-reconciliation.json为历史观察；本轮get_goal实际blocked/updatedAt1791788367，read_thread核上一主turn status=failed/error“Selected model is at capacity. Please try a different model.”/completedAt同1791788367，无final，用户未命令停止。当前目标仍持续开发预设功能直到完成，按用户明确继续执行当前turn，不直接改goal库、不重复错误blocked、不假称控件ACTIVE；receipt task9/goal-live-state.json。未另建goal/线程/automation。原完整QA/homegoal COMPLETE不重启；只有本次完整试用门槛及已授权交付实际完成才标complete。
@@ -24,7 +24,7 @@
 
 最新组合生产merge d41fe371066a25528020d72da3cf82fa11e56f83，含独立接受的preview/PDF稳定快照、性能与明确装饰修复；之前Tasks1–9全部保持。最终精确受测main85d7e2a143d73ff5a3496448f1fc07cc1c3dabd8：五门禁原生0/五phase零缓存/完整245/normal20/HEAD稳定clean；录制main ef2ee9823d5f0d1ff1d463b561feabc36ee39873、已推文档main d65cc77528d4141b26bed6d5929ecd1c1b0f14aa，生产源均对d41零漂移。之后仅主持交付记录，当前HEAD以实际Git为准。
 
-隐藏树C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2，当前59树，最近全部逐树HEAD/branch/status核验见temp/release-demo-zh/commercial-v2/full-final-all59.json；此前产品最终58树另在task9/recovery-final-all58.json。只有三历史dirty原样保留：pre-uat-qa/e6020c9原privacy.spec及报告两tracked；rs3-review detached341dac0原untracked PDF probe；uat-a01-review detached56da57f原两个probe。不得reset/stash/清理。原Tasks1–9不复用为下一阶段。媒体独立评审树同媒体阶段允许连续有限复核，终f233170 clean STOP，只root/main制作媒体源与集成记录；详细实际交付身份见末尾，最终Git收据优先。
+隐藏树~/.codex/worktrees/<name>/JDLENS-V2，当前59树，最近全部逐树HEAD/branch/status核验见temp/release-demo-zh/commercial-v2/full-final-all59.json；此前产品最终58树另在task9/recovery-final-all58.json。只有三历史dirty原样保留：pre-uat-qa/e6020c9原privacy.spec及报告两tracked；rs3-review detached341dac0原untracked PDF probe；uat-a01-review detached56da57f原两个probe。不得reset/stash/清理。原Tasks1–9不复用为下一阶段。媒体独立评审树同媒体阶段允许连续有限复核，终f233170 clean STOP，只root/main制作媒体源与集成记录；详细实际交付身份见末尾，最终Git收据优先。
 
 | 树 / codex分支后缀 | 精确HEAD | 状态 |
 | --- | --- | --- |
@@ -143,7 +143,7 @@ PDF-DECOR-01终d166e344e03177dcf672f045fc32e002b284726c clean STOP，root完整�
 
 2026-10-13 最终真正main门禁通过：受测85d7e2a143d73ff5a3496448f1fc07cc1c3dabd8/结束同HEAD clean，组合生产d41fe371066a25528020d72da3cf82fa11e56f83。contracts73.655s/check444.414s/build:e2e55.110s/browser681.007s/normal53.947s全部原生0，五phase9/16/17/9/8全成功且0cache，Web641/domain295/local209/normal20。原完整JSON245＝244普通PASS＋T21a实际failed符合预期1，0unexpected/skip/flaky、1worker/retry0/60000；SHA780cd0b9e5b0dc995e750f109548052111f0c6c37b28e02dbe23208679694b42。task9/main-final-after-performance/summary.json及全部raw原件已root读核，未重跑已完成门禁。新20行AS矩阵已按真实标题/文件/行号更新，完整245映射assembly-case-traceability.json；关联数不相加。中文RESUME-ASSEMBLY-TRIAL-ACCEPTANCE.md正式LOCAL TRIAL READY，A0，既定B和NOT RUN明列。恢复全58树逐HEAD/branch/status实核recovery-final-all58.json，仅三历史dirty不变，两repair作者clean STOP。3100/4010现场无listener；接下来只录已验收main真实UI合成数据中文视频，固定录制HEAD，最后普通push。禁止扩审旧阶段、提前声明实际MP4/远端已完成。
 
-2026-10-13 实际中文视频交付：接受后的文档main ef2ee9823d5f0d1ff1d463b561feabc36ee39873固定录制，生产源对d41零diff；十个真实UI场景原生0/独立私有合成profile，不操作用户IAB/Key。正式MP4230.1s/1920x1080/30/H264AAC/27中文字幕、8168825bytes，SHA d0db3adc8d4e4457b8249bfe02e16ecdb097a7eec23d5e5af366b15dbcc150a3，实际双轨全量decode0、音轨230.101333s/RMS1433.293、离线普通话自由识别31段450汉字。root已实读十场景总览、代表全尺寸/首纸与面试末帧，真实PDFLetter可提取，实际ZIP两Custom且完整母版JSON原样/面试回答反馈保存。桌面C:/Users/KAIR/Desktop/JDLens-V2-中文功能演示.mp4副本逐SHA一致；Codex预览返回queued，不假称已播放/真人试听。FINAL-DELIVERY-REPORT/正式中文试用报告已更新，ignored原件均保留。额外后台普通API启动自动审批拒绝blocked by policy，无执行/不绕过；root正常Web55778/PID44056/3100仍运行，原文路径可试用，用户数据/设置未碰。当前唯一剩余授权普通git push origin main及远端HEAD核验，然后最终状态记录/完成目标；不部署/Release/上传平台。
+2026-10-13 实际中文视频交付：接受后的文档main ef2ee9823d5f0d1ff1d463b561feabc36ee39873固定录制，生产源对d41零diff；十个真实UI场景原生0/独立私有合成profile，不操作用户IAB/Key。正式MP4230.1s/1920x1080/30/H264AAC/27中文字幕、8168825bytes，SHA d0db3adc8d4e4457b8249bfe02e16ecdb097a7eec23d5e5af366b15dbcc150a3，实际双轨全量decode0、音轨230.101333s/RMS1433.293、离线普通话自由识别31段450汉字。root已实读十场景总览、代表全尺寸/首纸与面试末帧，真实PDFLetter可提取，实际ZIP两Custom且完整母版JSON原样/面试回答反馈保存。桌面~/Desktop/JDLens-V2-中文功能演示.mp4副本逐SHA一致；Codex预览返回queued，不假称已播放/真人试听。FINAL-DELIVERY-REPORT/正式中文试用报告已更新，ignored原件均保留。额外后台普通API启动自动审批拒绝blocked by policy，无执行/不绕过；root正常Web55778/PID44056/3100仍运行，原文路径可试用，用户数据/设置未碰。当前唯一剩余授权普通git push origin main及远端HEAD核验，然后最终状态记录/完成目标；不部署/Release/上传平台。
 
 2026-10-13 本批最终同步实核：git push origin main原生0，origin/main cc16b70→d65cc77528d4141b26bed6d5929ecd1c1b0f14aa；随后的git ls-remote --heads origin main原生0与本地精确同HEAD，main status空。当前实际Web3100/PID44056，curl简历入口HTTP200；视频Desktop逐SHA一致/原报告完成。private CLI013正常close0，仅关闭自己的jdlens-demo-zh；合成模型59214正常Ctrl-C停止（wrapper退出1不是门禁）。verify.py自身生成的唯一render.cpython-312.pyc已用单个明确LiteralPath安全移入ignored证据，main干净，无他人cache/历史dirty被动。组合“整理缓存+推送”长命令自动审批拒绝，未执行；拆开单个文件移动与独立普通push后成功，未force/绕过权限。额外后台API自动拒绝仍未执行，不影响原文路径。正式代码、本地试用、中文视频全部完成；该纯文档记录提交后同批普通补推且核最终本地/远端一致，ignored最终Git receipt供恢复；只有现场核验后才goal complete。原NOT RUN/B照报告保留，公开部署/Release需后续另授权。
 

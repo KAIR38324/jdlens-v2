@@ -16,14 +16,14 @@
 **Files:** 主持维护本计划及 `docs/prd-v2/INTEGRATION-STATE.md`；功能树只改 `apps/desktop/update-config.json` 和限定说明文档。
 
 1. 已恢复 main `dbd4387a61da150b0c9b1f0f27e0344e09da2e82` / clean，contracts tree `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`，68树及3历史dirty不变。保留 recovery JSON。
-2. 新功能树 `C:/Users/KAIR/.codex/worktrees/windows-update-production/JDLENS-V2`，分支 `codex/windows-update-production`，起点 dbd4387，由 root 独占；main仅主持记录。旧feature/proof树只读。
+2. 新功能树 `~/.codex/worktrees/windows-update-production/JDLENS-V2`，分支 `codex/windows-update-production`，起点 dbd4387，由 root 独占；main仅主持记录。旧feature/proof树只读。
 3. 执行 `pnpm install --frozen-lockfile`；不升级依赖，不复用/覆盖旧包。来源等于已完整验收源的非文档文件，现有有限测试不弱化。
 
 ## Task 2: 长期签名身份及备份
 
-**Files:** 私钥及备份只在 Git 外 `C:/Users/KAIR/.jdlens-release/production-20261020/`；主仓 ignored收据只记路径、公开指纹、ACL和验证结果。
+**Files:** 私钥及备份只在 Git 外 `~/.jdlens-release/production-20261020/`；主仓 ignored收据只记路径、公开指纹、ACL和验证结果。
 
-1. 使用现有已审 CLI：`node apps/desktop/scripts/update-release.mjs keygen --out C:/Users/KAIR/.jdlens-release/production-20261020/update-signing.pem`。创建前确认目录新建、普通路径、Git外，不读取或覆盖已有私钥。
+1. 使用现有已审 CLI：`node apps/desktop/scripts/update-release.mjs keygen --out ~/.jdlens-release/production-20261020/update-signing.pem`。创建前确认目录新建、普通路径、Git外，不读取或覆盖已有私钥。
 2. 复核私钥文件无继承写权、仅当前Windows用户和SYSTEM可访问；不打印私钥、不放argv/环境/日志，不向云端上传。
 3. 生成DPAPI CurrentUser保护的备份文件，按同样受限ACL保存；解密到内存逐字节核与原件相同，清理内存引用，不生成明文恢复副本。明确该备份绑定当前Windows账户，不能声称跨机器灾难恢复。
 4. 只将规范SPKI公钥嵌入下一任务配置。不得复用已丢弃的测试私钥/公钥，不从远端授予新信任根。

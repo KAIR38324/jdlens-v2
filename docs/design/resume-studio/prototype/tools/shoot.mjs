@@ -1,16 +1,14 @@
 /* JDLens V2 · Resume Studio 设计证据截图脚本（一次性工具）
  * 用法：node tools/shoot.mjs [nameFilter]
- * 依赖解析：复用主检出 C:\Users\KAIR\Desktop\JDLENS-V2 的 node_modules（只读，不在本工作树安装依赖）。
+ * 依赖解析：使用本仓库 apps/web 声明的 Playwright 测试依赖。
  */
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const require = createRequire(
-  'C:/Users/KAIR/Desktop/JDLENS-V2/node_modules/.pnpm/playwright@1.59.0/node_modules/playwright/package.json'
-);
-const { chromium } = require('playwright');
+const require = createRequire(new URL('../../../../../apps/web/package.json', import.meta.url));
+const { chromium } = require('@playwright/test');
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PROTOTYPE = join(HERE, '..');

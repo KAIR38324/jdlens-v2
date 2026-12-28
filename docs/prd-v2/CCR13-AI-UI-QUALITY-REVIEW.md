@@ -4,7 +4,7 @@
 
 ## 身份、依据与写域
 
-- 唯一树：`C:/Users/KAIR/.codex/worktrees/ccr13-ai-ui-quality/JDLENS-V2`；独占分支 `codex/review-ccr13-ai-ui-quality`。
+- 唯一树：`~/.codex/worktrees/ccr13-ai-ui-quality/JDLENS-V2`；独占分支 `codex/review-ccr13-ai-ui-quality`。
 - 全部实际受测 HEAD：`ab3928a765d33da8329aebc7ed57242d7c3d1c85`。作者候选：`44babc4700efc3fc3e3a1534a78eed5a3dcb0013`，作者受测源码 `922dcd0ad2dd8e80b3bde3853fc771feed6fd124`。本树 apps/packages/scripts/锁及根配置相对作者零 diff，实际 `git diff --exit-code` 为 0。contracts tree 为 `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`。
 - 使用 MAIN 最新 ASSIGNED 的 `CCR13-AI-UI-QUALITY-REVIEW-PROMPT.md`，SHA256 `40cc416bc6272562af917bab02f9a7e7cd39dee8c53333a6e897fffa11006207`；未以本树旧 PREPARED 代替正式指派。按 root 明确授权，SPEC/QUALITY 在不同树同源并行，均 STOP 后由 root 对照裁决。
 - 已读 AGENTS、P00 PRD、Frontend TRD、M0 冻结报告/批准决策、RESUME-ASSEMBLY-PRD/CCR13、MAIN Task8 完整实施指令、作者交付报告，以及 MAIN 主持手册/最新 INTEGRATION-STATE。未重启已闭 Tasks1–7 / EC / admission / Toast 深审。

@@ -1,8 +1,8 @@
 # 编辑工作台实施记录（前端候选）
 
-Owner：本对话，独占 `codex/editor-workbench-layout`；工作树 `C:/Users/KAIR/.codex/worktrees/editor-workbench-layout/JDLENS-V2`。起点 `6ba658d1ff1fc12f1670d2b7085da3c4c5403b26`。不是集成裁决。
+Owner：本对话，独占 `codex/editor-workbench-layout`；工作树 `~/.codex/worktrees/editor-workbench-layout/JDLENS-V2`。起点 `6ba658d1ff1fc12f1670d2b7085da3c4c5403b26`。不是集成裁决。
 
-启动已核：main 干净，82 个已有树 HEAD/status 全量记录在 Git 外 `C:/Users/KAIR/AppData/Local/Temp/editor-workbench-layout-worktrees.json`；仅 pre-uat-qa、rs3-review、uat-a01-review 三处已知历史改动。契约 tree `6ab133c8cdc3d18eb0d104d7c668d33140abcfbe`。冻结依赖离线安装成功，原编辑/资产/缩放定向 15 项通过。未读取旧 JDLENS 或用户正文/Key。
+启动已核：main 干净，82 个已有树 HEAD/status 全量记录在 Git 外 `~/AppData/Local/Temp/editor-workbench-layout-worktrees.json`；仅 pre-uat-qa、rs3-review、uat-a01-review 三处已知历史改动。契约 tree `6ab133c8cdc3d18eb0d104d7c668d33140abcfbe`。冻结依赖离线安装成功，原编辑/资产/缩放定向 15 项通过。未读取旧 JDLENS 或用户正文/Key。
 
 ## 结构与手势
 

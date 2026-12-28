@@ -135,7 +135,7 @@ Backend M3 的路由、冻结契约接入、Provider 复用、SSE 基线、超�
 
 ## 5. 重新交付要求
 
-Terra 必须在 `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3` / `codex/backend-m3` 原分支返修：
+Terra 必须在 `$HOME\Desktop\JDLENS-V2-backend-m3` / `codex/backend-m3` 原分支返修：
 
 1. 不修改 `packages/contracts/**`、前端或共享包，不合并/rebase `main`，不 push，不启动 M4。
 2. 为 B-01 至 B-06 增加能先失败后通过的真实路由/领域/eval 测试，不得仅修改报告或期望值。

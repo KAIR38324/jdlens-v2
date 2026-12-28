@@ -1,6 +1,6 @@
 # CCR-13 最终回归：有限兼容测试装置修正
 
-ASSIGNED / TEST-ONLY。唯一作者 `/root/qa_compatibility_fixture_repair`，独占 `C:/Users/KAIR/.codex/worktrees/qa-preview-fixtures/JDLENS-V2` / `codex/qa-preview-fixtures`，基线 `deaf4df78fcf8be23f4d6b7bcec8c77bea70898b`，managed操作2758bb86-4205-43c7-bc9c-20bd31982b58 completed/clean。不是生产作者和集成裁决者，不使用goal工具，不merge/push/部署，测试与报告提交分离后clean STOP。
+ASSIGNED / TEST-ONLY。唯一作者 `/root/qa_compatibility_fixture_repair`，独占 `~/.codex/worktrees/qa-preview-fixtures/JDLENS-V2` / `codex/qa-preview-fixtures`，基线 `deaf4df78fcf8be23f4d6b7bcec8c77bea70898b`，managed操作2758bb86-4205-43c7-bc9c-20bd31982b58 completed/clean。不是生产作者和集成裁决者，不使用goal工具，不merge/push/部署，测试与报告提交分离后clean STOP。
 
 只写apps/web/e2e的m2-templates、m3-export、m3-visual、rs1-paper、rs3-templates、full-qa-graph-roundtrip、full-qa-offline-restore、resume-assembly-presentation这八个spec及自有CCR13-QA-COMPATIBILITY-DELIVERY.md/ignored证据。生产/API/packages/合同/锁/配置/其他断言/主持记录只读，不回滚其他作者，不读旧JDLENS。主仓详细派工消息和task9/corrected-browser-failure-contexts.json是有限17登记项，不开放扩面。
 

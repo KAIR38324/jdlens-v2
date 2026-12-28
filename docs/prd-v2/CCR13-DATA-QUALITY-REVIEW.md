@@ -6,7 +6,7 @@
 
 ## 身份、依据与边界
 
-- 独占树 `C:/Users/KAIR/.codex/worktrees/ccr13-data-quality/JDLENS-V2`，分支 `codex/review-ccr13-data-quality`。
+- 独占树 `~/.codex/worktrees/ccr13-data-quality/JDLENS-V2`，分支 `codex/review-ccr13-data-quality`。
 - 探针、八 gate、身份检查的精确受测 HEAD：`43710fe0deadf3d3e61dc8a53375327a2fa1bdc2`，各命令前后 clean；apps/packages/scripts/锁/根配置对作者返修候选 `bdc284de0d47b0dee27c1cf17d4512b45f0f5b83` 零 diff。冻结 contracts tree `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`。
 - 全文读取 AGENTS、主持手册、INTEGRATION-STATE、QUALITY/完整 Task4 实施提示词、批准组装 PRD/CCR13、作者 DATA-DELIVERY、最终 SPEC 首审与 R1、六旧断言批准和五 Web 精确返修记录；原 PRD 的 F13/实体/可靠性/责任与 §22、Frontend TRD 本地事务/恢复/CCR13 和 M0 冻结/批准决策为权威背景。真实派工覆盖模板 PREPARED。
 - 一次有限源审聚焦 `gateways/business.ts` 的保存、取消注册、输入变化、clear 与 restore，及 db/validation、domain/local backup 的版本、原签名和闭集；未重开 Tasks1–3 的冻结、transport、事实词表或已关闭规格矩阵。

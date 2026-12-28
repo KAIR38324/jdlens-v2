@@ -1,9 +1,9 @@
 # JDLens V2 Frontend M2 一次性定向返修提示词 R1（Kimi K3）
 
-> 原工作树：`C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m2`
+> 原工作树：`$HOME\Desktop\JDLENS-V2-frontend-m2`
 > 原分支：`codex/frontend-m2`
 > 当前候选：`802765c7ff21b74c4d0e796c2d2a6ca636cd211f`
-> 复审报告：`C:\Users\KAIR\Desktop\JDLENS-V2\docs\prd-v2\M2-Frontend-Integration-Review.md`
+> 复审报告：`$HOME\Desktop\JDLENS-V2\docs\prd-v2\M2-Frontend-Integration-Review.md`
 
 ## 可直接发送给 Kimi K3 的完整指令
 
@@ -12,7 +12,7 @@
 ### 1. 开始前核对
 
 ```powershell
-Set-Location C:\Users\KAIR\Desktop\JDLENS-V2-frontend-m2
+Set-Location $HOME\Desktop\JDLENS-V2-frontend-m2
 git branch --show-current
 git rev-parse HEAD
 git status --short
@@ -27,9 +27,9 @@ git status --short
 3. `docs/prd-v2/TRD-Frontend-V2.0.md`
 4. `docs/prd-v2/M2-Frontend-Execution-Prompt.md`
 5. `docs/prd-v2/M2-Frontend-Delivery-Report.md`
-6. 主仓只读报告 `C:\Users\KAIR\Desktop\JDLENS-V2\docs\prd-v2\M2-Frontend-Integration-Review.md`
+6. 主仓只读报告 `$HOME\Desktop\JDLENS-V2\docs\prd-v2\M2-Frontend-Integration-Review.md`
 
-不得读取旧仓库 `C:\Users\KAIR\Desktop\JDLENS`，不得修改主仓或其他工作树。
+不得读取旧仓库 `$HOME\Desktop\JDLENS`，不得修改主仓或其他工作树。
 
 ### 2. M2-FE-A01：让片段归并只有一个权威执行点
 

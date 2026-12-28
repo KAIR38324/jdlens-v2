@@ -4,11 +4,11 @@
 
 ## 固定环境
 
-- 工作目录：`C:\Users\KAIR\Desktop\JDLENS-V2-backend-m3`
+- 工作目录：`$HOME\Desktop\JDLENS-V2-backend-m3`
 - 分支：`codex/backend-m3`
 - 当前候选 HEAD：`e72d127e0ddfb8f01c7c8fba588a56508533ff55`
-- 权威 V2 主仓：`C:\Users\KAIR\Desktop\JDLENS-V2`
-- 禁止读取或复用旧项目：`C:\Users\KAIR\Desktop\JDLENS`
+- 权威 V2 主仓：`$HOME\Desktop\JDLENS-V2`
+- 禁止读取或复用旧项目：`$HOME\Desktop\JDLENS`
 
 开始前完整阅读：
 
@@ -89,7 +89,7 @@
 
 - 不修改 `packages/contracts/**`、`apps/web/**`、共享包、冻结 fixtures、OpenAPI、JSON Schema、错误码。
 - 不启动 Backend M4，不实现 API-09～API-12。
-- 不读取、参考、复制 `C:\Users\KAIR\Desktop\JDLENS` 的任何代码。
+- 不读取、参考、复制 `$HOME\Desktop\JDLENS` 的任何代码。
 - 不 push、不合并 main、不改其他工作树，不用 destructive git 命令。
 - 保留此前已通过的 EvidenceRef、normalization、E4 计数、SSE/取消、结构修复与既有固定反例。
 

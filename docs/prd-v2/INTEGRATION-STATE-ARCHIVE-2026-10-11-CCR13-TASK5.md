@@ -5,7 +5,7 @@
 ## 0. 权威、恢复和授权
 
 - PRD > 获批决策 > 冻结共享契约 > TRD > 已验证实现 > 本文 > 摘要。实现先完整AGENTS/原PRD/相关TRD/M0冻结报告；集成另完整主持手册/本文。禁止参考旧JDLENS。
-- 主持角色跨压缩、模型替换和暂停持续。恢复进入C:/Users/KAIR/Desktop/JDLENS-V2，完整AGENTS/本文，核main HEAD/status、git worktree list/branch -vv及每树HEAD/status，对账再从最后验证点继续。未提交IN PROGRESS、报告仅候选。不要重启已关闭审查。
+- 主持角色跨压缩、模型替换和暂停持续。恢复进入~/Desktop/JDLENS-V2，完整AGENTS/本文，核main HEAD/status、git worktree list/branch -vv及每树HEAD/status，对账再从最后验证点继续。未提交IN PROGRESS、报告仅候选。不要重启已关闭审查。
 - 用户授权独占分支/树的子agent、本地Conventional提交、独立复审后的本地合并；测试作者不实施或裁决自己发现的生产修复。只有root裁决PASS/REVIEWED、合并、更新main运营记录。作者只写分配树/写域，不回滚别人；main/主持文件和历史树只读。每阶段fresh作者/树。
 - CCR-13于10-10产品明确“批准，按这个方案开发（推荐）”，main a5a26ee；一般开发/本CCR不再问批准。本轮未请求新goal/用户线程，不另建。当前不能push/部署/Release/付费Provider/真实Key或个人数据。
 - 10-11用户明确“没发送停止命令……继续执行”。root已完成Task4独立复审及真实main验收，继续后续阶段；状态答复不等于暂停，不再等用户重复启动。
@@ -15,9 +15,9 @@
 
 ## 1. 实时仓库与工作树
 
-主仓C:/Users/KAIR/Desktop/JDLENS-V2/main。Task4 reviewed本地merge1ae0cf6bed91abff39a097f9718e05b3bfc67671，实际受测8a9ba493ff40a8ec57ae91973bf7de0cab03f948，对root候选c5d49a9生产零diff；验收记录另提交，实时HEAD以Git为准。
+主仓~/Desktop/JDLENS-V2/main。Task4 reviewed本地merge1ae0cf6bed91abff39a097f9718e05b3bfc67671，实际受测8a9ba493ff40a8ec57ae91973bf7de0cab03f948，对root候选c5d49a9生产零diff；验收记录另提交，实时HEAD以Git为准。
 
-隐藏树统一C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2。10-11恢复完整核main8a9ba49 clean、branch-vv/worktree-list及全部35树HEAD/status，仅下列三历史dirty原样保留；Tasks1–4所有作者/复审树均clean STOP，不恢复已关闭审查。随后fresh Task5作者树从验收b1a3e4c、root/SPEC/QUALITY树从文档分配e47fcb7创建，现39树；四树独占分支/冻结offline安装实际0，对已验收main生产无基线漂移。作者现未提交自有新测试为IN PROGRESS，另三树clean，仅复审环境准备。
+隐藏树统一~/.codex/worktrees/<name>/JDLENS-V2。10-11恢复完整核main8a9ba49 clean、branch-vv/worktree-list及全部35树HEAD/status，仅下列三历史dirty原样保留；Tasks1–4所有作者/复审树均clean STOP，不恢复已关闭审查。随后fresh Task5作者树从验收b1a3e4c、root/SPEC/QUALITY树从文档分配e47fcb7创建，现39树；四树独占分支/冻结offline安装实际0，对已验收main生产无基线漂移。作者现未提交自有新测试为IN PROGRESS，另三树clean，仅复审环境准备。
 
 | 树 | 分支后缀 / HEAD | owner与状态 |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ CCR13-DOMAIN-B01：实际安全“对接企业客户需求”→“沟通企业�
 
 Task5实施提示词、SPEC/QUALITY提示词已由root全文读取。按真实collection识别母版/旧Variant/新Custom；generated Pick/泛型命令保留额外历史metadata、undo/redo隔离；正确collection/CAS/自动保存/冲突恢复；completeness只母版；共用编辑/预览/PDF加载，不改renderer/十五模板/纯分页/PDF算法，不抢Task6库/创建/投递选择器。fresh作者独占新分支/树，生产domain与Web分离提交、自有新tests、旧断言不弱化，最终报告clean STOP；fresh规格→质量→root真实浏览器/PDF及门禁→main后才Task6。
 
-Task5实际分配：C:/Users/KAIR/.codex/worktrees/resume-assembly-asset/JDLENS-V2/codex/resume-assembly-asset，起点已验收b1a3e4cd6eb645dbef29dad742d292fc49f15211；managed82194766创建/attached完成，冻结offline安装74357实际exit0/30.8s、clean。fresh作者/root/resume_assembly_asset_author仅Task5闭集可写，提示词main已改ASSIGNED且明确必要路由内部泛型接口传递，Task6库/创建/投递禁写。root已读三安装Next16指南（截断段追加完整补读），npx可用/Playwright技能已读；实际浏览器/服务尚未启动。后续root另fresh独占review树保全基线，SPEC/QUALITY未启动，不把环境准备计为候选PASS。
+Task5实际分配：~/.codex/worktrees/resume-assembly-asset/JDLENS-V2/codex/resume-assembly-asset，起点已验收b1a3e4cd6eb645dbef29dad742d292fc49f15211；managed82194766创建/attached完成，冻结offline安装74357实际exit0/30.8s、clean。fresh作者/root/resume_assembly_asset_author仅Task5闭集可写，提示词main已改ASSIGNED且明确必要路由内部泛型接口传递，Task6库/创建/投递禁写。root已读三安装Next16指南（截断段追加完整补读），npx可用/Playwright技能已读；实际浏览器/服务尚未启动。后续root另fresh独占review树保全基线，SPEC/QUALITY未启动，不把环境准备计为候选PASS。
 
 root实际spawn fresh作者后，其已确认全文必读及三Next指南，正在两个自有新tests实际red→green。旧commands直接template.apply要求content引用不变，保持旧原断言并在CommandStack边界clone证明undo/redo隔离；派生ExportHistory用正式字段及正确集合CAS，不因记录导出覆写另一标签新正文，文件下载与记录失败反馈区分。root已明确该有限实现边界，不裁决未提交候选。root review managed ab839303、SPEC99b339b9、QUALITY6bc60522均completed/attached、四分支独占；root native基线capture实际0（1298源路径、157旧test/support路径、27 renderer/PDF/template路径），a289/作者b1与root e47生产零diff。三复审树安装原生.exit全0、尚无候选门禁/PASS。root只准备ignored证据，不共写作者生产。
 

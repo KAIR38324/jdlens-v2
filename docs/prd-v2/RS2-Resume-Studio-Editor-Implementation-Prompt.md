@@ -4,12 +4,12 @@
 
 ## 1. 唯一工作地点
 
-- 独占工作树：C:\Users\KAIR\Desktop\JDLENS-V2-resume-studio-rs2
+- 独占工作树：$HOME\Desktop\JDLENS-V2-resume-studio-rs2
 - 独占分支：codex/resume-studio-rs2
 - 精确起点：659f09d08304165acebd22f76f6c718c977ab50d（已通过 RS1 合并后门禁，工作树新建后再次验证）
-- V2 主仓 C:\Users\KAIR\Desktop\JDLENS-V2 仅供阅读权威材料，不在其中写功能代码。
+- V2 主仓 $HOME\Desktop\JDLENS-V2 仅供阅读权威材料，不在其中写功能代码。
 - 本提示词及改派记录在 V2 主仓；你的工作树起点早于这份文档提交。直接阅读或使用用户发送的主仓文件，不要为取文档而合并/拉取 main 或改变工作树起点。
-- RS1、D1 和其他历史工作树只读。严禁读取或借用旧项目 C:\Users\KAIR\Desktop\JDLENS。
+- RS1、D1 和其他历史工作树只读。严禁读取或借用旧项目 $HOME\Desktop\JDLENS。
 
 开工先报告本工作树的路径、branch、HEAD、git status --short。若与上面不符或有未知改动，先停下报告；不得自行切换分支、reset、clean、stash 或重建工作树。
 

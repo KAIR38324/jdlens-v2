@@ -5,19 +5,19 @@ Date: 2026-08-15
 ## Outcome
 
 JDLens V2 now lives in an independent greenfield repository at
-`C:\Users\KAIR\Desktop\JDLENS-V2`. The legacy repository was not rewritten or
+`$HOME\Desktop\JDLENS-V2`. The legacy repository was not rewritten or
 deleted. Its mixed worktree was preserved on a rescue branch before migration.
 
 ## Recovery points
 
-- Cold backup: `C:\Users\KAIR\Desktop\JDLENS-rescue-20260815-003145`
+- Cold backup: `$HOME\Desktop\JDLENS-rescue-20260815-003145`
 - Complete Git history bundle:
-  `C:\Users\KAIR\Desktop\JDLENS-rescue-20260815-003145\repository-history.bundle`
+  `$HOME\Desktop\JDLENS-rescue-20260815-003145\repository-history.bundle`
 - Post-rescue legacy bundle:
-  `C:\Users\KAIR\Desktop\JDLENS-rescue-20260815-003145\repository-history-after-rescue.bundle`
+  `$HOME\Desktop\JDLENS-rescue-20260815-003145\repository-history-after-rescue.bundle`
   (SHA-256 `2FB93D87FFBB51A9B8A9A9D0C6F13B139070DD1AF64809F8B8BE0455079DA5A1`)
 - V2 baseline bundle:
-  `C:\Users\KAIR\Desktop\JDLENS-rescue-20260815-003145\jdlens-v2-baseline.bundle`
+  `$HOME\Desktop\JDLENS-rescue-20260815-003145\jdlens-v2-baseline.bundle`
   (SHA-256 `FADE1C18417C45310B3AE5AB6C9E3FD2F9A795DD78130189D1F58BBBE91B87FA`)
 - Legacy rescue branch: `codex/rescue-mixed-20260815`
 - Legacy rescue commit: `2726463`
@@ -63,10 +63,10 @@ Kimi and Terra must not write to the integration worktree or to each other's
 worktree. Each agent commits only on its assigned branch. Integration happens
 by reviewed cherry-pick or merge after the frozen-contract checks pass.
 
-- Integration: `C:\Users\KAIR\Desktop\JDLENS-V2` (`main`)
-- Kimi frontend: `C:\Users\KAIR\Desktop\JDLENS-V2-frontend`
+- Integration: `$HOME\Desktop\JDLENS-V2` (`main`)
+- Kimi frontend: `$HOME\Desktop\JDLENS-V2-frontend`
   (`codex/frontend-m0`)
-- Terra backend: `C:\Users\KAIR\Desktop\JDLENS-V2-backend`
+- Terra backend: `$HOME\Desktop\JDLENS-V2-backend`
   (`codex/backend-m1`)
 
 No remote was configured and nothing was pushed during recovery.

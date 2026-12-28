@@ -8,7 +8,7 @@
 
 只有下一次用户自行启动的全新进程，在获得单实例锁、app ready 后，创建任何 BrowserWindow、session 工作台或 utility 前，才可从本次启动固定的本地候选快照询问“安装 / 稍后”。稍后、缓存错误或不能安全交接时正常进入当前工作台。普通关窗绝不安装。首次拥有该能力的版本仍需人工安装一次；当前 alpha.0 不会凭空获得更新能力。
 
-本计划基于独占工作树 `C:/Users/KAIR/.codex/worktrees/windows-desktop-updates/JDLENS-V2`、`codex/windows-desktop-updates`、起点 `4101aee1ab3de44e336f7b8376af24a74d9882ba`；冻结 contracts tree `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`。原 desktop 树 b264 只读保留。作者不写 main/STATE，不安装正式 EXE，不占用普通 profile/31873，不自行 PASS/merge/push。只有集成负责人批准本计划后才实施。
+本计划基于独占工作树 `~/.codex/worktrees/windows-desktop-updates/JDLENS-V2`、`codex/windows-desktop-updates`、起点 `4101aee1ab3de44e336f7b8376af24a74d9882ba`；冻结 contracts tree `a289d77a3dae28e11ba0c3f4c4360fe66dbdf728`。原 desktop 树 b264 只读保留。作者不写 main/STATE，不安装正式 EXE，不占用普通 profile/31873，不自行 PASS/merge/push。只有集成负责人批准本计划后才实施。
 
 依据 PRD、两份 TRD、M0 冻结报告、主持手册、现场 INTEGRATION-STATE、桌面交接/首发准备及现有桌面实现。新增协议只供桌面 main 和离线发布工具使用，不是共享业务 DTO，不修改 `packages/contracts`、API、IndexedDB/Dexie、CSP、preload、fuses、appId/profile/partition/origin、产品 `2.0.0-alpha.0` 或现有业务关闭/保存语义。
 

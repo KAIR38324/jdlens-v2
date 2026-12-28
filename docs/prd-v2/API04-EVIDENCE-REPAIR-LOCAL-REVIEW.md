@@ -29,7 +29,7 @@
 | 1 | 447ms | 25441ms | 25887ms | 68块；Schema/事实/证据及buildReviewModel通过 |
 | 2 | 109ms | 22938ms | 23047ms | 68块；同链路通过 |
 
-Git外C:/Users/KAIR/.jdlens-local-test/evidence-real-pdf-two-runs-ecd23d70.json，PID23968，status=ok、taskMetadataUnchanged=true，两次masterCreated=false。不记录个人正文、Key或原始Provider响应，不据这两次估算99%稳定性或保证每次成功；完整原生UI校对/建档仍由用户验证。先前失败及本轮被动诊断首次15.027秒成功各保留原范围，不替代上述普通来源结果。
+Git外~/.jdlens-local-test/evidence-real-pdf-two-runs-ecd23d70.json，PID23968，status=ok、taskMetadataUnchanged=true，两次masterCreated=false。不记录个人正文、Key或原始Provider响应，不据这两次估算99%稳定性或保证每次成功；完整原生UI校对/建档仍由用户验证。先前失败及本轮被动诊断首次15.027秒成功各保留原范围，不替代上述普通来源结果。
 
 测时进程正常退出，已恢复普通快捷方式入口；PID12424（后续先核身份），标题含“本地测试版 · ecd23d70”，ready/visible=true、非零窗口句柄、updates=false。无自动AI测试、无诊断Provider，后续启动不会重复这些调用。继续原独立profile，不重seed；正式profile289文件/32522805B、SHA256 7a789f307d693c382a388b63ab2703b904ec8984f127995753b3028afca4f14e保持未变。12份desktop code与原已审入口逐字一致，四API模块匹配主线编译产物，原net-safety/精确DeepSeek TCP DNS helper身份不变。
 

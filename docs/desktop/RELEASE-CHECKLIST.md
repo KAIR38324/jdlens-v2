@@ -64,7 +64,7 @@ Node `24.22.0` 来自 [Node 官方分发索引](https://nodejs.org/dist/index.js
 - [x] 本轮按既定2.0.0-alpha.0 / Windows 11 x64有限预览发布；自动门禁、真实安装/Key冒烟及公开下载/频道接受已记录，完整人工矩阵等NOT RUN保留，不称稳定2.0。
 - [x] 分发渠道采用已建香港OSS固定HTTPS源，源仓保持PRIVATE；私有GitHub Release不冒充公众下载。具体新包上传和频道切换仍按验收顺序执行。
 - [x] 本轮既定未签名预览范围已明确，Setup/EXE真实NotSigned；不承诺SmartScreen信誉，不关闭系统防护、不购买证书。
-- [x] 选定维护者GitHub已公开联系邮箱作为普通反馈与漏洞私报入口，公开资料及MX已核；端到端投递测试NOT RUN，不编邮箱或Advisory承诺。
+- [x] 普通反馈和安全漏洞分流至 GitHub Issues 与私密漏洞报告。发版前核对[安全政策](../../SECURITY.md)中的入口与仓库设置。
 - [x] 用户最新goal明确要求持续收尾到直接发布，覆盖当前既定Windows预览/香港OSS范围必要Git同步及发布；不把工作流或本地打包当作外部结果，精确新包仍须通过验收。
 
 只有本地试用接受、候选证据齐全及外部动作成功核验相应满足后，才分别使用 LOCAL TRIAL READY、RELEASE CANDIDATE READY、RELEASED。没有环境的门槛不能为结束任务而标 PASS。

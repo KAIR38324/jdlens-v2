@@ -5,7 +5,7 @@
 ## 0. 权威、恢复和授权
 
 - PRD > 获批决策 > 冻结共享契约 > TRD > 已验证实现 > 本文 > 摘要。实现先完整AGENTS/原PRD/相关TRD/M0冻结报告；集成另完整主持手册/本文。禁止参考旧JDLENS。
-- 主持角色跨压缩、模型替换和暂停持续。恢复进入C:/Users/KAIR/Desktop/JDLENS-V2，完整AGENTS/本文，核main HEAD/status、git worktree list/branch -vv及每树HEAD/status，对账再从最后验证点继续。未提交IN PROGRESS、报告仅候选。不要重启已关闭审查。
+- 主持角色跨压缩、模型替换和暂停持续。恢复进入~/Desktop/JDLENS-V2，完整AGENTS/本文，核main HEAD/status、git worktree list/branch -vv及每树HEAD/status，对账再从最后验证点继续。未提交IN PROGRESS、报告仅候选。不要重启已关闭审查。
 - 用户授权独占分支/树的子agent、本地Conventional提交、独立复审后的本地合并；测试作者不实施或裁决自己发现的生产修复。只有root裁决PASS/REVIEWED、合并、更新main运营记录。作者只写分配树/写域，不回滚别人；main/主持文件和历史树只读。每阶段fresh作者/树。
 - CCR-13于10-10产品明确“批准，按这个方案开发（推荐）”，main a5a26ee；一般开发/本CCR不再问批准。本轮未请求新goal/用户线程，不另建。当前不能push/部署/Release/付费Provider/真实Key或个人数据。
 - 10-11用户明确“没发送停止命令……继续执行”。root实际确认原作者running并已有生产修改，继续主持候选复审、主线验收及后续阶段；状态答复不等于暂停，不再等用户重复启动。
@@ -15,9 +15,9 @@
 
 ## 1. 实时仓库与工作树
 
-主仓C:/Users/KAIR/Desktop/JDLENS-V2/main，Task4最新reviewed本地merge1ae0cf6bed91abff39a097f9718e05b3bfc67671/对bdc284d生产零diff，实际主线验收待跑。上一全部主线闭环Task3 merge92eb4c9/受测922d950f/验收e1ce529；实时HEAD以Git为准。
+主仓~/Desktop/JDLENS-V2/main，Task4最新reviewed本地merge1ae0cf6bed91abff39a097f9718e05b3bfc67671/对bdc284d生产零diff，实际主线验收待跑。上一全部主线闭环Task3 merge92eb4c9/受测922d950f/验收e1ce529；实时HEAD以Git为准。
 
-隐藏树统一C:/Users/KAIR/.codex/worktrees/<name>/JDLENS-V2。10-11完整恢复核 main 3f30819101350c21b54717286c60765f5f0db2ae clean、branch -vv/worktree list及全部35树HEAD/status，仅以下三历史dirty；Task3四树均clean停止。Task4作者仍e1ce529 clean/零生产改动，原执行任务已不在线，root经同一canonical作者 followup恢复，作者已确认运行，不另建重复作者或树。root review安装0/基线已保全；spec先前session失效，仅日志显示Done未代报exit0，本轮frozen offline重验session91970实际exit0；quality原创建operation状态过期，但附件与Git证实树已创建附着，root赋独占分支并完成frozen offline安装session72075实际exit0。复审环境准备不算候选通过。
+隐藏树统一~/.codex/worktrees/<name>/JDLENS-V2。10-11完整恢复核 main 3f30819101350c21b54717286c60765f5f0db2ae clean、branch -vv/worktree list及全部35树HEAD/status，仅以下三历史dirty；Task3四树均clean停止。Task4作者仍e1ce529 clean/零生产改动，原执行任务已不在线，root经同一canonical作者 followup恢复，作者已确认运行，不另建重复作者或树。root review安装0/基线已保全；spec先前session失效，仅日志显示Done未代报exit0，本轮frozen offline重验session91970实际exit0；quality原创建operation状态过期，但附件与Git证实树已创建附着，root赋独占分支并完成frozen offline安装session72075实际exit0。复审环境准备不算候选通过。
 
 | 树 | 分支后缀 / HEAD | owner与状态 |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ CCR13-DOMAIN-B01：实际安全“对接企业客户需求”→“沟通企业�
 
 ## 4. 唯一下一动作：Task4实际main回归（以下原件历史保全）
 
-Task4作者58a11c88已completed，唯一树C:/Users/KAIR/.codex/worktrees/resume-assembly-data/JDLENS-V2、精确已验收e1ce529/clean、独占codex/resume-assembly-data；安装session97275完成exit0。原 /root/resume_assembly_data_author 已全文13任务/写域/必读/提交与停写派工，本轮发现执行任务停止且零生产改动后原职责followup恢复，作者已确认实施，不把暂停时间计算为新增进度。仅local-data允许文件/新tests、domain必要types/dependencies/search/backup/applicationhelper、自有DATA-DELIVERY。root树43af68af已completed/8b9b579/独占review分支，安装session68128 exit0/clean；实际native baseline保存36旧tests/Task3模块/锁共38SHA及旧V1 literal/a289，未借作者证据或跑候选门禁。spec树3f8a36a6/69a4bc6/独占spec分支，本轮安装重验91970 exit0；quality ba11ee64原操作状态过期，附件与Git证实C:/Users/KAIR/.codex/worktrees/ccr13-data-quality/JDLENS-V2创建附着、起点3f30819 clean，root指定codex/review-ccr13-data-quality并安装72075 exit0。spec/quality均仅准备，clean候选前不派审查。root不写作者树/main生产，模板PREPARED不覆盖本次启动授权。
+Task4作者58a11c88已completed，唯一树~/.codex/worktrees/resume-assembly-data/JDLENS-V2、精确已验收e1ce529/clean、独占codex/resume-assembly-data；安装session97275完成exit0。原 /root/resume_assembly_data_author 已全文13任务/写域/必读/提交与停写派工，本轮发现执行任务停止且零生产改动后原职责followup恢复，作者已确认实施，不把暂停时间计算为新增进度。仅local-data允许文件/新tests、domain必要types/dependencies/search/backup/applicationhelper、自有DATA-DELIVERY。root树43af68af已completed/8b9b579/独占review分支，安装session68128 exit0/clean；实际native baseline保存36旧tests/Task3模块/锁共38SHA及旧V1 literal/a289，未借作者证据或跑候选门禁。spec树3f8a36a6/69a4bc6/独占spec分支，本轮安装重验91970 exit0；quality ba11ee64原操作状态过期，附件与Git证实~/.codex/worktrees/ccr13-data-quality/JDLENS-V2创建附着、起点3f30819 clean，root指定codex/review-ccr13-data-quality并安装72075 exit0。spec/quality均仅准备，clean候选前不派审查。root不写作者树/main生产，模板PREPARED不覆盖本次启动授权。
 
 必须真实全旧集合V1升级，immutable旧V1索引；generated strict task payload/CAS/稳定IDs；source事务内查与更新继续旧快照/重载明确；取消暂停保存事务回滚、幂等/后编辑保护/故障/Quota/clear迟到写；原2.0 checksum-first与新2.1混旧实体闭集/图/atomic restore；Custom搜索/依赖/归档恢复撤销清空/Application独立快照。不得提前改Task3guard/apps/contracts/client/锁/旧断言。旧精确合法版本/集合断言若必改，给root旧行/实际red/新更强断言，由root有限裁决。
 

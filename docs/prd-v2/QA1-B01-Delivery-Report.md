@@ -4,7 +4,7 @@
 
 ## 所有权与基线
 
-- 独占工作树：`C:/Users/KAIR/Desktop/JDLENS-V2-qa1-b01`。
+- 独占工作树：`~/Desktop/JDLENS-V2-qa1-b01`。
 - 独占分支：`codex/qa1-b01-target-size`。
 - 主持人指定基线：`1f4d51567d6ca39ebd7e5c3c44dcc7f1ec28f584`（包含独立原图谱测试）；不冒充后续 main 的最新状态。
 - 本轮生产和所有门禁实际运行 HEAD：`99028b2ff609ccb64d64b4eb153b2a445a241730`，提交 `fix(web): enlarge application detail arrow target`。最终另有本报告文档提交，其 HEAD 随候选交付给主持人。

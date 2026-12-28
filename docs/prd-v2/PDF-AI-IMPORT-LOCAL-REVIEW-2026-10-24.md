@@ -30,7 +30,7 @@
 
 ## 真实文件结果与边界
 
-Git 外原件根目录 C:/Users/KAIR/.jdlens-local-test；以下失败均保留，不改记成功：
+Git 外原件根目录 ~/.jdlens-local-test；以下失败均保留，不改记成功：
 
 | 实测来源 | 结果与收据 |
 |---|---|

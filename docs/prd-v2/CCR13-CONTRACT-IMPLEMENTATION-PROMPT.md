@@ -2,7 +2,7 @@
 
 日期：2026-10-10。由主持人/root分配；产品已明确批准CCR-13，不需重复请求同一审批。本文仅分配契约阶段，不授权依赖功能提前启动。
 
-唯一工作树：`C:/Users/KAIR/.codex/worktrees/resume-assembly-contract/JDLENS-V2`。
+唯一工作树：`~/.codex/worktrees/resume-assembly-contract/JDLENS-V2`。
 分支：`codex/resume-assembly-contract`。精确起点：`a5a26ee8234f8ed5054c496e8a97dd8016588276`。
 Owner：`/root/resume_assembly_contract_author`。不是独占整个仓库；其他作者在各自树工作，不得回滚/覆盖他们的变更。main与历史树只读。
 

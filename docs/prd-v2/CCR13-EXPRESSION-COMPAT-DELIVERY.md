@@ -2,7 +2,7 @@
 
 日期：2026-10-12。状态：**CANDIDATE / 作者自验证完成 / STOP，等待独立复审与 root 裁决**。本报告不宣告产品 PASS、EC-A01 关闭或 Task7 完成。
 
-唯一作者 `/root/resume_expression_compat_author`；唯一工作树 `C:/Users/KAIR/.codex/worktrees/resume-expression-compat/JDLENS-V2`，分支 `codex/resume-expression-compat`，起点 `5c738767db96f16fd75c4dda4be5584f31085e63`。正式派工只读 main `13728f59916cfac29944cce49a24cff65967a63e` 的 `CCR13-EXPRESSION-COMPAT-REPAIR-PROMPT.md` 与最新状态。完整阅读 AGENTS、原 PRD、相关 Frontend TRD、M0 冻结报告、获批组装 PRD/CCR13、主持手册及最新状态；没有读取旧项目实现。
+唯一作者 `/root/resume_expression_compat_author`；唯一工作树 `~/.codex/worktrees/resume-expression-compat/JDLENS-V2`，分支 `codex/resume-expression-compat`，起点 `5c738767db96f16fd75c4dda4be5584f31085e63`。正式派工只读 main `13728f59916cfac29944cce49a24cff65967a63e` 的 `CCR13-EXPRESSION-COMPAT-REPAIR-PROMPT.md` 与最新状态。完整阅读 AGENTS、原 PRD、相关 Frontend TRD、M0 冻结报告、获批组装 PRD/CCR13、主持手册及最新状态；没有读取旧项目实现。
 
 ## 生产修复与范围
 
@@ -33,7 +33,7 @@
 最终命令使用本树实际 domain Vitest、绝对路径的 ignored `mutation-vitest.config.mjs` 和显式 root，config 只包含这一个自有测试副本：
 
 ```text
-pnpm --filter @jdlens/domain exec vitest run --config C:/Users/KAIR/.codex/worktrees/resume-expression-compat/JDLENS-V2/temp/ccr13-expression-compat/mutation-vitest.config.mjs --root ../.. --reporter=verbose
+pnpm --filter @jdlens/domain exec vitest run --config ~/.codex/worktrees/resume-expression-compat/JDLENS-V2/temp/ccr13-expression-compat/mutation-vitest.config.mjs --root ../.. --reporter=verbose
 ```
 
 `complete-clause-mutation-config-final.log/json`：**3 failed / 16 passed，native 1**。三个具体失败为新增职责、资质、主体变化：撤防线后真实 apply 接受了这些句子，测试因此找不到应有 `ResumeAssemblyError`。这是行为红灯，证明完整子句防线和反控敏感。

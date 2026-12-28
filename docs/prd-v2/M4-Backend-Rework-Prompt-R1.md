@@ -1,8 +1,8 @@
 # Backend M4 定向返修提示词（交付 GPT 5.6 Terra）
 
-继续在原工作树 `C:\Users\KAIR\Desktop\JDLENS-V2-backend-m4`、原分支 `codex/backend-m4`、当前 HEAD `8a9a3e261eb245d7e3c7c800c686455630791d63` 工作。
+继续在原工作树 `$HOME\Desktop\JDLENS-V2-backend-m4`、原分支 `codex/backend-m4`、当前 HEAD `8a9a3e261eb245d7e3c7c800c686455630791d63` 工作。
 
-这是 Backend M4 首审后的唯一一次定向返修。开始前完整阅读工作树 `AGENTS.md`、PRD、Backend TRD、当前 M4 两份交付报告，以及主仓 `C:\Users\KAIR\Desktop\JDLENS-V2\docs\prd-v2\M4-Backend-Integration-Review.md`。只关闭 M4-A01～A04；不得启动 M5、修改冻结契约/fixtures、前端或共享包。
+这是 Backend M4 首审后的唯一一次定向返修。开始前完整阅读工作树 `AGENTS.md`、PRD、Backend TRD、当前 M4 两份交付报告，以及主仓 `$HOME\Desktop\JDLENS-V2\docs\prd-v2\M4-Backend-Integration-Review.md`。只关闭 M4-A01～A04；不得启动 M5、修改冻结契约/fixtures、前端或共享包。
 
 ## M4-A01：API-10 草稿事实必须由 Resume 支撑
 
@@ -41,7 +41,7 @@
 ## 不可违反的边界
 
 - 不修改 `packages/contracts/**`（包括 fixtures/baseline）、`apps/web/**`、共享包或锁文件。
-- 不读取、参考或复制旧仓 `C:\Users\KAIR\Desktop\JDLENS` 的代码。
+- 不读取、参考或复制旧仓 `$HOME\Desktop\JDLENS` 的代码。
 - 不启动 Backend M5，不 push，不合并 main，不改其他工作树，不使用 destructive git 命令。
 - 保留 CCR-12、request-scoped 无状态、一次结构修复、SSE 单终态、取消/超时和既有 M2/M3 防线。
 

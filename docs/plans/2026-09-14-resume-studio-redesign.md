@@ -202,7 +202,7 @@ Kimi 本阶段只提交设计材料，不修改 `apps/**` 或 `packages/**`：
 ## 10. 非目标
 
 - 不复制 Reactive Resume 的品牌、模板名称、视觉资产或界面代码。
-- 不读取、参考或复用旧 `C:\Users\KAIR\Desktop\JDLENS`。
+- 不读取、参考或复用旧 `$HOME\Desktop\JDLENS`。
 - 本阶段不重写底层排版/PDF 引擎，不修改任何生产代码。
 - 不修改 `packages/contracts/**`；发现契约缺口只提交 Decision Request。
 - 不 push、不部署、不发布，不宣称 `RELEASE-READY`。

@@ -4,7 +4,7 @@
 
 ## 基线与边界
 
-- 独占工作树：`C:/Users/KAIR/Desktop/JDLENS-V2-qa1-a09`；分支 `codex/qa1-a09-rewrite-completion`。
+- 独占工作树：`~/Desktop/JDLENS-V2-qa1-a09`；分支 `codex/qa1-a09-rewrite-completion`。
 - 接手基线：`db989a1d00745e7bf0553d6f44742d969873f5e7`，依赖由主持人冻结离线安装成功，接手 Git clean。
 - 生产与新增回归测试提交：`6a71fa34ba91d5c2971f6744a09157df007ad126`。
 - 此前 A04、A07 所有权已结束，本任务没有继续写这两树。

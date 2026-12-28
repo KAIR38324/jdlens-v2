@@ -8,9 +8,9 @@
 
 - 起点：干净本地 main `6ba658d1ff1fc12f1670d2b7085da3c4c5403b26`。
 - 分支：`codex/editor-workbench-layout`。
-- 独占工作树：`C:/Users/KAIR/.codex/worktrees/editor-workbench-layout/JDLENS-V2`。
+- 独占工作树：`~/.codex/worktrees/editor-workbench-layout/JDLENS-V2`。
 - 最终受测代码/测试 HEAD：`90d1e3e652baf590bff2d54f1b9b8b947c9d0614`；本报告提交只增加文档，交付 HEAD 以 `git rev-parse HEAD` 为准。
-- main 保持起点 HEAD 且干净；83 个已注册工作树仍仅原 pre-uat-qa、rs3-review、uat-a01-review 三处历史 dirty。逐树 HEAD/status 原件：本树 ignored `temp/editor-workbench-layout/final-worktrees.json`。启动原件在 `C:/Users/KAIR/AppData/Local/Temp/editor-workbench-layout-worktrees.json`。
+- main 保持起点 HEAD 且干净；83 个已注册工作树仍仅原 pre-uat-qa、rs3-review、uat-a01-review 三处历史 dirty。逐树 HEAD/status 原件：本树 ignored `temp/editor-workbench-layout/final-worktrees.json`。启动原件在 `~/AppData/Local/Temp/editor-workbench-layout-worktrees.json`。
 - 冻结契约目录 tree 保持 `6ab133c8cdc3d18eb0d104d7c668d33140abcfbe`，含已接受 CCR14 本地增量。contracts、生成 client、API、domain、local-data、桌面、扩展、版本、配置和锁文件零改动。
 - 未读取旧 JDLENS；未读取/复制用户私人截图、简历、Key 或正式/本地测试 profile；无真实 AI、推送、合并、安装、OSS、发布或测试入口更新。
 

@@ -4,7 +4,7 @@ version: 1.0.0
 status: final
 owner: Kimi K3（前端负责人）
 branch: codex/frontend-m0
-worktree: C:\Users\KAIR\Desktop\JDLENS-V2-frontend
+worktree: $HOME\Desktop\JDLENS-V2-frontend
 created: 2026-08-26
 language: zh-CN
 ---

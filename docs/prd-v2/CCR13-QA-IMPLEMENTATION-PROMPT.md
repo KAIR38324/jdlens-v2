@@ -1,6 +1,6 @@
 # CCR-13 / Task9：独立用户流程验收
 
-状态：ASSIGNED，Tasks1–8已独立验收/合main/真正回归接受。唯一工作树C:/Users/KAIR/.codex/worktrees/resume-assembly-qa/JDLENS-V2，独占分支codex/resume-assembly-qa，起点91fdfd5bb6e633ef28e7fb0865ebdee8ce5147b7；最新生产65f11a2，实际受测main829c0f9，完整source对Task8作者44b零漂移，contracts a289。root授权本任务独立测试与本树Conventional测试/报告提交；你不是生产修复作者，不裁决自己的生产缺陷，也不自裁最终PASS。
+状态：ASSIGNED，Tasks1–8已独立验收/合main/真正回归接受。唯一工作树~/.codex/worktrees/resume-assembly-qa/JDLENS-V2，独占分支codex/resume-assembly-qa，起点91fdfd5bb6e633ef28e7fb0865ebdee8ce5147b7；最新生产65f11a2，实际受测main829c0f9，完整source对Task8作者44b零漂移，contracts a289。root授权本任务独立测试与本树Conventional测试/报告提交；你不是生产修复作者，不裁决自己的生产缺陷，也不自裁最终PASS。
 
 读本树AGENTS、PRD/相关TRD/冻结报告/批准决策、RESUME-ASSEMBLY-PRD完整AS01–20矩阵、正式2.1和Task1–8精确接口/审查、旧QA/UX/首页已关闭边界。只写apps/web/e2e/resume-assembly*.spec.ts及同前缀新测试helper/provider/fixture .ts（真实测试运行必需helper须跟测试提交，不能依赖ignored temp）、自有RESUME-ASSEMBLY-QA-DELIVERY.md、ignored证据；生产/契约/锁/配置/旧断言/主持记录只读。不读旧JDLENS、不回滚他人、不自审/merge/push/部署。UI自动化按适用browser skill，真实浏览器端口由root一次一树授权。
 
