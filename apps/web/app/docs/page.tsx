@@ -79,8 +79,8 @@ const sections = [
     id: "feedback", icon: "shield", tone: "ai",
     title: "反馈与安全报告",
     items: [
-      "联系维护者：1972678321@qq.com（维护者 GitHub 公开联系邮箱）。普通反馈主题注明「JDLens 反馈」，安全漏洞主题注明「JDLens 安全」。",
-      "提供版本、错误码和脱敏复现即可；不要发送真实 Key、简历正文、完整备份或 Windows profile。安全漏洞请私下报告，不发到公开讨论区。",
+      "普通问题可以公开反馈。涉及安全漏洞时，请使用私密报告表单，避免在公开讨论区披露细节。",
+      "请只提供应用版本、错误码和脱敏复现步骤。请勿上传密钥、简历正文、完整备份或 Windows 用户目录。",
     ],
   },
   {
@@ -145,6 +145,26 @@ export default function DocsPage() {
                   <li key={item}>{item}</li>
                 ))}
               </ul>
+              {section.id === "feedback" && (
+                <div className="desk-downloads">
+                  <a
+                    href="https://github.com/KAIR38324/jdlens-v2/issues"
+                    className="jd-btn jd-btn--secondary"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    反馈普通问题
+                  </a>
+                  <a
+                    href="https://github.com/KAIR38324/jdlens-v2/security/advisories/new"
+                    className="jd-btn jd-btn--primary"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    私密报告安全漏洞
+                  </a>
+                </div>
+              )}
             </section>
           ))}
         </div>

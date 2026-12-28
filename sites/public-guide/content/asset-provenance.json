@@ -535,14 +535,14 @@
   },
   {
     "asset": "public/assets/guide/editor-1.png",
-    "source": "editor-main-browser2-20261026",
-    "original": "editor-workspace-layout-al-21161-e-and-reload-preserve-facts/default.png",
+    "source": "web-synthetic-editor-20261228",
+    "original": "editor-1.png",
     "synthetic": true
   },
   {
     "asset": "public/assets/guide/editor-2.png",
-    "source": "editor-main-browser2-20261026",
-    "original": "editor-workspace-layout-sp-9b3b6-ion-and-UI-only-persistence/editing-wide.png",
+    "source": "web-synthetic-editor-20261228",
+    "original": "editor-2.png",
     "synthetic": true
   },
   {
@@ -553,14 +553,14 @@
   },
   {
     "asset": "public/assets/guide/editor-4.png",
-    "source": "editor-main-browser2-20261026",
-    "original": "editor-workspace-layout-al-21161-e-and-reload-preserve-facts/template-trying.png",
+    "source": "web-synthetic-editor-20261228",
+    "original": "editor-4.png",
     "synthetic": true
   },
   {
     "asset": "public/assets/guide/editor-5.png",
-    "source": "editor-main-browser2-20261026",
-    "original": "editor-workspace-layout-al-21161-e-and-reload-preserve-facts/template-cancelled.png",
+    "source": "web-synthetic-editor-20261228",
+    "original": "editor-5.png",
     "synthetic": true
   }
 ]

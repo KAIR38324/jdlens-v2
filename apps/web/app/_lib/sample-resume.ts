@@ -13,7 +13,7 @@ export function sampleResumeContent(): ResumeContent {
   content.basics.fullName = "林晓";
   content.basics.headline = "高级前端工程师 · 企业应用方向";
   content.basics.email = "linxiao@example.com";
-  content.basics.phone = "138 0000 0000（示例）";
+  content.basics.phone = "138 **** 0000（示例）";
   content.basics.location = "上海";
   content.basics.links = [{ label: "作品集", url: "https://portfolio.example.invalid/lin" }];
   content.basics.summary =

@@ -76,7 +76,7 @@ try {
   await page.goto(`${base}/app`); await expect(page.locator('.jd-app-sidebar')).toBeVisible();
   await page.waitForLoadState('networkidle');
   const seed = JSON.parse(await readFile(resolve(repo, 'packages/contracts/fixtures/v2/common/zh-tech-resume.json'), 'utf8'));
-  seed.meta.id = randomUUID(); seed.name = '示例母版 · 前端工程师'; seed.content.basics.fullName = '林晓（示例）'; seed.content.basics.email = 'linxiao@example.com'; seed.content.basics.phone = '13800000000';
+  seed.meta.id = randomUUID(); seed.name = '示例母版 · 前端工程师'; seed.content.basics.fullName = '林晓（示例）'; seed.content.basics.email = 'linxiao@example.com'; seed.content.basics.phone = '138 **** 0000';
   await page.evaluate(async master => {
     const deadline = Date.now() + 15_000;
     while (Date.now() < deadline) {
