@@ -1139,7 +1139,45 @@ export class BusinessGateway {
     row: Omit<TaskStateRow, "updatedAt">,
     expectedUpdatedAt: string | null,
   ): Promise<TaskStateRow> {
-    const stamped = await this.#db.transaction("rw", this.#db.taskStates, async () => {
+    const stamped = row.kind === "wizardDraft" && expectedUpdatedAt === null
+      ? await this.#insertWizardDraft(row)
+      : await this.#updateTaskStateCAS(row, expectedUpdatedAt);
+    this.broadcaster.publish({
+      kind: "taskstate-revision",
+      taskKind: stamped.kind,
+      taskId: stamped.id,
+      updatedAt: stamped.updatedAt,
+    });
+    return stamped;
+  }
+
+  // The unique key is the compare-and-swap on first use. Commit as soon
+  // as the only request is queued so a reload cannot abort it while the
+  // browser is waiting to dispatch its success event to the old page.
+  async #insertWizardDraft(row: Omit<TaskStateRow, "updatedAt">): Promise<TaskStateRow> {
+    const first: TaskStateRow = { ...row, updatedAt: this.now() };
+    try {
+      await this.#db.transaction("rw", this.#db.taskStates, (tx) => {
+        const pending = this.#db.taskStates.add(first);
+        if (!tx.parent) tx.idbtrans.commit?.();
+        return pending;
+      });
+      return first;
+    } catch (error) {
+      if (!(error instanceof Dexie.ConstraintError)) throw error;
+      // The failed insert cannot overwrite another tab. Read only to
+      // report the latest conflict, even if the winner was since deleted.
+      const winner = await this.#db.taskStates.get(row.id);
+      if (winner?.kind === "assemblyTask") throw new AssemblyTaskError("Use the assembly task gateway");
+      throw new TaskStateConflictError(row.id, null, winner?.updatedAt ?? null);
+    }
+  }
+
+  async #updateTaskStateCAS(
+    row: Omit<TaskStateRow, "updatedAt">,
+    expectedUpdatedAt: string | null,
+  ): Promise<TaskStateRow> {
+    return this.#db.transaction("rw", this.#db.taskStates, async () => {
       const existing = await this.#db.taskStates.get(row.id);
       if (row.kind === "assemblyTask" || existing?.kind === "assemblyTask") throw new AssemblyTaskError("Use the assembly task gateway");
       const currentStamp = existing?.updatedAt ?? null;
@@ -1155,13 +1193,6 @@ export class BusinessGateway {
       await this.#db.taskStates.put(next);
       return next;
     });
-    this.broadcaster.publish({
-      kind: "taskstate-revision",
-      taskKind: stamped.kind,
-      taskId: stamped.id,
-      updatedAt: stamped.updatedAt,
-    });
-    return stamped;
   }
 
   /**

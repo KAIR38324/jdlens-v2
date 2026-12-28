@@ -137,6 +137,21 @@ describe("saveTaskStateCAS（F-R2-B04 跨标签草稿冲突）", () => {
     expect((await gateway.getTaskState(id))?.payload).toEqual({ step: 0 });
   });
 
+  it("concurrent first edits keep one winner and report its revision to the other writer", async () => {
+    const gateway = makeGateway();
+    const id = crypto.randomUUID();
+    const outcomes = await Promise.allSettled([1, 2].map(step => gateway.saveTaskStateCAS(makeRow(id, step), null)));
+    const winners = outcomes.filter(result => result.status === "fulfilled");
+    const losers = outcomes.filter(result => result.status === "rejected");
+    expect(winners).toHaveLength(1);
+    expect(losers).toHaveLength(1);
+    const saved = winners[0]!.value;
+    expect(await gateway.getTaskState(id)).toEqual(saved);
+    expect(losers[0]!.reason).toMatchObject({
+      name: "TaskStateConflictError", taskId: id, expectedUpdatedAt: null, actualUpdatedAt: saved.updatedAt,
+    });
+  });
+
   it("成功提交广播 taskstate-revision，冲突时不广播", async () => {
     const messages: { kind: string; taskId?: string }[] = [];
     const broadcaster = {
